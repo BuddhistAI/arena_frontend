@@ -32,7 +32,8 @@
     "login": "Login",
     "logout": "Logout",
     "documentation": "Documentation",
-    "createChallenge": "Create Challenge"
+    "createChallenge": "Create Challenge",
+    "arenaModels": "Arena Models"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -438,5 +439,31 @@
     "typeTabs": "Submission Type",
     "searchLabel": "Search the Leaderboard",
     "searchPlaceholder": "Search name, submitter or model"
+  },
+  "arenaModelPool": {
+    "title": "Arena Model Pool",
+    "subtitle": "The OpenRouter models new Arena Battles are drawn from.",
+    "addModel": "Add model",
+    "addModelTitle": "Add a model from OpenRouter",
+    "addModelHint": "OpenRouter's current text models, newest first. Free variants are not listed. Prefer a dated id where one is offered.",
+    "backToPool": "Back to the pool",
+    "searchPlaceholder": "Search by name or id",
+    "loadingOpenRouter": "Loading OpenRouter's models...",
+    "loadingPool": "Loading the pool...",
+    "noMatches": "No OpenRouter model matches your search.",
+    "empty": "The pool is empty. Add models from OpenRouter.",
+    "released": "Released {{date}}",
+    "price": "${{prompt}} in / ${{completion}} out per million tokens",
+    "priceVaries": "Price varies per request",
+    "inPool": "In pool",
+    "add": "Add",
+    "displayName": "Display name",
+    "openRouterId": "OpenRouter id",
+    "status": "Status",
+    "added": "Added",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "accessDenied": "Access Denied",
+    "adminOnly": "You need admin privileges to manage the Arena Model Pool."
   }
 }
