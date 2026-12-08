@@ -18,6 +18,7 @@ import {
   Plus,
   Swords,
   Boxes,
+  ListChecks,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
@@ -145,6 +146,16 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       isActive: () => isActivePath("/admin/arena-models"),
       activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
       tooltip: t('navigation.arenaModels'),
+      isExternal: false,
+    },
+    {
+      label: t('navigation.arenaBattles'),
+      path: "/admin/arena-battles",
+      href: undefined,
+      icon: ListChecks,
+      isActive: () => isActivePath("/admin/arena-battles"),
+      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
+      tooltip: t('navigation.arenaBattles'),
       isExternal: false,
     },
   ];

@@ -34,7 +34,8 @@
     "documentation": "Documentation",
     "createChallenge": "Create Challenge",
     "arenaChallenges": "Arena Challenges",
-    "arenaModels": "Arena Models"
+    "arenaModels": "Arena Models",
+    "arenaBattles": "Arena Battles"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -548,5 +549,42 @@
     "openRouterCheckFailed": "Could not check which models OpenRouter still lists: {{error}}",
     "accessDenied": "Access Denied",
     "adminOnly": "You need admin privileges to manage the Arena Model Pool."
+  },
+  "arenaBattles": {
+    "title": "Arena Battles",
+    "subtitle": "Every Battle of an Arena Challenge, with both Arena Models, outputs, errors and cost. Battles are private: only their starter and admins can read them.",
+    "accessDenied": "Access Denied",
+    "accessDeniedDesc": "You need admin privileges to see Arena Battles.",
+    "goHome": "Go to Home",
+    "arenaChallenge": "Arena Challenge",
+    "loadingChallenges": "Loading Arena Challenges...",
+    "noChallenges": "No Arena Challenges yet.",
+    "refresh": "Refresh",
+    "loading": "Loading Battles...",
+    "loadFailed": "Could not load the Battles: {{error}}",
+    "empty": "No Battles in this Arena Challenge yet.",
+    "count_one": "{{count}} Battle, newest first",
+    "count_other": "{{count}} Battles, newest first",
+    "status": {
+      "generating": "Generating",
+      "ready": "Ready",
+      "voted": "Voted",
+      "failed": "Failed"
+    },
+    "result": {
+      "a": "Voted: A is better",
+      "b": "Voted: B is better",
+      "draw": "Voted: tie",
+      "both_worst": "Voted: both bad"
+    },
+    "totalCost": "${{cost}} total",
+    "input": "Input",
+    "error": "Error: {{error}}",
+    "modelA": "Model A",
+    "modelB": "Model B",
+    "noOutput": "No output",
+    "noUsage": "No usage recorded",
+    "usage": "{{prompt}} prompt + {{completion}} completion tokens, ${{cost}}",
+    "servedBy": "Served by {{model}} via {{provider}}"
   }
 }
