@@ -27,6 +27,15 @@ export class BattleRequestError extends Error {
   }
 }
 
+// The user's Open Battle that refused a start (409 with `battle_id`), or
+// null for any other error.
+export const openBattleIdOf = (error: unknown): string | null =>
+  error instanceof BattleRequestError &&
+  error.status === 409 &&
+  typeof error.body.battle_id === "string"
+    ? error.body.battle_id
+    : null;
+
 const requestError = async (response: Response) => {
   let body: Record<string, unknown> = {};
   try {
