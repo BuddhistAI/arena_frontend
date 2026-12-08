@@ -12,8 +12,8 @@ const API_BASE_URL =
 const BASE = `${API_BASE_URL}/arena/battles`;
 
 // A refused Battle request: `status` is the HTTP status (401 signed out,
-// 400 empty or too-long text, 404 unknown, 409 Closed Arena Challenge, 503
-// the Arena cannot reach models), `message` the backend's detail and `body`
+// 400 empty or too-long text, 404 unknown, 409 Closed Arena Challenge or an
+// Open Battle to vote on first (`body.battle_id`), 503 the Arena cannot reach models), `message` the backend's detail and `body`
 // the whole JSON error body, for errors that carry more than a detail.
 export class BattleRequestError extends Error {
   status: number;
@@ -26,6 +26,15 @@ export class BattleRequestError extends Error {
     this.body = body;
   }
 }
+
+// The user's Open Battle that refused a start (409 with `battle_id`), or
+// null for any other error.
+export const openBattleIdOf = (error: unknown): string | null =>
+  error instanceof BattleRequestError &&
+  error.status === 409 &&
+  typeof error.body.battle_id === "string"
+    ? error.body.battle_id
+    : null;
 
 const requestError = async (response: Response) => {
   let body: Record<string, unknown> = {};
@@ -57,6 +66,11 @@ export const battlesApi = {
   // Queues the Battle for generation and answers at once (202).
   start: (request: BattleStartRequest): Promise<BattleStarted> =>
     send("", { method: "POST", body: JSON.stringify(request) }),
+
+  // The signed-in user's Open Battle (generating or ready), models hidden,
+  // or null when there is none (204).
+  open: async (): Promise<Battle | null> =>
+    (await send<Battle | undefined>("/open", { method: "GET" })) ?? null,
 
   // The starter's (or an admin's) view of one Battle.
   get: (id: string): Promise<Battle> => send(`/${id}`, { method: "GET" }),

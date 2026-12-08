@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Swords } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/use-auth-hook";
+import { openBattleIdOf } from "../api/battles";
 import { useStartBattle } from "../hooks/useBattles";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
@@ -19,7 +20,8 @@ const language = (code: string) => getLanguageName(code) ?? code;
 interface BattleStartFormProps {
   // The Live Arena Challenges a Battle can be started in.
   challenges: ArenaChallenge[];
-  // Called with the new Battle's id once it is queued.
+  // Called with the new Battle's id once it is queued, or with the user's
+  // Open Battle's id when the start is refused for it, to show that one.
   onStarted: (battleId: string) => void;
 }
 
@@ -44,7 +46,13 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
     if (!canStart) return;
     startMutation.mutate(
       { arena_challenge_id: selectedId, input_text: text },
-      { onSuccess: (started) => onStarted(started.id) }
+      {
+        onSuccess: (started) => onStarted(started.id),
+        onError: (error) => {
+          const openBattleId = openBattleIdOf(error);
+          if (openBattleId) onStarted(openBattleId);
+        },
+      }
     );
   };
 
