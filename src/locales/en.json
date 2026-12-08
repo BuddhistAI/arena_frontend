@@ -336,6 +336,7 @@
     "inputText": "Text to translate",
     "inputPlaceholder": "Paste or type the text you want translated.",
     "counter": "{{count}} / {{max}} characters",
+    "emptyText": "Enter a text to translate.",
     "tooLong": "The text is too long: a Battle takes at most {{max}} characters.",
     "battle": "Battle",
     "starting": "Starting...",

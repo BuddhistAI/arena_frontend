@@ -37,23 +37,25 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
   const quota = useBattleQuota(isAuthenticated);
   const [challengeId, setChallengeId] = useState("");
   const [text, setText] = useState("");
+  // Set once the user has typed or pressed Battle, so an empty text is
+  // flagged then and not on a fresh form.
+  const [touched, setTouched] = useState(false);
 
   const selectedId = challengeId || challenges[0]?.id || "";
   const length = text.length;
   const tooLong = length > BATTLE_INPUT_MAX_CHARACTERS;
   const empty = text.trim() === "";
+  const showEmpty = empty && touched;
   const limitReached =
     quota.data !== undefined && !quota.data.exempt && quota.data.remaining === 0;
-  const canStart =
-    selectedId !== "" &&
-    !empty &&
-    !tooLong &&
-    !limitReached &&
-    !startMutation.isPending;
+  // An empty text does not disable the button: pressing it says why.
+  const canPress =
+    selectedId !== "" && !tooLong && !limitReached && !startMutation.isPending;
 
   const start = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!canStart) return;
+    setTouched(true);
+    if (!canPress || empty) return;
     startMutation.mutate(
       { arena_challenge_id: selectedId, input_text: text },
       {
@@ -95,10 +97,13 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
           id="battle-input-text"
           className={`${inputClass} min-h-32`}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setTouched(true);
+          }}
           placeholder={t("zeroShotArena.inputPlaceholder")}
           aria-describedby="battle-input-counter"
-          aria-invalid={tooLong}
+          aria-invalid={tooLong || showEmpty}
         />
         <p
           id="battle-input-counter"
@@ -113,6 +118,11 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
             max: BATTLE_INPUT_MAX_CHARACTERS,
           })}
         </p>
+        {showEmpty && (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {t("zeroShotArena.emptyText")}
+          </p>
+        )}
         {tooLong && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {t("zeroShotArena.tooLong", { max: BATTLE_INPUT_MAX_CHARACTERS })}
@@ -130,7 +140,7 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
 
       {isAuthenticated ? (
         <div className="space-y-2">
-          <button type="submit" className={buttonClass} disabled={!canStart}>
+          <button type="submit" className={buttonClass} disabled={!canPress}>
             <Swords className="w-4 h-4" />
             {startMutation.isPending
               ? t("zeroShotArena.starting")
