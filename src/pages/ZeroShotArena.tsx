@@ -3,18 +3,23 @@ import { useTranslation } from "react-i18next";
 import BattleStartForm from "../components/BattleStartForm";
 import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
+import { useResumeOpenBattle } from "../hooks/useBattles";
 
 const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 
 // The Zero-shot Arena: start a Battle in a Live Arena Challenge and compare
 // two anonymous translations. Served at /arena-next, which nothing links to
 // until launch (ticket 12 moves it to /arena). The current Battle's id is
-// kept in the URL (?battle=), so a refresh comes back to it.
+// kept in the URL (?battle=), so a refresh comes back to it; without one,
+// the page opens the user's Open Battle, if any.
 const ZeroShotArena = () => {
   const { t } = useTranslation();
   const challenges = useArenaChallenges();
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
+  useResumeOpenBattle(battleId !== null, (id) =>
+    setSearchParams({ battle: id }, { replace: true })
+  );
 
   const live = (challenges.data ?? []).filter((c) => c.status === "live");
 
