@@ -1,0 +1,51 @@
+// Battles of the Zero-shot Arena (backend /arena/battles).
+import type { ArenaUsage } from "./arenaChallenge";
+
+// generating -> ready -> voted, or generating -> failed. An Open Battle is
+// generating or ready.
+export type BattleStatus = "generating" | "ready" | "voted" | "failed";
+
+export type VoteResult = "a" | "b" | "draw" | "both_worst";
+
+// The longest input text a Battle accepts.
+export const BATTLE_INPUT_MAX_CHARACTERS = 2000;
+
+export interface BattleStartRequest {
+  arena_challenge_id: string;
+  input_text: string;
+}
+
+export interface BattleStarted {
+  id: string;
+  status: BattleStatus;
+}
+
+// One side's Arena Model, revealed once the Battle is voted on.
+export interface BattleModel {
+  id: string;
+  display_name: string;
+}
+
+// A Battle as its starter reads it: the models are null until it is voted
+// on, the outputs until it is ready.
+export interface Battle {
+  id: string;
+  arena_challenge_id: string;
+  input_text: string;
+  status: BattleStatus;
+  output_a: string | null;
+  output_b: string | null;
+  model_a: BattleModel | null;
+  model_b: BattleModel | null;
+  result: VoteResult | null;
+  created_at: string;
+  voted_at: string | null;
+}
+
+// A Battle as an admin reads it: models, usage and error always.
+export interface BattleAdminView extends Battle {
+  user_id: string;
+  error_message: string | null;
+  usage_a: ArenaUsage | null;
+  usage_b: ArenaUsage | null;
+}
