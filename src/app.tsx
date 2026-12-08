@@ -20,6 +20,7 @@ import MySubmissions from "./pages/MySubmissions";
 import Settings from "./pages/Settings";
 import CreateChallenge from "./pages/CreateChallenge";
 import EditChallenge from "./pages/EditChallenge";
+import AdminArenaChallenges from "./pages/AdminArenaChallenges";
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
@@ -253,6 +254,14 @@ const App = () => {
                         element={
                           <div className="p-4 lg:p-6">
                             <EditChallenge />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-challenges"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaChallenges />
                           </div>
                         }
                       />
