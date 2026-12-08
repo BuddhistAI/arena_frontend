@@ -55,6 +55,10 @@ const ZeroShotArena = () => {
           key={battleId}
           battleId={battleId}
           onStarted={(id) => setSearchParams({ battle: id })}
+          onNext={() => {
+            setSearchParams({});
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         />
       )}
     </div>

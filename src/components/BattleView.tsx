@@ -1,6 +1,8 @@
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBattle } from "../hooks/useBattles";
+import BattleReveal from "./BattleReveal";
+import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
 
 const cardClass =
@@ -19,14 +21,17 @@ const Output = ({ label, output }: { label: string; output: string | null }) => 
 
 // One Battle as its starter sees it: a waiting state while it generates
 // (polled every 2 seconds), then the two anonymous outputs as Model A and
-// Model B. Voting goes below the outputs. A Failed Battle offers to start
-// another; onStarted gets the new Battle's id.
+// Model B, with the four Votes below them; once voted, which model was A
+// and which was B, and onNext to start the next Battle. A Failed Battle
+// offers to start another; onStarted gets the new Battle's id.
 const BattleView = ({
   battleId,
   onStarted,
+  onNext,
 }: {
   battleId: string;
   onStarted: (battleId: string) => void;
+  onNext: () => void;
 }) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
@@ -58,6 +63,11 @@ const BattleView = ({
         <Output label={t("zeroShotArena.modelA")} output={battle.data.output_a} />
         <Output label={t("zeroShotArena.modelB")} output={battle.data.output_b} />
       </div>
+      {battle.data.status === "voted" ? (
+        <BattleReveal battle={battle.data} onNext={onNext} />
+      ) : (
+        <BattleVoting battleId={battleId} />
+      )}
     </div>
   );
 };
