@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
+import ArenaTryPrompt from "./ArenaTryPrompt";
 import type { ArenaChallengeCreateRequest } from "../types/arenaChallenge";
 import { LANGUAGES } from "../utils/const";
 
@@ -116,7 +117,7 @@ const ArenaChallengeCreateForm = () => {
         <p className={hintClass}>{t("arenaAdmin.promptHint")}</p>
       </div>
 
-      {/* Try prompt (ticket 04) goes here: it reads fields.prompt. */}
+      <ArenaTryPrompt prompt={fields.prompt} />
 
       {createMutation.isError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

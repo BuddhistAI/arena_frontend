@@ -1,6 +1,8 @@
 import type {
   ArenaChallenge,
   ArenaChallengeCreateRequest,
+  TryPromptRequest,
+  TryPromptResult,
 } from "../types/arenaChallenge";
 import { getAuthHeaders } from "../lib/auth";
 
@@ -10,8 +12,9 @@ const API_BASE_URL =
 const BASE = `${API_BASE_URL}/arena/challenges`;
 
 // A refused Arena Challenge request: `status` is the HTTP status (403 not an
-// admin, 404 unknown, 409 Closed already or has Battles, 422 invalid) and
-// `message` the backend's detail.
+// admin, 404 unknown, 409 Closed already or has Battles, 422 invalid; for
+// Try prompt also 502 model call failed, 503 OPENROUTER_API_KEY not set, 504
+// model too slow) and `message` the backend's detail.
 export class ArenaChallengeRequestError extends Error {
   status: number;
 
@@ -78,4 +81,8 @@ export const arenaChallengesApi = {
 
   // Admin: refused with 409 once it has Battles.
   remove: (id: string): Promise<void> => send(`/${id}`, { method: "DELETE" }),
+
+  // Admin: run a draft prompt once on one model. Stores nothing.
+  tryPrompt: (attempt: TryPromptRequest): Promise<TryPromptResult> =>
+    send("/try-prompt", { method: "POST", body: JSON.stringify(attempt) }),
 };
