@@ -1,4 +1,8 @@
-import type { ArenaModel, OpenRouterList } from "../types/arenaModel";
+import type {
+  ArenaModel,
+  ArenaModelUpdate,
+  OpenRouterList,
+} from "../types/arenaModel";
 import { getAuthHeaders } from "../lib/auth";
 
 const API_BASE_URL =
@@ -6,7 +10,8 @@ const API_BASE_URL =
 
 // A refused Arena Model Pool call, with the backend's own explanation
 // (`detail`) as the message: 503 means OPENROUTER_API_KEY is not set, 502
-// that OpenRouter failed, 400/409 that the model cannot be added.
+// that OpenRouter failed, 400/409 that the model cannot be added, 404 that
+// the model is not in the pool.
 export class ArenaModelPoolError extends Error {
   status: number;
 
@@ -55,7 +60,8 @@ export const arenaModelsApi = {
     request("/arena/models", "Failed to load the Arena Model Pool"),
 
   // OpenRouter's text models that are not :free variants, newest first,
-  // fetched live (admin only).
+  // fetched live, with the pool entries OpenRouter no longer lists (admin
+// only).
   getOpenRouterModels: (): Promise<OpenRouterList> =>
     request("/arena/models/openrouter", "Failed to load OpenRouter's models"),
 
@@ -65,4 +71,13 @@ export const arenaModelsApi = {
       method: "POST",
       body: JSON.stringify({ id }),
     }),
+
+  // Change a pool entry's display name or enabled flag (admin only). Model
+  // ids contain "/", which the backend route takes as part of the id.
+  updateModel: (id: string, changes: ArenaModelUpdate): Promise<ArenaModel> =>
+    request(
+      `/arena/models/${id.split("/").map(encodeURIComponent).join("/")}`,
+      "Failed to update the model",
+      { method: "PATCH", body: JSON.stringify(changes) }
+    ),
 };
