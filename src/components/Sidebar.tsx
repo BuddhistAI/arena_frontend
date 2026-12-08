@@ -25,7 +25,6 @@ import { useTheme } from "../hooks/useTheme";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { DEFAULT_ARENA_CHALLENGE_ID } from "../utils/const";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -85,7 +84,7 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
   const navigationItems: NavigationItem[] = [
     {
       label: "Human Eval",
-      path: `/arena/${DEFAULT_ARENA_CHALLENGE_ID}/review`,
+      path: "/arena",
       href: undefined,
       icon: MessageCircle,
       isActive: () => isActivePath("/arena"),

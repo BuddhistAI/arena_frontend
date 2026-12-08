@@ -1,5 +1,4 @@
 // Arena Challenges of the Zero-shot Arena (backend /arena/challenges).
-// Not the template Arena's types/arena_challenge.ts.
 
 // Live accepts new Battles; Closed is final and keeps its Arena Leaderboard.
 export type ArenaChallengeStatus = "live" | "closed";
