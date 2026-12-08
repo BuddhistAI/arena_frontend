@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaModelsApi } from "../api/arenaModels";
+import type { ArenaModelUpdate } from "../types/arenaModel";
 
 export const arenaModelKeys = {
   all: ["arenaModels"] as const,
@@ -15,7 +16,8 @@ export const useArenaModelPool = (enabled = true) =>
     retry: false,
   });
 
-// OpenRouter's list is fetched live each time the Add model view opens.
+// OpenRouter's list is fetched live each time the pool or the Add model view
+// opens.
 export const useOpenRouterModels = (enabled: boolean) =>
   useQuery({
     queryKey: arenaModelKeys.openRouter(),
@@ -30,6 +32,18 @@ export const useAddArenaModel = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: arenaModelsApi.addModel,
+    retry: false,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: arenaModelKeys.all });
+    },
+  });
+};
+
+export const useUpdateArenaModel = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: ArenaModelUpdate }) =>
+      arenaModelsApi.updateModel(id, changes),
     retry: false,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: arenaModelKeys.all });

@@ -1,13 +1,24 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Loader2, Plus, Search } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Loader2,
+  Pencil,
+  Plus,
+  Power,
+  PowerOff,
+  Search,
+  X,
+} from "lucide-react";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
   useAddArenaModel,
   useArenaModelPool,
   useOpenRouterModels,
+  useUpdateArenaModel,
 } from "../hooks/useArenaModels";
-import type { OpenRouterModel } from "../types/arenaModel";
+import type { ArenaModel, OpenRouterModel } from "../types/arenaModel";
 
 const inputClass =
   "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -15,6 +26,9 @@ const buttonClass =
   "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 const primaryButtonClass = `${buttonClass} bg-blue-600 text-white hover:bg-blue-700`;
 const secondaryButtonClass = `${buttonClass} border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`;
+const actionClass =
+  "inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const neutralActionClass = `${actionClass} border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`;
 const errorClass =
   "p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300";
 
@@ -155,9 +169,155 @@ function AddModelView({ onBack }: { onBack: () => void }) {
   );
 }
 
+// One pool entry: inline display-name edit and Disable / Enable. There is no
+// delete, so every Rating keeps a name.
+function ArenaModelRow({
+  model,
+  removedByOpenRouter,
+}: {
+  model: ArenaModel;
+  removedByOpenRouter: boolean;
+}) {
+  const { t } = useTranslation();
+  const update = useUpdateArenaModel();
+  const [newName, setNewName] = useState<string | null>(null);
+
+  const saveName = () => {
+    const name = newName?.trim();
+    if (!name || name === model.display_name) {
+      setNewName(null);
+      return;
+    }
+    update.mutate(
+      { id: model.id, changes: { display_name: name } },
+      { onSuccess: () => setNewName(null) }
+    );
+  };
+
+  const toggleEnabled = () =>
+    update.mutate({ id: model.id, changes: { enabled: !model.enabled } });
+
+  return (
+    <tr className="align-top">
+      <td className="px-4 py-2 text-neutral-900 dark:text-white">
+        {newName === null ? (
+          model.display_name
+        ) : (
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveName();
+            }}
+          >
+            <input
+              autoFocus
+              aria-label={t("arenaModelPool.displayName")}
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+              className={`${inputClass} py-1`}
+            />
+            <button
+              type="submit"
+              disabled={update.isPending || newName.trim() === ""}
+              className={`${actionClass} border-blue-600 text-blue-700 dark:text-blue-300`}
+              aria-label={t("arenaModelPool.saveName")}
+            >
+              <Check className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setNewName(null)}
+              className={neutralActionClass}
+              aria-label={t("arenaModelPool.cancel")}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        )}
+        {update.isError && (
+          <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+            {update.error.message}
+          </p>
+        )}
+      </td>
+      <td className="px-4 py-2 font-mono text-xs text-neutral-600 dark:text-neutral-300">
+        {model.id}
+      </td>
+      <td className="px-4 py-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+              model.enabled
+                ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                : "bg-neutral-100 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300"
+            }`}
+          >
+            {model.enabled
+              ? t("arenaModelPool.enabled")
+              : t("arenaModelPool.disabled")}
+          </span>
+          {removedByOpenRouter && (
+            <span
+              className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+              title={t("arenaModelPool.removedByOpenRouterHint")}
+            >
+              {t("arenaModelPool.removedByOpenRouter")}
+            </span>
+          )}
+        </div>
+      </td>
+      <td className="px-4 py-2 text-neutral-600 dark:text-neutral-300">
+        {formatDate(model.created_at)}
+      </td>
+      <td className="px-4 py-2">
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setNewName(model.display_name)}
+            disabled={update.isPending || newName !== null}
+            className={neutralActionClass}
+          >
+            <Pencil className="w-3.5 h-3.5 mr-1" />
+            {t("arenaModelPool.rename")}
+          </button>
+          <button
+            type="button"
+            onClick={toggleEnabled}
+            disabled={update.isPending}
+            className={
+              model.enabled && removedByOpenRouter
+                ? `${actionClass} border-red-500 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20`
+                : neutralActionClass
+            }
+          >
+            {model.enabled ? (
+              <PowerOff className="w-3.5 h-3.5 mr-1" />
+            ) : (
+              <Power className="w-3.5 h-3.5 mr-1" />
+            )}
+            {model.enabled
+              ? t("arenaModelPool.disable")
+              : t("arenaModelPool.enable")}
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 function PoolView({ onAdd }: { onAdd: () => void }) {
   const { t } = useTranslation();
   const pool = useArenaModelPool();
+  // Fetched live when the pool opens, to mark entries OpenRouter dropped.
+  const openRouter = useOpenRouterModels(true);
+  const removedIds = useMemo(
+    () =>
+      new Set(
+        (openRouter.data?.removed_by_openrouter ?? []).map((model) => model.id)
+      ),
+    [openRouter.data]
+  );
 
   return (
     <div className="space-y-4">
@@ -182,6 +342,13 @@ function PoolView({ onAdd }: { onAdd: () => void }) {
         </div>
       )}
       {pool.isError && <div className={errorClass}>{pool.error.message}</div>}
+      {openRouter.isError && (
+        <p className="text-sm text-amber-700 dark:text-amber-300">
+          {t("arenaModelPool.openRouterCheckFailed", {
+            error: openRouter.error.message,
+          })}
+        </p>
+      )}
       {pool.isSuccess && pool.data.length === 0 && (
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           {t("arenaModelPool.empty")}
@@ -204,34 +371,18 @@ function PoolView({ onAdd }: { onAdd: () => void }) {
                 <th className="px-4 py-2 font-medium">
                   {t("arenaModelPool.added")}
                 </th>
+                <th className="px-4 py-2 font-medium sr-only">
+                  {t("arenaModelPool.actions")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 dark:divide-neutral-700">
               {pool.data.map((model) => (
-                <tr key={model.id}>
-                  <td className="px-4 py-2 text-neutral-900 dark:text-white">
-                    {model.display_name}
-                  </td>
-                  <td className="px-4 py-2 font-mono text-xs text-neutral-600 dark:text-neutral-300">
-                    {model.id}
-                  </td>
-                  <td className="px-4 py-2">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        model.enabled
-                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                          : "bg-neutral-100 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300"
-                      }`}
-                    >
-                      {model.enabled
-                        ? t("arenaModelPool.enabled")
-                        : t("arenaModelPool.disabled")}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 text-neutral-600 dark:text-neutral-300">
-                    {formatDate(model.created_at)}
-                  </td>
-                </tr>
+                <ArenaModelRow
+                  key={model.id}
+                  model={model}
+                  removedByOpenRouter={removedIds.has(model.id)}
+                />
               ))}
             </tbody>
           </table>
@@ -241,7 +392,8 @@ function PoolView({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-// Admin page for the Arena Model Pool: the pool, and an Add model view
+// Admin page for the Arena Model Pool: the pool (rename, disable, enable;
+// entries OpenRouter no longer lists are marked), and an Add model view
 // listing OpenRouter's models live.
 export default function AdminArenaModels() {
   const { t } = useTranslation();
