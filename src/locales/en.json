@@ -431,6 +431,21 @@
     "syncFailed": "Publishing to the Challenge Repo failed.",
     "resyncQueued": "Resync queued"
   },
+  "arenaLeaderboard": {
+    "title": "Arena Leaderboards",
+    "languages": "{{source}} to {{target}}",
+    "status": {
+      "live": "Live",
+      "closed": "Closed"
+    },
+    "closedNote": "Closed: no new Battles, final results",
+    "loading": "Loading the Arena Leaderboard...",
+    "empty": "No Votes yet.",
+    "rank": "#",
+    "model": "Model",
+    "rating": "Rating",
+    "votes": "Votes"
+  },
   "zeroShotArena": {
     "title": "Arena",
     "subtitle": "Enter a text and compare two anonymous models' translations of it.",

@@ -4,6 +4,7 @@ import BattleStartForm from "../components/BattleStartForm";
 import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useResumeOpenBattle } from "../hooks/useBattles";
+import ArenaLeaderboards from "../components/ArenaLeaderboards";
 
 const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 
@@ -66,6 +67,8 @@ const ZeroShotArena = () => {
           }}
         />
       )}
+
+      <ArenaLeaderboards challenges={challenges.data ?? []} />
     </div>
   );
 };
