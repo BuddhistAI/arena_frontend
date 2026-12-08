@@ -448,7 +448,18 @@
     "failed": "This battle could not be generated. It does not count toward your daily limit.",
     "tryAgain": "Try again",
     "modelA": "Model A",
-    "modelB": "Model B"
+    "modelB": "Model B",
+    "votePrompt": "Which translation is better?",
+    "vote": {
+      "a": "A is better",
+      "b": "B is better",
+      "draw": "Tie",
+      "both_worst": "Both bad"
+    },
+    "voting": "Saving your vote...",
+    "revealTitle": "Thanks for voting. The models were:",
+    "youVoted": "Your vote: {{vote}}",
+    "nextBattle": "Start the next Battle"
   },
   "arenaAdmin": {
     "title": "Arena Challenges",

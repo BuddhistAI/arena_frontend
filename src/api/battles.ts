@@ -2,6 +2,7 @@ import type {
   Battle,
   BattleStartRequest,
   BattleStarted,
+  VoteResult,
 } from "../types/battle";
 import { getAuthHeaders } from "../lib/auth";
 
@@ -59,4 +60,9 @@ export const battlesApi = {
 
   // The starter's (or an admin's) view of one Battle.
   get: (id: string): Promise<Battle> => send(`/${id}`, { method: "GET" }),
+
+  // The starter's one Vote on a ready Battle (403 not the starter, 409 not
+  // ready or already voted). Answers with the voted Battle, models revealed.
+  vote: (id: string, result: VoteResult): Promise<Battle> =>
+    send(`/${id}/vote`, { method: "POST", body: JSON.stringify({ result }) }),
 };

@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { battlesApi } from "../api/battles";
-import type { BattleStartRequest } from "../types/battle";
+import type { BattleStartRequest, VoteResult } from "../types/battle";
 
 export const battleKeys = {
   all: ["battles"] as const,
@@ -27,3 +27,17 @@ export const useStartBattle = () =>
     mutationFn: (request: BattleStartRequest) => battlesApi.start(request),
     retry: false,
   });
+
+// Vote on Battle `id`: the voted Battle (models revealed) replaces the
+// cached one, and every other Battle query is refreshed.
+export const useVoteOnBattle = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (result: VoteResult) => battlesApi.vote(id, result),
+    retry: false,
+    onSuccess: (voted) => {
+      queryClient.setQueryData(battleKeys.detail(id), voted);
+      queryClient.invalidateQueries({ queryKey: battleKeys.all });
+    },
+  });
+};
