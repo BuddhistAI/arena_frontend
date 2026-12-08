@@ -17,6 +17,7 @@ import {
   MessageCircle,
   Plus,
   Swords,
+  Boxes,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
@@ -134,6 +135,16 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       isActive: () => isActivePath("/admin/arena-challenges"),
       activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
       tooltip: t('navigation.arenaChallenges'),
+      isExternal: false,
+    },
+    {
+      label: t('navigation.arenaModels'),
+      path: "/admin/arena-models",
+      href: undefined,
+      icon: Boxes,
+      isActive: () => isActivePath("/admin/arena-models"),
+      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
+      tooltip: t('navigation.arenaModels'),
       isExternal: false,
     },
   ];
