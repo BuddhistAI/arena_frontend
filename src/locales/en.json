@@ -464,7 +464,26 @@
     "close": "Close",
     "closeConfirm": "Close \"{{name}}\"? It will accept no new Battles, and this cannot be undone. Its Arena Leaderboard stays visible.",
     "delete": "Delete",
-    "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone. Arena Challenges with Battles cannot be deleted; Close them instead."
+    "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone. Arena Challenges with Battles cannot be deleted; Close them instead.",
+    "tryPrompt": {
+      "title": "Try prompt",
+      "hint": "Run the prompt above on one Arena Model with sample text before you create the Arena Challenge. Nothing is stored and no Rating moves, but OpenRouter charges for the call.",
+      "model": "Arena Model",
+      "chooseModel": "Choose a model",
+      "disabled": "disabled",
+      "loadingModels": "Loading the Arena Model Pool...",
+      "noModels": "The Arena Model Pool is empty.",
+      "addModels": "Add models",
+      "text": "Sample text",
+      "textPlaceholder": "Text in the source language, as a user would enter it",
+      "run": "Try prompt",
+      "running": "Waiting for the model (up to 2 minutes)...",
+      "output": "Output",
+      "tokens": "{{prompt}} prompt + {{completion}} completion tokens",
+      "cost": "${{cost}}",
+      "servedBy": "served by {{model}} via {{provider}}",
+      "promptChanged": "The prompt has changed since this run."
+    }
   },
   "submissionType": {
     "model": "Model",

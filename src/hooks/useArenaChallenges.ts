@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaChallengesApi } from "../api/arenaChallenges";
-import type { ArenaChallengeCreateRequest } from "../types/arenaChallenge";
+import type {
+  ArenaChallengeCreateRequest,
+  TryPromptRequest,
+} from "../types/arenaChallenge";
 
 export const arenaChallengeKeys = {
   all: ["arenaChallenges"] as const,
@@ -43,3 +46,11 @@ export const useCloseArenaChallenge = () =>
 
 export const useDeleteArenaChallenge = () =>
   useArenaChallengeMutation((id: string) => arenaChallengesApi.remove(id));
+
+// Try prompt changes nothing on the server, so nothing is refreshed.
+export const useTryArenaPrompt = () =>
+  useMutation({
+    mutationFn: (attempt: TryPromptRequest) =>
+      arenaChallengesApi.tryPrompt(attempt),
+    retry: false,
+  });
