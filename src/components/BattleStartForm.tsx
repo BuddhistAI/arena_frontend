@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Swords } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/use-auth-hook";
-import { openBattleIdOf } from "../api/battles";
-import { useStartBattle } from "../hooks/useBattles";
+import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
+import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
 import { getLanguageName } from "../utils/const";
+import { BattlesLeft } from "./DailyBattleLimit";
 
 const inputClass =
   "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -26,11 +27,14 @@ interface BattleStartFormProps {
 }
 
 // Pick a Live Arena Challenge, enter a text and press Battle. Signed-out
-// visitors see the form with a "Sign in to battle" button instead.
+// visitors see the form with a "Sign in to battle" button instead. Signed-in
+// users (not admins) see how many Battles they have left today; at the
+// Daily Battle Limit the button is disabled until the reset.
 const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
   const { t } = useTranslation();
   const { isAuthenticated, login } = useAuth();
   const startMutation = useStartBattle();
+  const quota = useBattleQuota(isAuthenticated);
   const [challengeId, setChallengeId] = useState("");
   const [text, setText] = useState("");
 
@@ -38,8 +42,14 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
   const length = text.length;
   const tooLong = length > BATTLE_INPUT_MAX_CHARACTERS;
   const empty = text.trim() === "";
+  const limitReached =
+    quota.data !== undefined && !quota.data.exempt && quota.data.remaining === 0;
   const canStart =
-    selectedId !== "" && !empty && !tooLong && !startMutation.isPending;
+    selectedId !== "" &&
+    !empty &&
+    !tooLong &&
+    !limitReached &&
+    !startMutation.isPending;
 
   const start = (event: React.FormEvent) => {
     event.preventDefault();
@@ -110,19 +120,24 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
         )}
       </div>
 
-      {startMutation.isError && (
+      {startMutation.isError &&
+        // A 429 is shown by the counter below, once the quota is refreshed.
+        dailyLimitResetOf(startMutation.error) === null && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {startMutation.error.message}
         </p>
       )}
 
       {isAuthenticated ? (
-        <button type="submit" className={buttonClass} disabled={!canStart}>
-          <Swords className="w-4 h-4" />
-          {startMutation.isPending
-            ? t("zeroShotArena.starting")
-            : t("zeroShotArena.battle")}
-        </button>
+        <div className="space-y-2">
+          <button type="submit" className={buttonClass} disabled={!canStart}>
+            <Swords className="w-4 h-4" />
+            {startMutation.isPending
+              ? t("zeroShotArena.starting")
+              : t("zeroShotArena.battle")}
+          </button>
+          {quota.data && <BattlesLeft quota={quota.data} />}
+        </div>
       ) : (
         <button type="button" className={buttonClass} onClick={() => login(false)}>
           {t("zeroShotArena.signInToBattle")}

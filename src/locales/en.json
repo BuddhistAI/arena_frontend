@@ -474,7 +474,13 @@
     "voting": "Saving your vote...",
     "revealTitle": "Thanks for voting. The models were:",
     "youVoted": "Your vote: {{vote}}",
-    "nextBattle": "Start the next Battle"
+    "nextBattle": "Start the next Battle",
+    "battlesLeft": "{{remaining}} of {{limit}} battles left today",
+    "dailyLimitReached": "Daily limit reached. Resets in {{time}}.",
+    "resetsIn": {
+      "hoursMinutes": "{{hours}}h {{minutes}}m",
+      "minutes": "{{minutes}}m"
+    }
   },
   "arenaAdmin": {
     "title": "Arena Challenges",

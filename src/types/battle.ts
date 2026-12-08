@@ -20,6 +20,17 @@ export interface BattleStarted {
   status: BattleStatus;
 }
 
+// The signed-in user's Daily Battle Limit today (GET /arena/battles/quota).
+// `used` counts today's Battles (UTC) except Failed ones; `resets_at` is the
+// next 00:00 UTC. Admins are `exempt` and never refused.
+export interface BattleQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+  resets_at: string;
+  exempt: boolean;
+}
+
 // One side's Arena Model, revealed once the Battle is voted on.
 export interface BattleModel {
   id: string;
