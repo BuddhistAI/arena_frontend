@@ -22,6 +22,7 @@ import CreateChallenge from "./pages/CreateChallenge";
 import EditChallenge from "./pages/EditChallenge";
 import AdminArenaChallenges from "./pages/AdminArenaChallenges";
 import AdminArenaModels from "./pages/AdminArenaModels";
+import ZeroShotArena from "./pages/ZeroShotArena";
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
@@ -185,6 +186,8 @@ const App = () => {
                       <Route path="/arena/:challengeId/contribute" element={<ArenaContribute />} />
                       <Route path="/arena/:challengeId/contribute/:templateId" element={<ArenaTemplate />} />
                       <Route path="/arena/:challengeId/review" element={<ArenaReview />} />
+                      {/* The Zero-shot Arena, unlinked until launch (ticket 12 moves it to /arena). */}
+                      <Route path="/arena-next" element={<ZeroShotArena />} />
                       <Route
                         path="/leaderboards"
                         element={
