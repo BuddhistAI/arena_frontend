@@ -1,5 +1,6 @@
 import type {
   Battle,
+  BattleQuota,
   BattleStartRequest,
   BattleStarted,
   VoteResult,
@@ -13,8 +14,10 @@ const BASE = `${API_BASE_URL}/arena/battles`;
 
 // A refused Battle request: `status` is the HTTP status (401 signed out,
 // 400 empty or too-long text, 404 unknown, 409 Closed Arena Challenge or an
-// Open Battle to vote on first (`body.battle_id`), 503 the Arena cannot reach models), `message` the backend's detail and `body`
-// the whole JSON error body, for errors that carry more than a detail.
+// Open Battle to vote on first (`body.battle_id`), 429 Daily Battle Limit
+// reached (`body.limit`, `used`, `resets_at`), 503 the Arena cannot reach
+// models), `message` the backend's detail and `body` the whole JSON error
+// body, for errors that carry more than a detail.
 export class BattleRequestError extends Error {
   status: number;
   body: Record<string, unknown>;
@@ -34,6 +37,15 @@ export const openBattleIdOf = (error: unknown): string | null =>
   error.status === 409 &&
   typeof error.body.battle_id === "string"
     ? error.body.battle_id
+    : null;
+
+// When the Daily Battle Limit that refused a start (429) resets, or null for
+// any other error.
+export const dailyLimitResetOf = (error: unknown): string | null =>
+  error instanceof BattleRequestError &&
+  error.status === 429 &&
+  typeof error.body.resets_at === "string"
+    ? error.body.resets_at
     : null;
 
 const requestError = async (response: Response) => {
@@ -71,6 +83,9 @@ export const battlesApi = {
   // or null when there is none (204).
   open: async (): Promise<Battle | null> =>
     (await send<Battle | undefined>("/open", { method: "GET" })) ?? null,
+
+  // The signed-in user's Daily Battle Limit today.
+  quota: (): Promise<BattleQuota> => send("/quota", { method: "GET" }),
 
   // The starter's (or an admin's) view of one Battle.
   get: (id: string): Promise<Battle> => send(`/${id}`, { method: "GET" }),

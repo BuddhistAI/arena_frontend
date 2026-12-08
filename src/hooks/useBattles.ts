@@ -8,7 +8,12 @@ export const battleKeys = {
   all: ["battles"] as const,
   detail: (id: string) => [...battleKeys.all, "detail", id] as const,
   open: () => [...battleKeys.all, "open"] as const,
+  quota: () => [...battleKeys.all, "quota"] as const,
 };
+
+// While the limit is reached, how often the quota is asked for again, so
+// the Battle button comes back soon after 00:00 UTC.
+const QUOTA_POLL_AT_LIMIT_MS = 60_000;
 
 // How often a generating Battle is asked for again.
 export const BATTLE_POLL_INTERVAL_MS = 2000;
@@ -30,8 +35,37 @@ export const useStartBattle = () => {
   return useMutation({
     mutationFn: (request: BattleStartRequest) => battlesApi.start(request),
     retry: false,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: battleKeys.open() }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: battleKeys.open() });
+      queryClient.invalidateQueries({ queryKey: battleKeys.quota() });
+    },
   });
+};
+
+// The signed-in user's Daily Battle Limit today. A start or a Vote refreshes
+// it; so does a Battle failing (`useRefreshQuotaAfterFailure`).
+export const useBattleQuota = (enabled: boolean) =>
+  useQuery({
+    queryKey: battleKeys.quota(),
+    queryFn: battlesApi.quota,
+    enabled,
+    staleTime: 0,
+    retry: false,
+    refetchInterval: (query) => {
+      const quota = query.state.data;
+      return quota && !quota.exempt && quota.remaining === 0
+        ? QUOTA_POLL_AT_LIMIT_MS
+        : false;
+    },
+  });
+
+// A Failed Battle no longer counts toward the limit: refresh the quota once
+// it is shown (`battleId` is the Failed Battle's id).
+export const useRefreshQuotaAfterFailure = (battleId: string) => {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: battleKeys.quota() });
+  }, [queryClient, battleId]);
 };
 
 // The signed-in user's Open Battle, or null when there is none.
