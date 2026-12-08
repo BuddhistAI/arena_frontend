@@ -50,7 +50,13 @@ const ZeroShotArena = () => {
         )}
       </div>
 
-      {battleId && <BattleView key={battleId} battleId={battleId} />}
+      {battleId && (
+        <BattleView
+          key={battleId}
+          battleId={battleId}
+          onStarted={(id) => setSearchParams({ battle: id })}
+        />
+      )}
     </div>
   );
 };
