@@ -13,31 +13,31 @@ const BattleReveal = ({ battle, onNext }: { battle: Battle; onNext: () => void }
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-        {t("zeroShotArena.revealTitle")}
+        {t("arena.revealTitle")}
       </h3>
       <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.modelA")}
+            {t("arena.modelA")}
           </dt>
           <dd className="font-medium">{battle.model_a?.display_name}</dd>
         </div>
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.modelB")}
+            {t("arena.modelB")}
           </dt>
           <dd className="font-medium">{battle.model_b?.display_name}</dd>
         </div>
       </dl>
       {battle.result && (
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {t("zeroShotArena.youVoted", {
-            vote: t(`zeroShotArena.vote.${battle.result}`),
+          {t("arena.youVoted", {
+            vote: t(`arena.vote.${battle.result}`),
           })}
         </p>
       )}
       <button type="button" className={buttonClass} onClick={onNext}>
-        {t("zeroShotArena.nextBattle")}
+        {t("arena.nextBattle")}
         <ArrowRight className="w-4 h-4" />
       </button>
     </section>

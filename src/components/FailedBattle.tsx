@@ -41,7 +41,7 @@ const FailedBattle = ({ battle, onStarted }: FailedBattleProps) => {
   return (
     <div className="space-y-3">
       <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-        {t("zeroShotArena.failed")}
+        {t("arena.failed")}
       </p>
       {limitResetsAt ? (
         <DailyLimitReached resetsAt={limitResetsAt} />
@@ -60,8 +60,8 @@ const FailedBattle = ({ battle, onStarted }: FailedBattleProps) => {
       >
         <RotateCcw className="w-4 h-4" />
         {startMutation.isPending
-          ? t("zeroShotArena.starting")
-          : t("zeroShotArena.tryAgain")}
+          ? t("arena.starting")
+          : t("arena.tryAgain")}
       </button>
     </div>
   );

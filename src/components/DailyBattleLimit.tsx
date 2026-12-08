@@ -27,11 +27,11 @@ export const DailyLimitReached = ({ resetsAt }: { resetsAt: string }) => {
   const minutes = minutesLeft % 60;
   const time =
     hours > 0
-      ? t("zeroShotArena.resetsIn.hoursMinutes", { hours, minutes })
-      : t("zeroShotArena.resetsIn.minutes", { minutes });
+      ? t("arena.resetsIn.hoursMinutes", { hours, minutes })
+      : t("arena.resetsIn.minutes", { minutes });
   return (
     <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
-      {t("zeroShotArena.dailyLimitReached", { time })}
+      {t("arena.dailyLimitReached", { time })}
     </p>
   );
 };
@@ -44,7 +44,7 @@ export const BattlesLeft = ({ quota }: { quota: BattleQuota }) => {
   if (quota.remaining === 0) return <DailyLimitReached resetsAt={quota.resets_at} />;
   return (
     <p className="text-sm text-neutral-500 dark:text-neutral-400">
-      {t("zeroShotArena.battlesLeft", {
+      {t("arena.battlesLeft", {
         remaining: quota.remaining,
         limit: quota.limit,
       })}

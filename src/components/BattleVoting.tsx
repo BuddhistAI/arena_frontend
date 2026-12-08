@@ -16,7 +16,7 @@ const BattleVoting = ({ battleId }: { battleId: string }) => {
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-        {t("zeroShotArena.votePrompt")}
+        {t("arena.votePrompt")}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {RESULTS.map((result) => (
@@ -27,13 +27,13 @@ const BattleVoting = ({ battleId }: { battleId: string }) => {
             disabled={voteMutation.isPending}
             onClick={() => voteMutation.mutate(result)}
           >
-            {t(`zeroShotArena.vote.${result}`)}
+            {t(`arena.vote.${result}`)}
           </button>
         ))}
       </div>
       {voteMutation.isPending && (
         <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
-          {t("zeroShotArena.voting")}
+          {t("arena.voting")}
         </p>
       )}
       {voteMutation.isError && (

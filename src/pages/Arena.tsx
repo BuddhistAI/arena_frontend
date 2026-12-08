@@ -27,17 +27,17 @@ const Arena = () => {
     <div className="p-4 lg:p-6 max-w-5xl mx-auto space-y-6">
       <header>
         <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
-          {t("zeroShotArena.title")}
+          {t("arena.title")}
         </h1>
         <p className="text-neutral-600 dark:text-neutral-400 mt-1">
-          {t("zeroShotArena.subtitle")}
+          {t("arena.subtitle")}
         </p>
       </header>
 
       <div className={cardClass}>
         {arenaChallenges.isLoading ? (
           <p className="text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.loadingArenaChallenges")}
+            {t("arena.loadingArenaChallenges")}
           </p>
         ) : arenaChallenges.isError ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -45,7 +45,7 @@ const Arena = () => {
           </p>
         ) : live.length === 0 ? (
           <p className="text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.noLiveArenaChallenges")}
+            {t("arena.noLiveArenaChallenges")}
           </p>
         ) : (
           <BattleStartForm

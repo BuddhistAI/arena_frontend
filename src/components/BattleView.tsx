@@ -50,7 +50,7 @@ const BattleView = ({
         className="flex items-center gap-2 text-neutral-600 dark:text-neutral-300"
       >
         <Loader2 className="w-4 h-4 animate-spin" />
-        {t("zeroShotArena.generating")}
+        {t("arena.generating")}
       </div>
     );
   }
@@ -60,8 +60,8 @@ const BattleView = ({
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <Output label={t("zeroShotArena.modelA")} output={battle.data.output_a} />
-        <Output label={t("zeroShotArena.modelB")} output={battle.data.output_b} />
+        <Output label={t("arena.modelA")} output={battle.data.output_a} />
+        <Output label={t("arena.modelB")} output={battle.data.output_b} />
       </div>
       {battle.data.status === "voted" ? (
         <BattleReveal battle={battle.data} onNext={onNext} />

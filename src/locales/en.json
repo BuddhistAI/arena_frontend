@@ -327,7 +327,7 @@
     "rating": "Rating",
     "votes": "Votes"
   },
-  "zeroShotArena": {
+  "arena": {
     "title": "Arena",
     "subtitle": "Enter a text and compare two anonymous models' translations of it.",
     "loadingArenaChallenges": "Loading Arena Challenges...",

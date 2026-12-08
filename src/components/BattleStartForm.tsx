@@ -72,7 +72,7 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
     <form onSubmit={start} className="space-y-4">
       <div>
         <label htmlFor="battle-arena-challenge" className={labelClass}>
-          {t("zeroShotArena.arenaChallenge")}
+          {t("arena.arenaChallenge")}
         </label>
         <select
           id="battle-arena-challenge"
@@ -91,7 +91,7 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
 
       <div>
         <label htmlFor="battle-input-text" className={labelClass}>
-          {t("zeroShotArena.inputText")}
+          {t("arena.inputText")}
         </label>
         <textarea
           id="battle-input-text"
@@ -101,7 +101,7 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
             setText(event.target.value);
             setTouched(true);
           }}
-          placeholder={t("zeroShotArena.inputPlaceholder")}
+          placeholder={t("arena.inputPlaceholder")}
           aria-describedby="battle-input-counter"
           aria-invalid={tooLong || showEmpty}
         />
@@ -113,19 +113,19 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
               : "text-neutral-500 dark:text-neutral-400"
           }`}
         >
-          {t("zeroShotArena.counter", {
+          {t("arena.counter", {
             count: length,
             max: BATTLE_INPUT_MAX_CHARACTERS,
           })}
         </p>
         {showEmpty && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {t("zeroShotArena.emptyText")}
+            {t("arena.emptyText")}
           </p>
         )}
         {tooLong && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {t("zeroShotArena.tooLong", { max: BATTLE_INPUT_MAX_CHARACTERS })}
+            {t("arena.tooLong", { max: BATTLE_INPUT_MAX_CHARACTERS })}
           </p>
         )}
       </div>
@@ -143,14 +143,14 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
           <button type="submit" className={buttonClass} disabled={!canPress}>
             <Swords className="w-4 h-4" />
             {startMutation.isPending
-              ? t("zeroShotArena.starting")
-              : t("zeroShotArena.battle")}
+              ? t("arena.starting")
+              : t("arena.battle")}
           </button>
           {quota.data && <BattlesLeft quota={quota.data} />}
         </div>
       ) : (
         <button type="button" className={buttonClass} onClick={() => login(false)}>
-          {t("zeroShotArena.signInToBattle")}
+          {t("arena.signInToBattle")}
         </button>
       )}
     </form>
