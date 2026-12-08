@@ -309,7 +309,7 @@ const Leaderboards = () => {
                 {t("leaderboards.noArenaChallenges")}
               </p>
             ) : (
-              <ArenaLeaderboards challenges={arenaChallenges.data ?? []} />
+              <ArenaLeaderboards arenaChallenges={arenaChallenges.data ?? []} />
             )}
           </div>
         ) : (

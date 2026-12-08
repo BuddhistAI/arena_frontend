@@ -12,6 +12,8 @@ import {
   X,
 } from "lucide-react";
 import { useCurrentUser } from "../hooks/useUsers";
+import ArenaAccessDenied from "../components/ArenaAccessDenied";
+import { formatUtc } from "../utils/arena";
 import {
   useAddArenaModel,
   useArenaModelPool,
@@ -32,12 +34,8 @@ const neutralActionClass = `${actionClass} border-neutral-300 dark:border-neutra
 const errorClass =
   "p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300";
 
-// The backend sends UTC times without a zone suffix.
 const formatDate = (utc: string) =>
-  new Date(/[zZ]|[+-]\d\d:\d\d$/.test(utc) ? utc : `${utc}Z`).toLocaleDateString(
-    undefined,
-    { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }
-  );
+  formatUtc(utc, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
 const matchesSearch = (model: OpenRouterModel, search: string) => {
   const needle = search.trim().toLowerCase();
@@ -229,7 +227,7 @@ function ArenaModelRow({
               type="button"
               onClick={() => setNewName(null)}
               className={neutralActionClass}
-              aria-label={t("arenaModelPool.cancel")}
+              aria-label={t("common.cancel")}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -410,16 +408,7 @@ export default function AdminArenaModels() {
   }
 
   if (!isAdmin) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        <div className={`${errorClass} text-center`}>
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            {t("arenaModelPool.accessDenied")}
-          </h1>
-          <p>{t("arenaModelPool.adminOnly")}</p>
-        </div>
-      </div>
-    );
+    return <ArenaAccessDenied description={t("arenaModelPool.adminOnly")} />;
   }
 
   return (

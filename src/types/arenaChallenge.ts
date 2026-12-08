@@ -1,4 +1,5 @@
 // Arena Challenges of the Zero-shot Arena (backend /arena/challenges).
+import type { ArenaUsage } from "./arenaUsage";
 
 // Live accepts new Battles; Closed is final and keeps its Arena Leaderboard.
 export type ArenaChallengeStatus = "live" | "closed";
@@ -29,15 +30,6 @@ export interface TryPromptRequest {
   model_id: string;
   prompt: string;
   text: string;
-}
-
-// What one model call used, as OpenRouter accounted it.
-export interface ArenaUsage {
-  prompt_tokens: number;
-  completion_tokens: number;
-  cost_usd: string; // USD as a decimal string, e.g. "0.000109"
-  served_model: string; // the model that actually answered
-  provider: string;
 }
 
 export interface TryPromptResult {

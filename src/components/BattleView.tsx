@@ -5,11 +5,11 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
 
-const cardClass =
+const outputCardClass =
   "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-4 space-y-2";
 
 const Output = ({ label, output }: { label: string; output: string | null }) => (
-  <section className={cardClass}>
+  <section className={outputCardClass}>
     <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
       {label}
     </h3>
@@ -50,7 +50,7 @@ const BattleView = ({
         className="flex items-center gap-2 text-neutral-600 dark:text-neutral-300"
       >
         <Loader2 className="w-4 h-4 animate-spin" />
-        {t("zeroShotArena.generating")}
+        {t("arena.generating")}
       </div>
     );
   }
@@ -60,8 +60,8 @@ const BattleView = ({
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <Output label={t("zeroShotArena.modelA")} output={battle.data.output_a} />
-        <Output label={t("zeroShotArena.modelB")} output={battle.data.output_b} />
+        <Output label={t("arena.modelA")} output={battle.data.output_a} />
+        <Output label={t("arena.modelB")} output={battle.data.output_b} />
       </div>
       {battle.data.status === "voted" ? (
         <BattleReveal battle={battle.data} onNext={onNext} />

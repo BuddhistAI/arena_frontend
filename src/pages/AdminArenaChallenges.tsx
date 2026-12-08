@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
@@ -11,34 +10,17 @@ import {
   useRenameArenaChallenge,
 } from "../hooks/useArenaChallenges";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { getLanguageName } from "../utils/const";
+import { formatUtc, languageName } from "../utils/arena";
+import ArenaAccessDenied from "../components/ArenaAccessDenied";
+import ArenaStatusBadge from "../components/ArenaStatusBadge";
+import { cardClass } from "../components/arenaClasses";
 
-const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 const inputClass =
   "w-full px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 const actionClass =
   "inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 
-const language = (code: string) => getLanguageName(code) ?? code;
-
-const formatTime = (iso: string) =>
-  // Naive UTC from the backend.
-  new Date(`${iso}Z`).toLocaleString();
-
-const StatusBadge = ({ status }: { status: ArenaChallenge["status"] }) => {
-  const { t } = useTranslation();
-  const classes =
-    status === "live"
-      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-      : "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300";
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${classes}`}>
-      {t(`arenaAdmin.status.${status}`)}
-    </span>
-  );
-};
-
-const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
+const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
   const renameMutation = useRenameArenaChallenge();
   const closeMutation = useCloseArenaChallenge();
@@ -55,25 +37,25 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
 
   const saveName = () => {
     const name = newName?.trim();
-    if (!name || name === challenge.name) {
+    if (!name || name === arenaChallenge.name) {
       setNewName(null);
       return;
     }
     renameMutation.mutate(
-      { id: challenge.id, name },
+      { id: arenaChallenge.id, name },
       { onSuccess: () => setNewName(null) }
     );
   };
 
   const close = () => {
-    if (window.confirm(t("arenaAdmin.closeConfirm", { name: challenge.name }))) {
-      closeMutation.mutate(challenge.id);
+    if (window.confirm(t("arenaAdmin.closeConfirm", { name: arenaChallenge.name }))) {
+      closeMutation.mutate(arenaChallenge.id);
     }
   };
 
   const remove = () => {
-    if (window.confirm(t("arenaAdmin.deleteConfirm", { name: challenge.name }))) {
-      deleteMutation.mutate(challenge.id);
+    if (window.confirm(t("arenaAdmin.deleteConfirm", { name: arenaChallenge.name }))) {
+      deleteMutation.mutate(arenaChallenge.id);
     }
   };
 
@@ -84,9 +66,9 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
           {newName === null ? (
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-neutral-800 dark:text-neutral-100">
-                {challenge.name}
+                {arenaChallenge.name}
               </h3>
-              <StatusBadge status={challenge.status} />
+              <ArenaStatusBadge status={arenaChallenge.status} />
             </div>
           ) : (
             <form
@@ -115,18 +97,18 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
                 type="button"
                 onClick={() => setNewName(null)}
                 className={`${actionClass} border-neutral-300 text-neutral-600 dark:text-neutral-300`}
-                aria-label={t("arenaAdmin.cancel")}
+                aria-label={t("common.cancel")}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </form>
           )}
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-            {language(challenge.source_language)} →{" "}
-            {language(challenge.target_language)} ·{" "}
-            {t("arenaAdmin.createdAt", { time: formatTime(challenge.created_at) })}
-            {challenge.closed_at &&
-              ` · ${t("arenaAdmin.closedAt", { time: formatTime(challenge.closed_at) })}`}
+            {languageName(arenaChallenge.source_language)} →{" "}
+            {languageName(arenaChallenge.target_language)} ·{" "}
+            {t("arenaAdmin.createdAt", { time: formatUtc(arenaChallenge.created_at) })}
+            {arenaChallenge.closed_at &&
+              ` · ${t("arenaAdmin.closedAt", { time: formatUtc(arenaChallenge.closed_at) })}`}
           </p>
           <button
             type="button"
@@ -137,7 +119,7 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
           </button>
           {showPrompt && (
             <pre className="mt-2 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-200 whitespace-pre-wrap font-mono">
-              {challenge.prompt}
+              {arenaChallenge.prompt}
             </pre>
           )}
         </div>
@@ -145,14 +127,14 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setNewName(challenge.name)}
+            onClick={() => setNewName(arenaChallenge.name)}
             disabled={busy || newName !== null}
             className={`${actionClass} border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`}
           >
             <Pencil className="w-3.5 h-3.5 mr-1" />
             {t("arenaAdmin.rename")}
           </button>
-          {challenge.status === "live" && (
+          {arenaChallenge.status === "live" && (
             <button
               type="button"
               onClick={close}
@@ -187,9 +169,8 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
 // Close and Delete.
 const AdminArenaChallenges = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
-  const { data: challenges = [], isLoading, error } = useArenaChallenges();
+  const { data: arenaChallenges = [], isLoading, error } = useArenaChallenges();
   const isAdmin = currentUserData?.data?.role === "admin";
 
   if (userLoading) {
@@ -197,24 +178,7 @@ const AdminArenaChallenges = () => {
   }
 
   if (!isAdmin) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            {t("arenaAdmin.accessDenied")}
-          </h1>
-          <p className="text-red-700 dark:text-red-300">
-            {t("arenaAdmin.accessDeniedDesc")}
-          </p>
-          <button
-            onClick={() => navigate("/")}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-          >
-            {t("arenaAdmin.goHome")}
-          </button>
-        </div>
-      </div>
-    );
+    return <ArenaAccessDenied description={t("arenaAdmin.accessDeniedDesc")} />;
   }
 
   return (
@@ -240,17 +204,17 @@ const AdminArenaChallenges = () => {
           {t("arenaAdmin.listTitle")}
         </h2>
         {isLoading ? (
-          <p className="text-sm text-neutral-500 mt-4">{t("arenaAdmin.loading")}</p>
+          <p className="text-sm text-neutral-500 mt-4">{t("arena.loadingArenaChallenges")}</p>
         ) : error ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400 mt-4">
             {t("arenaAdmin.loadFailed")}
           </p>
-        ) : challenges.length === 0 ? (
-          <p className="text-sm text-neutral-500 mt-4">{t("arenaAdmin.empty")}</p>
+        ) : arenaChallenges.length === 0 ? (
+          <p className="text-sm text-neutral-500 mt-4">{t("arena.noArenaChallenges")}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
-            {challenges.map((challenge) => (
-              <ArenaChallengeRow key={challenge.id} challenge={challenge} />
+            {arenaChallenges.map((arenaChallenge) => (
+              <ArenaChallengeRow key={arenaChallenge.id} arenaChallenge={arenaChallenge} />
             ))}
           </ul>
         )}

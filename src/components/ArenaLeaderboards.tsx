@@ -1,42 +1,33 @@
 import { useTranslation } from "react-i18next";
 import { useArenaLeaderboard } from "../hooks/useArenaLeaderboard";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { getLanguageName } from "../utils/const";
+import { languageName } from "../utils/arena";
+import ArenaStatusBadge from "./ArenaStatusBadge";
+import { cardClass } from "./arenaClasses";
 
-const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 const cellClass = "py-2 pr-4";
 
-const language = (code: string) => getLanguageName(code) ?? code;
-
-const ArenaLeaderboard = ({ challenge }: { challenge: ArenaChallenge }) => {
+const ArenaLeaderboard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
-  const leaderboard = useArenaLeaderboard(challenge.id);
+  const leaderboard = useArenaLeaderboard(arenaChallenge.id);
   const entries = leaderboard.data ?? [];
-  const closed = challenge.status === "closed";
+  const closed = arenaChallenge.status === "closed";
 
   return (
-    <section className={cardClass} aria-labelledby={`leaderboard-${challenge.id}`}>
+    <section className={cardClass} aria-labelledby={`leaderboard-${arenaChallenge.id}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
         <h3
-          id={`leaderboard-${challenge.id}`}
+          id={`leaderboard-${arenaChallenge.id}`}
           className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
         >
-          {challenge.name}
+          {arenaChallenge.name}
         </h3>
-        <span
-          className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-            closed
-              ? "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300"
-              : "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-          }`}
-        >
-          {t(`arenaLeaderboard.status.${challenge.status}`)}
-        </span>
+        <ArenaStatusBadge status={arenaChallenge.status} />
       </div>
       <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
         {t("arenaLeaderboard.languages", {
-          source: language(challenge.source_language),
-          target: language(challenge.target_language),
+          source: languageName(arenaChallenge.source_language),
+          target: languageName(arenaChallenge.target_language),
         })}
         {closed && ` · ${t("arenaLeaderboard.closedNote")}`}
       </p>
@@ -86,13 +77,13 @@ const ArenaLeaderboard = ({ challenge }: { challenge: ArenaChallenge }) => {
 // The Arena Leaderboard of every Arena Challenge, Live ones first. A Closed
 // Arena Challenge takes no Battles, so its Arena Leaderboard is all the
 // Arena page shows of it.
-const ArenaLeaderboards = ({ challenges }: { challenges: ArenaChallenge[] }) => {
+const ArenaLeaderboards = ({ arenaChallenges }: { arenaChallenges: ArenaChallenge[] }) => {
   const { t } = useTranslation();
-  if (challenges.length === 0) return null;
+  if (arenaChallenges.length === 0) return null;
 
   const ordered = [
-    ...challenges.filter((c) => c.status === "live"),
-    ...challenges.filter((c) => c.status === "closed"),
+    ...arenaChallenges.filter((c) => c.status === "live"),
+    ...arenaChallenges.filter((c) => c.status === "closed"),
   ];
 
   return (
@@ -100,8 +91,8 @@ const ArenaLeaderboards = ({ challenges }: { challenges: ArenaChallenge[] }) => 
       <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
         {t("arenaLeaderboard.title")}
       </h2>
-      {ordered.map((challenge) => (
-        <ArenaLeaderboard key={challenge.id} challenge={challenge} />
+      {ordered.map((arenaChallenge) => (
+        <ArenaLeaderboard key={arenaChallenge.id} arenaChallenge={arenaChallenge} />
       ))}
     </div>
   );

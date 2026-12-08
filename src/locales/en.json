@@ -315,27 +315,25 @@
   "arenaLeaderboard": {
     "title": "Arena Leaderboards",
     "languages": "{{source}} to {{target}}",
-    "status": {
-      "live": "Live",
-      "closed": "Closed"
-    },
     "closedNote": "Closed: no new Battles, final results",
     "loading": "Loading the Arena Leaderboard...",
     "empty": "No Votes yet.",
     "rank": "#",
-    "model": "Model",
+    "model": "Arena Model",
     "rating": "Rating",
     "votes": "Votes"
   },
-  "zeroShotArena": {
+  "arena": {
     "title": "Arena",
     "subtitle": "Enter a text and compare two anonymous models' translations of it.",
-    "loadingChallenges": "Loading Arena Challenges...",
-    "noLiveChallenges": "No Arena Challenge is open for Battles right now.",
+    "loadingArenaChallenges": "Loading Arena Challenges...",
+    "noArenaChallenges": "No Arena Challenges yet.",
+    "noLiveArenaChallenges": "No Arena Challenge is open for Battles right now.",
     "arenaChallenge": "Arena Challenge",
     "inputText": "Text to translate",
     "inputPlaceholder": "Paste or type the text you want translated.",
     "counter": "{{count}} / {{max}} characters",
+    "emptyText": "Enter a text to translate.",
     "tooLong": "The text is too long: a Battle takes at most {{max}} characters.",
     "battle": "Battle",
     "starting": "Starting...",
@@ -345,6 +343,7 @@
     "tryAgain": "Try again",
     "modelA": "Model A",
     "modelB": "Model B",
+    "servedBy": "Served by {{model}} via {{provider}}",
     "votePrompt": "Which translation is better?",
     "vote": {
       "a": "A is better",
@@ -361,14 +360,22 @@
     "resetsIn": {
       "hoursMinutes": "{{hours}}h {{minutes}}m",
       "minutes": "{{minutes}}m"
-    }
+    },
+    "status": {
+      "live": "Live",
+      "closed": "Closed",
+      "generating": "Generating",
+      "ready": "Ready",
+      "voted": "Voted",
+      "failed": "Failed"
+    },
+    "accessDenied": "Access Denied",
+    "goHome": "Go to Home"
   },
   "arenaAdmin": {
     "title": "Arena Challenges",
     "subtitle": "Language pairs of the Zero-shot Arena, each with one Arena Prompt.",
-    "accessDenied": "Access Denied",
     "accessDeniedDesc": "You need admin privileges to manage Arena Challenges.",
-    "goHome": "Go to Home",
     "createTitle": "Create an Arena Challenge",
     "name": "Name",
     "namePlaceholder": "e.g. Tibetan to English",
@@ -380,20 +387,13 @@
     "create": "Create (Live at once)",
     "creating": "Creating...",
     "listTitle": "All Arena Challenges",
-    "loading": "Loading Arena Challenges...",
     "loadFailed": "Could not load the Arena Challenges.",
-    "empty": "No Arena Challenges yet.",
-    "status": {
-      "live": "Live",
-      "closed": "Closed"
-    },
     "createdAt": "created {{time}}",
     "closedAt": "closed {{time}}",
     "showPrompt": "Show prompt",
     "hidePrompt": "Hide prompt",
     "rename": "Rename",
     "saveName": "Save name",
-    "cancel": "Cancel",
     "close": "Close",
     "closeConfirm": "Close \"{{name}}\"? It will accept no new Battles, and this cannot be undone. Its Arena Leaderboard stays visible.",
     "delete": "Delete",
@@ -414,7 +414,6 @@
       "output": "Output",
       "tokens": "{{prompt}} prompt + {{completion}} completion tokens",
       "cost": "${{cost}}",
-      "servedBy": "served by {{model}} via {{provider}}",
       "promptChanged": "The prompt has changed since this run."
     }
   },
@@ -455,36 +454,23 @@
     "actions": "Actions",
     "rename": "Rename",
     "saveName": "Save name",
-    "cancel": "Cancel",
     "disable": "Disable",
     "enable": "Enable",
     "removedByOpenRouter": "Removed by OpenRouter",
     "removedByOpenRouterHint": "OpenRouter no longer lists this model, so Battles that draw it will fail. Disable it to take it out of new Battles.",
     "openRouterCheckFailed": "Could not check which models OpenRouter still lists: {{error}}",
-    "accessDenied": "Access Denied",
     "adminOnly": "You need admin privileges to manage the Arena Model Pool."
   },
   "arenaBattles": {
     "title": "Arena Battles",
     "subtitle": "Every Battle of an Arena Challenge, with both Arena Models, outputs, errors and cost. Battles are private: only their starter and admins can read them.",
-    "accessDenied": "Access Denied",
     "accessDeniedDesc": "You need admin privileges to see Arena Battles.",
-    "goHome": "Go to Home",
-    "arenaChallenge": "Arena Challenge",
-    "loadingChallenges": "Loading Arena Challenges...",
-    "noChallenges": "No Arena Challenges yet.",
     "refresh": "Refresh",
     "loading": "Loading Battles...",
     "loadFailed": "Could not load the Battles: {{error}}",
     "empty": "No Battles in this Arena Challenge yet.",
     "count_one": "{{count}} Battle, newest first",
     "count_other": "{{count}} Battles, newest first",
-    "status": {
-      "generating": "Generating",
-      "ready": "Ready",
-      "voted": "Voted",
-      "failed": "Failed"
-    },
     "result": {
       "a": "Voted: A is better",
       "b": "Voted: B is better",
@@ -494,11 +480,8 @@
     "totalCost": "${{cost}} total",
     "input": "Input",
     "error": "Error: {{error}}",
-    "modelA": "Model A",
-    "modelB": "Model B",
     "noOutput": "No output",
     "noUsage": "No usage recorded",
-    "usage": "{{prompt}} prompt + {{completion}} completion tokens, ${{cost}}",
-    "servedBy": "Served by {{model}} via {{provider}}"
+    "usage": "{{prompt}} prompt + {{completion}} completion tokens, ${{cost}}"
   }
 }
