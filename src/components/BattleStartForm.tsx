@@ -6,7 +6,7 @@ import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
 import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
-import { getLanguageName } from "../utils/const";
+import { languageName } from "../utils/arena";
 import { BattlesLeft } from "./DailyBattleLimit";
 
 const inputClass =
@@ -15,8 +15,6 @@ const labelClass =
   "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 const buttonClass =
   "inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed";
-
-const language = (code: string) => getLanguageName(code) ?? code;
 
 interface BattleStartFormProps {
   // The Live Arena Challenges a Battle can be started in.
@@ -82,8 +80,8 @@ const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) =
         >
           {arenaChallenges.map((arenaChallenge) => (
             <option key={arenaChallenge.id} value={arenaChallenge.id}>
-              {arenaChallenge.name} ({language(arenaChallenge.source_language)} →{" "}
-              {language(arenaChallenge.target_language)})
+              {arenaChallenge.name} ({languageName(arenaChallenge.source_language)} →{" "}
+              {languageName(arenaChallenge.target_language)})
             </option>
           ))}
         </select>

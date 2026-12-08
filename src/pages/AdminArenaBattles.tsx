@@ -1,41 +1,23 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useArenaChallengeBattles } from "../hooks/useBattleOversight";
+import ArenaAccessDenied from "../components/ArenaAccessDenied";
+import ArenaStatusBadge from "../components/ArenaStatusBadge";
+import { cardClass } from "../components/arenaClasses";
+import { formatUtc } from "../utils/arena";
 import type { ArenaUsage } from "../types/arenaChallenge";
 import type {
   BattleAdminView,
   BattleModel,
-  BattleStatus,
 } from "../types/battle";
 
-const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 const selectClass =
   "px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 const textBoxClass =
   "whitespace-pre-wrap break-words text-sm text-neutral-800 dark:text-neutral-100 bg-neutral-50 dark:bg-neutral-900/40 rounded-md p-3 max-h-48 overflow-y-auto";
-
-const formatTime = (iso: string) =>
-  // Naive UTC from the backend.
-  new Date(`${iso}Z`).toLocaleString();
-
-const STATUS_CLASSES: Record<BattleStatus, string> = {
-  generating: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  ready: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  voted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  failed: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-};
-
-const StatusBadge = ({ status }: { status: BattleStatus }) => {
-  const { t } = useTranslation();
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_CLASSES[status]}`}>
-      {t(`arenaBattles.status.${status}`)}
-    </span>
-  );
-};
 
 const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
   const { t } = useTranslation();
@@ -50,7 +32,7 @@ const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
         cost: usage.cost_usd,
       })}
       <br />
-      {t("arenaBattles.servedBy", {
+      {t("arena.servedBy", {
         model: usage.served_model,
         provider: usage.provider,
       })}
@@ -102,13 +84,13 @@ const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
   return (
     <li className="py-5 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <StatusBadge status={battle.status} />
+        <ArenaStatusBadge status={battle.status} />
         {battle.result && (
           <span className="text-neutral-700 dark:text-neutral-200">
             {t(`arenaBattles.result.${battle.result}`)}
           </span>
         )}
-        <span className="text-neutral-500">{formatTime(battle.created_at)}</span>
+        <span className="text-neutral-500">{formatUtc(battle.created_at)}</span>
         <span className="text-neutral-500 font-mono break-all">{battle.user_id}</span>
         <span className="text-neutral-500">
           {t("arenaBattles.totalCost", { cost: totalCost(battle).toFixed(6) })}
@@ -128,13 +110,13 @@ const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <Side
-          label={t("arenaBattles.modelA")}
+          label={t("arena.modelA")}
           model={battle.model_a}
           output={battle.output_a}
           usage={battle.usage_a}
         />
         <Side
-          label={t("arenaBattles.modelB")}
+          label={t("arena.modelB")}
           model={battle.model_b}
           output={battle.output_b}
           usage={battle.usage_b}
@@ -149,7 +131,6 @@ const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
 // Arena Challenge is the `?challenge=` search param.
 const AdminArenaBattles = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
   const isAdmin = currentUserData?.data?.role === "admin";
@@ -168,24 +149,7 @@ const AdminArenaBattles = () => {
   }
 
   if (!isAdmin) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            {t("arenaBattles.accessDenied")}
-          </h1>
-          <p className="text-red-700 dark:text-red-300">
-            {t("arenaBattles.accessDeniedDesc")}
-          </p>
-          <button
-            onClick={() => navigate("/")}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-          >
-            {t("arenaBattles.goHome")}
-          </button>
-        </div>
-      </div>
-    );
+    return <ArenaAccessDenied description={t("arenaBattles.accessDeniedDesc")} />;
   }
 
   return (
@@ -201,16 +165,16 @@ const AdminArenaBattles = () => {
 
       <section className={cardClass}>
         {arenaChallengesLoading ? (
-          <p className="text-sm text-neutral-500">{t("arenaBattles.loadingArenaChallenges")}</p>
+          <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
         ) : arenaChallenges.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t("arenaBattles.noArenaChallenges")}</p>
+          <p className="text-sm text-neutral-500">{t("arena.noArenaChallenges")}</p>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <label
               htmlFor="arena-battles-challenge"
               className="text-sm font-medium text-neutral-700 dark:text-neutral-200"
             >
-              {t("arenaBattles.arenaChallenge")}
+              {t("arena.arenaChallenge")}
             </label>
             <select
               id="arena-battles-challenge"
@@ -220,7 +184,7 @@ const AdminArenaBattles = () => {
             >
               {arenaChallenges.map((arenaChallenge) => (
                 <option key={arenaChallenge.id} value={arenaChallenge.id}>
-                  {arenaChallenge.name} ({t(`arenaAdmin.status.${arenaChallenge.status}`)})
+                  {arenaChallenge.name} ({t(`arena.status.${arenaChallenge.status}`)})
                 </option>
               ))}
             </select>

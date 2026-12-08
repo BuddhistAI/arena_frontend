@@ -5,8 +5,7 @@ import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useResumeOpenBattle } from "../hooks/useBattles";
 import ArenaLeaderboards from "../components/ArenaLeaderboards";
-
-const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
+import { cardClass } from "../components/arenaClasses";
 
 // The Zero-shot Arena at /arena: start a Battle in a Live Arena Challenge and
 // compare two anonymous translations. The current Battle's id is kept in the

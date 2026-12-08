@@ -5,11 +5,11 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
 
-const cardClass =
+const outputCardClass =
   "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-4 space-y-2";
 
 const Output = ({ label, output }: { label: string; output: string | null }) => (
-  <section className={cardClass}>
+  <section className={outputCardClass}>
     <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
       {label}
     </h3>

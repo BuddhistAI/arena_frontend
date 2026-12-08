@@ -141,7 +141,7 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
             {" · "}
             {t("arenaAdmin.tryPrompt.cost", { cost: result.usage.cost_usd })}
             {" · "}
-            {t("arenaAdmin.tryPrompt.servedBy", {
+            {t("arena.servedBy", {
               model: result.usage.served_model,
               provider: result.usage.provider,
             })}
