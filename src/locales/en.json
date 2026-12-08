@@ -519,6 +519,15 @@
     "added": "Added",
     "enabled": "Enabled",
     "disabled": "Disabled",
+    "actions": "Actions",
+    "rename": "Rename",
+    "saveName": "Save name",
+    "cancel": "Cancel",
+    "disable": "Disable",
+    "enable": "Enable",
+    "removedByOpenRouter": "Removed by OpenRouter",
+    "removedByOpenRouterHint": "OpenRouter no longer lists this model, so Battles that draw it will fail. Disable it to take it out of new Battles.",
+    "openRouterCheckFailed": "Could not check which models OpenRouter still lists: {{error}}",
     "accessDenied": "Access Denied",
     "adminOnly": "You need admin privileges to manage the Arena Model Pool."
   }
