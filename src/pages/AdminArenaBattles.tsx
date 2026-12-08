@@ -153,15 +153,15 @@ const AdminArenaBattles = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
   const isAdmin = currentUserData?.data?.role === "admin";
-  const { data: challenges = [], isLoading: challengesLoading } = useArenaChallenges();
-  const challengeId = searchParams.get("challenge") ?? challenges[0]?.id ?? null;
+  const { data: arenaChallenges = [], isLoading: arenaChallengesLoading } = useArenaChallenges();
+  const arenaChallengeId = searchParams.get("challenge") ?? arenaChallenges[0]?.id ?? null;
   const {
     data: battles = [],
     isLoading,
     isFetching,
     error,
     refetch,
-  } = useArenaChallengeBattles(challengeId, isAdmin);
+  } = useArenaChallengeBattles(arenaChallengeId, isAdmin);
 
   if (userLoading) {
     return null;
@@ -200,10 +200,10 @@ const AdminArenaBattles = () => {
       </div>
 
       <section className={cardClass}>
-        {challengesLoading ? (
-          <p className="text-sm text-neutral-500">{t("arenaBattles.loadingChallenges")}</p>
-        ) : challenges.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t("arenaBattles.noChallenges")}</p>
+        {arenaChallengesLoading ? (
+          <p className="text-sm text-neutral-500">{t("arenaBattles.loadingArenaChallenges")}</p>
+        ) : arenaChallenges.length === 0 ? (
+          <p className="text-sm text-neutral-500">{t("arenaBattles.noArenaChallenges")}</p>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <label
@@ -214,13 +214,13 @@ const AdminArenaBattles = () => {
             </label>
             <select
               id="arena-battles-challenge"
-              value={challengeId ?? ""}
+              value={arenaChallengeId ?? ""}
               onChange={(e) => setSearchParams({ challenge: e.target.value })}
               className={selectClass}
             >
-              {challenges.map((challenge) => (
-                <option key={challenge.id} value={challenge.id}>
-                  {challenge.name} ({t(`arenaAdmin.status.${challenge.status}`)})
+              {arenaChallenges.map((arenaChallenge) => (
+                <option key={arenaChallenge.id} value={arenaChallenge.id}>
+                  {arenaChallenge.name} ({t(`arenaAdmin.status.${arenaChallenge.status}`)})
                 </option>
               ))}
             </select>
@@ -236,7 +236,7 @@ const AdminArenaBattles = () => {
           </div>
         )}
 
-        {challengeId !== null && (
+        {arenaChallengeId !== null && (
           <div className="mt-4">
             {isLoading ? (
               <p className="text-sm text-neutral-500">{t("arenaBattles.loading")}</p>

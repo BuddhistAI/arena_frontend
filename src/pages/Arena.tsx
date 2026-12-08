@@ -14,14 +14,14 @@ const cardClass = "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6";
 // the user's Open Battle, if any.
 const Arena = () => {
   const { t } = useTranslation();
-  const challenges = useArenaChallenges();
+  const arenaChallenges = useArenaChallenges();
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
   useResumeOpenBattle(battleId !== null, (id) =>
     setSearchParams({ battle: id }, { replace: true })
   );
 
-  const live = (challenges.data ?? []).filter((c) => c.status === "live");
+  const live = (arenaChallenges.data ?? []).filter((c) => c.status === "live");
 
   return (
     <div className="p-4 lg:p-6 max-w-5xl mx-auto space-y-6">
@@ -35,21 +35,21 @@ const Arena = () => {
       </header>
 
       <div className={cardClass}>
-        {challenges.isLoading ? (
+        {arenaChallenges.isLoading ? (
           <p className="text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.loadingChallenges")}
+            {t("zeroShotArena.loadingArenaChallenges")}
           </p>
-        ) : challenges.isError ? (
+        ) : arenaChallenges.isError ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {challenges.error.message}
+            {arenaChallenges.error.message}
           </p>
         ) : live.length === 0 ? (
           <p className="text-neutral-500 dark:text-neutral-400">
-            {t("zeroShotArena.noLiveChallenges")}
+            {t("zeroShotArena.noLiveArenaChallenges")}
           </p>
         ) : (
           <BattleStartForm
-            challenges={live}
+            arenaChallenges={live}
             onStarted={(id) => setSearchParams({ battle: id })}
           />
         )}
@@ -67,7 +67,7 @@ const Arena = () => {
         />
       )}
 
-      <ArenaLeaderboards challenges={challenges.data ?? []} />
+      <ArenaLeaderboards arenaChallenges={arenaChallenges.data ?? []} />
     </div>
   );
 };

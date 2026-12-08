@@ -38,7 +38,7 @@ const StatusBadge = ({ status }: { status: ArenaChallenge["status"] }) => {
   );
 };
 
-const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
+const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
   const renameMutation = useRenameArenaChallenge();
   const closeMutation = useCloseArenaChallenge();
@@ -55,25 +55,25 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
 
   const saveName = () => {
     const name = newName?.trim();
-    if (!name || name === challenge.name) {
+    if (!name || name === arenaChallenge.name) {
       setNewName(null);
       return;
     }
     renameMutation.mutate(
-      { id: challenge.id, name },
+      { id: arenaChallenge.id, name },
       { onSuccess: () => setNewName(null) }
     );
   };
 
   const close = () => {
-    if (window.confirm(t("arenaAdmin.closeConfirm", { name: challenge.name }))) {
-      closeMutation.mutate(challenge.id);
+    if (window.confirm(t("arenaAdmin.closeConfirm", { name: arenaChallenge.name }))) {
+      closeMutation.mutate(arenaChallenge.id);
     }
   };
 
   const remove = () => {
-    if (window.confirm(t("arenaAdmin.deleteConfirm", { name: challenge.name }))) {
-      deleteMutation.mutate(challenge.id);
+    if (window.confirm(t("arenaAdmin.deleteConfirm", { name: arenaChallenge.name }))) {
+      deleteMutation.mutate(arenaChallenge.id);
     }
   };
 
@@ -84,9 +84,9 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
           {newName === null ? (
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-neutral-800 dark:text-neutral-100">
-                {challenge.name}
+                {arenaChallenge.name}
               </h3>
-              <StatusBadge status={challenge.status} />
+              <StatusBadge status={arenaChallenge.status} />
             </div>
           ) : (
             <form
@@ -122,11 +122,11 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
             </form>
           )}
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-            {language(challenge.source_language)} →{" "}
-            {language(challenge.target_language)} ·{" "}
-            {t("arenaAdmin.createdAt", { time: formatTime(challenge.created_at) })}
-            {challenge.closed_at &&
-              ` · ${t("arenaAdmin.closedAt", { time: formatTime(challenge.closed_at) })}`}
+            {language(arenaChallenge.source_language)} →{" "}
+            {language(arenaChallenge.target_language)} ·{" "}
+            {t("arenaAdmin.createdAt", { time: formatTime(arenaChallenge.created_at) })}
+            {arenaChallenge.closed_at &&
+              ` · ${t("arenaAdmin.closedAt", { time: formatTime(arenaChallenge.closed_at) })}`}
           </p>
           <button
             type="button"
@@ -137,7 +137,7 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
           </button>
           {showPrompt && (
             <pre className="mt-2 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-200 whitespace-pre-wrap font-mono">
-              {challenge.prompt}
+              {arenaChallenge.prompt}
             </pre>
           )}
         </div>
@@ -145,14 +145,14 @@ const ArenaChallengeRow = ({ challenge }: { challenge: ArenaChallenge }) => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setNewName(challenge.name)}
+            onClick={() => setNewName(arenaChallenge.name)}
             disabled={busy || newName !== null}
             className={`${actionClass} border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`}
           >
             <Pencil className="w-3.5 h-3.5 mr-1" />
             {t("arenaAdmin.rename")}
           </button>
-          {challenge.status === "live" && (
+          {arenaChallenge.status === "live" && (
             <button
               type="button"
               onClick={close}
@@ -189,7 +189,7 @@ const AdminArenaChallenges = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
-  const { data: challenges = [], isLoading, error } = useArenaChallenges();
+  const { data: arenaChallenges = [], isLoading, error } = useArenaChallenges();
   const isAdmin = currentUserData?.data?.role === "admin";
 
   if (userLoading) {
@@ -245,12 +245,12 @@ const AdminArenaChallenges = () => {
           <p role="alert" className="text-sm text-red-600 dark:text-red-400 mt-4">
             {t("arenaAdmin.loadFailed")}
           </p>
-        ) : challenges.length === 0 ? (
+        ) : arenaChallenges.length === 0 ? (
           <p className="text-sm text-neutral-500 mt-4">{t("arenaAdmin.empty")}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
-            {challenges.map((challenge) => (
-              <ArenaChallengeRow key={challenge.id} challenge={challenge} />
+            {arenaChallenges.map((arenaChallenge) => (
+              <ArenaChallengeRow key={arenaChallenge.id} arenaChallenge={arenaChallenge} />
             ))}
           </ul>
         )}

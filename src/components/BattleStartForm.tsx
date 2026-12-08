@@ -20,7 +20,7 @@ const language = (code: string) => getLanguageName(code) ?? code;
 
 interface BattleStartFormProps {
   // The Live Arena Challenges a Battle can be started in.
-  challenges: ArenaChallenge[];
+  arenaChallenges: ArenaChallenge[];
   // Called with the new Battle's id once it is queued, or with the user's
   // Open Battle's id when the start is refused for it, to show that one.
   onStarted: (battleId: string) => void;
@@ -30,18 +30,18 @@ interface BattleStartFormProps {
 // visitors see the form with a "Sign in to battle" button instead. Signed-in
 // users (not admins) see how many Battles they have left today; at the
 // Daily Battle Limit the button is disabled until the reset.
-const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
+const BattleStartForm = ({ arenaChallenges, onStarted }: BattleStartFormProps) => {
   const { t } = useTranslation();
   const { isAuthenticated, login } = useAuth();
   const startMutation = useStartBattle();
   const quota = useBattleQuota(isAuthenticated);
-  const [challengeId, setChallengeId] = useState("");
+  const [arenaChallengeId, setArenaChallengeId] = useState("");
   const [text, setText] = useState("");
   // Set once the user has typed or pressed Battle, so an empty text is
   // flagged then and not on a fresh form.
   const [touched, setTouched] = useState(false);
 
-  const selectedId = challengeId || challenges[0]?.id || "";
+  const selectedId = arenaChallengeId || arenaChallenges[0]?.id || "";
   const length = text.length;
   const tooLong = length > BATTLE_INPUT_MAX_CHARACTERS;
   const empty = text.trim() === "";
@@ -78,12 +78,12 @@ const BattleStartForm = ({ challenges, onStarted }: BattleStartFormProps) => {
           id="battle-arena-challenge"
           className={inputClass}
           value={selectedId}
-          onChange={(event) => setChallengeId(event.target.value)}
+          onChange={(event) => setArenaChallengeId(event.target.value)}
         >
-          {challenges.map((challenge) => (
-            <option key={challenge.id} value={challenge.id}>
-              {challenge.name} ({language(challenge.source_language)} →{" "}
-              {language(challenge.target_language)})
+          {arenaChallenges.map((arenaChallenge) => (
+            <option key={arenaChallenge.id} value={arenaChallenge.id}>
+              {arenaChallenge.name} ({language(arenaChallenge.source_language)} →{" "}
+              {language(arenaChallenge.target_language)})
             </option>
           ))}
         </select>
