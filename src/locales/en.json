@@ -445,6 +445,7 @@
     "signInToBattle": "Sign in to battle",
     "generating": "Generating both translations...",
     "failed": "This battle could not be generated. It does not count toward your daily limit.",
+    "tryAgain": "Try again",
     "modelA": "Model A",
     "modelB": "Model B"
   },
