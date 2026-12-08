@@ -1,5 +1,5 @@
 // Battles of the Zero-shot Arena (backend /arena/battles).
-import type { ArenaUsage } from "./arenaChallenge";
+import type { ArenaUsage } from "./arenaUsage";
 
 // generating -> ready -> voted, or generating -> failed. An Open Battle is
 // generating or ready.

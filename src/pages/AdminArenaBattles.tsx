@@ -8,7 +8,7 @@ import ArenaAccessDenied from "../components/ArenaAccessDenied";
 import ArenaStatusBadge from "../components/ArenaStatusBadge";
 import { cardClass } from "../components/arenaClasses";
 import { formatUtc } from "../utils/arena";
-import type { ArenaUsage } from "../types/arenaChallenge";
+import type { ArenaUsage } from "../types/arenaUsage";
 import type {
   BattleAdminView,
   BattleModel,
