@@ -32,7 +32,8 @@
     "login": "Login",
     "logout": "Logout",
     "documentation": "Documentation",
-    "createChallenge": "Create Challenge"
+    "createChallenge": "Create Challenge",
+    "arenaChallenges": "Arena Challenges"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -427,6 +428,42 @@
     "copyFailed": "Could not copy the prompt",
     "syncFailed": "Publishing to the Challenge Repo failed.",
     "resyncQueued": "Resync queued"
+  },
+  "arenaAdmin": {
+    "title": "Arena Challenges",
+    "subtitle": "Language pairs of the Zero-shot Arena, each with one Arena Prompt.",
+    "accessDenied": "Access Denied",
+    "accessDeniedDesc": "You need admin privileges to manage Arena Challenges.",
+    "goHome": "Go to Home",
+    "createTitle": "Create an Arena Challenge",
+    "name": "Name",
+    "namePlaceholder": "e.g. Tibetan to English",
+    "sourceLanguage": "Source language",
+    "targetLanguage": "Target language",
+    "prompt": "Arena Prompt",
+    "promptPlaceholder": "The instruction both models get as their system message, e.g. Translate the Tibetan text into English. Answer with the translation only.",
+    "promptHint": "The prompt and the languages can never be changed after creation. To change them, Close this Arena Challenge and create a new one, or delete it while it has no Battles.",
+    "create": "Create (Live at once)",
+    "creating": "Creating...",
+    "listTitle": "All Arena Challenges",
+    "loading": "Loading Arena Challenges...",
+    "loadFailed": "Could not load the Arena Challenges.",
+    "empty": "No Arena Challenges yet.",
+    "status": {
+      "live": "Live",
+      "closed": "Closed"
+    },
+    "createdAt": "created {{time}}",
+    "closedAt": "closed {{time}}",
+    "showPrompt": "Show prompt",
+    "hidePrompt": "Hide prompt",
+    "rename": "Rename",
+    "saveName": "Save name",
+    "cancel": "Cancel",
+    "close": "Close",
+    "closeConfirm": "Close \"{{name}}\"? It will accept no new Battles, and this cannot be undone. Its Arena Leaderboard stays visible.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone. Arena Challenges with Battles cannot be deleted; Close them instead."
   },
   "submissionType": {
     "model": "Model",
