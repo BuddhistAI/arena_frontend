@@ -4,6 +4,7 @@ import { useBattle } from "../hooks/useBattles";
 import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
+import MarkdownText from "./MarkdownText";
 
 const outputCardClass =
   "rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4 space-y-2";
@@ -20,7 +21,7 @@ const Output = ({ label, output }: { label: string; output: string | null }) => 
         <div className="h-3 rounded bg-neutral-200 dark:bg-neutral-700 w-10/12" />
       </div>
     ) : (
-      <p className="whitespace-pre-wrap text-neutral-800 dark:text-neutral-100">{output}</p>
+      <MarkdownText text={output} />
     )}
   </section>
 );
