@@ -1,0 +1,37 @@
+import type {
+  ArenaChallenge,
+  ArenaChallengeCreateRequest,
+  TryPromptRequest,
+  TryPromptResult,
+} from "../types/arenaChallenge";
+import { arenaRequest } from "./arenaRequest";
+
+// Refusals are ArenaRequestError: 403 not an admin, 404 unknown, 409 Closed
+// already or has Battles, 422 invalid; for Try prompt also 502 model call
+// failed, 503 OPENROUTER_API_KEY not set, 504 model too slow.
+const send = <T>(path: string, init: RequestInit): Promise<T> =>
+  arenaRequest(`/arena/challenges${path}`, init);
+
+export const arenaChallengesApi = {
+  // Live and Closed Arena Challenges, newest first. Public.
+  list: (): Promise<ArenaChallenge[]> => send("", { method: "GET" }),
+
+  // Admin: created Live at once; the languages and prompt are then fixed.
+  create: (fields: ArenaChallengeCreateRequest): Promise<ArenaChallenge> =>
+    send("", { method: "POST", body: JSON.stringify(fields) }),
+
+  // Admin: the name is the only thing that can change.
+  rename: (id: string, name: string): Promise<ArenaChallenge> =>
+    send(`/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+
+  // Admin: final, there is no reopen.
+  close: (id: string): Promise<ArenaChallenge> =>
+    send(`/${id}/close`, { method: "POST" }),
+
+  // Admin: refused with 409 once it has Battles.
+  remove: (id: string): Promise<void> => send(`/${id}`, { method: "DELETE" }),
+
+  // Admin: run a draft prompt once on one model. Stores nothing.
+  tryPrompt: (attempt: TryPromptRequest): Promise<TryPromptResult> =>
+    send("/try-prompt", { method: "POST", body: JSON.stringify(attempt) }),
+};

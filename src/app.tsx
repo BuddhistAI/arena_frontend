@@ -6,9 +6,6 @@ import Sidebar from "./components/Sidebar";
 import { ToastProvider } from "./components/ToastContainer";
 import Home from "./pages/Home";
 import Arena from "./pages/Arena";
-import ArenaContribute from "./pages/ArenaContribute";
-import ArenaTemplate from "./pages/ArenaTemplate";
-import ArenaReview from "./pages/ArenaReview";
 import Leaderboard from "./pages/Leaderboard";
 import Leaderboards from "./pages/Leaderboards";
 import LeaderboardEmbed from "./pages/LeaderboardEmbed";
@@ -20,13 +17,13 @@ import MySubmissions from "./pages/MySubmissions";
 import Settings from "./pages/Settings";
 import CreateChallenge from "./pages/CreateChallenge";
 import EditChallenge from "./pages/EditChallenge";
+import AdminArenaChallenges from "./pages/AdminArenaChallenges";
+import AdminArenaBattles from "./pages/AdminArenaBattles";
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
 import { useTokenExpiration } from "./hooks/useTokenExpiration";
 import { useTranslation } from "react-i18next";
-import JsonViewer from "./components/JsonViewer";
-import { SAMPLE_UCCA } from "./utils/data";
 
 const Login = lazy(() => import("./pages/Login"));
 const Callback = lazy(() => import("./pages/Callback"));
@@ -180,9 +177,6 @@ const App = () => {
                         }
                       />
                       <Route path="/arena" element={<Arena />} />
-                      <Route path="/arena/:challengeId/contribute" element={<ArenaContribute />} />
-                      <Route path="/arena/:challengeId/contribute/:templateId" element={<ArenaTemplate />} />
-                      <Route path="/arena/:challengeId/review" element={<ArenaReview />} />
                       <Route
                         path="/leaderboards"
                         element={
@@ -257,10 +251,18 @@ const App = () => {
                         }
                       />
                       <Route
-                        path="/json-viewer"
+                        path="/admin/arena-challenges"
                         element={
                           <div className="p-4 lg:p-6">
-                            <JsonViewer json={SAMPLE_UCCA}/>
+                            <AdminArenaChallenges />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-battles"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaBattles />
                           </div>
                         }
                       />

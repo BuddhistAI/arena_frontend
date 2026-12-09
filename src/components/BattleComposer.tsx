@@ -1,0 +1,187 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../auth/use-auth-hook";
+import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
+import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
+import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
+import { BattlesLeft } from "./DailyBattleLimit";
+
+// The textarea grows with its text up to this height, then scrolls.
+const MAX_TEXTAREA_HEIGHT_PX = 240;
+
+// Why the composer is locked: the user's Open Battle is still generating, or
+// is waiting for their Vote.
+export type ComposerLock = "generating" | "ready" | null;
+
+interface BattleComposerProps {
+  // The Live Arena Challenge the next Battle is started in, or null when
+  // there is none.
+  arenaChallengeId: string | null;
+  lock: ComposerLock;
+  // Called with the new Battle's id once it is queued, or with the user's
+  // Open Battle's id when the start is refused for it, to show that one.
+  onStarted: (battleId: string) => void;
+}
+
+// The message box at the bottom of the Arena: type a text and press Enter
+// (or the send button) to start a Battle. Shift+Enter adds a new line.
+// Signed-out visitors get a "Sign in to battle" button instead of send.
+// Signed-in users (not admins) see how many Battles they have left today;
+// at the Daily Battle Limit sending is disabled until the reset.
+const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerProps) => {
+  const { t } = useTranslation();
+  const { isAuthenticated, login } = useAuth();
+  const startMutation = useStartBattle();
+  const quota = useBattleQuota(isAuthenticated);
+  const [text, setText] = useState("");
+  // Set once the user has tried to send, so an empty text is flagged then
+  // and not on a fresh page.
+  const [triedEmpty, setTriedEmpty] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const length = text.length;
+  const tooLong = length > BATTLE_INPUT_MAX_CHARACTERS;
+  const empty = text.trim() === "";
+  const limitReached =
+    quota.data !== undefined && !quota.data.exempt && quota.data.remaining === 0;
+  const locked = lock !== null || arenaChallengeId === null;
+  const canSend =
+    !locked && !tooLong && !limitReached && !startMutation.isPending;
+
+  // Grow the textarea with its text.
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT_PX)}px`;
+  }, [text]);
+
+  // Once the Open Battle is voted on, the box is ready for the next text.
+  useEffect(() => {
+    if (lock === null && isAuthenticated) textareaRef.current?.focus();
+  }, [lock, isAuthenticated]);
+
+  const send = () => {
+    if (!isAuthenticated || !canSend || arenaChallengeId === null) return;
+    if (empty) {
+      setTriedEmpty(true);
+      return;
+    }
+    startMutation.mutate(
+      { arena_challenge_id: arenaChallengeId, input_text: text },
+      {
+        onSuccess: (started) => {
+          setText("");
+          setTriedEmpty(false);
+          onStarted(started.id);
+        },
+        onError: (error) => {
+          const openBattleId = openBattleIdOf(error);
+          if (openBattleId) onStarted(openBattleId);
+        },
+      }
+    );
+  };
+
+  const lockHint =
+    lock === "generating"
+      ? t("arena.waitForTranslations")
+      : lock === "ready"
+      ? t("arena.voteToContinue")
+      : null;
+
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+    >
+      {lockHint && (
+        <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
+          {lockHint}
+        </p>
+      )}
+      {startMutation.isError &&
+        // A 429 is shown by the counter below, once the quota is refreshed.
+        dailyLimitResetOf(startMutation.error) === null && (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {startMutation.error.message}
+          </p>
+        )}
+
+      <div className="flex items-end gap-2 rounded-2xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 px-3 py-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+        <label htmlFor="battle-input-text" className="sr-only">
+          {t("arena.inputText")}
+        </label>
+        <textarea
+          id="battle-input-text"
+          ref={textareaRef}
+          rows={1}
+          className="flex-1 resize-none bg-transparent py-1.5 text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none disabled:cursor-not-allowed"
+          value={text}
+          disabled={locked && isAuthenticated}
+          onChange={(event) => {
+            setText(event.target.value);
+            setTriedEmpty(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+          placeholder={t("arena.inputPlaceholder")}
+          aria-describedby="battle-input-counter"
+          aria-invalid={tooLong || (empty && triedEmpty)}
+        />
+        {isAuthenticated ? (
+          <button
+            type="submit"
+            className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={!canSend}
+            aria-label={startMutation.isPending ? t("arena.starting") : t("arena.battle")}
+            title={t("arena.battle")}
+          >
+            <ArrowUp className="w-5 h-5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="shrink-0 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            onClick={() => login(false)}
+          >
+            {t("arena.signInToBattle")}
+          </button>
+        )}
+      </div>
+
+      {empty && triedEmpty && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {t("arena.emptyText")}
+        </p>
+      )}
+      {tooLong && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {t("arena.tooLong", { max: BATTLE_INPUT_MAX_CHARACTERS })}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <div>{quota.data && <BattlesLeft quota={quota.data} />}</div>
+        <span
+          id="battle-input-counter"
+          className={tooLong ? "text-red-600 dark:text-red-400" : undefined}
+        >
+          {t("arena.counter", { count: length, max: BATTLE_INPUT_MAX_CHARACTERS })}
+          {" · "}
+          {t("arena.enterHint")}
+        </span>
+      </div>
+    </form>
+  );
+};
+
+export default BattleComposer;

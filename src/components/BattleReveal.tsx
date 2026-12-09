@@ -1,0 +1,42 @@
+import { useTranslation } from "react-i18next";
+import type { Battle } from "../types/battle";
+
+// After the Vote: which Arena Model was A and which was B. The next Battle
+// starts from the message box. Rating changes are never shown.
+const BattleReveal = ({ battle }: { battle: Battle }) => {
+  const { t } = useTranslation();
+
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+        {t("arena.revealTitle")}
+      </h3>
+      <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
+        <div>
+          <dt className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t("arena.modelA")}
+          </dt>
+          <dd className="font-medium">{battle.model_a?.display_name}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t("arena.modelB")}
+          </dt>
+          <dd className="font-medium">{battle.model_b?.display_name}</dd>
+        </div>
+      </dl>
+      {battle.result && (
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          {t("arena.youVoted", {
+            vote: t(`arena.vote.${battle.result}`),
+          })}
+        </p>
+      )}
+      <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        {t("arena.nextHint")}
+      </p>
+    </section>
+  );
+};
+
+export default BattleReveal;

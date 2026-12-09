@@ -18,7 +18,8 @@ import HeadlineMetricChart from "../components/HeadlineMetricChart";
 import LeaderboardRowCells from "../components/LeaderboardRowCells";
 import LeaderboardActionsMenu from "../components/LeaderboardActionsMenu";
 import { useToast } from "../components/use-toast";
-import ArenaRanking from "../components/ArenaRanking";
+import ArenaLeaderboards from "../components/ArenaLeaderboards";
+import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import type { Challenge } from "../types/challenge";
 
 // How many of a Challenge's top rows its overview card shows.
@@ -234,6 +235,7 @@ const Leaderboards = () => {
     error,
   } = useChallenges();
   const challenges = challengesResponse?.data || [];
+  const arenaChallenges = useArenaChallenges();
   const { data: currentUserData } = useCurrentUser();
   const isAdmin = currentUserData?.data?.role === "admin";
 
@@ -302,11 +304,13 @@ const Leaderboards = () => {
         {/* Arena or Challenges Leaderboards */}
         {leaderboardType === "arena" ? (
           <div className="w-full">
-            <span className="font-semibold flex gap-2">
-              <Trophy  />
-              Model Arena Scores
-            </span>
-            <ArenaRanking />
+            {arenaChallenges.isSuccess && arenaChallenges.data.length === 0 ? (
+              <p className="text-center py-12 text-neutral-600 dark:text-neutral-400">
+                {t("leaderboards.noArenaChallenges")}
+              </p>
+            ) : (
+              <ArenaLeaderboards arenaChallenges={arenaChallenges.data ?? []} />
+            )}
           </div>
         ) : (
           /* Challenges Leaderboards - 2 column layout */

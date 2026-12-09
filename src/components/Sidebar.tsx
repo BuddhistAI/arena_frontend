@@ -16,13 +16,14 @@ import {
   Monitor,
   MessageCircle,
   Plus,
+  Swords,
+  ListChecks,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { DEFAULT_ARENA_CHALLENGE_ID } from "../utils/const";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -82,7 +83,7 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
   const navigationItems: NavigationItem[] = [
     {
       label: "Human Eval",
-      path: `/arena/${DEFAULT_ARENA_CHALLENGE_ID}/review`,
+      path: "/arena",
       href: undefined,
       icon: MessageCircle,
       isActive: () => isActivePath("/arena"),
@@ -123,6 +124,26 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       isActive: () => isActivePath("/admin/create-challenge"),
       activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
       tooltip: t('navigation.createChallenge'),
+      isExternal: false,
+    },
+    {
+      label: t('navigation.arenaChallenges'),
+      path: "/admin/arena-challenges",
+      href: undefined,
+      icon: Swords,
+      isActive: () => isActivePath("/admin/arena-challenges"),
+      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
+      tooltip: t('navigation.arenaChallenges'),
+      isExternal: false,
+    },
+    {
+      label: t('navigation.arenaBattles'),
+      path: "/admin/arena-battles",
+      href: undefined,
+      icon: ListChecks,
+      isActive: () => isActivePath("/admin/arena-battles"),
+      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
+      tooltip: t('navigation.arenaBattles'),
       isExternal: false,
     },
   ];
