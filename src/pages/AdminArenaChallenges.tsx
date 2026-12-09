@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
+import ArenaModelPool from "../components/ArenaModelPool";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
   useArenaChallenges,
@@ -27,6 +28,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
   const deleteMutation = useDeleteArenaChallenge();
   const [newName, setNewName] = useState<string | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
+  const [showPool, setShowPool] = useState(false);
 
   const busy =
     renameMutation.isPending ||
@@ -110,13 +112,23 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             {arenaChallenge.closed_at &&
               ` · ${t("arenaAdmin.closedAt", { time: formatUtc(arenaChallenge.closed_at) })}`}
           </p>
-          <button
-            type="button"
-            onClick={() => setShowPrompt((shown) => !shown)}
-            className="text-xs text-blue-600 dark:text-blue-400 hover:underline mt-1"
-          >
-            {showPrompt ? t("arenaAdmin.hidePrompt") : t("arenaAdmin.showPrompt")}
-          </button>
+          <div className="flex gap-4 mt-1">
+            <button
+              type="button"
+              onClick={() => setShowPrompt((shown) => !shown)}
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {showPrompt ? t("arenaAdmin.hidePrompt") : t("arenaAdmin.showPrompt")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPool((shown) => !shown)}
+              aria-expanded={showPool}
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {showPool ? t("arenaAdmin.hidePool") : t("arenaAdmin.showPool")}
+            </button>
+          </div>
           {showPrompt && (
             <pre className="mt-2 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-200 whitespace-pre-wrap font-mono">
               {arenaChallenge.prompt}
@@ -161,12 +173,24 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
           {error.message}
         </p>
       )}
+      {showPool && (
+        <section
+          aria-label={t("arenaModelPool.title")}
+          className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4"
+        >
+          <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            {t("arenaModelPool.title")}
+          </h4>
+          <ArenaModelPool arenaChallenge={arenaChallenge} />
+        </section>
+      )}
     </li>
   );
 };
 
-// Admin page for the Zero-shot Arena's Arena Challenges: create, rename,
-// Close and Delete.
+// Admin page for the Zero-shot Arena's Arena Challenges: create (with its
+// starting Arena Models), rename, Close and Delete, and each one's Arena
+// Model Pool.
 const AdminArenaChallenges = () => {
   const { t } = useTranslation();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();

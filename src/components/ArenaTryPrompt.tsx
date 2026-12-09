@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { useArenaModelPool } from "../hooks/useArenaModels";
+import { useOpenRouterModels } from "../hooks/useArenaModels";
 import { useTryArenaPrompt } from "../hooks/useArenaChallenges";
 
 const inputClass =
@@ -16,12 +15,13 @@ interface ArenaTryPromptProps {
   prompt: string;
 }
 
-// Try prompt: runs the draft Arena Prompt once on an Arena Model from the
-// pool with sample text, and shows the output and what it cost. Nothing is
-// stored, so the admin can try as often as they like before Create.
+// Try prompt: runs the draft Arena Prompt once on any model from OpenRouter's
+// live list (the Arena Challenge, and so its pool, does not exist yet) with
+// sample text, and shows the output and what it cost. Nothing is stored, so
+// the admin can try as often as they like before Create.
 const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
   const { t } = useTranslation();
-  const pool = useArenaModelPool();
+  const openRouter = useOpenRouterModels(true);
   const tryMutation = useTryArenaPrompt();
   const [modelId, setModelId] = useState("");
   const [text, setText] = useState("");
@@ -37,7 +37,7 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
     tryMutation.mutate({ model_id: modelId, prompt, text });
   };
 
-  const models = pool.data ?? [];
+  const models = openRouter.data?.models ?? [];
   const result = tryMutation.data;
   const promptChanged =
     result !== undefined && tryMutation.variables?.prompt !== prompt;
@@ -61,21 +61,11 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
         <label htmlFor="arena-try-prompt-model" className={labelClass}>
           {t("arenaAdmin.tryPrompt.model")}
         </label>
-        {pool.isLoading ? (
+        {openRouter.isLoading ? (
           <p className={hintClass}>{t("arenaAdmin.tryPrompt.loadingModels")}</p>
-        ) : pool.isError ? (
+        ) : openRouter.isError ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {pool.error.message}
-          </p>
-        ) : models.length === 0 ? (
-          <p className={hintClass}>
-            {t("arenaAdmin.tryPrompt.noModels")}{" "}
-            <Link
-              to="/admin/arena-models"
-              className="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              {t("arenaAdmin.tryPrompt.addModels")}
-            </Link>
+            {openRouter.error.message}
           </p>
         ) : (
           <select
@@ -87,8 +77,7 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
             <option value="">{t("arenaAdmin.tryPrompt.chooseModel")}</option>
             {models.map((model) => (
               <option key={model.id} value={model.id}>
-                {model.display_name} ({model.id})
-                {model.enabled ? "" : ` (${t("arenaAdmin.tryPrompt.disabled")})`}
+                {model.name} ({model.id})
               </option>
             ))}
           </select>

@@ -22,10 +22,13 @@ export interface ArenaChallengeCreateRequest {
   source_language: string;
   target_language: string;
   prompt: string;
+  // OpenRouter ids of at least two different text models: the Arena Model
+  // Pool it starts with, so Battles can start at once.
+  model_ids: string[];
 }
 
 // Try prompt (POST /arena/challenges/try-prompt): a draft Arena Prompt run
-// once on one Arena Model with sample text. Nothing is stored.
+// once on any OpenRouter text model with sample text. Nothing is stored.
 export interface TryPromptRequest {
   model_id: string;
   prompt: string;

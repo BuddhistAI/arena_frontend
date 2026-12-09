@@ -1,52 +1,72 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaModelsApi } from "../api/arenaModels";
-import type { ArenaModelUpdate } from "../types/arenaModel";
 
 export const arenaModelKeys = {
   all: ["arenaModels"] as const,
-  pool: () => [...arenaModelKeys.all, "pool"] as const,
   openRouter: () => [...arenaModelKeys.all, "openrouter"] as const,
+  pools: () => [...arenaModelKeys.all, "pool"] as const,
+  pool: (arenaChallengeId: string) => [...arenaModelKeys.pools(), arenaChallengeId] as const,
+  poolOpenRouter: (arenaChallengeId: string) =>
+    [...arenaModelKeys.pool(arenaChallengeId), "openrouter"] as const,
 };
 
-export const useArenaModelPool = (enabled = true) =>
-  useQuery({
-    queryKey: arenaModelKeys.pool(),
-    queryFn: arenaModelsApi.getPool,
-    enabled,
-    retry: false,
-  });
+// OpenRouter's lists are fetched live each time a view needing one opens.
+const live = { retry: false, staleTime: 0, gcTime: 0 } as const;
 
-// OpenRouter's list is fetched live each time the pool or the Add model view
-// opens.
 export const useOpenRouterModels = (enabled: boolean) =>
   useQuery({
     queryKey: arenaModelKeys.openRouter(),
     queryFn: arenaModelsApi.getOpenRouterModels,
     enabled,
-    retry: false,
-    staleTime: 0,
-    gcTime: 0,
+    ...live,
   });
 
-export const useAddArenaModel = () => {
+export const useArenaModelPool = (arenaChallengeId: string, enabled = true) =>
+  useQuery({
+    queryKey: arenaModelKeys.pool(arenaChallengeId),
+    queryFn: () => arenaModelsApi.getPool(arenaChallengeId),
+    enabled,
+    retry: false,
+  });
+
+export const usePoolOpenRouterModels = (arenaChallengeId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: arenaModelKeys.poolOpenRouter(arenaChallengeId),
+    queryFn: () => arenaModelsApi.getPoolOpenRouterModels(arenaChallengeId),
+    enabled,
+    ...live,
+  });
+
+const usePoolMutation = <TVariables, TResult>(
+  arenaChallengeId: string,
+  mutationFn: (variables: TVariables) => Promise<TResult>
+) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: arenaModelsApi.addModel,
+    mutationFn,
     retry: false,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: arenaModelKeys.all });
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: arenaModelKeys.pool(arenaChallengeId) }),
   });
 };
 
-export const useUpdateArenaModel = () => {
+export const useAddArenaModel = (arenaChallengeId: string) =>
+  usePoolMutation(arenaChallengeId, (id: string) =>
+    arenaModelsApi.addModel(arenaChallengeId, id)
+  );
+
+export const useRemoveArenaModel = (arenaChallengeId: string) =>
+  usePoolMutation(arenaChallengeId, (id: string) =>
+    arenaModelsApi.removeModel(arenaChallengeId, id)
+  );
+
+// A display name shows in every pool, so every pool is refreshed.
+export const useRenameArenaModel = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, changes }: { id: string; changes: ArenaModelUpdate }) =>
-      arenaModelsApi.updateModel(id, changes),
+    mutationFn: ({ id, displayName }: { id: string; displayName: string }) =>
+      arenaModelsApi.renameModel(id, displayName),
     retry: false,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: arenaModelKeys.all });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: arenaModelKeys.pools() }),
   });
 };

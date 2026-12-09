@@ -1,14 +1,26 @@
-// An Arena Model in the Arena Model Pool (GET /arena/models).
+// Arena Models and each Arena Challenge's Arena Model Pool.
+
+// An Arena Model (PATCH /arena/models/{id} answers it). Its display name is
+// shared by every pool and Arena Leaderboard it is on. Never deleted.
 export interface ArenaModel {
   id: string; // OpenRouter's model id, e.g. "anthropic/claude-sonnet-4.5"
   display_name: string;
-  enabled: boolean;
   added_by: string;
   created_at: string;
   updated_at: string;
 }
 
-// A model OpenRouter lists that an admin can add (GET /arena/models/openrouter).
+// An Arena Model in one Arena Challenge's pool
+// (GET /arena/challenges/{id}/models).
+export interface PoolMember {
+  id: string;
+  display_name: string;
+  added_by: string;
+  added_at: string; // when it joined this pool, UTC without a zone suffix
+}
+
+// A text model OpenRouter lists that can join a pool or run in Try prompt
+// (GET /arena/models/openrouter).
 export interface OpenRouterModel {
   id: string;
   name: string;
@@ -17,19 +29,21 @@ export interface OpenRouterModel {
   // per request (OpenRouter's routers).
   prompt_price_per_million: string | null;
   completion_price_per_million: string | null;
-  in_pool: boolean;
-}
-
-// What an admin can change about an Arena Model (PATCH /arena/models/{id}).
-// Arena Models are never deleted: disabling takes one out of new Battles.
-export interface ArenaModelUpdate {
-  display_name?: string;
-  enabled?: boolean;
 }
 
 export interface OpenRouterList {
   models: OpenRouterModel[];
-  // Pool entries OpenRouter no longer lists, from the same live fetch. The
-  // backend changes nothing about them; an admin decides.
-  removed_by_openrouter: ArenaModel[];
+}
+
+// OpenRouter's list read against one Arena Challenge's pool
+// (GET /arena/challenges/{id}/models/openrouter).
+export interface OpenRouterPoolModel extends OpenRouterModel {
+  in_pool: boolean;
+}
+
+export interface OpenRouterPoolList {
+  models: OpenRouterPoolModel[];
+  // This pool's members OpenRouter no longer lists, from the same live
+  // fetch. The backend changes nothing about them; an admin decides.
+  removed_by_openrouter: PoolMember[];
 }
