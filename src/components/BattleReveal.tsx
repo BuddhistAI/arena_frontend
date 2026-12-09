@@ -1,13 +1,9 @@
-import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
 
-const buttonClass =
-  "inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700";
-
-// After the Vote: which Arena Model was A and which was B, and the way to
-// the next Battle. Rating changes are never shown.
-const BattleReveal = ({ battle, onNext }: { battle: Battle; onNext: () => void }) => {
+// After the Vote: which Arena Model was A and which was B. The next Battle
+// starts from the message box. Rating changes are never shown.
+const BattleReveal = ({ battle }: { battle: Battle }) => {
   const { t } = useTranslation();
 
   return (
@@ -36,10 +32,9 @@ const BattleReveal = ({ battle, onNext }: { battle: Battle; onNext: () => void }
           })}
         </p>
       )}
-      <button type="button" className={buttonClass} onClick={onNext}>
-        {t("arena.nextBattle")}
-        <ArrowRight className="w-4 h-4" />
-      </button>
+      <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        {t("arena.nextHint")}
+      </p>
     </section>
   );
 };

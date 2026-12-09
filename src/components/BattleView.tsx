@@ -6,33 +6,38 @@ import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
 
 const outputCardClass =
-  "bg-white dark:bg-neutral-800 rounded-lg shadow-md p-4 space-y-2";
+  "rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4 space-y-2";
 
 const Output = ({ label, output }: { label: string; output: string | null }) => (
   <section className={outputCardClass}>
-    <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+    <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
       {label}
     </h3>
-    <p className="whitespace-pre-wrap text-neutral-700 dark:text-neutral-200">
-      {output}
-    </p>
+    {output === null ? (
+      <div aria-hidden className="space-y-2 animate-pulse">
+        <div className="h-3 rounded bg-neutral-200 dark:bg-neutral-700 w-11/12" />
+        <div className="h-3 rounded bg-neutral-200 dark:bg-neutral-700 w-9/12" />
+        <div className="h-3 rounded bg-neutral-200 dark:bg-neutral-700 w-10/12" />
+      </div>
+    ) : (
+      <p className="whitespace-pre-wrap text-neutral-800 dark:text-neutral-100">{output}</p>
+    )}
   </section>
 );
 
-// One Battle as its starter sees it: a waiting state while it generates
-// (polled every 2 seconds), then the two anonymous outputs as Model A and
-// Model B, with the four Votes below them; once voted, which model was A
-// and which was B, and onNext to start the next Battle. A Failed Battle
-// offers to start another; onStarted gets the new Battle's id.
-const BattleView = ({
-  battleId,
-  onStarted,
-  onNext,
-}: {
+interface BattleViewProps {
   battleId: string;
+  // The Arena Challenge's name and language pair, shown under the text.
+  arenaChallengeLabel: string | null;
   onStarted: (battleId: string) => void;
-  onNext: () => void;
-}) => {
+}
+
+// One Battle in the Arena's thread, as its starter sees it: their text as a
+// message, then Model A and Model B side by side. While it generates (polled
+// every 2 seconds) both sides show a placeholder; once ready, the four Votes
+// follow; once voted, which model was A and which was B. A Failed Battle
+// offers to start another; onStarted gets the new Battle's id.
+const BattleView = ({ battleId, arenaChallengeLabel, onStarted }: BattleViewProps) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
 
@@ -43,32 +48,51 @@ const BattleView = ({
       </p>
     );
   }
-  if (battle.data === undefined || battle.data.status === "generating") {
+  if (battle.data === undefined) {
     return (
-      <div
-        role="status"
-        className="flex items-center gap-2 text-neutral-600 dark:text-neutral-300"
-      >
+      <div role="status" className="flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
         <Loader2 className="w-4 h-4 animate-spin" />
-        {t("arena.generating")}
+        {t("arena.loadingBattle")}
       </div>
     );
   }
-  if (battle.data.status === "failed") {
-    return <FailedBattle battle={battle.data} onStarted={onStarted} />;
-  }
+
+  const data = battle.data;
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Output label={t("arena.modelA")} output={battle.data.output_a} />
-        <Output label={t("arena.modelB")} output={battle.data.output_b} />
+    <article className="space-y-4">
+      <div className="flex flex-col items-end gap-1">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-white whitespace-pre-wrap">
+          {data.input_text}
+        </div>
+        {arenaChallengeLabel && (
+          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            {arenaChallengeLabel}
+          </span>
+        )}
       </div>
-      {battle.data.status === "voted" ? (
-        <BattleReveal battle={battle.data} onNext={onNext} />
+
+      {data.status === "failed" ? (
+        <FailedBattle battle={data} onStarted={onStarted} />
       ) : (
-        <BattleVoting battleId={battleId} />
+        <>
+          {data.status === "generating" && (
+            <p
+              role="status"
+              className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
+            >
+              <Loader2 className="w-4 h-4 animate-spin" />
+              {t("arena.generating")}
+            </p>
+          )}
+          <div className="grid gap-4 md:grid-cols-2">
+            <Output label={t("arena.modelA")} output={data.output_a} />
+            <Output label={t("arena.modelB")} output={data.output_b} />
+          </div>
+          {data.status === "ready" && <BattleVoting battleId={battleId} />}
+          {data.status === "voted" && <BattleReveal battle={data} />}
+        </>
       )}
-    </div>
+    </article>
   );
 };
 

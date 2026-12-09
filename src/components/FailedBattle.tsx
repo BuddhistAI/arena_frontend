@@ -17,7 +17,7 @@ interface FailedBattleProps {
 
 // A Failed Battle: it cannot be voted on and does not count toward the
 // Daily Battle Limit, so the user can start another straight away, here
-// with the same Arena Challenge and text, or with the form above.
+// with the same Arena Challenge and text, or from the message box.
 const FailedBattle = ({ battle, onStarted }: FailedBattleProps) => {
   const { t } = useTranslation();
   const startMutation = useStartBattle();
