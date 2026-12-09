@@ -56,7 +56,6 @@ const INLINE_FIELDS = [
 ];
 
 const Submission = () => {
-  const documentation_link=`${import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools"}/documentation`
   const { t } = useTranslation();
 
   const { challengeId } = useParams<{ challengeId: string }>();
@@ -565,14 +564,13 @@ const Submission = () => {
               </div>
               <p className={hintClass}>
                 {t("submission.predictionsHint")}{" "}
-                <a
-                  href={documentation_link}
+                <Link
+                  to="/docs#submitting"
                   target="_blank"
-                  rel="noopener noreferrer"
                   className="font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline underline-offset-2"
                 >
                   {t("navigation.documentation")}
-                </a>
+                </Link>
               </p>
               <FieldErrors errors={errorsFor("predictions_file")} />
             </div>

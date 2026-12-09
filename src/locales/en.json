@@ -31,6 +31,7 @@
     "login": "Login",
     "logout": "Logout",
     "documentation": "Documentation",
+    "docs": "Docs",
     "createChallenge": "Create Challenge",
     "arenaChallenges": "Arena Challenges",
     "arenaBattles": "Arena Battles"

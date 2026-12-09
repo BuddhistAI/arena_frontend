@@ -1,0 +1,27 @@
+For admins. Open **Create Challenge** in the Admin part of the sidebar.
+
+### The form
+
+| Field | What it is |
+|---|---|
+| **Title** | Shown everywhere and used for the Challenge Repo's name. It must be unique. |
+| **Category** | Groups Challenges on Benchmark Eval. You can create a new category from the form. |
+| **Image URL**, **Description** | Shown on the Challenge's page. |
+| **Status** | Active, Upcoming or Completed. |
+| **Scorer** | The metric the Challenge is ranked by. The list comes from buddhist-eval; see Scorers. |
+| **Scorer parameters** | Each parameter, prefilled with its default. For example `language` for CER, or `judge_model` for GEMBA-DA. |
+| **Inputs** | A JSONL file of `{"id", "input", "media"?}` rows. Becomes public. |
+| **Ground Truth** | A JSONL file of `{"id", "reference"}` rows, exactly one per Input id. **Stays private.** |
+| **Media Archive** | For OCR and speech: a zip of the files that Inputs' `media` paths point to. Becomes public. |
+
+### Validation
+
+Every file is checked against the chosen Scorer before anything is stored: every Input has exactly one Reference, each Reference has the shape the Scorer expects, and every `media` path is a file in the Media Archive. The form lists every problem it finds, with the line or id.
+
+### Lock
+
+The first Submission **Locks** the Challenge. After that, the Scorer, its parameters, the Inputs and the Ground Truth can never change, so every score on the Leaderboard stays comparable. Check them before you open the Challenge. Its other details (title, category, description, image and status) can still be edited.
+
+### Publishing
+
+A background job, the Sync Worker, publishes the Challenge's public material to its **Challenge Repo** on GitHub: `challenge.json`, the README, the Inputs, a sample Predictions File and every scored Submission's Artifact. It copies one way only, from the platform to GitHub, so edits made directly in the repo are overwritten. Deleting a Challenge archives its repo.

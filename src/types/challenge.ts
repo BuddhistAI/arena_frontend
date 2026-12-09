@@ -192,6 +192,23 @@ export interface Scorer {
     type?: "object";
     properties?: Record<string, ScorerParameter>;
   };
+  // JSON Schemas of one Input, Reference and Prediction value. Optional: a
+  // backend older than the public Scorer list does not return them.
+  input_schema?: JsonSchema;
+  reference_schema?: JsonSchema;
+  prediction_schema?: JsonSchema;
+}
+
+// The subset of JSON Schema a Scorer uses to describe a value.
+export interface JsonSchema {
+  type?: string;
+  description?: string;
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  items?: JsonSchema;
+  enum?: unknown[];
+  minimum?: number;
+  maximum?: number;
 }
 
 // GET /challenges/{id}/leaderboard: one page of a Challenge's Leaderboard,
