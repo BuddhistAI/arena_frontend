@@ -1,4 +1,4 @@
-<h1 align="center"> <br> <a href="https://openpecha.org"><img src="https://avatars.githubusercontent.com/u/82142807?s=400&u=19e108a15566f3a1449bafb03b8dd706a72aebcd&v=4" alt="OpenPecha" width="150"></a> <br> </h1> <h1 align="center">Buddhist AI Arena - Frontend</h1>
+<h1 align="center"> <br> <a href="https://github.com/BuddhistAI"><img src=".github/logo.png" alt="BuddhistAI" width="150"></a> <br> </h1> <h1 align="center">Buddhist AI Arena - Frontend</h1>
 
 A modern React-based web application for the Buddhist AI Arena evaluation platform, built with Vite, TypeScript, and TailwindCSS.
 
@@ -263,4 +263,4 @@ For issues and questions:
 
 ---
 
-**Note:** This application requires a running backend API. See `https://github.com/OpenPecha/openpecha_evalai_backend/README.md` for backend setup instructions.
+**Note:** This application requires a running backend API. See `https://github.com/BuddhistAI/arena_backend/blob/main/README.md` for backend setup instructions.

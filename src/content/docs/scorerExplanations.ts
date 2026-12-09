@@ -2,7 +2,7 @@
 // A Scorer the backend lists without an entry here still gets a card.
 export const scorerExplanations: Record<string, string> = {
   cer:
-    "Character Error Rate: the character edits (substitutions, deletions and insertions) needed to turn the Prediction into the Reference, divided by the Reference's length and capped at 1 per item. The Headline Metric is the mean over every item. For Tibetan (`language: bo`) it follows BDRC's method: Unicode text with whitespace removed. Used for OCR and speech-to-text.",
+    "Character Error Rate: the character edits (substitutions, deletions and insertions) needed to turn the Prediction into the Reference, divided by the Reference's length and capped at 1 per item. The Headline Metric is the mean over every item. For Tibetan (`language: bo`), Unicode text is compared with whitespace removed. Used for OCR and speech-to-text.",
   wer:
     "Word Error Rate: the same ratio as CER, counted over words instead of characters. For Tibetan the text is converted to Wylie first and each syllable counts as a word, because the tsek is the word boundary.",
   span_f1:
