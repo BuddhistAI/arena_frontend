@@ -18,6 +18,7 @@ import {
   Plus,
   Swords,
   ListChecks,
+  BookOpen,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
@@ -110,8 +111,17 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
       tooltip: t('navigation.leaderboards'),
       isExternal: false,
-    }
-  
+    },
+    {
+      label: t('navigation.docs'),
+      path: "/docs",
+      href: undefined,
+      icon: BookOpen,
+      isActive: () => location.pathname.startsWith("/docs"),
+      activeClasses: "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border-l-4 border-blue-600 dark:border-blue-400",
+      tooltip: t('navigation.docs'),
+      isExternal: false,
+    },
   ];
 
   // Admin navigation items

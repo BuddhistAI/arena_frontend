@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { BookOpen } from "lucide-react";
+import DocsMarkdown from "../components/docs/DocsMarkdown";
+import ScorerCards from "../components/docs/ScorerCards";
+import { useScorers } from "../hooks/useChallenges";
+import overview from "../content/docs/overview.md?raw";
+import challenges from "../content/docs/challenges.md?raw";
+import submitting from "../content/docs/submitting.md?raw";
+import scorersIntro from "../content/docs/scorers-intro.md?raw";
+import scorersLocal from "../content/docs/scorers-local.md?raw";
+import creatingAChallenge from "../content/docs/creating-a-challenge.md?raw";
+import arena from "../content/docs/arena.md?raw";
+import api from "../content/docs/api.md?raw";
+
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+
+// Section ids are part of the docs' public links (e.g. /docs#scorers): keep them stable.
+const sections = [
+  { id: "overview", title: "Overview" },
+  { id: "challenges", title: "Challenges" },
+  { id: "submitting", title: "Submitting" },
+  { id: "scorers", title: "Scorers" },
+  { id: "creating-a-challenge", title: "Creating a Challenge" },
+  { id: "arena", title: "Arena" },
+  { id: "api", title: "API" },
+] as const;
+
+type SectionId = (typeof sections)[number]["id"];
+
+const sectionBodies: Record<SectionId, React.ReactNode> = {
+  overview: <DocsMarkdown text={overview} />,
+  challenges: <DocsMarkdown text={challenges} />,
+  submitting: <DocsMarkdown text={submitting} />,
+  scorers: (
+    <>
+      <DocsMarkdown text={scorersIntro} />
+      <div className="my-6">
+        <ScorerCards />
+      </div>
+      <DocsMarkdown text={scorersLocal} />
+    </>
+  ),
+  "creating-a-challenge": <DocsMarkdown text={creatingAChallenge} />,
+  arena: <DocsMarkdown text={arena} />,
+  api: <DocsMarkdown text={api.replaceAll("{{SERVER_URL}}", SERVER_URL)} />,
+};
+
+// How BuddhistAI Arena works: public, one page, one anchor per section.
+const Docs = () => {
+  const { hash } = useLocation();
+  const [activeId, setActiveId] = useState<string>(hash.slice(1) || sections[0].id);
+  // The Scorer cards load after the page, pushing later sections down, so
+  // scroll to the linked section again once they have settled.
+  const { isFetched: scorersSettled } = useScorers();
+
+  useEffect(() => {
+    if (!hash) return;
+    setActiveId(hash.slice(1));
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [hash, scorersSettled]);
+
+  // Highlight the section being read: the first one crossing the top third of the screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length > 0) setActiveId(visible[0].target.id);
+      },
+      { rootMargin: "0px 0px -66% 0px" },
+    );
+    sections.forEach(({ id }) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <div className="flex items-center gap-3 mb-2">
+        <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400" />
+        <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">Docs</h1>
+      </div>
+      <p className="mb-8 text-neutral-600 dark:text-neutral-400">
+        How Challenges, Scorers and the Arena work, and how to use the API.
+      </p>
+
+      <div className="lg:grid lg:grid-cols-[12rem_1fr] lg:gap-10">
+        <nav aria-label="Docs sections" className="mb-8 lg:mb-0">
+          <ul className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <Link
+                  to={{ hash: section.id }}
+                  className={`block rounded-md px-3 py-1.5 text-sm transition-colors ${
+                    activeId === section.id
+                      ? "bg-primary-50 dark:bg-primary-900/20 font-medium text-primary-600 dark:text-primary-400"
+                      : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200"
+                  }`}
+                >
+                  {section.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="min-w-0 space-y-12">
+          {sections.map((section) => (
+            <section key={section.id} id={section.id} className="scroll-mt-6">
+              <h2 className="mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
+                {section.title}
+              </h2>
+              {sectionBodies[section.id]}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Docs;

@@ -1,0 +1,42 @@
+The Arena compares translation models by human judgement. Open **Human Eval** in the sidebar.
+
+### Arena Challenges
+
+An **Arena Challenge** is one language pair, for example Tibetan to English, with one fixed **Arena Prompt**: the instruction both models get. It is either **Live** (open for Battles) or **Closed** (no new Battles, its results stay visible). An Arena Challenge has no Ground Truth and no Scorer: Votes decide.
+
+### A Battle
+
+1. Sign in, pick a Live Arena Challenge, and type or paste a text to translate (up to 2,000 characters).
+2. Two different **Arena Models**, drawn at random from that Arena Challenge's **Arena Model Pool**, translate it. Each gets the Arena Prompt and your text, and nothing else: no examples, no extra context.
+3. You see the two translations as **Model A** and **Model B**, without their names.
+4. **Vote**: *A is better*, *B is better*, *Tie* or *Both bad*.
+5. The two models' names are revealed, and your Vote moves their Ratings.
+
+Rules that keep the results fair:
+
+- **One Vote per Battle.** Only you can vote on a Battle you started, once. A Vote can't be changed.
+- **One Open Battle at a time.** Vote on your current Battle before you start the next one.
+- **10 Battles a day.** Each signed-in user can start 10 Battles per UTC day, across all Arena Challenges. The page shows how many you have left.
+- **Failed Battles are free.** If either model can't produce a translation, the Battle fails. It can't be voted on and doesn't count toward your 10.
+
+### Ratings and the Arena Leaderboard
+
+Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,000 and never going below it. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. The **Arena Leaderboard** of each Arena Challenge lists its Arena Models by Rating, with how many Votes each has. It is public, and separate from a Challenge's Leaderboard.
+
+### Creating an Arena Challenge
+
+For admins. Open **Arena Challenges** in the Admin part of the sidebar.
+
+1. Give it a **name**, a **source language** and a **target language**, and write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.*
+2. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.
+3. Pick at least 2 **starting Arena Models** from OpenRouter's current text models. They become the Arena Challenge's Arena Model Pool.
+4. **Create.** The Arena Challenge is Live at once.
+
+**The Arena Prompt and the languages can never change after creation**, so every Rating in an Arena Challenge measures the same thing. To use a different prompt, Close the Arena Challenge and create a new one.
+
+Afterwards you can:
+
+- **Add or remove models** in its Arena Model Pool. A removed model stops appearing in new Battles but keeps its Rating on the Arena Leaderboard. Battles need at least two models in the pool.
+- **Rename** it.
+- **Close** it, for good: no new Battles, and its Arena Leaderboard stays as a final result.
+- **Delete** it, only while it has no Battles.

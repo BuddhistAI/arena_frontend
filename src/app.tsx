@@ -19,6 +19,7 @@ import CreateChallenge from "./pages/CreateChallenge";
 import EditChallenge from "./pages/EditChallenge";
 import AdminArenaChallenges from "./pages/AdminArenaChallenges";
 import AdminArenaBattles from "./pages/AdminArenaBattles";
+import Docs from "./pages/Docs";
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
@@ -177,6 +178,14 @@ const App = () => {
                         }
                       />
                       <Route path="/arena" element={<Arena />} />
+                      <Route
+                        path="/docs"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <Docs />
+                          </div>
+                        }
+                      />
                       <Route
                         path="/leaderboards"
                         element={
