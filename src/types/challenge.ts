@@ -24,6 +24,9 @@ export interface Challenge {
   repo_name: string;
   repo_url: string;
   sync_status: SyncStatus;
+  // Where the Media Archive downloads from, relative to the API root; the API
+  // redirects to a short-lived storage URL. Null when the Challenge has no media.
+  media_download_url: string | null;
   scorer_name?: string;
   scorer_label?: string;
   direction?: ScorerDirection;
