@@ -3,7 +3,7 @@
 // An Arena Model (PATCH /arena/models/{id} answers it). Its display name is
 // shared by every pool and Arena Leaderboard it is on. Never deleted.
 export interface ArenaModel {
-  id: string; // OpenRouter's model id, e.g. "anthropic/claude-sonnet-4.5"
+  id: string; // its Arena id, e.g. "anthropic/claude-sonnet-4.5" or "monlam/melong-2.8"
   display_name: string;
   added_by: string;
   created_at: string;
@@ -19,11 +19,12 @@ export interface PoolMember {
   added_at: string; // when it joined this pool, UTC without a zone suffix
 }
 
-// A text model OpenRouter lists that can join a pool or run in Try prompt
-// (GET /arena/models/openrouter).
+// A text model OpenRouter or a configured inference provider lists that can
+// join a pool or run in Try prompt (GET /arena/models/openrouter).
 export interface OpenRouterModel {
   id: string;
   name: string;
+  provider: string; // the inference provider that serves it: "OpenRouter", "Monlam"...
   released_at: string; // UTC, without a zone suffix
   // USD per million tokens, as a decimal string; null when the price varies
   // per request (OpenRouter's routers).
@@ -35,7 +36,7 @@ export interface OpenRouterList {
   models: OpenRouterModel[];
 }
 
-// OpenRouter's list read against one Arena Challenge's pool
+// The model list read against one Arena Challenge's pool
 // (GET /arena/challenges/{id}/models/openrouter).
 export interface OpenRouterPoolModel extends OpenRouterModel {
   in_pool: boolean;
@@ -43,7 +44,8 @@ export interface OpenRouterPoolModel extends OpenRouterModel {
 
 export interface OpenRouterPoolList {
   models: OpenRouterPoolModel[];
-  // This pool's members OpenRouter no longer lists, from the same live
-  // fetch. The backend changes nothing about them; an admin decides.
+  // This pool's members no configured inference provider offers any more,
+  // from the same live fetch. The backend changes nothing about them; an
+  // admin decides.
   removed_by_openrouter: PoolMember[];
 }

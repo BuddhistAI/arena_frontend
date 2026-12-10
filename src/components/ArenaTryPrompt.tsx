@@ -15,8 +15,9 @@ interface ArenaTryPromptProps {
   prompt: string;
 }
 
-// Try prompt: runs the draft Arena Prompt once on any model from OpenRouter's
-// live list (the Arena Challenge, and so its pool, does not exist yet) with
+// Try prompt: runs the draft Arena Prompt once on any model from the live list
+// of OpenRouter's and the configured providers' models (the Arena Challenge,
+// and so its pool, does not exist yet) with
 // sample text, and shows the output and what it cost. Nothing is stored, so
 // the admin can try as often as they like before Create.
 const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
@@ -74,10 +75,11 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
             onChange={(e) => setModelId(e.target.value)}
             className={inputClass}
           >
+            {/* A native option can't hold a badge, so the provider follows the id. */}
             <option value="">{t("arenaAdmin.tryPrompt.chooseModel")}</option>
             {models.map((model) => (
               <option key={model.id} value={model.id}>
-                {model.name} ({model.id})
+                {model.name} ({model.id}) · {model.provider}
               </option>
             ))}
           </select>

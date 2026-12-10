@@ -27,7 +27,7 @@ const errorClass = "text-sm text-red-600 dark:text-red-400";
 const formatDate = (utc: string) =>
   formatUtc(utc, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
-// OpenRouter's live list with this pool's members greyed out; Add puts a
+// The live model list with this pool's members greyed out; Add puts a
 // model in this pool only.
 function AddModelView({ arenaChallengeId, onBack }: { arenaChallengeId: string; onBack: () => void }) {
   const { t } = useTranslation();
@@ -92,12 +92,12 @@ function PoolMemberRow({
   arenaChallengeId,
   member,
   canChange,
-  removedByOpenRouter,
+  noLongerOffered,
 }: {
   arenaChallengeId: string;
   member: PoolMember;
   canChange: boolean;
-  removedByOpenRouter: boolean;
+  noLongerOffered: boolean;
 }) {
   const { t } = useTranslation();
   const rename = useRenameArenaModel();
@@ -127,12 +127,12 @@ function PoolMemberRow({
         {newName === null ? (
           <div className="flex flex-wrap items-center gap-1.5">
             {member.display_name}
-            {removedByOpenRouter && (
+            {noLongerOffered && (
               <span
                 className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                title={t("arenaModelPool.removedByOpenRouterHint")}
+                title={t("arenaModelPool.noLongerOfferedHint")}
               >
-                {t("arenaModelPool.removedByOpenRouter")}
+                {t("arenaModelPool.noLongerOffered")}
               </span>
             )}
           </div>
@@ -199,7 +199,7 @@ function PoolMemberRow({
               onClick={remove}
               disabled={busy}
               className={
-                removedByOpenRouter
+                noLongerOffered
                   ? `${actionClass} border-red-500 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20`
                   : neutralActionClass
               }
@@ -215,14 +215,14 @@ function PoolMemberRow({
 }
 
 // An Arena Challenge's Arena Model Pool: the models its new Battles draw
-// from. Members OpenRouter no longer lists are marked. A Closed Arena
+// from. Members no configured inference provider offers any more are marked. A Closed Arena
 // Challenge's pool is shown but cannot change.
 export default function ArenaModelPool({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const canChange = arenaChallenge.status === "live";
   const pool = useArenaModelPool(arenaChallenge.id);
-  // Fetched live when the pool opens, to mark members OpenRouter dropped.
+  // Fetched live when the pool opens, to mark members no longer offered.
   const openRouter = usePoolOpenRouterModels(arenaChallenge.id, !adding);
   const removedIds = useMemo(
     () => new Set((openRouter.data?.removed_by_openrouter ?? []).map((member) => member.id)),
@@ -259,7 +259,7 @@ export default function ArenaModelPool({ arenaChallenge }: { arenaChallenge: Are
       )}
       {openRouter.isError && (
         <p className="text-xs text-amber-700 dark:text-amber-300">
-          {t("arenaModelPool.openRouterCheckFailed", { error: openRouter.error.message })}
+          {t("arenaModelPool.offeredCheckFailed", { error: openRouter.error.message })}
         </p>
       )}
       {pool.isSuccess && pool.data.length < 2 && canChange && (
@@ -285,7 +285,7 @@ export default function ArenaModelPool({ arenaChallenge }: { arenaChallenge: Are
                   arenaChallengeId={arenaChallenge.id}
                   member={member}
                   canChange={canChange}
-                  removedByOpenRouter={removedIds.has(member.id)}
+                  noLongerOffered={removedIds.has(member.id)}
                 />
               ))}
             </tbody>
