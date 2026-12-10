@@ -64,6 +64,8 @@
     "title": "ML Evaluation Challenges",
     "subtitle": "Discover and participate in machine learning challenges. Test your models and compete with others.",
     "noChallenges": "No challenges available at the moment.",
+    "downloadMedia": "Download Media",
+    "downloadMediaTitle": "Download the Media Archive (zip): each Input's media path is a file inside it",
     "createNew": "Create New Challenge",
     "description": "Description",
     "startDate": "Start Date",
