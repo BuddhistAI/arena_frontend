@@ -62,6 +62,10 @@ const Leaderboard = () => {
   const hasNextPage = !!leaderboard && page * leaderboard.limit < leaderboard.total;
   const user = currentUserData?.data;
   const isAdmin = user?.role === "admin";
+  // Only an admin or the row's submitter may delete it (the backend refuses
+  // anyone else); signed out, `user` is undefined and nobody sees Delete.
+  const canDelete = (submitter: string) =>
+    !!user && (isAdmin || (!!user.username && submitter === user.username));
 
   const handleDeleteSubmission = async (submissionId: string) => {
     if (
@@ -311,7 +315,7 @@ const Leaderboard = () => {
                           {row.download_url && (
                             <DownloadButton path={row.download_url} />
                           )}
-                          {isAdmin && (
+                          {canDelete(row.submitter) && (
                             <button
                               onClick={() => handleDeleteSubmission(row.submission_id)}
                               disabled={deleteSubmissionMutation.isPending}
