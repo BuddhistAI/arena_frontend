@@ -11,13 +11,13 @@ const modelPath = (id: string) => id.split("/").map(encodeURIComponent).join("/"
 const poolPath = (arenaChallengeId: string) => `/arena/challenges/${arenaChallengeId}/models`;
 
 // Every call is admin only. Refusals are ArenaRequestError with the
-// backend's explanation: 503 means OPENROUTER_API_KEY is not set, 502 that
-// OpenRouter failed, 400 that OpenRouter does not offer the model, 409 that
+// backend's explanation: 503 means no inference provider is configured, 502
+// that one failed, 400 that no inference provider offers the model, 409 that
 // it is in the pool already or the Arena Challenge is Closed, 404 that the
 // Arena Challenge is unknown or the model not in its pool.
 export const arenaModelsApi = {
-  // OpenRouter's text models that are not :free variants, newest first,
-  // fetched live: for Try prompt and a new Arena Challenge's starting pool.
+  // OpenRouter's text models that are not :free variants and the configured
+  // providers' models, newest first, fetched live: for Try prompt and a new Arena Challenge's starting pool.
   getOpenRouterModels: (): Promise<OpenRouterList> =>
     arenaRequest("/arena/models/openrouter"),
 
@@ -25,8 +25,8 @@ export const arenaModelsApi = {
   getPool: (arenaChallengeId: string): Promise<PoolMember[]> =>
     arenaRequest(poolPath(arenaChallengeId)),
 
-  // OpenRouter's list, each model marked in this pool or not, with this
-  // pool's members OpenRouter no longer lists.
+  // The same list, each model marked in this pool or not, with this pool's
+  // members no configured inference provider offers any more.
   getPoolOpenRouterModels: (arenaChallengeId: string): Promise<OpenRouterPoolList> =>
     arenaRequest(`${poolPath(arenaChallengeId)}/openrouter`),
 

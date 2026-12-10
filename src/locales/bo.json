@@ -259,5 +259,10 @@
     "typeTabs": "Submission Type",
     "searchLabel": "Search the Leaderboard",
     "searchPlaceholder": "Search name, submitter or model"
+  },
+  "arenaModelPool": {
+    "noLongerOffered": "ད་ལྟ་མཁོ་སྤྲོད་མེད།",
+    "noLongerOfferedHint": "དཔྱད་རྩིས་མཁོ་སྤྲོད་པ་གང་གིས་ཀྱང་དཔེ་དབྱིབས་འདི་ད་ལྟ་མཁོ་སྤྲོད་མི་བྱེད་པས། དེ་འདེམས་པའི་འགྲན་བསྡུར་རྣམས་ཕམ་ངེས་ཡིན། འགྲན་བསྡུར་གསར་པ་ནས་ཕྱིར་འདོན་པར་དེ་འདི་ནས་སུབ་རོགས།",
+    "offeredCheckFailed": "ད་དུང་མཁོ་སྤྲོད་བྱེད་བཞིན་པའི་དཔེ་དབྱིབས་ཞིབ་བཤེར་བྱེད་མ་ཐུབ། {{error}}"
   }
 }
