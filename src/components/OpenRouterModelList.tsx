@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2, Search } from "lucide-react";
 import type { OpenRouterModel } from "../types/arenaModel";
 import { formatUtc } from "../utils/arena";
+import { matchesModelSearch, providerBadgeClass } from "../utils/openRouterModels";
 
 const inputClass =
   "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -11,24 +12,6 @@ const errorClass =
 
 const formatDate = (utc: string) =>
   formatUtc(utc, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-
-const matchesSearch = (model: OpenRouterModel, search: string) => {
-  const needle = search.trim().toLowerCase();
-  return (
-    !needle ||
-    model.name.toLowerCase().includes(needle) ||
-    model.id.toLowerCase().includes(needle) ||
-    model.provider.toLowerCase().includes(needle)
-  );
-};
-
-// OpenRouter's models are the many; any other provider stands out.
-const providerBadgeClass = (provider: string) =>
-  `shrink-0 px-1.5 py-0.5 rounded text-[11px] font-medium leading-none ${
-    provider === "OpenRouter"
-      ? "bg-neutral-100 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300"
-      : "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-200"
-  }`;
 
 interface OpenRouterModelListProps<M extends OpenRouterModel> {
   // The live list, newest first, as the backend sends it.
@@ -44,7 +27,7 @@ interface OpenRouterModelListProps<M extends OpenRouterModel> {
 // The text models OpenRouter and the configured inference providers list,
 // with a search box: name, provider, id, release date and price per model,
 // and an action per model. Shared by a pool's Add model and a new Arena
-// Challenge's starting models (Try prompt picks from a plain select).
+// Challenge's starting models (Try prompt picks one with ModelCombobox).
 export default function OpenRouterModelList<M extends OpenRouterModel>({
   models,
   isLoading,
@@ -55,7 +38,7 @@ export default function OpenRouterModelList<M extends OpenRouterModel>({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const shown = useMemo(
-    () => (models ?? []).filter((model) => matchesSearch(model, search)),
+    () => (models ?? []).filter((model) => matchesModelSearch(model, search)),
     [models, search]
   );
 

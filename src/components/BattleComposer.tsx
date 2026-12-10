@@ -112,7 +112,8 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
           </p>
         )}
 
-      <div className="flex items-end gap-2 rounded-2xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 px-3 py-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+      {/* The field, not the textarea, shows focus: a soft glow around the whole box. */}
+      <div className="flex items-end gap-2 rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-5 pr-2 py-2 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-neutral-300 dark:hover:border-neutral-600 focus-within:border-blue-400 dark:focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.12)]">
         <label htmlFor="battle-input-text" className="sr-only">
           {t("arena.inputText")}
         </label>
@@ -120,7 +121,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
           id="battle-input-text"
           ref={textareaRef}
           rows={1}
-          className="flex-1 resize-none bg-transparent py-1.5 text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none disabled:cursor-not-allowed"
+          className="flex-1 resize-none border-0 bg-transparent py-2 leading-6 text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400 outline-none! shadow-none ring-0 disabled:cursor-not-allowed"
           value={text}
           disabled={locked && isAuthenticated}
           onChange={(event) => {
@@ -140,7 +141,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
         {isAuthenticated ? (
           <button
             type="submit"
-            className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-600 text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 disabled:bg-neutral-300 disabled:text-white disabled:shadow-none dark:disabled:bg-neutral-600 disabled:cursor-not-allowed"
             disabled={!canSend}
             aria-label={startMutation.isPending ? t("arena.starting") : t("arena.battle")}
             title={t("arena.battle")}
@@ -150,7 +151,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
         ) : (
           <button
             type="button"
-            className="shrink-0 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            className="shrink-0 h-10 px-4 rounded-full bg-blue-600 text-white text-sm font-medium shadow-sm transition-colors duration-150 hover:bg-blue-700"
             onClick={() => login(false)}
           >
             {t("arena.signInToBattle")}
@@ -169,7 +170,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 text-xs text-neutral-500 dark:text-neutral-400">
         <div>{quota.data && <BattlesLeft quota={quota.data} />}</div>
         <span
           id="battle-input-counter"

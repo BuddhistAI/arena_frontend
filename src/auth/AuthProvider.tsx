@@ -30,6 +30,16 @@ const AuthContextProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [isAuthenticated, getAccessTokenSilently]);
 
+  // Signed out (the Auth0 session ended, here or in another tab, without the
+  // Sign out button): drop the copied token, or API calls would still go out
+  // as the old user while the page shows the visitor signed out.
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("access_token");
+    }
+  }, [isLoading, isAuthenticated]);
+
 
   const getToken = useCallback(async (): Promise<string | null> => {
     try {

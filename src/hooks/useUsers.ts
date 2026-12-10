@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi } from "../api/user";
+import { useAuth } from "../auth/use-auth-hook";
 import type { UserUpdateRequest, User } from "../types/user";
 
 // Query keys
@@ -10,11 +11,14 @@ export const userKeys = {
   detail: (id: string) => [...userKeys.all, "detail", id] as const,
 };
 
-// Hook for current user
+// The signed-in user's profile; no data while signed out, so nothing a
+// signed-out visitor sees can come from an earlier session's token.
 export const useCurrentUser = () => {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: userKeys.current(),
     queryFn: userApi.getCurrentUser,
+    enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
     retry: (failureCount, error) => {
