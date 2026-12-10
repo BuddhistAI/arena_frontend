@@ -3,6 +3,7 @@ import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
 import { useTryArenaPrompt } from "../hooks/useArenaChallenges";
+import ModelCombobox from "./ModelCombobox";
 
 const inputClass =
   "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -15,8 +16,8 @@ interface ArenaTryPromptProps {
   prompt: string;
 }
 
-// Try prompt: runs the draft Arena Prompt once on any model from the live list
-// of OpenRouter's and the configured providers' models (the Arena Challenge,
+// Try prompt: runs the draft Arena Prompt once on any model, searched for in
+// the live list of OpenRouter's and the configured providers' models (the Arena Challenge,
 // and so its pool, does not exist yet) with
 // sample text, and shows the output and what it cost. Nothing is stored, so
 // the admin can try as often as they like before Create.
@@ -69,20 +70,12 @@ const ArenaTryPrompt = ({ prompt }: ArenaTryPromptProps) => {
             {openRouter.error.message}
           </p>
         ) : (
-          <select
+          <ModelCombobox
             id="arena-try-prompt-model"
+            models={models}
             value={modelId}
-            onChange={(e) => setModelId(e.target.value)}
-            className={inputClass}
-          >
-            {/* A native option can't hold a badge, so the provider follows the id. */}
-            <option value="">{t("arenaAdmin.tryPrompt.chooseModel")}</option>
-            {models.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name} ({model.id}) · {model.provider}
-              </option>
-            ))}
-          </select>
+            onChange={setModelId}
+          />
         )}
       </div>
 
