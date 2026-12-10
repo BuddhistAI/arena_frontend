@@ -390,7 +390,7 @@
     "promptPlaceholder": "The instruction both models get as their system message, e.g. Translate the Tibetan text into English. Answer with the translation only.",
     "promptHint": "The prompt and the languages can never be changed after creation. To change them, Close this Arena Challenge and create a new one, or delete it while it has no Battles.",
     "startingModels": "Starting Arena Models",
-    "startingModelsHint": "Pick at least {{count}} from the list. They become this Arena Challenge's Arena Model Pool, so Battles can start at once; you can add or remove models later.",
+    "startingModelsHint": "Pick at least {{count}} from the list. They become this Arena Challenge's Arena Model Pool, so Battles can start at once; you can add or remove Arena Models later.",
     "startingModelsChosen": "Chosen starting models",
     "selectModel": "Select",
     "selectedModel": "Selected",
@@ -440,11 +440,11 @@
   },
   "arenaModelPool": {
     "title": "Arena Model Pool",
-    "subtitle": "The models new Battles in this Arena Challenge are drawn from.",
+    "subtitle": "The Arena Models new Battles in this Arena Challenge are drawn from.",
     "closedHint": "This Arena Challenge is Closed, so its pool can no longer change.",
     "tooFew": "Fewer than two models: no Battle can start here until you add more.",
     "addModel": "Add model",
-    "addModelTitle": "Add a model",
+    "addModelTitle": "Add an Arena Model",
     "addModelHint": "The current text models of OpenRouter and the other configured inference providers, newest first. OpenRouter's free variants are not listed. Prefer a dated id where one is offered.",
     "backToPool": "Back to the pool",
     "searchPlaceholder": "Search by name, id or provider",
@@ -457,7 +457,7 @@
     "inPool": "In pool",
     "add": "Add",
     "displayName": "Display name",
-    "openRouterId": "Model id",
+    "openRouterId": "Arena Model id",
     "added": "Added",
     "actions": "Actions",
     "rename": "Rename",
@@ -466,8 +466,8 @@
     "remove": "Remove",
     "removeConfirm": "Remove \"{{name}}\" from this Arena Challenge's pool? New Battles here will no longer draw it. Its Rating stays on this Arena Leaderboard, and adding it back later keeps it.",
     "noLongerOffered": "No longer offered",
-    "noLongerOfferedHint": "No configured inference provider offers this model any more, so Battles that draw it will fail. Remove it to take it out of new Battles here.",
-    "offeredCheckFailed": "Could not check which models are still offered: {{error}}"
+    "noLongerOfferedHint": "No configured inference provider offers this Arena Model any more, so Battles that draw it will fail. Remove it to take it out of new Battles here.",
+    "offeredCheckFailed": "Could not check which Arena Models are still offered: {{error}}"
   },
   "arenaBattles": {
     "title": "Arena Battles",
