@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useToast } from "../components/use-toast";
-import { ArrowLeft, Upload, CheckCircle, Info } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle, Info, Download } from "lucide-react";
 import {
   useChallenge,
   usePreferredModels,
@@ -12,6 +12,7 @@ import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
 import {
+  apiUrl,
   SubmissionCreateError,
   SubmissionLimitError,
 } from "../api/challenge";
@@ -361,6 +362,16 @@ const Submission = () => {
                       : "submission.higherIsBetter"
                   )})`}
               </p>
+            )}
+            {challenge.dataset_download_url && (
+              <a
+                href={apiUrl(challenge.dataset_download_url)}
+                title={t("challenges.downloadDatasetTitle")}
+                className="mt-4 inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-white/40 text-white hover:bg-white/10 transition-colors duration-200"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                {t("challenges.downloadDataset")}
+              </a>
             )}
           </div>
 

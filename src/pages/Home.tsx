@@ -211,16 +211,18 @@ const Home = () => {
                       </Link>
                     )}
                     
-                    {/* Media download: the API redirects to storage, which
-                        serves the zip as an attachment, so the page stays. */}
-                    {challenge.media_download_url && (
+                    {/* Dataset download: everything needed to run inference
+                        and submit (Inputs, sample submission, README, any media).
+                        The API redirects to storage, which serves the zip as an
+                        attachment, so the page stays. */}
+                    {challenge.dataset_download_url && (
                       <a
-                        href={apiUrl(challenge.media_download_url)}
-                        title={t("challenges.downloadMediaTitle")}
+                        href={apiUrl(challenge.dataset_download_url)}
+                        title={t("challenges.downloadDatasetTitle")}
                         className="w-full flex items-center justify-center px-3 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 text-sm rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 hover:border-primary-300 dark:hover:border-primary-600 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-200"
                       >
                         <Download className="w-3 h-3 mr-2" />
-                        {t("challenges.downloadMedia")}
+                        {t("challenges.downloadDataset")}
                       </a>
                     )}
 

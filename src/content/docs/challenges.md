@@ -10,7 +10,20 @@ The Inputs are the items you run inference on. They are a JSONL file, one JSON o
 ```
 
 - `input` is whatever the task needs: a passage to annotate, a source text to translate, a question. Some Scorers don't read it at all.
-- `media` is set for OCR and speech Challenges. It is the path of an image or audio file inside the Challenge's **Media Archive**, a public zip you download once.
+- `media` is set for OCR and speech Challenges. It is the path of an image or audio file inside the Challenge's **Media Archive**.
+
+### Downloading the dataset
+
+Click **Download Dataset** on a Challenge's card in **Benchmark Eval**, or at the top of its Submit page. You get one zip with everything you need to run inference and submit, whatever the task:
+
+```
+inputs.jsonl              the Inputs
+sample_submission.jsonl   the format to submit: one {"id", "prediction"} per Input id
+README.md                 how to take part, and the Scorer and its parameters
+images/page-002.jpg …     the media, for OCR and speech Challenges only
+```
+
+The media files sit at the paths the Inputs name, so after unzipping each `media` path is relative to the folder. The Ground Truth is never in the download.
 
 ### Ground Truth
 
