@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useArenaLeaderboard } from "../hooks/useArenaLeaderboard";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { languageName } from "../utils/arena";
+import { arenaChallengeSummary, languageName } from "../utils/arena";
 import ArenaStatusBadge from "./ArenaStatusBadge";
 import { cardClass } from "./arenaClasses";
 
@@ -25,10 +25,12 @@ const ArenaLeaderboard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }
         <ArenaStatusBadge status={arenaChallenge.status} />
       </div>
       <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
-        {t("arenaLeaderboard.languages", {
-          source: languageName(arenaChallenge.source_language),
-          target: languageName(arenaChallenge.target_language),
-        })}
+        {arenaChallenge.type === "question_answer"
+          ? arenaChallengeSummary(arenaChallenge, t)
+          : t("arenaLeaderboard.languages", {
+              source: languageName(arenaChallenge.source_language),
+              target: languageName(arenaChallenge.target_language),
+            })}
         {closed && ` · ${t("arenaLeaderboard.closedNote")}`}
       </p>
 

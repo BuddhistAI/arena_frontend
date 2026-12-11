@@ -1,14 +1,19 @@
-The Arena compares translation models by human judgement. Open **Human Eval** in the sidebar.
+The Arena compares models by human judgement, on translation and on question answering. Open **Human Eval** in the sidebar.
 
 ### Arena Challenges
 
-An **Arena Challenge** is one language pair, for example Tibetan to English, with one fixed **Arena Prompt**: the instruction both models get. It is either **Live** (open for Battles) or **Closed** (no new Battles, its results stay visible). An Arena Challenge has no Ground Truth and no Scorer: Votes decide.
+An **Arena Challenge** is one task in one language pair with one fixed **Arena Prompt**: the instruction both models get. The task is its **type**:
+
+- **Translation**, for example Tibetan to English: you type a text and the models translate it.
+- **Question answering**, for example Q&A in Tibetan: you type a question and the models answer it. The answers can be in the question's language or another one.
+
+ It is either **Live** (open for Battles) or **Closed** (no new Battles, its results stay visible). An Arena Challenge has no Ground Truth and no Scorer: Votes decide.
 
 ### A Battle
 
-1. Sign in, pick a Live Arena Challenge, and type or paste a text to translate (up to 2,000 characters).
-2. Two different **Arena Models**, drawn at random from that Arena Challenge's **Arena Model Pool**, translate it. Each gets the Arena Prompt and your text, and nothing else: no examples, no extra context.
-3. You see the two translations as **Model A** and **Model B**, without their names.
+1. Sign in, pick a Live Arena Challenge, and type or paste a text to translate, or a question (up to 2,000 characters).
+2. Two different **Arena Models**, drawn at random from that Arena Challenge's **Arena Model Pool**, translate it or answer it. Each gets the Arena Prompt and your text, and nothing else: no examples, no extra context, no earlier questions.
+3. You see the two outputs as **Model A** and **Model B**, without their names.
 4. **Vote**: *A is better*, *B is better*, *Tie* or *Both bad*.
 5. The two models' names are revealed, and your Vote moves their Ratings.
 
@@ -17,7 +22,7 @@ Rules that keep the results fair:
 - **One Vote per Battle.** Only you can vote on a Battle you started, once. A Vote can't be changed.
 - **One Open Battle at a time.** Vote on your current Battle before you start the next one.
 - **10 Battles a day.** Each signed-in user can start 10 Battles per UTC day, across all Arena Challenges. The page shows how many you have left.
-- **Failed Battles are free.** If either model can't produce a translation, the Battle fails. It can't be voted on and doesn't count toward your 10.
+- **Failed Battles are free.** If either model can't produce an output, the Battle fails. It can't be voted on and doesn't count toward your 10.
 
 ### Ratings and the Arena Leaderboard
 
@@ -27,12 +32,13 @@ Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,00
 
 For admins. Open **Arena Challenges** in the Admin part of the sidebar.
 
-1. Give it a **name**, a **source language** and a **target language**, and write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.*
-2. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.
-3. Pick at least 2 **starting Arena Models** from OpenRouter's current text models. They become the Arena Challenge's Arena Model Pool.
-4. **Create.** The Arena Challenge is Live at once.
+1. Give it a **name** and a **type**. For translation, pick a **source language** and a **target language**. For question answering, pick a **question language** and an **answer language** (the same one by default).
+2. Write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.* or *Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.*
+3. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.
+4. Pick at least 2 **starting Arena Models** from OpenRouter's current text models. They become the Arena Challenge's Arena Model Pool.
+5. **Create.** The Arena Challenge is Live at once.
 
-**The Arena Prompt and the languages can never change after creation**, so every Rating in an Arena Challenge measures the same thing. To use a different prompt, Close the Arena Challenge and create a new one.
+**The type, the Arena Prompt and the languages can never change after creation**, so every Rating in an Arena Challenge measures the same thing. To use a different prompt, Close the Arena Challenge and create a new one.
 
 Afterwards you can:
 

@@ -5,6 +5,7 @@ import { useAuth } from "../auth/use-auth-hook";
 import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
 import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
+import type { ArenaChallengeType } from "../types/arenaChallenge";
 import { BattlesLeft } from "./DailyBattleLimit";
 
 // The textarea grows with its text up to this height, then scrolls.
@@ -18,6 +19,8 @@ interface BattleComposerProps {
   // The Live Arena Challenge the next Battle is started in, or null when
   // there is none.
   arenaChallengeId: string | null;
+  // Its type, which words the box: a text to translate, or a question.
+  arenaChallengeType: ArenaChallengeType;
   lock: ComposerLock;
   // Called with the new Battle's id once it is queued, or with the user's
   // Open Battle's id when the start is refused for it, to show that one.
@@ -29,8 +32,14 @@ interface BattleComposerProps {
 // Signed-out visitors get a "Sign in to battle" button instead of send.
 // Signed-in users (not admins) see how many Battles they have left today;
 // at the Daily Battle Limit sending is disabled until the reset.
-const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerProps) => {
+const BattleComposer = ({
+  arenaChallengeId,
+  arenaChallengeType,
+  lock,
+  onStarted,
+}: BattleComposerProps) => {
   const { t } = useTranslation();
+  const context = arenaChallengeType;
   const { isAuthenticated, login } = useAuth();
   const startMutation = useStartBattle();
   const quota = useBattleQuota(isAuthenticated);
@@ -86,9 +95,9 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
 
   const lockHint =
     lock === "generating"
-      ? t("arena.waitForTranslations")
+      ? t("arena.waitForTranslations", { context })
       : lock === "ready"
-      ? t("arena.voteToContinue")
+      ? t("arena.voteToContinue", { context })
       : null;
 
   return (
@@ -115,7 +124,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
       {/* The field, not the textarea, shows focus: a soft glow around the whole box. */}
       <div className="flex items-end gap-2 rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-5 pr-2 py-2 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-neutral-300 dark:hover:border-neutral-600 focus-within:border-blue-400 dark:focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.12)]">
         <label htmlFor="battle-input-text" className="sr-only">
-          {t("arena.inputText")}
+          {t("arena.inputText", { context })}
         </label>
         <textarea
           id="battle-input-text"
@@ -134,7 +143,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
               send();
             }
           }}
-          placeholder={t("arena.inputPlaceholder")}
+          placeholder={t("arena.inputPlaceholder", { context })}
           aria-describedby="battle-input-counter"
           aria-invalid={tooLong || (empty && triedEmpty)}
         />
@@ -161,7 +170,7 @@ const BattleComposer = ({ arenaChallengeId, lock, onStarted }: BattleComposerPro
 
       {empty && triedEmpty && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {t("arena.emptyText")}
+          {t("arena.emptyText", { context })}
         </p>
       )}
       {tooLong && (
