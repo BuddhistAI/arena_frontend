@@ -4,10 +4,19 @@ import type { ArenaUsage } from "./arenaUsage";
 // Live accepts new Battles; Closed is final and keeps its Arena Leaderboard.
 export type ArenaChallengeStatus = "live" | "closed";
 
+// What the models do with a Battle's input text: translate it, or answer it
+// as a question. Fixed once created, like the prompt and the languages. It is
+// also the i18next context of the Arena's wording: a key's
+// `_question_answer` variant, else the key itself.
+export type ArenaChallengeType = "translation" | "question_answer";
+
 export interface ArenaChallenge {
   id: string;
   name: string;
+  type: ArenaChallengeType;
+  // The language of the input text (the text to translate, or the question).
   source_language: string;
+  // The language of the outputs (the translations, or the answers).
   target_language: string;
   // The Arena Prompt: fixed once created (ADR 0002).
   prompt: string;
@@ -19,6 +28,7 @@ export interface ArenaChallenge {
 
 export interface ArenaChallengeCreateRequest {
   name: string;
+  type: ArenaChallengeType;
   source_language: string;
   target_language: string;
   prompt: string;
