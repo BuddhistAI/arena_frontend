@@ -16,7 +16,9 @@ For admins. Open **Create Challenge** in the Admin part of the sidebar.
 
 ### Validation
 
-Every file is checked against the chosen Scorer before anything is stored: every Input has exactly one Reference, each Reference has the shape the Scorer expects, and every `media` path is a file in the Media Archive. The form lists every problem it finds, with the line or id.
+Every file is checked against the chosen Scorer before anything is stored: every Input has exactly one Reference, each Reference has the shape the Scorer expects, and every `media` path is a file in the Media Archive. Media Archive file names must be relative paths, with no `..` or backslashes, and may not be `inputs.jsonl`, `sample_submission.jsonl` or `README.md` at the top of the zip: those names are taken by the dataset participants download. The form lists every problem it finds, with the line or id.
+
+Once a Challenge is created, participants download its Inputs, a sample submission, a README and its media as one zip with **Download Dataset**. It is rebuilt whenever the data or Scorer changes.
 
 ### Lock
 

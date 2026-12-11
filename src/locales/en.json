@@ -64,6 +64,8 @@
     "title": "ML Evaluation Challenges",
     "subtitle": "Discover and participate in machine learning challenges. Test your models and compete with others.",
     "noChallenges": "No challenges available at the moment.",
+    "downloadDataset": "Download Dataset",
+    "downloadDatasetTitle": "Everything you need to run inference and submit: the Inputs, a sample submission, a README and any images or audio (zip)",
     "createNew": "Create New Challenge",
     "description": "Description",
     "startDate": "Start Date",
