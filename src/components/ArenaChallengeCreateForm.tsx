@@ -5,7 +5,10 @@ import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
 import ArenaTryPrompt from "./ArenaTryPrompt";
 import OpenRouterModelList from "./OpenRouterModelList";
-import type { ArenaChallengeCreateRequest } from "../types/arenaChallenge";
+import type {
+  ArenaChallengeCreateRequest,
+  ArenaChallengeType,
+} from "../types/arenaChallenge";
 import { LANGUAGES } from "../utils/const";
 
 const inputClass =
@@ -19,8 +22,11 @@ const pickClass =
 // A Battle needs two different Arena Models.
 const MIN_STARTING_MODELS = 2;
 
+const TYPES: ArenaChallengeType[] = ["translation", "question_answer"];
+
 const EMPTY: ArenaChallengeCreateRequest = {
   name: "",
+  type: "translation",
   source_language: "bo",
   target_language: "en",
   prompt: "",
@@ -122,9 +128,10 @@ const LanguageSelect = ({ id, label, value, onChange }: LanguageSelectProps) => 
 );
 
 // Creates an Arena Challenge, Live at once with at least two starting Arena
-// Models, so Battles can start straight away. The languages and the Arena
-// Prompt are fixed from then on (ADR 0002), so the admin tests the prompt
-// here first.
+// Models, so Battles can start straight away. The type, the languages and the
+// Arena Prompt are fixed from then on (ADR 0002), so the admin tests the
+// prompt here first. Question answering starts with the answers in the
+// question's language; the admin can pick another.
 const ArenaChallengeCreateForm = () => {
   const { t } = useTranslation();
   const createMutation = useCreateArenaChallenge();
@@ -132,6 +139,13 @@ const ArenaChallengeCreateForm = () => {
 
   const set = (change: Partial<ArenaChallengeCreateRequest>) =>
     setFields((current) => ({ ...current, ...change }));
+  const context = fields.type;
+  const setType = (type: ArenaChallengeType) =>
+    set(
+      type === "question_answer"
+        ? { type, target_language: fields.source_language }
+        : { type }
+    );
 
   const canSubmit =
     fields.name.trim() !== "" &&
@@ -164,16 +178,43 @@ const ArenaChallengeCreateForm = () => {
         />
       </div>
 
+      <fieldset>
+        <legend className={labelClass}>{t("arenaAdmin.type")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {TYPES.map((type) => (
+            <label
+              key={type}
+              className={
+                fields.type === type
+                  ? `${pickClass} cursor-pointer border-blue-600 bg-blue-600 text-white focus-within:ring-2 focus-within:ring-blue-500`
+                  : `${pickClass} cursor-pointer border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 focus-within:ring-2 focus-within:ring-blue-500`
+              }
+            >
+              <input
+                type="radio"
+                name="arena-challenge-type"
+                value={type}
+                checked={fields.type === type}
+                onChange={() => setType(type)}
+                className="sr-only"
+              />
+              {t(`arenaAdmin.types.${type}`)}
+            </label>
+          ))}
+        </div>
+        <p className={hintClass}>{t("arenaAdmin.typeHint")}</p>
+      </fieldset>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <LanguageSelect
           id="arena-challenge-source"
-          label={t("arenaAdmin.sourceLanguage")}
+          label={t("arenaAdmin.sourceLanguage", { context })}
           value={fields.source_language}
           onChange={(code) => set({ source_language: code })}
         />
         <LanguageSelect
           id="arena-challenge-target"
-          label={t("arenaAdmin.targetLanguage")}
+          label={t("arenaAdmin.targetLanguage", { context })}
           value={fields.target_language}
           onChange={(code) => set({ target_language: code })}
         />
@@ -188,7 +229,7 @@ const ArenaChallengeCreateForm = () => {
           value={fields.prompt}
           onChange={(e) => set({ prompt: e.target.value })}
           rows={6}
-          placeholder={t("arenaAdmin.promptPlaceholder")}
+          placeholder={t("arenaAdmin.promptPlaceholder", { context })}
           className={`${inputClass} font-mono text-sm`}
         />
         <p className={hintClass}>{t("arenaAdmin.promptHint")}</p>
