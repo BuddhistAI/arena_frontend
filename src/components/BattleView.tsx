@@ -5,6 +5,7 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import FailedBattle from "./FailedBattle";
 import MarkdownText from "./MarkdownText";
+import type { ArenaChallengeType } from "../types/arenaChallenge";
 
 const outputCardClass =
   "rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4 space-y-2";
@@ -30,6 +31,8 @@ interface BattleViewProps {
   battleId: string;
   // The Arena Challenge's name and language pair, shown under the text.
   arenaChallengeLabel: string | null;
+  // Its type, which words the Battle: translations, or answers.
+  arenaChallengeType: ArenaChallengeType;
   onStarted: (battleId: string) => void;
 }
 
@@ -38,7 +41,12 @@ interface BattleViewProps {
 // every 2 seconds) both sides show a placeholder; once ready, the four Votes
 // follow; once voted, which model was A and which was B. A Failed Battle
 // offers to start another; onStarted gets the new Battle's id.
-const BattleView = ({ battleId, arenaChallengeLabel, onStarted }: BattleViewProps) => {
+const BattleView = ({
+  battleId,
+  arenaChallengeLabel,
+  arenaChallengeType,
+  onStarted,
+}: BattleViewProps) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
 
@@ -82,15 +90,19 @@ const BattleView = ({ battleId, arenaChallengeLabel, onStarted }: BattleViewProp
               className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
             >
               <Loader2 className="w-4 h-4 animate-spin" />
-              {t("arena.generating")}
+              {t("arena.generating", { context: arenaChallengeType })}
             </p>
           )}
           <div className="grid gap-4 md:grid-cols-2">
             <Output label={t("arena.modelA")} output={data.output_a} />
             <Output label={t("arena.modelB")} output={data.output_b} />
           </div>
-          {data.status === "ready" && <BattleVoting battleId={battleId} />}
-          {data.status === "voted" && <BattleReveal battle={data} />}
+          {data.status === "ready" && (
+            <BattleVoting battleId={battleId} arenaChallengeType={arenaChallengeType} />
+          )}
+          {data.status === "voted" && (
+            <BattleReveal battle={data} arenaChallengeType={arenaChallengeType} />
+          )}
         </>
       )}
     </article>

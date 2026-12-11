@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { languageName } from "../utils/arena";
+import { arenaChallengeSummary } from "../utils/arena";
 
 interface ArenaPickerProps {
   // The Live Arena Challenges a Battle can be started in.
@@ -9,11 +9,6 @@ interface ArenaPickerProps {
   selectedId: string;
   onSelect: (arenaChallengeId: string) => void;
 }
-
-const languagePair = (arenaChallenge: ArenaChallenge) =>
-  `${languageName(arenaChallenge.source_language)} → ${languageName(
-    arenaChallenge.target_language
-  )}`;
 
 // The dropdown at the top of the Arena: which Live Arena Challenge the next
 // Battle is started in.
@@ -37,7 +32,7 @@ const ArenaPicker = ({ arenaChallenges, selectedId, onSelect }: ArenaPickerProps
         )}
         {arenaChallenges.map((arenaChallenge) => (
           <option key={arenaChallenge.id} value={arenaChallenge.id}>
-            {arenaChallenge.name} ({languagePair(arenaChallenge)})
+            {arenaChallenge.name} ({arenaChallengeSummary(arenaChallenge, t)})
           </option>
         ))}
       </select>

@@ -8,16 +8,12 @@ import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useBattle, useResumeOpenBattle } from "../hooks/useBattles";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { languageName } from "../utils/arena";
-
-const labelOf = (arenaChallenge: ArenaChallenge) =>
-  `${arenaChallenge.name} · ${languageName(arenaChallenge.source_language)} → ${languageName(
-    arenaChallenge.target_language
-  )}`;
+import { arenaChallengeSummary } from "../utils/arena";
 
 // The Zero-shot Arena at /arena, laid out like a chat: pick a Live Arena
 // Challenge in the dropdown at the top, type a text in the message box at
-// the bottom, and each Battle joins the thread in between. The current
+// the bottom (a text to translate, or a question, by the Arena Challenge's
+// type), and each Battle joins the thread in between. The current
 // Battle's id is kept in the URL (?battle=), so a refresh comes back to it;
 // without one, the page opens the user's Open Battle, if any. The Arena
 // Leaderboards are on the Leaderboards page, not here.
@@ -68,10 +64,10 @@ const Arena = () => {
     live[0] ??
     null;
 
-  const labelFor = (arenaChallengeId: string | undefined) => {
-    const arenaChallenge = all.find((candidate) => candidate.id === arenaChallengeId);
-    return arenaChallenge ? labelOf(arenaChallenge) : null;
-  };
+  const arenaChallengeOf = (arenaChallengeId: string | undefined) =>
+    all.find((candidate) => candidate.id === arenaChallengeId);
+  // The wording follows the selected Arena Challenge's type.
+  const context = selected?.type;
 
   // Keep the newest message in view as Battles start, generate and are voted.
   useEffect(() => {
@@ -111,15 +107,22 @@ const Arena = () => {
                 <Swords className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
-                {t("arena.emptyTitle")}
+                {t("arena.emptyTitle", { context })}
               </h2>
               <p className="max-w-md text-neutral-600 dark:text-neutral-400">
-                {live.length === 0 ? t("arena.noLiveArenaChallenges") : t("arena.subtitle")}
+                {live.length === 0
+                  ? t("arena.noLiveArenaChallenges")
+                  : t("arena.subtitle", { context })}
               </p>
             </div>
           ) : (
             thread.map((id) => (
-              <ThreadBattle key={id} battleId={id} labelFor={labelFor} onStarted={show} />
+              <ThreadBattle
+                key={id}
+                battleId={id}
+                arenaChallengeOf={arenaChallengeOf}
+                onStarted={show}
+              />
             ))
           )}
           <div ref={endRef} />
@@ -130,6 +133,7 @@ const Arena = () => {
         <div className="max-w-4xl mx-auto">
           <BattleComposer
             arenaChallengeId={selected?.id ?? null}
+            arenaChallengeType={selected?.type ?? "translation"}
             lock={lock}
             onStarted={show}
           />
@@ -139,21 +143,29 @@ const Arena = () => {
   );
 };
 
-// One Battle of the thread, labelled with its Arena Challenge.
+// One Battle of the thread, labelled with its Arena Challenge and worded by
+// that Arena Challenge's type.
 const ThreadBattle = ({
   battleId,
-  labelFor,
+  arenaChallengeOf,
   onStarted,
 }: {
   battleId: string;
-  labelFor: (arenaChallengeId: string | undefined) => string | null;
+  arenaChallengeOf: (arenaChallengeId: string | undefined) => ArenaChallenge | undefined;
   onStarted: (battleId: string) => void;
 }) => {
+  const { t } = useTranslation();
   const battle = useBattle(battleId);
+  const arenaChallenge = arenaChallengeOf(battle.data?.arena_challenge_id);
   return (
     <BattleView
       battleId={battleId}
-      arenaChallengeLabel={labelFor(battle.data?.arena_challenge_id)}
+      arenaChallengeLabel={
+        arenaChallenge
+          ? `${arenaChallenge.name} · ${arenaChallengeSummary(arenaChallenge, t)}`
+          : null
+      }
+      arenaChallengeType={arenaChallenge?.type ?? "translation"}
       onStarted={onStarted}
     />
   );

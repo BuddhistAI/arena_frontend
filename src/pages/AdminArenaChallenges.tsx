@@ -11,7 +11,7 @@ import {
   useRenameArenaChallenge,
 } from "../hooks/useArenaChallenges";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { formatUtc, languageName } from "../utils/arena";
+import { arenaChallengeSummary, formatUtc } from "../utils/arena";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
 import ArenaStatusBadge from "../components/ArenaStatusBadge";
 import { cardClass } from "../components/arenaClasses";
@@ -106,8 +106,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             </form>
           )}
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-            {languageName(arenaChallenge.source_language)} →{" "}
-            {languageName(arenaChallenge.target_language)} ·{" "}
+            {arenaChallengeSummary(arenaChallenge, t)} ·{" "}
             {t("arenaAdmin.createdAt", { time: formatUtc(arenaChallenge.created_at) })}
             {arenaChallenge.closed_at &&
               ` · ${t("arenaAdmin.closedAt", { time: formatUtc(arenaChallenge.closed_at) })}`}

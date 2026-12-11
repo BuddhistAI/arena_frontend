@@ -1,9 +1,16 @@
 import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
+import type { ArenaChallengeType } from "../types/arenaChallenge";
 
 // After the Vote: which Arena Model was A and which was B. The next Battle
 // starts from the message box. Rating changes are never shown.
-const BattleReveal = ({ battle }: { battle: Battle }) => {
+const BattleReveal = ({
+  battle,
+  arenaChallengeType,
+}: {
+  battle: Battle;
+  arenaChallengeType: ArenaChallengeType;
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -33,7 +40,7 @@ const BattleReveal = ({ battle }: { battle: Battle }) => {
         </p>
       )}
       <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        {t("arena.nextHint")}
+        {t("arena.nextHint", { context: arenaChallengeType })}
       </p>
     </section>
   );

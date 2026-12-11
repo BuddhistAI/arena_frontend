@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useVoteOnBattle } from "../hooks/useBattles";
 import type { VoteResult } from "../types/battle";
+import type { ArenaChallengeType } from "../types/arenaChallenge";
 
 const RESULTS: VoteResult[] = ["a", "b", "draw", "both_worst"];
 
@@ -9,14 +10,20 @@ const buttonClass =
 
 // The four Votes on a ready Battle. One click votes; there is no skip, so
 // "Tie" and "Both bad" are the way out of a Battle the user does not like.
-const BattleVoting = ({ battleId }: { battleId: string }) => {
+const BattleVoting = ({
+  battleId,
+  arenaChallengeType,
+}: {
+  battleId: string;
+  arenaChallengeType: ArenaChallengeType;
+}) => {
   const { t } = useTranslation();
   const voteMutation = useVoteOnBattle(battleId);
 
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-        {t("arena.votePrompt")}
+        {t("arena.votePrompt", { context: arenaChallengeType })}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {RESULTS.map((result) => (
