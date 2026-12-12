@@ -37,9 +37,10 @@ export const useCreateArenaChallenge = () =>
     arenaChallengesApi.create(fields)
   );
 
-export const useRenameArenaChallenge = () =>
-  useArenaChallengeMutation(({ id, name }: { id: string; name: string }) =>
-    arenaChallengesApi.rename(id, name)
+export const useUpdateArenaChallenge = () =>
+  useArenaChallengeMutation(
+    ({ id, ...change }: { id: string; name?: string; description?: string }) =>
+      arenaChallengesApi.update(id, change)
   );
 
 export const useSetArenaChallengeAccess = () =>

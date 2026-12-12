@@ -393,7 +393,21 @@
     "openToEveryone": "Open to everyone",
     "presetHint": "This Arena Challenge uses preset questions. Press Next question to get one with two anonymous answers.",
     "nextQuestion": "Next question",
-    "questionNumber": "Question {{number}}"
+    "questionNumber": "Question {{number}}",
+    "cards": {
+      "title": "My evaluations",
+      "subtitle": "Pick a subject and compare two anonymous answers, one blind battle at a time.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "ownQuestions": "Your own texts",
+      "ownQuestions_question_answer": "Your own questions",
+      "assigned": "Assigned to you",
+      "battles_one": "{{count}} battle",
+      "battles_other": "{{count}} battles",
+      "start": "Start evaluation",
+      "results": "View results",
+      "all": "All arenas"
+    }
   },
   "arenaAdmin": {
     "title": "Arena Challenges",
@@ -458,7 +472,13 @@
       "promptChanged": "The prompt has changed since this run."
     },
     "uploadQuestions": "Upload questions",
-    "viewQuestions": "Questions"
+    "viewQuestions": "Questions",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "e.g. Emptiness, dependent origination and the two truths.",
+    "descriptionHint": "One short line shown on this arena's card in Human Eval. You can change it any time.",
+    "saveDescription": "Save description",
+    "editDescription": "Edit description",
+    "addDescription": "Add description"
   },
   "submissionType": {
     "model": "Model",

@@ -24,12 +24,16 @@ export interface ArenaChallenge {
   target_language: string;
   // The Arena Prompt: fixed once created (ADR 0002).
   prompt: string;
+  // One short line for its Human Eval card; null when the admin gave none.
+  description: string | null;
   status: ArenaChallengeStatus;
   access: ArenaChallengeAccess;
   // Whether the signed-in user (or an anonymous visitor) may start Battles
   // here as far as its access goes. The Arena page offers only these; every
   // Arena Challenge is still listed, so its Arena Leaderboard stays public.
   can_battle: boolean;
+  // Battles voted on in it, by anyone: the "N battles" on its card.
+  battle_count: number;
   created_by: string;
   created_at: string;
   closed_at: string | null;
@@ -44,6 +48,7 @@ export interface ArenaChallengeCreateRequest {
   source_language: string;
   target_language: string;
   prompt: string;
+  description?: string;
   access: ArenaChallengeAccess;
   // OpenRouter ids of at least two different text models: the Arena Model
   // Pool it starts with, so Battles can start at once.
@@ -52,6 +57,9 @@ export interface ArenaChallengeCreateRequest {
 
 // Try prompt (POST /arena/challenges/try-prompt): a draft Arena Prompt run
 // once on any OpenRouter text model with sample text. Nothing is stored.
+// The longest card description the backend accepts.
+export const DESCRIPTION_MAX_CHARACTERS = 300;
+
 export interface TryPromptRequest {
   model_id: string;
   prompt: string;

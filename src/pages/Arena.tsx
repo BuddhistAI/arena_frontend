@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Swords } from "lucide-react";
-import ArenaPicker from "../components/ArenaPicker";
-import ArenaChallengeCards from "../components/ArenaChallengeCards";
+import { ArrowLeft, Swords } from "lucide-react";
+import ArenaAccessBadge from "../components/ArenaAccessBadge";
+import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
@@ -11,21 +11,21 @@ import { useBattle, useResumeOpenBattle } from "../hooks/useBattles";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
 
-// The Zero-shot Arena at /arena, laid out like a chat: pick a Live Arena
-// Challenge in the dropdown at the top, type a text in the message box at
-// the bottom (a text to translate, or a question, by the Arena Challenge's
-// type), and each Battle joins the thread in between. The current
-// Battle's id is kept in the URL (?battle=), so a refresh comes back to it;
-// without one, the page opens the user's Open Battle, if any. The Arena
-// Leaderboards are on the Leaderboards page, not here.
+// Human Eval at /arena. It opens on "My evaluations": a card for every Arena
+// Challenge the user may battle in. "Start evaluation" opens that Arena
+// Challenge (?arena=) as a chat: type a text at the bottom, or press Next
+// question where it has preset questions, and each Battle joins the thread
+// in between. The current Battle's id is kept in the URL (?battle=), so a
+// refresh comes back to it; without one, the page opens the user's Open
+// Battle, if any. The Arena Leaderboards are on the Leaderboards page.
 const Arena = () => {
   const { t } = useTranslation();
   const arenaChallenges = useArenaChallenges();
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
+  const arenaId = searchParams.get("arena");
   // The Battles shown in this visit, oldest first; the last is the current.
   const [thread, setThread] = useState<string[]>(() => (battleId ? [battleId] : []));
-  const [chosenId, setChosenId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   // A Battle id in the URL (a refresh, the back button, a resumed Open
@@ -35,14 +35,29 @@ const Arena = () => {
       setThread((ids) => (ids.includes(battleId) ? ids : [...ids, battleId]));
   }, [battleId]);
 
-  const show = useCallback(
-    (id: string) => setSearchParams({ battle: id }),
+  // A Battle's id joins the URL next to its Arena Challenge's.
+  const withBattle = useCallback(
+    (id: string, replace: boolean) =>
+      setSearchParams(
+        (params) => {
+          const next = new URLSearchParams(params);
+          next.set("battle", id);
+          return next;
+        },
+        { replace }
+      ),
     [setSearchParams]
   );
-  const resume = useCallback(
-    (id: string) => setSearchParams({ battle: id }, { replace: true }),
-    [setSearchParams]
-  );
+  const show = useCallback((id: string) => withBattle(id, false), [withBattle]);
+  const resume = useCallback((id: string) => withBattle(id, true), [withBattle]);
+  const open = (id: string) => {
+    setThread([]);
+    setSearchParams({ arena: id });
+  };
+  const backToAll = () => {
+    setThread([]);
+    setSearchParams({});
+  };
   useResumeOpenBattle(battleId !== null, resume);
 
   const currentId = thread.length > 0 ? thread[thread.length - 1] : null;
@@ -56,22 +71,26 @@ const Arena = () => {
       : null;
 
   const all = arenaChallenges.data ?? [];
-  // Live ones the user may battle in: an Arena Challenge restricted to its
-  // Arena Evaluators is offered only to them (and admins).
-  const live = all.filter(
-    (arenaChallenge) => arenaChallenge.status === "live" && arenaChallenge.can_battle
-  );
-  // Assigned ones first, so an evaluator lands on their work.
-  live.sort(
-    (a, b) => Number(b.access === "evaluators") - Number(a.access === "evaluators")
-  );
-  // The dropdown: the user's choice, else the current Battle's Arena
-  // Challenge while it is Live, else the first Live one.
+  // The ones the user may battle in: an Arena Challenge restricted to its
+  // Arena Evaluators is shown only to them (and admins). Live before
+  // Closed, and assigned ones first, so an evaluator lands on their work.
+  const mine = all
+    .filter((arenaChallenge) => arenaChallenge.can_battle)
+    .sort(
+      (a, b) =>
+        Number(b.status === "live") - Number(a.status === "live") ||
+        Number(b.access === "evaluators") - Number(a.access === "evaluators")
+    );
+  const live = mine.filter((arenaChallenge) => arenaChallenge.status === "live");
+  // The open Arena Challenge: the one in the URL, else the current Battle's
+  // while it is Live.
   const selected =
-    live.find((arenaChallenge) => arenaChallenge.id === chosenId) ??
-    live.find((arenaChallenge) => arenaChallenge.id === current.data?.arena_challenge_id) ??
-    live[0] ??
+    live.find((arenaChallenge) => arenaChallenge.id === arenaId) ??
+    (battleId
+      ? live.find((arenaChallenge) => arenaChallenge.id === current.data?.arena_challenge_id)
+      : undefined) ??
     null;
+  const inArena = selected !== null || battleId !== null;
 
   const arenaChallengeOf = (arenaChallengeId: string | undefined) =>
     all.find((candidate) => candidate.id === arenaChallengeId);
@@ -83,19 +102,52 @@ const Arena = () => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [thread.length, currentStatus]);
 
+  if (!inArena) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 lg:px-6 py-8 lg:py-10">
+        <h1 className="font-serif text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-100">
+          {t("arena.cards.title")}
+        </h1>
+        <p className="mt-2 mb-8 text-neutral-600 dark:text-neutral-400">
+          {t("arena.cards.subtitle")}
+        </p>
+        {arenaChallenges.isLoading ? (
+          <p className="text-neutral-500 dark:text-neutral-400">
+            {t("arena.loadingArenaChallenges")}
+          </p>
+        ) : arenaChallenges.isError ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {arenaChallenges.error.message}
+          </p>
+        ) : mine.length === 0 ? (
+          <p className="text-neutral-600 dark:text-neutral-400">{t("arena.noLiveArenaChallenges")}</p>
+        ) : (
+          <ArenaChallengeGrid arenaChallenges={mine} onStart={open} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-[calc(100dvh-4rem)] lg:h-dvh">
       <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-700 px-4 lg:px-6 py-3">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-            {t("arena.title")}
-          </h1>
-          {arenaChallenges.isSuccess && (
-            <ArenaPicker
-              arenaChallenges={live}
-              selectedId={selected?.id ?? ""}
-              onSelect={setChosenId}
-            />
+          <button
+            type="button"
+            onClick={backToAll}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            <ArrowLeft aria-hidden className="w-4 h-4" />
+            {t("arena.cards.all")}
+          </button>
+          {selected && (
+            <>
+              <span aria-hidden className="text-neutral-300 dark:text-neutral-600">/</span>
+              <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                {selected.name}
+              </h1>
+              <ArenaAccessBadge access={selected.access} />
+            </>
           )}
         </div>
       </header>
@@ -119,17 +171,8 @@ const Arena = () => {
                 {t("arena.emptyTitle", { context })}
               </h2>
               <p className="max-w-md text-neutral-600 dark:text-neutral-400">
-                {live.length === 0
-                  ? t("arena.noLiveArenaChallenges")
-                  : t("arena.subtitle", { context })}
+                {selected?.description || t("arena.subtitle", { context })}
               </p>
-              {live.length > 1 && (
-                <ArenaChallengeCards
-                  arenaChallenges={live}
-                  selectedId={selected?.id ?? ""}
-                  onSelect={setChosenId}
-                />
-              )}
             </div>
           ) : (
             thread.map((id) => (

@@ -5,10 +5,11 @@ import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
 import ArenaTryPrompt from "./ArenaTryPrompt";
 import OpenRouterModelList from "./OpenRouterModelList";
-import type {
-  ArenaChallengeAccess,
-  ArenaChallengeCreateRequest,
-  ArenaChallengeType,
+import {
+  DESCRIPTION_MAX_CHARACTERS,
+  type ArenaChallengeAccess,
+  type ArenaChallengeCreateRequest,
+  type ArenaChallengeType,
 } from "../types/arenaChallenge";
 import { LANGUAGES } from "../utils/const";
 
@@ -29,6 +30,7 @@ const ACCESSES: ArenaChallengeAccess[] = ["open", "evaluators"];
 
 const EMPTY: ArenaChallengeCreateRequest = {
   name: "",
+  description: "",
   type: "translation",
   source_language: "bo",
   target_language: "en",
@@ -161,7 +163,7 @@ const ArenaChallengeCreateForm = () => {
     e.preventDefault();
     if (!canSubmit) return;
     createMutation.mutate(
-      { ...fields, name: fields.name.trim() },
+      { ...fields, name: fields.name.trim(), description: fields.description?.trim() || undefined },
       { onSuccess: () => setFields(EMPTY) }
     );
   };
@@ -180,6 +182,22 @@ const ArenaChallengeCreateForm = () => {
           placeholder={t("arenaAdmin.namePlaceholder")}
           className={inputClass}
         />
+      </div>
+
+      <div>
+        <label htmlFor="arena-challenge-description" className={labelClass}>
+          {t("arenaAdmin.description")}
+        </label>
+        <input
+          id="arena-challenge-description"
+          type="text"
+          maxLength={DESCRIPTION_MAX_CHARACTERS}
+          value={fields.description ?? ""}
+          onChange={(e) => set({ description: e.target.value })}
+          placeholder={t("arenaAdmin.descriptionPlaceholder")}
+          className={inputClass}
+        />
+        <p className={hintClass}>{t("arenaAdmin.descriptionHint")}</p>
       </div>
 
       <fieldset>
