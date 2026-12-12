@@ -456,7 +456,9 @@
       "tokens": "{{prompt}} prompt + {{completion}} completion tokens",
       "cost": "${{cost}}",
       "promptChanged": "The prompt has changed since this run."
-    }
+    },
+    "uploadQuestions": "Upload questions",
+    "viewQuestions": "Questions"
   },
   "submissionType": {
     "model": "Model",
@@ -559,7 +561,9 @@
     "added": "Added",
     "actions": "Actions",
     "remove": "Remove",
-    "removeConfirm": "Remove {{name}} from this Arena Challenge's evaluators? They will no longer be able to start Battles here while it is Evaluators only. Their Votes stay."
+    "removeConfirm": "Remove {{name}} from this Arena Challenge's evaluators? They will no longer be able to start Battles here while it is Evaluators only. Their Votes stay.",
+    "assign": "Assign evaluators",
+    "view": "Evaluators"
   },
   "arenaBattles": {
     "title": "Arena Battles",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, FileUp, Lock, Pencil, Trash2, Users, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
 import ArenaModelPool from "../components/ArenaModelPool";
@@ -23,6 +23,17 @@ const inputClass =
   "w-full px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 const actionClass =
   "inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+
+// The two things an admin does most on a Live Arena Challenge, as real
+// buttons rather than links: upload its preset questions and assign its
+// Arena Evaluators. Each opens its panel below the row.
+const panelButtonClass =
+  "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border transition-colors";
+const panelButtonClosedClass =
+  "border-blue-600 text-blue-700 bg-white hover:bg-blue-50 dark:bg-neutral-800 dark:text-blue-300 dark:border-blue-400 dark:hover:bg-neutral-700";
+const panelButtonOpenClass = "border-blue-600 bg-blue-600 text-white hover:bg-blue-700";
+const countClass =
+  "min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-xs font-semibold text-center bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200";
 
 const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
@@ -133,23 +144,32 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             >
               {showPool ? t("arenaAdmin.hidePool") : t("arenaAdmin.showPool")}
             </button>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-3">
             <button
               type="button"
               onClick={() => setShowQuestions((shown) => !shown)}
               aria-expanded={showQuestions}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              className={`${panelButtonClass} ${showQuestions ? panelButtonOpenClass : panelButtonClosedClass}`}
             >
-              {showQuestions
-                ? t("arenaAdmin.hideQuestions")
-                : t("arenaAdmin.showQuestions", { count: arenaChallenge.question_count })}
+              <FileUp className="w-4 h-4" />
+              {arenaChallenge.status === "live"
+                ? t("arenaAdmin.uploadQuestions")
+                : t("arenaAdmin.viewQuestions")}
+              <span className={countClass}>{arenaChallenge.question_count}</span>
+              {showQuestions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
             <button
               type="button"
               onClick={() => setShowEvaluators((shown) => !shown)}
               aria-expanded={showEvaluators}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              className={`${panelButtonClass} ${showEvaluators ? panelButtonOpenClass : panelButtonClosedClass}`}
             >
-              {showEvaluators ? t("arenaEvaluators.hide") : t("arenaEvaluators.show")}
+              <Users className="w-4 h-4" />
+              {arenaChallenge.status === "live"
+                ? t("arenaEvaluators.assign")
+                : t("arenaEvaluators.view")}
+              {showEvaluators ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
           </div>
           {showPrompt && (
