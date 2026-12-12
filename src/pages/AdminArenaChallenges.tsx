@@ -5,6 +5,7 @@ import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
 import ArenaModelPool from "../components/ArenaModelPool";
 import ArenaEvaluators from "../components/ArenaEvaluators";
 import ArenaAccessBadge from "../components/ArenaAccessBadge";
+import ArenaQuestions from "../components/ArenaQuestions";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
   useArenaChallenges,
@@ -32,6 +33,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
   const [showPrompt, setShowPrompt] = useState(false);
   const [showPool, setShowPool] = useState(false);
   const [showEvaluators, setShowEvaluators] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
 
   const busy =
     renameMutation.isPending ||
@@ -133,6 +135,16 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             </button>
             <button
               type="button"
+              onClick={() => setShowQuestions((shown) => !shown)}
+              aria-expanded={showQuestions}
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {showQuestions
+                ? t("arenaAdmin.hideQuestions")
+                : t("arenaAdmin.showQuestions", { count: arenaChallenge.question_count })}
+            </button>
+            <button
+              type="button"
               onClick={() => setShowEvaluators((shown) => !shown)}
               aria-expanded={showEvaluators}
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
@@ -193,6 +205,17 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             {t("arenaModelPool.title")}
           </h4>
           <ArenaModelPool arenaChallenge={arenaChallenge} />
+        </section>
+      )}
+      {showQuestions && (
+        <section
+          aria-label={t("arenaQuestions.title")}
+          className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4"
+        >
+          <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            {t("arenaQuestions.title")}
+          </h4>
+          <ArenaQuestions arenaChallenge={arenaChallenge} />
         </section>
       )}
       {showEvaluators && (

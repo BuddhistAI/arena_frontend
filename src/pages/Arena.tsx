@@ -150,6 +150,7 @@ const Arena = () => {
           <BattleComposer
             arenaChallengeId={selected?.id ?? null}
             arenaChallengeType={selected?.type ?? "translation"}
+            presetQuestions={(selected?.question_count ?? 0) > 0}
             lock={lock}
             onStarted={show}
           />

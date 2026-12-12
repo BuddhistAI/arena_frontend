@@ -33,6 +33,9 @@ export interface ArenaChallenge {
   created_by: string;
   created_at: string;
   closed_at: string | null;
+  // How many Arena Questions it has. 0: users type the input text; more:
+  // the server gives each Battle one of these preset questions.
+  question_count: number;
 }
 
 export interface ArenaChallengeCreateRequest {
