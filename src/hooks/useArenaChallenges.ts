@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaChallengesApi } from "../api/arenaChallenges";
 import type {
+  ArenaChallengeAccess,
   ArenaChallengeCreateRequest,
   TryPromptRequest,
 } from "../types/arenaChallenge";
@@ -39,6 +40,12 @@ export const useCreateArenaChallenge = () =>
 export const useRenameArenaChallenge = () =>
   useArenaChallengeMutation(({ id, name }: { id: string; name: string }) =>
     arenaChallengesApi.rename(id, name)
+  );
+
+export const useSetArenaChallengeAccess = () =>
+  useArenaChallengeMutation(
+    ({ id, access }: { id: string; access: ArenaChallengeAccess }) =>
+      arenaChallengesApi.setAccess(id, access)
   );
 
 export const useCloseArenaChallenge = () =>

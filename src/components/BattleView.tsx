@@ -70,6 +70,11 @@ const BattleView = ({
   return (
     <article className="space-y-4">
       <div className="flex flex-col items-end gap-1">
+        {data.question_number !== null && (
+          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            {t("arena.questionNumber", { number: data.question_number })}
+          </span>
+        )}
         <div className="max-w-[85%] rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-white whitespace-pre-wrap">
           {data.input_text}
         </div>

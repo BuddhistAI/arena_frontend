@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, FileUp, Lock, Pencil, Trash2, Users, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
 import ArenaModelPool from "../components/ArenaModelPool";
+import ArenaEvaluators from "../components/ArenaEvaluators";
+import ArenaAccessBadge from "../components/ArenaAccessBadge";
+import ArenaQuestions from "../components/ArenaQuestions";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
   useArenaChallenges,
@@ -21,6 +24,17 @@ const inputClass =
 const actionClass =
   "inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 
+// The two things an admin does most on a Live Arena Challenge, as real
+// buttons rather than links: upload its preset questions and assign its
+// Arena Evaluators. Each opens its panel below the row.
+const panelButtonClass =
+  "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border transition-colors";
+const panelButtonClosedClass =
+  "border-blue-600 text-blue-700 bg-white hover:bg-blue-50 dark:bg-neutral-800 dark:text-blue-300 dark:border-blue-400 dark:hover:bg-neutral-700";
+const panelButtonOpenClass = "border-blue-600 bg-blue-600 text-white hover:bg-blue-700";
+const countClass =
+  "min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-xs font-semibold text-center bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200";
+
 const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
   const renameMutation = useRenameArenaChallenge();
@@ -29,6 +43,8 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
   const [newName, setNewName] = useState<string | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showPool, setShowPool] = useState(false);
+  const [showEvaluators, setShowEvaluators] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
 
   const busy =
     renameMutation.isPending ||
@@ -71,6 +87,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
                 {arenaChallenge.name}
               </h3>
               <ArenaStatusBadge status={arenaChallenge.status} />
+              <ArenaAccessBadge access={arenaChallenge.access} />
             </div>
           ) : (
             <form
@@ -128,6 +145,33 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
               {showPool ? t("arenaAdmin.hidePool") : t("arenaAdmin.showPool")}
             </button>
           </div>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button
+              type="button"
+              onClick={() => setShowQuestions((shown) => !shown)}
+              aria-expanded={showQuestions}
+              className={`${panelButtonClass} ${showQuestions ? panelButtonOpenClass : panelButtonClosedClass}`}
+            >
+              <FileUp className="w-4 h-4" />
+              {arenaChallenge.status === "live"
+                ? t("arenaAdmin.uploadQuestions")
+                : t("arenaAdmin.viewQuestions")}
+              <span className={countClass}>{arenaChallenge.question_count}</span>
+              {showQuestions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowEvaluators((shown) => !shown)}
+              aria-expanded={showEvaluators}
+              className={`${panelButtonClass} ${showEvaluators ? panelButtonOpenClass : panelButtonClosedClass}`}
+            >
+              <Users className="w-4 h-4" />
+              {arenaChallenge.status === "live"
+                ? t("arenaEvaluators.assign")
+                : t("arenaEvaluators.view")}
+              {showEvaluators ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
           {showPrompt && (
             <pre className="mt-2 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-200 whitespace-pre-wrap font-mono">
               {arenaChallenge.prompt}
@@ -183,13 +227,35 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
           <ArenaModelPool arenaChallenge={arenaChallenge} />
         </section>
       )}
+      {showQuestions && (
+        <section
+          aria-label={t("arenaQuestions.title")}
+          className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4"
+        >
+          <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            {t("arenaQuestions.title")}
+          </h4>
+          <ArenaQuestions arenaChallenge={arenaChallenge} />
+        </section>
+      )}
+      {showEvaluators && (
+        <section
+          aria-label={t("arenaEvaluators.title")}
+          className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4"
+        >
+          <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            {t("arenaEvaluators.title")}
+          </h4>
+          <ArenaEvaluators arenaChallenge={arenaChallenge} />
+        </section>
+      )}
     </li>
   );
 };
 
 // Admin page for the Zero-shot Arena's Arena Challenges: create (with its
 // starting Arena Models), rename, Close and Delete, and each one's Arena
-// Model Pool.
+// Model Pool and Arena Evaluators (who may battle in it).
 const AdminArenaChallenges = () => {
   const { t } = useTranslation();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();

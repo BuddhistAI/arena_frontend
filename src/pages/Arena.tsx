@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Swords } from "lucide-react";
 import ArenaPicker from "../components/ArenaPicker";
+import ArenaChallengeCards from "../components/ArenaChallengeCards";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
@@ -55,7 +56,15 @@ const Arena = () => {
       : null;
 
   const all = arenaChallenges.data ?? [];
-  const live = all.filter((arenaChallenge) => arenaChallenge.status === "live");
+  // Live ones the user may battle in: an Arena Challenge restricted to its
+  // Arena Evaluators is offered only to them (and admins).
+  const live = all.filter(
+    (arenaChallenge) => arenaChallenge.status === "live" && arenaChallenge.can_battle
+  );
+  // Assigned ones first, so an evaluator lands on their work.
+  live.sort(
+    (a, b) => Number(b.access === "evaluators") - Number(a.access === "evaluators")
+  );
   // The dropdown: the user's choice, else the current Battle's Arena
   // Challenge while it is Live, else the first Live one.
   const selected =
@@ -114,6 +123,13 @@ const Arena = () => {
                   ? t("arena.noLiveArenaChallenges")
                   : t("arena.subtitle", { context })}
               </p>
+              {live.length > 1 && (
+                <ArenaChallengeCards
+                  arenaChallenges={live}
+                  selectedId={selected?.id ?? ""}
+                  onSelect={setChosenId}
+                />
+              )}
             </div>
           ) : (
             thread.map((id) => (
@@ -134,6 +150,7 @@ const Arena = () => {
           <BattleComposer
             arenaChallengeId={selected?.id ?? null}
             arenaChallengeType={selected?.type ?? "translation"}
+            presetQuestions={(selected?.question_count ?? 0) > 0}
             lock={lock}
             onStarted={show}
           />

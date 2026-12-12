@@ -10,9 +10,11 @@ export type VoteResult = "a" | "b" | "draw" | "both_worst";
 // The longest input text a Battle accepts.
 export const BATTLE_INPUT_MAX_CHARACTERS = 2000;
 
+// Leave out input_text in an Arena Challenge with Arena Questions: the
+// server picks the question.
 export interface BattleStartRequest {
   arena_challenge_id: string;
-  input_text: string;
+  input_text?: string;
 }
 
 export interface BattleStarted {
@@ -42,6 +44,10 @@ export interface BattleModel {
 export interface Battle {
   id: string;
   arena_challenge_id: string;
+  // The Arena Question the Battle was given and its number; null where the
+  // user typed the input text.
+  question_id: string | null;
+  question_number: number | null;
   input_text: string;
   status: BattleStatus;
   output_a: string | null;

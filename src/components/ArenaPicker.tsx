@@ -4,16 +4,28 @@ import type { ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
 
 interface ArenaPickerProps {
-  // The Live Arena Challenges a Battle can be started in.
+  // The Live Arena Challenges the user may start a Battle in.
   arenaChallenges: ArenaChallenge[];
   selectedId: string;
   onSelect: (arenaChallengeId: string) => void;
 }
 
 // The dropdown at the top of the Arena: which Live Arena Challenge the next
-// Battle is started in.
+// Battle is started in. The ones an admin assigned the user to (access
+// "evaluators") come first, under their own heading, when there are both.
 const ArenaPicker = ({ arenaChallenges, selectedId, onSelect }: ArenaPickerProps) => {
   const { t } = useTranslation();
+  const assigned = arenaChallenges.filter((arenaChallenge) => arenaChallenge.access === "evaluators");
+  const open = arenaChallenges.filter((arenaChallenge) => arenaChallenge.access !== "evaluators");
+  const groups = [
+    { label: t("arena.assignedToYou"), members: assigned },
+    { label: t("arena.openToEveryone"), members: open },
+  ].filter((group) => group.members.length > 0);
+  const option = (arenaChallenge: ArenaChallenge) => (
+    <option key={arenaChallenge.id} value={arenaChallenge.id}>
+      {arenaChallenge.name} ({arenaChallengeSummary(arenaChallenge, t)})
+    </option>
+  );
 
   return (
     <div className="relative inline-flex max-w-full">
@@ -30,11 +42,13 @@ const ArenaPicker = ({ arenaChallenges, selectedId, onSelect }: ArenaPickerProps
         {arenaChallenges.length === 0 && (
           <option value="">{t("arena.noLiveArenaChallenges")}</option>
         )}
-        {arenaChallenges.map((arenaChallenge) => (
-          <option key={arenaChallenge.id} value={arenaChallenge.id}>
-            {arenaChallenge.name} ({arenaChallengeSummary(arenaChallenge, t)})
-          </option>
-        ))}
+        {groups.length > 1
+          ? groups.map(({ label, members }) => (
+              <optgroup key={label} label={label}>
+                {members.map(option)}
+              </optgroup>
+            ))
+          : arenaChallenges.map(option)}
       </select>
       <ChevronDown
         aria-hidden

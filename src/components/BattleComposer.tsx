@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/use-auth-hook";
 import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
@@ -21,6 +21,9 @@ interface BattleComposerProps {
   arenaChallengeId: string | null;
   // Its type, which words the box: a text to translate, or a question.
   arenaChallengeType: ArenaChallengeType;
+  // True when it has Arena Questions: the server picks each Battle's
+  // question, so the box becomes a "Next question" button.
+  presetQuestions: boolean;
   lock: ComposerLock;
   // Called with the new Battle's id once it is queued, or with the user's
   // Open Battle's id when the start is refused for it, to show that one.
@@ -31,10 +34,13 @@ interface BattleComposerProps {
 // (or the send button) to start a Battle. Shift+Enter adds a new line.
 // Signed-out visitors get a "Sign in to battle" button instead of send.
 // Signed-in users (not admins) see how many Battles they have left today;
-// at the Daily Battle Limit sending is disabled until the reset.
+// at the Daily Battle Limit sending is disabled until the reset. In an
+// Arena Challenge with Arena Questions there is nothing to type: a "Next
+// question" button starts a Battle on the question the server picks.
 const BattleComposer = ({
   arenaChallengeId,
   arenaChallengeType,
+  presetQuestions,
   lock,
   onStarted,
 }: BattleComposerProps) => {
@@ -56,7 +62,7 @@ const BattleComposer = ({
     quota.data !== undefined && !quota.data.exempt && quota.data.remaining === 0;
   const locked = lock !== null || arenaChallengeId === null;
   const canSend =
-    !locked && !tooLong && !limitReached && !startMutation.isPending;
+    !locked && (presetQuestions || !tooLong) && !limitReached && !startMutation.isPending;
 
   // Grow the textarea with its text.
   useEffect(() => {
@@ -73,12 +79,14 @@ const BattleComposer = ({
 
   const send = () => {
     if (!isAuthenticated || !canSend || arenaChallengeId === null) return;
-    if (empty) {
+    if (!presetQuestions && empty) {
       setTriedEmpty(true);
       return;
     }
     startMutation.mutate(
-      { arena_challenge_id: arenaChallengeId, input_text: text },
+      presetQuestions
+        ? { arena_challenge_id: arenaChallengeId }
+        : { arena_challenge_id: arenaChallengeId, input_text: text },
       {
         onSuccess: (started) => {
           setText("");
@@ -100,14 +108,8 @@ const BattleComposer = ({
       ? t("arena.voteToContinue", { context })
       : null;
 
-  return (
-    <form
-      className="space-y-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
-    >
+  const errors = (
+    <>
       {lockHint && (
         <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
           {lockHint}
@@ -120,6 +122,58 @@ const BattleComposer = ({
             {startMutation.error.message}
           </p>
         )}
+    </>
+  );
+
+  if (presetQuestions) {
+    return (
+      <form
+        className="space-y-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
+        }}
+      >
+        {errors}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-5 pr-2 py-2 shadow-sm">
+          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            {t("arena.presetHint")}
+          </p>
+          {isAuthenticated ? (
+            <button
+              type="submit"
+              className="shrink-0 inline-flex items-center gap-2 h-10 px-5 rounded-full bg-blue-600 text-white text-sm font-medium shadow-sm transition-colors duration-150 hover:bg-blue-700 disabled:bg-neutral-300 disabled:shadow-none dark:disabled:bg-neutral-600 disabled:cursor-not-allowed"
+              disabled={!canSend}
+            >
+              {startMutation.isPending ? t("arena.starting") : t("arena.nextQuestion")}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="shrink-0 h-10 px-4 rounded-full bg-blue-600 text-white text-sm font-medium shadow-sm transition-colors duration-150 hover:bg-blue-700"
+              onClick={() => login(false)}
+            >
+              {t("arena.signInToBattle")}
+            </button>
+          )}
+        </div>
+        <div className="px-3 text-xs text-neutral-500 dark:text-neutral-400">
+          {quota.data && <BattlesLeft quota={quota.data} />}
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+    >
+      {errors}
 
       {/* The field, not the textarea, shows focus: a soft glow around the whole box. */}
       <div className="flex items-end gap-2 rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-5 pr-2 py-2 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-neutral-300 dark:hover:border-neutral-600 focus-within:border-blue-400 dark:focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.12)]">

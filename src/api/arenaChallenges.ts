@@ -1,5 +1,6 @@
 import type {
   ArenaChallenge,
+  ArenaChallengeAccess,
   ArenaChallengeCreateRequest,
   TryPromptRequest,
   TryPromptResult,
@@ -23,6 +24,11 @@ export const arenaChallengesApi = {
   // Admin: the name is the only thing that can change.
   rename: (id: string, name: string): Promise<ArenaChallenge> =>
     send(`/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+
+  // Admin: open it to anyone signed in, or restrict it to its Arena
+  // Evaluators. 409 once Closed.
+  setAccess: (id: string, access: ArenaChallengeAccess): Promise<ArenaChallenge> =>
+    send(`/${id}/access`, { method: "PUT", body: JSON.stringify({ access }) }),
 
   // Admin: final, there is no reopen.
   close: (id: string): Promise<ArenaChallenge> =>

@@ -6,6 +6,7 @@ import { useOpenRouterModels } from "../hooks/useArenaModels";
 import ArenaTryPrompt from "./ArenaTryPrompt";
 import OpenRouterModelList from "./OpenRouterModelList";
 import type {
+  ArenaChallengeAccess,
   ArenaChallengeCreateRequest,
   ArenaChallengeType,
 } from "../types/arenaChallenge";
@@ -24,12 +25,15 @@ const MIN_STARTING_MODELS = 2;
 
 const TYPES: ArenaChallengeType[] = ["translation", "question_answer"];
 
+const ACCESSES: ArenaChallengeAccess[] = ["open", "evaluators"];
+
 const EMPTY: ArenaChallengeCreateRequest = {
   name: "",
   type: "translation",
   source_language: "bo",
   target_language: "en",
   prompt: "",
+  access: "open",
   model_ids: [],
 };
 
@@ -236,6 +240,32 @@ const ArenaChallengeCreateForm = () => {
       </div>
 
       <ArenaTryPrompt prompt={fields.prompt} />
+
+      <fieldset>
+        <legend className={labelClass}>{t("arenaEvaluators.whoCanBattle")}</legend>
+        <div className="space-y-2">
+          {ACCESSES.map((access) => (
+            <label key={access} className="flex items-start gap-2 cursor-pointer">
+              <input
+                type="radio"
+                name="arena-challenge-access"
+                value={access}
+                checked={fields.access === access}
+                onChange={() => set({ access })}
+                className="mt-1 accent-blue-600"
+              />
+              <span>
+                <span className="block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                  {t(`arenaEvaluators.choice.${access}`)}
+                </span>
+                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  {t(`arenaEvaluators.createHint.${access}`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <StartingModels
         modelIds={fields.model_ids}
