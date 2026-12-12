@@ -50,12 +50,17 @@ const Arena = () => {
   );
   const show = useCallback((id: string) => withBattle(id, false), [withBattle]);
   const resume = useCallback((id: string) => withBattle(id, true), [withBattle]);
+  // The Arena Challenge whose "Start evaluation" was just pressed: its
+  // first Battle starts at once (where it has preset questions).
+  const [startingId, setStartingId] = useState<string | null>(null);
   const open = (id: string) => {
     setThread([]);
+    setStartingId(id);
     setSearchParams({ arena: id });
   };
   const backToAll = () => {
     setThread([]);
+    setStartingId(null);
     setSearchParams({});
   };
   useResumeOpenBattle(battleId !== null, resume);
@@ -195,6 +200,9 @@ const Arena = () => {
             arenaChallengeType={selected?.type ?? "translation"}
             presetQuestions={(selected?.question_count ?? 0) > 0}
             lock={lock}
+            autoStart={
+              startingId !== null && startingId === selected?.id && thread.length === 0 && !battleId
+            }
             onStarted={show}
           />
         </div>

@@ -25,6 +25,10 @@ interface BattleComposerProps {
   // question, so the box becomes a "Next question" button.
   presetQuestions: boolean;
   lock: ComposerLock;
+  // True right after the user pressed "Start evaluation" on an Arena
+  // Challenge with Arena Questions: the first Battle starts at once, so
+  // they land on a question instead of an empty page.
+  autoStart?: boolean;
   // Called with the new Battle's id once it is queued, or with the user's
   // Open Battle's id when the start is refused for it, to show that one.
   onStarted: (battleId: string) => void;
@@ -42,6 +46,7 @@ const BattleComposer = ({
   arenaChallengeType,
   presetQuestions,
   lock,
+  autoStart = false,
   onStarted,
 }: BattleComposerProps) => {
   const { t } = useTranslation();
@@ -100,6 +105,23 @@ const BattleComposer = ({
       }
     );
   };
+
+  // "Start evaluation" starts the first Battle once per Arena Challenge,
+  // as if Next question had been pressed.
+  const autoStartedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (
+      autoStart &&
+      presetQuestions &&
+      isAuthenticated &&
+      canSend &&
+      arenaChallengeId !== null &&
+      autoStartedFor.current !== arenaChallengeId
+    ) {
+      autoStartedFor.current = arenaChallengeId;
+      send();
+    }
+  });
 
   const lockHint =
     lock === "generating"
