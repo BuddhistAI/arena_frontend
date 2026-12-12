@@ -432,7 +432,13 @@
       "responseB": "Response B",
       "expand": "Expand {{label}}",
       "close": "Close",
-      "closeArena": "Close and go back to all arenas"
+      "closeArena": "Close and go back to all arenas",
+      "givenInEnglish": "Given to the models in English",
+      "language": "Show the answers in",
+      "tibetan": "Tibetan",
+      "english": "English",
+      "translatingAnswers": "Translating the answers into Tibetan...",
+      "translationFailed": "The answers could not be translated, so they are shown in English."
     }
   },
   "arenaAdmin": {
@@ -551,7 +557,7 @@
   "arenaQuestions": {
     "title": "Preset questions",
     "noneHint": "No preset questions: users type their own input text. Once you add questions, every new Battle here gets one of them instead, picked so that each user sees every question and each pair of models meets about equally often.",
-    "presetHint": "New Battles here are given one of these questions: the one the user has had least, then the one battled least, with the pair of models that has met least.",
+    "presetHint": "New Battles here are given one of these questions, in its English translation: the one the user has had least, then the one battled least, with the pair of models that has met least. The models answer in English, and their answers are translated back for the evaluators.",
     "loading": "Loading the questions...",
     "progress_one": "{{count}} question · {{votes}} votes in all · {{min}}–{{max}} votes per question",
     "progress_other": "{{count}} questions · {{votes}} votes in all · {{min}}–{{max}} votes per question",
@@ -575,7 +581,19 @@
     "tooLong_one": "{{count}} question is longer than {{max}} characters.",
     "tooLong_other": "{{count}} questions are longer than {{max}} characters.",
     "tooMany": "Add at most {{max}} questions at a time.",
-    "closedHint": "This Arena Challenge is Closed, so its questions can no longer change."
+    "closedHint": "This Arena Challenge is Closed, so its questions can no longer change.",
+    "translationStatus": "{{translated}} of {{count}} translated into English",
+    "translatingCount": "{{count}} translating",
+    "failedCount_one": "{{count}} not translated",
+    "failedCount_other": "{{count}} not translated",
+    "translateMissing_one": "Translate {{count}} missing",
+    "translateMissing_other": "Translate {{count}} missing",
+    "translating": "Translating into English...",
+    "translationFailed": "Not translated. Use Translate missing, or write the English yourself.",
+    "editEnglish": "Edit the English of question {{number}}",
+    "englishFor": "English of question {{number}}",
+    "saveEnglish": "Save English",
+    "cancel": "Cancel"
   },
   "arenaEvaluators": {
     "title": "Arena Evaluators",

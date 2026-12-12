@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaQuestionsApi } from "../api/arenaQuestions";
 import { arenaChallengeKeys } from "./useArenaChallenges";
+import { isTranslating } from "../types/arenaQuestion";
+
+// While questions are being translated, how often the list is asked again.
+const TRANSLATION_POLL_MS = 3000;
 
 export const arenaQuestionKeys = {
   all: ["arenaQuestions"] as const,
@@ -14,6 +18,8 @@ export const useArenaQuestions = (arenaChallengeId: string, enabled = true) =>
     queryFn: () => arenaQuestionsApi.list(arenaChallengeId),
     enabled,
     retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.some(isTranslating) ? TRANSLATION_POLL_MS : false,
   });
 
 // A change refreshes the questions and the Arena Challenges, whose
@@ -41,4 +47,14 @@ export const useAddArenaQuestions = (arenaChallengeId: string) =>
 export const useRemoveArenaQuestion = (arenaChallengeId: string) =>
   useQuestionMutation(arenaChallengeId, (questionId: string) =>
     arenaQuestionsApi.remove(arenaChallengeId, questionId)
+  );
+
+export const useTranslateMissingQuestions = (arenaChallengeId: string) =>
+  useQuestionMutation<void, { translating: number }>(arenaChallengeId, () =>
+    arenaQuestionsApi.translateMissing(arenaChallengeId)
+  );
+
+export const useSetQuestionEnglish = (arenaChallengeId: string) =>
+  useQuestionMutation(arenaChallengeId, ({ id, textEn }: { id: string; textEn: string }) =>
+    arenaQuestionsApi.setEnglish(arenaChallengeId, id, textEn)
   );

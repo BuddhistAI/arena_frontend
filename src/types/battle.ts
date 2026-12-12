@@ -52,10 +52,19 @@ export interface Battle {
   // user typed the input text.
   question_id: string | null;
   question_number: number | null;
+  // What both models were given.
   input_text: string;
+  // The question as uploaded, where the models were given its English
+  // translation (input_text) instead; null otherwise.
+  source_text: string | null;
   status: BattleStatus;
   output_a: string | null;
   output_b: string | null;
+  // Both outputs translated back into the source text's language: pending,
+  // done or failed; null without a source text or before the outputs.
+  output_translation: "pending" | "done" | "failed" | null;
+  output_a_translated: string | null;
+  output_b_translated: string | null;
   model_a: BattleModel | null;
   model_b: BattleModel | null;
   result: VoteResult | null;
@@ -69,6 +78,7 @@ export interface Battle {
 export interface BattleAdminView extends Battle {
   user_id: string;
   error_message: string | null;
+  output_translation_error: string | null;
   usage_a: ArenaUsage | null;
   usage_b: ArenaUsage | null;
 }
