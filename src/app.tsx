@@ -161,14 +161,8 @@ const App = () => {
                           </Suspense>
                         }
                       />
-                      <Route
-                        path="/"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Leaderboards />
-                          </div>
-                        }
-                      />
+                      {/* The home page is Human Eval's list of arenas. */}
+                      <Route path="/" element={<Arena />} />
                       <Route
                         path="/benchmark_eval"
                         element={
