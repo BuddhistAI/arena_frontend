@@ -71,7 +71,16 @@ const ExpandedResponse = ({
 };
 
 // One side's response, with an expand button once it is there.
-const ResponseCard = ({ label, output }: { label: string; output: string | null }) => {
+const ResponseCard = ({
+  label,
+  output,
+  waiting,
+}: {
+  label: string;
+  output: string | null;
+  // Shown with the placeholder while the output is on its way.
+  waiting?: string;
+}) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   return (
@@ -95,7 +104,19 @@ const ResponseCard = ({ label, output }: { label: string; output: string | null 
           output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : ""
         }`}
       >
-        {output === null ? <Placeholder /> : <MarkdownText text={output} />}
+        {output === null ? (
+          <div className="space-y-3">
+            {waiting && (
+              <p className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 font-sans">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {waiting}
+              </p>
+            )}
+            <Placeholder />
+          </div>
+        ) : (
+          <MarkdownText text={output} />
+        )}
       </div>
       {expanded && output !== null && (
         <ExpandedResponse label={label} output={output} onClose={() => setExpanded(false)} />
@@ -131,6 +152,9 @@ const BattleView = ({
 }: BattleViewProps) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
+  // Which language the answers are shown in, where they were translated
+  // back: the source text's (Tibetan) by default, or the English originals.
+  const [showEnglish, setShowEnglish] = useState(false);
 
   if (battle.isError) {
     return (
@@ -149,6 +173,14 @@ const BattleView = ({
   }
 
   const data = battle.data;
+  // The question as uploaded, where the models were given its English.
+  const shownQuestion = data.source_text ?? data.input_text;
+  const translated = data.output_translation !== null;
+  const inTibetan = translated && !showEnglish && data.output_translation !== "failed";
+  const outputOf = (side: "a" | "b") =>
+    inTibetan
+      ? data[`output_${side}_translated` as const]
+      : data[`output_${side}` as const];
   const tint = TINTS[(data.question_number ?? 0) % TINTS.length];
   const banner = (
     <div className="relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
@@ -164,11 +196,19 @@ const BattleView = ({
         </p>
         <p
           className={`mt-2 text-neutral-900 whitespace-pre-wrap ${
-            TIBETAN.test(data.input_text) ? "font-bo text-xl leading-loose" : "font-serif text-xl"
+            TIBETAN.test(shownQuestion) ? "font-bo text-xl leading-loose" : "font-serif text-xl"
           }`}
         >
-          {data.input_text}
+          {shownQuestion}
         </p>
+        {data.source_text !== null && (
+          <div className="mt-3 border-t border-neutral-900/10 pt-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              {t("arena.battlePage.givenInEnglish")}
+            </p>
+            <p className="mt-0.5 text-sm text-neutral-700 whitespace-pre-wrap">{data.input_text}</p>
+          </div>
+        )}
         {arenaChallengeLabel && (
           <p className="mt-2 text-xs text-neutral-600">{arenaChallengeLabel}</p>
         )}
@@ -210,9 +250,53 @@ const BattleView = ({
               {t("arena.generating", { context: arenaChallengeType })}
             </p>
           )}
+          {translated && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {data.output_translation === "failed" ? (
+                <p className="text-sm text-amber-700 dark:text-amber-400">
+                  {t("arena.battlePage.translationFailed")}
+                </p>
+              ) : (
+                <span />
+              )}
+              <div
+                role="group"
+                aria-label={t("arena.battlePage.language")}
+                className="inline-flex rounded-lg border border-neutral-300 dark:border-neutral-600 p-0.5 text-sm"
+              >
+                {[
+                  { english: false, label: t("arena.battlePage.tibetan") },
+                  { english: true, label: t("arena.battlePage.english") },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    aria-pressed={showEnglish === option.english}
+                    disabled={!option.english && data.output_translation === "failed"}
+                    onClick={() => setShowEnglish(option.english)}
+                    className={`px-3 py-1 rounded-md font-medium disabled:opacity-40 ${
+                      (option.english ? showEnglish || !inTibetan : inTibetan)
+                        ? "bg-blue-600 text-white"
+                        : "text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid gap-4 md:grid-cols-2">
-            <ResponseCard label={t("arena.battlePage.responseA")} output={data.output_a} />
-            <ResponseCard label={t("arena.battlePage.responseB")} output={data.output_b} />
+            <ResponseCard
+              label={t("arena.battlePage.responseA")}
+              output={outputOf("a")}
+              waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
+            />
+            <ResponseCard
+              label={t("arena.battlePage.responseB")}
+              output={outputOf("b")}
+              waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
+            />
           </div>
           {(data.status === "ready" || data.status === "generating") && (
             <BattleVoting

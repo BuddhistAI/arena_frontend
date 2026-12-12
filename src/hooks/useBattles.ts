@@ -18,7 +18,8 @@ const QUOTA_POLL_AT_LIMIT_MS = 60_000;
 // How often a generating Battle is asked for again.
 export const BATTLE_POLL_INTERVAL_MS = 2000;
 
-// One Battle, polled every 2 seconds while it is generating.
+// One Battle, polled every 2 seconds while it is generating or its outputs
+// are being translated.
 export const useBattle = (id: string | null) =>
   useQuery({
     queryKey: battleKeys.detail(id ?? ""),
@@ -27,7 +28,9 @@ export const useBattle = (id: string | null) =>
     staleTime: 0,
     retry: false,
     refetchInterval: (query) =>
-      query.state.data?.status === "generating" ? BATTLE_POLL_INTERVAL_MS : false,
+      query.state.data?.status === "generating" || query.state.data?.output_translation === "pending"
+        ? BATTLE_POLL_INTERVAL_MS
+        : false,
   });
 
 export const useStartBattle = () => {

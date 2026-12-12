@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp, Loader2, Plus, Trash2 } from "lucide-react";
+import { FileUp, Languages, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   useAddArenaQuestions,
   useArenaQuestions,
   useRemoveArenaQuestion,
+  useSetQuestionEnglish,
+  useTranslateMissingQuestions,
 } from "../hooks/useArenaQuestions";
 import type { ArenaChallenge } from "../types/arenaChallenge";
-import { MAX_QUESTIONS_PER_ADD } from "../types/arenaQuestion";
+import { MAX_QUESTIONS_PER_ADD, isTranslating, type ArenaQuestion } from "../types/arenaQuestion";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
 
 const buttonClass =
@@ -158,17 +160,116 @@ function AddQuestions({ arenaChallengeId }: { arenaChallengeId: string }) {
   );
 }
 
+// Tibetan script anywhere in the text: set it in the Tibetan typeface.
+const TIBETAN = /[\u0F00-\u0FFF]/;
+
+// One question as uploaded, with its English version under it: the
+// translation the models are given, still translating, or why it failed.
+// Admins of a Live Arena Challenge can correct the English.
+function QuestionText({
+  question,
+  arenaChallengeId,
+  editable,
+}: {
+  question: ArenaQuestion;
+  arenaChallengeId: string;
+  editable: boolean;
+}) {
+  const { t } = useTranslation();
+  const setEnglish = useSetQuestionEnglish(arenaChallengeId);
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <div className="space-y-1">
+      <p
+        className={`line-clamp-2 whitespace-pre-wrap ${TIBETAN.test(question.text) ? "font-bo text-base" : ""}`}
+        title={question.text}
+      >
+        {question.text}
+      </p>
+      {draft !== null ? (
+        <div className="space-y-1.5">
+          <textarea
+            value={draft}
+            rows={3}
+            maxLength={BATTLE_INPUT_MAX_CHARACTERS}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label={t("arenaQuestions.englishFor", { number: question.number })}
+            className="w-full px-2 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-md bg-white dark:bg-neutral-700 text-sm"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className={primaryButtonClass}
+              disabled={draft.trim() === "" || setEnglish.isPending}
+              onClick={() =>
+                setEnglish.mutate(
+                  { id: question.id, textEn: draft },
+                  { onSuccess: () => setDraft(null) }
+                )
+              }
+            >
+              {t("arenaQuestions.saveEnglish")}
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={() => setDraft(null)}>
+              {t("arenaQuestions.cancel")}
+            </button>
+          </div>
+          {setEnglish.isError && (
+            <p role="alert" className={errorClass}>
+              {setEnglish.error.message}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="flex items-start gap-1.5 text-xs">
+          {question.text_en !== null ? (
+            <p className="text-neutral-600 dark:text-neutral-300 line-clamp-2" title={question.text_en}>
+              <span className="font-semibold text-neutral-500">EN </span>
+              {question.text_en}
+            </p>
+          ) : isTranslating(question) ? (
+            <p className="inline-flex items-center gap-1 text-neutral-500">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              {t("arenaQuestions.translating")}
+            </p>
+          ) : (
+            <p className="text-red-600 dark:text-red-400" title={question.translation_error ?? ""}>
+              {t("arenaQuestions.translationFailed")}
+            </p>
+          )}
+          {editable && !isTranslating(question) && (
+            <button
+              type="button"
+              onClick={() => setDraft(question.text_en ?? "")}
+              className="shrink-0 p-0.5 rounded text-neutral-400 hover:text-blue-600"
+              aria-label={t("arenaQuestions.editEnglish", { number: question.number })}
+              title={t("arenaQuestions.editEnglish", { number: question.number })}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // An Arena Challenge's preset questions: how often each has been battled
 // and voted on, adding more, and deleting one no Battle was given.
 const ArenaQuestions = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
   const questions = useArenaQuestions(arenaChallenge.id);
   const removeQuestion = useRemoveArenaQuestion(arenaChallenge.id);
+  const translateMissing = useTranslateMissingQuestions(arenaChallenge.id);
   const live = arenaChallenge.status === "live";
 
   const list = questions.data ?? [];
   const votes = list.map((q) => q.votes);
   const totalVotes = votes.reduce((sum, v) => sum + v, 0);
+  const translated = list.filter((q) => q.text_en !== null).length;
+  const translating = list.filter(isTranslating).length;
+  const missing = list.length - translated - translating;
 
   const remove = (id: string, number: number) => {
     if (window.confirm(t("arenaQuestions.deleteConfirm", { number }))) {
@@ -199,7 +300,35 @@ const ArenaQuestions = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) 
                 max: Math.max(...votes),
               })}
             </p>
-            <div className="max-h-96 overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-50 dark:bg-neutral-800 px-3 py-2">
+              <p className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
+                <Languages className="w-4 h-4" />
+                {t("arenaQuestions.translationStatus", { translated, count: list.length })}
+                {translating > 0 && ` · ${t("arenaQuestions.translatingCount", { count: translating })}`}
+                {missing > 0 && ` · ${t("arenaQuestions.failedCount", { count: missing })}`}
+              </p>
+              {live && missing > 0 && (
+                <button
+                  type="button"
+                  className={secondaryButtonClass}
+                  disabled={translateMissing.isPending}
+                  onClick={() => translateMissing.mutate()}
+                >
+                  {translateMissing.isPending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Languages className="w-3.5 h-3.5" />
+                  )}
+                  {t("arenaQuestions.translateMissing", { count: missing })}
+                </button>
+              )}
+            </div>
+            {translateMissing.isError && (
+              <p role="alert" className={errorClass}>
+                {translateMissing.error.message}
+              </p>
+            )}
+            <div className="max-h-[32rem] overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-500 dark:text-neutral-400">
                   <tr>
@@ -225,9 +354,11 @@ const ArenaQuestions = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) 
                     <tr key={question.id} className="align-top">
                       <td className="px-3 py-2 tabular-nums text-neutral-500">{question.number}</td>
                       <td className="px-3 py-2 text-neutral-800 dark:text-neutral-100">
-                        <p className="line-clamp-2 whitespace-pre-wrap" title={question.text}>
-                          {question.text}
-                        </p>
+                        <QuestionText
+                          question={question}
+                          arenaChallengeId={arenaChallenge.id}
+                          editable={live}
+                        />
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{question.battles}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{question.votes}</td>

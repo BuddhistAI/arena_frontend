@@ -20,6 +20,18 @@ export const arenaQuestionsApi = {
       body: JSON.stringify({ texts }),
     }),
 
+  // Translate every question without an English version (new or failed),
+  // in the background; answers how many.
+  translateMissing: (arenaChallengeId: string): Promise<{ translating: number }> =>
+    arenaRequest(`${questionsPath(arenaChallengeId)}/translate`, { method: "POST" }),
+
+  // An admin's correction of a question's English version.
+  setEnglish: (arenaChallengeId: string, questionId: string, textEn: string): Promise<ArenaQuestion> =>
+    arenaRequest(`${questionsPath(arenaChallengeId)}/${questionId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ text_en: textEn }),
+    }),
+
   // Only one no Battle has been given.
   remove: (arenaChallengeId: string, questionId: string): Promise<void> =>
     arenaRequest(`${questionsPath(arenaChallengeId)}/${questionId}`, { method: "DELETE" }),
