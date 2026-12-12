@@ -75,7 +75,6 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
   const isLeaderboardPath = () => {
     return (
       location.pathname.startsWith("/leaderboard") ||
-      location.pathname === "/" ||
       location.pathname === "/leaderboards"
     );
   };
@@ -87,7 +86,7 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       path: "/arena",
       href: undefined,
       icon: MessageCircle,
-      isActive: () => isActivePath("/arena"),
+      isActive: () => isActivePath("/arena") || isActivePath("/"),
       activeClasses: "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border-l-4 border-blue-600 dark:border-blue-400",
       tooltip: "Human Eval",
       isExternal: false,

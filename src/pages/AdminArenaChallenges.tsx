@@ -11,9 +11,9 @@ import {
   useArenaChallenges,
   useCloseArenaChallenge,
   useDeleteArenaChallenge,
-  useRenameArenaChallenge,
+  useUpdateArenaChallenge,
 } from "../hooks/useArenaChallenges";
-import type { ArenaChallenge } from "../types/arenaChallenge";
+import { DESCRIPTION_MAX_CHARACTERS, type ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary, formatUtc } from "../utils/arena";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
 import ArenaStatusBadge from "../components/ArenaStatusBadge";
@@ -37,10 +37,11 @@ const countClass =
 
 const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) => {
   const { t } = useTranslation();
-  const renameMutation = useRenameArenaChallenge();
+  const renameMutation = useUpdateArenaChallenge();
   const closeMutation = useCloseArenaChallenge();
   const deleteMutation = useDeleteArenaChallenge();
   const [newName, setNewName] = useState<string | null>(null);
+  const [newDescription, setNewDescription] = useState<string | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showPool, setShowPool] = useState(false);
   const [showEvaluators, setShowEvaluators] = useState(false);
@@ -62,6 +63,18 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
     renameMutation.mutate(
       { id: arenaChallenge.id, name },
       { onSuccess: () => setNewName(null) }
+    );
+  };
+
+  const saveDescription = () => {
+    const description = newDescription?.trim() ?? "";
+    if (description === (arenaChallenge.description ?? "")) {
+      setNewDescription(null);
+      return;
+    }
+    renameMutation.mutate(
+      { id: arenaChallenge.id, description },
+      { onSuccess: () => setNewDescription(null) }
     );
   };
 
@@ -128,6 +141,52 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
             {arenaChallenge.closed_at &&
               ` · ${t("arenaAdmin.closedAt", { time: formatUtc(arenaChallenge.closed_at) })}`}
           </p>
+          {newDescription === null ? (
+            arenaChallenge.description && (
+              <p className="text-sm text-neutral-700 dark:text-neutral-300 mt-1">
+                {arenaChallenge.description}
+              </p>
+            )
+          ) : (
+            <form
+              className="mt-2 flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveDescription();
+              }}
+            >
+              <label htmlFor={`description-${arenaChallenge.id}`} className="sr-only">
+                {t("arenaAdmin.description")}
+              </label>
+              <textarea
+                id={`description-${arenaChallenge.id}`}
+                autoFocus
+                rows={2}
+                maxLength={DESCRIPTION_MAX_CHARACTERS}
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+                placeholder={t("arenaAdmin.descriptionPlaceholder")}
+                className={inputClass}
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className={`${actionClass} border-blue-600 text-blue-700 dark:text-blue-300`}
+                >
+                  <Check className="w-3.5 h-3.5 mr-1" />
+                  {t("arenaAdmin.saveDescription")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewDescription(null)}
+                  className={`${actionClass} border-neutral-300 text-neutral-600 dark:text-neutral-300`}
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </form>
+          )}
           <div className="flex gap-4 mt-1">
             <button
               type="button"
@@ -143,6 +202,16 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
             >
               {showPool ? t("arenaAdmin.hidePool") : t("arenaAdmin.showPool")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setNewDescription(arenaChallenge.description ?? "")}
+              disabled={newDescription !== null}
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+            >
+              {arenaChallenge.description
+                ? t("arenaAdmin.editDescription")
+                : t("arenaAdmin.addDescription")}
             </button>
           </div>
           <div className="flex flex-wrap gap-2 mt-3">

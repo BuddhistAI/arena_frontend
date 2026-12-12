@@ -21,9 +21,13 @@ export const arenaChallengesApi = {
   create: (fields: ArenaChallengeCreateRequest): Promise<ArenaChallenge> =>
     send("", { method: "POST", body: JSON.stringify(fields) }),
 
-  // Admin: the name is the only thing that can change.
-  rename: (id: string, name: string): Promise<ArenaChallenge> =>
-    send(`/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  // Admin: the name and the card description are the only things that can
+  // change; an empty description removes it.
+  update: (
+    id: string,
+    change: { name?: string; description?: string }
+  ): Promise<ArenaChallenge> =>
+    send(`/${id}`, { method: "PATCH", body: JSON.stringify(change) }),
 
   // Admin: open it to anyone signed in, or restrict it to its Arena
   // Evaluators. 409 once Closed.

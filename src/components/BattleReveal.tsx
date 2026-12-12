@@ -14,8 +14,8 @@ const BattleReveal = ({
   const { t } = useTranslation();
 
   return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+    <section className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 p-4 sm:p-5 space-y-3">
+      <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">
         {t("arena.revealTitle")}
       </h3>
       <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
@@ -37,6 +37,11 @@ const BattleReveal = ({
           {t("arena.youVoted", {
             vote: t(`arena.vote.${battle.result}`),
           })}
+        </p>
+      )}
+      {battle.note && (
+        <p className="text-sm text-neutral-600 dark:text-neutral-300 border-l-2 border-blue-500 pl-3 whitespace-pre-wrap">
+          <span className="font-medium">{t("arena.note.yours")}</span> {battle.note}
         </p>
       )}
       <p className="text-sm text-neutral-500 dark:text-neutral-400">

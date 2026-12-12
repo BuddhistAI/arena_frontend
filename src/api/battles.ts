@@ -51,6 +51,15 @@ export const battlesApi = {
 
   // The starter's one Vote on a ready Battle (403 not the starter, 409 not
   // ready or already voted). Answers with the voted Battle, models revealed.
-  vote: (id: string, result: VoteResult): Promise<Battle> =>
-    send(`/${id}/vote`, { method: "POST", body: JSON.stringify({ result }) }),
+  // An optional note goes with it.
+  vote: (id: string, result: VoteResult, note?: string): Promise<Battle> =>
+    send(`/${id}/vote`, {
+      method: "POST",
+      body: JSON.stringify(note ? { result, note } : { result }),
+    }),
+
+  // The starter moves on from their Open Battle (generating or ready)
+  // without voting: no Rating moves (403 not the starter, 409 not Open).
+  skip: (id: string, note?: string): Promise<Battle> =>
+    send(`/${id}/skip`, { method: "POST", body: JSON.stringify(note ? { note } : {}) }),
 };

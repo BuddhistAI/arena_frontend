@@ -361,12 +361,12 @@
     "modelB": "Model B",
     "servedBy": "Served by {{model}} via {{provider}}",
     "votePrompt": "Which translation is better?",
-    "votePrompt_question_answer": "Which answer is better?",
+    "votePrompt_question_answer": "Which response is better?",
     "vote": {
       "a": "A is better",
       "b": "B is better",
       "draw": "Tie",
-      "both_worst": "Both bad"
+      "both_worst": "Both are poor"
     },
     "voting": "Saving your vote...",
     "revealTitle": "Thanks for voting. The models were:",
@@ -385,7 +385,8 @@
       "generating": "Generating",
       "ready": "Ready",
       "voted": "Voted",
-      "failed": "Failed"
+      "failed": "Failed",
+      "skipped": "Skipped"
     },
     "accessDenied": "Access Denied",
     "goHome": "Go to Home",
@@ -393,7 +394,46 @@
     "openToEveryone": "Open to everyone",
     "presetHint": "This Arena Challenge uses preset questions. Press Next question to get one with two anonymous answers.",
     "nextQuestion": "Next question",
-    "questionNumber": "Question {{number}}"
+    "questionNumber": "Question {{number}}",
+    "cards": {
+      "title": "My evaluations",
+      "subtitle": "Pick a subject and compare two anonymous answers, one blind battle at a time.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "ownQuestions": "Your own texts",
+      "ownQuestions_question_answer": "Your own questions",
+      "assigned": "Assigned to you",
+      "battles_one": "{{count}} battle",
+      "battles_other": "{{count}} battles",
+      "start": "Start evaluation",
+      "results": "View results",
+      "all": "All arenas"
+    },
+    "skip": "Skip",
+    "skipping": "Skipping...",
+    "skipped": "You skipped this question.",
+    "note": {
+      "add": "Add note",
+      "edit": "Edit note",
+      "title": "Evaluation note",
+      "question": "What stood out in these responses?",
+      "placeholder": "Add a reason, correction, or text reference…",
+      "hint": "Your note will be included with this vote.",
+      "clear": "Clear note",
+      "cancel": "Cancel",
+      "save": "Save note",
+      "yours": "Your note:"
+    },
+    "battlePage": {
+      "questionEyebrow": "Question {{number}}",
+      "yourText": "Your text",
+      "yourText_question_answer": "Your question",
+      "responseA": "Response A",
+      "responseB": "Response B",
+      "expand": "Expand {{label}}",
+      "close": "Close",
+      "closeArena": "Close and go back to all arenas"
+    }
   },
   "arenaAdmin": {
     "title": "Arena Challenges",
@@ -458,7 +498,13 @@
       "promptChanged": "The prompt has changed since this run."
     },
     "uploadQuestions": "Upload questions",
-    "viewQuestions": "Questions"
+    "viewQuestions": "Questions",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "e.g. Emptiness, dependent origination and the two truths.",
+    "descriptionHint": "One short line shown on this arena's card in Human Eval. You can change it any time.",
+    "saveDescription": "Save description",
+    "editDescription": "Edit description",
+    "addDescription": "Add description"
   },
   "submissionType": {
     "model": "Model",
