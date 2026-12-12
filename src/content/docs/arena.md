@@ -19,6 +19,7 @@ An **Arena Challenge** is one task in one language pair with one fixed **Arena P
 
 Rules that keep the results fair:
 
+- **Some Arena Challenges are for evaluators only.** An admin can restrict an Arena Challenge to the people they add as its **Arena Evaluators**, for example experts in one subject. Only they (and admins) see it in the Arena and can start Battles there. Its Arena Leaderboard stays public.
 - **One Vote per Battle.** Only you can vote on a Battle you started, once. A Vote can't be changed.
 - **One Open Battle at a time.** Vote on your current Battle before you start the next one.
 - **10 Battles a day.** Each signed-in user can start 10 Battles per UTC day, across all Arena Challenges. The page shows how many you have left.
@@ -33,15 +34,17 @@ Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,00
 For admins. Open **Arena Challenges** in the Admin part of the sidebar.
 
 1. Give it a **name** and a **type**. For translation, pick a **source language** and a **target language**. For question answering, pick a **question language** and an **answer language** (the same one by default).
-2. Write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.* or *Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.*
-3. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.
-4. Pick at least 2 **starting Arena Models** from OpenRouter's current text models. They become the Arena Challenge's Arena Model Pool.
-5. **Create.** The Arena Challenge is Live at once.
+2. Choose **who can battle**: *Everyone signed in*, or *Evaluators only*. You can change this later.
+3. Write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.* or *Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.*
+4. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.
+5. Pick at least 2 **starting Arena Models** from OpenRouter's current text models. They become the Arena Challenge's Arena Model Pool.
+6. **Create.** The Arena Challenge is Live at once.
 
 **The type, the Arena Prompt and the languages can never change after creation**, so every Rating in an Arena Challenge measures the same thing. To use a different prompt, Close the Arena Challenge and create a new one.
 
 Afterwards you can:
 
+- **Manage its Arena Evaluators** under *Arena Evaluators*: add people by the username or email they signed in with (they must have signed in once), remove them, and switch between *Everyone signed in* and *Evaluators only*. The list is kept when you switch, and removing someone keeps their Votes.
 - **Add or remove models** in its Arena Model Pool. A removed model stops appearing in new Battles but keeps its Rating on the Arena Leaderboard. Battles need at least two models in the pool.
 - **Rename** it.
 - **Close** it, for good: no new Battles, and its Arena Leaderboard stays as a final result.

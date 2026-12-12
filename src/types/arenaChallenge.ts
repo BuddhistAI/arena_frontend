@@ -10,6 +10,10 @@ export type ArenaChallengeStatus = "live" | "closed";
 // `_question_answer` variant, else the key itself.
 export type ArenaChallengeType = "translation" | "question_answer";
 
+// Who may start Battles: anyone signed in ("open"), or only the Arena
+// Evaluators an admin adds, and admins ("evaluators"). Can change any time.
+export type ArenaChallengeAccess = "open" | "evaluators";
+
 export interface ArenaChallenge {
   id: string;
   name: string;
@@ -21,6 +25,11 @@ export interface ArenaChallenge {
   // The Arena Prompt: fixed once created (ADR 0002).
   prompt: string;
   status: ArenaChallengeStatus;
+  access: ArenaChallengeAccess;
+  // Whether the signed-in user (or an anonymous visitor) may start Battles
+  // here as far as its access goes. The Arena page offers only these; every
+  // Arena Challenge is still listed, so its Arena Leaderboard stays public.
+  can_battle: boolean;
   created_by: string;
   created_at: string;
   closed_at: string | null;
@@ -32,6 +41,7 @@ export interface ArenaChallengeCreateRequest {
   source_language: string;
   target_language: string;
   prompt: string;
+  access: ArenaChallengeAccess;
   // OpenRouter ids of at least two different text models: the Arena Model
   // Pool it starts with, so Battles can start at once.
   model_ids: string[];

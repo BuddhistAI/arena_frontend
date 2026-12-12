@@ -388,7 +388,9 @@
       "failed": "Failed"
     },
     "accessDenied": "Access Denied",
-    "goHome": "Go to Home"
+    "goHome": "Go to Home",
+    "assignedToYou": "Assigned to you",
+    "openToEveryone": "Open to everyone"
   },
   "arenaAdmin": {
     "title": "Arena Challenges",
@@ -491,6 +493,38 @@
     "noLongerOffered": "No longer offered",
     "noLongerOfferedHint": "No configured inference provider offers this Arena Model any more, so Battles that draw it will fail. Remove it to take it out of new Battles here.",
     "offeredCheckFailed": "Could not check which Arena Models are still offered: {{error}}"
+  },
+  "arenaEvaluators": {
+    "title": "Arena Evaluators",
+    "show": "Arena Evaluators",
+    "hide": "Hide Arena Evaluators",
+    "whoCanBattle": "Who can battle",
+    "access": {
+      "open": "Open to everyone",
+      "evaluators": "Evaluators only"
+    },
+    "choice": {
+      "open": "Everyone signed in",
+      "evaluators": "Evaluators only"
+    },
+    "createHint": {
+      "open": "Any signed-in user can start Battles, as before.",
+      "evaluators": "Only the Arena Evaluators you add after creating it, and admins, can start Battles. Everyone can still see its Arena Leaderboard."
+    },
+    "openHint": "Anyone signed in can start Battles here. The list below is kept but not used until you switch to Evaluators only.",
+    "restrictedHint": "Only these users and admins can start Battles here; it is hidden from everyone else in the Arena. Its Arena Leaderboard stays public.",
+    "closedHint": "This Arena Challenge is Closed, so who can battle in it can no longer change.",
+    "addLabel": "Add an Arena Evaluator by username or email",
+    "addPlaceholder": "Username or email of a user who has signed in once",
+    "add": "Add evaluator",
+    "loading": "Loading the evaluators...",
+    "none": "No Arena Evaluators yet.",
+    "evaluator": "Evaluator",
+    "votes": "Votes here",
+    "added": "Added",
+    "actions": "Actions",
+    "remove": "Remove",
+    "removeConfirm": "Remove {{name}} from this Arena Challenge's evaluators? They will no longer be able to start Battles here while it is Evaluators only. Their Votes stay."
   },
   "arenaBattles": {
     "title": "Arena Battles",

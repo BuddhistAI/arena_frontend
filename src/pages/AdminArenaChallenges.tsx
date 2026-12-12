@@ -3,6 +3,8 @@ import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
 import ArenaModelPool from "../components/ArenaModelPool";
+import ArenaEvaluators from "../components/ArenaEvaluators";
+import ArenaAccessBadge from "../components/ArenaAccessBadge";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
   useArenaChallenges,
@@ -29,6 +31,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
   const [newName, setNewName] = useState<string | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showPool, setShowPool] = useState(false);
+  const [showEvaluators, setShowEvaluators] = useState(false);
 
   const busy =
     renameMutation.isPending ||
@@ -71,6 +74,7 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
                 {arenaChallenge.name}
               </h3>
               <ArenaStatusBadge status={arenaChallenge.status} />
+              <ArenaAccessBadge access={arenaChallenge.access} />
             </div>
           ) : (
             <form
@@ -126,6 +130,14 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
             >
               {showPool ? t("arenaAdmin.hidePool") : t("arenaAdmin.showPool")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowEvaluators((shown) => !shown)}
+              aria-expanded={showEvaluators}
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {showEvaluators ? t("arenaEvaluators.hide") : t("arenaEvaluators.show")}
             </button>
           </div>
           {showPrompt && (
@@ -183,13 +195,24 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
           <ArenaModelPool arenaChallenge={arenaChallenge} />
         </section>
       )}
+      {showEvaluators && (
+        <section
+          aria-label={t("arenaEvaluators.title")}
+          className="mt-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4"
+        >
+          <h4 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mb-2">
+            {t("arenaEvaluators.title")}
+          </h4>
+          <ArenaEvaluators arenaChallenge={arenaChallenge} />
+        </section>
+      )}
     </li>
   );
 };
 
 // Admin page for the Zero-shot Arena's Arena Challenges: create (with its
 // starting Arena Models), rename, Close and Delete, and each one's Arena
-// Model Pool.
+// Model Pool and Arena Evaluators (who may battle in it).
 const AdminArenaChallenges = () => {
   const { t } = useTranslation();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
