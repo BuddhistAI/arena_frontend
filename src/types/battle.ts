@@ -1,14 +1,18 @@
 // Battles of the Zero-shot Arena (backend /arena/battles).
 import type { ArenaUsage } from "./arenaUsage";
 
-// generating -> ready -> voted, or generating -> failed. An Open Battle is
+// generating -> ready -> voted, or generating -> failed, or generating /
+// ready -> skipped (the starter moved on without voting). An Open Battle is
 // generating or ready.
-export type BattleStatus = "generating" | "ready" | "voted" | "failed";
+export type BattleStatus = "generating" | "ready" | "voted" | "failed" | "skipped";
 
 export type VoteResult = "a" | "b" | "draw" | "both_worst";
 
 // The longest input text a Battle accepts.
 export const BATTLE_INPUT_MAX_CHARACTERS = 2000;
+
+// The longest note an evaluator may give with a Vote or a Skip.
+export const BATTLE_NOTE_MAX_CHARACTERS = 2000;
 
 // Leave out input_text in an Arena Challenge with Arena Questions: the
 // server picks the question.
@@ -55,6 +59,8 @@ export interface Battle {
   model_a: BattleModel | null;
   model_b: BattleModel | null;
   result: VoteResult | null;
+  // The evaluator's note, given with the Vote or the Skip.
+  note: string | null;
   created_at: string;
   voted_at: string | null;
 }

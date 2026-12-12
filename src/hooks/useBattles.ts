@@ -101,10 +101,25 @@ export const useResumeOpenBattle = (
 export const useVoteOnBattle = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (result: VoteResult) => battlesApi.vote(id, result),
+    mutationFn: ({ result, note }: { result: VoteResult; note?: string }) =>
+      battlesApi.vote(id, result, note),
     retry: false,
     onSuccess: (voted) => {
       queryClient.setQueryData(battleKeys.detail(id), voted);
+      queryClient.invalidateQueries({ queryKey: battleKeys.all });
+    },
+  });
+};
+
+// Skip Battle `id` without voting, with an optional note: the skipped Battle
+// replaces the cached one, and every other Battle query is refreshed.
+export const useSkipBattle = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (note?: string) => battlesApi.skip(id, note),
+    retry: false,
+    onSuccess: (skipped) => {
+      queryClient.setQueryData(battleKeys.detail(id), skipped);
       queryClient.invalidateQueries({ queryKey: battleKeys.all });
     },
   });

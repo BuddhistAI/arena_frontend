@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Swords } from "lucide-react";
+import { Swords, X } from "lucide-react";
 import ArenaAccessBadge from "../components/ArenaAccessBadge";
 import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
@@ -136,29 +136,36 @@ const Arena = () => {
   return (
     <div className="flex flex-col h-[calc(100dvh-4rem)] lg:h-dvh">
       <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-700 px-4 lg:px-6 py-3">
-        <div className="max-w-4xl mx-auto flex items-center gap-3">
+        <div className="max-w-5xl mx-auto flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="font-serif text-xl text-neutral-900 dark:text-neutral-100 truncate">
+                {selected?.name ?? t("arena.cards.title")}
+              </h1>
+              {selected && <ArenaAccessBadge access={selected.access} />}
+            </div>
+            {selected && (
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                {selected.question_count > 0
+                  ? t("arena.cards.questions", { count: selected.question_count })
+                  : arenaChallengeSummary(selected, t)}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={backToAll}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            aria-label={t("arena.battlePage.closeArena")}
+            title={t("arena.battlePage.closeArena")}
+            className="shrink-0 p-2 rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
-            <ArrowLeft aria-hidden className="w-4 h-4" />
-            {t("arena.cards.all")}
+            <X className="w-5 h-5" />
           </button>
-          {selected && (
-            <>
-              <span aria-hidden className="text-neutral-300 dark:text-neutral-600">/</span>
-              <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 truncate">
-                {selected.name}
-              </h1>
-              <ArenaAccessBadge access={selected.access} />
-            </>
-          )}
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-4xl mx-auto px-4 lg:px-6 py-6 space-y-10">
+        <div className="max-w-5xl mx-auto px-4 lg:px-6 py-6 space-y-12">
           {arenaChallenges.isLoading ? (
             <p className="text-neutral-500 dark:text-neutral-400">
               {t("arena.loadingArenaChallenges")}
@@ -194,7 +201,7 @@ const Arena = () => {
       </div>
 
       <div className="shrink-0 border-t border-neutral-200 dark:border-neutral-700 px-4 lg:px-6 py-3">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <BattleComposer
             arenaChallengeId={selected?.id ?? null}
             arenaChallengeType={selected?.type ?? "translation"}
@@ -234,6 +241,7 @@ const ThreadBattle = ({
           : null
       }
       arenaChallengeType={arenaChallenge?.type ?? "translation"}
+      presetQuestions={(arenaChallenge?.question_count ?? 0) > 0}
       onStarted={onStarted}
     />
   );

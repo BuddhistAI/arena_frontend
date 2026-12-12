@@ -6,18 +6,18 @@ import { arenaChallengeSummary } from "../utils/arena";
 
 // Four banner tints, picked by the card's position so neighbours differ:
 // sand, sage, rose and sky, each with its own accent for the label and icons.
-const TINTS = [
+export const TINTS = [
   { sky: "#FBF1E6", far: "#EBD9C6", near: "#D9BFA4", sun: "#E9A06B", accent: "#9C4A1F" },
   { sky: "#EAF3EE", far: "#CFE2D7", near: "#A9C9B7", sun: "#F2D38A", accent: "#2F6B4F" },
   { sky: "#FBEDEE", far: "#F0D3D6", near: "#E2B3B9", sun: "#F4C9A8", accent: "#9B3B4E" },
   { sky: "#ECF1F8", far: "#D3DEEC", near: "#B3C5DD", sun: "#F3D9A4", accent: "#2E4F86" },
 ] as const;
 
-type Tint = (typeof TINTS)[number];
+export type Tint = (typeof TINTS)[number];
 
 // A quiet mountain landscape drawn in the card's tint: a sun, two ranges and
 // a few birds. Decorative only.
-const Landscape = ({ tint }: { tint: Tint }) => (
+export const Landscape = ({ tint }: { tint: Tint }) => (
   <svg
     aria-hidden
     viewBox="0 0 400 160"
