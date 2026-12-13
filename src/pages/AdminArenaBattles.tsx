@@ -1,219 +1,66 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCurrentUser } from "../hooks/useUsers";
+import { useCurrentUser, useUsers } from "../hooks/useUsers";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useArenaChallengeBattles } from "../hooks/useBattleOversight";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
-import ArenaStatusBadge from "../components/ArenaStatusBadge";
-import { cardClass } from "../components/arenaClasses";
-import { formatUtc } from "../utils/arena";
-import type { ArenaUsage } from "../types/arenaUsage";
-import type {
-  BattleAdminView,
-  BattleModel,
-} from "../types/battle";
+import BattleDetail from "../components/adminBattles/BattleDetail";
+import BattleListItem from "../components/adminBattles/BattleListItem";
+import { questionOf, totalCost, verdictOf } from "../components/adminBattles/verdict";
+import type { BattleAdminView } from "../types/battle";
 
 const selectClass =
   "px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
-const textBoxClass =
-  "whitespace-pre-wrap break-words text-sm text-neutral-800 dark:text-neutral-100 bg-neutral-50 dark:bg-neutral-900/40 rounded-md p-3 max-h-48 overflow-y-auto";
 
-const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
-  const { t } = useTranslation();
-  if (usage === null) {
-    return <p className="text-xs text-neutral-500">{t("arenaBattles.noUsage")}</p>;
+// The list's status filter: every Battle, or those in one state.
+type Filter = "all" | "voted" | "awaiting" | "skipped" | "failed";
+const FILTERS: Filter[] = ["all", "voted", "awaiting", "skipped", "failed"];
+
+const matchesFilter = (battle: BattleAdminView, filter: Filter) => {
+  switch (filter) {
+    case "all":
+      return true;
+    case "awaiting":
+      return battle.status === "ready" || battle.status === "generating";
+    default:
+      return battle.status === filter;
   }
-  return (
-    <p className="text-xs text-neutral-500 dark:text-neutral-400">
-      {t("arenaBattles.usage", {
-        prompt: usage.prompt_tokens,
-        completion: usage.completion_tokens,
-        cost: usage.cost_usd,
-      })}
-      <br />
-      {t("arena.servedBy", {
-        model: usage.served_model,
-        provider: usage.provider,
-      })}
-    </p>
-  );
 };
 
-const labelClass = "text-xs uppercase tracking-wide text-neutral-500 mb-1";
+// What the backend's user list gives for each user (GET /users).
+interface ListedUser {
+  id: string;
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
 
-// One side's answer translated back into the question's language, or why
-// it is not there.
-const TranslatedOutput = ({
-  translation,
-  text,
-}: {
-  translation: BattleAdminView["output_translation"];
-  text: string | null;
-}) => {
-  const { t } = useTranslation();
-  if (text !== null) {
-    return (
-      <div lang="bo" className={`${textBoxClass} font-bo text-base leading-loose`}>
-        {text}
-      </div>
-    );
-  }
-  return (
-    <p className="text-sm italic text-neutral-500">
-      {translation === "failed"
-        ? t("arenaBattles.translationFailed")
-        : translation === "pending"
-          ? t("arenaBattles.translationPending")
-          : t("arenaBattles.noOutput")}
-    </p>
-  );
+const displayName = (user: ListedUser | undefined, id: string) => {
+  if (!user) return id;
+  const full = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
+  return full || user.username || user.email || id;
 };
 
-const Side = ({
-  label,
-  model,
-  output,
-  usage,
-  translated,
-  translation,
-}: {
-  label: string;
-  model: BattleModel | null;
-  output: string | null;
-  usage: ArenaUsage | null;
-  // Where the Battle's answers are translated back: this side's translation.
-  translated?: string | null;
-  translation: BattleAdminView["output_translation"];
-}) => {
-  const { t } = useTranslation();
-  const showsTranslation = translated !== undefined;
-  return (
-    <div className="min-w-0 space-y-2">
-      <div>
-        <h4 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">
-          {label}: {model?.display_name ?? "?"}
-        </h4>
-        {model && (
-          <p className="text-xs font-mono text-neutral-500 break-all">{model.id}</p>
-        )}
-      </div>
-      <div>
-        {showsTranslation && <h5 className={labelClass}>{t("arenaBattles.outputEnglish")}</h5>}
-        {output === null ? (
-          <p className="text-sm italic text-neutral-500">{t("arenaBattles.noOutput")}</p>
-        ) : (
-          <div className={textBoxClass}>{output}</div>
-        )}
-      </div>
-      {showsTranslation && output !== null && (
-        <div>
-          <h5 className={labelClass}>{t("arenaBattles.outputTibetan")}</h5>
-          <TranslatedOutput translation={translation} text={translated} />
-        </div>
-      )}
-      <UsageLine usage={usage} />
-    </div>
-  );
-};
-
-// Total cost of a Battle's recorded sides, in USD.
-const totalCost = (battle: BattleAdminView) =>
-  [battle.usage_a, battle.usage_b].reduce(
-    (sum, usage) => sum + (usage ? Number(usage.cost_usd) : 0),
-    0
-  );
-
-const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
-  const { t } = useTranslation();
-  // The models were given the question in English and their answers were
-  // translated back into the question's language (Tibetan).
-  const translated = battle.source_text !== null;
-  return (
-    <li className="py-5 space-y-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <ArenaStatusBadge status={battle.status} />
-        {battle.result && (
-          <span className="text-neutral-700 dark:text-neutral-200">
-            {t(`arenaBattles.result.${battle.result}`)}
-          </span>
-        )}
-        <span className="text-neutral-500">{formatUtc(battle.created_at)}</span>
-        <span className="text-neutral-500 font-mono break-all">{battle.user_id}</span>
-        <span className="text-neutral-500">
-          {t("arenaBattles.totalCost", { cost: totalCost(battle).toFixed(6) })}
-        </span>
-        <span className="text-xs text-neutral-400 font-mono break-all">{battle.id}</span>
-      </div>
-      {translated ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="min-w-0">
-            <h4 className={labelClass}>{t("arenaBattles.questionTibetan")}</h4>
-            <div lang="bo" className={`${textBoxClass} font-bo text-base leading-loose`}>
-              {battle.source_text}
-            </div>
-          </div>
-          <div className="min-w-0">
-            <h4 className={labelClass}>{t("arenaBattles.questionEnglish")}</h4>
-            <div className={textBoxClass}>{battle.input_text}</div>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <h4 className={labelClass}>{t("arenaBattles.input")}</h4>
-          <div className={textBoxClass}>{battle.input_text}</div>
-        </div>
-      )}
-      {battle.error_message && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {t("arenaBattles.error", { error: battle.error_message })}
-        </p>
-      )}
-      {battle.output_translation_error && (
-        <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
-          {t("arenaBattles.translationError", { error: battle.output_translation_error })}
-        </p>
-      )}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Side
-          label={t("arena.modelA")}
-          model={battle.model_a}
-          output={battle.output_a}
-          usage={battle.usage_a}
-          translated={translated ? battle.output_a_translated : undefined}
-          translation={battle.output_translation}
-        />
-        <Side
-          label={t("arena.modelB")}
-          model={battle.model_b}
-          output={battle.output_b}
-          usage={battle.usage_b}
-          translated={translated ? battle.output_b_translated : undefined}
-          translation={battle.output_translation}
-        />
-      </div>
-      {battle.note && (
-        <div>
-          <h4 className={labelClass}>{t("arenaBattles.note")}</h4>
-          <p className="text-sm text-neutral-700 dark:text-neutral-200 border-l-2 border-neutral-300 dark:border-neutral-600 pl-3 whitespace-pre-wrap">
-            {battle.note}
-          </p>
-        </div>
-      )}
-    </li>
-  );
-};
-
-// Admin page: every Battle of a chosen Arena Challenge, with input, outputs,
-// both Arena Models, status, result, error and cost per side. The chosen
-// Arena Challenge is the `?challenge=` search param.
+// Admin page: an Arena Challenge's Battles, to review what evaluators
+// decided. Summary counts double as filters; a search narrows the list by
+// question, model, evaluator or note. The list (left) shows each Battle's
+// question, models and Verdict; the selected one (right, or full width on
+// narrow screens) shows the Verdict, the note, the question and both
+// responses in Tibetan and/or English. The Arena Challenge and the selected
+// Battle are the `?challenge=` and `?battle=` search params; J / K step
+// through the list.
 const AdminArenaBattles = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
   const isAdmin = currentUserData?.data?.role === "admin";
   const { data: arenaChallenges = [], isLoading: arenaChallengesLoading } = useArenaChallenges();
+  const { data: usersData } = useUsers();
   const arenaChallengeId = searchParams.get("challenge") ?? arenaChallenges[0]?.id ?? null;
+  const selectedId = searchParams.get("battle");
   const {
     data: battles = [],
     isLoading,
@@ -221,6 +68,90 @@ const AdminArenaBattles = () => {
     error,
     refetch,
   } = useArenaChallengeBattles(arenaChallengeId, isAdmin);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  const names = useMemo(() => {
+    const users = (usersData?.data ?? []) as unknown as ListedUser[];
+    return new Map(users.map((user) => [user.id, user]));
+  }, [usersData]);
+  const evaluatorOf = (battle: BattleAdminView) => displayName(names.get(battle.user_id), battle.user_id);
+
+  const counts = useMemo(() => {
+    const byFilter = Object.fromEntries(
+      FILTERS.map((f) => [f, battles.filter((b) => matchesFilter(b, f)).length])
+    ) as Record<Filter, number>;
+    const votes = { a: 0, b: 0, draw: 0, both_worst: 0 };
+    for (const battle of battles) {
+      const verdict = verdictOf(battle);
+      if (verdict in votes) votes[verdict as keyof typeof votes] += 1;
+    }
+    return { byFilter, votes, cost: battles.reduce((sum, b) => sum + totalCost(b), 0) };
+  }, [battles]);
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return battles.filter((battle) => {
+      if (!matchesFilter(battle, filter)) return false;
+      if (!needle) return true;
+      const haystack = [
+        questionOf(battle),
+        battle.input_text,
+        battle.model_a?.display_name,
+        battle.model_b?.display_name,
+        battle.model_a?.id,
+        battle.model_b?.id,
+        battle.note,
+        displayName(names.get(battle.user_id), battle.user_id),
+        names.get(battle.user_id)?.email,
+        battle.question_number !== null ? `q${battle.question_number}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [battles, filter, query, names]);
+
+  // The selected Battle, if it is in the list as filtered; on wide screens
+  // the first one is shown when none is selected.
+  const selectedIndex = shown.findIndex((battle) => battle.id === selectedId);
+  const isWide = useIsWide();
+  const detailIndex = selectedIndex >= 0 ? selectedIndex : isWide && shown.length > 0 ? 0 : -1;
+  const detail = detailIndex >= 0 ? shown[detailIndex] : null;
+
+  const select = (battleId: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (battleId) next.set("battle", battleId);
+    else next.delete("battle");
+    setSearchParams(next, { replace: true });
+  };
+
+  // Each newly shown Battle starts at its top.
+  useEffect(() => {
+    if (!detail || !detailRef.current) return;
+    const top = detailRef.current.getBoundingClientRect().top;
+    if (top < 0) detailRef.current.scrollIntoView({ block: "start" });
+  }, [detail?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // J / K: next / previous Battle, unless typing in a field.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      if (shown.length === 0) return;
+      const key = event.key.toLowerCase();
+      if (key !== "j" && key !== "k") return;
+      const from = detailIndex < 0 ? (key === "j" ? -1 : shown.length) : detailIndex;
+      const to = key === "j" ? Math.min(from + 1, shown.length - 1) : Math.max(from - 1, 0);
+      event.preventDefault();
+      select(shown[to].id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   if (userLoading) {
     return null;
@@ -230,28 +161,20 @@ const AdminArenaBattles = () => {
     return <ArenaAccessDenied description={t("arenaBattles.accessDeniedDesc")} />;
   }
 
-  return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-          {t("arenaBattles.title")}
-        </h1>
-        <p className="text-neutral-600 dark:text-neutral-400">
-          {t("arenaBattles.subtitle")}
-        </p>
-      </div>
+  const onNarrowDetail = !isWide && detail !== null;
 
-      <section className={cardClass}>
-        {arenaChallengesLoading ? (
-          <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
-        ) : arenaChallenges.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t("arena.noArenaChallenges")}</p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <label
-              htmlFor="arena-battles-challenge"
-              className="text-sm font-medium text-neutral-700 dark:text-neutral-200"
-            >
+  return (
+    <div className="max-w-[96rem] mx-auto p-4 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-1">
+            {t("arenaBattles.title")}
+          </h1>
+          <p className="text-neutral-600 dark:text-neutral-400 max-w-2xl">{t("arenaBattles.subtitle")}</p>
+        </div>
+        {!arenaChallengesLoading && arenaChallenges.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="arena-battles-challenge" className="sr-only">
               {t("arena.arenaChallenge")}
             </label>
             <select
@@ -270,41 +193,154 @@ const AdminArenaBattles = () => {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
               {t("arenaBattles.refresh")}
             </button>
           </div>
         )}
+      </div>
 
-        {arenaChallengeId !== null && (
-          <div className="mt-4">
-            {isLoading ? (
-              <p className="text-sm text-neutral-500">{t("arenaBattles.loading")}</p>
-            ) : error ? (
-              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-                {t("arenaBattles.loadFailed", { error: error.message })}
-              </p>
-            ) : battles.length === 0 ? (
-              <p className="text-sm text-neutral-500">{t("arenaBattles.empty")}</p>
-            ) : (
-              <>
-                <p className="text-sm text-neutral-500">
-                  {t("arenaBattles.count", { count: battles.length })}
+      {arenaChallengesLoading ? (
+        <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
+      ) : arenaChallenges.length === 0 ? (
+        <p className="text-sm text-neutral-500">{t("arena.noArenaChallenges")}</p>
+      ) : isLoading ? (
+        <p className="text-sm text-neutral-500">{t("arenaBattles.loading")}</p>
+      ) : error ? (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {t("arenaBattles.loadFailed", { error: error.message })}
+        </p>
+      ) : battles.length === 0 ? (
+        <p className="text-sm text-neutral-500 bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
+          {t("arenaBattles.empty")}
+        </p>
+      ) : (
+        <>
+          {!onNarrowDetail && (
+            <div className="space-y-2">
+              <div
+                role="group"
+                aria-label={t("arenaBattles.filterBy")}
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
+              >
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                    className={`text-left rounded-xl border px-3 py-2 transition-colors ${
+                      filter === f
+                        ? "border-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-500"
+                        : "border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-600"
+                    }`}
+                  >
+                    <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                      {t(`arenaBattles.filter.${f}`)}
+                    </span>
+                    <span className="block text-xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+                      {counts.byFilter[f]}
+                    </span>
+                  </button>
+                ))}
+                <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2">
+                  <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                    {t("arenaBattles.cost")}
+                  </span>
+                  <span className="block text-xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+                    ${counts.cost.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+              {counts.byFilter.voted > 0 && (
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                  {t("arenaBattles.voteSummary", counts.votes)}
                 </p>
-                <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
-                  {battles.map((battle) => (
-                    <BattleCard key={battle.id} battle={battle} />
-                  ))}
-                </ul>
-              </>
+              )}
+            </div>
+          )}
+
+          <div className="lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-6 lg:items-start">
+            {!onNarrowDetail && (
+              <aside className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden lg:sticky lg:top-4">
+                <div className="p-3 border-b border-neutral-200 dark:border-neutral-700">
+                  <label className="relative block">
+                    <span className="sr-only">{t("arenaBattles.search")}</span>
+                    <Search
+                      aria-hidden
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400"
+                    />
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={t("arenaBattles.searchPlaceholder")}
+                      className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </label>
+                  <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    {t("arenaBattles.showing", { count: shown.length, total: battles.length })}
+                  </p>
+                </div>
+                {shown.length === 0 ? (
+                  <p className="p-4 text-sm text-neutral-500">{t("arenaBattles.noMatches")}</p>
+                ) : (
+                  <ul className="divide-y divide-neutral-100 dark:divide-neutral-700/60 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto">
+                    {shown.map((battle) => (
+                      <li key={battle.id}>
+                        <BattleListItem
+                          battle={battle}
+                          evaluator={evaluatorOf(battle)}
+                          selected={detail?.id === battle.id}
+                          onSelect={() => select(battle.id)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </aside>
             )}
+
+            <div ref={detailRef} className="min-w-0 scroll-mt-4">
+              {detail ? (
+                <BattleDetail
+                  battle={detail}
+                  evaluator={evaluatorOf(detail)}
+                  position={detailIndex + 1}
+                  count={shown.length}
+                  onPrevious={detailIndex > 0 ? () => select(shown[detailIndex - 1].id) : null}
+                  onNext={
+                    detailIndex < shown.length - 1 ? () => select(shown[detailIndex + 1].id) : null
+                  }
+                  onBack={() => select(null)}
+                />
+              ) : (
+                isWide && (
+                  <p className="text-sm text-neutral-500 p-6">{t("arenaBattles.selectPrompt")}</p>
+                )
+              )}
+            </div>
           </div>
-        )}
-      </section>
+        </>
+      )}
     </div>
   );
+};
+
+// Whether the screen is wide enough (Tailwind's lg) for the list and the
+// selected Battle side by side.
+const WIDE = "(min-width: 1024px)";
+const useIsWide = () => {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const media = window.matchMedia(WIDE);
+    const onChange = () => setWide(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  return wide;
 };
 
 export default AdminArenaBattles;

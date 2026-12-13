@@ -1,16 +1,14 @@
-import { useEffect, useState } from "react";
-import { Loader2, Maximize2, SkipForward, X } from "lucide-react";
+import { useState } from "react";
+import { Loader2, Maximize2, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBattle } from "../hooks/useBattles";
 import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
+import ExpandedResponse, { TIBETAN } from "./ExpandedResponse";
 import FailedBattle from "./FailedBattle";
 import MarkdownText from "./MarkdownText";
 import { Landscape, TINTS } from "./ArenaChallengeGrid";
 import type { ArenaChallengeType } from "../types/arenaChallenge";
-
-// Tibetan script anywhere in the text: set it in the Tibetan typeface.
-const TIBETAN = /[ༀ-࿿]/;
 
 const Placeholder = () => (
   <div aria-hidden className="space-y-2 animate-pulse">
@@ -19,56 +17,6 @@ const Placeholder = () => (
     <div className="h-3 rounded bg-neutral-200 dark:bg-neutral-700 w-10/12" />
   </div>
 );
-
-// One full-screen response, closed with Escape or ×.
-const ExpandedResponse = ({
-  label,
-  output,
-  onClose,
-}: {
-  label: string;
-  output: string;
-  onClose: () => void;
-}) => {
-  const { t } = useTranslation();
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className="w-full max-w-4xl max-h-[90dvh] flex flex-col rounded-2xl bg-white dark:bg-neutral-800 shadow-xl"
-      >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-700">
-          <h2 className="font-serif text-xl text-neutral-900 dark:text-neutral-100">{label}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("arena.battlePage.close")}
-            className="p-1 rounded-md text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-700"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        <div
-          className={`overflow-y-auto px-6 py-5 ${TIBETAN.test(output) ? "font-bo text-lg leading-loose" : ""}`}
-        >
-          <MarkdownText text={output} />
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // One side's response, with an expand button once it is there.
 const ResponseCard = ({
