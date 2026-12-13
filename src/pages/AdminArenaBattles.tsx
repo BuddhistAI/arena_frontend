@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { RefreshCw, Search } from "lucide-react";
+import { ArrowLeft, RefreshCw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCurrentUser, useUsers } from "../hooks/useUsers";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useArenaChallengeBattles } from "../hooks/useBattleOversight";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
+import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
+import ArenaStatusBadge from "../components/ArenaStatusBadge";
 import BattleDetail from "../components/adminBattles/BattleDetail";
 import BattleListItem from "../components/adminBattles/BattleListItem";
 import { questionOf, totalCost, verdictOf } from "../components/adminBattles/verdict";
+import type { ArenaChallenge } from "../types/arenaChallenge";
 import type { BattleAdminView } from "../types/battle";
 
-const selectClass =
-  "px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const outlineButton =
+  "inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 disabled:opacity-50";
 
 // The list's status filter: every Battle, or those in one state.
 type Filter = "all" | "voted" | "awaiting" | "skipped" | "failed";
@@ -44,22 +47,82 @@ const displayName = (user: ListedUser | undefined, id: string) => {
   return full || user.username || user.email || id;
 };
 
-// Admin page: an Arena Challenge's Battles, to review what evaluators
-// decided. Summary counts double as filters; a search narrows the list by
-// question, model, evaluator or note. The list (left) shows each Battle's
-// question, models and Verdict; the selected one (right, or full width on
-// narrow screens) shows the Verdict, the note, the question and both
-// responses in Tibetan and/or English. The Arena Challenge and the selected
-// Battle are the `?challenge=` and `?battle=` search params; J / K step
-// through the list.
+// Admin page at /admin/arena-battles, to review what evaluators decided. It
+// opens on a card per Arena Challenge (as on Human Eval); choosing one shows
+// its Battles. The chosen Arena Challenge is the `?challenge=` search param.
 const AdminArenaBattles = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: currentUserData, isLoading: userLoading } = useCurrentUser();
   const isAdmin = currentUserData?.data?.role === "admin";
   const { data: arenaChallenges = [], isLoading: arenaChallengesLoading } = useArenaChallenges();
+  const chosenId = searchParams.get("challenge");
+  const arenaChallenge = arenaChallenges.find((c) => c.id === chosenId) ?? null;
+
+  if (userLoading) {
+    return null;
+  }
+
+  if (!isAdmin) {
+    return <ArenaAccessDenied description={t("arenaBattles.accessDeniedDesc")} />;
+  }
+
+  if (arenaChallenge) {
+    return (
+      <ChallengeBattles
+        key={arenaChallenge.id}
+        arenaChallenge={arenaChallenge}
+        onBack={() => setSearchParams({})}
+      />
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-1">
+          {t("arenaBattles.title")}
+        </h1>
+        <p className="text-neutral-600 dark:text-neutral-400">{t("arenaBattles.chooseArena")}</p>
+      </div>
+      {arenaChallengesLoading ? (
+        <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
+      ) : arenaChallenges.length === 0 ? (
+        <p className="text-sm text-neutral-500">{t("arena.noArenaChallenges")}</p>
+      ) : (
+        <ArenaChallengeGrid
+          arenaChallenges={arenaChallenges}
+          renderAction={(challenge) => (
+            <button
+              type="button"
+              onClick={() => setSearchParams({ challenge: challenge.id })}
+              className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"
+            >
+              {t("arenaBattles.viewBattles")}
+            </button>
+          )}
+        />
+      )}
+    </div>
+  );
+};
+
+// One Arena Challenge's Battles. Summary counts double as filters; a search
+// narrows the list by question, model, evaluator or note. The list (left)
+// shows each Battle's question, models and Verdict; the selected one (right,
+// or full width on narrow screens) shows the Verdict, the note, the question
+// and both responses in Tibetan and/or English. The selected Battle is the
+// `?battle=` search param; J / K step through the list.
+const ChallengeBattles = ({
+  arenaChallenge,
+  onBack,
+}: {
+  arenaChallenge: ArenaChallenge;
+  onBack: () => void;
+}) => {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: usersData } = useUsers();
-  const arenaChallengeId = searchParams.get("challenge") ?? arenaChallenges[0]?.id ?? null;
   const selectedId = searchParams.get("battle");
   const {
     data: battles = [],
@@ -67,7 +130,7 @@ const AdminArenaBattles = () => {
     isFetching,
     error,
     refetch,
-  } = useArenaChallengeBattles(arenaChallengeId, isAdmin);
+  } = useArenaChallengeBattles(arenaChallenge.id, true);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const detailRef = useRef<HTMLDivElement>(null);
@@ -153,60 +216,34 @@ const AdminArenaBattles = () => {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (userLoading) {
-    return null;
-  }
-
-  if (!isAdmin) {
-    return <ArenaAccessDenied description={t("arenaBattles.accessDeniedDesc")} />;
-  }
-
   const onNarrowDetail = !isWide && detail !== null;
 
   return (
     <div className="max-w-[96rem] mx-auto p-4 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-1">
-            {t("arenaBattles.title")}
-          </h1>
-          <p className="text-neutral-600 dark:text-neutral-400 max-w-2xl">{t("arenaBattles.subtitle")}</p>
-        </div>
-        {!arenaChallengesLoading && arenaChallenges.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="arena-battles-challenge" className="sr-only">
-              {t("arena.arenaChallenge")}
-            </label>
-            <select
-              id="arena-battles-challenge"
-              value={arenaChallengeId ?? ""}
-              onChange={(e) => setSearchParams({ challenge: e.target.value })}
-              className={selectClass}
-            >
-              {arenaChallenges.map((arenaChallenge) => (
-                <option key={arenaChallenge.id} value={arenaChallenge.id}>
-                  {arenaChallenge.name} ({t(`arena.status.${arenaChallenge.status}`)})
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
-              {t("arenaBattles.refresh")}
-            </button>
+      <div className="space-y-3">
+        <button type="button" onClick={onBack} className={outlineButton}>
+          <ArrowLeft className="w-4 h-4" />
+          {t("arenaBattles.allArenas")}
+        </button>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+              {t("arenaBattles.title")}
+            </p>
+            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-neutral-800 dark:text-neutral-100">
+              {arenaChallenge.name}
+              <ArenaStatusBadge status={arenaChallenge.status} />
+            </h1>
+            <p className="mt-1 text-neutral-600 dark:text-neutral-400 max-w-2xl">{t("arenaBattles.subtitle")}</p>
           </div>
-        )}
+          <button type="button" onClick={() => refetch()} disabled={isFetching} className={outlineButton}>
+            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+            {t("arenaBattles.refresh")}
+          </button>
+        </div>
       </div>
 
-      {arenaChallengesLoading ? (
-        <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
-      ) : arenaChallenges.length === 0 ? (
-        <p className="text-sm text-neutral-500">{t("arena.noArenaChallenges")}</p>
-      ) : isLoading ? (
+      {isLoading ? (
         <p className="text-sm text-neutral-500">{t("arenaBattles.loading")}</p>
       ) : error ? (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

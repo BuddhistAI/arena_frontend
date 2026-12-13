@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Layers, Lock, MessagesSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -45,13 +46,17 @@ export const Landscape = ({ tint }: { tint: Tint }) => (
 interface ArenaChallengeGridProps {
   // Every Arena Challenge the user may battle in, Live and Closed.
   arenaChallenges: ArenaChallenge[];
-  onStart: (arenaChallengeId: string) => void;
+  onStart?: (arenaChallengeId: string) => void;
+  // Replaces each card's Start / Results button (e.g. an admin's "View
+  // Battles"); given the Arena Challenge and its card's tint.
+  renderAction?: (arenaChallenge: ArenaChallenge, tint: Tint) => ReactNode;
 }
 
 // Human Eval's landing page: one card per Arena Challenge, with how many
 // preset questions it has, its description and how many Battles have been
-// voted on. Live ones start an evaluation; Closed ones point to their results.
-const ArenaChallengeGrid = ({ arenaChallenges, onStart }: ArenaChallengeGridProps) => {
+// voted on. Live ones start an evaluation; Closed ones point to their results
+// (or each card shows renderAction's control instead).
+const ArenaChallengeGrid = ({ arenaChallenges, onStart, renderAction }: ArenaChallengeGridProps) => {
   const { t } = useTranslation();
 
   return (
@@ -107,10 +112,12 @@ const ArenaChallengeGrid = ({ arenaChallenges, onStart }: ArenaChallengeGridProp
                   <MessagesSquare aria-hidden className="w-4 h-4" style={{ color: tint.accent }} />
                   {t("arena.cards.battles", { count: arenaChallenge.battle_count })}
                 </span>
-                {live ? (
+                {renderAction ? (
+                  renderAction(arenaChallenge, tint)
+                ) : live ? (
                   <button
                     type="button"
-                    onClick={() => onStart(arenaChallenge.id)}
+                    onClick={() => onStart?.(arenaChallenge.id)}
                     className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"
                   >
                     {t("arena.cards.start")}

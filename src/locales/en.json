@@ -703,6 +703,9 @@
     "backToList": "All Battles",
     "battleId": "Battle ID",
     "userId": "Evaluator ID",
-    "startedAt": "Started"
+    "startedAt": "Started",
+    "chooseArena": "Choose an arena to review the Battles its evaluators have voted on.",
+    "viewBattles": "View Battles",
+    "allArenas": "All arenas"
   }
 }
