@@ -27,7 +27,7 @@ Rules that keep the results fair:
 
 ### Ratings and the Arena Leaderboard
 
-Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,000 and never going below it. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. The **Arena Leaderboard** of each Arena Challenge lists its Arena Models by Rating, with how many Votes each has. It is public, and separate from a Challenge's Leaderboard.
+Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,000. Points move from loser to winner, so a weaker model can fall below 1,000. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. A model's first 30 Votes move it furthest, so a new model finds its place fast; after that each Vote moves it less (from its 100th Vote on, an eighth as far), so its Rating settles. The **Arena Leaderboard** of each Arena Challenge lists its Arena Models by Rating, with how many Votes each has. It is public, and separate from a Challenge's Leaderboard.
 
 ### Creating an Arena Challenge
 
