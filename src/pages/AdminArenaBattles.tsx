@@ -40,18 +40,54 @@ const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
   );
 };
 
+const labelClass = "text-xs uppercase tracking-wide text-neutral-500 mb-1";
+
+// One side's answer translated back into the question's language, or why
+// it is not there.
+const TranslatedOutput = ({
+  translation,
+  text,
+}: {
+  translation: BattleAdminView["output_translation"];
+  text: string | null;
+}) => {
+  const { t } = useTranslation();
+  if (text !== null) {
+    return (
+      <div lang="bo" className={`${textBoxClass} font-bo text-base leading-loose`}>
+        {text}
+      </div>
+    );
+  }
+  return (
+    <p className="text-sm italic text-neutral-500">
+      {translation === "failed"
+        ? t("arenaBattles.translationFailed")
+        : translation === "pending"
+          ? t("arenaBattles.translationPending")
+          : t("arenaBattles.noOutput")}
+    </p>
+  );
+};
+
 const Side = ({
   label,
   model,
   output,
   usage,
+  translated,
+  translation,
 }: {
   label: string;
   model: BattleModel | null;
   output: string | null;
   usage: ArenaUsage | null;
+  // Where the Battle's answers are translated back: this side's translation.
+  translated?: string | null;
+  translation: BattleAdminView["output_translation"];
 }) => {
   const { t } = useTranslation();
+  const showsTranslation = translated !== undefined;
   return (
     <div className="min-w-0 space-y-2">
       <div>
@@ -62,10 +98,19 @@ const Side = ({
           <p className="text-xs font-mono text-neutral-500 break-all">{model.id}</p>
         )}
       </div>
-      {output === null ? (
-        <p className="text-sm italic text-neutral-500">{t("arenaBattles.noOutput")}</p>
-      ) : (
-        <div className={textBoxClass}>{output}</div>
+      <div>
+        {showsTranslation && <h5 className={labelClass}>{t("arenaBattles.outputEnglish")}</h5>}
+        {output === null ? (
+          <p className="text-sm italic text-neutral-500">{t("arenaBattles.noOutput")}</p>
+        ) : (
+          <div className={textBoxClass}>{output}</div>
+        )}
+      </div>
+      {showsTranslation && output !== null && (
+        <div>
+          <h5 className={labelClass}>{t("arenaBattles.outputTibetan")}</h5>
+          <TranslatedOutput translation={translation} text={translated} />
+        </div>
       )}
       <UsageLine usage={usage} />
     </div>
@@ -81,6 +126,9 @@ const totalCost = (battle: BattleAdminView) =>
 
 const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
   const { t } = useTranslation();
+  // The models were given the question in English and their answers were
+  // translated back into the question's language (Tibetan).
+  const translated = battle.source_text !== null;
   return (
     <li className="py-5 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -97,15 +145,33 @@ const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
         </span>
         <span className="text-xs text-neutral-400 font-mono break-all">{battle.id}</span>
       </div>
-      <div>
-        <h4 className="text-xs uppercase tracking-wide text-neutral-500 mb-1">
-          {t("arenaBattles.input")}
-        </h4>
-        <div className={textBoxClass}>{battle.input_text}</div>
-      </div>
+      {translated ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="min-w-0">
+            <h4 className={labelClass}>{t("arenaBattles.questionTibetan")}</h4>
+            <div lang="bo" className={`${textBoxClass} font-bo text-base leading-loose`}>
+              {battle.source_text}
+            </div>
+          </div>
+          <div className="min-w-0">
+            <h4 className={labelClass}>{t("arenaBattles.questionEnglish")}</h4>
+            <div className={textBoxClass}>{battle.input_text}</div>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <h4 className={labelClass}>{t("arenaBattles.input")}</h4>
+          <div className={textBoxClass}>{battle.input_text}</div>
+        </div>
+      )}
       {battle.error_message && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t("arenaBattles.error", { error: battle.error_message })}
+        </p>
+      )}
+      {battle.output_translation_error && (
+        <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
+          {t("arenaBattles.translationError", { error: battle.output_translation_error })}
         </p>
       )}
       <div className="grid gap-4 md:grid-cols-2">
@@ -114,14 +180,26 @@ const BattleCard = ({ battle }: { battle: BattleAdminView }) => {
           model={battle.model_a}
           output={battle.output_a}
           usage={battle.usage_a}
+          translated={translated ? battle.output_a_translated : undefined}
+          translation={battle.output_translation}
         />
         <Side
           label={t("arena.modelB")}
           model={battle.model_b}
           output={battle.output_b}
           usage={battle.usage_b}
+          translated={translated ? battle.output_b_translated : undefined}
+          translation={battle.output_translation}
         />
       </div>
+      {battle.note && (
+        <div>
+          <h4 className={labelClass}>{t("arenaBattles.note")}</h4>
+          <p className="text-sm text-neutral-700 dark:text-neutral-200 border-l-2 border-neutral-300 dark:border-neutral-600 pl-3 whitespace-pre-wrap">
+            {battle.note}
+          </p>
+        </div>
+      )}
     </li>
   );
 };
