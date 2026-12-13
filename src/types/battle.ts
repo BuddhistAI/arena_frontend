@@ -77,6 +77,8 @@ export interface Battle {
 // A Battle as an admin reads it: models, usage and error always.
 export interface BattleAdminView extends Battle {
   user_id: string;
+  // The starter's name: first and last name, else username, else email.
+  evaluator_name: string | null;
   error_message: string | null;
   output_translation_error: string | null;
   usage_a: ArenaUsage | null;

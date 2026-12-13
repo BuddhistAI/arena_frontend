@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, RefreshCw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCurrentUser, useUsers } from "../hooks/useUsers";
+import { useCurrentUser } from "../hooks/useUsers";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useArenaChallengeBattles } from "../hooks/useBattleOversight";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
@@ -32,20 +32,8 @@ const matchesFilter = (battle: BattleAdminView, filter: Filter) => {
   }
 };
 
-// What the backend's user list gives for each user (GET /users).
-interface ListedUser {
-  id: string;
-  username?: string;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-}
-
-const displayName = (user: ListedUser | undefined, id: string) => {
-  if (!user) return id;
-  const full = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
-  return full || user.username || user.email || id;
-};
+// Who started (and evaluated) a Battle: their name, else their user id.
+const evaluatorOf = (battle: BattleAdminView) => battle.evaluator_name ?? battle.user_id;
 
 // Admin page at /admin/arena-battles, to review what evaluators decided. It
 // opens on a card per Arena Challenge (as on Human Eval); choosing one shows
@@ -122,7 +110,6 @@ const ChallengeBattles = ({
 }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: usersData } = useUsers();
   const selectedId = searchParams.get("battle");
   const {
     data: battles = [],
@@ -135,11 +122,6 @@ const ChallengeBattles = ({
   const [query, setQuery] = useState("");
   const detailRef = useRef<HTMLDivElement>(null);
 
-  const names = useMemo(() => {
-    const users = (usersData?.data ?? []) as unknown as ListedUser[];
-    return new Map(users.map((user) => [user.id, user]));
-  }, [usersData]);
-  const evaluatorOf = (battle: BattleAdminView) => displayName(names.get(battle.user_id), battle.user_id);
 
   const counts = useMemo(() => {
     const byFilter = Object.fromEntries(
@@ -166,8 +148,7 @@ const ChallengeBattles = ({
         battle.model_a?.id,
         battle.model_b?.id,
         battle.note,
-        displayName(names.get(battle.user_id), battle.user_id),
-        names.get(battle.user_id)?.email,
+        evaluatorOf(battle),
         battle.question_number !== null ? `q${battle.question_number}` : null,
       ]
         .filter(Boolean)
@@ -175,7 +156,7 @@ const ChallengeBattles = ({
         .toLowerCase();
       return haystack.includes(needle);
     });
-  }, [battles, filter, query, names]);
+  }, [battles, filter, query]);
 
   // The selected Battle, if it is in the list as filtered; on wide screens
   // the first one is shown when none is selected.
