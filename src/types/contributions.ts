@@ -101,9 +101,19 @@ export interface AiEvaluationRun {
   source_run_id?: string | null;
   generate_all_answers?: boolean;
   answer_count?: number;
+  visible_answer_count?: number;
+  no_visible_answer_count?: number;
   expected_answers?: number;
   answer_set_hash?: string | null;
   pairing_protocol?: string;
+}
+
+export interface AiCandidateUsage {
+  outcome?: "visible_answer" | "no_visible_answer";
+  outcome_policy?: string;
+  finish_reason?: string | null;
+  reasoning_tokens?: number;
+  generation_id?: string;
 }
 
 export interface AiComparison {
@@ -115,6 +125,8 @@ export interface AiComparison {
   model_b: string;
   output_a?: string | null;
   output_b?: string | null;
+  usage_a?: AiCandidateUsage | null;
+  usage_b?: AiCandidateUsage | null;
   judgements: {
     judge_model_id: string;
     order: ["a", "b"] | ["b", "a"];

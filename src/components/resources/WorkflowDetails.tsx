@@ -1,33 +1,47 @@
 import { useState } from "react";
-import { Copy, Download, ExternalLink } from "lucide-react";
+import { Copy, Download, ExternalLink, Link as LinkIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ResourceEntry } from "../../types/contributions";
 import { platformLanguageName, taskLabel } from "../platform/platformUtils";
 import { FormFeedback } from "../studio/FormUI";
 import { formStyles, safeExternalUrl } from "../studio/formUtils";
-import { workflowFilename, workflowMarkdown } from "./workflowUtils";
+import {
+  workflowFilename,
+  workflowMarkdown,
+  workflowPath,
+} from "./workflowUtils";
 
 export default function WorkflowDetails({
   resource,
+  shareable = false,
+  expanded = false,
 }: {
   resource: ResourceEntry;
+  shareable?: boolean;
+  expanded?: boolean;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"setup" | "link" | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const workflow = resource.workflow;
   if (!workflow) return null;
   const isStarter = resource.source === "BuddhistAI starter template";
-  const copy = async () => {
-    setCopied(false);
+  const copy = async (kind: "setup" | "link") => {
+    setCopied(null);
     setCopyError(null);
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(workflowMarkdown(resource));
-      setCopied(true);
+      await navigator.clipboard.writeText(
+        kind === "link"
+          ? new URL(workflowPath(resource.id), window.location.origin).href
+          : workflowMarkdown(resource),
+      );
+      setCopied(kind);
     } catch {
       setCopyError(
-        "Copying is unavailable in this browser. Use Download .md to keep the complete workflow.",
+        kind === "link"
+          ? "Copying is unavailable in this browser. Open the workflow link below, then copy its address."
+          : "Copying is unavailable in this browser. Use Download .md to keep the complete workflow.",
       );
     }
   };
@@ -59,7 +73,10 @@ export default function WorkflowDetails({
             : ""}
         </span>
       </div>
-      <details className="rounded-lg border border-neutral-200 p-3.5 dark:border-neutral-700">
+      <details
+        open={expanded}
+        className="rounded-lg border border-neutral-200 p-3.5 dark:border-neutral-700"
+      >
         <summary className="cursor-pointer text-sm font-semibold text-primary-700 dark:text-primary-300">
           View workflow
         </summary>
@@ -152,7 +169,7 @@ export default function WorkflowDetails({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => void copy()}
+              onClick={() => void copy("setup")}
               className={formStyles.secondary}
             >
               <Copy className="size-4" aria-hidden />
@@ -166,11 +183,35 @@ export default function WorkflowDetails({
               <Download className="size-4" aria-hidden />
               Download .md
             </button>
+            {shareable && (
+              <button
+                type="button"
+                onClick={() => void copy("link")}
+                className={formStyles.secondary}
+              >
+                <LinkIcon className="size-4" aria-hidden />
+                Copy link
+              </button>
+            )}
           </div>
           <FormFeedback
             error={copyError}
-            success={copied ? "Complete workflow copied." : undefined}
+            success={
+              copied === "link"
+                ? "Workflow link copied."
+                : copied === "setup"
+                  ? "Complete workflow copied."
+                  : undefined
+            }
           />
+          {shareable && copyError && (
+            <Link
+              to={workflowPath(resource.id)}
+              className="text-primary-700 hover:underline dark:text-primary-300"
+            >
+              Open this workflow
+            </Link>
+          )}
         </div>
       </details>
     </div>

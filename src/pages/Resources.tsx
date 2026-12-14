@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
 import { contributionsApi } from "../api/contributions";
@@ -38,7 +38,10 @@ import {
 } from "../components/studio/formUtils";
 import WorkflowDetails from "../components/resources/WorkflowDetails";
 import WorkflowFormFields from "../components/resources/WorkflowFormFields";
-import { workflowFromForm } from "../components/resources/workflowUtils";
+import {
+  workflowFromForm,
+  workflowPath,
+} from "../components/resources/workflowUtils";
 import { platformLanguageName } from "../components/platform/platformUtils";
 
 const CATEGORIES: { id: ResourceCategory; title: string; note: string }[] = [
@@ -76,14 +79,27 @@ const fold = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase();
 
-function ResourceRow({ resource }: { resource: ResourceEntry }) {
+function ResourceRow({
+  resource,
+  expanded = false,
+}: {
+  resource: ResourceEntry;
+  expanded?: boolean;
+}) {
   const url = safeExternalUrl(resource.url);
   const contactUrl = safeExternalUrl(resource.contact);
   return (
     <li className="flex flex-col gap-3 border-b border-neutral-200 py-5 last:border-b-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6 dark:border-neutral-700">
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-semibold leading-6 text-neutral-900 dark:text-neutral-100">
-          {url ? (
+          {resource.workflow ? (
+            <Link
+              to={workflowPath(resource.id)}
+              className="text-primary-700 hover:underline dark:text-primary-300"
+            >
+              {resource.name}
+            </Link>
+          ) : url ? (
             <a
               href={url}
               target="_blank"
@@ -119,7 +135,9 @@ function ResourceRow({ resource }: { resource: ResourceEntry }) {
           ))}
           {resource.license && <span>License: {resource.license}</span>}
         </div>
-        {resource.workflow && <WorkflowDetails resource={resource} />}
+        {resource.workflow && (
+          <WorkflowDetails resource={resource} shareable expanded={expanded} />
+        )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-4 text-sm font-medium text-primary-700 sm:pt-0.5 dark:text-primary-300">
         {url && (
@@ -561,6 +579,7 @@ export default function Resources() {
     ? typeParam
     : "all";
   const query = params.get("q") || "";
+  const resourceId = params.get("resource");
   const showSuggestions = params.get("suggest") === "1";
   const shareWorkflow = params.get("kind") === "workflow";
   const showReview = isAdmin && params.get("review") === "1";
@@ -601,9 +620,11 @@ export default function Resources() {
       ).includes(term),
     ),
   );
-  const matches = allMatches.filter(
-    (item) => category === "all" || item.category === category,
-  );
+  const matches = resourceId
+    ? (resources.data?.items || []).filter((item) => item.id === resourceId)
+    : allMatches.filter(
+        (item) => category === "all" || item.category === category,
+      );
   return (
     <PlatformPage>
       <PageHeading
@@ -620,6 +641,7 @@ export default function Resources() {
                     kind: "workflow",
                     type: "workflows",
                     review: undefined,
+                    resource: undefined,
                   })
                 }
                 className={formStyles.primary}
@@ -635,6 +657,7 @@ export default function Resources() {
                   suggest: showSuggestions ? undefined : "1",
                   review: undefined,
                   kind: undefined,
+                  resource: undefined,
                 })
               }
               className={formStyles.secondary}
@@ -649,6 +672,19 @@ export default function Resources() {
           </div>
         }
       />
+      {resourceId && (
+        <div className="mb-5">
+          <button
+            type="button"
+            className={formStyles.secondary}
+            onClick={() =>
+              updateParams({ resource: undefined, type: undefined, q: undefined })
+            }
+          >
+            Browse all resources
+          </button>
+        </div>
+      )}
       {(showSuggestions || showReview) && (
         <div className="mb-7 space-y-5">
           {showSuggestions &&
@@ -678,7 +714,10 @@ export default function Resources() {
           type="search"
           value={query}
           onChange={(event) =>
-            updateParams({ q: event.target.value || undefined })
+            updateParams({
+              q: event.target.value || undefined,
+              resource: undefined,
+            })
           }
           placeholder="Search projects, workflows, tools, or languages"
           aria-label="Search resources"
@@ -697,7 +736,10 @@ export default function Resources() {
               key={item.id}
               aria-pressed={category === item.id}
               onClick={() =>
-                updateParams({ type: item.id === "all" ? undefined : item.id })
+                updateParams({
+                  type: item.id === "all" ? undefined : item.id,
+                  resource: undefined,
+                })
               }
               className={`min-h-10 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${category === item.id ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"}`}
             >
@@ -708,7 +750,9 @@ export default function Resources() {
         {(query || category !== "all") && (
           <button
             type="button"
-            onClick={() => updateParams({ q: undefined, type: undefined })}
+            onClick={() =>
+              updateParams({ q: undefined, type: undefined, resource: undefined })
+            }
             className={formStyles.quiet}
           >
             Clear filters
@@ -747,19 +791,23 @@ export default function Resources() {
         {matches.length === 0 ? (
           <EmptyState
             title={
-              category === "workflows" && !query
+              resourceId
+                ? "This resource is not available"
+                : category === "workflows" && !query
                 ? "No workflows shared yet"
                 : "No matching resources"
             }
             description={
-              category === "workflows" && !query
+              resourceId
+                ? "It may have been removed or the link may be incorrect. Browse the other resources to find a useful setup."
+                : category === "workflows" && !query
                 ? "Share a useful AI setup so others can learn from your process and try it themselves."
                 : "Try a project name, language, task, or topic."
             }
             icon={<BookOpen className="size-6" aria-hidden />}
             action={
               <div className="flex flex-wrap gap-2">
-                {category === "workflows" && !showSuggestions && (
+                {!resourceId && category === "workflows" && !showSuggestions && (
                   <button
                     type="button"
                     className={formStyles.primary}
@@ -778,7 +826,7 @@ export default function Resources() {
                   type="button"
                   className={formStyles.secondary}
                   onClick={() =>
-                    updateParams({ q: undefined, type: undefined })
+                    updateParams({ q: undefined, type: undefined, resource: undefined })
                   }
                 >
                   Clear filters
@@ -814,7 +862,11 @@ export default function Resources() {
                     </p>
                     <ul className="mt-2">
                       {entries.map((entry) => (
-                        <ResourceRow key={entry.id} resource={entry} />
+                        <ResourceRow
+                          key={entry.id}
+                          resource={entry}
+                          expanded={entry.id === resourceId}
+                        />
                       ))}
                     </ul>
                   </section>

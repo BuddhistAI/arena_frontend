@@ -6,6 +6,18 @@ import type {
   ScopeSelection,
 } from "../../types/platform";
 
+export const responseCostNote =
+  "Averages use successful provider responses; failed attempts and judging are excluded.";
+export const incompleteCostNote =
+  "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
+
+export function withoutCostNote(
+  text: string | null | undefined,
+  note: string | null | undefined,
+): string {
+  return (note ? text?.replace(note, "") : text)?.trim() ?? "";
+}
+
 export function methodLabel(method: EvaluationMethod): string {
   return { human: "Human voting", ai: "AI voting", script: "Script scoring" }[
     method
