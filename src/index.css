@@ -22,7 +22,8 @@
   --color-neutral-200: #DCE0E8;
   --color-neutral-300: #C3C9D5;
   --color-neutral-400: #9AA3B8;
-  --color-neutral-500: #737B90;
+  /* Muted small text: at least 4.5:1 on white, paper and inset surfaces. */
+  --color-neutral-500: #636B7F;
   --color-neutral-600: #5A6276;
   --color-neutral-700: #2A3150;
   --color-neutral-800: #1D2338;
@@ -231,6 +232,9 @@
   --bad: #F97066;
   --bad-soft: #3B1512;
   color-scheme: dark;
+
+  /* Keep neutral-500 readable on the dark background, surface and inset. */
+  --color-neutral-500: #8A93A8;
 
   /* text-white / bg-white use the dark-mode ink so light text never glares */
   --color-white: #E9ECF4;
