@@ -54,6 +54,7 @@ import type {
 
 type SortKey = "rank" | "name" | "score" | "cost" | "count";
 type SortOrder = "asc" | "desc";
+const UUID_IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function validSort(value: string | null): SortKey {
   return value === "name" ||
@@ -315,7 +316,7 @@ function ResultsTable({
                           : "No skill recorded"}
                       </p>
                     )}
-                    {row.model_id !== row.name && (
+                    {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
                       <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
                         {row.model_id}
                       </p>

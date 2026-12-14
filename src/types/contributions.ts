@@ -196,6 +196,7 @@ export interface ResourceEntry {
   name: string;
   category: ResourceCategory;
   description: string;
+  source?: string;
   url?: string | null;
   languages: string[];
   tags: string[];
