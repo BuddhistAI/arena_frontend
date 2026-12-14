@@ -150,7 +150,7 @@ describe("scoped leaderboards", () => {
     if (complete) {
       expect(table.getByText("Best value")).toBeVisible();
       expect(table.getAllByText(/^\$/)).toHaveLength(2);
-      expect(screen.getByText("Averages use successful provider responses; failed attempts and judging are excluded.")).toBeVisible();
+      expect(screen.getByText("Averages use recorded model responses; failed requests and judging are excluded.")).toBeVisible();
     } else {
       expect(table.queryByText("Best value")).not.toBeInTheDocument();
       expect(table.queryByText(/^\$/)).not.toBeInTheDocument();

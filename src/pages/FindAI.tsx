@@ -123,7 +123,7 @@ function RecommendationCard({
               <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                 {recommendation.method === "script"
                   ? "Average cost / response"
-                  : "Average / successful response"}
+                  : "Average / recorded response"}
               </p>
             </div>
           </div>
