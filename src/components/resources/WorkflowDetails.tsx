@@ -21,28 +21,47 @@ export default function WorkflowDetails({
   expanded?: boolean;
 }) {
   const [copied, setCopied] = useState<"setup" | "link" | null>(null);
-  const [copyError, setCopyError] = useState<string | null>(null);
+  const [copying, setCopying] = useState<"setup" | "link" | null>(null);
+  const [copyError, setCopyError] = useState<{
+    kind: "setup" | "link";
+    message: string;
+  } | null>(null);
   const workflow = resource.workflow;
   if (!workflow) return null;
   const isStarter = resource.source === "BuddhistAI starter template";
+  const shareUrl = new URL(workflowPath(resource.id), window.location.origin).href;
   const copy = async (kind: "setup" | "link") => {
+    if (copying) return;
     setCopied(null);
     setCopyError(null);
+    setCopying(kind);
+    let timeout: number | undefined;
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(
-        kind === "link"
-          ? new URL(workflowPath(resource.id), window.location.origin).href
-          : workflowMarkdown(resource),
-      );
+      await Promise.race([
+        navigator.clipboard.writeText(
+          kind === "link" ? shareUrl : workflowMarkdown(resource),
+        ),
+        new Promise<never>((_, reject) => {
+          timeout = window.setTimeout(
+            () => reject(new Error("Clipboard timed out")),
+            2000,
+          );
+        }),
+      ]);
       setCopied(kind);
     } catch {
-      setCopyError(
-        kind === "link"
-          ? "Copying is unavailable in this browser. Open the workflow link below, then copy its address."
-          : "Copying is unavailable in this browser. Use Download .md to keep the complete workflow.",
-      );
+      setCopyError({
+        kind,
+        message:
+          kind === "link"
+            ? "Copying is unavailable in this browser. Open the workflow link below, then copy its address."
+            : "Copying is unavailable in this browser. Use Download .md to keep the complete workflow.",
+      });
+    } finally {
+      window.clearTimeout(timeout);
+      setCopying(null);
     }
   };
   const download = () => {
@@ -170,10 +189,12 @@ export default function WorkflowDetails({
             <button
               type="button"
               onClick={() => void copy("setup")}
+              disabled={copying !== null}
+              aria-busy={copying === "setup"}
               className={formStyles.secondary}
             >
               <Copy className="size-4" aria-hidden />
-              Copy setup
+              {copying === "setup" ? "Copying…" : "Copy setup"}
             </button>
             <button
               type="button"
@@ -187,15 +208,27 @@ export default function WorkflowDetails({
               <button
                 type="button"
                 onClick={() => void copy("link")}
+                disabled={copying !== null}
+                aria-busy={copying === "link"}
                 className={formStyles.secondary}
               >
                 <LinkIcon className="size-4" aria-hidden />
-                Copy link
+                {copying === "link" ? "Copying…" : "Copy link"}
               </button>
             )}
           </div>
+          {copying && (
+            <p
+              role="status"
+              className="text-sm text-neutral-600 dark:text-neutral-400"
+            >
+              {copying === "link"
+                ? "Copying workflow link…"
+                : "Copying complete workflow…"}
+            </p>
+          )}
           <FormFeedback
-            error={copyError}
+            error={copyError?.message}
             success={
               copied === "link"
                 ? "Workflow link copied."
@@ -204,13 +237,25 @@ export default function WorkflowDetails({
                   : undefined
             }
           />
-          {shareable && copyError && (
-            <Link
-              to={workflowPath(resource.id)}
-              className="text-primary-700 hover:underline dark:text-primary-300"
-            >
-              Open this workflow
-            </Link>
+          {shareable && copyError?.kind === "link" && (
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">
+                Workflow link
+                <input
+                  type="url"
+                  readOnly
+                  value={shareUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className={`${formStyles.input} mt-1 font-normal`}
+                />
+              </label>
+              <Link
+                to={workflowPath(resource.id)}
+                className="text-primary-700 hover:underline dark:text-primary-300"
+              >
+                Open this workflow
+              </Link>
+            </div>
           )}
         </div>
       </details>

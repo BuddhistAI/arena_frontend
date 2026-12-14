@@ -7,7 +7,7 @@ import type {
 } from "../../types/platform";
 
 export const responseCostNote =
-  "Averages use successful provider responses; failed attempts and judging are excluded.";
+  "Averages use recorded model responses; failed requests and judging are excluded.";
 export const incompleteCostNote =
   "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
 

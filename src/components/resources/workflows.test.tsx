@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Resources from "../../pages/Resources";
@@ -67,6 +67,51 @@ beforeEach(() => {
 });
 
 describe("community workflows", () => {
+  it("times out a clipboard write that never settles and exposes a selectable workflow URL", async () => {
+    userEvent.setup();
+    vi.useFakeTimers();
+    try {
+      const write = vi
+        .spyOn(navigator.clipboard, "writeText")
+        .mockImplementation(() => new Promise<void>(() => {}));
+      render(
+        <MemoryRouter>
+          <WorkflowDetails resource={workflow} shareable expanded />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Copying workflow link…",
+      );
+      expect(screen.getByRole("button", { name: "Copying…" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Copy setup" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Download .md" })).toBeEnabled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(screen.getByRole("alert")).toHaveTextContent("Copying is unavailable");
+      expect(screen.getByRole("button", { name: "Copy link" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Copy setup" })).toBeEnabled();
+      const link = screen.getByRole("textbox", {
+        name: "Workflow link",
+      }) as HTMLInputElement;
+      expect(link).toHaveValue(write.mock.calls[0][0]);
+      expect(link).toHaveAttribute("readonly");
+      act(() => link.focus());
+      expect(link.selectionStart).toBe(0);
+      expect(link.selectionEnd).toBe(link.value.length);
+      const url = new URL(link.value);
+      expect(
+        screen.getByRole("link", { name: "Open this workflow" }),
+      ).toHaveAttribute("href", `${url.pathname}${url.search}`);
+      expect(
+        screen.queryByText("Workflow link copied."),
+      ).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("opens a shared public workflow directly and copies a link without requiring sign-in", async () => {
     auth.isAuthenticated = false;
     vi.mocked(contributionsApi.resources).mockResolvedValue({
@@ -223,23 +268,36 @@ describe("community workflows", () => {
     ).toBeInTheDocument();
   });
 
-  it("explains clipboard denial and keeps the download available", async () => {
-    const user = userEvent.setup();
-    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
-      new Error("Denied"),
-    );
-    render(
-      <MemoryRouter>
-        <WorkflowDetails resource={workflow} />
-      </MemoryRouter>,
-    );
-    await user.click(screen.getByText("View workflow"));
-    await user.click(screen.getByRole("button", { name: "Copy setup" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Use Download .md",
-    );
-    expect(screen.getByRole("button", { name: "Download .md" })).toBeEnabled();
-  });
+  it.each(["setup", "link"] as const)(
+    "explains clipboard denial for %s and keeps the download available",
+    async (kind) => {
+      const user = userEvent.setup();
+      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+        new Error("Denied"),
+      );
+      render(
+        <MemoryRouter>
+          <WorkflowDetails resource={workflow} shareable />
+        </MemoryRouter>,
+      );
+      await user.click(screen.getByText("View workflow"));
+      await user.click(
+        screen.getByRole("button", {
+          name: kind === "link" ? "Copy link" : "Copy setup",
+        }),
+      );
+      const alert = await screen.findByRole("alert");
+      if (kind === "setup") expect(alert).toHaveTextContent("Use Download .md");
+      else {
+        expect(alert).toHaveTextContent("Open the workflow link below");
+        expect(screen.getByRole("textbox", { name: "Workflow link" })).toBeVisible();
+        expect(
+          screen.getByRole("link", { name: "Open this workflow" }),
+        ).toBeVisible();
+      }
+      expect(screen.getByRole("button", { name: "Download .md" })).toBeEnabled();
+    },
+  );
 
   it("rejects blank steps and credential-bearing skill URLs before submission", () => {
     const data = new FormData();

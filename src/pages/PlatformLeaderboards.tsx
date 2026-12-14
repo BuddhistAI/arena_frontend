@@ -285,7 +285,7 @@ function ResultsTable({
               {heading(
                 "cost",
                 "Average cost",
-                leaderboard.method === "script" ? "USD / response" : "USD / successful response",
+                leaderboard.method === "script" ? "USD / response" : "USD / recorded response",
                 true,
               )}
               <th
