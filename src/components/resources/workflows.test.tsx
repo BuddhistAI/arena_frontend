@@ -67,6 +67,37 @@ beforeEach(() => {
 });
 
 describe("community workflows", () => {
+  it("labels starter templates truthfully in the page and copied Markdown", async () => {
+    const starter = {
+      ...workflow,
+      source: "BuddhistAI starter template",
+      evidence: null,
+    };
+    const user = userEvent.setup();
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    render(
+      <MemoryRouter>
+        <WorkflowDetails resource={starter} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Starter workflow")).toBeInTheDocument();
+    expect(screen.queryByText("Community workflow")).not.toBeInTheDocument();
+    await user.click(screen.getByText("View workflow"));
+    expect(
+      screen.getByText(/BuddhistAI starter template; not evaluated/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Shared by a contributor/),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy setup" }));
+    await screen.findByText("Complete workflow copied.");
+    expect(write.mock.calls[0][0]).toContain(
+      "BuddhistAI starter template; not evaluated.",
+    );
+    expect(write.mock.calls[0][0]).not.toContain("Shared community workflow");
+  });
   it("lets a contributor share self-contained steps without an external website", async () => {
     const create = vi
       .spyOn(contributionsApi, "suggestResource")

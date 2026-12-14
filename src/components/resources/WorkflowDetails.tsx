@@ -16,6 +16,7 @@ export default function WorkflowDetails({
   const [copyError, setCopyError] = useState<string | null>(null);
   const workflow = resource.workflow;
   if (!workflow) return null;
+  const isStarter = resource.source === "BuddhistAI starter template";
   const copy = async () => {
     setCopied(false);
     setCopyError(null);
@@ -48,7 +49,7 @@ export default function WorkflowDetails({
     <div className="mt-3 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-neutral-600 dark:text-neutral-300">
         <span className="rounded-full bg-neutral-100 px-2.5 py-1 dark:bg-neutral-800">
-          Community workflow
+          {isStarter ? "Starter workflow" : "Community workflow"}
         </span>
         <span>{taskLabel(workflow.task)}</span>
         <span>
@@ -64,8 +65,9 @@ export default function WorkflowDetails({
         </summary>
         <div className="mt-4 space-y-5 text-sm leading-6">
           <p className="text-neutral-600 dark:text-neutral-400">
-            Shared by a contributor; this setup has not been independently
-            verified.
+            {isStarter
+              ? "BuddhistAI starter template; not evaluated. Adapt these instructions and have a knowledgeable person review the results."
+              : "Shared by a contributor; this setup has not been independently verified."}
           </p>
           <div>
             <h4 className="font-semibold">Models</h4>

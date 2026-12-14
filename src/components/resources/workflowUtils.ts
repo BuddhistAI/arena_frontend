@@ -101,7 +101,9 @@ export function workflowMarkdown(resource: ResourceEntry): string {
   const parts = [
     `# ${headingText(resource.name)}`,
     resource.description,
-    "Shared community workflow. Inclusion in Resources is not an independent evaluation of this setup.",
+    resource.source === "BuddhistAI starter template"
+      ? "BuddhistAI starter template; not evaluated. Adapt these instructions and have a knowledgeable person review the results."
+      : "Shared community workflow. Inclusion in Resources is not an independent evaluation of this setup.",
     `- Task: ${headingText(workflow.task)}\n- Input language: ${platformLanguageName(workflow.input_language)}\n- Output language: ${platformLanguageName(workflow.output_language)}\n- Models: ${workflow.model_ids.length ? workflow.model_ids.join(", ") : "Not specified / model-independent"}`,
     "## Steps",
     ...workflow.steps.map((step, index) => `### Step ${index + 1}\n\n${step}`),

@@ -118,7 +118,7 @@ export interface AiComparison {
   judgements: {
     judge_model_id: string;
     order: ["a", "b"] | ["b", "a"];
-    verdict: "a" | "b" | "draw" | "both_worst";
+    verdict: "a" | "b" | "draw" | "both_worst" | null;
     reason: string;
     created_at?: string;
   }[];
@@ -196,6 +196,7 @@ export interface ResourceEntry {
   name: string;
   category: ResourceCategory;
   description: string;
+  source?: string;
   url?: string | null;
   languages: string[];
   tags: string[];

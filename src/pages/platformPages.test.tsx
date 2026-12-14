@@ -40,6 +40,46 @@ describe("Find AI", () => {
     expect(screen.getByText("Best value")).toBeInTheDocument();
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ input_language: "bo", output_language: "en", tags: ["Madhyamaka"] }), expect.any(AbortSignal), false);
   });
+  it.each(["human", "ai"] as const)("shows each %s pick's actual vote count and flags a one-vote result", async (method) => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
+      ...evaluationFixture,
+      top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
+      best_value: { ...evaluationFixture.best_value!, method, sample_count: 10 },
+    }], total: 1 });
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    const top = within(screen.getByRole("region", { name: `Top performing in ${evaluationFixture.name}` }));
+    expect(top.getByText("Based on 1 vote")).toBeInTheDocument();
+    expect(top.getByText("Early result")).toBeInTheDocument();
+    expect(top.getByText("Few votes so far; the ranking may change.")).toBeInTheDocument();
+    const value = within(screen.getByRole("region", { name: `Best value in ${evaluationFixture.name}` }));
+    expect(value.getByText("Based on 10 votes")).toBeInTheDocument();
+    expect(value.queryByText("Early result")).not.toBeInTheDocument();
+    expect(screen.queryByText(/1 votes/)).not.toBeInTheDocument();
+  });
+  it("does not infer a pick's missing vote count from the evaluation's battle count", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
+      ...evaluationFixture,
+      top_performing: { ...evaluationFixture.top_performing!, sample_count: null },
+      best_value: null,
+    }], total: 1 });
+    page(<FindAI />, "/find");
+    expect(await screen.findByText("Vote count not reported")).toBeInTheDocument();
+    expect(screen.getByText("Test model Alpha")).toBeInTheDocument();
+    expect(screen.queryByText(/^Based on \d+ votes?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Early result")).not.toBeInTheDocument();
+  });
+  it("keeps script case counts separate from votes", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
+      ...evaluationFixture,
+      top_performing: { ...evaluationFixture.top_performing!, method: "script", sample_count: 1 },
+      best_value: null,
+    }], total: 1 });
+    page(<FindAI />, "/find");
+    expect(await screen.findByText("1 scored case for the top model")).toBeInTheDocument();
+    expect(screen.queryByText(/^Based on \d+ votes?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Early result")).not.toBeInTheDocument();
+  });
   it("does not invent a recommendation when the selected task has no evidence", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [], total: 0 });
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka&method=ai&q=translation");
@@ -72,6 +112,19 @@ it("keeps all three evaluation methods visible and changes the requested method"
 });
 
 describe("scoped leaderboards", () => {
+  it("hides UUID subtitles while preserving model names and meaningful provider identifiers", async () => {
+    const submissionId = "550e8400-e29b-41d4-a716-446655440000";
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({
+      ...leaderboardFixture,
+      method: "script",
+      rows: leaderboardFixture.rows.map((row, index) => index === 0 ? { ...row, model_id: submissionId } : row),
+    });
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=script");
+    expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
+    const table = within(screen.getByRole("table"));
+    expect(table.queryByText(submissionId)).not.toBeInTheDocument();
+    expect(table.getByText("test/beta")).toBeInTheDocument();
+  });
   it("keeps unmeasured cost last in both cost sort directions", async () => {
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");

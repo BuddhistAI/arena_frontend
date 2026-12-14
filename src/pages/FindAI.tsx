@@ -51,6 +51,11 @@ function RecommendationCard({
   const Icon = value ? Coins : Sparkles;
   const source = platformDownloadUrl(recommendation?.setup_url);
   const label = value ? "Best value" : "Top performing";
+  const usesVotes =
+    recommendation?.method === "human" || recommendation?.method === "ai";
+  const voteCount = recommendation?.sample_count;
+  const hasVoteCount = voteCount !== null && voteCount !== undefined;
+  const isEarlyResult = usesVotes && hasVoteCount && voteCount < 10;
   return (
     <section
       className={`min-w-0 rounded-lg border p-4 sm:p-5 ${value ? "border-saffron-100 bg-saffron-50/60 dark:border-saffron-900 dark:bg-saffron-950/40" : "border-primary-100 bg-primary-50/60 dark:border-primary-900 dark:bg-primary-950/40"}`}
@@ -75,6 +80,25 @@ function RecommendationCard({
                 ? "with an imported skill"
                 : "No skill recorded"}
           </p>
+          {usesVotes && (
+            <div className="mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>
+                  {hasVoteCount
+                    ? `Based on ${voteCount.toLocaleString()} ${voteCount === 1 ? "vote" : "votes"}`
+                    : "Vote count not reported"}
+                </span>
+                {isEarlyResult && (
+                  <span className="font-medium">Early result</span>
+                )}
+              </p>
+              {isEarlyResult && (
+                <p className="mt-1">
+                  Few votes so far; the ranking may change.
+                </p>
+              )}
+            </div>
+          )}
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div>
               <p className="font-mono text-lg font-semibold tabular-nums">
@@ -185,12 +209,13 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             <MethodIcon method={method} size={15} />
             {methodLabel(method)}
           </span>
-          {recommendation?.sample_count !== null &&
+          {method === "script" &&
+            recommendation?.sample_count !== null &&
             recommendation?.sample_count !== undefined && (
               <span>
                 {recommendation.sample_count.toLocaleString()}{" "}
-                {method === "script" ? "scored cases" : "votes"} for the top
-                model
+                {recommendation.sample_count === 1 ? "scored case" : "scored cases"}{" "}
+                for the top model
               </span>
             )}
         </div>
