@@ -258,7 +258,7 @@ export default function AiRunLauncher({
                     <option value="">
                       {reusable.isLoading
                         ? "Finding compatible runs…"
-                        : "Choose a completed run"}
+                        : "Choose a saved answer set"}
                     </option>
                     {reusable.data?.map((run) => (
                       <option key={run.id} value={run.id}>
@@ -274,9 +274,9 @@ export default function AiRunLauncher({
                 </Field>
                 {reusable.data?.length === 0 && (
                   <p className={formStyles.hint}>
-                    No completed run has the same questions, model setup, and
-                    instructions yet. Complete the first run before reusing its
-                    answers.
+                    No complete answer set has the same questions, model setup,
+                    and instructions yet. All requested responses must be saved
+                    before they can be reused.
                   </p>
                 )}
                 <FormFeedback error={reusable.error} />
