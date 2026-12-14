@@ -31,11 +31,12 @@ const ResponseCard = ({
 }) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const hasVisibleOutput = output !== null && output.trim().length > 0;
   return (
-    <section className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
+    <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
         <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">{label}</h3>
-        {output !== null && (
+        {hasVisibleOutput && (
           <button
             type="button"
             onClick={() => setExpanded(true)}
@@ -62,11 +63,16 @@ const ResponseCard = ({
             )}
             <Placeholder />
           </div>
+        ) : !hasVisibleOutput ? (
+          <div role="note" className="space-y-1 text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="font-medium">{t("arena.battlePage.noVisibleAnswer")}</p>
+            <p>{t("arena.battlePage.noVisibleAnswerHint")}</p>
+          </div>
         ) : (
           <MarkdownText text={output} />
         )}
       </div>
-      {expanded && output !== null && (
+      {expanded && hasVisibleOutput && output !== null && (
         <ExpandedResponse label={label} output={output} onClose={() => setExpanded(false)} />
       )}
     </section>
@@ -125,10 +131,15 @@ const BattleView = ({
   const shownQuestion = data.source_text ?? data.input_text;
   const translated = data.output_translation !== null;
   const inTibetan = translated && !showEnglish && data.output_translation !== "failed";
-  const outputOf = (side: "a" | "b") =>
-    inTibetan
+  const outputOf = (side: "a" | "b") => {
+    const original = data[`output_${side}` as const];
+    // An empty completed answer has nothing to translate. Show it at once,
+    // including while the other side's translation is still pending.
+    if (original !== null && !original.trim()) return original;
+    return inTibetan
       ? data[`output_${side}_translated` as const]
-      : data[`output_${side}` as const];
+      : original;
+  };
   const tint = TINTS[(data.question_number ?? 0) % TINTS.length];
   const banner = (
     <div className="relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
