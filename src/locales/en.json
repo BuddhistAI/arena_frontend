@@ -430,6 +430,8 @@
       "yourText_question_answer": "Your question",
       "responseA": "Response A",
       "responseB": "Response B",
+      "noVisibleAnswer": "No visible answer",
+      "noVisibleAnswerHint": "The model completed the request without producing visible text. You can still vote on this response.",
       "expand": "Expand {{label}}",
       "close": "Close",
       "closeArena": "Close and go back to all arenas",

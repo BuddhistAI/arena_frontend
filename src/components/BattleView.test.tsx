@@ -1,0 +1,96 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+import BattleView from "./BattleView";
+import { battlesApi } from "../api/battles";
+import i18n from "../i18n";
+import type { Battle } from "../types/battle";
+
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true, currentUser: { id: "test-voter" } }) }));
+
+const ready: Battle = {
+  id: "test-human-battle", arena_challenge_id: "test-human-challenge",
+  question_id: null, question_number: null, input_text: "What is compassion?",
+  source_text: null, status: "ready", output_a: "", output_b: "A visible answer.",
+  output_translation: null, output_a_translated: null, output_b_translated: null,
+  model_a: null, model_b: null, result: null, note: null,
+  created_at: "2026-12-15T00:00:00Z", voted_at: null,
+};
+
+function page(battle: Battle) {
+  vi.spyOn(battlesApi, "get").mockResolvedValue(battle);
+  // Keep the vote pending so the test checks the submitted decision before reveal.
+  vi.spyOn(battlesApi, "vote").mockImplementation(() => new Promise<Battle>(() => {}));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
+  return render(<QueryClientProvider client={client}><MemoryRouter>
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" arenaChallengeType="question_answer" presetQuestions={false} onStarted={vi.fn()} />
+  </MemoryRouter></QueryClientProvider>);
+}
+
+beforeEach(async () => {
+  await i18n.changeLanguage("en");
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network request")));
+});
+
+it("explains a completed empty side, preserves the visible answer and allows a preference vote", async () => {
+  page(ready);
+  const first = within(await screen.findByRole("region", { name: "Response A" }));
+  const second = within(screen.getByRole("region", { name: "Response B" }));
+  expect(first.getByRole("note")).toHaveTextContent("No visible answer");
+  expect(first.getByText(/You can still vote on this response/)).toBeVisible();
+  expect(first.queryByRole("button", { name: /Expand/ })).not.toBeInTheDocument();
+  expect(second.getByText("A visible answer.")).toBeVisible();
+  expect(second.getByRole("button", { name: "Expand Response B" })).toBeEnabled();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^B is better/ }));
+  await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "b", undefined));
+});
+
+it.each([false, true])("allows Both are poor when both outcomes have no visible text (translated: %s)", async (translated) => {
+  page({ ...ready, output_b: "\n\t\u2003", ...(translated ? {
+    source_text: "དྲི་བ།", output_translation: "done" as const,
+    output_a_translated: "", output_b_translated: "\n\t\u2003",
+  } : {}) });
+  expect(await screen.findAllByText("No visible answer")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: /Expand Response/ })).not.toBeInTheDocument();
+  for (const name of [/^A is better/, /^B is better/, /^Tie/, /^Both are poor/]) {
+    expect(screen.getByRole("button", { name })).toBeEnabled();
+  }
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Both are poor/ }));
+  await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "both_worst", undefined));
+});
+
+it("shows a completed empty side immediately while the other answer is still being translated", async () => {
+  page({ ...ready, source_text: "དྲི་བ།", output_translation: "pending" });
+  const first = within(await screen.findByRole("region", { name: "Response A" }));
+  const second = within(screen.getByRole("region", { name: "Response B" }));
+  expect(first.getByText("No visible answer")).toBeVisible();
+  expect(first.queryByText(/Translating the answers/)).not.toBeInTheDocument();
+  expect(second.getByText(/Translating the answers/)).toBeVisible();
+  expect(second.queryByText("No visible answer")).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "English" }));
+  expect(second.getByText("A visible answer.")).toBeVisible();
+  expect(first.getByText("No visible answer")).toBeVisible();
+});
+
+it("keeps pending null outputs distinct from completed empty answers and disables votes", async () => {
+  page({ ...ready, status: "generating", output_a: null, output_b: null });
+  await screen.findByRole("region", { name: "Response A" });
+  expect(screen.queryByText("No visible answer")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Expand Response/ })).not.toBeInTheDocument();
+  for (const name of [/^A is better/, /^B is better/, /^Tie/, /^Both are poor/]) {
+    expect(screen.getByRole("button", { name })).toBeDisabled();
+  }
+});
+
+it("keeps genuinely failed battles on the retry path without showing votable empty responses", async () => {
+  page({ ...ready, status: "failed", output_a: null, output_b: null });
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not be generated/);
+  expect(screen.getByRole("button", { name: /Try again/ })).toBeEnabled();
+  expect(screen.queryByText("No visible answer")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Both are poor/ })).not.toBeInTheDocument();
+});

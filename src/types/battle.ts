@@ -44,7 +44,8 @@ export interface BattleModel {
 }
 
 // A Battle as its starter reads it: the models are null until it is voted
-// on, the outputs until it is ready.
+// on, the outputs until it is ready. An empty string is a completed outcome
+// with no visible answer; it remains votable and must not look like loading.
 export interface Battle {
   id: string;
   arena_challenge_id: string;
