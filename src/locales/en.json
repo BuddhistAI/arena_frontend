@@ -536,6 +536,34 @@
       "showPrompt": "Show the prompt it makes ({{count}} characters)",
       "hidePrompt": "Hide the prompt",
       "importedFrom": "Imported from"
+    },
+    "pages": {
+      "list": "All Arena Challenges",
+      "new": "New Arena Challenge",
+      "tryPrompt": "Try prompt"
+    },
+    "newSubtitle": "It goes Live as soon as you create it. The type, the languages and the prompt can't be changed afterwards.",
+    "tryPromptSubtitle": "Write a prompt or import a skill, then run it on any model with sample text. Nothing is saved.",
+    "tryThisPrompt": "Try this prompt first",
+    "createWithThisPrompt": "Create an Arena Challenge with this prompt",
+    "promptToggle": "Prompt",
+    "card": {
+      "battles_one": "{{count}} Battle",
+      "battles_other": "{{count}} Battles",
+      "questions_one": "{{count}} preset question",
+      "questions_other": "{{count}} preset questions",
+      "typedInput": "Users type their own input"
+    },
+    "sections": {
+      "questions": {
+        "title": "Questions",
+        "intro": "Upload the preset questions that new Battles in this Arena Challenge are given. Paste them or load a .txt or .jsonl file; each one is translated to English for the models."
+      },
+      "evaluators": {
+        "title": "Arena Evaluators",
+        "intro": "Choose who can start Battles in this Arena Challenge, and assign Arena Evaluators by username or email."
+      },
+      "notFound": "This Arena Challenge was not found. It may have been deleted."
     }
   },
   "submissionType": {

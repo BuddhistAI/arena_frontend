@@ -14,6 +14,10 @@ export type ArenaChallengeType = "translation" | "question_answer";
 // Evaluators an admin adds, and admins ("evaluators"). Can change any time.
 export type ArenaChallengeAccess = "open" | "evaluators";
 
+// Where an Arena Prompt comes from: written by the admin, or imported from a
+// skill on GitHub.
+export type PromptSource = "write" | "skill";
+
 // A skill folder on GitHub pinned to one commit, as a skill preview returns
 // it. Sent back as `skill` to create an Arena Challenge from it.
 export interface SkillPin {

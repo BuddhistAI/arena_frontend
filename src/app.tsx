@@ -18,6 +18,9 @@ import Settings from "./pages/Settings";
 import CreateChallenge from "./pages/CreateChallenge";
 import EditChallenge from "./pages/EditChallenge";
 import AdminArenaChallenges from "./pages/AdminArenaChallenges";
+import AdminArenaChallengeNew from "./pages/AdminArenaChallengeNew";
+import AdminArenaTryPrompt from "./pages/AdminArenaTryPrompt";
+import AdminArenaChallengeSection from "./pages/AdminArenaChallengeSection";
 import AdminArenaBattles from "./pages/AdminArenaBattles";
 import Docs from "./pages/Docs";
 // CSS imports handled in main.tsx
@@ -258,6 +261,38 @@ const App = () => {
                         element={
                           <div className="p-4 lg:p-6">
                             <AdminArenaChallenges />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-challenges/new"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaChallengeNew />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-challenges/try-prompt"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaTryPrompt />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-challenges/:arenaChallengeId/questions"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaChallengeSection section="questions" />
+                          </div>
+                        }
+                      />
+                      <Route
+                        path="/admin/arena-challenges/:arenaChallengeId/evaluators"
+                        element={
+                          <div className="p-4 lg:p-6">
+                            <AdminArenaChallengeSection section="evaluators" />
                           </div>
                         }
                       />
