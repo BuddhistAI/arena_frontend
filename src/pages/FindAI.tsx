@@ -33,9 +33,11 @@ import {
   languageSummary,
   methodFrom,
   methodLabel,
+  responseCostNote,
   scopeApiFilters,
   scopeFromParams,
   taskLabel,
+  withoutCostNote,
 } from "../components/platform/platformUtils";
 import type { Evaluation, Recommendation } from "../types/platform";
 
@@ -43,10 +45,12 @@ function RecommendationCard({
   recommendation,
   value,
   evaluation,
+  costUnavailable = false,
 }: {
   recommendation: Recommendation | null;
   value?: boolean;
   evaluation: Evaluation;
+  costUnavailable?: boolean;
 }) {
   const Icon = value ? Coins : Sparkles;
   const source = platformDownloadUrl(recommendation?.setup_url);
@@ -110,12 +114,16 @@ function RecommendationCard({
             </div>
             <div>
               <p
-                className={`font-mono text-lg font-semibold tabular-nums ${recommendation.avg_cost_usd === null ? "!font-sans !text-sm !font-normal text-neutral-500 dark:text-neutral-400" : ""}`}
+                className={`font-mono text-lg font-semibold tabular-nums ${costUnavailable || recommendation.avg_cost_usd === null ? "!font-sans !text-sm !font-normal text-neutral-500 dark:text-neutral-400" : ""}`}
               >
-                {formatCost(recommendation.avg_cost_usd)}
+                {costUnavailable
+                  ? "Unavailable"
+                  : formatCost(recommendation.avg_cost_usd)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                Average cost / response
+                {recommendation.method === "script"
+                  ? "Average cost / response"
+                  : "Average / successful response"}
               </p>
             </div>
           </div>
@@ -146,13 +154,19 @@ function RecommendationCard({
       ) : (
         <div className="min-h-24">
           <p className="font-medium">
-            {value ? "More evidence needed" : "No ranked results yet"}
-          </p>
-          <p className={`${s.muted} mt-2 leading-relaxed`}>
             {value
-              ? "A value pick appears when quality and measured costs can be compared fairly."
-              : "Models will appear after this evaluation has recorded results."}
+              ? costUnavailable
+                ? "Awaiting complete billing"
+                : "More evidence needed"
+              : "No ranked results yet"}
           </p>
+          {!costUnavailable && (
+            <p className={`${s.muted} mt-2 leading-relaxed`}>
+              {value
+                ? "A value pick appears when quality and measured costs can be compared fairly."
+                : "Models will appear after this evaluation has recorded results."}
+            </p>
+          )}
         </div>
       )}
     </section>
@@ -163,6 +177,11 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
   const method =
     evaluation.top_performing?.method ?? evaluation.methods[0] ?? "human";
   const recommendation = evaluation.top_performing;
+  const costNote = method === "ai" ? evaluation.cost_note : null;
+  const recommendationNote = withoutCostNote(
+    evaluation.recommendation_note,
+    costNote,
+  );
   return (
     <article
       className={`${s.card} p-4 sm:p-6`}
@@ -196,13 +215,20 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
         <RecommendationCard
           recommendation={recommendation}
           evaluation={evaluation}
+          costUnavailable={Boolean(costNote)}
         />
         <RecommendationCard
-          recommendation={evaluation.best_value}
+          recommendation={costNote ? null : evaluation.best_value}
           evaluation={evaluation}
+          costUnavailable={Boolean(costNote)}
           value
         />
       </div>
+      {costNote && (
+        <p className="mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {costNote}
+        </p>
+      )}
       <footer className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
           <span className="inline-flex items-center gap-1.5">
@@ -227,7 +253,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           View leaderboard
         </Link>
       </footer>
-      {evaluation.recommendation_note && (
+      {recommendationNote && (
         <details className="mt-1 border-t border-neutral-100 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
           <summary className="cursor-pointer rounded py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
             How these picks are chosen
@@ -235,7 +261,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           <p className="mt-2 max-w-3xl leading-relaxed">
             {method === "script"
               ? "Top performing is the highest-ranked submission under this evaluation’s scoring rule. A best-value pick needs comparable measured costs, which uploaded predictions do not yet provide."
-              : evaluation.recommendation_note}
+              : recommendationNote}
           </p>
         </details>
       )}
@@ -334,6 +360,11 @@ export default function FindAI() {
             : `${rankings.data?.total ?? 0} ranked evaluation${rankings.data?.total === 1 ? "" : "s"}`}
         </p>
       </div>
+      {items.some((evaluation) => evaluation.top_performing?.method !== "script") && (
+        <p className="mb-4 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {responseCostNote}
+        </p>
+      )}
       <QueryState
         loading={rankings.isLoading}
         error={rankings.error || options.error}

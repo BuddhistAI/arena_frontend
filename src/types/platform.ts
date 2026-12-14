@@ -59,6 +59,7 @@ export interface Evaluation {
   updated_at: string;
   top_performing: Recommendation | null;
   best_value: Recommendation | null;
+  cost_note?: string | null;
   recommendation_note: string | null;
   /** Owner-only fields are omitted from public responses. */
   prompt?: string;
@@ -117,6 +118,8 @@ export interface PlatformLeaderboard {
   total_votes: number;
   updated_at: string | null;
   description: string;
+  candidate_cost_complete?: boolean | null;
+  cost_note?: string | null;
   run_id?: string | null;
   run_status?: string | null;
   completed_pairs?: number | null;

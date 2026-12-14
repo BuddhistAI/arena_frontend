@@ -39,12 +39,15 @@ import {
   formatCost,
   formatScore,
   hasScopeFilters,
+  incompleteCostNote,
   languageSummary,
   methodFrom,
   methodLabel,
+  responseCostNote,
   scopeApiFilters,
   scopeFromParams,
   taskLabel,
+  withoutCostNote,
 } from "../components/platform/platformUtils";
 import type {
   Evaluation,
@@ -115,6 +118,9 @@ function downloadResults(
     "sample_count",
     "average_cost_usd_per_response",
     "measured_responses",
+    "cost_basis",
+    "candidate_cost_complete",
+    "cost_note",
     "dataset_version",
     "ai_run_id",
     "judge_model_ids",
@@ -138,6 +144,9 @@ function downloadResults(
     row.sample_count,
     row.avg_cost_usd,
     row.cost_sample_count,
+    leaderboard.method === "script" ? null : responseCostNote,
+    leaderboard.candidate_cost_complete?.toString(),
+    leaderboard.cost_note,
     leaderboard.dataset_version,
     leaderboard.run_id,
     leaderboard.judge_model_ids?.join("; "),
@@ -179,12 +188,16 @@ function ResultsTable({
   order: SortOrder;
   onSort: (key: SortKey) => void;
 }) {
+  const costUnavailable =
+    leaderboard.method === "ai" &&
+    (leaderboard.candidate_cost_complete === false || Boolean(leaderboard.cost_note));
+  const costNote = costUnavailable ? leaderboard.cost_note || incompleteCostNote : null;
   const quality =
     evaluation.top_performing?.method === leaderboard.method
       ? evaluation.top_performing
       : null;
   const value =
-    evaluation.best_value?.method === leaderboard.method
+    !costUnavailable && evaluation.best_value?.method === leaderboard.method
       ? evaluation.best_value
       : null;
   const direction = leaderboard.higher_is_better
@@ -245,6 +258,11 @@ function ResultsTable({
           {rows.length} of {leaderboard.rows.length} ranked models
         </span>
       </div>
+      {leaderboard.method !== "script" && (
+        <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+          {costNote || responseCostNote}
+        </p>
+      )}
       <div
         className="overflow-x-auto"
         tabIndex={0}
@@ -264,7 +282,12 @@ function ResultsTable({
               {heading("name", "Model + skill")}
               {heading("score", leaderboard.metric_label, direction, true)}
               {heading("count", sampleLabel, undefined, true)}
-              {heading("cost", "Average cost", "USD / response", true)}
+              {heading(
+                "cost",
+                "Average cost",
+                leaderboard.method === "script" ? "USD / response" : "USD / successful response",
+                true,
+              )}
               <th
                 scope="col"
                 className="px-4 py-3 text-right font-medium text-neutral-700 dark:text-neutral-300"
@@ -333,10 +356,10 @@ function ResultsTable({
                     )}
                   </td>
                   <td
-                    className={`whitespace-nowrap px-4 py-5 text-right align-top tabular-nums ${row.avg_cost_usd === null ? "text-xs text-neutral-400" : "font-mono text-neutral-700 dark:text-neutral-300"}`}
+                    className={`whitespace-nowrap px-4 py-5 text-right align-top tabular-nums ${row.avg_cost_usd === null ? "text-xs text-neutral-500 dark:text-neutral-400" : "font-mono text-neutral-700 dark:text-neutral-300"}`}
                   >
-                    {formatCost(row.avg_cost_usd)}
-                    {row.avg_cost_usd !== null &&
+                    {costUnavailable ? "Unavailable" : formatCost(row.avg_cost_usd)}
+                    {!costUnavailable && row.avg_cost_usd !== null &&
                       row.cost_sample_count !== undefined && (
                         <span className="mt-1 block font-sans text-[10px] text-neutral-500 dark:text-neutral-400">
                           {row.cost_sample_count.toLocaleString()} measured
@@ -479,6 +502,12 @@ export default function PlatformLeaderboards() {
       .split(/\s+/)
       .filter(Boolean);
     return (leaderboard.data?.rows ?? [])
+      .map((row) =>
+        leaderboard.data?.method === "ai" &&
+        (leaderboard.data.candidate_cost_complete === false || Boolean(leaderboard.data.cost_note))
+          ? { ...row, avg_cost_usd: null }
+          : row,
+      )
       .filter((row) =>
         terms.every((term) =>
           `${row.name} ${row.model_id} ${row.skill_name ?? ""}`
@@ -904,7 +933,7 @@ export default function PlatformLeaderboards() {
                           </dl>
                         </div>
                       )}
-                    <p>{leaderboard.data.description}</p>
+                    <p>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
                     <p>
                       {leaderboard.data.method === "script"
                         ? "Scores use the stated scorer on this evaluation’s test material. Lower or higher is better as marked in the table."
@@ -913,13 +942,13 @@ export default function PlatformLeaderboards() {
                       kept separate.
                     </p>
                     <p>
-                      Costs are measured averages per generated response. “Not
-                      measured” means there is no comparable cost evidence; it
-                      does not mean the model is free.
+                      “Unavailable” means billing is not confirmed complete.
+                      “Not measured” means no comparable cost evidence is
+                      available. Neither means a model is free.
                     </p>
                     {selected.recommendation_note &&
                       leaderboard.data.method !== "script" && (
-                        <p>{selected.recommendation_note}</p>
+                        <p>{withoutCostNote(selected.recommendation_note, selected.cost_note)}</p>
                       )}
                     {leaderboard.data.updated_at && (
                       <p className="text-xs">

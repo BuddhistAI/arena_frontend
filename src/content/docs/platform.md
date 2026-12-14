@@ -35,6 +35,12 @@ For optimization workflows, open [Resources: GEPA](/resources?type=guides&q=GEPA
 
 ### Share resources and support
 
+Open **Resources → Workflows** to learn how other people use AI for Buddhist projects. Select a workflow to see its steps, models, prompt, skill links, and limitations. **Copy setup** copies the complete instructions, **Download .md** saves a reusable Markdown file, and **Copy link** gives you a direct link to that public workflow. Reading and downloading do not require an account.
+
+Choose **Share a workflow** to contribute your own setup. Give it a clear name, say what it helps people do, and describe the steps in order. Include the model version and reusable prompt where they matter. You can share a complete workflow here without maintaining a separate website. Optional skill links and an evaluation link help others reproduce and assess it.
+
+Submissions go through review before appearing publicly. An evaluation link is supplied by the author: check that it tested the same setup. The included starter workflows are unevaluated examples, so adapt them and review the output before relying on it.
+
 Suggest a project, dataset, tool, skill, or guide from **Resources**. Suggestions are saved for review before they appear publicly. Use a direct project or documentation link and describe what is available.
 
 **Support** distinguishes recurring commitments, a dated budget report, and proposed contributions. An allocation such as $100 per month is not necessarily the balance remaining today. Funding offers are recorded for follow-up; entering an amount does not charge you.

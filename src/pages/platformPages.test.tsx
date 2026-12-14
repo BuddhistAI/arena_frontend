@@ -31,6 +31,23 @@ beforeEach(() => {
 });
 
 describe("Find AI", () => {
+  it("shows incomplete billing visibly and suppresses stale value and average-cost claims", async () => {
+    const note = "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
+      ...evaluationFixture, cost_note: note,
+      recommendation_note: `${note} ${evaluationFixture.recommendation_note}`,
+      top_performing: { ...evaluationFixture.top_performing!, method: "ai" },
+      best_value: { ...evaluationFixture.best_value!, method: "ai" },
+    }], total: 1 });
+    page(<FindAI />, "/find?method=ai");
+    expect(await screen.findByText("Test model Alpha")).toBeVisible();
+    expect(screen.getByText("Awaiting complete billing")).toBeVisible();
+    expect(screen.getByText("Unavailable")).toBeVisible();
+    expect(screen.getByText(note)).toBeVisible();
+    expect(document.body.textContent?.split(note)).toHaveLength(2);
+    expect(screen.queryByText("Test model Beta")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
+  });
   it("shows model and skill recommendations for the exact selected context", async () => {
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka");
     expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
@@ -112,6 +129,36 @@ it("keeps all three evaluation methods visible and changes the requested method"
 });
 
 describe("scoped leaderboards", () => {
+  it.each([false, true])("uses confirmed candidate billing (%s) for averages and value badges", async (complete) => {
+    const note = "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
+    const evaluation = {
+      ...evaluationFixture, cost_note: complete ? null : note,
+      recommendation_note: complete ? evaluationFixture.recommendation_note : `${note} ${evaluationFixture.recommendation_note}`,
+      top_performing: { ...evaluationFixture.top_performing!, method: "ai" as const },
+      best_value: { ...evaluationFixture.best_value!, method: "ai" as const },
+    };
+    vi.mocked(platformApi.evaluation).mockResolvedValue(evaluation);
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluation], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({
+      ...leaderboardFixture, method: "ai", candidate_cost_complete: complete,
+      cost_note: complete ? null : note,
+      description: complete ? leaderboardFixture.description : `${leaderboardFixture.description} ${note}`,
+    });
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=ai");
+    expect(await screen.findByText("Test model Alpha")).toBeVisible();
+    const table = within(screen.getByRole("table"));
+    if (complete) {
+      expect(table.getByText("Best value")).toBeVisible();
+      expect(table.getAllByText(/^\$/)).toHaveLength(2);
+      expect(screen.getByText("Averages use successful provider responses; failed attempts and judging are excluded.")).toBeVisible();
+    } else {
+      expect(table.queryByText("Best value")).not.toBeInTheDocument();
+      expect(table.queryByText(/^\$/)).not.toBeInTheDocument();
+      expect(table.getAllByText("Unavailable")).toHaveLength(3);
+      expect(screen.getByText(note)).toBeVisible();
+      expect(document.body.textContent?.split(note)).toHaveLength(2);
+    }
+  });
   it("hides UUID subtitles while preserving model names and meaningful provider identifiers", async () => {
     const submissionId = "550e8400-e29b-41d4-a716-446655440000";
     vi.mocked(platformApi.leaderboard).mockResolvedValue({

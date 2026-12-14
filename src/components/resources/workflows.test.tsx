@@ -67,6 +67,43 @@ beforeEach(() => {
 });
 
 describe("community workflows", () => {
+  it("opens a shared public workflow directly and copies a link without requiring sign-in", async () => {
+    auth.isAuthenticated = false;
+    vi.mocked(contributionsApi.resources).mockResolvedValue({
+      items: [workflow, { ...workflow, id: "another-workflow", name: "Another workflow" }],
+    });
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    show("/resources?type=workflows&resource=shared-workflow");
+    await screen.findByRole("heading", { name: workflow.name });
+    expect(screen.queryByRole("heading", { name: "Another workflow" })).not.toBeInTheDocument();
+    expect(screen.getByText("View workflow").closest("details")).toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByText("Workflow link copied.")).toBeInTheDocument();
+    const link = new URL(write.mock.calls[0][0]);
+    expect(link.origin).toBe(window.location.origin);
+    expect(link.pathname).toBe("/resources");
+    expect(link.searchParams.get("resource")).toBe(workflow.id);
+    expect(link.href).not.toContain("private-evaluation");
+    await user.click(screen.getByRole("button", { name: "Browse all resources" }));
+    expect(await screen.findByRole("heading", { name: "Another workflow" })).toBeInTheDocument();
+  });
+
+  it("explains unavailable shared links without inventing or exposing a resource", async () => {
+    const user = userEvent.setup();
+    show("/resources?type=workflows&resource=not-public");
+    expect(await screen.findByText("This resource is not available")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: workflow.name })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Browse all resources" }));
+    expect(await screen.findByRole("heading", { name: workflow.name })).toBeInTheDocument();
+  });
+
+  it("does not offer public links for a workflow shown only in a contribution review", () => {
+    render(<MemoryRouter><WorkflowDetails resource={workflow} expanded /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: "Copy link" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy setup" })).toBeInTheDocument();
+  });
+
   it("labels starter templates truthfully in the page and copied Markdown", async () => {
     const starter = {
       ...workflow,

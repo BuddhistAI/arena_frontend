@@ -111,10 +111,10 @@ function RunDetail({
                       <div className="grid gap-3 lg:grid-cols-2">
                         {(
                           [
-                            ["A", comparison.model_a, comparison.output_a],
-                            ["B", comparison.model_b, comparison.output_b],
+                            ["A", comparison.model_a, comparison.output_a, comparison.usage_a],
+                            ["B", comparison.model_b, comparison.output_b, comparison.usage_b],
                           ] as const
-                        ).map(([label, model, output]) => (
+                        ).map(([label, model, output, usage]) => (
                           <div
                             key={label}
                             className="min-w-0 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800"
@@ -122,9 +122,17 @@ function RunDetail({
                             <h5 className="break-all text-xs font-semibold text-neutral-500">
                               Response {label} · {model}
                             </h5>
-                            <p className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6">
-                              {output || "No response recorded."}
-                            </p>
+                            {usage?.outcome === "no_visible_answer" && (
+                              <div role="note" className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                                <p>No visible answer produced</p>
+                                {usage.finish_reason === "length" && <p>Token limit reached</p>}
+                              </div>
+                            )}
+                            {(output || usage?.outcome !== "no_visible_answer") && (
+                              <p className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6">
+                                {output || "No response recorded."}
+                              </p>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -286,7 +294,10 @@ export default function AiRunsPanel({
                           ? "With reference answers"
                           : "Blind comparison"}
                         {run.expected_answers != null
-                          ? ` · ${run.answer_count ?? 0} of ${run.expected_answers} model answers`
+                          ? ` · ${run.answer_count ?? 0} of ${run.expected_answers} model responses`
+                          : ""}
+                        {run.no_visible_answer_count
+                          ? ` · ${run.no_visible_answer_count} with no visible answer`
                           : ""}
                         {run.source_run_id ? " · Reused answer set" : ""}
                       </p>
