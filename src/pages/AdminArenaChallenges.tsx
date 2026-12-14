@@ -241,6 +241,22 @@ const ArenaChallengeRow = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge 
               {showEvaluators ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
           </div>
+          {showPrompt && arenaChallenge.skill && (
+            <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
+              {t("arenaAdmin.skill.importedFrom")}{" "}
+              <a
+                href={arenaChallenge.skill.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-blue-700 dark:text-blue-300 hover:underline"
+              >
+                {[arenaChallenge.skill.owner, arenaChallenge.skill.repo, arenaChallenge.skill.path]
+                  .filter(Boolean)
+                  .join("/")}
+                @{arenaChallenge.skill.commit_sha.slice(0, 7)}
+              </a>
+            </p>
+          )}
           {showPrompt && (
             <pre className="mt-2 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-200 whitespace-pre-wrap font-mono">
               {arenaChallenge.prompt}

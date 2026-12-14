@@ -459,6 +459,10 @@
     "targetLanguage": "Target language",
     "targetLanguage_question_answer": "Answer language",
     "prompt": "Arena Prompt",
+    "promptSources": {
+      "write": "Write a prompt",
+      "skill": "Import a skill from GitHub"
+    },
     "promptPlaceholder": "The instruction both models get as their system message, e.g. Translate the Tibetan text into English. Answer with the translation only.",
     "promptPlaceholder_question_answer": "The instruction both models get as their system message, e.g. Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.",
     "promptHint": "The type, the prompt and the languages can never be changed after creation. To change them, Close this Arena Challenge and create a new one, or delete it while it has no Battles.",
@@ -510,7 +514,29 @@
     "descriptionHint": "One short line shown on this arena's card in Human Eval. You can change it any time.",
     "saveDescription": "Save description",
     "editDescription": "Edit description",
-    "addDescription": "Add description"
+    "addDescription": "Add description",
+    "skill": {
+      "link": "Link to the skill on GitHub",
+      "linkHint": "The skill's folder (…/tree/main/skills/my-skill) or its SKILL.md. Its SKILL.md and reference files become the Arena Prompt, read at the commit the branch points to now: later changes to the repo don't change this Arena Challenge.",
+      "import": "Import",
+      "importing": "Importing...",
+      "previewTitle": "Imported skill",
+      "pinned": "{{ref}} at commit {{sha}}",
+      "defaultBranch": "default branch",
+      "license": "License: {{license}}",
+      "files": "Files",
+      "roles": {
+        "instructions": "Prompt",
+        "reference": "Added to prompt",
+        "script": "Script",
+        "skipped": "Skipped"
+      },
+      "scriptsNotRun_one": "This skill has {{count}} script. It's saved with the Arena Challenge but not run yet: the models get only the prompt.",
+      "scriptsNotRun_other": "This skill has {{count}} scripts. They're saved with the Arena Challenge but not run yet: the models get only the prompt.",
+      "showPrompt": "Show the prompt it makes ({{count}} characters)",
+      "hidePrompt": "Hide the prompt",
+      "importedFrom": "Imported from"
+    }
   },
   "submissionType": {
     "model": "Model",
