@@ -2,6 +2,7 @@ import type {
   ArenaChallenge,
   ArenaChallengeAccess,
   ArenaChallengeCreateRequest,
+  SkillPreview,
   TryPromptRequest,
   TryPromptResult,
 } from "../types/arenaChallenge";
@@ -40,6 +41,11 @@ export const arenaChallengesApi = {
 
   // Admin: refused with 409 once it has Battles.
   remove: (id: string): Promise<void> => send(`/${id}`, { method: "DELETE" }),
+
+  // Admin: read a skill on GitHub and pin its commit. Stores nothing. 400
+  // not a skill link or folder, 404 no such repo or branch, 502 GitHub failed.
+  previewSkill: (url: string): Promise<SkillPreview> =>
+    send("/skill-preview", { method: "POST", body: JSON.stringify({ url }) }),
 
   // Admin: run a draft prompt once on one model. Stores nothing.
   tryPrompt: (attempt: TryPromptRequest): Promise<TryPromptResult> =>

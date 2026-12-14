@@ -14,6 +14,58 @@ export type ArenaChallengeType = "translation" | "question_answer";
 // Evaluators an admin adds, and admins ("evaluators"). Can change any time.
 export type ArenaChallengeAccess = "open" | "evaluators";
 
+// A skill folder on GitHub pinned to one commit, as a skill preview returns
+// it. Sent back as `skill` to create an Arena Challenge from it.
+export interface SkillPin {
+  owner: string;
+  repo: string;
+  // The skill's folder in the repo; "" for the repo's root.
+  path: string;
+  commit_sha: string;
+  // The branch or tag the link named, for display only.
+  ref: string | null;
+}
+
+// What importing does with one file of the skill folder: SKILL.md is the
+// prompt, references are added to it, scripts are kept but not run yet, and
+// anything else is skipped (`note` says why).
+export type SkillFileRole = "instructions" | "reference" | "script" | "skipped";
+
+export interface SkillFile {
+  path: string;
+  size: number;
+  role: SkillFileRole;
+  note: string | null;
+}
+
+// POST /arena/challenges/skill-preview: what creating from this skill would
+// use. Nothing is stored.
+export interface SkillPreview {
+  pin: SkillPin;
+  // The folder on GitHub at the pinned commit.
+  url: string;
+  // From SKILL.md's frontmatter.
+  name: string | null;
+  description: string | null;
+  license: string | null;
+  // The Arena Prompt it makes: SKILL.md, then its reference files.
+  prompt: string;
+  files: SkillFile[];
+}
+
+// Where an Arena Challenge's Arena Prompt was imported from.
+export interface ArenaChallengeSkill {
+  url: string;
+  owner: string;
+  repo: string;
+  path: string;
+  ref: string | null;
+  commit_sha: string;
+  name: string | null;
+  license: string | null;
+  files: SkillFile[];
+}
+
 export interface ArenaChallenge {
   id: string;
   name: string;
@@ -24,6 +76,8 @@ export interface ArenaChallenge {
   target_language: string;
   // The Arena Prompt: fixed once created (ADR 0002).
   prompt: string;
+  // Where the prompt was imported from; null for a prompt an admin wrote.
+  skill: ArenaChallengeSkill | null;
   // One short line for its Human Eval card; null when the admin gave none.
   description: string | null;
   status: ArenaChallengeStatus;
@@ -47,7 +101,10 @@ export interface ArenaChallengeCreateRequest {
   type: ArenaChallengeType;
   source_language: string;
   target_language: string;
-  prompt: string;
+  // One of the two: a written Arena Prompt, or a skill on GitHub to import
+  // it from (the pin a skill preview returned).
+  prompt?: string;
+  skill?: SkillPin;
   description?: string;
   access: ArenaChallengeAccess;
   // OpenRouter ids of at least two different text models: the Arena Model
