@@ -141,7 +141,9 @@ function RunDetail({
                                 ? "Response B"
                                 : judgement.verdict === "draw"
                                   ? "Tie"
-                                  : "Both poor"}
+                                  : judgement.verdict === "both_worst"
+                                    ? "Both poor"
+                                    : "No valid verdict"}
                           </p>
                           <p className="mt-1 text-xs text-neutral-500">
                             Presentation order:{" "}
