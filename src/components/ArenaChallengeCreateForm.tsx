@@ -3,6 +3,7 @@ import { Check, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
+import ArenaSkillImport from "./ArenaSkillImport";
 import ArenaTryPrompt from "./ArenaTryPrompt";
 import OpenRouterModelList from "./OpenRouterModelList";
 import {
@@ -10,6 +11,7 @@ import {
   type ArenaChallengeAccess,
   type ArenaChallengeCreateRequest,
   type ArenaChallengeType,
+  type SkillPreview,
 } from "../types/arenaChallenge";
 import { LANGUAGES } from "../utils/const";
 
@@ -28,7 +30,14 @@ const TYPES: ArenaChallengeType[] = ["translation", "question_answer"];
 
 const ACCESSES: ArenaChallengeAccess[] = ["open", "evaluators"];
 
-const EMPTY: ArenaChallengeCreateRequest = {
+// Where the Arena Prompt comes from: written here, or imported from a skill
+// on GitHub.
+type PromptSource = "write" | "skill";
+const PROMPT_SOURCES: PromptSource[] = ["write", "skill"];
+
+type CreateFields = ArenaChallengeCreateRequest & { prompt: string };
+
+const EMPTY: CreateFields = {
   name: "",
   description: "",
   type: "translation",
@@ -141,10 +150,30 @@ const LanguageSelect = ({ id, label, value, onChange }: LanguageSelectProps) => 
 const ArenaChallengeCreateForm = () => {
   const { t } = useTranslation();
   const createMutation = useCreateArenaChallenge();
-  const [fields, setFields] = useState<ArenaChallengeCreateRequest>(EMPTY);
+  const [fields, setFields] = useState<CreateFields>(EMPTY);
+  const [promptSource, setPromptSource] = useState<PromptSource>("write");
+  const [skill, setSkill] = useState<SkillPreview | null>(null);
 
-  const set = (change: Partial<ArenaChallengeCreateRequest>) =>
+  const set = (change: Partial<CreateFields>) =>
     setFields((current) => ({ ...current, ...change }));
+
+  // A newly imported skill fills in the name and the card description from
+  // its SKILL.md, where the admin has not written them yet.
+  const changeSkill = (preview: SkillPreview | null) => {
+    setSkill(preview);
+    if (!preview) return;
+    setFields((current) => ({
+      ...current,
+      name: current.name.trim() || preview.name || "",
+      description:
+        current.description?.trim() ||
+        (preview.description ?? "").slice(0, DESCRIPTION_MAX_CHARACTERS),
+    }));
+  };
+
+  // The Arena Prompt the models would get: the one written here, or the one
+  // the imported skill makes.
+  const prompt = promptSource === "skill" ? (skill?.prompt ?? "") : fields.prompt;
   const context = fields.type;
   const setType = (type: ArenaChallengeType) =>
     set(
@@ -155,16 +184,27 @@ const ArenaChallengeCreateForm = () => {
 
   const canSubmit =
     fields.name.trim() !== "" &&
-    fields.prompt.trim() !== "" &&
+    prompt.trim() !== "" &&
     fields.model_ids.length >= MIN_STARTING_MODELS &&
     !createMutation.isPending;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    const { prompt: writtenPrompt, ...rest } = fields;
     createMutation.mutate(
-      { ...fields, name: fields.name.trim(), description: fields.description?.trim() || undefined },
-      { onSuccess: () => setFields(EMPTY) }
+      {
+        ...rest,
+        ...(promptSource === "skill" && skill ? { skill: skill.pin } : { prompt: writtenPrompt }),
+        name: fields.name.trim(),
+        description: fields.description?.trim() || undefined,
+      },
+      {
+        onSuccess: () => {
+          setFields(EMPTY);
+          setSkill(null);
+        },
+      }
     );
   };
 
@@ -242,22 +282,47 @@ const ArenaChallengeCreateForm = () => {
         />
       </div>
 
-      <div>
-        <label htmlFor="arena-challenge-prompt" className={labelClass}>
-          {t("arenaAdmin.prompt")}
-        </label>
-        <textarea
-          id="arena-challenge-prompt"
-          value={fields.prompt}
-          onChange={(e) => set({ prompt: e.target.value })}
-          rows={6}
-          placeholder={t("arenaAdmin.promptPlaceholder", { context })}
-          className={`${inputClass} font-mono text-sm`}
-        />
+      <fieldset>
+        <legend className={labelClass}>{t("arenaAdmin.prompt")}</legend>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {PROMPT_SOURCES.map((source) => (
+            <label
+              key={source}
+              className={
+                promptSource === source
+                  ? `${pickClass} cursor-pointer border-blue-600 bg-blue-600 text-white focus-within:ring-2 focus-within:ring-blue-500`
+                  : `${pickClass} cursor-pointer border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 focus-within:ring-2 focus-within:ring-blue-500`
+              }
+            >
+              <input
+                type="radio"
+                name="arena-challenge-prompt-source"
+                value={source}
+                checked={promptSource === source}
+                onChange={() => setPromptSource(source)}
+                className="sr-only"
+              />
+              {t(`arenaAdmin.promptSources.${source}`)}
+            </label>
+          ))}
+        </div>
+        {promptSource === "write" ? (
+          <textarea
+            id="arena-challenge-prompt"
+            aria-label={t("arenaAdmin.prompt")}
+            value={fields.prompt}
+            onChange={(e) => set({ prompt: e.target.value })}
+            rows={6}
+            placeholder={t("arenaAdmin.promptPlaceholder", { context })}
+            className={`${inputClass} font-mono text-sm`}
+          />
+        ) : (
+          <ArenaSkillImport skill={skill} onChange={changeSkill} />
+        )}
         <p className={hintClass}>{t("arenaAdmin.promptHint")}</p>
-      </div>
+      </fieldset>
 
-      <ArenaTryPrompt prompt={fields.prompt} />
+      <ArenaTryPrompt prompt={prompt} />
 
       <fieldset>
         <legend className={labelClass}>{t("arenaEvaluators.whoCanBattle")}</legend>

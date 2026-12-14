@@ -62,3 +62,10 @@ export const useTryArenaPrompt = () =>
       arenaChallengesApi.tryPrompt(attempt),
     retry: false,
   });
+
+// Reading a skill changes nothing on the server, so nothing is refreshed.
+export const useSkillPreview = () =>
+  useMutation({
+    mutationFn: (url: string) => arenaChallengesApi.previewSkill(url),
+    retry: false,
+  });
