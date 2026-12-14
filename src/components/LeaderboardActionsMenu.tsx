@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
 import {
   Menu,
-  ExternalLink,
   Share2,
 } from "lucide-react";
 
@@ -13,8 +11,6 @@ interface LeaderboardActionsMenuProps {
 }
 
 const LeaderboardActionsMenu: React.FC<LeaderboardActionsMenuProps> = ({
-  challengeId,
-  challengeTitle,
   onShare,
 }) => {
   const [isOpen, setIsOpen] = useState(false);

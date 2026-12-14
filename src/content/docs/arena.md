@@ -1,4 +1,4 @@
-The Arena compares models by human judgement, on translation and on question answering. Open **Human Eval** in the sidebar.
+The Arena compares models by human judgement, on translation and on question answering. Open **Evaluate AI → Human voting** in the navigation.
 
 ### Arena Challenges
 
@@ -19,7 +19,7 @@ An **Arena Challenge** is one task in one language pair with one fixed **Arena P
 
 Rules that keep the results fair:
 
-- **Some Arena Challenges are for evaluators only.** An admin can restrict an Arena Challenge to the people they add as its **Arena Evaluators**, for example experts in one subject. Only they (and admins) see it in the Arena and can start Battles there. Its Arena Leaderboard stays public.
+- **Some Arena Challenges are for evaluators only.** An admin can restrict an Arena Challenge to the people they add as its **Arena Evaluators**, for example experts in one subject. Only they (and admins) see it in the Arena and can start Battles there. For evaluations created in Studio, result visibility is set separately: public or team-only. Existing evaluations keep their original visibility until explicitly managed in Studio.
 - **One Vote per Battle.** Only you can vote on a Battle you started, once. A Vote can't be changed.
 - **One Open Battle at a time.** Vote on your current Battle before you start the next one.
 - **10 Battles a day.** Each signed-in user can start 10 Battles per UTC day, across all Arena Challenges. The page shows how many you have left.
@@ -27,13 +27,13 @@ Rules that keep the results fair:
 
 ### Ratings and the Arena Leaderboard
 
-Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,000. Points move from loser to winner, so a weaker model can fall below 1,000. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. A model's first 30 Votes move it furthest, so a new model finds its place fast; after that each Vote moves it less (from its 100th Vote on, an eighth as far), so its Rating settles. The **Arena Leaderboard** of each Arena Challenge lists its Arena Models by Rating, with how many Votes each has. It is public, and separate from a Challenge's Leaderboard.
+Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,000. Points move from loser to winner, so a weaker model can fall below 1,000. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. A model's first 30 Votes move it furthest, so a new model finds its place fast; after that each Vote moves it less (from its 100th Vote on, an eighth as far), so its Rating settles. The **Arena Leaderboard** of each Arena Challenge lists its Arena Models by Rating, with how many Votes each has. Its visibility follows the evaluation's result settings, and its ratings stay separate from script scores and AI votes.
 
 ### Creating an Arena Challenge
 
-For admins. Open **Arena Challenges** in the Admin part of the sidebar.
+Contributors can create evaluations in **Studio**. The existing administration tools remain available for managing older Arena Challenges.
 
-1. Give it a **name** and a **type**. For translation, pick a **source language** and a **target language**. For question answering, pick a **question language** and an **answer language** (the same one by default).
+1. Give it a **name** and a **type**. For translation, pick a **input language** and an **output language**. For question answering, pick a **input language** and an **output language** (the same one by default).
 2. Choose **who can battle**: *Everyone signed in*, or *Evaluators only*. You can change this later.
 3. Write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.* or *Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.*
 4. **Try prompt** first: run the draft prompt on any OpenRouter model with sample text. Nothing is stored and no Rating moves, but OpenRouter charges for the call.

@@ -19,7 +19,8 @@ const queryClient = new QueryClient({
       gcTime: 10 * 60 * 1000, // 10 minutes
     },
     mutations: {
-      retry: 1,
+      // Creating evaluations, funding intents, and model runs is not idempotent.
+      retry: false,
     },
   },
 });
@@ -33,7 +34,7 @@ createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
       </UserbackProvider>
       {/* React Query DevTools - only shows in development */}
-      <ReactQueryDevtools initialIsOpen={false} />
+      {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   </AuthProvider>
 );

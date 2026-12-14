@@ -1,32 +1,28 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
+import { safeReturnPath } from "../auth/returnPath";
 
 const Callback: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, error } = useAuth();
 
   useEffect(() => {
     // Once authentication is complete and not loading, redirect to home
     if (isAuthenticated) {
-      navigate("/");
+      const requested = sessionStorage.getItem("auth_return_to") || "/find";
+      sessionStorage.removeItem("auth_return_to");
+      navigate(safeReturnPath(requested), { replace: true });
     }
-
-    const queryParams = new URLSearchParams(location.search);
-    const errormessage = queryParams.get("error");
-    // if (errormessage?.includes("login_required")) {
-    //   const logoutURL = import.meta.env.VITE_WORKSPACE_URL + "/logout";
-    //   window.location.href = logoutURL;
-    // }
   }, [isAuthenticated, navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-900">
       <div className="text-center">
         <h2 className="text-2xl font-semibold mb-4 text-neutral-700 dark:text-neutral-100">
-          Processing your login...
+          {error ? "Sign-in could not be completed" : "Processing your login…"}
         </h2>
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto"></div>
+        {error ? <><p className="mb-4 text-neutral-600 dark:text-neutral-300">Please return to the app and try signing in again.</p><a className="text-primary-600 underline" href="/find">Return to Find AI</a></> : <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto" />}
       </div>
     </div>
   );

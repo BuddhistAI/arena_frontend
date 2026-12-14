@@ -1,0 +1,127 @@
+/** Public platform data. Recommendations always belong to one evaluation and method. */
+export type EvaluationMethod = "human" | "ai" | "script";
+
+export interface PlatformOption {
+  id: string;
+  label: string;
+}
+
+export interface LanguageOption {
+  code: string;
+  label: string;
+}
+
+export interface PlatformOptions {
+  tasks: PlatformOption[];
+  languages: LanguageOption[];
+  tags: string[];
+  methods: { id: EvaluationMethod; label: string }[];
+}
+
+export interface Recommendation {
+  name: string;
+  model_id: string;
+  score: number;
+  metric_label: string;
+  method: EvaluationMethod;
+  sample_count: number | null;
+  avg_cost_usd: number | null;
+  cost_sample_count?: number;
+  skill_name: string | null;
+  download_url: string | null;
+  submission_id?: string | null;
+  setup_url?: string | null;
+  skill_download_available?: boolean;
+}
+
+export interface Evaluation {
+  id: string;
+  name: string;
+  description: string | null;
+  task: string;
+  input_language: string;
+  output_language: string;
+  tags: string[];
+  methods: EvaluationMethod[];
+  participant_access: "public" | "team";
+  result_visibility: "public" | "team";
+  status: "draft" | "published" | "archived";
+  arena_id: string | null;
+  benchmark_id: string | null;
+  can_manage: boolean;
+  can_participate: boolean;
+  can_view_results: boolean;
+  question_count: number;
+  dataset_case_count?: number | null;
+  dataset_version?: number | null;
+  battle_count: number;
+  created_at: string;
+  updated_at: string;
+  top_performing: Recommendation | null;
+  best_value: Recommendation | null;
+  recommendation_note: string | null;
+  /** Owner-only fields are omitted from public responses. */
+  prompt?: string;
+  model_ids?: string[];
+  judge_model_ids?: string[];
+  rubric?: string;
+}
+
+export interface EvaluationList {
+  items: Evaluation[];
+  total: number;
+}
+
+export interface EvaluationFilters {
+  q?: string;
+  input_language?: string;
+  output_language?: string;
+  tags?: string[];
+  task?: string;
+  method?: EvaluationMethod;
+  mine?: boolean;
+  ranked_only?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface ScopeSelection {
+  input_language: string;
+  /** "same" is a UI selection, resolved to the input language before requests. */
+  output_language: string;
+  tags: string[];
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  model_id: string;
+  name: string;
+  score: number;
+  sample_count: number | null;
+  win_rate: number | null;
+  avg_cost_usd: number | null;
+  cost_sample_count?: number;
+  skill_name: string | null;
+  download_url: string | null;
+  submission_id: string | null;
+  setup_url?: string | null;
+  skill_download_available?: boolean;
+}
+
+export interface PlatformLeaderboard {
+  evaluation_id: string;
+  method: EvaluationMethod;
+  metric_label: string;
+  higher_is_better: boolean;
+  rows: LeaderboardEntry[];
+  total_votes: number;
+  updated_at: string | null;
+  description: string;
+  run_id?: string | null;
+  run_status?: string | null;
+  completed_pairs?: number | null;
+  total_pairs?: number | null;
+  dataset_version?: number | null;
+  judge_model_ids?: string[];
+  rubric_version?: string | null;
+}

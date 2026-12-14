@@ -10,7 +10,7 @@ export type AuthContextType = {
   isAuthenticated: boolean;
   isLoading: boolean;
   currentUser: User | null;
-  login: (auto: boolean) => void;
+  login: (auto?: boolean) => void;
   logout: () => void;
   getToken: () => Promise<string | null>;
   error: string | null;

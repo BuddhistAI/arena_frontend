@@ -1,0 +1,593 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
+import { Link } from "react-router-dom";
+import { contributionsApi } from "../../api/contributions";
+import { useAuth } from "../../auth/use-auth-hook";
+import { usePlatformOptions } from "../../hooks/usePlatform";
+import type {
+  EvaluationDraft,
+  EvaluationMethod,
+  ManagedEvaluation,
+  ReferenceMode,
+} from "../../types/contributions";
+import { ContextTagPicker } from "../platform/PlatformUI";
+import { Field, FormFeedback, SubmitButton } from "./FormUI";
+import { formStyles } from "./formUtils";
+import ModelPicker from "./ModelPicker";
+import ReferenceModePicker from "./ReferenceModePicker";
+
+const DEFAULT_LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "bo", label: "Tibetan" },
+  { code: "pi", label: "Pāli" },
+  { code: "sa", label: "Sanskrit" },
+  { code: "zh", label: "Chinese" },
+  { code: "ja", label: "Japanese" },
+  { code: "th", label: "Thai" },
+  { code: "vi", label: "Vietnamese" },
+  { code: "si", label: "Sinhala" },
+  { code: "my", label: "Burmese" },
+  { code: "hi", label: "Hindi" },
+  { code: "fr", label: "French" },
+  { code: "de", label: "German" },
+  { code: "es", label: "Spanish" },
+  { code: "it", label: "Italian" },
+  { code: "ko", label: "Korean" },
+];
+const DEFAULT_TASKS = [
+  { id: "translation", label: "Translate a text" },
+  { id: "question_answer", label: "Answer a Buddhist question" },
+  { id: "ocr", label: "Read a scanned text" },
+  { id: "transcription", label: "Transcribe audio" },
+  { id: "summarization", label: "Summarize a text" },
+  { id: "extraction", label: "Extract structured information" },
+];
+const METHODS = [
+  {
+    id: "human",
+    label: "Human voting",
+    description: "People compare two responses.",
+    icon: Users,
+  },
+  {
+    id: "ai",
+    label: "AI voting",
+    description: "AI judges apply your criteria.",
+    icon: Cpu,
+  },
+  {
+    id: "script",
+    label: "Script scoring",
+    description: "A scorer checks reference answers.",
+    icon: Code2,
+  },
+] as const;
+
+interface SetupProps {
+  evaluation?: ManagedEvaluation;
+  preset?: URLSearchParams;
+  onSaved: (evaluation: ManagedEvaluation) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  onSavingChange?: (saving: boolean) => void;
+}
+
+export default function EvaluationSetupForm({
+  evaluation,
+  preset,
+  onSaved,
+  onDirtyChange,
+  onSavingChange,
+}: SetupProps) {
+  const { currentUser } = useAuth();
+  const queryClient = useQueryClient();
+  const options = usePlatformOptions();
+  const [name, setName] = useState(evaluation?.name || "");
+  const [description, setDescription] = useState(evaluation?.description || "");
+  const [task, setTask] = useState(
+    evaluation?.task || preset?.get("task") || "translation",
+  );
+  const [inputLanguage, setInputLanguage] = useState(
+    evaluation?.input_language || preset?.get("input_language") || "bo",
+  );
+  const [outputLanguage, setOutputLanguage] = useState(
+    evaluation?.output_language ||
+      preset?.get("output_language") ||
+      (task === "question_answer" ? "same" : "en"),
+  );
+  const [tags, setTags] = useState(
+    evaluation?.tags || preset?.getAll("tag") || [],
+  );
+  const [methods, setMethods] = useState<EvaluationMethod[]>(
+    evaluation?.methods || [
+      preset?.get("method") === "ai"
+        ? "ai"
+        : preset?.get("method") === "script"
+          ? "script"
+          : "human",
+    ],
+  );
+  const [participantAccess, setParticipantAccess] = useState(
+    evaluation?.participant_access || "public",
+  );
+  const [resultVisibility, setResultVisibility] = useState(
+    evaluation?.result_visibility || "public",
+  );
+  const [source, setSource] = useState<"prompt" | "skill">(
+    evaluation?.skill_url || preset?.get("source") === "skill"
+      ? "skill"
+      : "prompt",
+  );
+  const [prompt, setPrompt] = useState(evaluation?.prompt || "");
+  const [skillUrl, setSkillUrl] = useState(evaluation?.skill_url || "");
+  const [models, setModels] = useState(evaluation?.model_ids || []);
+  const [judges, setJudges] = useState(evaluation?.judge_model_ids || []);
+  const [rubric, setRubric] = useState(evaluation?.rubric || "");
+  const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
+    evaluation?.reference_mode || "blind",
+  );
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [customTask, setCustomTask] = useState(false);
+  const locked = Boolean(evaluation && evaluation.status !== "draft");
+  const needsModels = methods.includes("human") || methods.includes("ai");
+  const modelCatalog = useQuery({
+    queryKey: ["platform", "availableModels", currentUser?.id],
+    queryFn: contributionsApi.availableModels,
+    enabled: needsModels && !locked,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const languages = [...DEFAULT_LANGUAGES];
+  options.data?.languages.forEach((language) => {
+    const index = languages.findIndex((item) => item.code === language.code);
+    if (index < 0) languages.push(language);
+    else languages[index] = language;
+  });
+  for (const language of [inputLanguage, outputLanguage])
+    if (
+      language &&
+      language !== "same" &&
+      !languages.some((item) => item.code === language)
+    )
+      languages.push({ code: language, label: language });
+  languages.sort((a, b) => a.label.localeCompare(b.label));
+  const tasks = [...DEFAULT_TASKS];
+  options.data?.tasks.forEach((item) => {
+    if (!tasks.some((existing) => existing.id === item.id)) tasks.push(item);
+  });
+  if (task && !tasks.some((item) => item.id === task))
+    tasks.push({ id: task, label: task });
+  const draft: EvaluationDraft = {
+    name: name.trim(),
+    description: description.trim(),
+    task: task.trim(),
+    input_language: inputLanguage.trim(),
+    output_language:
+      outputLanguage === "same" ? inputLanguage.trim() : outputLanguage.trim(),
+    tags,
+    methods,
+    participant_access: participantAccess,
+    result_visibility: resultVisibility,
+    reference_mode: referenceMode,
+    model_ids: needsModels ? models : [],
+    judge_model_ids: methods.includes("ai") ? judges : [],
+    prompt: needsModels && source === "prompt" ? prompt.trim() || null : null,
+    skill_url:
+      needsModels && source === "skill" ? skillUrl.trim() || null : null,
+    rubric: methods.includes("ai") ? rubric.trim() || null : null,
+  };
+  const draftKey = JSON.stringify(draft);
+  const [savedDraftKey, setSavedDraftKey] = useState(draftKey);
+  useEffect(() => {
+    onDirtyChange?.(draftKey !== savedDraftKey);
+  }, [draftKey, savedDraftKey, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+  const mutation = useMutation({
+    mutationFn: (draft: EvaluationDraft) =>
+      evaluation
+        ? contributionsApi.updateEvaluation(
+            evaluation.id,
+            locked
+              ? {
+                  name: draft.name,
+                  description: draft.description,
+                  tags: draft.tags,
+                  participant_access: draft.participant_access,
+                  result_visibility: draft.result_visibility,
+                }
+              : draft,
+          )
+        : contributionsApi.createEvaluation(draft),
+    onSuccess: (data, submittedDraft) => {
+      setSavedDraftKey(JSON.stringify(submittedDraft));
+      void queryClient.invalidateQueries({ queryKey: ["platform"] });
+      onSaved(data);
+    },
+  });
+  useEffect(() => {
+    onSavingChange?.(mutation.isPending);
+    return () => onSavingChange?.(false);
+  }, [mutation.isPending, onSavingChange]);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (mutation.isPending) return;
+    setLocalError(null);
+    if (!methods.length) {
+      setLocalError("Choose at least one evaluation method.");
+      return;
+    }
+    if (tags.length > 30) {
+      setLocalError("Choose no more than 30 context tags.");
+      return;
+    }
+    if (
+      !locked &&
+      methods.includes("ai") &&
+      judges.some((judge) => models.includes(judge))
+    ) {
+      setLocalError(
+        "Choose AI judges that are different from the models being compared.",
+      );
+      return;
+    }
+    mutation.mutate(draft);
+  };
+
+  return (
+    <form id="evaluation-setup-form" onSubmit={submit} className="space-y-6">
+      <section
+        className={formStyles.card}
+        aria-labelledby="evaluation-details-title"
+      >
+        <h2
+          id="evaluation-details-title"
+          className="mb-5 text-lg font-semibold"
+        >
+          What would you like to evaluate?
+        </h2>
+        <div className="space-y-5">
+          <Field label="Evaluation name" htmlFor="evaluation-name">
+            <input
+              id="evaluation-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              maxLength={180}
+              className={formStyles.input}
+              placeholder="For example, Madhyamaka translation"
+            />
+          </Field>
+          <Field label="Short description" htmlFor="evaluation-description">
+            <textarea
+              id="evaluation-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={5000}
+              rows={3}
+              className={formStyles.input}
+              placeholder="What are you testing, and what does a good result look like?"
+            />
+          </Field>
+          <div className="grid items-start gap-5 sm:grid-cols-2">
+            <Field label="Task" htmlFor="evaluation-task">
+              {customTask ? (
+                <input
+                  id="evaluation-task"
+                  value={task}
+                  onChange={(event) => setTask(event.target.value)}
+                  required
+                  maxLength={80}
+                  placeholder="Name your task"
+                  className={formStyles.input}
+                />
+              ) : (
+                <select
+                  id="evaluation-task"
+                  value={task}
+                  disabled={locked}
+                  onChange={(event) => {
+                    if (event.target.value === "__custom") {
+                      setCustomTask(true);
+                      setTask("");
+                    } else {
+                      setTask(event.target.value);
+                      if (event.target.value === "question_answer")
+                        setOutputLanguage("same");
+                    }
+                  }}
+                  className={formStyles.input}
+                >
+                  {tasks.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                  <option value="__custom">Create a new task…</option>
+                </select>
+              )}
+            </Field>
+            <ContextTagPicker
+              label="Context"
+              value={tags}
+              options={options.data?.tags || []}
+              onChange={setTags}
+              allowCustom
+            />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Input language" htmlFor="evaluation-input-language">
+              <select
+                id="evaluation-input-language"
+                value={inputLanguage}
+                disabled={locked}
+                onChange={(event) => setInputLanguage(event.target.value)}
+                className={formStyles.input}
+              >
+                {languages.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Output language" htmlFor="evaluation-output-language">
+              <select
+                id="evaluation-output-language"
+                value={outputLanguage}
+                disabled={locked}
+                onChange={(event) => setOutputLanguage(event.target.value)}
+                className={formStyles.input}
+              >
+                <option value="same">Same as input</option>
+                {languages.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {locked && (
+            <p className={formStyles.hint}>
+              The task, languages, methods, and model setup stay fixed after
+              publication, so existing results keep their meaning.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section
+        className={formStyles.card}
+        aria-labelledby="evaluation-methods-title"
+      >
+        <h2 id="evaluation-methods-title" className="text-lg font-semibold">
+          How should responses be evaluated?
+        </h2>
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Choose one or more methods. Their results are ranked separately.
+        </p>
+        <div
+          className="mt-5 grid gap-3 sm:grid-cols-3"
+          role="group"
+          aria-label="Evaluation methods"
+        >
+          {METHODS.map((method) => (
+            <button
+              key={method.id}
+              type="button"
+              disabled={locked}
+              aria-pressed={methods.includes(method.id)}
+              onClick={() =>
+                setMethods((current) =>
+                  current.includes(method.id)
+                    ? current.filter((item) => item !== method.id)
+                    : [...current, method.id],
+                )
+              }
+              className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default ${methods.includes(method.id) ? "border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-950/50" : "border-neutral-200 hover:border-primary-300 dark:border-neutral-700"}`}
+            >
+              <method.icon
+                className={`mb-3 size-5 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
+                aria-hidden
+              />
+              <span className="block text-sm font-semibold">
+                {method.label}
+              </span>
+              <span className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
+                {method.description}
+              </span>
+            </button>
+          ))}
+        </div>
+        {needsModels && (
+          <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+            <ModelPicker
+              id="evaluation-models"
+              label="Models to compare"
+              value={models}
+              onChange={setModels}
+              models={modelCatalog.data?.models}
+              loading={modelCatalog.isLoading}
+              error={modelCatalog.error}
+              disabled={locked}
+              hint="Choose at least two models before publishing. You can save the draft first."
+            />
+            <fieldset>
+              <legend className={formStyles.label}>
+                Instructions for the models
+              </legend>
+              <div
+                className="mb-4 flex flex-wrap gap-2"
+                role="group"
+                aria-label="Instructions source"
+              >
+                {(
+                  [
+                    ["prompt", "Write instructions"],
+                    ["skill", "Import a skill"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={locked}
+                    aria-pressed={source === value}
+                    onClick={() => setSource(value)}
+                    className={
+                      source === value
+                        ? formStyles.primary
+                        : formStyles.secondary
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {source === "prompt" ? (
+                <Field
+                  label="Prompt"
+                  htmlFor="evaluation-prompt"
+                  hint="These instructions are used consistently for the models being compared."
+                >
+                  <textarea
+                    id="evaluation-prompt"
+                    value={prompt}
+                    disabled={locked}
+                    onChange={(event) => setPrompt(event.target.value)}
+                    maxLength={16000}
+                    rows={6}
+                    className={formStyles.input}
+                    placeholder="Describe the task, expected response, and any important conventions."
+                  />
+                </Field>
+              ) : (
+                <Field
+                  label="Skill folder on GitHub"
+                  htmlFor="evaluation-skill"
+                  hint="A folder containing SKILL.md. Publication saves the exact skill version used by this evaluation."
+                >
+                  <input
+                    id="evaluation-skill"
+                    type="url"
+                    value={skillUrl}
+                    disabled={locked}
+                    onChange={(event) => setSkillUrl(event.target.value)}
+                    maxLength={2000}
+                    className={formStyles.input}
+                    placeholder="https://github.com/organization/repository/tree/main/skills/your-skill"
+                  />
+                </Field>
+              )}
+            </fieldset>
+          </div>
+        )}
+        {methods.includes("ai") && (
+          <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+            <ReferenceModePicker
+              value={referenceMode}
+              onChange={setReferenceMode}
+              disabled={locked}
+            />
+            <ModelPicker
+              id="evaluation-judges"
+              label="AI judges"
+              value={judges}
+              onChange={setJudges}
+              models={modelCatalog.data?.models.filter(
+                (model) => !models.includes(model.id),
+              )}
+              loading={modelCatalog.isLoading}
+              error={modelCatalog.error}
+              max={3}
+              disabled={locked}
+              hint="Select up to three independent judges. Their decisions and the criteria used are recorded with each run."
+            />
+            <Field label="Judging criteria" htmlFor="evaluation-rubric">
+              <textarea
+                id="evaluation-rubric"
+                value={rubric}
+                disabled={locked}
+                onChange={(event) => setRubric(event.target.value)}
+                maxLength={8000}
+                rows={5}
+                className={formStyles.input}
+                placeholder="For example, accuracy of Buddhist terminology, fidelity to the source, and clarity. Explain how to resolve a tie."
+              />
+            </Field>
+          </div>
+        )}
+        {methods.includes("script") && (
+          <p className="mt-5 rounded-lg bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+            After saving, attach the test inputs, private reference answers, and
+            a scoring method. The existing benchmark and submission system will
+            score the results.
+          </p>
+        )}
+      </section>
+
+      <section
+        className={formStyles.card}
+        aria-labelledby="evaluation-access-title"
+      >
+        <h2 id="evaluation-access-title" className="text-lg font-semibold">
+          Who can take part?
+        </h2>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Field
+            label="Who can vote and contribute?"
+            htmlFor="evaluation-participant-access"
+          >
+            <select
+              id="evaluation-participant-access"
+              value={participantAccess}
+              onChange={(event) =>
+                setParticipantAccess(event.target.value as "public" | "team")
+              }
+              className={formStyles.input}
+            >
+              <option value="public">Anyone signed in</option>
+              <option value="team">My team only</option>
+            </select>
+          </Field>
+          <Field label="Who can see the results?" htmlFor="evaluation-results">
+            <select
+              id="evaluation-results"
+              value={resultVisibility}
+              onChange={(event) =>
+                setResultVisibility(event.target.value as "public" | "team")
+              }
+              className={formStyles.input}
+            >
+              <option value="public">Everyone</option>
+              <option value="team">My team only</option>
+            </select>
+          </Field>
+        </div>
+        <p className={formStyles.hint}>
+          {participantAccess === "team"
+            ? resultVisibility === "team"
+              ? "After publication, only you and your invited team can participate and see results. Invite registered members from the Team tab."
+              : "After publication, only your invited team can participate. Rankings are public; team questions, responses, and instructions stay private."
+            : resultVisibility === "team"
+              ? "After publication, anyone signed in can participate and see the material needed for that task. Rankings are visible only to you and your invited team."
+              : "After publication, anyone signed in can participate, and everyone can view the results."}
+        </p>
+      </section>
+      <FormFeedback
+        error={localError || mutation.error}
+        success={mutation.isSuccess ? "Evaluation saved." : undefined}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <SubmitButton pending={mutation.isPending}>
+          <Save className="size-4" aria-hidden />
+          {evaluation ? "Save changes" : "Save evaluation draft"}
+        </SubmitButton>
+        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
+          <BookOpen className="size-4" aria-hidden />
+          Improve a prompt or skill with GEPA
+          <ExternalLink className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+    </form>
+  );
+}

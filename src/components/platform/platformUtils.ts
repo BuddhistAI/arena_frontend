@@ -1,0 +1,189 @@
+import { getLanguageName } from "../../utils/const";
+import type {
+  Evaluation,
+  EvaluationFilters,
+  EvaluationMethod,
+  ScopeSelection,
+} from "../../types/platform";
+
+export function methodLabel(method: EvaluationMethod): string {
+  return { human: "Human voting", ai: "AI voting", script: "Script scoring" }[
+    method
+  ];
+}
+
+export function methodFrom(
+  value: string | null,
+  fallback: EvaluationMethod = "human",
+): EvaluationMethod {
+  return value === "human" || value === "ai" || value === "script"
+    ? value
+    : fallback;
+}
+
+export function platformLanguageName(code: string): string {
+  const additional: Record<string, string> = {
+    pi: "Pāli",
+    sa: "Sanskrit",
+    my: "Burmese",
+    si: "Sinhala",
+    km: "Khmer",
+    mn: "Mongolian",
+    dz: "Dzongkha",
+    ne: "Nepali",
+    "zh-classical": "Classical Chinese",
+    "bo-classical": "Classical Tibetan",
+  };
+  return additional[code] ?? getLanguageName(code) ?? code;
+}
+
+export function languageSummary(
+  evaluation: Pick<Evaluation, "input_language" | "output_language">,
+): string {
+  const input = platformLanguageName(evaluation.input_language);
+  const output = platformLanguageName(evaluation.output_language);
+  if (!input && !output) return "Languages not specified";
+  if (!output || input === output) return input || output;
+  return input ? `${input} → ${output}` : output;
+}
+
+export function scopeFromParams(params: URLSearchParams): ScopeSelection {
+  const tags = [
+    ...params.getAll("tag"),
+    ...(params.get("tags")?.split(",") ?? []),
+  ]
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  return {
+    input_language: params.get("input_language") ?? params.get("from") ?? "",
+    output_language: params.get("output_language") ?? params.get("to") ?? "",
+    tags: [...new Set(tags)],
+  };
+}
+
+export function applyScopeToParams(
+  params: URLSearchParams,
+  scope: ScopeSelection,
+): URLSearchParams {
+  const next = new URLSearchParams(params);
+  for (const key of [
+    "input_language",
+    "output_language",
+    "from",
+    "to",
+    "tag",
+    "tags",
+  ])
+    next.delete(key);
+  if (scope.input_language) next.set("input_language", scope.input_language);
+  if (scope.output_language) next.set("output_language", scope.output_language);
+  scope.tags.forEach((tag) => next.append("tag", tag));
+  return next;
+}
+
+export function scopeApiFilters(scope: ScopeSelection): EvaluationFilters {
+  return {
+    input_language: scope.input_language || undefined,
+    output_language:
+      (scope.output_language === "same"
+        ? scope.input_language
+        : scope.output_language) || undefined,
+    tags: scope.tags,
+  };
+}
+
+export function hasScopeFilters(scope: ScopeSelection): boolean {
+  return Boolean(
+    scope.input_language || scope.output_language || scope.tags.length,
+  );
+}
+
+/** Deep links outside the current list page still have to match visible filters. */
+export function evaluationMatchesScope(
+  evaluation: Evaluation,
+  scope: ScopeSelection,
+  task?: string,
+): boolean {
+  const fold = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase();
+  const output =
+    scope.output_language === "same"
+      ? scope.input_language
+      : scope.output_language;
+  return (
+    (!task || evaluation.task === task) &&
+    (!scope.input_language ||
+      fold(evaluation.input_language) === fold(scope.input_language)) &&
+    (!output || fold(evaluation.output_language) === fold(output)) &&
+    scope.tags.every((tag) =>
+      evaluation.tags.some((candidate) => fold(candidate) === fold(tag)),
+    )
+  );
+}
+
+export function evaluationLink(
+  path: string,
+  id: string,
+  extra: Record<string, string> = {},
+): string {
+  return `${path}?${new URLSearchParams({ evaluation: id, ...extra }).toString()}`;
+}
+
+export function createEvaluationLink(
+  scope: ScopeSelection,
+  task?: string,
+): string {
+  const params = applyScopeToParams(
+    new URLSearchParams({ action: "create" }),
+    scope,
+  );
+  if (task) params.set("task", task);
+  return `/studio?${params.toString()}`;
+}
+
+export function formatScore(value: number, metric = ""): string {
+  if (!Number.isFinite(value)) return "—";
+  return new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: /elo/i.test(metric) ? 1 : 4,
+  }).format(value);
+}
+
+export function formatCost(value: number | null | undefined): string {
+  if (value === undefined || value === null || !Number.isFinite(value))
+    return "Not measured";
+  if (value === 0) return "$0.00";
+  if (value < 0.0001) return "<$0.0001";
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: value < 0.01 ? 6 : 4,
+  }).format(value);
+}
+
+export function taskLabel(task: string): string {
+  const names: Record<string, string> = {
+    translation: "Translation",
+    question_answer: "Questions & answers",
+    qa: "Questions & answers",
+    research: "Questions & research",
+    ocr: "Text recognition",
+    transcription: "Transcription",
+    other: "Other tasks",
+  };
+  return (
+    names[task] ??
+    task.replace(/[_-]/g, " ").replace(/^\w/, (first) => first.toUpperCase())
+  );
+}
+
+/** Guard spreadsheet formulas in user-controlled model, skill, and task names. */
+export function csvCell(value: string | number | null | undefined): string {
+  const text = value === null || value === undefined ? "" : String(value);
+  const safe =
+    typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+}

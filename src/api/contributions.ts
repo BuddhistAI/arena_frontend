@@ -1,0 +1,271 @@
+import { API_BASE_URL, ArenaRequestError, arenaRequest } from "./arenaRequest";
+import { getAuthHeaders } from "../lib/auth";
+import type { OpenRouterList } from "../types/arenaModel";
+import type {
+  AiEvaluationRun,
+  AiRunRequest,
+  AiRunEstimate,
+  BudgetUpdate,
+  DatasetVersion,
+  EvaluationDraft,
+  EvaluationMember,
+  FundingPledge,
+  FundingPledgeRequest,
+  FundingSummary,
+  ItemsResponse,
+  ManagedEvaluation,
+  ResourceEntry,
+  ResourceSuggestion,
+  ResourceSuggestionRequest,
+  ReusableRun,
+  TestCaseContribution,
+} from "../types/contributions";
+
+const json = <T>(
+  path: string,
+  method = "GET",
+  data?: unknown,
+  signedIn = true,
+) =>
+  arenaRequest<T>(
+    `/platform${path}`,
+    {
+      method,
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+    },
+    { signedIn },
+  );
+
+const items = <T>(response: ItemsResponse<T> | T[]): T[] =>
+  Array.isArray(response) ? response : response.items;
+
+const upload = async <T>(path: string, data: FormData): Promise<T> => {
+  const headers = await getAuthHeaders("multipart");
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/platform${path}`, {
+      method: "POST",
+      headers,
+      body: data,
+    });
+  } catch {
+    throw new Error(
+      "Could not reach the server. Your file has not been submitted.",
+    );
+  }
+  if (!response.ok) {
+    let body: Record<string, unknown> = {};
+    try {
+      body = await response.json();
+    } catch {
+      /* Keep the HTTP status. */
+    }
+    const detail = body.detail;
+    let message =
+      typeof detail === "string"
+        ? detail
+        : Array.isArray(detail)
+          ? detail
+              .map((entry: { msg?: string }) => entry.msg)
+              .filter(Boolean)
+              .join("; ")
+          : `Upload failed (status ${response.status}).`;
+    if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+      const problem = detail as {
+        message?: string;
+        errors?: { field?: string; message?: string; line?: number }[];
+      };
+      const issues = Array.isArray(problem.errors)
+        ? problem.errors
+            .slice(0, 10)
+            .map(
+              (issue) =>
+                `${issue.field || "File"}${issue.line ? `, line ${issue.line}` : ""}: ${issue.message || "Invalid data"}`,
+            )
+            .join("; ")
+        : "";
+      message = [problem.message, issues].filter(Boolean).join(" ") || message;
+    }
+    throw new ArenaRequestError(response.status, message, body);
+  }
+  return response.json() as Promise<T>;
+};
+
+export const contributionsApi = {
+  evaluationPage: (mine: boolean, offset = 0, q = "") =>
+    json<ItemsResponse<ManagedEvaluation>>(
+      `/evaluations?${new URLSearchParams({ mine: String(mine), limit: "50", offset: String(offset), ...(q ? { q } : {}) })}`,
+    ),
+  mine: async () =>
+    items(
+      await json<ItemsResponse<ManagedEvaluation> | ManagedEvaluation[]>(
+        "/evaluations?mine=true",
+      ),
+    ),
+  evaluations: async () =>
+    items(
+      await json<ItemsResponse<ManagedEvaluation> | ManagedEvaluation[]>(
+        "/evaluations",
+      ),
+    ),
+  evaluation: (id: string, signedIn = true) =>
+    json<ManagedEvaluation>(
+      `/evaluations/${encodeURIComponent(id)}`,
+      "GET",
+      undefined,
+      signedIn,
+    ),
+  createEvaluation: (draft: EvaluationDraft) =>
+    json<ManagedEvaluation>("/evaluations", "POST", draft),
+  updateEvaluation: (id: string, draft: Partial<EvaluationDraft>) =>
+    json<ManagedEvaluation>(
+      `/evaluations/${encodeURIComponent(id)}`,
+      "PATCH",
+      draft,
+    ),
+  publishEvaluation: (id: string) =>
+    json<ManagedEvaluation>(
+      `/evaluations/${encodeURIComponent(id)}/publish`,
+      "POST",
+    ),
+  nextVersion: (id: string) =>
+    json<ManagedEvaluation>(
+      `/evaluations/${encodeURIComponent(id)}/next-version`,
+      "POST",
+    ),
+  availableModels: () => json<OpenRouterList>("/models"),
+  attachBenchmark: (id: string, data: FormData) =>
+    upload<ManagedEvaluation>(
+      `/evaluations/${encodeURIComponent(id)}/benchmark`,
+      data,
+    ),
+  members: async (id: string) =>
+    items(
+      await json<ItemsResponse<EvaluationMember> | EvaluationMember[]>(
+        `/evaluations/${encodeURIComponent(id)}/members`,
+      ),
+    ),
+  addMember: (id: string, usernameOrEmail: string) =>
+    json<ItemsResponse<EvaluationMember>>(
+      `/evaluations/${encodeURIComponent(id)}/members`,
+      "POST",
+      { username_or_email: usernameOrEmail },
+    ),
+  removeMember: (id: string, userId: string) =>
+    json<void>(
+      `/evaluations/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`,
+      "DELETE",
+    ),
+  contributions: async (id: string) =>
+    items(
+      await json<ItemsResponse<TestCaseContribution> | TestCaseContribution[]>(
+        `/evaluations/${encodeURIComponent(id)}/contributions`,
+      ),
+    ),
+  addContribution: (id: string, data: FormData) =>
+    upload<TestCaseContribution>(
+      `/evaluations/${encodeURIComponent(id)}/contributions`,
+      data,
+    ),
+  reviewContribution: (
+    id: string,
+    decision: "accepted" | "rejected",
+    note: string,
+  ) =>
+    json<TestCaseContribution>(
+      `/contributions/${encodeURIComponent(id)}/review`,
+      "POST",
+      { decision, note },
+    ),
+  runs: async (id: string, signedIn = true) =>
+    items(
+      await json<ItemsResponse<AiEvaluationRun> | AiEvaluationRun[]>(
+        `/evaluations/${encodeURIComponent(id)}/runs`,
+        "GET",
+        undefined,
+        signedIn,
+      ),
+    ),
+  createRun: (id: string, request: AiRunRequest) =>
+    json<AiEvaluationRun>(
+      `/evaluations/${encodeURIComponent(id)}/runs`,
+      "POST",
+      request,
+    ),
+  estimateRun: (id: string, request: AiRunRequest) =>
+    json<AiRunEstimate>(
+      `/evaluations/${encodeURIComponent(id)}/run-estimate`,
+      "POST",
+      request,
+    ),
+  reusableRuns: async (id: string) =>
+    items(
+      await json<ItemsResponse<ReusableRun>>(
+        `/evaluations/${encodeURIComponent(id)}/reusable-runs`,
+      ),
+    ),
+  run: (id: string, signedIn = true) =>
+    json<AiEvaluationRun>(
+      `/runs/${encodeURIComponent(id)}`,
+      "GET",
+      undefined,
+      signedIn,
+    ),
+  cancelRun: (id: string) =>
+    json<AiEvaluationRun>(`/runs/${encodeURIComponent(id)}/cancel`, "POST"),
+  versions: async (id: string) =>
+    items(
+      await json<ItemsResponse<DatasetVersion> | DatasetVersion[]>(
+        `/evaluations/${encodeURIComponent(id)}/versions`,
+      ),
+    ),
+  downloadDataset: async (id: string, version?: number): Promise<Blob> => {
+    const headers = await getAuthHeaders("none");
+    let response: Response;
+    try {
+      response = await fetch(
+        `${API_BASE_URL}/platform/evaluations/${encodeURIComponent(id)}/dataset${version == null ? "" : `?version=${version}`}`,
+        { headers },
+      );
+    } catch {
+      throw new Error(
+        "Could not reach the server. Please try the download again.",
+      );
+    }
+    if (!response.ok)
+      throw new Error(
+        `The dataset could not be downloaded (status ${response.status}).`,
+      );
+    return response.blob();
+  },
+  resources: () =>
+    arenaRequest<ItemsResponse<ResourceEntry>>(
+      "/platform/resources",
+      {},
+      { signedIn: false },
+    ),
+  suggestResource: (request: ResourceSuggestionRequest) =>
+    json<ResourceSuggestion>("/resources/suggestions", "POST", request),
+  resourceSuggestions: async (mine = true) =>
+    items(
+      await json<ItemsResponse<ResourceSuggestion> | ResourceSuggestion[]>(
+        `/resources/suggestions?mine=${mine}`,
+      ),
+    ),
+  reviewResource: (
+    id: string,
+    decision: "accepted" | "rejected",
+    note: string,
+  ) =>
+    json<ResourceSuggestion>(
+      `/resources/suggestions/${encodeURIComponent(id)}`,
+      "PATCH",
+      { decision, note },
+    ),
+  support: () =>
+    arenaRequest<FundingSummary>("/platform/support", {}, { signedIn: false }),
+  updateBudget: (request: BudgetUpdate) =>
+    json<FundingSummary>("/support/budget", "PUT", request),
+  pledge: (request: FundingPledgeRequest) =>
+    json<FundingPledge>("/support/pledges", "POST", request),
+};

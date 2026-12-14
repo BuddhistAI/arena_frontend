@@ -1,0 +1,108 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import FindAI from "./FindAI";
+import EvaluateAI from "./EvaluateAI";
+import PlatformLeaderboards from "./PlatformLeaderboards";
+import { platformApi } from "../api/platform";
+import { evaluationFixture, leaderboardFixture, optionsFixture } from "../test/platformFixtures";
+
+const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
+
+function Location() { return <output data-testid="location">{useLocation().search}</output>; }
+function page(children: ReactNode, route: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[route]}>{children}<Location /></MemoryRouter></QueryClientProvider>);
+}
+
+beforeEach(() => {
+  auth.isAuthenticated = false;
+  auth.isLoading = false;
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
+  vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
+  vi.spyOn(platformApi, "evaluations").mockResolvedValue({ items: [evaluationFixture], total: 1 });
+  vi.spyOn(platformApi, "discovery").mockResolvedValue({ items: [evaluationFixture], total: 1 });
+  vi.spyOn(platformApi, "evaluation").mockResolvedValue(evaluationFixture);
+  vi.spyOn(platformApi, "leaderboard").mockResolvedValue(leaderboardFixture);
+});
+
+describe("Find AI", () => {
+  it("shows model and skill recommendations for the exact selected context", async () => {
+    page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka");
+    expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
+    expect(screen.getByText("Test model Beta")).toBeInTheDocument();
+    expect(screen.getByText("with Test translation skill")).toBeInTheDocument();
+    expect(screen.getByText("Top performing")).toBeInTheDocument();
+    expect(screen.getByText("Best value")).toBeInTheDocument();
+    expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ input_language: "bo", output_language: "en", tags: ["Madhyamaka"] }), expect.any(AbortSignal), false);
+  });
+  it("does not invent a recommendation when the selected task has no evidence", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [], total: 0 });
+    page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka&method=ai&q=translation");
+    expect(await screen.findByText("No ranked tasks match this selection")).toBeInTheDocument();
+    expect(screen.queryByText("Test model Alpha")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create an evaluation" }).getAttribute("href")).toContain("input_language=bo");
+    const explore = new URL(screen.getByRole("link", { name: "Explore evaluations" }).getAttribute("href")!, "https://example.org");
+    expect(explore.pathname).toBe("/evaluate");
+    expect(Object.fromEntries(explore.searchParams)).toEqual({ input_language: "bo", output_language: "en", tag: "Madhyamaka", method: "ai", q: "translation" });
+  });
+  it("resolves same-language Q&A filters before requesting rankings", async () => {
+    const user = userEvent.setup();
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "en");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Output language" }), "same");
+    await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ input_language: "en", output_language: "en" }), expect.any(AbortSignal), false));
+    expect(screen.getByTestId("location")).toHaveTextContent("output_language=same");
+  });
+});
+
+it("keeps all three evaluation methods visible and changes the requested method", async () => {
+  const user = userEvent.setup();
+  page(<EvaluateAI />, "/evaluate");
+  expect(await screen.findByText("Translation test evaluation")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Human voting/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^AI voting/ })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /^Script scoring/ }));
+  await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "script" }), expect.any(AbortSignal), false));
+});
+
+describe("scoped leaderboards", () => {
+  it("keeps unmeasured cost last in both cost sort directions", async () => {
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");
+    await screen.findByText("Test model Alpha");
+    const cost = screen.getByRole("button", { name: "Average cost" });
+    await user.click(cost);
+    let rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Test model Beta");
+    expect(rows[2]).toHaveTextContent("Test model Gamma");
+    await user.click(cost);
+    rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Test model Alpha");
+    expect(rows[2]).toHaveTextContent("Not measured");
+  });
+  it("switches scoring method without switching evaluation or mislabeling the metric", async () => {
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (_id, method) => method === "script" ? { ...leaderboardFixture, method: "script", metric_label: "Character error rate", higher_is_better: false, rows: leaderboardFixture.rows.map((row, i) => ({ ...row, score: 0.02 + i * 0.01 })) } : leaderboardFixture);
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");
+    await screen.findByText("Test model Alpha");
+    await user.click(screen.getByRole("button", { name: "Script scoring" }));
+    expect(await screen.findByRole("button", { name: "Character error rate" })).toBeInTheDocument();
+    expect(screen.getByText("Lower is better")).toBeInTheDocument();
+    expect(platformApi.leaderboard).toHaveBeenLastCalledWith("test-evaluation", "script", expect.any(AbortSignal), false, null);
+  });
+  it("does not request or render team rankings for an unauthorized viewer", async () => {
+    const restricted = { ...evaluationFixture, can_view_results: false, result_visibility: "team" as const, top_performing: null, best_value: null };
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [restricted], total: 1 });
+    vi.mocked(platformApi.evaluation).mockResolvedValue(restricted);
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation");
+    expect(await screen.findByText("These results are shared with the team")).toBeInTheDocument();
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});

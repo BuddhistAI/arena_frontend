@@ -1,0 +1,105 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { evaluationFixture, leaderboardFixture, optionsFixture } from "../src/test/platformFixtures";
+
+// Browser contract tests use explicitly synthetic responses, never live tokens,
+// real rankings, or paid inference. Backend workflows have separate API/DB tests.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "http://127.0.0.1:4173") return route.abort();
+    if (!url.pathname.startsWith("/api/")) return route.continue();
+    const path = url.pathname.slice(4);
+    let data: unknown;
+    if (path === "/platform/options") data = optionsFixture;
+    else if (path === "/platform/discovery" || path === "/platform/evaluations") data = { items: [evaluationFixture], total: 1 };
+    else if (path === `/platform/evaluations/${evaluationFixture.id}`) data = evaluationFixture;
+    else if (path.endsWith("/leaderboard")) data = { ...leaderboardFixture, method: url.searchParams.get("method") || "human" };
+    else if (path === "/platform/resources") data = { items: [
+      { id: "gepa", name: "GEPA guide", category: "guides", description: "A synthetic browser-test resource.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] },
+      { id: "workflow", name: "Synthetic translation workflow", category: "workflows", description: "A synthetic workflow for browser tests, with no real model recommendation.", languages: ["bo", "en"], tags: ["translation"], workflow: { task: "translation", input_language: "bo", output_language: "en", model_ids: ["test/alpha"], skill_urls: [], steps: ["Prepare a glossary.", "Review the output with a specialist."], prompt: "Translate {passage} using the supplied glossary." }, evidence: null },
+    ] };
+    else if (path === "/platform/support") data = { partners: [], budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" }, funding_url: null };
+    else return route.fulfill({ status: 404, json: { detail: `Unexpected browser-test API route: ${path}` } });
+    return route.fulfill({ json: data });
+  });
+});
+
+async function navigate(page: Page, name: string) {
+  const mobile = page.getByRole("button", { name: "Toggle mobile menu" });
+  if (await mobile.isVisible()) await mobile.click();
+  await page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link", { name, exact: true }).click();
+}
+
+test("public discovery remains usable without authentication", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/find");
+  await expect(page.getByRole("heading", { name: "Find AI for your task" })).toBeVisible();
+  await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  await expect(page.getByText("Top performing", { exact: true })).toBeVisible();
+  await expect(page.getByText("Best value", { exact: true })).toBeVisible();
+  await navigate(page, "Evaluate AI");
+  await expect(page.getByRole("heading", { name: "Evaluate AI", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Human voting/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^AI voting/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Script scoring/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("same-language filters and selectable tag pills survive refresh", async ({ page }) => {
+  await page.goto("/find");
+  await page.getByLabel("Input language", { exact: true }).selectOption("en");
+  await page.getByLabel("Output language", { exact: true }).selectOption("same");
+  await page.getByLabel("Context", { exact: true }).click();
+  await page.getByRole("button", { name: "Madhyamaka", exact: true }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Search context tags" }).press("Escape");
+  await expect(page).toHaveURL(/tag=Madhyamaka/);
+  await page.reload();
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
+  await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
+  await expect(page.getByRole("button", { name: "Remove Madhyamaka" })).toBeVisible();
+});
+
+test("leaderboards render scoped results and retain horizontal scrolling on phones", async ({ page }) => {
+  await page.goto(`/leaderboards?evaluation=${evaluationFixture.id}&method=human`);
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.getByRole("table").getByText("Test model Gamma")).toBeVisible();
+  await expect(page.getByRole("table").getByText("Not measured")).toBeVisible();
+  await page.getByRole("button", { name: "Average cost", exact: true }).click();
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows.nth(1)).toContainText("Test model Beta");
+  await expect(rows.last()).toContainText("Test model Gamma");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("resources are flat and Studio explains sign-in without redirecting public users", async ({ page }) => {
+  await page.goto("/resources?type=guides&q=GEPA");
+  await expect(page.getByRole("link", { name: /GEPA guide/ })).toBeVisible();
+  await navigate(page, "Studio");
+  await expect(page.getByText("Sign in to create an evaluation", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/studio$/);
+});
+
+test("main discovery controls have no serious accessibility violations", async ({ page }) => {
+  await page.goto("/find");
+  await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+});
+
+test("a shared workflow can be read and downloaded on desktop and phones", async ({ page }) => {
+  await page.goto("/resources?type=workflows");
+  await expect(page.getByRole("heading", { name: "Synthetic translation workflow" })).toBeVisible();
+  await page.getByText("View workflow", { exact: true }).click();
+  await expect(page.getByText("Review the output with a specialist.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy setup", exact: true })).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .md", exact: true }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("Synthetic-translation-workflow.md");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+});

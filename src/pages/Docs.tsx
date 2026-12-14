@@ -5,6 +5,7 @@ import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import { useScorers } from "../hooks/useChallenges";
 import overview from "../content/docs/overview.md?raw";
+import platform from "../content/docs/platform.md?raw";
 import challenges from "../content/docs/challenges.md?raw";
 import submitting from "../content/docs/submitting.md?raw";
 import scorersIntro from "../content/docs/scorers-intro.md?raw";
@@ -13,11 +14,12 @@ import creatingAChallenge from "../content/docs/creating-a-challenge.md?raw";
 import arena from "../content/docs/arena.md?raw";
 import api from "../content/docs/api.md?raw";
 
-const SERVER_URL = import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+import { API_BASE_URL as SERVER_URL } from "../api/base";
 
 // Section ids are part of the docs' public links (e.g. /docs#scorers): keep them stable.
 const sections = [
   { id: "overview", title: "Overview" },
+  { id: "platform", title: "Contributing in Studio" },
   { id: "challenges", title: "Challenges" },
   { id: "submitting", title: "Submitting" },
   { id: "scorers", title: "Scorers" },
@@ -30,6 +32,7 @@ type SectionId = (typeof sections)[number]["id"];
 
 const sectionBodies: Record<SectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
+  platform: <DocsMarkdown text={platform} />,
   challenges: <DocsMarkdown text={challenges} />,
   submitting: <DocsMarkdown text={submitting} />,
   scorers: (
@@ -83,7 +86,7 @@ const Docs = () => {
         <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">Docs</h1>
       </div>
       <p className="mb-8 text-neutral-600 dark:text-neutral-400">
-        How Challenges, Scorers and the Arena work, and how to use the API.
+        Find the right AI, contribute to evaluations, and understand the results.
       </p>
 
       <div className="lg:grid lg:grid-cols-[12rem_1fr] lg:gap-10">

@@ -14,11 +14,14 @@ export const userKeys = {
 // The signed-in user's profile; no data while signed out, so nothing a
 // signed-out visitor sees can come from an earlier session's token.
 export const useCurrentUser = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, currentUser, isLoading, getToken } = useAuth();
   return useQuery({
-    queryKey: userKeys.current(),
-    queryFn: userApi.getCurrentUser,
-    enabled: isAuthenticated,
+    queryKey: [...userKeys.current(), currentUser?.id ?? "public"],
+    queryFn: async () => {
+      if (!await getToken()) throw new Error("Your session has expired. Please sign in again.");
+      return userApi.getCurrentUser();
+    },
+    enabled: !isLoading && isAuthenticated && Boolean(currentUser?.id),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
     retry: (failureCount, error) => {
@@ -55,13 +58,14 @@ export const useUsers = () => {
 // Mutation for updating user profile
 export const useUpdateUserProfile = () => {
   const queryClient = useQueryClient();
+  const { currentUser } = useAuth();
 
   return useMutation({
     mutationFn: (updates: UserUpdateRequest) =>
       userApi.updateUserProfile(updates),
     onSuccess: (data) => {
       // Update current user cache
-      queryClient.setQueryData(userKeys.current(), (oldData: any) => {
+      queryClient.setQueryData([...userKeys.current(), currentUser?.id ?? "public"], (oldData: Record<string, unknown> | undefined) => {
         return {
           ...oldData,
           data: data.data,

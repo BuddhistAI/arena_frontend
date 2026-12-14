@@ -3,6 +3,7 @@ import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { setAuthTokenGetter } from "../lib/auth";
 import { AuthContext } from "./auth-context";
 import type { User } from "./types";
+import { safeReturnPath } from "./returnPath";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -35,6 +36,7 @@ const AuthContextProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // as the old user while the page shows the visitor signed out.
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
+      setAuthTokenGetter(null);
       localStorage.removeItem("auth_token");
       localStorage.removeItem("access_token");
     }
@@ -61,6 +63,7 @@ const AuthContextProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (options?.force) {
         setSilentAuthAttempted(true);
         return loginWithRedirect({
+          appState: { returnTo: `${window.location.pathname}${window.location.search}` },
           authorizationParams: {
             redirect_uri: `${window.location.origin}/callback`,
           },
@@ -88,6 +91,7 @@ const AuthContextProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [loginWithRedirect, silentAuthAttempted]);
 
   const logout = useCallback(() => {
+    setAuthTokenGetter(null);
     // Clear stored tokens
     localStorage.removeItem("auth_token");
     localStorage.removeItem("access_token");
@@ -105,16 +109,7 @@ const AuthContextProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login({ force: true });
   }, [login]);
 
-  // Auto-attempt silent login when app loads (only once)
-  useEffect(() => {
-    async function autoLogin(){
-    const token=await getToken()
-    if(token && !isLoading && !isAuthenticated && !silentAuthAttempted && !error){
-      login(); // This will try silent auth only - no fallback to regular login
-    }
-  }
-  autoLogin();
-  }, [isLoading, isAuthenticated, silentAuthAttempted, error, login]);
+  // The Auth0 SDK checks its session. Public pages never initiate a login.
 
   const contextValue = useMemo(() => {
     const currentUser: User | null = user
@@ -152,6 +147,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     <Auth0Provider
       domain={import.meta.env.VITE_AUTH0_DOMAIN}
       clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
+      onRedirectCallback={(appState) => {
+        sessionStorage.setItem("auth_return_to", safeReturnPath(appState?.returnTo));
+        window.history.replaceState({}, document.title, "/callback");
+      }}
       authorizationParams={{
         redirect_uri: redirectUri,
         scope: "openid profile email",

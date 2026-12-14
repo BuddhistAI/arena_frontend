@@ -1,7 +1,7 @@
 import { getAuthHeaders } from "@/lib/auth";
 
 
-const server_url = import.meta.env.VITE_SERVER_URL;
+import { API_BASE_URL as server_url } from "../base";
 
 export const fetchTools = async () => {
   const getHeaders= await getAuthHeaders("json");
@@ -26,7 +26,7 @@ export const fetchTools = async () => {
       // Remove "coming soon" tools
       if (data?.data) {
         return data.data.filter(
-          (l) => !l.name?.trim().toLowerCase().includes("coming soon")
+          (l: { name?: string }) => !l.name?.trim().toLowerCase().includes("coming soon")
         );
       }
     return [];

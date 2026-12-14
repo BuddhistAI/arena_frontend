@@ -18,8 +18,7 @@ import type {
 import { getAuthHeaders, setAuthTokenGetter } from "../lib/auth";
 
 // API Base URL
-const API_BASE_URL =
-  import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+import { API_BASE_URL } from "./base";
 
 // An absolute URL for a path the API returns relative to its root.
 export const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
