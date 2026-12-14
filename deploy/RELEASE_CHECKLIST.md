@@ -16,7 +16,8 @@ See [README.md](README.md) for the verified settings and commands.
 - [ ] Set the reviewed native build command to `npm ci --include=dev && npm run typecheck && npm test && npm run build`, using Node.js 24.
 - [ ] Verify public `VITE_` build values, API URL, Auth0 callback/origin settings, and matching API CORS configuration.
 - [ ] Confirm the backend release is migrated and serves `/platform/options`, `/platform/evaluations`, `/platform/resources`, and `/platform/support`.
-- [ ] Confirm the backend runs one API instance and one Uvicorn worker before enabling evaluation work.
+- [ ] Confirm the backend uses one Uvicorn worker per process and its replica count is recorded; account for legacy request-local work during restarts.
+- [ ] Confirm every backend replica runs the privacy-aware release before the separately enabled private-study import.
 - [ ] Coordinate the merge/deploy order: both services currently auto-deploy from `main`.
 
 ## After the frontend deployment

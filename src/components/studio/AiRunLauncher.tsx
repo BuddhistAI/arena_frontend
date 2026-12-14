@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cpu, LoaderCircle, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import { usePlatformOptions } from "../../hooks/usePlatform";
@@ -61,14 +62,14 @@ export default function AiRunLauncher({
   const modelCatalog = useQuery({
     queryKey: ["platform", "availableModels", currentUser?.id],
     queryFn: contributionsApi.availableModels,
-    enabled: published,
+    enabled: published && caseCount > 0,
     staleTime: 5 * 60_000,
     retry: false,
   });
   const reusable = useQuery({
     queryKey: ["platform", "reusableRuns", currentUser?.id, evaluation.id],
     queryFn: () => contributionsApi.reusableRuns(evaluation.id),
-    enabled: published && reuseAnswers,
+    enabled: published && caseCount > 0 && reuseAnswers,
     staleTime: 30_000,
     retry: 1,
   });
@@ -84,6 +85,7 @@ export default function AiRunLauncher({
   const requestKey = JSON.stringify(request);
   const valid =
     published &&
+    caseCount > 0 &&
     judges.length > 0 &&
     rubric.trim().length > 0 &&
     Number(budget) > 0 &&
@@ -169,6 +171,19 @@ export default function AiRunLauncher({
           Publish the evaluation and accept at least one test case before
           starting a run.
         </p>
+      ) : caseCount === 0 ? (
+        <div className="mt-4 space-y-3">
+          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+            Add test cases first. At least one accepted question or input is
+            needed before AI voting can be estimated or started.
+          </p>
+          <Link
+            to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=contribute`}
+            className={formStyles.secondary}
+          >
+            Add test cases
+          </Link>
+        </div>
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-5">
           <ReferenceModePicker

@@ -235,6 +235,9 @@ export default function FindAI() {
   );
   const hasFilters = hasScopeFilters(scope) || Boolean(query || method);
   const items = rankings.data?.items ?? [];
+  const evaluationParams = applyScopeToParams(new URLSearchParams(), scope);
+  if (query) evaluationParams.set("q", query);
+  if (method) evaluationParams.set("method", methodFrom(method));
 
   function updateParam(key: string, value: string) {
     setParams(
@@ -353,13 +356,16 @@ export default function FindAI() {
                 )}
                 <Link
                   className={s.primaryButton}
+                  to={`/evaluate?${evaluationParams}`}
+                >
+                  Explore evaluations
+                </Link>
+                <Link
+                  className={s.textButton}
                   to={createEvaluationLink(scope)}
                 >
                   <Plus size={17} aria-hidden="true" />
                   Create an evaluation
-                </Link>
-                <Link className={s.textButton} to="/evaluate">
-                  Evaluate AI
                 </Link>
               </>
             }

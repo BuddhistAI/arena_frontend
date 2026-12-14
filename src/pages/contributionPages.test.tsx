@@ -137,10 +137,45 @@ describe("Studio", () => {
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
     await user.selectOptions(screen.getByLabelText("Who can vote and contribute?"), "team");
+    expect(screen.getByText(/Rankings are public; team questions, responses, and instructions stay private/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save evaluation draft" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ input_language: "en", output_language: "en", methods: ["human"], participant_access: "team", result_visibility: "public" }));
     expect(onSaved).toHaveBeenCalledWith(managed);
+  });
+  it("requires current setup edits to be saved before publishing or switching sections", async () => {
+    auth.isAuthenticated = true;
+    let current = managed;
+    vi.spyOn(contributionsApi, "evaluation").mockImplementation(async () => current);
+    const save = vi.spyOn(contributionsApi, "updateEvaluation").mockImplementation(async (_id, draft) => {
+      current = { ...current, ...draft };
+      return current;
+    });
+    const publish = vi.spyOn(contributionsApi, "publishEvaluation").mockImplementation(async () => {
+      current = { ...current, status: "published" };
+      return current;
+    });
+    const user = userEvent.setup();
+    page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
+    expect(await screen.findByRole("button", { name: "Publish evaluation" })).toBeEnabled();
+    await user.clear(screen.getByLabelText("Evaluation name"));
+    await user.type(screen.getByLabelText("Evaluation name"), "Revised translation evaluation");
+    expect(screen.queryByRole("button", { name: "Publish evaluation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Team" })).toBeDisabled();
+    expect(publish).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Save setup changes" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0][1]).toEqual(expect.objectContaining({ name: "Revised translation evaluation" }));
+    await user.click(await screen.findByRole("button", { name: "Publish evaluation" }));
+    await waitFor(() => expect(publish).toHaveBeenCalledOnce());
+    expect(screen.getByRole("button", { name: "Team" })).toBeEnabled();
+  });
+  it("uses the accepted dataset count for evaluations without arena questions", async () => {
+    auth.isAuthenticated = true;
+    vi.mocked(contributionsApi.evaluationPage).mockResolvedValue({ items: [{ ...managed, task: "question_answer", input_language: "en", output_language: "en", question_count: 0, dataset_case_count: 50 }], total: 1 });
+    page(<Studio />, "/studio");
+    expect(await screen.findByText("50 test cases")).toBeInTheDocument();
+    expect(screen.queryByText(/English → English/)).not.toBeInTheDocument();
   });
   it("submits a multiline question and its private reference as one JSONL case", async () => {
     auth.isAuthenticated = true;

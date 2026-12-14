@@ -15,7 +15,10 @@ test.beforeEach(async ({ page }) => {
     else if (path === "/platform/discovery" || path === "/platform/evaluations") data = { items: [evaluationFixture], total: 1 };
     else if (path === `/platform/evaluations/${evaluationFixture.id}`) data = evaluationFixture;
     else if (path.endsWith("/leaderboard")) data = { ...leaderboardFixture, method: url.searchParams.get("method") || "human" };
-    else if (path === "/platform/resources") data = { items: [{ id: "gepa", name: "GEPA guide", category: "guides", description: "A synthetic browser-test resource.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] }] };
+    else if (path === "/platform/resources") data = { items: [
+      { id: "gepa", name: "GEPA guide", category: "guides", description: "A synthetic browser-test resource.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] },
+      { id: "workflow", name: "Synthetic translation workflow", category: "workflows", description: "A synthetic workflow for browser tests, with no real model recommendation.", languages: ["bo", "en"], tags: ["translation"], workflow: { task: "translation", input_language: "bo", output_language: "en", model_ids: ["test/alpha"], skill_urls: [], steps: ["Prepare a glossary.", "Review the output with a specialist."], prompt: "Translate {passage} using the supplied glossary." }, evidence: null },
+    ] };
     else if (path === "/platform/support") data = { partners: [], budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" }, funding_url: null };
     else return route.fulfill({ status: 404, json: { detail: `Unexpected browser-test API route: ${path}` } });
     return route.fulfill({ json: data });
@@ -82,6 +85,21 @@ test("resources are flat and Studio explains sign-in without redirecting public 
 test("main discovery controls have no serious accessibility violations", async ({ page }) => {
   await page.goto("/find");
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+});
+
+test("a shared workflow can be read and downloaded on desktop and phones", async ({ page }) => {
+  await page.goto("/resources?type=workflows");
+  await expect(page.getByRole("heading", { name: "Synthetic translation workflow" })).toBeVisible();
+  await page.getByText("View workflow", { exact: true }).click();
+  await expect(page.getByText("Review the output with a specialist.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy setup", exact: true })).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .md", exact: true }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("Synthetic-translation-workflow.md");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
 });

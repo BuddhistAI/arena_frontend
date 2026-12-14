@@ -36,6 +36,10 @@ import {
   listValues,
   safeExternalUrl,
 } from "../components/studio/formUtils";
+import WorkflowDetails from "../components/resources/WorkflowDetails";
+import WorkflowFormFields from "../components/resources/WorkflowFormFields";
+import { workflowFromForm } from "../components/resources/workflowUtils";
+import { platformLanguageName } from "../components/platform/platformUtils";
 
 const CATEGORIES: { id: ResourceCategory; title: string; note: string }[] = [
   {
@@ -54,8 +58,13 @@ const CATEGORIES: { id: ResourceCategory; title: string; note: string }[] = [
     note: "Source material, text collections, and reusable data. Check each provider’s terms.",
   },
   {
+    id: "workflows",
+    title: "Workflows",
+    note: "Community setups you can read, copy, and adapt for your own work.",
+  },
+  {
     id: "guides",
-    title: "Guides & workflows",
+    title: "Guides",
     note: "Practical ways to evaluate models, write skills, and improve your results.",
   },
 ];
@@ -96,7 +105,9 @@ function ResourceRow({ resource }: { resource: ResourceEntry }) {
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
           {resource.languages?.length > 0 && (
-            <span>{resource.languages.join(" · ")}</span>
+            <span>
+              {resource.languages.map(platformLanguageName).join(" · ")}
+            </span>
           )}
           {resource.tags?.map((tag) => (
             <span
@@ -108,6 +119,7 @@ function ResourceRow({ resource }: { resource: ResourceEntry }) {
           ))}
           {resource.license && <span>License: {resource.license}</span>}
         </div>
+        {resource.workflow && <WorkflowDetails resource={resource} />}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-4 text-sm font-medium text-primary-700 sm:pt-0.5 dark:text-primary-300">
         {url && (
@@ -149,8 +161,15 @@ function ResourceRow({ resource }: { resource: ResourceEntry }) {
   );
 }
 
-function SuggestResourceForm() {
+function SuggestResourceForm({
+  initialCategory = "projects",
+}: {
+  initialCategory?: ResourceCategory;
+}) {
   const queryClient = useQueryClient();
+  const [category, setCategory] = useState<ResourceCategory>(initialCategory);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const isWorkflow = category === "workflows";
   const mutation = useMutation({
     mutationFn: contributionsApi.suggestResource,
     onSuccess: () => {
@@ -161,17 +180,47 @@ function SuggestResourceForm() {
   });
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (mutation.isPending) return;
+    setValidationError(null);
     const data = new FormData(event.currentTarget);
-    mutation.mutate({
-      name: String(data.get("name") || "").trim(),
-      url: String(data.get("url") || "").trim(),
-      category: String(data.get("category")) as ResourceCategory,
-      description: String(data.get("description") || "").trim(),
-      languages: listValues(String(data.get("languages") || "")),
-      tags: listValues(String(data.get("tags") || "")),
-      contact: String(data.get("contact") || "").trim() || undefined,
-      license: String(data.get("license") || "").trim() || undefined,
-    });
+    try {
+      const workflow = isWorkflow ? workflowFromForm(data) : undefined;
+      const url = String(data.get("url") || "").trim();
+      const name = String(data.get("name") || "").trim();
+      const description = String(data.get("description") || "").trim();
+      const tags = listValues(String(data.get("tags") || ""));
+      if (!name || description.length < 10)
+        throw new Error(
+          "Add a name and a description of at least 10 characters.",
+        );
+      if (tags.length > 30 || tags.some((tag) => tag.length > 80))
+        throw new Error(
+          "Use up to 30 tags, with no more than 80 characters each.",
+        );
+      if ((!isWorkflow && !url) || (url && !safeExternalUrl(url)))
+        throw new Error(
+          "Use a public http or https website or repository link without a password.",
+        );
+      mutation.mutate({
+        name,
+        url: url || undefined,
+        category,
+        description,
+        languages: workflow
+          ? [...new Set([workflow.input_language, workflow.output_language])]
+          : listValues(String(data.get("languages") || "")),
+        tags,
+        contact: String(data.get("contact") || "").trim() || undefined,
+        license: String(data.get("license") || "").trim() || undefined,
+        ...(workflow ? { workflow } : {}),
+      });
+    } catch (error) {
+      setValidationError(
+        error instanceof Error
+          ? error.message
+          : "Check the workflow details and try again.",
+      );
+    }
   };
   return (
     <section
@@ -182,22 +231,29 @@ function SuggestResourceForm() {
         id="suggest-resource-title"
         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        Suggest a resource
+        {isWorkflow ? "Share a workflow" : "Suggest a resource"}
       </h2>
       <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Share a project, tool, dataset, or useful guide. A maintainer reviews
-        suggestions before they appear here.
+        {isWorkflow
+          ? "Help others reproduce a useful AI setup. You can share the whole workflow here without a website. A maintainer reviews it before publication."
+          : "Share a project, tool, dataset, or useful guide. A maintainer reviews suggestions before they appear here."}
       </p>
       {mutation.isSuccess ? (
         <div className="mt-5 space-y-3">
-          <FormFeedback success="Your resource suggestion has been submitted for review." />
+          <FormFeedback
+            success={
+              isWorkflow
+                ? "Your workflow has been submitted for review. It will be listed after a maintainer accepts it."
+                : "Your resource suggestion has been submitted for review."
+            }
+          />
           <button
             type="button"
             className={formStyles.secondary}
             onClick={() => mutation.reset()}
           >
             <Plus className="size-4" aria-hidden />
-            Suggest another resource
+            {isWorkflow ? "Share another workflow" : "Suggest another resource"}
           </button>
         </div>
       ) : (
@@ -210,15 +266,26 @@ function SuggestResourceForm() {
                 required
                 maxLength={180}
                 className={formStyles.input}
-                placeholder="Project or resource name"
+                placeholder={
+                  isWorkflow
+                    ? "Give your workflow a useful name"
+                    : "Project or resource name"
+                }
               />
             </Field>
-            <Field label="Website or repository" htmlFor="resource-url">
+            <Field
+              label={
+                isWorkflow
+                  ? "Website or repository (optional)"
+                  : "Website or repository"
+              }
+              htmlFor="resource-url"
+            >
               <input
                 id="resource-url"
                 name="url"
                 type="url"
-                required
+                required={!isWorkflow}
                 maxLength={2000}
                 className={formStyles.input}
                 placeholder="https://"
@@ -228,6 +295,10 @@ function SuggestResourceForm() {
               <select
                 id="resource-category"
                 name="category"
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value as ResourceCategory)
+                }
                 className={formStyles.input}
               >
                 {CATEGORIES.map((category) => (
@@ -237,19 +308,21 @@ function SuggestResourceForm() {
                 ))}
               </select>
             </Field>
-            <Field
-              label="Languages"
-              htmlFor="resource-languages"
-              hint="Separate languages with commas."
-            >
-              <input
-                id="resource-languages"
-                name="languages"
-                maxLength={500}
-                className={formStyles.input}
-                placeholder="Tibetan, English"
-              />
-            </Field>
+            {!isWorkflow && (
+              <Field
+                label="Languages"
+                htmlFor="resource-languages"
+                hint="Separate languages with commas."
+              >
+                <input
+                  id="resource-languages"
+                  name="languages"
+                  maxLength={500}
+                  className={formStyles.input}
+                  placeholder="Tibetan, English"
+                />
+              </Field>
+            )}
           </div>
           <Field
             label="What does it help people do?"
@@ -265,6 +338,7 @@ function SuggestResourceForm() {
               className={formStyles.input}
             />
           </Field>
+          {isWorkflow && <WorkflowFormFields />}
           <Field
             label="Tags"
             htmlFor="resource-tags"
@@ -304,7 +378,7 @@ function SuggestResourceForm() {
               </Field>
             </div>
           </details>
-          <FormFeedback error={mutation.error} />
+          <FormFeedback error={validationError || mutation.error} />
           <SubmitButton pending={mutation.isPending}>
             Submit for review
           </SubmitButton>
@@ -408,6 +482,7 @@ function SuggestionList({ review }: { review: boolean }) {
                     <ExternalLink className="size-3.5 shrink-0" aria-hidden />
                   </a>
                 )}
+                {item.workflow && <WorkflowDetails resource={item} />}
                 {item.review_note && (
                   <p className="text-sm text-neutral-600 dark:text-neutral-400">
                     Review: {item.review_note}
@@ -487,6 +562,7 @@ export default function Resources() {
     : "all";
   const query = params.get("q") || "";
   const showSuggestions = params.get("suggest") === "1";
+  const shareWorkflow = params.get("kind") === "workflow";
   const showReview = isAdmin && params.get("review") === "1";
   const updateParams = (values: Record<string, string | undefined>) =>
     setParams(
@@ -508,7 +584,19 @@ export default function Resources() {
           item.description,
           categoryName(item.category),
           ...(item.languages || []),
+          ...(item.languages || []).map(platformLanguageName),
           ...(item.tags || []),
+          ...(item.workflow
+            ? [
+                item.workflow.task,
+                item.workflow.input_language,
+                item.workflow.output_language,
+                platformLanguageName(item.workflow.input_language),
+                platformLanguageName(item.workflow.output_language),
+                ...item.workflow.model_ids,
+                ...item.workflow.steps,
+              ]
+            : []),
         ].join(" "),
       ).includes(term),
     ),
@@ -520,25 +608,45 @@ export default function Resources() {
     <PlatformPage>
       <PageHeading
         title="Resources"
-        description="Projects, tools, datasets, and practical guides for Buddhist AI."
+        description="Discover projects and resources, and learn from AI workflows shared by the community."
         action={
-          <button
-            type="button"
-            onClick={() =>
-              updateParams({
-                suggest: showSuggestions ? undefined : "1",
-                review: undefined,
-              })
-            }
-            className={formStyles.secondary}
-          >
-            {showSuggestions ? (
-              <X className="size-4" aria-hidden />
-            ) : (
-              <Plus className="size-4" aria-hidden />
+          <div className="flex flex-wrap gap-2">
+            {!showSuggestions && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    suggest: "1",
+                    kind: "workflow",
+                    type: "workflows",
+                    review: undefined,
+                  })
+                }
+                className={formStyles.primary}
+              >
+                <Plus className="size-4" aria-hidden />
+                Share a workflow
+              </button>
             )}
-            {showSuggestions ? "Close suggestion form" : "Suggest a resource"}
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({
+                  suggest: showSuggestions ? undefined : "1",
+                  review: undefined,
+                  kind: undefined,
+                })
+              }
+              className={formStyles.secondary}
+            >
+              {showSuggestions ? (
+                <X className="size-4" aria-hidden />
+              ) : (
+                <Plus className="size-4" aria-hidden />
+              )}
+              {showSuggestions ? "Close suggestion form" : "Suggest a resource"}
+            </button>
+          </div>
         }
       />
       {(showSuggestions || showReview) && (
@@ -546,11 +654,17 @@ export default function Resources() {
           {showSuggestions &&
             (isAuthenticated ? (
               <>
-                <SuggestResourceForm />
+                <SuggestResourceForm
+                  initialCategory={shareWorkflow ? "workflows" : "projects"}
+                />
                 <SuggestionList review={false} />
               </>
             ) : (
-              <SignInNotice action="suggest a resource" />
+              <SignInNotice
+                action={
+                  shareWorkflow ? "share a workflow" : "suggest a resource"
+                }
+              />
             ))}
           {showReview && <SuggestionList review />}
         </div>
@@ -566,7 +680,7 @@ export default function Resources() {
           onChange={(event) =>
             updateParams({ q: event.target.value || undefined })
           }
-          placeholder="Search projects, tools, guides, or languages"
+          placeholder="Search projects, workflows, tools, or languages"
           aria-label="Search resources"
           className={`${formStyles.input} pl-11`}
         />
@@ -622,7 +736,7 @@ export default function Resources() {
             {showReview ? "Close review" : "Review suggestions"}
           </button>
         ) : (
-          <span>Direct links to original resources</span>
+          <span>Community workflows & original resources</span>
         )}
       </div>
       <QueryState
@@ -632,17 +746,44 @@ export default function Resources() {
       >
         {matches.length === 0 ? (
           <EmptyState
-            title="No matching resources"
-            description="Try a project name, language, task, or topic."
+            title={
+              category === "workflows" && !query
+                ? "No workflows shared yet"
+                : "No matching resources"
+            }
+            description={
+              category === "workflows" && !query
+                ? "Share a useful AI setup so others can learn from your process and try it themselves."
+                : "Try a project name, language, task, or topic."
+            }
             icon={<BookOpen className="size-6" aria-hidden />}
             action={
-              <button
-                type="button"
-                className={formStyles.secondary}
-                onClick={() => updateParams({ q: undefined, type: undefined })}
-              >
-                Clear filters
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {category === "workflows" && !showSuggestions && (
+                  <button
+                    type="button"
+                    className={formStyles.primary}
+                    onClick={() =>
+                      updateParams({
+                        suggest: "1",
+                        kind: "workflow",
+                        review: undefined,
+                      })
+                    }
+                  >
+                    Share the first workflow
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={formStyles.secondary}
+                  onClick={() =>
+                    updateParams({ q: undefined, type: undefined })
+                  }
+                >
+                  Clear filters
+                </button>
+              </div>
             }
           />
         ) : (
@@ -664,7 +805,7 @@ export default function Resources() {
                       >
                         {group.title}
                       </h2>
-                      <span className="text-sm text-neutral-400">
+                      <span className="text-sm text-neutral-500 dark:text-neutral-400">
                         {entries.length}
                       </span>
                     </div>

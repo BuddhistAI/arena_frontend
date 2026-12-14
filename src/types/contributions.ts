@@ -165,37 +165,68 @@ export interface ReusableRun {
   reference_mode: ReferenceMode;
 }
 
-export type ResourceCategory = "projects" | "tools" | "datasets" | "guides";
+export type ResourceCategory =
+  | "projects"
+  | "tools"
+  | "datasets"
+  | "guides"
+  | "workflows";
+
+export interface SharedWorkflow {
+  task: string;
+  input_language: string;
+  output_language: string;
+  model_ids: string[];
+  prompt?: string | null;
+  skill_urls: string[];
+  steps: string[];
+  evaluation_id?: string | null;
+  notes?: string | null;
+}
+
+export interface WorkflowEvidence {
+  evaluation_id: string;
+  name: string;
+  has_results: boolean;
+  relationship: "author_supplied_link";
+}
 
 export interface ResourceEntry {
   id: string;
   name: string;
   category: ResourceCategory;
   description: string;
-  url: string;
+  url?: string | null;
   languages: string[];
   tags: string[];
   contact?: string | null;
   license?: string | null;
   links?: { label: string; url: string }[];
+  workflow?: SharedWorkflow | null;
+  evidence?: WorkflowEvidence | null;
 }
 
 export interface ResourceSuggestionRequest {
   name: string;
-  url: string;
+  url?: string | null;
   category: ResourceCategory;
   description: string;
   languages: string[];
   tags: string[];
   contact?: string;
   license?: string;
+  workflow?: SharedWorkflow | null;
 }
 
-export interface ResourceSuggestion extends ResourceSuggestionRequest {
+export interface ResourceSuggestion
+  extends Omit<ResourceSuggestionRequest, "contact" | "license"> {
   id: string;
   status: "pending" | "accepted" | "rejected";
   created_at?: string;
   review_note?: string;
+  contact?: string | null;
+  license?: string | null;
+  evidence?: WorkflowEvidence | null;
 }
 
 export interface FundingPartner {

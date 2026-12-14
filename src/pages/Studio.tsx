@@ -16,6 +16,7 @@ import {
   LockKeyhole,
   Plus,
   Search,
+  Save,
   Settings2,
   Sparkles,
   Users,
@@ -33,7 +34,7 @@ import {
 } from "../components/platform/PlatformUI";
 import {
   methodLabel,
-  platformLanguageName,
+  languageSummary,
   taskLabel,
 } from "../components/platform/platformUtils";
 import {
@@ -204,14 +205,17 @@ function StudioOverview() {
                     </div>
                     <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
                       {taskLabel(evaluation.task)} ·{" "}
-                      {platformLanguageName(evaluation.input_language)} →{" "}
-                      {platformLanguageName(evaluation.output_language)}
+                      {languageSummary(evaluation)}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
                       <span>
                         {evaluation.methods.map(methodLabel).join(" · ")}
                       </span>
-                      <span>{evaluation.question_count} cases</span>
+                      <span>
+                        {evaluation.dataset_case_count ??
+                          evaluation.question_count}{" "}
+                        test cases
+                      </span>
                       <span>
                         {formatDate(
                           evaluation.updated_at || evaluation.created_at,
@@ -252,18 +256,27 @@ function StudioOverview() {
             aria-hidden
           />
           <div>
-            <h2 className="font-semibold">Make your next skill better</h2>
+            <h2 className="font-semibold">Learn and share your setup</h2>
             <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              Use evaluation feedback to improve prompts and skills with GEPA.
+              Improve prompts and skills with GEPA, or share a useful workflow
+              for others to try.
             </p>
           </div>
         </div>
-        <Link
-          to="/resources?type=guides&q=GEPA"
-          className={`${formStyles.secondary} shrink-0`}
-        >
-          Explore the guides
-        </Link>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            to="/resources?type=guides&q=GEPA"
+            className={`${formStyles.secondary} shrink-0`}
+          >
+            Explore the guides
+          </Link>
+          <Link
+            to="/resources?type=workflows&suggest=1&kind=workflow"
+            className={formStyles.quiet}
+          >
+            Share a workflow
+          </Link>
+        </div>
       </section>
       {isAuthenticated && user.data?.data?.role === "admin" && (
         <div className="mt-6 flex flex-wrap gap-2 text-sm">
@@ -338,8 +351,7 @@ function ContributionChooser() {
                 <div>
                   <h2 className="font-semibold">{evaluation.name}</h2>
                   <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-                    {platformLanguageName(evaluation.input_language)} →{" "}
-                    {platformLanguageName(evaluation.output_language)} ·{" "}
+                    {languageSummary(evaluation)} ·{" "}
                     {evaluation.methods.map(methodLabel).join(" · ")}
                   </p>
                 </div>
@@ -388,6 +400,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
   const { currentUser, isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const [setupDirty, setSetupDirty] = useState(false);
+  const [setupSaving, setSetupSaving] = useState(false);
   const evaluationQuery = useQuery({
     queryKey: ["platform", "studioEvaluation", currentUser?.id, id],
     queryFn: () => contributionsApi.evaluation(id, isAuthenticated),
@@ -451,10 +465,20 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               title={`${evaluation.name}${(evaluation.revision || 1) > 1 ? ` · v${evaluation.revision}` : ""}`}
               description={
                 evaluation.description ||
-                `${taskLabel(evaluation.task)} · ${platformLanguageName(evaluation.input_language)} → ${platformLanguageName(evaluation.output_language)}`
+                `${taskLabel(evaluation.task)} · ${languageSummary(evaluation)}`
               }
               action={
-                evaluation.can_manage && evaluation.status === "draft" ? (
+                evaluation.can_manage && setupDirty ? (
+                  <button
+                    type="submit"
+                    form="evaluation-setup-form"
+                    disabled={setupSaving}
+                    className={formStyles.primary}
+                  >
+                    <Save className="size-4" aria-hidden />
+                    {setupSaving ? "Saving setup…" : "Save setup changes"}
+                  </button>
+                ) : evaluation.can_manage && evaluation.status === "draft" ? (
                   <button
                     type="button"
                     onClick={() => publish.mutate()}
@@ -466,6 +490,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                         className="size-4 animate-spin"
                         aria-hidden
                       />
+                    ) : evaluation.participant_access === "team" ? (
+                      <LockKeyhole className="size-4" aria-hidden />
                     ) : (
                       <Globe2 className="size-4" aria-hidden />
                     )}
@@ -532,6 +558,14 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 }
               />
             </div>
+            {setupDirty && (
+              <p
+                role="status"
+                className="mb-4 text-sm text-neutral-600 dark:text-neutral-300"
+              >
+                Save your setup changes before switching sections or publishing.
+              </p>
+            )}
             {evaluation.can_manage && (
               <nav
                 className="mb-6 flex flex-wrap gap-2 border-b border-neutral-200 pb-4 dark:border-neutral-700"
@@ -550,6 +584,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                     type="button"
                     aria-current={selected === tab.action ? "page" : undefined}
                     onClick={() => setAction(tab.action)}
+                    disabled={setupDirty && selected !== tab.action}
                     className={
                       selected === tab.action
                         ? formStyles.primary
@@ -568,6 +603,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   key={evaluation.id}
                   evaluation={evaluation}
                   onSaved={save}
+                  onDirtyChange={setSetupDirty}
+                  onSavingChange={setSetupSaving}
                 />
                 {evaluation.methods.includes("script") && (
                   <BenchmarkSetup evaluation={evaluation} onSaved={save} />

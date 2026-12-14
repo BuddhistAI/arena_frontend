@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -68,12 +68,16 @@ interface SetupProps {
   evaluation?: ManagedEvaluation;
   preset?: URLSearchParams;
   onSaved: (evaluation: ManagedEvaluation) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  onSavingChange?: (saving: boolean) => void;
 }
 
 export default function EvaluationSetupForm({
   evaluation,
   preset,
   onSaved,
+  onDirtyChange,
+  onSavingChange,
 }: SetupProps) {
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
@@ -153,6 +157,31 @@ export default function EvaluationSetupForm({
   });
   if (task && !tasks.some((item) => item.id === task))
     tasks.push({ id: task, label: task });
+  const draft: EvaluationDraft = {
+    name: name.trim(),
+    description: description.trim(),
+    task: task.trim(),
+    input_language: inputLanguage.trim(),
+    output_language:
+      outputLanguage === "same" ? inputLanguage.trim() : outputLanguage.trim(),
+    tags,
+    methods,
+    participant_access: participantAccess,
+    result_visibility: resultVisibility,
+    reference_mode: referenceMode,
+    model_ids: needsModels ? models : [],
+    judge_model_ids: methods.includes("ai") ? judges : [],
+    prompt: needsModels && source === "prompt" ? prompt.trim() || null : null,
+    skill_url:
+      needsModels && source === "skill" ? skillUrl.trim() || null : null,
+    rubric: methods.includes("ai") ? rubric.trim() || null : null,
+  };
+  const draftKey = JSON.stringify(draft);
+  const [savedDraftKey, setSavedDraftKey] = useState(draftKey);
+  useEffect(() => {
+    onDirtyChange?.(draftKey !== savedDraftKey);
+  }, [draftKey, savedDraftKey, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
   const mutation = useMutation({
     mutationFn: (draft: EvaluationDraft) =>
       evaluation
@@ -169,13 +198,19 @@ export default function EvaluationSetupForm({
               : draft,
           )
         : contributionsApi.createEvaluation(draft),
-    onSuccess: (data) => {
+    onSuccess: (data, submittedDraft) => {
+      setSavedDraftKey(JSON.stringify(submittedDraft));
       void queryClient.invalidateQueries({ queryKey: ["platform"] });
       onSaved(data);
     },
   });
+  useEffect(() => {
+    onSavingChange?.(mutation.isPending);
+    return () => onSavingChange?.(false);
+  }, [mutation.isPending, onSavingChange]);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (mutation.isPending) return;
     setLocalError(null);
     if (!methods.length) {
       setLocalError("Choose at least one evaluation method.");
@@ -195,32 +230,11 @@ export default function EvaluationSetupForm({
       );
       return;
     }
-    const draft: EvaluationDraft = {
-      name: name.trim(),
-      description: description.trim(),
-      task: task.trim(),
-      input_language: inputLanguage.trim(),
-      output_language:
-        outputLanguage === "same"
-          ? inputLanguage.trim()
-          : outputLanguage.trim(),
-      tags,
-      methods,
-      participant_access: participantAccess,
-      result_visibility: resultVisibility,
-      reference_mode: referenceMode,
-      model_ids: needsModels ? models : [],
-      judge_model_ids: methods.includes("ai") ? judges : [],
-      prompt: needsModels && source === "prompt" ? prompt.trim() || null : null,
-      skill_url:
-        needsModels && source === "skill" ? skillUrl.trim() || null : null,
-      rubric: methods.includes("ai") ? rubric.trim() || null : null,
-    };
     mutation.mutate(draft);
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form id="evaluation-setup-form" onSubmit={submit} className="space-y-6">
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-details-title"
@@ -550,8 +564,13 @@ export default function EvaluationSetupForm({
           </Field>
         </div>
         <p className={formStyles.hint}>
-          An invited team can produce public results. Restricting participation
-          and sharing results are separate choices.
+          {participantAccess === "team"
+            ? resultVisibility === "team"
+              ? "After publication, only you and your invited team can participate and see results. Invite registered members from the Team tab."
+              : "After publication, only your invited team can participate. Rankings are public; team questions, responses, and instructions stay private."
+            : resultVisibility === "team"
+              ? "After publication, anyone signed in can participate and see the material needed for that task. Rankings are visible only to you and your invited team."
+              : "After publication, anyone signed in can participate, and everyone can view the results."}
         </p>
       </section>
       <FormFeedback

@@ -40,9 +40,13 @@ At inspection, [buddhistai.org](https://buddhistai.org/) still showed the older
 Human Eval / Benchmark Eval navigation, and
 [api.buddhistai.org/docs](https://api.buddhistai.org/docs) advertised the existing
 API without `/platform` routes. The matching backend release must be ready
-before this frontend is made public. The backend currently has **two instances**;
-its release guide requires **one instance** until the legacy workers support
-multiple instances safely.
+before this frontend is made public. The backend was observed with **two
+instances**. Its PostgreSQL-backed AI queue and spending admission support
+multiple replicas; one Uvicorn worker per process remains the documented
+configuration. One replica is an operational simplification while legacy
+request-local queues and per-process metrics remain. Coordinate pending legacy
+work during restarts, and complete the backend's two-phase private-study import
+sequence before introducing private study material.
 
 The checked-in `public/CNAME` still names `eval.pecha.tools`, and repository
 metadata reports GitHub Pages enabled. These historical settings do not replace

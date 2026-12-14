@@ -21,10 +21,10 @@ const estimate: AiRunEstimate = {
   unique_answers: 750, cached_answers: 0, total_pairs: 400,
   estimated_candidate_cost_usd: 0.25, estimated_judge_cost_usd: 0.5, estimated_total_usd: 0.75,
 };
-function show() {
+function show(currentEvaluation = evaluation) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const onQueued = vi.fn();
-  render(<QueryClientProvider client={client}><MemoryRouter><AiRunLauncher evaluation={evaluation} onQueued={onQueued} /></MemoryRouter></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><MemoryRouter><AiRunLauncher evaluation={currentEvaluation} onQueued={onQueued} /></MemoryRouter></QueryClientProvider>);
   return onQueued;
 }
 
@@ -36,6 +36,16 @@ beforeEach(() => {
 });
 
 describe("paid AI run controls", () => {
+  it("guides an owner to accepted test cases before estimating or launching an empty run", async () => {
+    const estimates = vi.spyOn(contributionsApi, "estimateRun");
+    const create = vi.spyOn(contributionsApi, "createRun");
+    show({ ...evaluation, question_count: 0, dataset_case_count: 0 });
+    expect(await screen.findByRole("link", { name: "Add test cases" })).toHaveAttribute("href", `/studio?evaluation=${evaluation.id}&action=contribute`);
+    expect(screen.queryByRole("button", { name: "Start AI voting" })).not.toBeInTheDocument();
+    expect(estimates).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(contributionsApi.availableModels).not.toHaveBeenCalled();
+  });
   it("cannot launch using an estimate for a previous spending cap", async () => {
     const user = userEvent.setup();
     let resolveFirst!: (value: AiRunEstimate) => void;

@@ -42,10 +42,13 @@ describe("Find AI", () => {
   });
   it("does not invent a recommendation when the selected task has no evidence", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [], total: 0 });
-    page(<FindAI />, "/find?input_language=bo&tag=Madhyamaka");
+    page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka&method=ai&q=translation");
     expect(await screen.findByText("No ranked tasks match this selection")).toBeInTheDocument();
     expect(screen.queryByText("Test model Alpha")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create an evaluation" }).getAttribute("href")).toContain("input_language=bo");
+    const explore = new URL(screen.getByRole("link", { name: "Explore evaluations" }).getAttribute("href")!, "https://example.org");
+    expect(explore.pathname).toBe("/evaluate");
+    expect(Object.fromEntries(explore.searchParams)).toEqual({ input_language: "bo", output_language: "en", tag: "Madhyamaka", method: "ai", q: "translation" });
   });
   it("resolves same-language Q&A filters before requesting rankings", async () => {
     const user = userEvent.setup();
