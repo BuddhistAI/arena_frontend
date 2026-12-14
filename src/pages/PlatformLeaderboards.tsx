@@ -1,0 +1,969 @@
+import { useEffect, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  BarChart3,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  FilePlus2,
+  Info,
+  Plus,
+  Search,
+  Users,
+} from "lucide-react";
+import {
+  usePlatformEvaluation,
+  usePlatformEvaluations,
+  usePlatformLeaderboard,
+  usePlatformOptions,
+} from "../hooks/usePlatform";
+import { platformDownloadUrl } from "../api/platform";
+import { submissionDetailPath } from "../utils/submissionPath";
+import {
+  EmptyState,
+  MethodTabs,
+  PageHeading,
+  PlatformPage,
+  QueryState,
+  ScopeFilters,
+} from "../components/platform/PlatformUI";
+import { EvaluationDownload } from "../components/platform/EvaluationDownload";
+import { platformStyles as s } from "../components/platform/platformStyles";
+import {
+  applyScopeToParams,
+  createEvaluationLink,
+  csvCell,
+  evaluationLink,
+  evaluationMatchesScope,
+  formatCost,
+  formatScore,
+  hasScopeFilters,
+  languageSummary,
+  methodFrom,
+  methodLabel,
+  scopeApiFilters,
+  scopeFromParams,
+  taskLabel,
+} from "../components/platform/platformUtils";
+import type {
+  Evaluation,
+  LeaderboardEntry,
+  PlatformLeaderboard,
+} from "../types/platform";
+
+type SortKey = "rank" | "name" | "score" | "cost" | "count";
+type SortOrder = "asc" | "desc";
+
+function validSort(value: string | null): SortKey {
+  return value === "name" ||
+    value === "score" ||
+    value === "cost" ||
+    value === "count"
+    ? value
+    : "rank";
+}
+
+function compareRows(
+  a: LeaderboardEntry,
+  b: LeaderboardEntry,
+  key: SortKey,
+  order: SortOrder,
+): number {
+  // An unmeasured cost stays last in either order; it is never treated as zero.
+  if (key === "cost" && (a.avg_cost_usd === null || b.avg_cost_usd === null)) {
+    if (a.avg_cost_usd === b.avg_cost_usd) return a.rank - b.rank;
+    return a.avg_cost_usd === null ? 1 : -1;
+  }
+  if (key === "count" && (a.sample_count === null || b.sample_count === null)) {
+    if (a.sample_count === b.sample_count) return a.rank - b.rank;
+    return a.sample_count === null ? 1 : -1;
+  }
+  const difference =
+    key === "name"
+      ? a.name.localeCompare(b.name)
+      : key === "score"
+        ? a.score - b.score
+        : key === "cost"
+          ? (a.avg_cost_usd ?? 0) - (b.avg_cost_usd ?? 0)
+          : key === "count"
+            ? (a.sample_count ?? 0) - (b.sample_count ?? 0)
+            : a.rank - b.rank;
+  return (order === "asc" ? difference : -difference) || a.rank - b.rank;
+}
+
+function downloadResults(
+  evaluation: Evaluation,
+  leaderboard: PlatformLeaderboard,
+  rows: LeaderboardEntry[],
+) {
+  const fields = [
+    "evaluation_id",
+    "evaluation",
+    "task",
+    "input_language",
+    "output_language",
+    "context_tags",
+    "method",
+    "rank",
+    "model_id",
+    "model",
+    "skill",
+    "metric",
+    "score",
+    "sample_count",
+    "average_cost_usd_per_response",
+    "measured_responses",
+    "dataset_version",
+    "ai_run_id",
+    "judge_model_ids",
+    "rubric_version",
+    "results_updated_at",
+  ];
+  const records = rows.map((row) => [
+    evaluation.id,
+    evaluation.name,
+    evaluation.task,
+    evaluation.input_language,
+    evaluation.output_language,
+    evaluation.tags.join("; "),
+    leaderboard.method,
+    row.rank,
+    row.model_id,
+    row.name,
+    row.skill_name,
+    leaderboard.metric_label,
+    row.score,
+    row.sample_count,
+    row.avg_cost_usd,
+    row.cost_sample_count,
+    leaderboard.dataset_version,
+    leaderboard.run_id,
+    leaderboard.judge_model_ids?.join("; "),
+    leaderboard.rubric_version,
+    leaderboard.updated_at,
+  ]);
+  const csv = [fields, ...records]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${
+    evaluation.name
+      .replace(/[^a-z0-9-]+/gi, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 70) || "evaluation"
+  }-${leaderboard.method}-leaderboard.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function ResultsTable({
+  evaluation,
+  leaderboard,
+  rows,
+  sort,
+  order,
+  onSort,
+}: {
+  evaluation: Evaluation;
+  leaderboard: PlatformLeaderboard;
+  rows: LeaderboardEntry[];
+  sort: SortKey;
+  order: SortOrder;
+  onSort: (key: SortKey) => void;
+}) {
+  const quality =
+    evaluation.top_performing?.method === leaderboard.method
+      ? evaluation.top_performing
+      : null;
+  const value =
+    evaluation.best_value?.method === leaderboard.method
+      ? evaluation.best_value
+      : null;
+  const direction = leaderboard.higher_is_better
+    ? "Higher is better"
+    : "Lower is better";
+  const sampleLabel =
+    leaderboard.method === "script" ? "Scored cases" : "Votes";
+
+  function heading(key: SortKey, title: string, note?: string, right = false) {
+    const active = sort === key;
+    const Icon = active && order === "asc" ? ChevronUp : ChevronDown;
+    return (
+      <th
+        scope="col"
+        className={`px-4 py-3 font-medium ${right ? "text-right" : "text-left"}`}
+        aria-sort={
+          active ? (order === "asc" ? "ascending" : "descending") : "none"
+        }
+      >
+        <button
+          type="button"
+          className={`inline-flex items-center gap-1 rounded text-neutral-700 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-300 dark:hover:text-primary-300 ${right ? "justify-end" : ""}`}
+          onClick={() => onSort(key)}
+        >
+          {title}
+          <Icon
+            size={13}
+            className={
+              active
+                ? "text-primary-600 dark:text-primary-400"
+                : "text-neutral-400"
+            }
+            aria-hidden="true"
+          />
+        </button>
+        {note && (
+          <span className="mt-1 block text-[11px] font-normal text-neutral-500 dark:text-neutral-400">
+            {note}
+          </span>
+        )}
+      </th>
+    );
+  }
+
+  return (
+    <section
+      className={`${s.card} overflow-hidden`}
+      aria-label={`${evaluation.name} leaderboard`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
+        <div>
+          <h2 className="font-semibold">{evaluation.name}</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            {languageSummary(evaluation)} · {methodLabel(leaderboard.method)}
+          </p>
+        </div>
+        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+          {rows.length} of {leaderboard.rows.length} ranked models
+        </span>
+      </div>
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Rankings table; scroll horizontally on small screens"
+      >
+        <table className="w-full min-w-[730px] text-sm">
+          <caption className="sr-only">
+            {evaluation.name}, {methodLabel(leaderboard.method)}.{" "}
+            {leaderboard.metric_label}: {direction.toLowerCase()}. Each ranking
+            is for this evaluation only. Sorting the table does not change the
+            score rank.
+          </caption>
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-xs dark:border-neutral-700 dark:bg-neutral-800/70">
+            <tr>
+              {heading("rank", "#")}
+              {heading("name", "Model + skill")}
+              {heading("score", leaderboard.metric_label, direction, true)}
+              {heading("count", sampleLabel, undefined, true)}
+              {heading("cost", "Average cost", "USD / response", true)}
+              <th
+                scope="col"
+                className="px-4 py-3 text-right font-medium text-neutral-700 dark:text-neutral-300"
+              >
+                Setup
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+            {rows.map((row) => {
+              const setupSource = platformDownloadUrl(row.setup_url);
+              return (
+                <tr
+                  key={`${row.model_id}-${row.submission_id ?? "model"}`}
+                  className="hover:bg-primary-50/40 dark:hover:bg-primary-950/30"
+                >
+                  <td className="px-4 py-5 align-top font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+                    {row.rank}
+                  </td>
+                  <td className="max-w-sm px-4 py-5 align-top">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="break-words font-semibold">
+                        {row.name}
+                      </span>
+                      {quality &&
+                        row.model_id === quality.model_id &&
+                        (quality.submission_id ?? null) ===
+                          row.submission_id && (
+                          <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
+                            Top performing
+                          </span>
+                        )}
+                      {value &&
+                        row.model_id === value.model_id &&
+                        (value.submission_id ?? null) === row.submission_id && (
+                          <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[10px] font-medium text-saffron-700 dark:bg-saffron-950 dark:text-saffron-300">
+                            Best value
+                          </span>
+                        )}
+                    </div>
+                    {row.skill_name ? (
+                      <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                        with {row.skill_name}
+                      </p>
+                    ) : (
+                      <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                        {row.skill_download_available || row.setup_url
+                          ? "with an imported skill"
+                          : "No skill recorded"}
+                      </p>
+                    )}
+                    {row.model_id !== row.name && (
+                      <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
+                        {row.model_id}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
+                    {formatScore(row.score, leaderboard.metric_label)}
+                  </td>
+                  <td className="px-4 py-5 text-right align-top font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
+                    {row.sample_count === null ? (
+                      <span aria-label="Test case count not recorded">—</span>
+                    ) : (
+                      row.sample_count.toLocaleString()
+                    )}
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-4 py-5 text-right align-top tabular-nums ${row.avg_cost_usd === null ? "text-xs text-neutral-400" : "font-mono text-neutral-700 dark:text-neutral-300"}`}
+                  >
+                    {formatCost(row.avg_cost_usd)}
+                    {row.avg_cost_usd !== null &&
+                      row.cost_sample_count !== undefined && (
+                        <span className="mt-1 block font-sans text-[10px] text-neutral-500 dark:text-neutral-400">
+                          {row.cost_sample_count.toLocaleString()} measured
+                          responses
+                        </span>
+                      )}
+                  </td>
+                  <td className="px-4 py-4 text-right align-top">
+                    <div className="flex flex-col items-end gap-1">
+                      <EvaluationDownload
+                        evaluationId={evaluation.id}
+                        record={row}
+                        label={
+                          row.skill_name || row.skill_download_available
+                            ? "Skill"
+                            : "Download"
+                        }
+                        className="whitespace-nowrap !px-2.5 !py-1.5 !text-xs"
+                      />
+                      {row.submission_id && evaluation.benchmark_id && (
+                        <Link
+                          className={`${s.textButton} whitespace-nowrap !px-1 !py-1 !text-xs`}
+                          to={submissionDetailPath(
+                            evaluation.benchmark_id,
+                            row.submission_id,
+                          )}
+                        >
+                          Details
+                          <ExternalLink size={12} aria-hidden="true" />
+                        </Link>
+                      )}
+                      {setupSource && (
+                        <a
+                          className={`${s.textButton} whitespace-nowrap !px-1 !py-1 !text-xs`}
+                          href={setupSource}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Source
+                          <ExternalLink size={12} aria-hidden="true" />
+                        </a>
+                      )}
+                      {!row.download_url &&
+                        !row.skill_download_available &&
+                        !setupSource &&
+                        !(row.submission_id && evaluation.benchmark_id) && (
+                          <span
+                            className="text-neutral-400"
+                            aria-label="No downloadable setup"
+                          >
+                            —
+                          </span>
+                        )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+            {!rows.length && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-5 py-10 text-center text-neutral-500 dark:text-neutral-400"
+                >
+                  No models or skills match your search.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-5 py-3 dark:border-neutral-700 dark:bg-neutral-800/30">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          Score rank stays the same when you sort by another column.
+        </p>
+        <button
+          type="button"
+          className={`${s.textButton} !px-2 !py-1.5 !text-xs`}
+          onClick={() => downloadResults(evaluation, leaderboard, rows)}
+          disabled={!rows.length}
+        >
+          <Download size={14} aria-hidden="true" />
+          Download CSV
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default function PlatformLeaderboards() {
+  const [params, setParams] = useSearchParams();
+  const scope = scopeFromParams(params);
+  const task = params.get("task") ?? "";
+  const requestedId = params.get("evaluation");
+  const requestedEvaluation = usePlatformEvaluation(
+    requestedId,
+    params.has("method") ? methodFrom(params.get("method")) : undefined,
+  );
+  const options = usePlatformOptions();
+  // The evaluation selector stays independent of method: switching methods
+  // must never quietly switch to a different test set.
+  const evaluations = usePlatformEvaluations({
+    ...scopeApiFilters(scope),
+    task: task || undefined,
+  });
+  const baseItems = evaluations.data?.items ?? [];
+  const requested =
+    requestedEvaluation.data &&
+    evaluationMatchesScope(requestedEvaluation.data, scope, task)
+      ? requestedEvaluation.data
+      : undefined;
+  const items =
+    requested && !baseItems.some((item) => item.id === requested.id)
+      ? [requested, ...baseItems]
+      : baseItems;
+  const selected = requestedId
+    ? (requested ?? items.find((item) => item.id === requestedId))
+    : (items.find((item) =>
+        item.methods.includes(methodFrom(params.get("method"))),
+      ) ?? items[0]);
+  const method = methodFrom(
+    params.get("method"),
+    selected?.methods[0] ?? "human",
+  );
+  const methodAvailable = selected?.methods.includes(method) ?? false;
+  const runId = method === "ai" ? params.get("run_id") : null;
+  const leaderboard = usePlatformLeaderboard(
+    selected?.id ?? null,
+    method,
+    methodAvailable && Boolean(selected?.can_view_results),
+    runId,
+  );
+  const sort = validSort(params.get("sort"));
+  const order: SortOrder = params.get("order") === "desc" ? "desc" : "asc";
+  const search = params.get("search") ?? "";
+  const rows = useMemo(() => {
+    const terms = search
+      .trim()
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    return (leaderboard.data?.rows ?? [])
+      .filter((row) =>
+        terms.every((term) =>
+          `${row.name} ${row.model_id} ${row.skill_name ?? ""}`
+            .toLocaleLowerCase()
+            .includes(term),
+        ),
+      )
+      .slice()
+      .sort((a, b) => compareRows(a, b, sort, order));
+  }, [leaderboard.data, search, sort, order]);
+
+  useEffect(() => {
+    if (requestedId || !selected) return;
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!next.has("evaluation")) next.set("evaluation", selected.id);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [requestedId, selected, setParams]);
+
+  function updateParams(
+    changes: Record<string, string | null>,
+    resetSort = false,
+  ) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        if (resetSort) {
+          next.delete("sort");
+          next.delete("order");
+          next.delete("search");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function changeSort(key: SortKey) {
+    const defaultOrder =
+      key === "count" || (key === "score" && leaderboard.data?.higher_is_better)
+        ? "desc"
+        : "asc";
+    updateParams({
+      sort: key,
+      order: sort === key ? (order === "asc" ? "desc" : "asc") : defaultOrder,
+    });
+  }
+
+  return (
+    <PlatformPage>
+      <PageHeading
+        title="Leaderboards"
+        description="Models and skills, ranked for your task."
+        action={
+          <Link
+            className={s.secondaryButton}
+            to={
+              selected
+                ? evaluationLink("/evaluate", selected.id, { method })
+                : "/evaluate"
+            }
+          >
+            <Users size={17} aria-hidden="true" />
+            Evaluate AI
+          </Link>
+        }
+      />
+      <div className="mb-5 grid items-end gap-4 sm:grid-cols-[minmax(160px,0.7fr)_minmax(0,1.8fr)]">
+        <div>
+          <label htmlFor="leaderboard-task" className={s.label}>
+            Task
+          </label>
+          <select
+            id="leaderboard-task"
+            className={s.input}
+            value={task}
+            onChange={(event) =>
+              updateParams(
+                { task: event.target.value, evaluation: null, run_id: null },
+                true,
+              )
+            }
+          >
+            <option value="">All tasks</option>
+            {options.data?.tasks.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+            {task &&
+              !options.data?.tasks.some((option) => option.id === task) && (
+                <option value={task}>{taskLabel(task)}</option>
+              )}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="leaderboard-evaluation" className={s.label}>
+            Evaluation
+          </label>
+          <select
+            id="leaderboard-evaluation"
+            className={s.input}
+            value={selected?.id ?? ""}
+            onChange={(event) =>
+              updateParams(
+                { evaluation: event.target.value, run_id: null },
+                true,
+              )
+            }
+            disabled={!items.length}
+          >
+            {!selected && (
+              <option value="">
+                {evaluations.isLoading
+                  ? "Loading evaluations…"
+                  : "Choose an evaluation"}
+              </option>
+            )}
+            {items.map((evaluation) => (
+              <option key={evaluation.id} value={evaluation.id}>
+                {evaluation.name} · {languageSummary(evaluation)}
+              </option>
+            ))}
+          </select>
+          {evaluations.hasNextPage && (
+            <button
+              type="button"
+              className={`${s.textButton} mt-1 !px-0 !py-1 !text-xs`}
+              disabled={evaluations.isFetchingNextPage}
+              onClick={() => {
+                void evaluations.fetchNextPage();
+              }}
+            >
+              {evaluations.isFetchingNextPage
+                ? "Loading more…"
+                : "Load more evaluations"}
+            </button>
+          )}
+        </div>
+      </div>
+      <details className="mb-5" open={hasScopeFilters(scope) || undefined}>
+        <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
+          Languages & context
+          {selected && (
+            <span className="hidden text-neutral-400 sm:inline">
+              · {languageSummary(selected)}
+            </span>
+          )}
+          <ChevronDown size={15} aria-hidden="true" />
+        </summary>
+        <ScopeFilters
+          value={scope}
+          options={options.data}
+          onChange={(next) => {
+            const updated = applyScopeToParams(params, next);
+            for (const key of [
+              "evaluation",
+              "sort",
+              "order",
+              "search",
+              "run_id",
+            ])
+              updated.delete(key);
+            setParams(updated, { replace: true });
+          }}
+        />
+        {hasScopeFilters(scope) && (
+          <button
+            type="button"
+            className={`${s.textButton} !py-1.5`}
+            onClick={() => setParams(task ? { task } : {}, { replace: true })}
+          >
+            Clear language and context filters
+          </button>
+        )}
+      </details>
+      <MethodTabs
+        value={method}
+        onChange={(next) =>
+          updateParams(
+            { method: next, run_id: next === method ? runId : null },
+            true,
+          )
+        }
+      />
+      <QueryState
+        loading={
+          evaluations.isLoading ||
+          Boolean(requestedId && !selected && requestedEvaluation.isLoading)
+        }
+        error={
+          evaluations.error ||
+          options.error ||
+          (requestedId && !selected ? requestedEvaluation.error : null)
+        }
+        onRetry={() => {
+          void evaluations.refetch();
+          void options.refetch();
+          if (requestedId) void requestedEvaluation.refetch();
+        }}
+      >
+        {!selected ? (
+          <EmptyState
+            title={
+              requestedId
+                ? "This evaluation is not available with these filters"
+                : "No evaluations match this selection"
+            }
+            description={
+              requestedId
+                ? "It may be private, or use different languages and context. Choose another evaluation or clear the filters."
+                : "Published evaluations will appear here as contributors add tasks and results."
+            }
+            action={
+              <>
+                <button
+                  type="button"
+                  className={s.secondaryButton}
+                  onClick={() => setParams({}, { replace: true })}
+                >
+                  Clear filters
+                </button>
+                <Link
+                  className={s.primaryButton}
+                  to={createEvaluationLink(scope, task)}
+                >
+                  <Plus size={17} aria-hidden="true" />
+                  Create an evaluation
+                </Link>
+              </>
+            }
+          />
+        ) : !selected.can_view_results ? (
+          <EmptyState
+            title="These results are shared with the team"
+            description="Sign in with a team account to view this evaluation’s leaderboard."
+            icon={<Users size={23} aria-hidden="true" />}
+            action={
+              <Link className={s.secondaryButton} to="/login">
+                Sign in
+              </Link>
+            }
+          />
+        ) : !methodAvailable ? (
+          <EmptyState
+            title={`No ${methodLabel(method).toLowerCase()} for this evaluation`}
+            description="Methods use separate results. Choose a method that this evaluation uses, or create a new evaluation."
+            icon={<BarChart3 size={23} aria-hidden="true" />}
+            action={
+              <>
+                {selected.methods.map((available) => (
+                  <button
+                    type="button"
+                    key={available}
+                    className={s.secondaryButton}
+                    onClick={() =>
+                      updateParams({ method: available, run_id: null }, true)
+                    }
+                  >
+                    {methodLabel(available)}
+                  </button>
+                ))}
+                {selected.can_manage && (
+                  <Link
+                    className={s.textButton}
+                    to={evaluationLink("/studio", selected.id, {
+                      action: "manage",
+                    })}
+                  >
+                    Manage evaluation
+                  </Link>
+                )}
+              </>
+            }
+          />
+        ) : (
+          <QueryState
+            loading={leaderboard.isLoading}
+            error={leaderboard.error}
+            onRetry={() => {
+              void leaderboard.refetch();
+            }}
+          >
+            {leaderboard.data && leaderboard.data.rows.length ? (
+              <>
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <div className="relative min-w-52 flex-1">
+                    <Search
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
+                      aria-hidden="true"
+                    />
+                    <input
+                      className={`${s.input} pl-9 !text-sm`}
+                      type="search"
+                      aria-label="Search models and skills"
+                      placeholder="Search models and skills"
+                      value={search}
+                      onChange={(event) =>
+                        updateParams({ search: event.target.value })
+                      }
+                    />
+                  </div>
+                  {selected.tags.map((tag) => (
+                    <span className={s.pill} key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <ResultsTable
+                  evaluation={
+                    runId
+                      ? { ...selected, top_performing: null, best_value: null }
+                      : selected
+                  }
+                  leaderboard={leaderboard.data}
+                  rows={rows}
+                  sort={sort}
+                  order={order}
+                  onSort={changeSort}
+                />
+                {method === "ai" && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div>
+                      <p>
+                        {runId
+                          ? "Results from the selected AI judging run."
+                          : "Results from the latest available AI judging run."}
+                      </p>
+                      {leaderboard.data.run_status === "budget_exhausted" && (
+                        <p className="mt-1 font-medium text-saffron-700 dark:text-saffron-300">
+                          Budget limit reached · partial results
+                        </p>
+                      )}
+                      {leaderboard.data.completed_pairs !== undefined &&
+                        leaderboard.data.completed_pairs !== null &&
+                        leaderboard.data.total_pairs !== undefined &&
+                        leaderboard.data.total_pairs !== null && (
+                          <p className="mt-1">
+                            {leaderboard.data.completed_pairs.toLocaleString()}{" "}
+                            of {leaderboard.data.total_pairs.toLocaleString()}{" "}
+                            comparisons completed
+                          </p>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {runId && (
+                        <button
+                          type="button"
+                          className={`${s.textButton} !px-2 !py-1 !text-xs`}
+                          onClick={() => updateParams({ run_id: null }, true)}
+                        >
+                          Show latest results
+                        </button>
+                      )}
+                      <Link
+                        className={`${s.textButton} !px-2 !py-1 !text-xs`}
+                        to={evaluationLink("/studio", selected.id, {
+                          action: "run",
+                          ...(leaderboard.data.run_id
+                            ? { run: leaderboard.data.run_id }
+                            : {}),
+                        })}
+                      >
+                        View AI judging runs
+                      </Link>
+                    </div>
+                  </div>
+                )}
+                <details className="mt-5 rounded-lg border border-neutral-200 p-4 text-sm dark:border-neutral-700">
+                  <summary className="flex cursor-pointer items-center gap-2 rounded font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <Info size={16} aria-hidden="true" />
+                    How to read these results
+                  </summary>
+                  <div className="mt-3 max-w-3xl space-y-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    {leaderboard.data.method === "ai" &&
+                      leaderboard.data.run_id && (
+                        <div className="mt-3 rounded-lg bg-neutral-100/70 p-4 text-xs dark:bg-neutral-800/60">
+                          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                            <div>
+                              <dt className="font-medium text-neutral-700 dark:text-neutral-300">
+                                AI judges
+                              </dt>
+                              <dd className="mt-1 break-words text-neutral-500 dark:text-neutral-400">
+                                {leaderboard.data.judge_model_ids?.join(", ") ||
+                                  "Not recorded"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-medium text-neutral-700 dark:text-neutral-300">
+                                Dataset version
+                              </dt>
+                              <dd className="mt-1 text-neutral-500 dark:text-neutral-400">
+                                {leaderboard.data.dataset_version ??
+                                  "Not recorded"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-medium text-neutral-700 dark:text-neutral-300">
+                                Run
+                              </dt>
+                              <dd className="mt-1 break-all font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+                                {leaderboard.data.run_id}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-medium text-neutral-700 dark:text-neutral-300">
+                                Rubric version
+                              </dt>
+                              <dd className="mt-1 break-all font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+                                {leaderboard.data.rubric_version ||
+                                  "Not recorded"}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+                      )}
+                    <p>{leaderboard.data.description}</p>
+                    <p>
+                      {leaderboard.data.method === "script"
+                        ? "Scores use the stated scorer on this evaluation’s test material. Lower or higher is better as marked in the table."
+                        : "Elo rating summarizes pairwise votes. Higher is better. It is a relative rating, not a percentage or an accuracy score."}{" "}
+                      Results from different evaluations or voting methods are
+                      kept separate.
+                    </p>
+                    <p>
+                      Costs are measured averages per generated response. “Not
+                      measured” means there is no comparable cost evidence; it
+                      does not mean the model is free.
+                    </p>
+                    {selected.recommendation_note &&
+                      leaderboard.data.method !== "script" && (
+                        <p>{selected.recommendation_note}</p>
+                      )}
+                    {leaderboard.data.updated_at && (
+                      <p className="text-xs">
+                        Results updated{" "}
+                        {new Date(
+                          leaderboard.data.updated_at.endsWith("Z") ||
+                            /[+-]\d{2}:?\d{2}$/.test(
+                              leaderboard.data.updated_at,
+                            )
+                            ? leaderboard.data.updated_at
+                            : `${leaderboard.data.updated_at}Z`,
+                        ).toLocaleString()}
+                        .
+                      </p>
+                    )}
+                    <Link
+                      className="inline-flex items-center gap-1.5 rounded text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
+                      to={evaluationLink("/studio", selected.id, {
+                        action: "contribute",
+                      })}
+                    >
+                      <FilePlus2 size={15} aria-hidden="true" />
+                      Contribute a test case
+                    </Link>
+                  </div>
+                </details>
+              </>
+            ) : (
+              <EmptyState
+                title="No ranked results yet"
+                description={`This evaluation has not published ${methodLabel(method).toLowerCase()} results. The leaderboard will appear after votes or scored submissions are recorded.`}
+                icon={<BarChart3 size={23} aria-hidden="true" />}
+                action={
+                  <Link
+                    className={s.primaryButton}
+                    to={evaluationLink("/evaluate", selected.id, { method })}
+                  >
+                    Open evaluation
+                  </Link>
+                }
+              />
+            )}
+          </QueryState>
+        )}
+      </QueryState>
+    </PlatformPage>
+  );
+}

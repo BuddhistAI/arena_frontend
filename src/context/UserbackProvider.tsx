@@ -8,17 +8,18 @@ interface UserbackProviderProps {
 }
 
 interface UserbackContextType {
-  userback: any;
+  userback: Awaited<ReturnType<typeof Userback>> | null;
 }
 
 const UserbackContext = createContext<UserbackContextType>({ userback: null });
 
 export const UserbackProvider: React.FC<UserbackProviderProps> = ({ children }) => {
-  const [userback, setUserback] = useState<any>(null);
+  const [userback, setUserback] = useState<Awaited<ReturnType<typeof Userback>> | null>(null);
  const {currentUser:user} = useAuth();
   useEffect(() => {
     if(!user) return;
     const usebackId = import.meta.env.VITE_USERBACK_ID||"";
+    if (!usebackId) return;
     const init = async () => {
       try {
         const options = {
@@ -37,13 +38,6 @@ export const UserbackProvider: React.FC<UserbackProviderProps> = ({ children }) 
         
       } catch (error) {
         console.error('Failed to initialize Userback:', error);
-        // Add more detailed error information
-        console.error('Error details:', {
-          message: error?.message,
-          stack: error?.stack,
-          userbackId: usebackId,
-          userData: user
-        });
       }
     };
     

@@ -1,0 +1,247 @@
+export type EvaluationMethod = "human" | "ai" | "script";
+export type ParticipantAccess = "public" | "team";
+export type ResultVisibility = "public" | "team";
+export type ReferenceMode = "blind" | "reference";
+
+export interface EvaluationDraft {
+  name: string;
+  description: string;
+  task: string;
+  input_language: string;
+  output_language: string;
+  tags: string[];
+  methods: EvaluationMethod[];
+  participant_access: ParticipantAccess;
+  result_visibility: ResultVisibility;
+  reference_mode?: ReferenceMode;
+  prompt?: string | null;
+  skill_url?: string | null;
+  model_ids: string[];
+  judge_model_ids: string[];
+  rubric?: string | null;
+  budget_usd?: number;
+}
+
+export interface ManagedEvaluation
+  extends Omit<
+    EvaluationDraft,
+    "description" | "model_ids" | "judge_model_ids"
+  > {
+  id: string;
+  description: string | null;
+  status: string;
+  arena_id: string | null;
+  benchmark_id: string | null;
+  can_manage: boolean;
+  can_participate: boolean;
+  can_view_results: boolean;
+  model_ids?: string[];
+  judge_model_ids?: string[];
+  created_at?: string;
+  updated_at?: string;
+  dataset_version?: number | null;
+  dataset_case_count?: number | null;
+  benchmark_dataset_version?: number | null;
+  revision?: number;
+  parent_id?: string | null;
+  question_count: number;
+  battle_count: number;
+}
+
+export interface EvaluationMember {
+  user_id: string;
+  name?: string;
+  username?: string;
+  email?: string;
+  role?: string;
+  created_at?: string;
+}
+
+export interface TestCaseContribution {
+  id: string;
+  evaluation_id: string;
+  status: "pending" | "accepted" | "rejected";
+  note?: string;
+  text?: string;
+  filename?: string;
+  file_name?: string;
+  case_count?: number;
+  created_at: string;
+  created_by?: string;
+  reviewed_at?: string;
+  review_note?: string;
+  dataset_version?: number;
+  cases?: { id: string; input: string; reference?: unknown }[];
+  download_url?: string;
+}
+
+export interface AiEvaluationRun {
+  id: string;
+  evaluation_id: string;
+  status: string;
+  budget_usd: number;
+  spent_usd?: number;
+  cost_usd?: number;
+  cost_complete?: boolean;
+  max_pairs?: number;
+  completed_pairs?: number;
+  total_pairs?: number;
+  judge_model_ids?: string[];
+  rubric?: string;
+  error?: string | null;
+  created_at: string;
+  finished_at?: string | null;
+  completed_at?: string | null;
+  failed_pairs?: number;
+  dataset_version?: number;
+  rubric_version?: string;
+  comparisons?: AiComparison[];
+  details_withheld?: boolean;
+  reference_mode?: ReferenceMode;
+  source_run_id?: string | null;
+  generate_all_answers?: boolean;
+  answer_count?: number;
+  expected_answers?: number;
+  answer_set_hash?: string | null;
+  pairing_protocol?: string;
+}
+
+export interface AiComparison {
+  id: string;
+  sequence: number;
+  input_id: string;
+  input_text: string;
+  model_a: string;
+  model_b: string;
+  output_a?: string | null;
+  output_b?: string | null;
+  judgements: {
+    judge_model_id: string;
+    order: ["a", "b"] | ["b", "a"];
+    verdict: "a" | "b" | "draw" | "both_worst";
+    reason: string;
+    created_at?: string;
+  }[];
+  result?: string | null;
+  status: string;
+  error?: string | null;
+}
+
+export interface DatasetVersion {
+  version: number;
+  case_count: number;
+  created_at: string;
+}
+
+export interface AiRunRequest {
+  budget_usd: number;
+  max_pairs: number;
+  judge_model_ids?: string[];
+  rubric?: string;
+  request_id?: string;
+  reference_mode?: ReferenceMode;
+  source_run_id?: string;
+  generate_all_answers?: boolean;
+}
+
+export interface AiRunEstimate {
+  unique_answers: number;
+  cached_answers: number;
+  total_pairs: number;
+  estimated_candidate_cost_usd: number;
+  estimated_judge_cost_usd: number;
+  estimated_total_usd: number;
+}
+
+export interface ReusableRun {
+  id: string;
+  evaluation_id: string;
+  evaluation_name?: string;
+  created_at: string;
+  answer_count: number;
+  expected_answers: number;
+  total_pairs: number;
+  generate_all_answers?: boolean;
+  reference_mode: ReferenceMode;
+}
+
+export type ResourceCategory = "projects" | "tools" | "datasets" | "guides";
+
+export interface ResourceEntry {
+  id: string;
+  name: string;
+  category: ResourceCategory;
+  description: string;
+  url: string;
+  languages: string[];
+  tags: string[];
+  contact?: string | null;
+  license?: string | null;
+  links?: { label: string; url: string }[];
+}
+
+export interface ResourceSuggestionRequest {
+  name: string;
+  url: string;
+  category: ResourceCategory;
+  description: string;
+  languages: string[];
+  tags: string[];
+  contact?: string;
+  license?: string;
+}
+
+export interface ResourceSuggestion extends ResourceSuggestionRequest {
+  id: string;
+  status: "pending" | "accepted" | "rejected";
+  created_at?: string;
+  review_note?: string;
+}
+
+export interface FundingPartner {
+  name: string;
+  role: string;
+  monthly_commitment_usd: number | null;
+  description?: string;
+  url?: string;
+}
+
+export interface FundingSummary {
+  partners: FundingPartner[];
+  budget: {
+    remaining_usd: number | null;
+    spent_usd: number | null;
+    reset_at: string | null;
+    updated_at: string | null;
+    source: string | null;
+    status?: "unknown" | "reported" | "expired";
+    note?: string;
+  };
+  funding_url: string | null;
+}
+
+export interface BudgetUpdate {
+  remaining_usd: number;
+  spent_usd?: number;
+  reset_at?: string;
+  source: string;
+}
+
+export interface FundingPledgeRequest {
+  amount_usd: number;
+  frequency: "once" | "monthly";
+  focus?: string;
+  contact?: string;
+  note?: string;
+}
+
+export interface FundingPledge extends FundingPledgeRequest {
+  id: string;
+  status: "recorded";
+  created_at?: string;
+}
+
+export interface ItemsResponse<T> {
+  items: T[];
+  total?: number;
+}

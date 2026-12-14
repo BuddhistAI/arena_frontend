@@ -1,8 +1,8 @@
 // One request helper and one error class for every Arena API module.
 import { getAuthHeaders } from "../lib/auth";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+import { API_BASE_URL } from "./base";
+export { API_BASE_URL } from "./base";
 
 // A refused Arena request: `status` is the HTTP status, `message` the
 // backend's detail and `body` the whole JSON error body, for errors that
@@ -56,12 +56,16 @@ export const arenaRequest = async <T>(
   { signedIn = true }: { signedIn?: boolean } = {}
 ): Promise<T> => {
   let response: Response;
+  const isMultipart = init.body instanceof FormData;
+  const headers = new Headers(await getAuthHeaders(isMultipart ? "multipart" : init.body ? "json" : "none", signedIn));
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
-      headers: signedIn ? await getAuthHeaders() : {},
+      headers,
     });
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && "name" in error && error.name === "AbortError") throw error;
     throw new Error("Could not reach the server");
   }
   if (!response.ok) throw await requestError(response);

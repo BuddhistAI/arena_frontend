@@ -1,0 +1,165 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import Resources from "./Resources";
+import Support from "./Support";
+import Studio from "./Studio";
+import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
+import TestCasesPanel from "../components/studio/TestCasesPanel";
+import { contributionsApi } from "../api/contributions";
+import { platformApi } from "../api/platform";
+import type { FundingSummary, ManagedEvaluation, ResourceEntry } from "../types/contributions";
+import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
+
+const auth = vi.hoisted(() => ({
+  isAuthenticated: false, isLoading: false,
+  currentUser: { id: "test-user", email: "test@example.org" },
+  login: vi.fn(), getToken: vi.fn(), logout: vi.fn(), error: null,
+}));
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
+vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: "user" } }, isLoading: false }) }));
+
+const managed: ManagedEvaluation = {
+  ...evaluationFixture, status: "draft", can_manage: true,
+  methods: ["human"], model_ids: ["test/alpha", "test/beta"],
+  judge_model_ids: [], reference_mode: "blind", prompt: "Answer carefully.", dataset_version: 1,
+};
+const resources: ResourceEntry[] = [
+  { id: "guide", name: "GEPA guide", category: "guides", description: "Improve a prompt using held-out evaluations.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] },
+  { id: "project", name: "Theravāda translation project", category: "projects", description: "Translation and editorial resources.", url: "https://example.org/project", languages: ["Pāli", "English"], tags: ["Theravāda"] },
+  { id: "unsafe", name: "Unlinked test resource", category: "tools", description: "Synthetic unsafe-link fixture.", url: "javascript:alert(1)", languages: [], tags: [] },
+];
+const funding: FundingSummary = {
+  partners: [{ name: "Test sponsor", role: "Inference support", monthly_commitment_usd: 100 }],
+  budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" },
+  funding_url: null,
+};
+function page(children: ReactNode, route = "/") {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[route]}>{children}</MemoryRouter></QueryClientProvider>);
+}
+function blobText(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsText(blob);
+  });
+}
+
+beforeEach(() => {
+  auth.isAuthenticated = false;
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
+  vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
+  vi.spyOn(contributionsApi, "resources").mockResolvedValue({ items: resources });
+  vi.spyOn(contributionsApi, "resourceSuggestions").mockResolvedValue([]);
+  vi.spyOn(contributionsApi, "support").mockResolvedValue(funding);
+  vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
+  vi.spyOn(contributionsApi, "contributions").mockResolvedValue([]);
+  vi.spyOn(contributionsApi, "versions").mockResolvedValue([]);
+  vi.spyOn(contributionsApi, "evaluationPage").mockResolvedValue({ items: [], total: 0 });
+});
+
+describe("resources", () => {
+  it("uses a searchable flat directory with direct links and safe URL handling", async () => {
+    const user = userEvent.setup();
+    page(<Resources />, "/resources");
+    expect(await screen.findByRole("link", { name: /GEPA guide/ })).toHaveAttribute("href", "https://example.org/gepa");
+    expect(screen.queryByRole("link", { name: "Unlinked test resource" })).not.toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox", { name: "Search resources" }), "Theravada Pali");
+    expect(screen.getByRole("link", { name: /Theravāda translation project/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /GEPA guide/ })).not.toBeInTheDocument();
+  });
+  it("requires sign-in for suggestions without blocking browsing", async () => {
+    const user = userEvent.setup();
+    page(<Resources />, "/resources?suggest=1");
+    expect(await screen.findByText("Sign in to suggest a resource")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /GEPA guide/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(auth.login).toHaveBeenCalledWith(false);
+  });
+  it("submits a resource for review and does not invent an approved listing", async () => {
+    auth.isAuthenticated = true;
+    const create = vi.spyOn(contributionsApi, "suggestResource").mockResolvedValue({ id: "suggestion", status: "pending", name: "A useful guide", url: "https://example.org/new", category: "guides", description: "A practical guide to testing.", languages: [], tags: [] });
+    const user = userEvent.setup();
+    page(<Resources />, "/resources?suggest=1");
+    await user.type(screen.getByLabelText("Name"), "A useful guide");
+    await user.type(screen.getByLabelText("Website or repository"), "https://example.org/new");
+    await user.selectOptions(screen.getByLabelText("Category"), "guides");
+    await user.type(screen.getByLabelText("What does it help people do?"), "A practical guide to testing.");
+    await user.click(screen.getByRole("button", { name: "Submit for review" }));
+    expect(await screen.findByText("Your resource suggestion has been submitted for review.")).toBeInTheDocument();
+    expect(create).toHaveBeenCalledOnce();
+    expect(create.mock.calls[0][0]).toEqual(expect.objectContaining({ category: "guides", url: "https://example.org/new" }));
+    expect(screen.queryByRole("link", { name: "A useful guide" })).not.toBeInTheDocument();
+  });
+});
+
+describe("funding", () => {
+  it("does not present recurring commitments as the available balance", async () => {
+    page(<Support />, "/support");
+    expect((await screen.findAllByText("Not reported")).length).toBeGreaterThan(0);
+    expect(screen.getByText(/A current balance has not been reported/)).toBeInTheDocument();
+    expect(screen.getByText("Test sponsor")).toBeInTheDocument();
+  });
+  it("records an offer once and clearly distinguishes it from a payment", async () => {
+    auth.isAuthenticated = true;
+    const pledge = vi.spyOn(contributionsApi, "pledge").mockResolvedValue({ id: "offer", amount_usd: 25, frequency: "monthly", status: "recorded" });
+    const user = userEvent.setup();
+    page(<Support />, "/support?contribute=1");
+    await user.clear(screen.getByLabelText("Amount (USD)"));
+    await user.type(screen.getByLabelText("Amount (USD)"), "25");
+    await user.clear(screen.getByLabelText("Contact email"));
+    await user.type(screen.getByLabelText("Contact email"), "test@example.org");
+    await user.click(screen.getByRole("button", { name: "Record contribution interest" }));
+    expect(await screen.findByText(/No payment has been taken/)).toBeInTheDocument();
+    expect(pledge).toHaveBeenCalledOnce();
+    expect(pledge.mock.calls[0][0]).toEqual(expect.objectContaining({ amount_usd: 25, frequency: "monthly" }));
+  });
+});
+
+describe("Studio", () => {
+  it("offers the three ways to contribute without fetching a signed-out user's evaluations", async () => {
+    page(<Studio />, "/studio");
+    expect(await screen.findByText("Sign in to create an evaluation")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Test a prompt or skill/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Add a useful test case/ })).toBeInTheDocument();
+    expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
+  });
+  it("saves same-language Q&A and preserves independent participation and result access", async () => {
+    auth.isAuthenticated = true;
+    const save = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+    const onSaved = vi.fn();
+    const user = userEvent.setup();
+    page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
+    await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
+    await user.selectOptions(screen.getByLabelText("Who can vote and contribute?"), "team");
+    await user.click(screen.getByRole("button", { name: "Save evaluation draft" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ input_language: "en", output_language: "en", methods: ["human"], participant_access: "team", result_visibility: "public" }));
+    expect(onSaved).toHaveBeenCalledWith(managed);
+  });
+  it("submits a multiline question and its private reference as one JSONL case", async () => {
+    auth.isAuthenticated = true;
+    const add = vi.spyOn(contributionsApi, "addContribution").mockResolvedValue({ id: "case", evaluation_id: managed.id, status: "pending", created_at: "2026-01-01T00:00:00Z" });
+    const user = userEvent.setup();
+    page(<TestCasesPanel evaluation={managed} />);
+    await user.type(screen.getByLabelText("Input or question"), "First part\nSecond part");
+    await user.type(screen.getByLabelText("Reference answer (optional)"), "Source human answer");
+    await user.click(screen.getByRole("button", { name: "Submit for review" }));
+    await waitFor(() => expect(add).toHaveBeenCalledOnce());
+    const form = add.mock.calls[0][1];
+    const text = await blobText(form.get("file") as Blob);
+    expect(text.trim().split("\n")).toHaveLength(1);
+    expect(JSON.parse(text)).toEqual(expect.objectContaining({ input: "First part\nSecond part", reference: "Source human answer" }));
+    expect(await screen.findByText("Your contribution has been submitted for review.")).toBeInTheDocument();
+  });
+  it("does not offer a contribution form to a nonmember of a team evaluation", async () => {
+    page(<TestCasesPanel evaluation={{ ...managed, can_manage: false, can_participate: false, participant_access: "team" }} />);
+    expect(await screen.findByText(/Contributions are limited to this evaluation’s team/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Input or question")).not.toBeInTheDocument();
+  });
+});

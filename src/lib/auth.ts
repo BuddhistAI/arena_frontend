@@ -5,7 +5,7 @@ let getAccessTokenSilently: (() => Promise<string>) | null = null;
  * Sets the auth token getter function that all API modules will use
  * This should be called once from AuthWrapper when the user is authenticated
  */
-export const setAuthTokenGetter = (tokenGetter: () => Promise<string>) => {
+export const setAuthTokenGetter = (tokenGetter: (() => Promise<string>) | null) => {
   getAccessTokenSilently = tokenGetter;
 };
 
@@ -25,15 +25,22 @@ export const getAuthHeaders = async (
   if (contentType === "json") {
     headers["Content-Type"] = "application/json";
   }
-  //get access token from local storage
-  const token = localStorage.getItem("access_token");
-  if (includeAuth && token) {
-    try {
-      headers.Authorization = `Bearer ${token}`;
-    } catch (error) {
-      console.error("Error getting access token:", error);
-      // Don't include auth header if token retrieval fails
+  if (includeAuth) {
+    let token = localStorage.getItem("access_token");
+    if (getAccessTokenSilently) {
+      try {
+        token = await getAccessTokenSilently();
+        if (token) {
+          localStorage.setItem("access_token", token);
+          localStorage.setItem("auth_token", token);
+        }
+      } catch {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("auth_token");
+        throw new Error("Your session has expired. Please sign in again.");
+      }
     }
+    if (token) headers.Authorization = `Bearer ${token}`;
   }
 
   return headers;

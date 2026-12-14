@@ -1,11 +1,12 @@
-For admins. Open **Create Challenge** in the Admin part of the sidebar.
+For the contributor workflow, open **Studio** and choose **Script scoring**. The form below describes the existing administrative benchmark tool, which remains available under **Administration → Create script benchmark**.
+
 
 ### The form
 
 | Field | What it is |
 |---|---|
 | **Title** | Shown everywhere and used for the Challenge Repo's name. It must be unique. |
-| **Category** | Groups Challenges on Benchmark Eval. You can create a new category from the form. |
+| **Category** | Groups script-scored benchmarks by task. You can create a new category from the form. |
 | **Image URL**, **Description** | Shown on the Challenge's page. |
 | **Status** | Active, Upcoming or Completed. |
 | **Scorer** | The metric the Challenge is ranked by. The list comes from buddhist-eval; see Scorers. |
@@ -26,4 +27,6 @@ The first Submission **Locks** the Challenge. After that, the Scorer, its parame
 
 ### Publishing
 
-A background job, the Sync Worker, publishes the Challenge's public material to its **Challenge Repo** on GitHub: `challenge.json`, the README, the Inputs, a sample Predictions File and every scored Submission's Artifact. It copies one way only, from the platform to GitHub, so edits made directly in the repo are overwritten. Deleting a Challenge archives its repo.
+For legacy public Challenges, a background job, the Sync Worker, publishes the Challenge's public material to its **Challenge Repo** on GitHub: `challenge.json`, the README, the Inputs, a sample Predictions File and every scored Submission's Artifact. It copies one way only, from the platform to GitHub, so edits made directly in the repo are overwritten. Deleting a Challenge archives its repo.
+
+Studio-managed evaluations use their own access and review settings. They are not automatically mirrored to public GitHub repositories.

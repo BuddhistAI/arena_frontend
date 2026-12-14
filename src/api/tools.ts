@@ -1,5 +1,5 @@
 // API Base URL
-const API_BASE_URL = import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+import { API_BASE_URL } from "./base";
 
 // Types for tools API
 export interface Tool {

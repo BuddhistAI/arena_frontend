@@ -1,0 +1,40 @@
+## Create an evaluation in Studio
+
+Sign in and open **Studio → Create an evaluation**. Choose a task, input and output languages, and any context tags. Write the instruction the models should follow, or import a skill. Choose which methods this evaluation will use.
+
+Save a draft while you prepare the setup. Publishing makes the configured evaluation available according to its access settings. For voting, you need a model pool with at least two models. Script scoring also needs a valid benchmark and scorer.
+
+### Keep participation and results separate
+
+- **Public participation** lets signed-in users contribute to the evaluation.
+- **Team participation** limits it to the evaluation owner and added evaluators, with administrator oversight.
+- **Public results** makes its measured rankings discoverable.
+- **Team results** keeps the results available to the authorized team.
+
+Add evaluators by the username or email associated with an existing account. They need to have signed in once before they can be added. Adding a member grants access; it does not send an invitation email.
+
+### Improve a benchmark
+
+Open an evaluation in Studio and contribute a single test case or a supported case file. Give enough context to explain what the case is testing. The owner reviews the contribution before it becomes part of an accepted dataset version.
+
+References and expected answers are restricted. Public dataset downloads contain inputs, not private reference answers. A scored benchmark is locked after its first submission: later contributions must not silently change the test material behind existing rankings. Prepare a new version or evaluation when the fixed benchmark needs to change.
+
+### Run AI voting
+
+Select the models, judges, rubric, accepted test material, and run limits. Starting a run queues real inference work when a configured worker is available. Model and judge calls consume inference credits.
+
+The run records its configuration, dataset version, progress, comparison outcomes, explanations, and measured usage. Human votes and AI votes remain separate. A queued, failed, cancelled, or incomplete run must not be read as a completed benchmark.
+
+A run's budget is an execution guard, not a quoted invoice. Providers can report usage only after a call completes; inspect the recorded usage and any limitations before planning a larger batch.
+
+### Reuse and improve skills
+
+A recommendation is useful when you can reproduce its setup. Follow the **Get skill** or **Get setup** action where an evaluated artifact is available, and check its instructions and version.
+
+For optimization workflows, open [Resources: GEPA](/resources?type=guides&q=GEPA). Keep development examples separate from held-out evaluation examples. Optimizing on the same cases used to report a ranking can overstate how well a skill will work on new material.
+
+### Share resources and support
+
+Suggest a project, dataset, tool, skill, or guide from **Resources**. Suggestions are saved for review before they appear publicly. Use a direct project or documentation link and describe what is available.
+
+**Support** distinguishes recurring commitments, a dated budget report, and proposed contributions. An allocation such as $100 per month is not necessarily the balance remaining today. Funding offers are recorded for follow-up; entering an amount does not charge you.

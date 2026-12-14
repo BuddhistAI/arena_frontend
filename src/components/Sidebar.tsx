@@ -1,24 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Trophy,
-  BarChart3,
-  ChevronLeft,
-  ChevronRight,
-  User,
-  LogOut,
-  Settings,
-  FileText,
-  ChevronDown,
-  ChevronUp,
-  Sun,
-  Moon,
-  Monitor,
-  MessageCircle,
-  Plus,
-  Swords,
-  ListChecks,
-  BookOpen,
+  Search, Vote, BarChart3, FlaskConical, Library, Heart, BookOpen,
+  ChevronLeft, ChevronRight, User, LogOut, Settings, FileText,
+  Sun, Moon, Monitor, ShieldCheck, X,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
@@ -33,563 +18,107 @@ interface SidebarProps {
   onCloseMobileMenu?: () => void;
 }
 
-interface NavigationItem {
-  label: string;
-  path?: string;
-  href?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  isActive: () => boolean;
-  activeClasses: string;
-  tooltip: string;
-  isExternal?: boolean;
-}
+const primaryNavigation = [
+  { label: "Find AI", path: "/find", icon: Search, matches: (path: string) => path === "/" || path === "/find" },
+  { label: "Evaluate AI", path: "/evaluate", icon: Vote, matches: (path: string) => ["/evaluate", "/arena", "/benchmark_eval", "/benchmarks"].includes(path) },
+  { label: "Leaderboards", path: "/leaderboards", icon: BarChart3, matches: (path: string) => path.startsWith("/leaderboard") },
+  { label: "Studio", path: "/studio", icon: FlaskConical, matches: (path: string) => path.startsWith("/studio") || path.startsWith("/admin") || path.startsWith("/submit/") },
+  { label: "Resources", path: "/resources", icon: Library, matches: (path: string) => path === "/resources" || path === "/directory" },
+];
+const secondaryNavigation = [
+  { label: "Support", path: "/support", icon: Heart },
+  { label: "Docs", path: "/docs", icon: BookOpen },
+];
 
-interface UserMenuItem {
-  label: string;
-  path: string;
-  icon: React.ComponentType<{ className?: string }>;
-  tooltip: string;
-}
-
-const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMobileMenu }: SidebarProps) => {
+export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = false, onCloseMobileMenu }: SidebarProps) {
+  const { pathname } = useLocation();
   const { t } = useTranslation();
-  const location = useLocation();
-  const {
-    user: auth0User,
-    loginWithRedirect,
-    logout,
-    isAuthenticated,
-    isLoading,
-  } = useAuth0();
-  const { theme, setTheme } = useTheme();
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-
-  // Fetch additional user data from our API
+  const { user: auth0User, loginWithRedirect, logout, isAuthenticated, isLoading } = useAuth0();
   const { data: currentUserData } = useCurrentUser();
-  const user = currentUserData?.data || auth0User; // Fallback to Auth0 user if API user not available
+  const { theme, setTheme } = useTheme();
+  const panel = useRef<HTMLElement>(null);
+  const user = isAuthenticated ? currentUserData?.data || auth0User : undefined;
+  const expanded = isOpen || isMobileMenuOpen;
+  const themes = ["light", "dark", "system"] as const;
+  const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
 
-  const isActivePath = (path: string) => {
-    return location.pathname === path;
-  };
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(panel.current?.querySelectorAll<HTMLElement>(
+      'a[href],button:not([disabled]),summary,select,input,[tabindex="0"]',
+    ) || []).filter(element => element.getClientRects().length > 0);
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCloseMobileMenu?.();
+      if (event.key !== "Tab") return;
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); previous?.focus(); };
+  }, [isMobileMenuOpen, onCloseMobileMenu]);
 
-  const isLeaderboardPath = () => {
-    return (
-      location.pathname.startsWith("/leaderboard") ||
-      location.pathname === "/leaderboards"
-    );
-  };
-
-  // Navigation configuration
-  const navigationItems: NavigationItem[] = [
-    {
-      label: "Human Eval",
-      path: "/arena",
-      href: undefined,
-      icon: MessageCircle,
-      isActive: () => isActivePath("/arena") || isActivePath("/"),
-      activeClasses: "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border-l-4 border-blue-600 dark:border-blue-400",
-      tooltip: "Human Eval",
-      isExternal: false,
-    },
-    {
-      label: t('navigation.benchmark_eval'),
-      path: "/benchmark_eval",
-      href: undefined,
-      icon: Trophy,
-      isActive: () => isActivePath("/benchmark_eval"),
-      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
-      tooltip: t('navigation.benchmark_eval'),
-      isExternal: false,
-    },
-    {
-      label: t('navigation.leaderboards'),
-      path: "/leaderboards",
-      href: undefined,
-      icon: BarChart3,
-      isActive: () => isLeaderboardPath(),
-      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
-      tooltip: t('navigation.leaderboards'),
-      isExternal: false,
-    },
-    {
-      label: t('navigation.docs'),
-      path: "/docs",
-      href: undefined,
-      icon: BookOpen,
-      isActive: () => location.pathname.startsWith("/docs"),
-      activeClasses: "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border-l-4 border-blue-600 dark:border-blue-400",
-      tooltip: t('navigation.docs'),
-      isExternal: false,
-    },
-  ];
-
-  // Admin navigation items
-  const adminItems: NavigationItem[] = [
-    {
-      label: t('navigation.createChallenge'),
-      path: "/admin/create-challenge",
-      href: undefined,
-      icon: Plus,
-      isActive: () => isActivePath("/admin/create-challenge"),
-      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
-      tooltip: t('navigation.createChallenge'),
-      isExternal: false,
-    },
-    {
-      label: t('navigation.arenaChallenges'),
-      path: "/admin/arena-challenges",
-      href: undefined,
-      icon: Swords,
-      isActive: () => location.pathname.startsWith("/admin/arena-challenges"),
-      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
-      tooltip: t('navigation.arenaChallenges'),
-      isExternal: false,
-    },
-    {
-      label: t('navigation.arenaBattles'),
-      path: "/admin/arena-battles",
-      href: undefined,
-      icon: ListChecks,
-      isActive: () => isActivePath("/admin/arena-battles"),
-      activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
-      tooltip: t('navigation.arenaBattles'),
-      isExternal: false,
-    },
-  ];
-
-  // User menu items for collapsed state
-  const userMenuItems: UserMenuItem[] = [
-    {
-      label: t('navigation.profile'),
-      path: "/profile",
-      icon: User,
-      tooltip: t('navigation.profile'),
-    },
-    {
-      label: t('navigation.mySubmissions'), 
-      path: "/my-submissions",
-      icon: FileText,
-      tooltip: t('navigation.mySubmissions'),
-    },
-    {
-      label: t('navigation.settings'),
-      path: "/settings", 
-      icon: Settings,
-      tooltip: t('navigation.settings'),
-    },
-  ];
-
-  const handleLogin = () => {
-    loginWithRedirect();
-  };
-
-  const handleLogout = () => {
-    logout({
-      logoutParams: {
-        returnTo: window.location.origin,
-      },
-    });
-  };
-
-  const getThemeIcon = (themeOption: string) => {
-    switch (themeOption) {
-      case "light":
-        return <Sun className="w-3 h-3" />;
-      case "dark":
-        return <Moon className="w-3 h-3" />;
-      case "system":
-        return <Monitor className="w-3 h-3" />;
-      default:
-        return <Sun className="w-3 h-3" />;
-    }
-  };
-
-  const themeOptions: Array<"light" | "dark" | "system"> = ["light", "dark", "system"];
-
-  const cycleTheme = () => {
-    const nextIndex = (themeOptions.indexOf(theme) + 1) % themeOptions.length;
-    setTheme(themeOptions[nextIndex]);
-  };
-
-  const getThemeLabel = (themeOption: string) => {
-    switch (themeOption) {
-      case "light":
-        return t('settings.light');
-      case "dark":
-        return t('settings.dark');
-      case "system":
-        return t('settings.system');
-      default:
-        return t('settings.light');
-    }
-  };
+  const linkClass = (active: boolean) => `flex items-center gap-3 rounded-xl ${expanded ? "px-3 py-3" : "p-3 justify-center"} text-sm font-medium transition-colors ${active
+    ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"
+    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"}`;
 
   return (
-    <div
-      className={`${
-        isOpen ? "w-64" : "w-16"
-      } bg-white dark:bg-neutral-800 dark:text-neutral-100 shadow-lg border-r border-neutral-200 dark:border-neutral-700 h-screen overflow-y-auto transition-all duration-300 flex flex-col fixed top-0 left-0 z-30 ${
-        isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-      }`}
-    >
-      {/* Header with Logo and Toggle Button */}
-      <div
-        className={`flex items-center ${
-          isOpen ? "justify-between" : "justify-center"
-        } p-4 border-b border-neutral-200 dark:border-neutral-700`}
-      >
-        {isOpen ? (
-          <>
-            <Link to="/" className="flex items-center space-x-3 flex-col">
-               <img src="/logo.png" alt="Buddhist AI Arena" className="w-14 h-14 mix-blend-multiply dark:invert dark:mix-blend-screen" />
-              <span className="text-xl font-bold text-neutral-700 dark:text-neutral-100">
-                {import.meta.env.VITE_APP_NAME || "Buddhist AI Arena"}
-              </span>
+    <aside ref={panel} id="app-sidebar" aria-label="Application navigation"
+      className={`fixed inset-y-0 left-0 z-40 ${expanded ? "w-64" : "w-16"} ${isMobileMenuOpen ? "flex" : "hidden lg:flex"} flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 transition-[width] duration-200`}>
+      <div className={`flex min-h-24 items-center ${expanded ? "justify-between px-5" : "justify-center px-2"}`}>
+        <Link to="/find" onClick={onCloseMobileMenu} className="flex min-w-0 items-center gap-3" aria-label="Buddhist AI home">
+          <img src="/logo.png" alt="" className={`${expanded ? "h-10 w-10" : "h-9 w-9"} object-contain dark:invert`} />
+          {expanded && <span className="leading-tight"><span className="block text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">Buddhist AI</span><span className="mt-1 block text-[10px] font-semibold tracking-[.22em] text-neutral-500">ARENA</span></span>}
+        </Link>
+        {expanded && <button type="button" onClick={onCloseMobileMenu} className="p-2 lg:hidden text-neutral-500" aria-label="Close navigation"><X size={20} /></button>}
+        {expanded && onToggle && <button type="button" onClick={onToggle} className="hidden p-1 lg:block text-neutral-400 hover:text-neutral-800 dark:hover:text-white" aria-label="Collapse navigation"><ChevronLeft size={16} /></button>}
+      </div>
+      {!expanded && onToggle && <button type="button" onClick={onToggle} className="mx-auto mb-3 p-2 text-neutral-500" aria-label="Expand navigation"><ChevronRight size={16} /></button>}
+      <div className={`flex-1 overflow-y-auto ${expanded ? "px-4" : "px-1"}`}>
+        <nav aria-label="Main navigation" className="space-y-1">
+          {primaryNavigation.map(({ label, path, icon: Icon, matches }) => (
+            <Link key={path} to={path} onClick={onCloseMobileMenu} className={linkClass(matches(pathname))} aria-current={matches(pathname) ? "page" : undefined} title={expanded ? undefined : label}>
+              <Icon size={19} className="shrink-0" aria-hidden="true" />{expanded && label}
             </Link>
-            {/* Toggle button */}
-            {onToggle && (
-              <button
-                onClick={onToggle}
-                className="p-1 text-neutral-400 hidden md:block dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 rounded-md transition-colors duration-200"
-                title={t('sidebar.collapseSidebar')}
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
-          </>
-        ) : (
-          /* Collapsed state - just logo and toggle */
-          <div className="flex flex-col items-center space-y-2">
-            {onToggle && (
-              <button
-                onClick={onToggle}
-                className="p-1 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 rounded-md transition-colors duration-200"
-                title={t('sidebar.expandSidebar')}
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-          </div>
-        )}
+          ))}
+        </nav>
+        {expanded && user?.role === "admin" && <details className="mt-7 text-sm text-neutral-500 dark:text-neutral-400">
+          <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-neutral-50 dark:hover:bg-neutral-800"><ShieldCheck size={16} />Administration</summary>
+          <nav aria-label="Administration" className="mt-1 space-y-1 pl-2">
+            <Link className={linkClass(pathname === "/admin/arena-challenges")} to="/admin/arena-challenges" onClick={onCloseMobileMenu}>Manage evaluations</Link>
+            <Link className={linkClass(pathname === "/admin/arena-battles")} to="/admin/arena-battles" onClick={onCloseMobileMenu}>Review battles</Link>
+            <Link className={linkClass(pathname === "/admin/create-challenge")} to="/admin/create-challenge" onClick={onCloseMobileMenu}>Create script benchmark</Link>
+          </nav>
+        </details>}
       </div>
-
-      {/* Navigation */}
-      <div className="p-4">
-        {isOpen && (
-          <h2 className="text-sm font-semibold text-neutral-500 dark:text-neutral-200 uppercase tracking-wider mb-4">
-            {t('sidebar.navigation')}
-          </h2>
-        )}
-
-        <div
-          className={`${
-            isOpen ? "space-y-2" : "space-y-3 flex flex-col items-center"
-          }`}
-        >
-          {navigationItems.map((item) => {
-            const IconComponent = item.icon;
-            const isActiveItem = item.isActive();
-            const baseClasses = `flex items-center rounded-lg text-sm font-medium transition-colors duration-200 ${
-              isOpen ? "px-3 py-2" : "p-2 justify-center"
-            }`;
-            const stateClasses = isActiveItem
-              ? item.activeClasses
-              : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700";
-
-            if (item.isExternal) {
-              return (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${baseClasses} ${stateClasses}`}
-                  title={isOpen ? "" : item.tooltip}
-                  onClick={onCloseMobileMenu}
-                >
-                  <IconComponent className={`w-4 h-4 ${isOpen ? "mr-3" : ""}`} />
-                  {isOpen && item.label}
-                </a>
-              );
-            }
-
-            return (
-              <Link
-                key={item.label}
-                to={item.path!}
-                className={`${baseClasses} ${stateClasses}`}
-                title={isOpen ? "" : item.tooltip}
-                onClick={onCloseMobileMenu}
-              >
-                <IconComponent className={`w-4 h-4 ${isOpen ? "mr-3" : ""}`} />
-                {isOpen && (
-                  <div className="flex items-center justify-between w-full">
-                    <span>{item.label}</span>
-                  </div>
-                )}
-              </Link>
-            );
-          })}
+      <div className={`${expanded ? "px-4" : "px-1"} pb-4 pt-4`}>
+        <nav aria-label="Help and support" className="mb-4 space-y-1">
+          {secondaryNavigation.map(({ label, path, icon: Icon }) => <Link key={path} to={path} onClick={onCloseMobileMenu} className={linkClass(pathname === path)} aria-current={pathname === path ? "page" : undefined} title={expanded ? undefined : label}><Icon size={18} aria-hidden="true" />{expanded && label}</Link>)}
+        </nav>
+        <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
+          <div className={`mb-3 flex items-center ${expanded ? "justify-between gap-2 px-2" : "justify-center"}`}>
+            {expanded && <LanguageSwitcher variant="toggle" />}
+            <button type="button" onClick={() => setTheme(themes[(themes.indexOf(theme) + 1) % themes.length])} className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800" aria-label={`Theme: ${theme}. Switch theme.`} title={`Theme: ${theme}`}><ThemeIcon size={17} /></button>
+          </div>
+          {isAuthenticated ? <details className="group">
+            <summary className={`flex cursor-pointer list-none items-center gap-2 rounded-xl p-2 text-sm text-neutral-800 hover:bg-neutral-50 dark:text-neutral-100 dark:hover:bg-neutral-800 ${expanded ? "" : "justify-center"}`} title={expanded ? undefined : "Account"}>
+              {user?.picture ? <img src={user.picture} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600"><User size={17} /></span>}
+              {expanded && <span className="truncate font-medium">{user?.name || user?.email || "Your account"}</span>}
+            </summary>
+            <div className="mt-2 space-y-1">
+              {[{ to: "/profile", icon: User, label: t("navigation.profile") }, { to: "/my-submissions", icon: FileText, label: t("navigation.mySubmissions") }, { to: "/settings", icon: Settings, label: t("navigation.settings") }].map(({ to, icon: Icon, label }) => <Link key={to} to={to} onClick={onCloseMobileMenu} className={linkClass(pathname === to)} title={expanded ? undefined : label}><Icon size={16} />{expanded && label}</Link>)}
+              <button type="button" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })} className={`${linkClass(false)} w-full`} title={expanded ? undefined : t("auth.signOut")}><LogOut size={16} />{expanded && t("auth.signOut")}</button>
+            </div>
+          </details> : <button type="button" disabled={isLoading} onClick={() => loginWithRedirect({ appState: { returnTo: `${window.location.pathname}${window.location.search}` } })} className={`flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60 ${expanded ? "px-4 py-2.5 text-sm font-medium" : "p-3"}`} aria-label="Sign in to contribute"><User size={17} />{expanded && (isLoading ? "Loading…" : "Sign in to contribute")}</button>}
         </div>
       </div>
-
-      {/* Admin Section */}
-      {isAuthenticated && user?.role === "admin" && (
-        <div className="p-4 border-t border-neutral-200 dark:border-neutral-700">
-          {isOpen && (
-            <h2 className="text-sm font-semibold text-neutral-500 dark:text-neutral-200 uppercase tracking-wider mb-4">
-              {t('sidebar.admin')}
-            </h2>
-          )}
-
-          <div
-            className={`${
-              isOpen ? "space-y-2" : "space-y-3 flex flex-col items-center"
-            }`}
-          >
-            {adminItems.map((item) => {
-              const IconComponent = item.icon;
-              const isActiveItem = item.isActive();
-              const baseClasses = `flex items-center rounded-lg text-sm font-medium transition-colors duration-200 ${
-                isOpen ? "px-3 py-2" : "p-2 justify-center"
-              }`;
-              const stateClasses = isActiveItem
-                ? item.activeClasses
-                : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700";
-
-              return (
-                <Link
-                  key={item.label}
-                  to={item.path!}
-                  className={`${baseClasses} ${stateClasses}`}
-                  title={isOpen ? "" : item.tooltip}
-                  onClick={onCloseMobileMenu}
-                >
-                  <IconComponent className={`w-4 h-4 ${isOpen ? "mr-3" : ""}`} />
-                  {isOpen && item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-      
-      {/* Bottom Section: User */}
-      <div
-        className={`mt-auto  border-t border-neutral-200 dark:border-neutral-700 ${
-          isOpen ? "p-4" : "p-2"
-        }`}
-      >
-        {isLoading && (
-          /* Loading State */
-          <div
-            className={`flex items-center ${
-              isOpen ? "space-x-3" : "justify-center"
-            }`}
-          >
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-            {isOpen && (
-              <span className="text-sm text-neutral-500 dark:text-neutral-200">
-                {t('common.loading')}
-              </span>
-            )}
-          </div>
-        )}
-        {!isLoading && isAuthenticated && (
-          /* Authenticated User */
-          <div className="space-y-2">
-            <button
-              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className={`w-full flex items-center ${
-                isOpen ? "justify-between" : "justify-center"
-              } p-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200`}
-            >
-              <div className={`flex items-center ${isOpen ? "space-x-3" : ""}`}>
-                {user?.picture ? (
-                  <img
-                    className="w-6 h-6 rounded-full object-cover"
-                    src={user.picture}
-                    alt={user.name || "User avatar"}
-                  />
-                ) : (
-                  <div className="w-6 h-6 bg-neutral-300 dark:bg-neutral-600 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-neutral-600 dark:text-neutral-200" />
-                  </div>
-                )}
-                {isOpen && (
-                  <span className="font-medium truncate text-neutral-700 dark:text-neutral-100">
-                    {user?.name || user?.email || "User"}
-                  </span>
-                )}
-              </div>
-              {isOpen &&
-                (isUserMenuOpen ? (
-                  <ChevronUp className="w-4 h-4 text-neutral-500 dark:text-neutral-200" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-neutral-500 dark:text-neutral-200" />
-                ))}
-            </button>
-
-            {/* User Menu Dropdown */}
-            {isUserMenuOpen && isOpen && (
-              <div className="space-y-1 pl-2">
-                {userMenuItems.map((item) => {
-                  const IconComponent = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      to={item.path}
-                      className="flex items-center px-3 py-2 text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        onCloseMobileMenu?.();
-                      }}
-                    >
-                      <IconComponent className="w-3 h-3 mr-2" />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-
-                {/* Theme Selector */}
-                <div className="px-3 py-1">
-                  <div className="text-xs font-medium text-neutral-500 dark:text-neutral-200 mb-1">
-                    {t('sidebar.theme')}
-                  </div>
-                  <div className="space-y-1">
-                    {["light", "dark", "system"].map((themeOption) => (
-                      <button
-                        key={themeOption}
-                        onClick={() =>
-                          setTheme(themeOption as "light" | "dark" | "system")
-                        }
-                        className={`flex items-center w-full px-2 py-1 text-xs rounded transition-colors duration-200 ${
-                          theme === themeOption
-                            ? "bg-primary-100 dark:bg-primary-800/30 text-primary-700 dark:text-primary-300"
-                            : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-700"
-                        }`}
-                      >
-                        <span className="mr-2">
-                          {getThemeIcon(themeOption)}
-                        </span>
-                        {getThemeLabel(themeOption)}
-                        {theme === themeOption && (
-                          <span className="ml-auto text-primary-600 dark:text-primary-400">
-                            ✓
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Language Selector */}
-                <div className="px-3 py-1">
-                  <div className="text-xs font-medium text-neutral-500 dark:text-neutral-200 mb-1">
-                    {t('settings.language')}
-                  </div>
-                  <LanguageSwitcher variant="toggle" className="w-full" />
-                </div>
-
-                <div className="h-px bg-neutral-200 dark:bg-neutral-600 mx-3 my-1" />
-
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center w-full px-3 py-2 text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                >
-                  <LogOut className="w-3 h-3 mr-2" />
-                  {t('auth.signOut')}
-                </button>
-              </div>
-            )}
-
-            {/* Collapsed state - show tooltip menu items */}
-            {!isOpen && (
-              <div className="space-y-1 flex flex-col items-center">
-                {userMenuItems.map((item) => {
-                  const IconComponent = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      to={item.path}
-                      className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                      title={item.tooltip}
-                      onClick={onCloseMobileMenu}
-                    >
-                      <IconComponent className="w-4 h-4" />
-                    </Link>
-                  );
-                })}
-                <button
-                  onClick={cycleTheme}
-                  className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                  title={t('sidebar.currentTheme', { theme: getThemeLabel(theme) })}
-                >
-                  {getThemeIcon(theme)}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                  title={t('auth.signOut')}
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-        {!isLoading && !isAuthenticated && (
-          /* Signed out: theme switch + Sign In button */
-          <div className={isOpen ? "space-y-3" : "space-y-1 flex flex-col items-center"}>
-            {isOpen ? (
-              <div>
-                <div className="text-xs font-medium text-neutral-500 dark:text-neutral-200 mb-1">
-                  {t('sidebar.theme')}
-                </div>
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-900">
-                  {themeOptions.map((themeOption) => (
-                    <button
-                      key={themeOption}
-                      onClick={() => setTheme(themeOption)}
-                      aria-pressed={theme === themeOption}
-                      title={getThemeLabel(themeOption)}
-                      className={`flex items-center justify-center gap-1 min-w-0 px-1.5 py-1.5 text-xs rounded-md transition-colors duration-200 ${
-                        theme === themeOption
-                          ? "bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm"
-                          : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200"
-                      }`}
-                    >
-                      {getThemeIcon(themeOption)}
-                      <span className="truncate">{getThemeLabel(themeOption)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={cycleTheme}
-                className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg transition-colors duration-200"
-                title={t('sidebar.currentTheme', { theme: getThemeLabel(theme) })}
-              >
-                {getThemeIcon(theme)}
-              </button>
-            )}
-            <button
-              onClick={handleLogin}
-              className={`w-full ${
-                isOpen
-                  ? "px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 dark:bg-neutral-600 dark:hover:bg-neutral-500"
-                  : "p-2 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg"
-              } transition-colors duration-200 font-medium`}
-              title={isOpen ? "" : t('auth.signIn')}
-            >
-              {isOpen ? t('auth.signIn') : <User className="w-4 h-4" />}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    </aside>
   );
-};
-
-export default Sidebar;
+}

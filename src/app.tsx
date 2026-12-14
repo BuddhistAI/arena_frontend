@@ -1,43 +1,89 @@
 import { useState, lazy, Suspense, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 
 import Sidebar from "./components/Sidebar";
 import { ToastProvider } from "./components/ToastContainer";
-import Home from "./pages/Home";
-import Arena from "./pages/Arena";
-import Leaderboard from "./pages/Leaderboard";
-import Leaderboards from "./pages/Leaderboards";
-import LeaderboardEmbed from "./pages/LeaderboardEmbed";
-import Submission from "./pages/Submission";
-import SubmissionDetail from "./pages/SubmissionDetail";
+
+
+
+
+
+
+
 import { SUBMISSION_DETAIL_ROUTE } from "./utils/submissionPath";
-import Profile from "./pages/Profile";
-import MySubmissions from "./pages/MySubmissions";
-import Settings from "./pages/Settings";
-import CreateChallenge from "./pages/CreateChallenge";
-import EditChallenge from "./pages/EditChallenge";
-import AdminArenaChallenges from "./pages/AdminArenaChallenges";
-import AdminArenaChallengeNew from "./pages/AdminArenaChallengeNew";
-import AdminArenaTryPrompt from "./pages/AdminArenaTryPrompt";
-import AdminArenaChallengeSection from "./pages/AdminArenaChallengeSection";
-import AdminArenaBattles from "./pages/AdminArenaBattles";
-import Docs from "./pages/Docs";
+
+
+
+
+
+
+
+
+
+
+
+import FindAI from "./pages/FindAI";
+
+
+
+
+
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
 import { useTokenExpiration } from "./hooks/useTokenExpiration";
 import { useTranslation } from "react-i18next";
 
+const Home = lazy(() => import("./pages/Home"));
+const Arena = lazy(() => import("./pages/Arena"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Leaderboards = lazy(() => import("./pages/Leaderboards"));
+const LeaderboardEmbed = lazy(() => import("./pages/LeaderboardEmbed"));
+const Submission = lazy(() => import("./pages/Submission"));
+const SubmissionDetail = lazy(() => import("./pages/SubmissionDetail"));
+const Profile = lazy(() => import("./pages/Profile"));
+const MySubmissions = lazy(() => import("./pages/MySubmissions"));
+const Settings = lazy(() => import("./pages/Settings"));
+const CreateChallenge = lazy(() => import("./pages/CreateChallenge"));
+const EditChallenge = lazy(() => import("./pages/EditChallenge"));
+const AdminArenaChallenges = lazy(() => import("./pages/AdminArenaChallenges"));
+const AdminArenaChallengeNew = lazy(() => import("./pages/AdminArenaChallengeNew"));
+const AdminArenaTryPrompt = lazy(() => import("./pages/AdminArenaTryPrompt"));
+const AdminArenaChallengeSection = lazy(() => import("./pages/AdminArenaChallengeSection"));
+const AdminArenaBattles = lazy(() => import("./pages/AdminArenaBattles"));
+const Docs = lazy(() => import("./pages/Docs"));
+const EvaluateAI = lazy(() => import("./pages/EvaluateAI"));
+const PlatformLeaderboards = lazy(() => import("./pages/PlatformLeaderboards"));
+const Studio = lazy(() => import("./pages/Studio"));
+const Resources = lazy(() => import("./pages/Resources"));
+const Support = lazy(() => import("./pages/Support"));
+
 const Login = lazy(() => import("./pages/Login"));
 const Callback = lazy(() => import("./pages/Callback"));
 
 
 const App = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { isAuthenticated, isLoading, getToken } = useAuth();
   const { i18n } = useTranslation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Preserve links shared from the design preview while using real app routes.
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash.startsWith("#/")) return;
+    const legacy = location.hash.slice(1);
+    const [path, query] = legacy.split("?");
+    const aliases: Record<string, string> = { "/benchmarks": "/evaluate", "/directory": "/resources" };
+    const destination = aliases[path] || path;
+    if (["/find", "/evaluate", "/leaderboards", "/studio", "/resources", "/support", "/docs", "/arena"].includes(destination)) {
+      navigate(destination + (query ? `?${query}` : ""), { replace: true });
+    }
+  }, [location.pathname, location.hash, navigate]);
+
+  useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname]);
 
   // Initialize theme system at root level
   useTheme();
@@ -69,7 +115,8 @@ const App = () => {
   }, [isAuthenticated, getToken]);
 
   // Show loading state while auth is initializing
-  if (isLoading) {
+  const isPublicPage = ["/", "/find", "/evaluate", "/leaderboards", "/resources", "/support", "/docs", "/directory", "/benchmarks"].includes(location.pathname);
+  if (isLoading && !isPublicPage) {
     return <FullScreenLoading message="Loading..." />;
   }
   
@@ -91,11 +138,12 @@ const App = () => {
   return (
     <ToastProvider>
       <div className="min-h-screen ">
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <Routes>
           {/* Embed routes - no sidebar */}
           <Route
             path="/embed/leaderboard/:challengeId"
-            element={<LeaderboardEmbed />}
+            element={<Suspense fallback={<FullScreenLoading />}><LeaderboardEmbed /></Suspense>}
           />
 
           {/* Regular app routes - with sidebar */}
@@ -108,6 +156,8 @@ const App = () => {
                   onClick={toggleMobileMenu}
                   className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-white dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-700"
                   aria-label="Toggle mobile menu"
+                  aria-controls="app-sidebar"
+                  aria-expanded={isMobileMenuOpen}
                 >
                   <Menu className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
                 </button>
@@ -138,8 +188,8 @@ const App = () => {
                   } ml-0 h-screen flex flex-col`}
                 >
                   {/* Main Content */}
-                  <main className="flex-1  relative overflow-auto pt-16 lg:pt-0 bg-background">
-                    <Routes>
+                  <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto pt-16 lg:pt-0 bg-background outline-none">
+                    <Suspense fallback={<Loading message="Loading page…" />}><Routes>
                       <Route
                         path="/login"
                         element={
@@ -164,8 +214,14 @@ const App = () => {
                           </Suspense>
                         }
                       />
-                      {/* The home page is Human Eval's list of arenas. */}
-                      <Route path="/" element={<Arena />} />
+                      <Route path="/" element={<FindAI />} />
+                      <Route path="/find" element={<FindAI />} />
+                      <Route path="/evaluate" element={<EvaluateAI />} />
+                      <Route path="/studio" element={<Studio />} />
+                      <Route path="/resources" element={<Resources />} />
+                      <Route path="/support" element={<Support />} />
+                      <Route path="/directory" element={<Navigate to={`/resources${location.search}`} replace />} />
+                      <Route path="/benchmarks" element={<Navigate to={`/evaluate${location.search}`} replace />} />
                       <Route
                         path="/benchmark_eval"
                         element={
@@ -185,6 +241,10 @@ const App = () => {
                       />
                       <Route
                         path="/leaderboards"
+                        element={<PlatformLeaderboards />}
+                      />
+                      <Route
+                        path="/leaderboards/legacy"
                         element={
                           <div className="p-4 lg:p-6">
                             <Leaderboards />
@@ -304,7 +364,8 @@ const App = () => {
                           </div>
                         }
                       />
-                    </Routes>
+                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-3 text-neutral-600">This link may have moved. Find evaluations, rankings, and resources from the navigation.</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">Find AI</a></div>} />
+                    </Routes></Suspense>
                   </main>
                 </div>
               </>

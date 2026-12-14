@@ -6,8 +6,7 @@ import { getAuthHeaders, setAuthTokenGetter } from "../lib/auth";
 export { setAuthTokenGetter };
 
 // API Base URL
-const API_BASE_URL =
-  import.meta.env.VITE_SERVER_URL || "https://eval-api.pecha.tools";
+import { API_BASE_URL } from "./base";
   
 
 // The server refused a profile update: a username that is taken (409) or

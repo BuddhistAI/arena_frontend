@@ -1,0 +1,496 @@
+import { useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  Code2,
+  Cpu,
+  LoaderCircle,
+  Search,
+  Tag,
+  Users,
+  X,
+} from "lucide-react";
+import { platformStyles as s } from "./platformStyles";
+import type {
+  EvaluationMethod,
+  PlatformOptions,
+  ScopeSelection,
+} from "../../types/platform";
+import { methodLabel, platformLanguageName } from "./platformUtils";
+
+export function PlatformPage({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`mx-auto w-full max-w-6xl px-4 py-8 text-neutral-900 sm:px-6 lg:px-8 lg:py-10 dark:text-neutral-100 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function PageHeading({
+  title,
+  description,
+  action,
+  eyebrow,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  eyebrow?: string;
+}) {
+  return (
+    <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
+      <div className="max-w-2xl">
+        {eyebrow && (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-400">
+            {eyebrow}
+          </p>
+        )}
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-3 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+            {description}
+          </p>
+        )}
+      </div>
+      {action && <div className="flex flex-wrap gap-2">{action}</div>}
+    </header>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  icon?: ReactNode;
+}) {
+  return (
+    <section className={`${s.card} px-5 py-12 text-center sm:px-10`}>
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-900/50 dark:text-primary-300">
+        {icon ?? <Search size={23} aria-hidden="true" />}
+      </div>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {description && (
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {description}
+        </p>
+      )}
+      {action && (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          {action}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function QueryState({
+  loading,
+  error,
+  onRetry,
+  children,
+}: {
+  loading: boolean;
+  error?: unknown;
+  onRetry?: () => void;
+  children?: ReactNode;
+}) {
+  if (loading)
+    return (
+      <div
+        role="status"
+        className={`${s.card} flex min-h-40 items-center justify-center gap-3 p-8 text-sm text-neutral-600 dark:text-neutral-400`}
+      >
+        <LoaderCircle className="animate-spin" size={20} aria-hidden="true" />
+        Loading…
+      </div>
+    );
+  if (error)
+    return (
+      <div
+        role="alert"
+        className={`${s.card} flex flex-col gap-3 p-6 sm:flex-row sm:items-center`}
+      >
+        <AlertCircle
+          className="shrink-0 text-red-600 dark:text-red-400"
+          aria-hidden="true"
+        />
+        <div className="flex-1">
+          <h2 className="font-semibold">We couldn’t load this information</h2>
+          <p className={`${s.muted} mt-1`}>
+            {error instanceof Error ? error.message : "Please try again."}
+          </p>
+        </div>
+        {onRetry && (
+          <button type="button" className={s.secondaryButton} onClick={onRetry}>
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  return <>{children}</>;
+}
+
+export function MethodIcon({
+  method,
+  size = 17,
+}: {
+  method: EvaluationMethod;
+  size?: number;
+}) {
+  const Icon = method === "human" ? Users : method === "ai" ? Cpu : Code2;
+  return <Icon size={size} aria-hidden="true" />;
+}
+
+export function MethodTabs({
+  value,
+  onChange,
+  counts,
+}: {
+  value: EvaluationMethod;
+  onChange: (method: EvaluationMethod) => void;
+  counts?: Partial<Record<EvaluationMethod, number>>;
+}) {
+  return (
+    <div
+      className="mb-5 flex flex-wrap gap-1 rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800"
+      role="group"
+      aria-label="Evaluation method"
+    >
+      {(["human", "ai", "script"] as const).map((method) => (
+        <button
+          key={method}
+          type="button"
+          aria-pressed={value === method}
+          onClick={() => onChange(method)}
+          className={`flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${value === method ? "bg-white text-primary-700 shadow-sm dark:bg-neutral-900 dark:text-primary-300" : "text-neutral-600 hover:bg-white/60 dark:text-neutral-400 dark:hover:bg-neutral-900/50"}`}
+        >
+          <MethodIcon method={method} />
+          {methodLabel(method)}
+          {counts?.[method] !== undefined && (
+            <span className="rounded-full bg-neutral-100 px-1.5 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+              {counts[method]}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ContextTagPicker({
+  value,
+  options,
+  onChange,
+  allowCustom = false,
+  label = "Context",
+  disabled = false,
+}: {
+  value: string[];
+  options: string[];
+  onChange: (tags: string[]) => void;
+  allowCustom?: boolean;
+  label?: string;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const tags = [...new Set([...options, ...value])].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const visible = tags.filter((tag) =>
+    tag.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  const proposedTag = query.trim();
+  const canAdd =
+    allowCustom &&
+    proposedTag.length > 0 &&
+    proposedTag.length <= 80 &&
+    !tags.some(
+      (tag) => tag.toLocaleLowerCase() === proposedTag.toLocaleLowerCase(),
+    );
+
+  useEffect(() => {
+    if (!open) return;
+    search.current?.focus();
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  function toggle(tag: string) {
+    onChange(
+      value.includes(tag)
+        ? value.filter((selected) => selected !== tag)
+        : [...value, tag],
+    );
+  }
+
+  function addTag() {
+    if (!canAdd) return;
+    onChange([...value, proposedTag]);
+    setQuery("");
+    search.current?.focus();
+  }
+
+  return (
+    <div ref={root} className="relative min-w-0">
+      <label className={s.label} htmlFor={`${id}-trigger`}>
+        {label}
+      </label>
+      <button
+        ref={trigger}
+        id={`${id}-trigger`}
+        type="button"
+        disabled={disabled}
+        aria-expanded={open}
+        aria-controls={`${id}-panel`}
+        onClick={() => setOpen(!open)}
+        className={`${s.input} flex min-h-11 items-center gap-2 text-left`}
+      >
+        <Tag
+          size={17}
+          className="shrink-0 text-neutral-500"
+          aria-hidden="true"
+        />
+        <span
+          className={`flex-1 truncate ${value.length ? "" : "text-neutral-500"}`}
+        >
+          {value.length
+            ? `${value.length} tag${value.length === 1 ? "" : "s"} selected`
+            : "Tradition, topic or text"}
+        </span>
+        <ChevronDown
+          size={17}
+          className={`shrink-0 text-neutral-500 transition ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <div
+          id={`${id}-panel`}
+          className="absolute right-0 z-30 mt-2 w-full max-w-[calc(100vw-3rem)] rounded-xl border border-neutral-200 bg-white p-4 shadow-xl sm:w-96 dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          <div className="relative">
+            <Search
+              size={17}
+              className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
+              aria-hidden="true"
+            />
+            <input
+              ref={search}
+              type="search"
+              aria-label="Search context tags"
+              autoComplete="off"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && canAdd) {
+                  event.preventDefault();
+                  addTag();
+                }
+              }}
+              placeholder="Search tags, e.g. Madhyamaka"
+              className={`${s.input} pl-9 text-sm`}
+            />
+          </div>
+          <div
+            className="mt-3 flex max-h-64 flex-wrap content-start gap-2 overflow-y-auto py-1"
+            role="group"
+            aria-label="Select context tags"
+          >
+            {visible.map((tag) => {
+              const selected = value.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggle(tag)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${selected ? "border-primary-500 bg-primary-50 text-primary-700 dark:border-primary-400 dark:bg-primary-900/50 dark:text-primary-300" : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"}`}
+                >
+                  {selected && <Check size={14} aria-hidden="true" />}
+                  {tag}
+                </button>
+              );
+            })}
+            {!visible.length && !canAdd && (
+              <p className={`${s.muted} px-1 py-2`}>
+                {query
+                  ? "No matching tags."
+                  : "No context tags have been published yet."}
+              </p>
+            )}
+            {canAdd && (
+              <button
+                type="button"
+                onClick={addTag}
+                className={`${s.textButton} !px-2 !py-1.5`}
+              >
+                Add “{proposedTag}”
+              </button>
+            )}
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3 dark:border-neutral-700">
+            <button
+              type="button"
+              disabled={!value.length}
+              onClick={() => onChange([])}
+              className={`${s.textButton} !px-2 !py-1`}
+            >
+              Clear tags
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                trigger.current?.focus();
+              }}
+              className={`${s.secondaryButton} !px-3 !py-1.5`}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+      {value.length > 0 && (
+        <div
+          className="mt-2 flex flex-wrap gap-1.5"
+          aria-label="Selected context tags"
+        >
+          {value.map((tag) => (
+            <button
+              type="button"
+              key={tag}
+              disabled={disabled}
+              onClick={() => toggle(tag)}
+              aria-label={`Remove ${tag}`}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-primary-900/50 dark:text-primary-300"
+            >
+              <span className="truncate">{tag}</span>
+              <X size={12} className="shrink-0" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ScopeFilters({
+  value,
+  options,
+  onChange,
+}: {
+  value: ScopeSelection;
+  options?: PlatformOptions;
+  onChange: (scope: ScopeSelection) => void;
+}) {
+  const id = useId();
+  const languages = [...(options?.languages ?? [])];
+  for (const code of [value.input_language, value.output_language]) {
+    if (
+      code &&
+      code !== "same" &&
+      !languages.some((language) => language.code === code)
+    )
+      languages.push({ code, label: platformLanguageName(code) });
+  }
+  languages.sort((a, b) => a.label.localeCompare(b.label));
+  return (
+    <section
+      className={`${s.card} mb-5 p-4 sm:p-5`}
+      aria-label="Languages and context"
+    >
+      <div className="grid items-start gap-4 sm:grid-cols-3">
+        <div>
+          <label htmlFor={`${id}-input`} className={s.label}>
+            Input language
+          </label>
+          <select
+            id={`${id}-input`}
+            className={s.input}
+            value={value.input_language}
+            onChange={(event) =>
+              onChange({
+                ...value,
+                input_language: event.target.value,
+                output_language:
+                  !event.target.value && value.output_language === "same"
+                    ? ""
+                    : value.output_language,
+              })
+            }
+          >
+            <option value="">All languages</option>
+            {languages.map(({ code, label }) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`${id}-output`} className={s.label}>
+            Output language
+          </label>
+          <select
+            id={`${id}-output`}
+            className={s.input}
+            value={value.output_language}
+            onChange={(event) =>
+              onChange({ ...value, output_language: event.target.value })
+            }
+          >
+            <option value="">All languages</option>
+            <option value="same" disabled={!value.input_language}>
+              Same as input
+            </option>
+            {languages.map(({ code, label }) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <ContextTagPicker
+          value={value.tags}
+          options={options?.tags ?? []}
+          onChange={(tags) => onChange({ ...value, tags })}
+        />
+      </div>
+    </section>
+  );
+}

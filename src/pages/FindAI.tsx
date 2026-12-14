@@ -1,0 +1,387 @@
+import { useDeferredValue } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  BarChart3,
+  Coins,
+  ExternalLink,
+  Plus,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import {
+  usePlatformEvaluations,
+  usePlatformOptions,
+} from "../hooks/usePlatform";
+import { platformDownloadUrl } from "../api/platform";
+import {
+  EmptyState,
+  MethodIcon,
+  PageHeading,
+  PlatformPage,
+  QueryState,
+  ScopeFilters,
+} from "../components/platform/PlatformUI";
+import { EvaluationDownload } from "../components/platform/EvaluationDownload";
+import { platformStyles as s } from "../components/platform/platformStyles";
+import {
+  applyScopeToParams,
+  createEvaluationLink,
+  evaluationLink,
+  formatCost,
+  formatScore,
+  hasScopeFilters,
+  languageSummary,
+  methodFrom,
+  methodLabel,
+  scopeApiFilters,
+  scopeFromParams,
+  taskLabel,
+} from "../components/platform/platformUtils";
+import type { Evaluation, Recommendation } from "../types/platform";
+
+function RecommendationCard({
+  recommendation,
+  value,
+  evaluation,
+}: {
+  recommendation: Recommendation | null;
+  value?: boolean;
+  evaluation: Evaluation;
+}) {
+  const Icon = value ? Coins : Sparkles;
+  const source = platformDownloadUrl(recommendation?.setup_url);
+  const label = value ? "Best value" : "Top performing";
+  return (
+    <section
+      className={`min-w-0 rounded-lg border p-4 sm:p-5 ${value ? "border-saffron-100 bg-saffron-50/60 dark:border-saffron-900 dark:bg-saffron-950/40" : "border-primary-100 bg-primary-50/60 dark:border-primary-900 dark:bg-primary-950/40"}`}
+      aria-label={`${label} in ${evaluation.name}`}
+    >
+      <h3
+        className={`mb-3 flex items-center gap-2 text-sm font-medium ${value ? "text-saffron-700 dark:text-saffron-300" : "text-primary-700 dark:text-primary-300"}`}
+      >
+        <Icon size={17} aria-hidden="true" />
+        {label}
+      </h3>
+      {recommendation ? (
+        <>
+          <p className="break-words text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+            {recommendation.name}
+          </p>
+          <p className={`${s.muted} mt-1 break-words`}>
+            {recommendation.skill_name
+              ? `with ${recommendation.skill_name}`
+              : recommendation.skill_download_available ||
+                  recommendation.setup_url
+                ? "with an imported skill"
+                : "No skill recorded"}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div>
+              <p className="font-mono text-lg font-semibold tabular-nums">
+                {formatScore(recommendation.score, recommendation.metric_label)}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {recommendation.metric_label}
+              </p>
+            </div>
+            <div>
+              <p
+                className={`font-mono text-lg font-semibold tabular-nums ${recommendation.avg_cost_usd === null ? "!font-sans !text-sm !font-normal text-neutral-500 dark:text-neutral-400" : ""}`}
+              >
+                {formatCost(recommendation.avg_cost_usd)}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                Average cost / response
+              </p>
+            </div>
+          </div>
+          {(recommendation.download_url ||
+            recommendation.skill_download_available ||
+            source) && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <EvaluationDownload
+                evaluationId={evaluation.id}
+                record={recommendation}
+                label={`Get ${recommendation.skill_name || recommendation.skill_download_available ? "skill" : "setup"}`}
+                className="!px-3 !py-2"
+              />
+              {source && (
+                <a
+                  className={`${s.textButton} !px-2 !py-2 !text-xs`}
+                  href={source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Skill source
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="min-h-24">
+          <p className="font-medium">
+            {value ? "More evidence needed" : "No ranked results yet"}
+          </p>
+          <p className={`${s.muted} mt-2 leading-relaxed`}>
+            {value
+              ? "A value pick appears when quality and measured costs can be compared fairly."
+              : "Models will appear after this evaluation has recorded results."}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
+  const method =
+    evaluation.top_performing?.method ?? evaluation.methods[0] ?? "human";
+  const recommendation = evaluation.top_performing;
+  return (
+    <article
+      className={`${s.card} p-4 sm:p-6`}
+      aria-labelledby={`evaluation-${evaluation.id}`}
+    >
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-primary-600 dark:text-primary-400">
+            {taskLabel(evaluation.task)}
+          </p>
+          <h2
+            id={`evaluation-${evaluation.id}`}
+            className="break-words text-xl font-semibold"
+          >
+            {evaluation.name}
+          </h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+            <span>{languageSummary(evaluation)}</span>
+            {evaluation.tags.map((tag) => (
+              <span key={tag} className={s.pill}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+        {evaluation.result_visibility === "team" && (
+          <span className={s.pill}>Team results</span>
+        )}
+      </header>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <RecommendationCard
+          recommendation={recommendation}
+          evaluation={evaluation}
+        />
+        <RecommendationCard
+          recommendation={evaluation.best_value}
+          evaluation={evaluation}
+          value
+        />
+      </div>
+      <footer className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
+          <span className="inline-flex items-center gap-1.5">
+            <MethodIcon method={method} size={15} />
+            {methodLabel(method)}
+          </span>
+          {recommendation?.sample_count !== null &&
+            recommendation?.sample_count !== undefined && (
+              <span>
+                {recommendation.sample_count.toLocaleString()}{" "}
+                {method === "script" ? "scored cases" : "votes"} for the top
+                model
+              </span>
+            )}
+        </div>
+        <Link
+          className={`${s.textButton} !px-3 !py-2`}
+          to={evaluationLink("/leaderboards", evaluation.id, { method })}
+        >
+          <BarChart3 size={16} aria-hidden="true" />
+          View leaderboard
+        </Link>
+      </footer>
+      {evaluation.recommendation_note && (
+        <details className="mt-1 border-t border-neutral-100 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+          <summary className="cursor-pointer rounded py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+            How these picks are chosen
+          </summary>
+          <p className="mt-2 max-w-3xl leading-relaxed">
+            {method === "script"
+              ? "Top performing is the highest-ranked submission under this evaluation’s scoring rule. A best-value pick needs comparable measured costs, which uploaded predictions do not yet provide."
+              : evaluation.recommendation_note}
+          </p>
+        </details>
+      )}
+    </article>
+  );
+}
+
+export default function FindAI() {
+  const [params, setParams] = useSearchParams();
+  const scope = scopeFromParams(params);
+  const query = params.get("q") ?? "";
+  const deferredQuery = useDeferredValue(query);
+  const method = params.get("method");
+  const options = usePlatformOptions();
+  const rankings = usePlatformEvaluations(
+    {
+      ...scopeApiFilters(scope),
+      q: deferredQuery || undefined,
+      method: method ? methodFrom(method) : undefined,
+    },
+    true,
+  );
+  const hasFilters = hasScopeFilters(scope) || Boolean(query || method);
+  const items = rankings.data?.items ?? [];
+
+  function updateParam(key: string, value: string) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  return (
+    <PlatformPage>
+      <PageHeading
+        title="Find AI for your task"
+        description="Choose your languages. Add a tradition, topic or text if needed."
+      />
+      <ScopeFilters
+        value={scope}
+        options={options.data}
+        onChange={(next) =>
+          setParams(applyScopeToParams(params, next), { replace: true })
+        }
+      />
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <div className="relative min-w-48 flex-1">
+          <Search
+            size={18}
+            className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            className={`${s.input} pl-10`}
+            aria-label="Search ranked tasks"
+            placeholder="Search ranked tasks"
+            value={query}
+            onChange={(event) => updateParam("q", event.target.value)}
+          />
+        </div>
+        <select
+          className={`${s.input} !w-auto max-w-full !text-sm`}
+          aria-label="Filter by evaluation method"
+          value={method ?? ""}
+          onChange={(event) => updateParam("method", event.target.value)}
+        >
+          <option value="">All methods</option>
+          <option value="human">Human voting</option>
+          <option value="ai">AI voting</option>
+          <option value="script">Script scoring</option>
+        </select>
+        {hasFilters && (
+          <button
+            type="button"
+            className={s.textButton}
+            onClick={() => setParams({}, { replace: true })}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+      <div className="mb-4 flex flex-wrap justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <p>Only evaluations with matching rankings are shown.</p>
+        <p role="status" aria-live="polite">
+          {rankings.isFetching
+            ? "Updating…"
+            : `${rankings.data?.total ?? 0} ranked evaluation${rankings.data?.total === 1 ? "" : "s"}`}
+        </p>
+      </div>
+      <QueryState
+        loading={rankings.isLoading}
+        error={rankings.error || options.error}
+        onRetry={() => {
+          void rankings.refetch();
+          void options.refetch();
+        }}
+      >
+        {items.length ? (
+          <div className="space-y-5">
+            {items.map((evaluation) => (
+              <RankedTaskCard key={evaluation.id} evaluation={evaluation} />
+            ))}
+            {rankings.hasNextPage && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  disabled={rankings.isFetchingNextPage}
+                  className={s.secondaryButton}
+                  onClick={() => {
+                    void rankings.fetchNextPage();
+                  }}
+                >
+                  {rankings.isFetchingNextPage
+                    ? "Loading…"
+                    : "Show more ranked tasks"}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <EmptyState
+            title="No ranked tasks match this selection"
+            description="Published results will appear here once models have been evaluated for these languages and context. You can help fill the gap."
+            action={
+              <>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    className={s.secondaryButton}
+                    onClick={() => setParams({}, { replace: true })}
+                  >
+                    Clear filters
+                  </button>
+                )}
+                <Link
+                  className={s.primaryButton}
+                  to={createEvaluationLink(scope)}
+                >
+                  <Plus size={17} aria-hidden="true" />
+                  Create an evaluation
+                </Link>
+                <Link className={s.textButton} to="/evaluate">
+                  Evaluate AI
+                </Link>
+              </>
+            }
+          />
+        )}
+      </QueryState>
+      {items.length > 0 && (
+        <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span className="text-neutral-500 dark:text-neutral-400">
+            Missing a task or language?
+          </span>
+          <Link
+            className={`${s.textButton} !px-0`}
+            to={createEvaluationLink(scope)}
+          >
+            Create an evaluation
+          </Link>
+          <Link className={`${s.textButton} !px-0`} to="/resources?type=guides">
+            Browse task guides
+          </Link>
+        </div>
+      )}
+    </PlatformPage>
+  );
+}
