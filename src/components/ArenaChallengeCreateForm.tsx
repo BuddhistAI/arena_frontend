@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { Check, Plus, X } from "lucide-react";
+import { Check, FlaskConical, Plus, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
-import ArenaSkillImport from "./ArenaSkillImport";
-import ArenaTryPrompt from "./ArenaTryPrompt";
+import ArenaPromptInput from "./ArenaPromptInput";
 import OpenRouterModelList from "./OpenRouterModelList";
 import {
   DESCRIPTION_MAX_CHARACTERS,
   type ArenaChallengeAccess,
   type ArenaChallengeCreateRequest,
   type ArenaChallengeType,
+  type PromptSource,
   type SkillPreview,
 } from "../types/arenaChallenge";
+import { promptOf } from "../utils/arena";
 import { LANGUAGES } from "../utils/const";
 
 const inputClass =
@@ -30,10 +32,13 @@ const TYPES: ArenaChallengeType[] = ["translation", "question_answer"];
 
 const ACCESSES: ArenaChallengeAccess[] = ["open", "evaluators"];
 
-// Where the Arena Prompt comes from: written here, or imported from a skill
-// on GitHub.
-type PromptSource = "write" | "skill";
-const PROMPT_SOURCES: PromptSource[] = ["write", "skill"];
+// A prompt carried between the New Arena Challenge and Try prompt pages (as
+// router state), so the admin never has to paste it twice.
+export interface PromptHandoff {
+  source: PromptSource;
+  prompt: string;
+  skill: SkillPreview | null;
+}
 
 type CreateFields = ArenaChallengeCreateRequest & { prompt: string };
 
@@ -147,12 +152,24 @@ const LanguageSelect = ({ id, label, value, onChange }: LanguageSelectProps) => 
 // Arena Prompt are fixed from then on (ADR 0002), so the admin tests the
 // prompt here first. Question answering starts with the answers in the
 // question's language; the admin can pick another.
-const ArenaChallengeCreateForm = () => {
+interface ArenaChallengeCreateFormProps {
+  // A prompt brought over from the Try prompt page.
+  initial?: PromptHandoff | null;
+  // Called once the Arena Challenge is created, e.g. to go back to the list.
+  onCreated?: () => void;
+}
+
+const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFormProps) => {
   const { t } = useTranslation();
   const createMutation = useCreateArenaChallenge();
-  const [fields, setFields] = useState<CreateFields>(EMPTY);
-  const [promptSource, setPromptSource] = useState<PromptSource>("write");
-  const [skill, setSkill] = useState<SkillPreview | null>(null);
+  const [fields, setFields] = useState<CreateFields>(() => ({
+    ...EMPTY,
+    prompt: initial?.prompt ?? "",
+    name: initial?.skill?.name ?? "",
+    description: (initial?.skill?.description ?? "").slice(0, DESCRIPTION_MAX_CHARACTERS),
+  }));
+  const [promptSource, setPromptSource] = useState<PromptSource>(initial?.source ?? "write");
+  const [skill, setSkill] = useState<SkillPreview | null>(initial?.skill ?? null);
 
   const set = (change: Partial<CreateFields>) =>
     setFields((current) => ({ ...current, ...change }));
@@ -173,7 +190,7 @@ const ArenaChallengeCreateForm = () => {
 
   // The Arena Prompt the models would get: the one written here, or the one
   // the imported skill makes.
-  const prompt = promptSource === "skill" ? (skill?.prompt ?? "") : fields.prompt;
+  const prompt = promptOf(promptSource, fields.prompt, skill);
   const context = fields.type;
   const setType = (type: ArenaChallengeType) =>
     set(
@@ -203,6 +220,7 @@ const ArenaChallengeCreateForm = () => {
         onSuccess: () => {
           setFields(EMPTY);
           setSkill(null);
+          onCreated?.();
         },
       }
     );
@@ -282,47 +300,28 @@ const ArenaChallengeCreateForm = () => {
         />
       </div>
 
-      <fieldset>
-        <legend className={labelClass}>{t("arenaAdmin.prompt")}</legend>
-        <div className="flex flex-wrap gap-2 mb-3">
-          {PROMPT_SOURCES.map((source) => (
-            <label
-              key={source}
-              className={
-                promptSource === source
-                  ? `${pickClass} cursor-pointer border-blue-600 bg-blue-600 text-white focus-within:ring-2 focus-within:ring-blue-500`
-                  : `${pickClass} cursor-pointer border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 focus-within:ring-2 focus-within:ring-blue-500`
-              }
-            >
-              <input
-                type="radio"
-                name="arena-challenge-prompt-source"
-                value={source}
-                checked={promptSource === source}
-                onChange={() => setPromptSource(source)}
-                className="sr-only"
-              />
-              {t(`arenaAdmin.promptSources.${source}`)}
-            </label>
-          ))}
-        </div>
-        {promptSource === "write" ? (
-          <textarea
-            id="arena-challenge-prompt"
-            aria-label={t("arenaAdmin.prompt")}
-            value={fields.prompt}
-            onChange={(e) => set({ prompt: e.target.value })}
-            rows={6}
-            placeholder={t("arenaAdmin.promptPlaceholder", { context })}
-            className={`${inputClass} font-mono text-sm`}
-          />
-        ) : (
-          <ArenaSkillImport skill={skill} onChange={changeSkill} />
-        )}
+      <div>
+        <p className={labelClass}>{t("arenaAdmin.prompt")}</p>
+        <ArenaPromptInput
+          id="arena-challenge-prompt"
+          source={promptSource}
+          onSourceChange={setPromptSource}
+          written={fields.prompt}
+          onWrittenChange={(value) => set({ prompt: value })}
+          skill={skill}
+          onSkillChange={changeSkill}
+          context={context}
+        />
         <p className={hintClass}>{t("arenaAdmin.promptHint")}</p>
-      </fieldset>
-
-      <ArenaTryPrompt prompt={prompt} />
+        <Link
+          to="/admin/arena-challenges/try-prompt"
+          state={{ source: promptSource, prompt: fields.prompt, skill } satisfies PromptHandoff}
+          className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline"
+        >
+          <FlaskConical className="w-4 h-4" aria-hidden />
+          {t("arenaAdmin.tryThisPrompt")}
+        </Link>
+      </div>
 
       <fieldset>
         <legend className={labelClass}>{t("arenaEvaluators.whoCanBattle")}</legend>

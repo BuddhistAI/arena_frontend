@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { ArenaChallenge } from "../types/arenaChallenge";
+import type { ArenaChallenge, PromptSource, SkillPreview } from "../types/arenaChallenge";
 import { getLanguageName } from "./const";
 
 // A language code's name, or the code itself when it is not in LANGUAGES.
@@ -30,3 +30,10 @@ export const formatUtc = (utc: string, options?: Intl.DateTimeFormatOptions) =>
     undefined,
     options
   );
+
+// The Arena Prompt a source gives: the written text, or the imported skill's.
+export const promptOf = (
+  source: PromptSource,
+  written: string,
+  skill: Pick<SkillPreview, "prompt"> | null
+) => (source === "skill" ? (skill?.prompt ?? "") : written);

@@ -35,7 +35,9 @@ interface ArenaSkillImportProps {
 const ArenaSkillImport = ({ skill, onChange }: ArenaSkillImportProps) => {
   const { t } = useTranslation();
   const previewMutation = useSkillPreview();
-  const [url, setUrl] = useState("");
+  // A skill already imported (e.g. brought over from Try prompt) shows its
+  // pinned link, so importing again reads the same commit.
+  const [url, setUrl] = useState(skill?.url ?? "");
   const [showPrompt, setShowPrompt] = useState(false);
 
   const canImport = url.trim() !== "" && !previewMutation.isPending;

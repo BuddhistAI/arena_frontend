@@ -140,7 +140,7 @@ const Sidebar = ({ isOpen = false, onToggle, isMobileMenuOpen = false, onCloseMo
       path: "/admin/arena-challenges",
       href: undefined,
       icon: Swords,
-      isActive: () => isActivePath("/admin/arena-challenges"),
+      isActive: () => location.pathname.startsWith("/admin/arena-challenges"),
       activeClasses: "text-primary-600 bg-primary-50 border-l-4 border-blue-600",
       tooltip: t('navigation.arenaChallenges'),
       isExternal: false,
