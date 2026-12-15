@@ -612,7 +612,7 @@ export default function PlatformLeaderboards() {
               value={task}
               onChange={(event) =>
                 updateParams(
-                  { task: event.target.value, evaluation: null, run_id: null, tab: null, card: null, card_method: null, card_tab: null },
+                  { task: event.target.value, evaluation: null, run_id: null, tab: null, card: null, card_method: null, card_tab: null, card_expanded: null },
                   true,
                 )
               }
@@ -633,7 +633,7 @@ export default function PlatformLeaderboards() {
         onChange={(next) => {
           rememberLanguageChange(scope, next);
           const updated = applyScopeToParams(params, next);
-          for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab"])
+          for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab", "card_expanded"])
             updated.delete(key);
           setParams(updated, { replace: true });
         }}
@@ -645,7 +645,7 @@ export default function PlatformLeaderboards() {
           onClick={() => {
             clearRememberedLanguages();
             const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
-            for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab"])
+            for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab", "card_expanded"])
               updated.delete(key);
             setParams(updated, { replace: true });
           }}
