@@ -27,6 +27,13 @@ import {
 
 const OVERVIEW_PAGE_SIZE = 6;
 
+function rankingContext(evaluation: Evaluation) {
+  const languages = evaluation.input_language || evaluation.output_language
+    ? languageSummary(evaluation)
+    : null;
+  return [languages, ...evaluation.tags].filter(Boolean).join(" · ");
+}
+
 function RankingHeader({
   evaluation,
   method,
@@ -38,22 +45,25 @@ function RankingHeader({
   summary?: EvaluationResultSummary | null;
   showStatus?: boolean;
 }) {
+  const context = rankingContext(evaluation);
   return (
-    <header className="border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
-      <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary-700 dark:text-primary-300">
-        <MethodIcon method={method} size={15} />
-        {methodLabel(method)}
+    <header className="border-b border-neutral-200 px-4 py-4 sm:px-5 dark:border-neutral-700">
+      <h3 className="text-xl font-semibold leading-snug text-neutral-950 [overflow-wrap:anywhere] dark:text-neutral-50">
+        {evaluation.name}
+      </h3>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
+        <span className="inline-flex items-center gap-1.5">
+          <MethodIcon method={method} size={15} />
+          {methodLabel(method)}
+        </span>
+        {context && <span className="[overflow-wrap:anywhere]">{context}</span>}
       </div>
-      <h3 className="break-words font-semibold leading-relaxed">{evaluation.name}</h3>
-      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-        {languageSummary(evaluation)}
-        {evaluation.tags.length > 0 && ` · ${evaluation.tags.join(" · ")}`}
-      </p>
       {showStatus && <EvaluationResultStatus
         summary={summary}
         method={method}
         canViewResults={evaluation.can_view_results}
         className="mt-3"
+        inlineEvidence
       />}
     </header>
   );
@@ -218,9 +228,9 @@ export function AllEvaluationsOverview({
               return (
                 <div key={evaluation.id} className="min-w-0">
                   <div className="px-5 py-4">
-                    <p className="break-words font-medium">{evaluation.name}</p>
+                    <p className="break-words text-lg font-semibold">{evaluation.name}</p>
                     <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {languageSummary(evaluation)} · {evaluation.methods.map(methodLabel).join(" · ")}
+                      {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                     </p>
                     <EvaluationResultStatus
                       summary={evaluation.result_summary}

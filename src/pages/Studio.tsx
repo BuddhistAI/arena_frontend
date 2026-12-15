@@ -1,4 +1,5 @@
 import GeneratePredictions from "../components/studio/GeneratePredictions";
+import {UserAdmin} from "../components/studio/UserAdmin";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import {
@@ -661,8 +662,9 @@ export default function Studio() {
   const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
+  const administration = action === "funding" || action === "users";
   const scopedAction = Boolean(
-    evaluationId || action === "wallet" || action === "funding" || action === "create" || action === "contribute",
+    evaluationId || action === "wallet" || administration || action === "create" || action === "contribute",
   );
   return (
     <PlatformPage>
@@ -677,11 +679,17 @@ export default function Studio() {
           />
           <SignInNotice action="contribute" />
         </>
-      ) : action === "funding" && viewer.data?.data?.role !== "admin" ? (
+      ) : administration && viewer.data?.data?.role !== "admin" ? (
         <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
-      ) : action === "wallet" || action === "funding" ? (
-        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage provider access and track generation costs.":"Manage platform funding and sponsored models."}/>
-        {action==="wallet"?<Wallet/>:<FundingAdmin/>}</>
+      ) : action === "wallet" || administration ? (
+        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage provider access and track generation costs.":"Manage staff access, shared budgets and provider keys."}/>
+        {administration && (
+          <nav aria-label="Admin sections" className="mb-5 flex flex-wrap gap-2">
+            <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="rounded-lg px-3 py-2 text-sm font-medium aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Users and access</Link>
+            <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="rounded-lg px-3 py-2 text-sm font-medium aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Funding and provider keys</Link>
+          </nav>
+        )}
+        {action === "users" ? <UserAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}

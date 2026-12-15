@@ -350,3 +350,20 @@ it("rejects renamed duplicates and permits reusing a pinned skill on a second mo
     ["example/claude",null],["example/claude","package-a"],["example/gemini","package-a"],
   ]);
 });
+it("selects all three evaluation methods together and removes only the toggled method", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  const choices = within(screen.getByRole("group", { name: "Evaluation methods" }));
+  const human = choices.getByRole("button", { name: /^Human voting/ });
+  const ai = choices.getByRole("button", { name: /^AI voting/ });
+  const script = choices.getByRole("button", { name: /^Script scoring/ });
+  await user.click(ai);
+  await user.click(script);
+  expect(screen.getByText("3 of 3 selected")).toBeVisible();
+  for (const choice of [human, ai, script]) expect(choice).toHaveAttribute("aria-pressed", "true");
+  await user.click(ai);
+  expect(ai).toHaveAttribute("aria-pressed", "false");
+  for (const choice of [human, script]) expect(choice).toHaveAttribute("aria-pressed", "true");
+});
