@@ -14,7 +14,7 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
+      <div className="min-h-full px-4 py-6 bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto"></div>
           <p className="mt-4 text-neutral-600 dark:text-neutral-400">{t('protected.checkingAuth')}</p>
@@ -29,7 +29,7 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
     }
 
     return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
+      <div className="min-h-full px-4 py-6 bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
         <div className="max-w-md w-full">
           <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-8 text-center">
             <div className="w-16 h-16 bg-primary-100 dark:bg-primary-800/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -37,25 +37,20 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
             </div>
 
             <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-              Authentication Required
+              Sign in to continue
             </h2>
 
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              You need to sign in to access this page. Please log in to
-              continue.
-            </p>
 
             <button
               onClick={() => loginWithRedirect()}
               className="w-full flex items-center justify-center px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 transition-colors duration-200 font-medium"
             >
               <LogIn className="w-5 h-5 mr-2" />
-              Sign In to Continue
+              Sign in
             </button>
 
             <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
-              Don't have an account? You'll be able to create one after clicking
-              sign in.
+              New here? You can create an account when you sign in.
             </p>
           </div>
         </div>

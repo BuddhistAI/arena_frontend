@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useFunding } from "./useFunding";
 import { formStyles as s, money } from "./formUtils";
 
@@ -78,17 +77,8 @@ export function UserAdmin() {
 
   return (
     <section aria-label="Users and access" className={s.card}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">Users and access</h2>
-          <p className={s.hint}>
-            Admin rights and access to the In-house budget are separate.
-          </p>
-        </div>
-        <Link className={s.secondary} to="/studio?action=funding">
-          Manage funding
-        </Link>
-      </div>
+      <h2 className="sr-only">Users and access</h2>
+      <p className={s.hint}>Admin rights and in-house budget access are separate.</p>
       {data && (
         <div className="my-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-xl bg-neutral-50 p-4 text-sm dark:bg-neutral-800">
           <strong>In-house budget</strong>

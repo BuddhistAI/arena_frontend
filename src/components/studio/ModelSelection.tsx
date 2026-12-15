@@ -76,7 +76,7 @@ export default function ModelSelection({ id, models, selected, add, limit }: Pro
             </select>
           </label>
         </div>
-        <p className={s.hint}>Most used ranks models by the number of public evaluations on this platform. Country refers to the developer. Country and license filters omit unclassified releases. Open licenses refer to weights only.</p>
+        <p className={s.hint}>Most used counts public evaluations here. Filters omit unknown countries and licenses. Licenses cover weights only.</p>
         {usage.isError && <p role="status">Usage counts are unavailable. You can still pick models individually.</p>}
         {usage.isLoading && <p role="status">Loading usage counts…</p>}
         {!usage.isLoading && !batch.length && <p role="status">No more models match these filters.</p>}

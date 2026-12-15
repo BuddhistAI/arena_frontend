@@ -104,73 +104,73 @@ function KeyEditor({
     }
   }
   return (
-    <form
-      className={s.card + " space-y-3"}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const input = e.currentTarget.elements.namedItem(
-          "secret",
-        ) as HTMLInputElement;
-        void update("save", input.value.trim());
-        input.value = "";
-      }}
-    >
-      <h2 className="font-semibold">
+    <details className={s.card}>
+      <summary className="cursor-pointer break-words font-semibold">
         {staff ? "Platform" : "Personal"} {provider?.name ?? "OpenRouter"} key
-      </h2>
-      <p className={s.hint}>
-        {provider && (
-          <>
-            Linked to {provider.models.join(", ")} at {provider.endpoint}.{" "}
-          </>
-        )}
-        {mask || "No key saved"} · Replacing or revoking a key stops queued
-        calls. In-flight requests may still incur charges.
-      </p>
-      <input
-        className={s.input}
-        name="secret"
-        aria-label={(provider?.name ?? "OpenRouter") + " API key"}
-        type="password"
-        autoComplete="off"
-        required
-        placeholder={"Paste a key for " + (provider?.name ?? "OpenRouter")}
-      />
-      <div className="flex flex-wrap gap-2">
-        <button disabled={busy} className={s.primary}>
-          {mask
-            ? "Replace key"
-            : provider
-              ? "Save provider key"
-              : "Verify and save"}
-        </button>
-        {mask && (
-          <>
-            {!provider && (
+        <span className={s.hint + " ml-2 font-normal"}>{mask || "Add key"}</span>
+      </summary>
+      <form
+        className="mt-3 space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const input = e.currentTarget.elements.namedItem(
+            "secret",
+          ) as HTMLInputElement;
+          void update("save", input.value.trim());
+          input.value = "";
+        }}
+      >
+        {provider && <p className={s.hint + " break-words"}>
+          Linked to {provider.models.join(", ")} at {provider.endpoint}.
+        </p>}
+        {mask && <p className={s.hint}>
+          Replacing or revoking stops queued calls. Active calls may still incur charges.
+        </p>}
+        <input
+          className={s.input}
+          name="secret"
+          aria-label={(provider?.name ?? "OpenRouter") + " API key"}
+          type="password"
+          autoComplete="off"
+          required
+          placeholder={"Paste a key for " + (provider?.name ?? "OpenRouter")}
+        />
+        <div className="flex flex-wrap gap-2">
+          <button disabled={busy} className={s.primary}>
+            {mask
+              ? "Replace key"
+              : provider
+                ? "Save provider key"
+                : "Verify and save"}
+          </button>
+          {mask && (
+            <>
+              {!provider && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={s.secondary}
+                  onClick={() => update("test")}
+                >
+                  Test key
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy}
-                className={s.secondary}
-                onClick={() => update("test")}
+                className={s.quiet}
+                onClick={() => update("revoke")}
               >
-                Test key
+                Revoke
               </button>
-            )}
-            <button
-              type="button"
-              disabled={busy}
-              className={s.quiet}
-              onClick={() => update("revoke")}
-            >
-              Revoke
-            </button>
-          </>
-        )}
-      </div>
-      <p role="status" className={s.hint}>
-        {message}
-      </p>
-    </form>
+            </>
+          )}
+        </div>
+        <p role="status" className={s.hint}>
+          {message}
+        </p>
+      </form>
+    </details>
   );
 }
 
@@ -214,6 +214,7 @@ export function Wallet() {
             ? "Creators fund new responses. Voting is free."
             : "Sponsorship is inactive. Link your keys below and choose personal funding on your evaluation."}
         </p>
+        {Object.keys(data.usage).length > 0 && <>
         <div className="my-4 grid gap-3 sm:grid-cols-3">
           {Object.entries(data.usage).map(([key, value]) => (
             <div
@@ -228,6 +229,7 @@ export function Wallet() {
         <p className={s.hint}>
           Lifetime usage includes pending and unconfirmed charges.
         </p>
+        </>}
         {feedback}
       </section>
       <KeyEditor mask={data.key} />
@@ -237,14 +239,13 @@ export function Wallet() {
       <section className={s.card}>
         <h2 className="font-semibold">My models and sponsored models</h2>
         <p className={s.hint}>
-          Search the full catalogue by provider, name or model ID. Personal keys
-          are linked by provider and work for contestants and judges.
+          Linked keys work for both participants and judges.
         </p>
         <input
           type="search"
           aria-label="Search models"
           className={s.input + " my-3"}
-          placeholder="Search models"
+          placeholder="Search by name, provider or ID"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -285,9 +286,9 @@ export function Wallet() {
             </div>
           );
         })}
-        {!found?.length && (
+        {found?.length === 0 && (
           <p className={s.hint}>
-            No matching models. Try a different name or ID.
+            {search.trim() ? "No matching models. Try a different name or ID." : "Search for a model to add it to your favorites."}
           </p>
         )}
       </section>

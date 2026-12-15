@@ -94,9 +94,6 @@ export function SignInNotice({ action = "contribute" }: { action?: string }) {
         <h2 className="font-semibold text-neutral-900 dark:text-neutral-100">
           Sign in to {action}
         </h2>
-        <p className={formStyles.hint}>
-          Keep your evaluations and contributions connected to your account.
-        </p>
       </div>
       <button
         type="button"

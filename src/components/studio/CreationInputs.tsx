@@ -14,16 +14,6 @@ export interface InitialInputs {
   busy?: boolean;
 }
 
-export function inputFiles(inputs: InitialInputs) {
-  const files = new FormData();
-  if (inputs.file) files.set("inputs_file", inputs.file);
-  else files.set("inputs_file", new Blob([inputs.text ?? ""], { type: "text/plain" }), "questions.txt");
-  if (inputs.category) files.set("category_id", inputs.category);
-  if (inputs.references) files.set("ground_truth_file", inputs.references);
-  if (inputs.media) files.set("media_archive_file", inputs.media);
-  return files;
-}
-
 function ScoringInputs({ value, change }: {
   value: InitialInputs; change: (v: InitialInputs) => void;
 }) {
@@ -71,7 +61,6 @@ export default function CreationInputs({ label, script, value, change, reference
   return <div className="space-y-3" key={revision}>
     <h3 className="text-lg font-semibold">{label}</h3>
     {script ? <ScoringInputs value={value} change={change} /> : <>
-      <p className={s.hint}>{label === "Questions" ? "Think of this as the exam paper. Each question is given to the models." : "Each example is one task for the models, such as a passage to translate."} You can also add more after saving.</p>
       {!value.file && (!reference || !!value.text) && <label className={s.label}>Paste {label.toLowerCase()} · one per line
         <textarea className={s.input} rows={3} value={value.text || ""} onChange={e => {
           const text = e.target.value;
@@ -84,7 +73,12 @@ export default function CreationInputs({ label, script, value, change, reference
         <input type="file" className={s.input} accept=".txt,.md,.json,.jsonl,.csv"
           onChange={e => void preview(e.target.files?.[0])} />
       </label>}
-      <p className={s.hint}>Up to 1,000 items and 2 MB. Use one line per item in TXT or an input field in CSV, JSON or JSONL. {reference && "Include a reference field for every input."} Uploads are sent for validation. Saving adds the inputs to your draft.</p>
+      <p className={s.hint}>Up to 1,000 items · 2 MB. {reference && "Include a reference for each input."} Files are validated on upload.</p>
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium">File formats</summary>
+        <p className={s.hint}>Use one line per item in TXT or Markdown. In CSV, JSON or JSONL, use an <code>input</code> field{reference && <> and a <code>reference</code> field</>}.</p>
+      </details>
+      <p className="sr-only">Save the draft to keep your inputs.</p>
       {reference && value.preview && value.preview.references < value.preview.count &&
         <p role="alert">Reference-based AI voting needs one reference per input. Clear these inputs and upload a file with references.</p>}
       {value.busy && <p role="status">Checking file…</p>}

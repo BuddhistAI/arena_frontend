@@ -36,11 +36,40 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function openFilters(page: Page) {
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  const button = page.getByRole("button", { name: /^(Search & filters|Filters)/ });
+  if (await button.isVisible() && await button.getAttribute("aria-expanded") === "false") {
+    await button.click();
+  }
+}
+
 async function navigate(page: Page, name: string) {
-  const mobile = page.getByRole("button", { name: "Toggle mobile menu" });
+  const mobile = page.getByRole("button", { name: "Open sidebar" });
   if (await mobile.isVisible()) await mobile.click();
   await page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link", { name, exact: true }).click();
 }
+
+test("phone discovery keeps the first model in view and filters easy to reopen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/find");
+  const first = page.getByText("Test model Alpha", { exact: true });
+  await expect(first).toBeInViewport();
+  const sidebar = page.getByRole("button", { name: "Open sidebar" });
+  await sidebar.focus();
+  await sidebar.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Main navigation", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sidebar).toBeFocused();
+  await openFilters(page);
+  await page.getByLabel("Input language", { exact: true }).selectOption("en");
+  await page.getByRole("button", { name: "Show results" }).click();
+  const filters = page.getByRole("button", { name: /Search & filters.*English/ });
+  await expect(filters).toBeFocused();
+  await expect(first).toBeInViewport();
+  await filters.click();
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
+});
 
 test("public discovery remains usable without authentication", async ({ page }) => {
   const errors: string[] = [];
@@ -60,6 +89,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
 
 test("Find the best AI filters ranked results by task and preserves the selection", async ({ page }) => {
   await page.goto("/find?input_language=en");
+  await openFilters(page);
   const task = page.getByRole("combobox", { name: "Task", exact: true });
   await expect(task).toHaveValue("");
   const filtered = page.waitForRequest(request => {
@@ -71,6 +101,7 @@ test("Find the best AI filters ranked results by task and preserves the selectio
   await task.selectOption("translation");
   await filtered;
   await page.reload();
+  await openFilters(page);
   await expect(task).toHaveValue("translation");
   await expect(page.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", /task=translation/);
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -80,6 +111,7 @@ test("Find the best AI filters ranked results by task and preserves the selectio
 
 test("same-language filters and selectable tag pills survive refresh", async ({ page }) => {
   await page.goto("/find");
+  await openFilters(page);
   await page.getByLabel("Input language", { exact: true }).selectOption("en");
   await page.getByLabel("Output language", { exact: true }).selectOption("same");
   await page.getByLabel("Context", { exact: true }).click();
@@ -88,6 +120,7 @@ test("same-language filters and selectable tag pills survive refresh", async ({ 
   await page.getByRole("searchbox", { name: "Search context tags" }).press("Escape");
   await expect(page).toHaveURL(/tag=Madhyamaka/);
   await page.reload();
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
   await expect(page.getByRole("button", { name: "Remove Madhyamaka" })).toBeVisible();
@@ -148,6 +181,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(selector).toHaveCount(0);
+  await openFilters(page);
   await expect(page.getByRole("combobox", { name: "Task", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Input language", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Output language", exact: true })).toBeVisible();
@@ -305,24 +339,31 @@ test("a shared workflow can be read and downloaded on desktop and phones", async
 
 test("language preferences persist across navigation and reload, but deep links override them", async ({ page }) => {
   await page.goto("/find");
+  await openFilters(page);
   await page.getByLabel("Input language", { exact: true }).selectOption("bo");
   await page.getByLabel("Output language", { exact: true }).selectOption("same");
   await navigate(page, "Leaderboards");
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
   await page.reload();
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
   await page.goto("/leaderboards?input_language=en&output_language=en");
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
   await page.goto("/leaderboards");
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
   await navigate(page, "Find the best AI");
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("");
   await page.reload();
+  await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

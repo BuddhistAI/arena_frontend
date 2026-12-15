@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   LoaderCircle,
   Search,
+  SlidersHorizontal,
   Tag,
   Users,
   X,
@@ -31,7 +32,7 @@ export function PlatformPage({
 }) {
   return (
     <div
-      className={`mx-auto w-full max-w-6xl px-4 py-8 text-neutral-900 sm:px-6 lg:px-8 lg:py-10 dark:text-neutral-100 ${className}`}
+      className={`mx-auto w-full max-w-6xl px-4 pt-3 pb-8 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100 ${className}`}
     >
       {children}
     </div>
@@ -50,14 +51,14 @@ export function PageHeading({
   eyebrow?: string;
 }) {
   return (
-    <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className={action ? "max-w-2xl" : "max-w-full"}>
         {eyebrow && (
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-400">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">
           {title}
         </h1>
         {description && (
@@ -187,7 +188,7 @@ export function MethodTabs(props: MethodTabsProps) {
 
   return (
     <div
-      className={`mb-5 ${props.includeAll ? "grid grid-cols-2 gap-1 sm:grid-cols-4" : "flex flex-wrap gap-1"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
+      className={`mb-3 grid gap-1 sm:mb-5 ${props.includeAll ? "grid-cols-[auto_1fr_1fr_1fr] sm:grid-cols-4" : "grid-cols-3"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
       role="group"
       aria-label="Evaluation method"
     >
@@ -201,11 +202,11 @@ export function MethodTabs(props: MethodTabsProps) {
           type="button"
           aria-pressed={value === method}
           onClick={() => select(method)}
-          className={`flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${value === method ? "bg-white text-primary-700 shadow-sm dark:bg-neutral-900 dark:text-primary-300" : "text-neutral-600 hover:bg-white/60 dark:text-neutral-400 dark:hover:bg-neutral-900/50"}`}
+          className={`flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs sm:gap-2 sm:px-3 sm:py-2 sm:text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${value === method ? "bg-white text-primary-700 shadow-sm dark:bg-neutral-900 dark:text-primary-300" : "text-neutral-600 hover:bg-white/60 dark:text-neutral-400 dark:hover:bg-neutral-900/50"}`}
         >
-          {method === "all"
+          <span className="hidden sm:inline-flex">{method === "all"
             ? <LayoutGrid size={17} aria-hidden="true" />
-            : <MethodIcon method={method} />}
+            : <MethodIcon method={method} />}</span>
           {method === "all" ? "All" : methodLabel(method)}
           {count !== undefined && (
             <span className="rounded-full bg-neutral-100 px-1.5 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
@@ -314,8 +315,8 @@ export function ContextTagPicker({
           className={`flex-1 truncate ${value.length ? "" : "text-neutral-500"}`}
         >
           {value.length
-            ? `${value.length} tag${value.length === 1 ? "" : "s"} selected`
-            : "Tradition, topic or text"}
+            ? `${value.length} tag${value.length === 1 ? "" : "s"}`
+            : <>Add tags<span className="sr-only"> for tradition, topic or text</span></>}
         </span>
         <ChevronDown
           size={17}
@@ -326,7 +327,7 @@ export function ContextTagPicker({
       {open && (
         <div
           id={`${id}-panel`}
-          className="absolute right-0 z-30 mt-2 w-full max-w-[calc(100vw-3rem)] rounded-xl border border-neutral-200 bg-white p-4 shadow-xl sm:w-96 dark:border-neutral-700 dark:bg-neutral-900"
+          className="absolute right-0 z-30 mt-2 w-[calc(100vw-5rem)] max-w-[calc(100vw-3rem)] rounded-xl border border-neutral-200 bg-white p-4 shadow-xl sm:w-96 dark:border-neutral-700 dark:bg-neutral-900"
         >
           <div className="relative">
             <Search
@@ -434,6 +435,49 @@ export function ContextTagPicker({
   );
 }
 
+/** One set of controls for both layouts. Collapsing keeps live filter state. */
+export function ResultsFilters({
+  children, scope, task, query, method,
+}: {
+  children: ReactNode;
+  scope: ScopeSelection;
+  task?: string;
+  query?: string;
+  method?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const active = [
+    query && `“${query}”`, task, method,
+    scope.input_language && platformLanguageName(scope.input_language),
+    scope.output_language && (scope.output_language === "same" ? "Same as input" : platformLanguageName(scope.output_language)),
+    ...scope.tags,
+  ].filter(Boolean);
+  function done() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  return (
+    <div className="mb-3 sm:mb-0">
+      <button type="button" ref={trigger} aria-expanded={open} aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left text-sm dark:border-neutral-700 dark:bg-neutral-900 sm:hidden">
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        <span className="shrink-0 font-medium">{query === undefined ? "Filters" : "Search & filters"}</span>
+        <span className="ml-auto min-w-0 truncate text-primary-700 dark:text-primary-300">
+          {active.join(" · ")}
+        </span>
+        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 ${open ? "rotate-180" : ""}`} />
+      </button>
+      <div id={id} className={open ? "mt-3 sm:mt-0" : "hidden sm:block"}>
+        {children}
+        <button type="button" className={`${s.primaryButton} w-full sm:hidden`} onClick={done}>Show results</button>
+      </div>
+    </div>
+  );
+}
+
 export function ScopeFilters({
   value,
   options,
@@ -458,10 +502,10 @@ export function ScopeFilters({
   languages.sort((a, b) => a.label.localeCompare(b.label));
   return (
     <section
-      className={`${s.card} mb-5 p-4 sm:p-5`}
+      className={`${s.card} mb-4 p-3 sm:p-4`}
       aria-label="Languages and context"
     >
-      <div className={`grid items-start gap-4 ${leadingFilter ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+      <div className={`grid items-start gap-3 sm:gap-4 ${leadingFilter ? "min-[430px]:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {leadingFilter}
         <div>
           <label htmlFor={`${id}-input`} className={s.label}>

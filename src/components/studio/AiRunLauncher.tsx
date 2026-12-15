@@ -163,10 +163,6 @@ export default function AiRunLauncher({
           Run AI voting
         </h2>
       </div>
-      <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Compare model responses to accepted questions or examples, using the same judging
-        criteria for each pair.
-      </p>
       {!published ? (
         <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm leading-6 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
           Publish the evaluation and accept at least one question or example before

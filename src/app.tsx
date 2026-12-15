@@ -1,8 +1,7 @@
 import { useState, lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Menu } from "lucide-react";
 
-import Sidebar from "./components/Sidebar";
+import Sidebar, { SidebarToggle } from "./components/Sidebar";
 import { ToastProvider } from "./components/ToastContainer";
 
 
@@ -83,7 +82,11 @@ const App = () => {
     }
   }, [location.pathname, location.hash, navigate]);
 
-  useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    const main = document.getElementById("main-content");
+    if (main) main.scrollTop = 0;
+  }, [location.pathname]);
 
   // Initialize theme system at root level
   useTheme();
@@ -151,17 +154,6 @@ const App = () => {
             path="/*"
             element={
               <>
-                {/* Mobile Hamburger Menu Button */}
-                <button
-                  onClick={toggleMobileMenu}
-                  className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-white dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-700"
-                  aria-label="Toggle mobile menu"
-                  aria-controls="app-sidebar"
-                  aria-expanded={isMobileMenuOpen}
-                >
-                  <Menu className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
-                </button>
-
                 {/* Sidebar - Desktop and Mobile */}
                 <Sidebar 
                   isOpen={isSidebarOpen} 
@@ -176,7 +168,7 @@ const App = () => {
                     <button
                       className="fixed inset-0 bg-black/20 bg-opacity-50 border-0 p-0"
                       onClick={closeMobileMenu}
-                      aria-label="Close sidebar"
+                      aria-label="Dismiss navigation"
                     />
                   </div>
                 )}
@@ -185,10 +177,14 @@ const App = () => {
                 <div
                   className={`transition-all  duration-300 ${
                     isSidebarOpen ? "lg:ml-64" : "lg:ml-16"
-                  } ml-0 h-screen flex flex-col`}
+                  } ml-0 h-dvh flex flex-col`}
                 >
+                  <div className="shrink-0 bg-background px-3 py-1 lg:hidden">
+                    <SidebarToggle open={isMobileMenuOpen} toggle={toggleMobileMenu}
+                      className={isMobileMenuOpen ? "opacity-0" : ""} />
+                  </div>
                   {/* Main Content */}
-                  <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto pt-16 lg:pt-0 bg-background outline-none">
+                  <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto bg-background outline-none">
                     <Suspense fallback={<Loading message="Loading page…" />}><Routes>
                       <Route
                         path="/login"

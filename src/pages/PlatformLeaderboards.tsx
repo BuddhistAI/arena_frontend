@@ -27,9 +27,11 @@ import {
   PlatformPage,
   QueryState,
   ScopeFilters,
+  ResultsFilters,
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
@@ -268,11 +270,11 @@ function ResultsTable({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
-          <h2 className="font-semibold">{evaluation.name}</h2>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            {languageSummary(evaluation)} · {methodLabel(leaderboard.method)}
+          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{methodLabel(leaderboard.method)}
           </p>
           <EvaluationResultStatus
+            inlineEvidence
             summary={leaderboard.result_summary}
             method={leaderboard.method}
             canViewResults={evaluation.can_view_results}
@@ -294,13 +296,19 @@ function ResultsTable({
         role="region"
         aria-label="Rankings table; scroll horizontally on small screens"
       >
-        <table className="w-full min-w-[730px] text-sm">
+        <table className="w-full min-w-[730px] text-sm max-sm:table-fixed max-sm:[&_th]:px-2 max-sm:[&_td]:p-2.5 max-sm:[&_td]:[overflow-wrap:anywhere]">
           <caption className="sr-only">
             {evaluation.name}, {methodLabel(leaderboard.method)}.{" "}
             {leaderboard.metric_label}: {direction.toLowerCase()}. Each ranking
             is for this evaluation only. Sorting the table does not change the
             score rank.
           </caption>
+          <colgroup className="sm:hidden">
+            <col className="w-10" />
+            <col className="w-[clamp(8rem,calc(100vw-12rem),14rem)]" />
+            <col className="w-28" />
+            <col /><col /><col />
+          </colgroup>
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs dark:border-neutral-700 dark:bg-neutral-800/70">
             <tr>
               {heading("rank", "#")}
@@ -578,76 +586,80 @@ export default function PlatformLeaderboards() {
     <PlatformPage>
       <PageHeading
         title="Leaderboards"
-        description="Models and skills, ranked for your task."
         action={
           <Link
-            className={s.secondaryButton}
+            className={`${s.secondaryButton} max-sm:!px-2 max-[370px]:!text-xs`}
             to={
               selected
                 ? evaluationLink("/evaluate", selected.id, method === "all" ? {} : { method })
                 : "/evaluate"
             }
           >
-            <Users size={17} aria-hidden="true" />
+            <Users size={17} className="max-[370px]:hidden" aria-hidden="true" />
             Evaluate AIs
           </Link>
         }
       />
-      <ScopeFilters
-        value={scope}
-        options={options.data}
-        leadingFilter={
-          <div>
-            <label htmlFor="leaderboard-task" className={s.label}>
-              Task
-            </label>
-            <select
-              id="leaderboard-task"
-              className={s.input}
-              value={task}
-              onChange={(event) =>
-                updateParams(
-                  { task: event.target.value, evaluation: null, run_id: null, tab: null, card: null, card_method: null, card_tab: null, card_expanded: null },
-                  true,
-                )
-              }
-            >
-              <option value="">All tasks</option>
-              {options.data?.tasks.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-              {task &&
-                !options.data?.tasks.some((option) => option.id === task) && (
-                  <option value={task}>{taskLabel(task)}</option>
-                )}
-            </select>
-          </div>
-        }
-        onChange={(next) => {
-          rememberLanguageChange(scope, next);
-          const updated = applyScopeToParams(params, next);
-          for (const key of SELECTION_PARAMS)
-            updated.delete(key);
-          setParams(updated, { replace: true });
-        }}
-      />
-      {hasScopeFilters(scope) && (
-        <button
-          type="button"
-          className={`${s.textButton} mb-4 !py-1.5`}
-          onClick={() => {
-            clearRememberedLanguages();
-            const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
+      <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
+      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined}>
+        <ScopeFilters
+          value={scope}
+          options={options.data}
+          leadingFilter={
+            <div>
+              <label htmlFor="leaderboard-task" className={s.label}>
+                Task
+              </label>
+              <select
+                id="leaderboard-task"
+                className={s.input}
+                value={task}
+                onChange={(event) =>
+                  updateParams(
+                    { task: event.target.value, evaluation: null, run_id: null, tab: null, card: null, card_method: null, card_tab: null, card_expanded: null },
+                    true,
+                  )
+                }
+              >
+                <option value="">All tasks</option>
+                {options.data?.tasks.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+                {task &&
+                  !options.data?.tasks.some((option) => option.id === task) && (
+                    <option value={task}>{taskLabel(task)}</option>
+                  )}
+              </select>
+            </div>
+          }
+          onChange={(next) => {
+            rememberLanguageChange(scope, next);
+            const updated = applyScopeToParams(params, next);
             for (const key of SELECTION_PARAMS)
               updated.delete(key);
             setParams(updated, { replace: true });
           }}
-        >
-          Clear language and context filters
-        </button>
-      )}
+        />
+        {(task || hasScopeFilters(scope)) && (
+          <button
+            type="button"
+            className={`${s.textButton} mb-4 !py-1.5`}
+            onClick={() => {
+              clearRememberedLanguages();
+              const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
+              updated.delete("task");
+              for (const key of SELECTION_PARAMS)
+                updated.delete(key);
+              setParams(updated, { replace: true });
+            }}
+          >
+            {task ? "Clear filters" : "Clear language and context filters"}
+          </button>
+        )}
+      </ResultsFilters>
+      </div>
       {requestedId && !inlineEvidenceLink && (
         <button
           type="button"
@@ -670,8 +682,10 @@ export default function PlatformLeaderboards() {
       />
       {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
         <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
-        <div className="flex flex-wrap gap-2 border-b border-neutral-200 pb-2 dark:border-neutral-700" role="group" aria-label="Evaluation details">
-          {(["leaderboard","questions","methodology"] as const).map(choice => <button key={choice} type="button" aria-pressed={tab===choice} className={tab===choice ? s.primaryButton : s.textButton} onClick={()=>updateParams({tab:choice==="leaderboard"?null:choice},true)}>{choice==="leaderboard"?"Leaderboard":choice==="questions"?`${caseLabel(selected)}${(leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count) != null ? ` (${leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count})` : ""}`:"Methodology"}</button>)}
+        <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label="Evaluation details">
+          <DetailTabs tab={tab} label={caseLabel(selected)}
+            count={leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count}
+            onSelect={choice => updateParams({ tab: choice === "leaderboard" ? null : choice }, true)} />
         </div>
       </div>}
       <QueryState
@@ -946,7 +960,7 @@ export default function PlatformLeaderboards() {
                 />
                 <EmptyState
                   title="No ranked results yet"
-                  description={`This evaluation has not published ${methodLabel(method).toLowerCase()} results. The leaderboard will appear after votes or scored submissions are recorded.`}
+                  description={`No ${methodLabel(method).toLowerCase()} results have been published yet.`}
                   icon={<BarChart3 size={23} aria-hidden="true" />}
                   action={
                     <Link

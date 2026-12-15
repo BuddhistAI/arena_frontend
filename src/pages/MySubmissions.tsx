@@ -76,13 +76,10 @@ const MySubmissions = () => {
       <div className="py-0">
         <div className="max-w-6xl mx-auto px-4">
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-4">
             <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
               My Submissions
             </h1>
-            <p className="text-neutral-600 dark:text-neutral-400">
-              Track all your challenge submissions and their performance.
-            </p>
           </div>
 
           {/* Filters and Controls */}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock3, Cpu, ExternalLink, Heart, Users, X } from "lucide-react";
+import { ExternalLink, Heart, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
 import { contributionsApi } from "../api/contributions";
@@ -296,9 +296,7 @@ export default function Support() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Help good Buddhist AI get tested"
-        eyebrow="Support"
-        description="Support the evaluations that help people find useful models and skills."
+        title="Support evaluations"
         action={
           <button
             type="button"
@@ -347,14 +345,14 @@ export default function Support() {
                     )}
                   </div>
                   <p className="mt-5 text-sm text-neutral-600 dark:text-neutral-400">
-                    Remaining usable allowance
+                    Available balance
                   </p>
-                  <p className="mt-2 text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+                  <p className={budget?.remaining_usd == null ? "text-base font-medium" : "mt-2 text-3xl font-semibold tracking-tight"}>
                     {budget?.remaining_usd == null
                       ? "Not reported"
                       : money(budget.remaining_usd)}
                   </p>
-                  <dl className="mt-6 divide-y divide-neutral-200 text-sm dark:divide-neutral-700">
+                  {(budget?.spent_usd != null || budget?.reset_at) && <dl className="mt-6 divide-y divide-neutral-200 text-sm dark:divide-neutral-700">
                     <div className="flex items-center justify-between gap-4 py-3">
                       <dt className="text-neutral-500 dark:text-neutral-400">
                         Spent this period
@@ -375,14 +373,9 @@ export default function Support() {
                         {formatDate(budget?.reset_at)}
                       </dd>
                     </div>
-                  </dl>
-                  <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                    {budget?.remaining_usd == null
-                      ? budget?.status === "expired"
-                        ? "The previous report has expired. A new balance needs to be reported for this allowance period."
-                        : "A current balance has not been reported. Recurring sponsor commitments are listed separately below."
-                      : "This is the latest reported balance. Sponsor commitments and pending contributions are separate from this amount."}
-                  </p>
+                  </dl>}
+                  {budget?.status === "expired" && <p className={formStyles.hint}>The previous report has expired.</p>}
+                  {budget?.remaining_usd != null && <p className={formStyles.hint}>Excludes pledges and pending contributions.</p>}
                   {budget?.source && (
                     <p className="mt-2 break-words text-xs leading-5 text-neutral-500">
                       Source:{" "}
@@ -420,7 +413,7 @@ export default function Support() {
                     Our partners
                   </h2>
                   <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-                    Support described by the project team.
+                    Monthly commitments are separate from the available balance.
                   </p>
                   <ul className="mt-5 divide-y divide-neutral-200 dark:divide-neutral-700">
                     {support.data.partners.map((partner) => (
@@ -452,8 +445,6 @@ export default function Support() {
                           {partner.monthly_commitment_usd != null && (
                             <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
                               {money(partner.monthly_commitment_usd)} per month
-                              in inference support. This is a recurring
-                              commitment, not the current remaining balance.
                             </p>
                           )}
                           {partner.description && (
@@ -480,53 +471,12 @@ export default function Support() {
           </QueryState>
         </div>
         <aside className="space-y-6">
-          <section className={formStyles.card}>
-            <h2 className="text-lg font-semibold">
-              What support makes possible
-            </h2>
-            <ul className="mt-5 space-y-5">
-              {[
-                {
-                  icon: Cpu,
-                  title: "Compare more models",
-                  description:
-                    "Generate answers for useful, representative Buddhist tasks.",
-                },
-                {
-                  icon: Users,
-                  title: "Support better evaluations",
-                  description:
-                    "Prepare human comparisons and run AI voting with clear criteria.",
-                },
-                {
-                  icon: Clock3,
-                  title: "Keep recommendations useful",
-                  description:
-                    "Repeat evaluations as models, skills, and test sets improve.",
-                },
-              ].map((item) => (
-                <li key={item.title} className="flex items-start gap-3">
-                  <item.icon
-                    className="mt-0.5 size-5 shrink-0 text-primary-600 dark:text-primary-400"
-                    aria-hidden
-                  />
-                  <div>
-                    <h3 className="text-sm font-semibold">{item.title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                      {item.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
           <section className="rounded-2xl border border-primary-200 bg-primary-50 p-5 sm:p-6 dark:border-primary-900 dark:bg-primary-950/30">
             <h2 className="text-base font-semibold">
               Contribute your expertise
             </h2>
             <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              Add a difficult test case, share a skill, or help compare
-              responses.
+              Share a question, test a skill or compare responses.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/studio" className={formStyles.secondary}>

@@ -109,13 +109,10 @@ const Arena = () => {
 
   if (!inArena) {
     return (
-      <div className="max-w-5xl mx-auto px-4 lg:px-6 py-8 lg:py-10">
-        <h1 className="font-serif text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-100">
+      <div className="max-w-5xl mx-auto px-4 lg:px-6 py-3 lg:py-8">
+        <h1 className="mb-4 text-2xl font-semibold sm:text-3xl text-neutral-900 dark:text-neutral-100">
           {t("arena.cards.title")}
         </h1>
-        <p className="mt-2 mb-8 text-neutral-600 dark:text-neutral-400">
-          {t("arena.cards.subtitle")}
-        </p>
         {arenaChallenges.isLoading ? (
           <p className="text-neutral-500 dark:text-neutral-400">
             {t("arena.loadingArenaChallenges")}
@@ -134,7 +131,7 @@ const Arena = () => {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-4rem)] lg:h-dvh">
+    <div className="flex flex-col h-full">
       <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-700 px-4 lg:px-6 py-3">
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <div className="min-w-0 flex-1">

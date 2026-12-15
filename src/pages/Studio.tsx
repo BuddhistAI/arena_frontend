@@ -10,7 +10,6 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
-  BookOpen,
   Cpu,
   FileUp,
   FlaskConical,
@@ -76,7 +75,6 @@ function StudioOverview() {
     <>
       <PageHeading
         title="Studio"
-        description="Create evaluations, test your skills, and contribute questions and examples."
         action={
           <Link to="/studio?action=create" className={formStyles.primary}>
             <Plus className="size-4" aria-hidden />
@@ -84,54 +82,31 @@ function StudioOverview() {
           </Link>
         }
       />
-      {isAuthenticated && <Link to="/studio?action=wallet" className={formStyles.secondary+" mb-5"}>My models, API keys and credits</Link>}
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
-        {[
-          {
-            to: "/studio?action=create",
-            icon: FlaskConical,
-            title: "Create an evaluation",
-            description: "Choose a task, models, and how to judge the results.",
-          },
-          {
-            to: "/studio?action=create&source=skill",
-            icon: Sparkles,
-            title: "Test a prompt or skill",
-            description: "Compare the models using your own instructions.",
-          },
-          {
-            to: "/studio?action=contribute",
-            icon: FileUp,
-            title: "Contribute questions or examples",
-            description:
-              "Help an existing evaluation cover what matters to you.",
-          },
-        ].map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className={`${formStyles.card} group transition-colors hover:border-primary-300 dark:hover:border-primary-500`}
-          >
-            <item.icon
-              className="mb-4 size-6 text-primary-600 dark:text-primary-400"
-              aria-hidden
-            />
-            <h2 className="text-base font-semibold group-hover:text-primary-700 dark:group-hover:text-primary-300">
-              {item.title}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-              {item.description}
-            </p>
+      <nav aria-label="Studio shortcuts" className="mb-6 flex flex-wrap gap-2">
+        {isAuthenticated && (
+          <Link to="/studio?action=wallet" className={formStyles.secondary}>
+            <Cpu className="size-4" aria-hidden />
+            My models, API keys and credits
           </Link>
-        ))}
-      </div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Your evaluations</h2>
-        <Link to="/my-submissions" className={formStyles.quiet}>
-          Your model and skill submissions
+        )}
+        <Link to="/studio?action=create&source=skill" className={formStyles.secondary}>
+          <Sparkles className="size-4" aria-hidden />
+          Test a prompt or skill
         </Link>
-      </div>
+        <Link to="/studio?action=contribute" className={formStyles.secondary}>
+          <FileUp className="size-4" aria-hidden />
+          Contribute questions or examples
+        </Link>
+      </nav>
       {isAuthenticated && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold">Your evaluations</h2>
+          <Link to="/my-submissions" className={formStyles.quiet}>
+            Your submissions
+          </Link>
+        </div>
+      )}
+      {isAuthenticated && (items.length > 0 || query) && (
         <div className="relative mb-4">
           <Search
             className="absolute left-3.5 top-3.5 size-4 text-neutral-400"
@@ -166,18 +141,9 @@ function StudioOverview() {
               description={
                 query
                   ? "Try another task or evaluation name."
-                  : "Choose Human voting, AI voting, or Script scoring. Everyone can follow published evaluations; choose open voting or assign reviewers."
+                  : "Your drafts and published evaluations will appear here."
               }
               icon={<FlaskConical className="size-6" aria-hidden />}
-              action={
-                <Link
-                  to="/studio?action=create"
-                  className={formStyles.secondary}
-                >
-                  <Plus className="size-4" aria-hidden />
-                  Create an evaluation
-                </Link>
-              }
             />
           ) : (
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-900">
@@ -251,35 +217,10 @@ function StudioOverview() {
           )}
         </QueryState>
       )}
-      <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-primary-200 bg-primary-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-primary-900 dark:bg-primary-950/30">
-        <div className="flex items-start gap-3">
-          <BookOpen
-            className="mt-1 size-5 shrink-0 text-primary-600 dark:text-primary-400"
-            aria-hidden
-          />
-          <div>
-            <h2 className="font-semibold">Learn and share your setup</h2>
-            <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              Improve prompts and skills with GEPA, or share a useful workflow
-              for others to try.
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Link
-            to="/resources?type=guides&q=GEPA"
-            className={`${formStyles.secondary} shrink-0`}
-          >
-            Explore the guides
-          </Link>
-          <Link
-            to="/resources?type=workflows&suggest=1&kind=workflow"
-            className={formStyles.quiet}
-          >
-            Share a workflow
-          </Link>
-        </div>
-      </section>
+      <div className="mt-6 flex flex-wrap gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>Explore the guides</Link>
+        <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>Share a workflow</Link>
+      </div>
       {isAuthenticated && user.data?.data?.role === "admin" && (
         <div className="mt-6 flex flex-wrap gap-2 text-sm">
           <Link to="/admin/arena-challenges" className={formStyles.quiet}>
@@ -321,7 +262,6 @@ function ContributionChooser() {
       <BackToStudio />
       <PageHeading
         title="Contribute questions or examples"
-        description="Choose the evaluation that your question, passage, or file can help improve."
       />
       <div className="relative mb-5">
         <Search
@@ -370,7 +310,7 @@ function ContributionChooser() {
         ) : (
           <EmptyState
             title="No matching evaluations"
-            description="Try a broader search, or create an evaluation for the task you want to test."
+            description="Try a shorter search."
             icon={<Layers className="size-6" aria-hidden />}
             action={
               <Link to="/studio?action=create" className={formStyles.secondary}>
@@ -695,18 +635,17 @@ export default function Studio() {
           <BackToStudio />
           <PageHeading
             title="Studio"
-            description="Keep your evaluations, questions, and reviewers in one place."
           />
           <SignInNotice action="contribute" />
         </>
       ) : administration && viewer.data?.data?.role !== "admin" ? (
         <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
       ) : action === "wallet" || administration ? (
-        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage provider access and track generation costs.":"Manage staff access, shared budgets and provider keys."}/>
+        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"}/>
         {administration && (
-          <nav aria-label="Admin sections" className="mb-5 flex flex-wrap gap-2">
-            <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="rounded-lg px-3 py-2 text-sm font-medium aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Users and access</Link>
-            <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="rounded-lg px-3 py-2 text-sm font-medium aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Funding and provider keys</Link>
+          <nav aria-label="Admin sections" className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
+            <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Users and access</Link>
+            <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Funding and keys</Link>
           </nav>
         )}
         {action === "users" ? <UserAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
@@ -725,7 +664,6 @@ export default function Studio() {
                 ? "Test your skill"
                 : "Create an evaluation"
             }
-            description="Choose participants, add questions or examples, and check the workload before saving."
           />
           <EvaluationSetupForm
             preset={params}

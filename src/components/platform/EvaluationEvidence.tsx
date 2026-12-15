@@ -123,11 +123,14 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
     {data && (tab==="questions" ? <section className="space-y-4">
       <h2 className="text-xl font-semibold">{label} ({data.case_count})</h2>
       {download}
-      <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
-        <p className="flex items-center gap-2 font-semibold"><ShieldCheck size={19} aria-hidden="true"/> Benchmark integrity</p>
-        <p className="mt-2 text-sm leading-6">{data.full_access ? "You can view the full available test set." : data.sample_count ? `Showing ${data.sample_count} public samples of ${data.case_count}.` : "No public preview is available for this evaluation."} Access controls discourage bulk collection, but cannot guarantee that data will not be used for AI training.</p>
+      <div className="text-sm">
+        <p className="flex items-center gap-2"><ShieldCheck className="shrink-0" size={17} aria-hidden="true"/>{data.full_access ? "Full access" : data.sample_count ? `Showing ${data.sample_count} public samples of ${data.case_count}.` : "No public preview is available for this evaluation."}</p>
         {!auth.isAuthenticated && evaluation.status === "published" && !data.full_access && data.case_count>data.sample_count && <button type="button" className={`${s.primaryButton} mt-3`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count} {label.toLowerCase()}</button>}
-        {auth.isAuthenticated && !data.full_access && <p className="mt-2 text-sm">Full material access is restricted for this evaluation.</p>}
+        {auth.isAuthenticated && !data.full_access && <p className="mt-2 text-sm">Full access is restricted.</p>}
+        <details className="mt-2">
+          <summary className="cursor-pointer text-neutral-600 dark:text-neutral-300">Benchmark integrity</summary>
+          Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.
+        </details>
       </div>
       {(data.full_access || data.sample_count > 0) && <>
       <div className="flex flex-wrap gap-3">

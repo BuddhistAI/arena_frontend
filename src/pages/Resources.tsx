@@ -44,31 +44,26 @@ import {
 } from "../components/resources/workflowUtils";
 import { platformLanguageName } from "../components/platform/platformUtils";
 
-const CATEGORIES: { id: ResourceCategory; title: string; note: string }[] = [
+const CATEGORIES: { id: ResourceCategory; title: string }[] = [
   {
     id: "projects",
     title: "Projects",
-    note: "Translation projects and teams to learn from and connect with.",
   },
   {
     id: "tools",
     title: "Tools & skills",
-    note: "Models, AI tools, dictionaries, and utilities for Buddhist work.",
   },
   {
     id: "datasets",
     title: "Texts & datasets",
-    note: "Source material, text collections, and reusable data. Check each provider’s terms.",
   },
   {
     id: "workflows",
     title: "Workflows",
-    note: "Community setups you can read, copy, and adapt for your own work.",
   },
   {
     id: "guides",
     title: "Guides",
-    note: "Practical ways to evaluate models, write skills, and improve your results.",
   },
 ];
 const categoryName = (value: string) =>
@@ -629,9 +624,8 @@ export default function Resources() {
     <PlatformPage>
       <PageHeading
         title="Resources"
-        description="Discover projects and resources, and learn from AI workflows shared by the community."
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_svg]:hidden">
             {!showSuggestions && (
               <button
                 type="button"
@@ -719,14 +713,14 @@ export default function Resources() {
               resource: undefined,
             })
           }
-          placeholder="Search projects, workflows, tools, or languages"
+          placeholder="Search resources"
           aria-label="Search resources"
           className={`${formStyles.input} pl-11`}
         />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div
-          className="flex flex-wrap gap-2"
+          className="flex min-w-0 gap-2 overflow-x-auto pb-1 sm:flex-wrap"
           role="group"
           aria-label="Resource categories"
         >
@@ -741,7 +735,7 @@ export default function Resources() {
                   resource: undefined,
                 })
               }
-              className={`min-h-10 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${category === item.id ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"}`}
+              className={`min-h-11 shrink-0 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${category === item.id ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"}`}
             >
               {item.title}
             </button>
@@ -779,9 +773,7 @@ export default function Resources() {
             <ShieldCheck className="size-4" aria-hidden />
             {showReview ? "Close review" : "Review suggestions"}
           </button>
-        ) : (
-          <span>Community workflows & original resources</span>
-        )}
+        ) : null}
       </div>
       <QueryState
         loading={resources.isLoading}
@@ -857,9 +849,6 @@ export default function Resources() {
                         {entries.length}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                      {group.note}
-                    </p>
                     <ul className="mt-2">
                       {entries.map((entry) => (
                         <ResourceRow
@@ -877,8 +866,7 @@ export default function Resources() {
         )}
       </QueryState>
       <p className="mt-8 border-t border-neutral-200 pt-5 text-sm leading-6 text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
-        A curated starting list. Inclusion is separate from an evaluation or
-        recommendation; reuse terms belong to each provider.
+        Check each provider’s terms before reusing a resource.
       </p>
     </PlatformPage>
   );

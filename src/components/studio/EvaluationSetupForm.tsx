@@ -1,4 +1,4 @@
-import CreationInputs, { inputFiles, type InitialInputs } from "./CreationInputs";
+import CreationInputs, { type InitialInputs } from "./CreationInputs";
 import PlanEstimate from "./PlanEstimate";
 import { caseLabel } from "../platform/platformUtils";
 import { supportsAiVoting } from "../../utils/openRouterModels";
@@ -70,6 +70,16 @@ interface SetupProps {
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
   onSavingChange?: (saving: boolean) => void;
+}
+
+function inputFiles(inputs: InitialInputs) {
+  const files = new FormData();
+  if (inputs.file) files.set("inputs_file", inputs.file);
+  else files.set("inputs_file", new Blob([inputs.text ?? ""], { type: "text/plain" }), "questions.txt");
+  if (inputs.category) files.set("category_id", inputs.category);
+  if (inputs.references) files.set("ground_truth_file", inputs.references);
+  if (inputs.media) files.set("media_archive_file", inputs.media);
+  return files;
 }
 
 export default function EvaluationSetupForm({
@@ -301,32 +311,21 @@ export default function EvaluationSetupForm({
           id="evaluation-details-title"
           className="mb-5 text-lg font-semibold"
         >
-          What would you like to evaluate?
+          Evaluation details
         </h2>
-        <div className="space-y-5">
-          <Field label="Evaluation name" htmlFor="evaluation-name">
-            <input
-              id="evaluation-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-              maxLength={180}
-              className={formStyles.input}
-              placeholder="For example, Madhyamaka translation"
-            />
-          </Field>
-          <Field label="Short description" htmlFor="evaluation-description">
-            <textarea
-              id="evaluation-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              maxLength={5000}
-              rows={3}
-              className={formStyles.input}
-              placeholder="What are you testing, and what does a good result look like?"
-            />
-          </Field>
-          <div className="grid items-start gap-5 sm:grid-cols-2">
+        <div className="space-y-4">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
+            <Field label="Evaluation name" htmlFor="evaluation-name">
+              <input
+                id="evaluation-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                maxLength={180}
+                className={formStyles.input}
+                placeholder="For example, Madhyamaka translation"
+              />
+            </Field>
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium" htmlFor="evaluation-task">Task</label>
@@ -379,15 +378,8 @@ export default function EvaluationSetupForm({
                 </select>
               )}
             </div>
-            <ContextTagPicker
-              label="Context"
-              value={tags}
-              options={options.data?.tags || []}
-              onChange={setTags}
-              allowCustom
-            />
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-3 min-[365px]:grid-cols-2">
             <Field label="Input language" htmlFor="evaluation-input-language">
               <select
                 id="evaluation-input-language"
@@ -420,10 +412,32 @@ export default function EvaluationSetupForm({
               </select>
             </Field>
           </div>
+          <details className="group" open={evaluation?.description || evaluation?.tags.length || preset?.getAll("tag").length ? true : undefined}>
+            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">Description and context (optional)</summary>
+            <div className="mt-3 space-y-3">
+              <Field label="Short description" htmlFor="evaluation-description">
+                <textarea
+                  id="evaluation-description"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  maxLength={5000}
+                  rows={3}
+                  className={formStyles.input}
+                  placeholder="What are you testing, and what does a good result look like?"
+                />
+              </Field>
+                <ContextTagPicker
+                  label="Context"
+                  value={tags}
+                  options={options.data?.tags || []}
+                  onChange={setTags}
+                  allowCustom
+                />
+            </div>
+          </details>
           {locked && (
             <p className={formStyles.hint}>
-              The task, languages, evaluation method, and model setup stay fixed after
-              publication, so existing results keep their meaning.
+              Publishing locks the task, languages, method and models.
             </p>
           )}
         </div>
@@ -434,20 +448,17 @@ export default function EvaluationSetupForm({
         aria-labelledby="evaluation-methods-title"
       >
         <h2 id="evaluation-methods-title" className="text-lg font-semibold">
-          How should responses be evaluated?
+          Evaluation method
         </h2>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {locked ? "Evaluation methods are fixed after publication." : "Choose one method."}
-        </p>
         <div
-          className="mt-5 grid gap-3 sm:grid-cols-3"
+          className="mt-3 grid gap-2 sm:grid-cols-3"
           role={locked ? "group" : "radiogroup"}
           aria-label="Evaluation methods"
         >
           {METHODS.map((method) => (
             <label
               key={method.id}
-              className={`relative rounded-xl border p-4 text-left transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked ? "" : "cursor-pointer"} ${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
+              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked ? "" : "cursor-pointer"} ${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
             >
               {!locked && (
                 <input
@@ -468,7 +479,7 @@ export default function EvaluationSetupForm({
               )}
               {locked && methods.includes(method.id) && <span className="sr-only">Selected</span>}
               <method.icon
-                className={`mb-3 size-5 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
+                className={`row-span-2 size-5 sm:mb-3 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden
               />
               <span className="block text-sm font-semibold">
@@ -494,7 +505,7 @@ export default function EvaluationSetupForm({
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               disabled={locked}
-              hint="Choose at least two models before publishing. You can save the draft first."
+              hint="Select at least two models to publish."
             />}
             <fieldset>
               <legend className={formStyles.label}>
@@ -531,7 +542,6 @@ export default function EvaluationSetupForm({
                 <Field
                   label="Prompt"
                   htmlFor="evaluation-prompt"
-                  hint="These instructions are used consistently for the models being compared."
                 >
                   <textarea
                     id="evaluation-prompt"
@@ -584,7 +594,7 @@ export default function EvaluationSetupForm({
               error={modelCatalog.error}
               max={3}
               disabled={locked}
-              hint="Choose up to three independent voters. Choose a priced OpenRouter or configured provider model. Add the matching keys in Studio."
+              hint="Choose up to three judges from OpenRouter or your linked providers. Participants are excluded."
             />
             <Field label="Judging criteria" htmlFor="evaluation-rubric">
               <textarea
@@ -653,17 +663,10 @@ export default function EvaluationSetupForm({
         <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
           Once published, everyone can see this evaluation, its progress, and its results.
         </p>
-        <p className={formStyles.hint}>
-          {participantAccess === "team"
-            ? `You and the reviewers you assign can ${methods.includes("human") ? "vote and contribute" : "contribute examples and outputs"}. After saving, add people by username or email in Reviewers.`
-            : `Anyone signed in can ${methods.includes("human") ? "vote and contribute" : "contribute examples and outputs"}. People can browse the evaluation and results without signing in.`}
-        </p>
-        {methods.includes("ai") && <p className={formStyles.hint}>Only you and administrators can start AI voting runs and approve inference spending.</p>}
-        {!evaluation && (
-          <p className={`${formStyles.hint} mt-3`}>
-            Save your draft to review it, assign reviewers or publish when ready.
-          </p>
+        {participantAccess === "team" && (
+          <p className={formStyles.hint}>After saving, add people by username or email in Reviewers.</p>
         )}
+        {methods.includes("ai") && <p className={formStyles.hint}>Only you and administrators can start AI voting runs and approve inference spending.</p>}
       </section>
       <FormFeedback
         error={localError || mutation.error}
