@@ -50,6 +50,13 @@ export interface Recommendation {
   skill_download_available?: boolean;
 }
 
+export interface RankingPreview {
+  method: EvaluationMethod;
+  metric_label: string;
+  higher_is_better: boolean;
+  rows: Pick<LeaderboardEntry, "rank" | "name" | "model_id" | "score" | "skill_name" | "submission_id">[];
+}
+
 export interface Evaluation {
   id: string;
   name: string;
@@ -73,6 +80,7 @@ export interface Evaluation {
   battle_count: number;
   created_at: string;
   updated_at: string;
+  ranking_preview?: RankingPreview | null;
   top_performing: Recommendation | null;
   best_value: Recommendation | null;
   cost_note?: string | null;
