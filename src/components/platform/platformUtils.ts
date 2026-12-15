@@ -104,6 +104,47 @@ export function scopeFromParams(params: URLSearchParams): ScopeSelection {
   };
 }
 
+// Only language preferences persist. Explicit links (including individual
+// evaluation links) take precedence over the browser's last selection.
+export const LANGUAGE_PREFERENCES_KEY = "buddhistai.language-preferences.v1";
+
+export function rememberLanguages(scope: Pick<ScopeSelection, "input_language" | "output_language">): void {
+  try {
+    window.localStorage.setItem(LANGUAGE_PREFERENCES_KEY, JSON.stringify({
+      input_language: scope.input_language,
+      output_language: scope.output_language === "same" && !scope.input_language ? "" : scope.output_language,
+    }));
+  } catch {
+    // Browsers that disable storage can still use URL-based filters.
+  }
+}
+
+export function clearRememberedLanguages(): void {
+  rememberLanguages({ input_language: "", output_language: "" });
+}
+
+export function discoveryScopeFromParams(params: URLSearchParams): ScopeSelection {
+  const scope = scopeFromParams(params);
+  if (["input_language", "output_language", "from", "to"].some(key => params.has(key)) ||
+      (params.get("evaluation") && params.get("evaluation") !== "all")) return scope;
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(LANGUAGE_PREFERENCES_KEY) ?? "null");
+    if (stored && typeof stored.input_language === "string" && typeof stored.output_language === "string") {
+      const input = stored.input_language;
+      return { ...scope, input_language: input, output_language: stored.output_language === "same" && !input ? "" : stored.output_language };
+    }
+  } catch {
+    // Missing, invalid or unavailable storage is equivalent to no preference.
+  }
+  return scope;
+}
+
+export function rememberLanguageChange(previous: ScopeSelection, next: ScopeSelection): void {
+  if (previous.input_language !== next.input_language || previous.output_language !== next.output_language) {
+    rememberLanguages(next);
+  }
+}
+
 export function applyScopeToParams(
   params: URLSearchParams,
   scope: ScopeSelection,

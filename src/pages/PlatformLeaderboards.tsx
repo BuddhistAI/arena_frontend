@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  ArrowLeft,
   BarChart3,
   ChevronDown,
   ChevronUp,
@@ -50,7 +51,9 @@ import {
   methodLabel,
   responseCostNote,
   scopeApiFilters,
-  scopeFromParams,
+  discoveryScopeFromParams,
+  rememberLanguageChange,
+  clearRememberedLanguages,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -466,7 +469,7 @@ function ResultsTable({
 
 export default function PlatformLeaderboards() {
   const [params, setParams] = useSearchParams();
-  const scope = scopeFromParams(params);
+  const scope = discoveryScopeFromParams(params);
   const task = params.get("task") ?? "";
   const evaluationParam = params.get("evaluation");
   const requestedId = evaluationParam && evaluationParam !== "all" ? evaluationParam : null;
@@ -590,113 +593,71 @@ export default function PlatformLeaderboards() {
           </Link>
         }
       />
-      <div className="mb-5 grid items-end gap-4 sm:grid-cols-[minmax(160px,0.7fr)_minmax(0,1.8fr)]">
-        <div>
-          <label htmlFor="leaderboard-task" className={s.label}>
-            Task
-          </label>
-          <select
-            id="leaderboard-task"
-            className={s.input}
-            value={task}
-            onChange={(event) =>
-              updateParams(
-                { task: event.target.value, evaluation: null, run_id: null },
-                true,
-              )
-            }
-          >
-            <option value="">All tasks</option>
-            {options.data?.tasks.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-            {task &&
-              !options.data?.tasks.some((option) => option.id === task) && (
-                <option value={task}>{taskLabel(task)}</option>
-              )}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="leaderboard-evaluation" className={s.label}>
-            Evaluation
-          </label>
-          <select
-            id="leaderboard-evaluation"
-            className={s.input}
-            value={requestedId ?? ""}
-            onChange={(event) =>
-              updateParams(
-                { evaluation: event.target.value, method, run_id: null },
-                true,
-              )
-            }
-          >
-            <option value="">All evaluations</option>
-            {requestedId && !items.some((item) => item.id === requestedId) && (
-              <option value={requestedId}>
-                {requestedEvaluation.isLoading ? "Loading evaluation…" : "Evaluation unavailable"}
-              </option>
-            )}
-            {items.map((evaluation) => (
-              <option key={evaluation.id} value={evaluation.id}>
-                {evaluation.name} · {languageSummary(evaluation)}
-              </option>
-            ))}
-          </select>
-          {evaluations.hasNextPage && (
-            <button
-              type="button"
-              className={`${s.textButton} mt-1 !px-0 !py-1 !text-xs`}
-              disabled={evaluations.isFetchingNextPage}
-              onClick={() => {
-                void evaluations.fetchNextPage();
-              }}
+      <ScopeFilters
+        value={scope}
+        options={options.data}
+        leadingFilter={
+          <div>
+            <label htmlFor="leaderboard-task" className={s.label}>
+              Task
+            </label>
+            <select
+              id="leaderboard-task"
+              className={s.input}
+              value={task}
+              onChange={(event) =>
+                updateParams(
+                  { task: event.target.value, evaluation: null, run_id: null },
+                  true,
+                )
+              }
             >
-              {evaluations.isFetchingNextPage
-                ? "Loading more…"
-                : "Load more evaluations"}
-            </button>
-          )}
-        </div>
-      </div>
-      <details className="mb-5" open={hasScopeFilters(scope) || undefined}>
-        <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
-          Languages & context
-          {selected && (
-            <span className="hidden text-neutral-400 sm:inline">
-              · {languageSummary(selected)}
-            </span>
-          )}
-          <ChevronDown size={15} aria-hidden="true" />
-        </summary>
-        <ScopeFilters
-          value={scope}
-          options={options.data}
-          onChange={(next) => {
-            const updated = applyScopeToParams(params, next);
-            for (const key of [
-              "evaluation",
-              "sort",
-              "order",
-              "search",
-              "run_id",
-            ])
+              <option value="">All tasks</option>
+              {options.data?.tasks.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+              {task &&
+                !options.data?.tasks.some((option) => option.id === task) && (
+                  <option value={task}>{taskLabel(task)}</option>
+                )}
+            </select>
+          </div>
+        }
+        onChange={(next) => {
+          rememberLanguageChange(scope, next);
+          const updated = applyScopeToParams(params, next);
+          for (const key of ["evaluation", "sort", "order", "search", "run_id"])
+            updated.delete(key);
+          setParams(updated, { replace: true });
+        }}
+      />
+      {hasScopeFilters(scope) && (
+        <button
+          type="button"
+          className={`${s.textButton} mb-4 !py-1.5`}
+          onClick={() => {
+            clearRememberedLanguages();
+            const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
+            for (const key of ["evaluation", "sort", "order", "search", "run_id"])
               updated.delete(key);
             setParams(updated, { replace: true });
           }}
-        />
-        {hasScopeFilters(scope) && (
-          <button
-            type="button"
-            className={`${s.textButton} !py-1.5`}
-            onClick={() => setParams(task ? { task } : {}, { replace: true })}
-          >
-            Clear language and context filters
-          </button>
-        )}
-      </details>
+        >
+          Clear language and context filters
+        </button>
+      )}
+      {requestedId && (
+        <button
+          type="button"
+          className={`${s.textButton} mb-4 !px-0`}
+          onClick={() => updateParams({ evaluation: null, run_id: null, method }, true)}
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          All evaluations
+        </button>
+      )}
       <MethodTabs
         includeAll
         value={method}
@@ -724,7 +685,19 @@ export default function PlatformLeaderboards() {
         }}
       >
         {!requestedId ? (
-          <AllEvaluationsOverview evaluations={items} scope={scope} task={task} method={method} />
+          <>
+            <AllEvaluationsOverview evaluations={items} scope={scope} task={task} method={method} />
+            {evaluations.hasNextPage && (
+              <button
+                type="button"
+                className={`${s.secondaryButton} mt-4`}
+                disabled={evaluations.isFetchingNextPage}
+                onClick={() => { void evaluations.fetchNextPage(); }}
+              >
+                {evaluations.isFetchingNextPage ? "Loading more…" : "Load more evaluations"}
+              </button>
+            )}
+          </>
         ) : !selected ? (
           <EmptyState
             title={
@@ -742,7 +715,7 @@ export default function PlatformLeaderboards() {
                 <button
                   type="button"
                   className={s.secondaryButton}
-                  onClick={() => setParams({}, { replace: true })}
+                  onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
                 >
                   Clear filters
                 </button>

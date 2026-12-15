@@ -438,10 +438,12 @@ export function ScopeFilters({
   value,
   options,
   onChange,
+  leadingFilter,
 }: {
   value: ScopeSelection;
   options?: PlatformOptions;
   onChange: (scope: ScopeSelection) => void;
+  leadingFilter?: ReactNode;
 }) {
   const id = useId();
   const languages = [...(options?.languages ?? [])];
@@ -459,7 +461,8 @@ export function ScopeFilters({
       className={`${s.card} mb-5 p-4 sm:p-5`}
       aria-label="Languages and context"
     >
-      <div className="grid items-start gap-4 sm:grid-cols-3">
+      <div className={`grid items-start gap-4 ${leadingFilter ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+        {leadingFilter}
         <div>
           <label htmlFor={`${id}-input`} className={s.label}>
             Input language
