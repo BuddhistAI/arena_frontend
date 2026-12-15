@@ -275,3 +275,10 @@ export function csvCell(value: string | number | null | undefined): string {
 export function caseLabel(evaluation: Evaluation) {
   return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Test cases";
 }
+
+/** The URL parameters that keep one card open. */
+const CARD_PARAMS = ["card", "card_method", "card_tab", "card_expanded"];
+
+export function closeEvaluationCard(params: URLSearchParams) {
+  for (const key of CARD_PARAMS) params.delete(key);
+}

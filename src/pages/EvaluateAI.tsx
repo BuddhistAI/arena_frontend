@@ -12,9 +12,9 @@ import {
   Swords,
 } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
+import { useEvaluationPages } from "../hooks/useEvaluationPages";
 import {
   usePlatformEvaluation,
-  usePlatformEvaluations,
   usePlatformOptions,
 } from "../hooks/usePlatform";
 import {
@@ -27,10 +27,10 @@ import {
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { Pagination } from "../components/platform/Pagination";
 import { ReadMoreText } from "../components/platform/ReadMoreText";
 import {
   applyScopeToParams,
-  compareEvaluationResults,
   createEvaluationLink,
   evaluationLink,
   hasScopeFilters,
@@ -136,14 +136,20 @@ function ParticipationAction({
 function EvaluationCard({
   evaluation,
   method,
+  selected = false,
 }: {
   evaluation: Evaluation;
   method: EvaluationMethod;
+  // The evaluation the link to this page was about: outlined to stand out
+  // from the others listed below it.
+  selected?: boolean;
 }) {
   const team = evaluation.participant_access === "team";
   const AccessIcon = team ? LockKeyhole : Globe2;
   return (
-    <article className={`${s.card} flex flex-col p-5 sm:p-6`}>
+    <article
+      className={`${s.card} flex flex-col p-5 sm:p-6 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wider text-primary-600 dark:text-primary-400">
           {taskLabel(evaluation.task)}
@@ -262,24 +268,16 @@ export default function EvaluateAI() {
   const deferredQuery = useDeferredValue(query);
   const task = params.get("task") ?? "";
   const options = usePlatformOptions();
-  const evaluations = usePlatformEvaluations({
+  // A link about one evaluation (e.g. from its leaderboard) shows that one
+  // first, and every other one below it, so it never looks like the only one.
+  const evaluations = useEvaluationPages({
     ...scopeApiFilters(scope),
     q: deferredQuery || undefined,
     task: task || undefined,
     method,
+    exclude: focused.data?.id ?? focusedId ?? undefined,
   });
-  const source =
-    focusedId && focused.data
-      ? [focused.data]
-      : (evaluations.data?.items ?? []);
-  const items = source.filter((evaluation) =>
-    evaluation.methods.includes(method),
-  ).sort(compareEvaluationResults);
-  const loading = focusedId ? focused.isLoading : evaluations.isLoading;
-  const error =
-    (focusedId ? focused.error : evaluations.error) || options.error;
-  const hasFilters =
-    hasScopeFilters(scope) || Boolean(query || task || focusedId);
+  const hasFilters = hasScopeFilters(scope) || Boolean(query || task);
 
   function updateParam(key: string, value: string) {
     setParams(
@@ -288,6 +286,7 @@ export default function EvaluateAI() {
         if (value) next.set(key, value);
         else next.delete(key);
         if (key !== "method") next.delete("evaluation");
+        next.delete("page");
         return next;
       },
       { replace: true },
@@ -368,35 +367,56 @@ export default function EvaluateAI() {
             rememberLanguageChange(scope, next);
             const updated = applyScopeToParams(params, next);
             updated.delete("evaluation");
+            updated.delete("page");
             setParams(updated, { replace: true });
           }}
         />
       </details>
-      {focusedId && focused.data && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-          <span>Showing {focused.data.name}</span>
-          <button
-            type="button"
-            className={`${s.textButton} !py-1.5`}
-            onClick={clearFilters}
+      {focusedId && (
+        <section aria-labelledby="selected-evaluation" className="mb-10">
+          <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
+            Selected evaluation
+          </h2>
+          <QueryState
+            loading={focused.isLoading}
+            error={focused.error}
+            onRetry={() => void focused.refetch()}
           >
-            All evaluations
-          </button>
-        </div>
+            {focused.data &&
+              (focused.data.methods.includes(method) ? (
+                <EvaluationCard
+                  evaluation={focused.data}
+                  method={method}
+                  selected
+                />
+              ) : (
+                <p className={`${s.card} ${s.muted} p-5`}>
+                  {focused.data.name} does not use this method. Choose another
+                  method above, or an evaluation below.
+                </p>
+              ))}
+          </QueryState>
+        </section>
+      )}
+      <div ref={evaluations.top} className="scroll-mt-20 lg:scroll-mt-6" />
+      {focusedId && (
+        <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
       )}
       <QueryState
-        loading={loading}
-        error={error}
+        loading={evaluations.loading}
+        error={evaluations.error || options.error}
         onRetry={() => {
           void evaluations.refetch();
           void options.refetch();
-          if (focusedId) void focused.refetch();
         }}
       >
-        {items.length ? (
+        {evaluations.items.length ? (
           <>
-            <div className="grid gap-5 md:grid-cols-2">
-              {items.map((evaluation) => (
+            <div
+              className={`grid gap-5 transition-opacity md:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
+              aria-busy={evaluations.changing}
+            >
+              {evaluations.items.map((evaluation) => (
                 <EvaluationCard
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -404,31 +424,14 @@ export default function EvaluateAI() {
                 />
               ))}
             </div>
-            {!focusedId && evaluations.hasNextPage && (
-              <div className="mt-5 flex justify-center">
-                <button
-                  type="button"
-                  className={s.secondaryButton}
-                  disabled={evaluations.isFetchingNextPage}
-                  onClick={() => {
-                    void evaluations.fetchNextPage();
-                  }}
-                >
-                  {evaluations.isFetchingNextPage
-                    ? "Loading…"
-                    : "Show more evaluations"}
-                </button>
-              </div>
-            )}
+            <Pagination label="Evaluation pages" {...evaluations.pagination} />
           </>
+        ) : focusedId && !hasFilters ? (
+          <p className={s.muted}>No other evaluations use this method yet.</p>
         ) : (
           <EmptyState
             title={`No ${methodLabel(method).toLowerCase()} evaluations match`}
-            description={
-              focusedId
-                ? "This evaluation does not use this method. Choose another method, or browse all evaluations."
-                : "Create an evaluation for your task, or choose different languages and context."
-            }
+            description="Create an evaluation for your task, or choose different languages and context."
             action={
               <>
                 {hasFilters && (

@@ -19,6 +19,7 @@ import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { formStyles } from "./formUtils";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
+import ScorerPicker from "./ScorerPicker";
 
 const DEFAULT_LANGUAGES = [
   { code: "en", label: "English" },
@@ -128,6 +129,7 @@ export default function EvaluationSetupForm({
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
     evaluation?.reference_mode || "blind",
   );
+  const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [customTask, setCustomTask] = useState(false);
   const locked = Boolean(evaluation && evaluation.status !== "draft");
@@ -186,6 +188,14 @@ export default function EvaluationSetupForm({
     skill_url:
       needsModels && !configured && source === "skill" ? skillUrl.trim() || null : null,
     rubric: methods.includes("ai") ? rubric.trim() || null : null,
+    ...(methods.includes("script") && {
+      scorer: scorer && {
+        name: scorer.name,
+        params: Object.fromEntries(
+          Object.entries(scorer.params).filter(([, value]) => value !== ""),
+        ),
+      },
+    }),
   };
   const draftKey = JSON.stringify(draft);
   const [savedDraftKey, setSavedDraftKey] = useState(draftKey);
@@ -541,11 +551,19 @@ export default function EvaluationSetupForm({
           </div>
         )}
         {methods.includes("script") && (
-          <p className="mt-5 rounded-lg bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
-            After saving, attach the test inputs, private reference answers, and
-            a scoring method. The existing benchmark and submission system will
-            score the results.
-          </p>
+          <div className="mt-6 space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+            <ScorerPicker
+              value={scorer}
+              onChange={setScorer}
+              disabled={locked || Boolean(evaluation?.benchmark_id)}
+            />
+            {!evaluation?.benchmark_id && (
+              <p className={formStyles.hint}>
+                After saving, attach the test inputs and private reference
+                answers. Submissions are then scored with this method.
+              </p>
+            )}
+          </div>
         )}
       </section>
 

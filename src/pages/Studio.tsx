@@ -454,7 +454,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
           ? ["Choose the AI judges and judging criteria."]
           : []),
         ...(evaluation.methods.includes("script") && !evaluation.benchmark_id
-          ? ["Attach the scoring benchmark."]
+          ? [evaluation.scorer ? "Attach the scoring files." : "Choose a scoring method, then attach the scoring files."]
           : []),
       ]
     : [];
@@ -626,7 +626,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   onSavingChange={setSetupSaving}
                 />
                 {evaluation.methods.includes("script") && (
-                  <><BenchmarkSetup evaluation={evaluation} onSaved={save} />
+                  <><BenchmarkSetup evaluation={evaluation} setupDirty={setupDirty} onSaved={save} />
                   {evaluation.status==="published" && evaluation.benchmark_id && <GeneratePredictions id={evaluation.id}/>}</>
                 )}
                 {evaluation.status === "published" && (

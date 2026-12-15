@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import type { Evaluation, EvaluationMethod } from "../../types/platform";
+import { closeEvaluationCard } from "./platformUtils";
 
 type CardTab = "leaderboard" | "questions" | "methodology";
 
@@ -22,7 +23,7 @@ export function useEvaluationCardState(evaluation: Evaluation, method: Evaluatio
       }
       if (choice === "leaderboard" && !expand) {
         if (focused || legacy) {
-          for (const key of ["card", "card_method", "card_tab", "card_expanded"]) next.delete(key);
+          closeEvaluationCard(next);
         }
       } else {
         next.set("card", evaluation.id);
