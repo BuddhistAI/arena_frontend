@@ -217,7 +217,7 @@ export function AllEvaluationsOverview({
       ) : (
         <EmptyState
           title="No ranked results yet"
-          description="Results will appear here after votes or scored submissions are recorded. You can open an evaluation below to take part."
+          description="Human rankings appear once each model has enough votes. You can open an evaluation below to take part."
           icon={<BarChart3 size={23} aria-hidden="true" />}
         />
       )}
@@ -234,7 +234,7 @@ export function AllEvaluationsOverview({
               aria-busy={others.changing}
             >
               {unranked.map((evaluation) => {
-                const waiting = evaluation.can_view_results && !evaluation.top_performing;
+                const waiting = evaluation.can_view_results && !evaluation.top_performing && !evaluation.result_summary?.has_results;
                 const choice = method === "all" ? evaluation.methods[0] : method;
                 return (
                   <div key={evaluation.id} className="min-w-0">

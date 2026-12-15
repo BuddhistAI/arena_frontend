@@ -6,7 +6,7 @@ function statusLabel(summary: EvaluationResultSummary): string {
     case "completed": return "Completed";
     case "in_progress": return summary.method === "human" ? "Voting open" : "In progress";
     case "not_started": return "Not started";
-    case "incomplete": return "Partial results";
+    case "incomplete": return summary.method === "human" ? "Insufficient votes" : "Partial results";
     case "failed": return "Run failed";
     case "cancelled": return "Cancelled";
   }
@@ -65,6 +65,8 @@ export function EvaluationResultStatus({
   const evidence = result ? evidenceSummary(result) : "";
   const Icon = complete ? CheckCircle2 : Clock3;
 
+  const target = result?.method === "human" ? result.minimum_votes_per_model : undefined;
+  const least = result?.least_votes;
   const counts = evidence && <p className="leading-relaxed text-neutral-600 dark:text-neutral-300">{evidence}</p>;
   return (
     <div className={`space-y-1.5 text-xs ${className}`} aria-label="Evaluation status and date">
@@ -88,6 +90,12 @@ export function EvaluationResultStatus({
         </span>
       </div>
       {!inlineEvidence && counts}
+      {target != null && least != null && least < target && (
+        <p className="text-neutral-600 dark:text-neutral-300">
+          {result?.status === "incomplete" ? "Voting closed." : least === 0 && !result?.has_results ? "Voting requirement." : "Results are provisional."} Each model needs {target} votes.
+          {" "}The least reviewed model has {least}.
+        </p>
+      )}
     </div>
   );
 }

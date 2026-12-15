@@ -12,6 +12,10 @@ it("distinguishes full coverage, balanced sampling and repeated human generation
   expect(workload(20, 10, false)).toBe(100);
   expect(workload(50, 15, false)).toBe(400);
   expect(workload(20, 1, false)).toBe(0);
+  expect(workload(1, 2, true, true)).toBe(10);
+  expect(workload(1, 3, false, true)).toBe(15);
+  expect(workload(1, 2, true, false)).toBe(1);
+  expect(workload(0, 2, true, true)).toBe(0);
   const human = planCost(models, participants, [], 20, 20, false, 100, 500, 0);
   expect(human.answers).toBe(40);
   expect(human.cost).toBeCloseTo(0.044);

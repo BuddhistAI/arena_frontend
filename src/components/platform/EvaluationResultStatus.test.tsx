@@ -22,6 +22,16 @@ describe("evaluation result status and date", () => {
     expect(screen.queryByText("Completed", { exact: true })).not.toBeInTheDocument();
   });
 
+  it("shows a closed one-vote study as insufficient and retains the vote date", () => {
+    render(<EvaluationResultStatus summary={{
+      ...ongoingHumanResultFixture, status: "incomplete", minimum_votes_per_model: 10, least_votes: 1,
+    }} />);
+    expect(screen.getByText("Insufficient votes")).toBeVisible();
+    expect(screen.getByText(/Each model needs 10 votes.*has 1\./)).toBeVisible();
+    expect(screen.getByText(/Last vote/)).toBeVisible();
+    expect(screen.queryByText("Completed")).not.toBeInTheDocument();
+  });
+
   it("distinguishes partial results from a completed evaluation", () => {
     render(<EvaluationResultStatus summary={{ ...completedAiResultFixture, status: "incomplete", completed_count: 120, comparison_count: 120 }} />);
     expect(screen.getByText("Partial results")).toBeVisible();
