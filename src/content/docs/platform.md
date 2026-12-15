@@ -1,3 +1,12 @@
+### Compare your own Claude
+
+1. In [Studio](/studio?action=personal), save a private profile for your usual Claude project. Record the model version if you know it. The profile helps you track your setup. BuddhistAI cannot read Claude’s memory, chats or skills.
+2. Start with one passage or paste up to 100, one per line. Copy the prompt into your usual Claude project and paste its reply back. For several passages, keep the numbered JSON reply intact.
+3. For a free comparison within BuddhistAI, paste a second reply from a fresh session with memory, skills and project instructions off. Use the same model version when possible. You can also generate each baseline with your own API key. Your provider receives the shared instruction and source passage and may charge for each request.
+4. Pick the translation you prefer for each passage. The order changes randomly. Results reflect your preferences, and you might recognize your own Claude’s style. Choose **Compare another model** to reuse your passages and replies.
+
+Only you can see these studies in Studio. You can resume or delete them there. Deleting a profile leaves earlier comparisons intact.
+
 ### Set up an evaluation
 
 In [Studio](/studio?action=create), name your evaluation and choose an existing task or **+ New task**. Set both languages. Add context when the tradition, topic or text affects the answer.

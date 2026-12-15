@@ -1,3 +1,4 @@
+import PersonalStudio from "../components/studio/PersonalStudio";
 import { caseLabel } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
@@ -89,6 +90,10 @@ function StudioOverview() {
             My models, API keys and credits
           </Link>
         )}
+        <Link to="/studio?action=personal" className={formStyles.secondary}>
+          <LockKeyhole className="size-4" aria-hidden />
+          Compare my Claude
+        </Link>
         <Link to="/studio?action=create&source=skill" className={formStyles.secondary}>
           <Sparkles className="size-4" aria-hidden />
           Test a prompt or skill
@@ -618,13 +623,13 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
 export default function Studio() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, currentUser } = useAuth();
   const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
   const administration = action === "funding" || action === "users";
   const scopedAction = Boolean(
-    evaluationId || action === "wallet" || administration || action === "create" || action === "contribute",
+    evaluationId || action === "personal" || action === "wallet" || administration || action === "create" || action === "contribute",
   );
   return (
     <PlatformPage>
@@ -636,7 +641,13 @@ export default function Studio() {
           <PageHeading
             title="Studio"
           />
-          <SignInNotice action="contribute" />
+          <SignInNotice action={action === "personal" ? "compare your Claude" : "contribute"} />
+        </>
+      ) : action === "personal" ? (
+        <>
+          <BackToStudio />
+          <PageHeading title="Compare my Claude" />
+          {currentUser?.id && <PersonalStudio key={currentUser.id} owner={currentUser.id}/>}
         </>
       ) : administration && viewer.data?.data?.role !== "admin" ? (
         <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
