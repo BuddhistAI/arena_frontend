@@ -136,14 +136,20 @@ function ParticipationAction({
 function EvaluationCard({
   evaluation,
   method,
+  selected = false,
 }: {
   evaluation: Evaluation;
   method: EvaluationMethod;
+  // The evaluation the link to this page was about: outlined to stand out
+  // from the others listed below it.
+  selected?: boolean;
 }) {
   const team = evaluation.participant_access === "team";
   const AccessIcon = team ? LockKeyhole : Globe2;
   return (
-    <article className={`${s.card} flex flex-col p-5 sm:p-6`}>
+    <article
+      className={`${s.card} flex flex-col p-5 sm:p-6 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wider text-primary-600 dark:text-primary-400">
           {taskLabel(evaluation.task)}
@@ -268,18 +274,15 @@ export default function EvaluateAI() {
     task: task || undefined,
     method,
   });
-  const source =
-    focusedId && focused.data
-      ? [focused.data]
-      : (evaluations.data?.items ?? []);
-  const items = source.filter((evaluation) =>
-    evaluation.methods.includes(method),
-  ).sort(compareEvaluationResults);
-  const loading = focusedId ? focused.isLoading : evaluations.isLoading;
-  const error =
-    (focusedId ? focused.error : evaluations.error) || options.error;
-  const hasFilters =
-    hasScopeFilters(scope) || Boolean(query || task || focusedId);
+  // A link about one evaluation (e.g. from its leaderboard) shows that one
+  // first, and every other one below it, so it never looks like the only one.
+  const items = (evaluations.data?.items ?? [])
+    .filter(
+      (evaluation) =>
+        evaluation.id !== focusedId && evaluation.methods.includes(method),
+    )
+    .sort(compareEvaluationResults);
+  const hasFilters = hasScopeFilters(scope) || Boolean(query || task);
 
   function updateParam(key: string, value: string) {
     setParams(
@@ -372,25 +375,41 @@ export default function EvaluateAI() {
           }}
         />
       </details>
-      {focusedId && focused.data && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-          <span>Showing {focused.data.name}</span>
-          <button
-            type="button"
-            className={`${s.textButton} !py-1.5`}
-            onClick={clearFilters}
+      {focusedId && (
+        <section aria-labelledby="selected-evaluation" className="mb-10">
+          <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
+            Selected evaluation
+          </h2>
+          <QueryState
+            loading={focused.isLoading}
+            error={focused.error}
+            onRetry={() => void focused.refetch()}
           >
-            All evaluations
-          </button>
-        </div>
+            {focused.data &&
+              (focused.data.methods.includes(method) ? (
+                <EvaluationCard
+                  evaluation={focused.data}
+                  method={method}
+                  selected
+                />
+              ) : (
+                <p className={`${s.card} ${s.muted} p-5`}>
+                  {focused.data.name} does not use this method. Choose another
+                  method above, or an evaluation below.
+                </p>
+              ))}
+          </QueryState>
+        </section>
+      )}
+      {focusedId && (
+        <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
       )}
       <QueryState
-        loading={loading}
-        error={error}
+        loading={evaluations.isLoading}
+        error={evaluations.error || options.error}
         onRetry={() => {
           void evaluations.refetch();
           void options.refetch();
-          if (focusedId) void focused.refetch();
         }}
       >
         {items.length ? (
@@ -404,7 +423,7 @@ export default function EvaluateAI() {
                 />
               ))}
             </div>
-            {!focusedId && evaluations.hasNextPage && (
+            {evaluations.hasNextPage && (
               <div className="mt-5 flex justify-center">
                 <button
                   type="button"
@@ -421,14 +440,12 @@ export default function EvaluateAI() {
               </div>
             )}
           </>
+        ) : focusedId && !hasFilters ? (
+          <p className={s.muted}>No other evaluations use this method yet.</p>
         ) : (
           <EmptyState
             title={`No ${methodLabel(method).toLowerCase()} evaluations match`}
-            description={
-              focusedId
-                ? "This evaluation does not use this method. Choose another method, or browse all evaluations."
-                : "Create an evaluation for your task, or choose different languages and context."
-            }
+            description="Create an evaluation for your task, or choose different languages and context."
             action={
               <>
                 {hasFilters && (

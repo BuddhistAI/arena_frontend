@@ -173,6 +173,30 @@ it("keeps all three evaluation methods visible and changes the requested method"
   await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "script" }), expect.any(AbortSignal), false));
 });
 
+describe("Evaluate AI opened for one evaluation", () => {
+  const other = { ...evaluationFixture, id: "other-evaluation", name: "Another evaluation" };
+  const route = `/evaluate?evaluation=${evaluationFixture.id}&method=human`;
+
+  it("shows the selected evaluation first and the others below it, each once", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [other, evaluationFixture], total: 2 });
+    page(<EvaluateAI />, route);
+    const selected = within(await screen.findByRole("region", { name: "Selected evaluation" }));
+    expect(await selected.findByRole("heading", { name: evaluationFixture.name })).toBeVisible();
+    expect(selected.queryByRole("heading", { name: other.name })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Other evaluations" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: other.name })).toBeVisible();
+    expect(screen.getAllByRole("heading", { name: evaluationFixture.name })).toHaveLength(1);
+  });
+
+  it("says so when the selected evaluation does not use the chosen method", async () => {
+    vi.mocked(platformApi.evaluation).mockResolvedValue({ ...evaluationFixture, methods: ["human"] });
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [{ ...other, methods: ["script"] }], total: 1 });
+    page(<EvaluateAI />, `/evaluate?evaluation=${evaluationFixture.id}&method=script`);
+    expect(await screen.findByText(/does not use this method/)).toBeVisible();
+    expect(await screen.findByRole("heading", { name: other.name })).toBeVisible();
+  });
+});
+
 describe("scoped leaderboards", () => {
   it.each([false, true])("uses confirmed candidate billing (%s) for averages and value badges", async (complete) => {
     const note = "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
