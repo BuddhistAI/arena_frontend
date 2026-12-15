@@ -3,7 +3,7 @@ import { baseline } from "./baseline";
 import Configurations from "./Configurations";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Check, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
+import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -102,7 +102,7 @@ export default function EvaluationSetupForm({
     evaluation?.tags || preset?.getAll("tag") || [],
   );
   const [methods, setMethods] = useState<EvaluationMethod[]>(
-    evaluation?.methods || [
+    evaluation ? (evaluation.status === "draft" && evaluation.methods.length !== 1 ? [] : evaluation.methods) : [
       preset?.get("method") === "ai"
         ? "ai"
         : preset?.get("method") === "script"
@@ -221,8 +221,8 @@ export default function EvaluationSetupForm({
     event.preventDefault();
     if (mutation.isPending) return;
     setLocalError(null);
-    if (!methods.length) {
-      setLocalError("Choose at least one evaluation method.");
+    if (!locked && methods.length !== 1) {
+      setLocalError("Choose one evaluation method.");
       return;
     }
     if (tags.length > 30) {
@@ -366,7 +366,7 @@ export default function EvaluationSetupForm({
           </div>
           {locked && (
             <p className={formStyles.hint}>
-              The task, languages, methods, and model setup stay fixed after
+              The task, languages, evaluation method, and model setup stay fixed after
               publication, so existing results keep their meaning.
             </p>
           )}
@@ -381,34 +381,29 @@ export default function EvaluationSetupForm({
           How should responses be evaluated?
         </h2>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          Select any combination, including all three. Each method has its own leaderboard.
-          <span className="ml-2 inline-block font-medium text-neutral-700 dark:text-neutral-200" aria-live="polite">
-            {methods.length} of {METHODS.length} selected
-          </span>
+          {locked ? "Evaluation methods are fixed after publication." : "Choose one method."}
         </p>
         <div
           className="mt-5 grid gap-3 sm:grid-cols-3"
-          role="group"
+          role={locked ? "group" : "radiogroup"}
           aria-label="Evaluation methods"
         >
           {METHODS.map((method) => (
-            <button
+            <label
               key={method.id}
-              type="button"
-              disabled={locked}
-              aria-pressed={methods.includes(method.id)}
-              onClick={() =>
-                setMethods((current) =>
-                  current.includes(method.id)
-                    ? current.filter((item) => item !== method.id)
-                    : [...current, method.id],
-                )
-              }
-              className={`relative rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default ${methods.includes(method.id) ? "border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-950/50" : "border-neutral-200 hover:border-primary-300 dark:border-neutral-700"}`}
+              className={`relative rounded-xl border p-4 text-left transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked ? "" : "cursor-pointer"} ${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
             >
-              <span aria-hidden="true" className={`absolute right-4 top-4 grid size-5 place-items-center rounded border ${methods.includes(method.id) ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-400"}`}>
-                {methods.includes(method.id) && <Check size={15} strokeWidth={3} />}
-              </span>
+              {!locked && (
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name="evaluation-method"
+                  value={method.id}
+                  checked={methods.includes(method.id)}
+                  onChange={() => setMethods([method.id])}
+                />
+              )}
+              {locked && methods.includes(method.id) && <span className="sr-only">Selected</span>}
               <method.icon
                 className={`mb-3 size-5 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden
@@ -419,7 +414,7 @@ export default function EvaluationSetupForm({
               <span className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
                 {method.description}
               </span>
-            </button>
+            </label>
           ))}
         </div>
         {needsModels && (
