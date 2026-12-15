@@ -72,7 +72,7 @@ export default function CreationInputs({ label, script, value, change, reference
     <h3 className="text-lg font-semibold">{label}</h3>
     {script ? <ScoringInputs value={value} change={change} /> : <>
       <p className={s.hint}>{label === "Questions" ? "Think of this as the exam paper. Each question is given to the models." : "Each example is one task for the models, such as a passage to translate."} You can also add more after saving.</p>
-      {!value.file && !reference && <label className={s.label}>Paste {label.toLowerCase()} · one per line
+      {!value.file && (!reference || !!value.text) && <label className={s.label}>Paste {label.toLowerCase()} · one per line
         <textarea className={s.input} rows={3} value={value.text || ""} onChange={e => {
           const text = e.target.value;
           const lines = text.split(/\r?\n/).filter(line => line.trim());
@@ -85,6 +85,8 @@ export default function CreationInputs({ label, script, value, change, reference
           onChange={e => void preview(e.target.files?.[0])} />
       </label>}
       <p className={s.hint}>Up to 1,000 items and 2 MB. Use one line per item in TXT or an input field in CSV, JSON or JSONL. {reference && "Include a reference field for every input."} Uploads are sent for validation. Saving adds the inputs to your draft.</p>
+      {reference && value.preview && value.preview.references < value.preview.count &&
+        <p role="alert">Reference-based AI voting needs one reference per input. Clear these inputs and upload a file with references.</p>}
       {value.busy && <p role="status">Checking file…</p>}
       {value.error && <p role="alert">{value.error}</p>}
       {value.file && value.error && <button type="button" className={s.secondary} onClick={() => void preview(value.file)}>Retry preview</button>}

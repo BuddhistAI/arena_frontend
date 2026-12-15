@@ -20,6 +20,7 @@ export default function ModelSelection({ id, models, selected, add, limit }: Pro
   const [provider, setProvider] = useState("");
   const [popular, setPopular] = useState(false);
   const [size, setSize] = useState(5);
+  const [expanded, setExpanded] = useState(false);
   const usage = useQuery({
     queryKey: ["platform", "publicModelUsage"],
     queryFn: contributionsApi.publicModelUsage, staleTime: 300_000, retry: false,
@@ -38,22 +39,22 @@ export default function ModelSelection({ id, models, selected, add, limit }: Pro
         if (model) add([model]);
       }} />
       <div className="flex flex-wrap items-center gap-2">
-        {[
+        {([
           ["Most used", popular, () => setPopular(!popular)],
           ["Outside China", country === "outside", () => setCountry(country === "outside" ? "" : "outside")],
           ["Open licenses", access === "open", () => setAccess(access === "open" ? "" : "open")],
-        ].map(([name, active, toggle]) => (
-          <button type="button" key={String(name)} aria-pressed={Boolean(active)}
-            onClick={toggle as () => void}
+        ] as const).map(([name, active, toggle]) => (
+          <button type="button" key={name} aria-pressed={active}
+            onClick={() => { toggle(); setExpanded(true); }}
             className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-white dark:border-neutral-600">
-            {String(name)}
+            {name}
           </button>
         ))}
         {filteredBy && <button type="button" className="text-sm underline" onClick={() => {
-          setAccess(""); setCountry(""); setProvider(""); setPopular(false);
+          setAccess(""); setCountry(""); setProvider(""); setPopular(false); setExpanded(false);
         }}>Clear filters</button>}
       </div>
-      <details open={Boolean(filteredBy)} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+      <details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
         <summary className="cursor-pointer text-sm font-medium">Filter and add models in bulk · {filtered.length} matches</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <label className={s.label}>Developer country

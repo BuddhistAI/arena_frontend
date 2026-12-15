@@ -38,8 +38,8 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
   const reference = draft.reference_mode === "reference" && count ? (preview?.reference_chars ?? 0) / count : 0;
   const judgeInput = input + 500 + Math.ceil((reference + (draft.rubric?.length || 0)) / perToken);
   const { answers, calls, cost } = planCost(models, participants, draft.judge_model_ids,
-    count, battles, ai, input, Number(tokens) || 500, judgeInput);
-  const review = battles * (Number(minutes) || 2) / 60;
+    count, battles, ai, input, Number(tokens) > 0 ? Number(tokens) : 500, judgeInput);
+  const review = battles * (Number(minutes) > 0 ? Number(minutes) : 2) / 60;
   const ready = battles > 0;
   const over = cost != null && budget !== "" && cost > Number(budget);
   const overtime = !ai && hours !== "" && review > Number(hours);
@@ -83,6 +83,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
       {field("Available budget (USD)", budget, setBudget)}
       {!ai && field("Available reviewer hours", hours, setHours)}
     </div>
+    <p className={s.hint}>{Number(tokens) > 0 ? Number(tokens) : 500} tokens per answer{!ai && ` · ${Number(minutes) > 0 ? Number(minutes) : 2} minutes per battle`} · USD at catalogue rates</p>
     <details>
       <summary className="cursor-pointer text-sm font-medium">Adjust assumptions</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -90,7 +91,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
         {field("Tokens per answer", tokens, setTokens, 1)}
         {field("Characters per token", chars, setChars, 0.1)}
       </div>
-      <p className={s.hint}>Uses catalogue rates, {Number(tokens) || 500} output tokens, {perToken} characters per token and 40 tokens of formatting. {preview ? "Inputs are averaged across your upload." : "Existing input lengths are unavailable and excluded."} Package size is estimated from file bytes. {ai ? "Each judge reads both answers plus about 500 extra instruction tokens and generates 150 tokens." : "Assumes equal participation and " + (Number(minutes) || 2) + " minutes per vote."} Reasoning tokens and retries can increase costs.</p>
+      <p className={s.hint}>Uses catalogue rates, {Number(tokens) > 0 ? Number(tokens) : 500} output tokens, {perToken} characters per token and 40 tokens of formatting. {preview ? "Inputs are averaged across your upload." : "Existing input lengths are unavailable and excluded."} Package size is estimated from file bytes. {ai ? "Each judge reads both answers plus about 500 extra instruction tokens and generates 150 tokens." : "Assumes equal participation and " + (Number(minutes) > 0 ? Number(minutes) : 2) + " minutes per vote."} Reasoning tokens and retries can increase costs.</p>
     </details>
     <p className={s.hint}>Planning only. Saving a draft does not run models, reserve funds or change spending limits.</p>
   </section>;

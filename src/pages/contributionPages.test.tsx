@@ -135,7 +135,7 @@ describe("Studio", () => {
     page(<Studio />, "/studio");
     expect(await screen.findByText("Sign in to create an evaluation")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Test a prompt or skill/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Add a useful test case/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Contribute questions or examples/ })).toBeInTheDocument();
     expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
   });
   it.each(["public", "team"] as const)("keeps same-language Q&A results public with %s voting access", async (participant_access) => {
@@ -495,4 +495,48 @@ it("plans a file upload and saves the questions and participants together", asyn
   await user.click(screen.getByRole("button", {name:"Save draft"}));
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith(managed));
   expect(create.mock.calls[0][1].get("inputs_file")).toBe(file);
+});
+
+it("adds the most used matching models without selecting hidden or unclassified models", async () => {
+  auth.isAuthenticated = true;
+  vi.mocked(contributionsApi.availableModels).mockResolvedValue({models:
+    ["openai/gpt-oss-20b", "qwen/qwen3-8b", "unknown/test", "deepseek/deepseek-r1", "openai/gpt-oss-120b"]
+      .map(id => ({id, name: id, provider:"OpenRouter", released_at:"", prompt_price_per_million:"1", completion_price_per_million:"2"})),
+  });
+  vi.mocked(contributionsApi.publicModelUsage).mockResolvedValue({
+    "qwen/qwen3-8b": 40, "unknown/test": 30, "openai/gpt-oss-20b": 2, "openai/gpt-oss-120b": 5,
+  });
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await user.click(await screen.findByRole("button", {name:"Most used"}));
+  await user.click(screen.getByRole("button", {name:"Outside China"}));
+  await user.click(screen.getByRole("button", {name:"Open licenses"}));
+  await user.click(screen.getByRole("button", {name:"Add 2 models"}));
+  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual([
+    "openai/gpt-oss-120b", "openai/gpt-oss-20b",
+  ]);
+});
+
+it("submits scoring inputs and reference answers on the creation page", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(challengeApi, "getScorers").mockResolvedValue([
+    { name: "cer", label: "Character Error Rate (CER)", direction: "lower_is_better",
+      display_format: { style: "percent", decimals: 2 } as Scorer["display_format"],
+      public_summary: [], parameter_schema: { properties: {} } },
+  ]);
+  vi.spyOn(challengeApi, "getCategories").mockResolvedValue({ data: [{ id: "ocr", name: "OCR" }] } as Awaited<ReturnType<typeof challengeApi.getCategories>>);
+  const save = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm preset={new URLSearchParams("method=script")} onSaved={vi.fn()} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "OCR study");
+  await user.selectOptions(await screen.findByLabelText("Scoring method"), "cer");
+  await user.selectOptions(screen.getByLabelText("Benchmark category"), "ocr");
+  const inputs = new File(["{}"], "inputs.jsonl");
+  const answers = new File(["{}"], "answers.jsonl");
+  await user.upload(screen.getByLabelText("Inputs (JSONL)"), inputs);
+  await user.upload(screen.getByLabelText("Reference answers (JSONL)"), answers);
+  await user.click(screen.getByRole("button", {name:"Save draft"}));
+  await waitFor(() => expect(save).toHaveBeenCalledOnce());
+  expect(save.mock.calls[0][0].scorer?.name).toBe("cer");
+  expect(save.mock.calls[0][1].get("ground_truth_file")).toBe(answers);
 });

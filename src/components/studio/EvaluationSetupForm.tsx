@@ -441,6 +441,7 @@ export default function EvaluationSetupForm({
                   value={method.id}
                   checked={methods.includes(method.id)}
                   onChange={() => {
+                    setLocalError(null);
                     if (script !== (method.id === "script")) {
                       if (hasInputs && !window.confirm("Switching scoring formats will clear the selected inputs. Continue?")) return;
                       setInputs({});
@@ -600,12 +601,12 @@ export default function EvaluationSetupForm({
         )}
       </section>
 
-      {!evaluation && <section className={formStyles.card + " space-y-5"}>
-        <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
+      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}>
+        {!evaluation && <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
           reference={methods.includes("ai") && referenceMode === "reference"}
-          value={inputs} change={setInputs} />
-        {!script && <PlanEstimate draft={draft} preview={inputs.preview} label={inputLabel}
-          models={modelCatalog.data?.models ?? []} count={inputs.preview?.count ?? 0} />}
+          value={inputs} change={next => { setLocalError(null); setInputs(next); }} />}
+        {!script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} label={inputLabel}
+          models={modelCatalog.data?.models ?? []} count={evaluation?.question_preview?.count ?? inputs.preview?.count ?? 0} />}
       </section>}
 
       <section
