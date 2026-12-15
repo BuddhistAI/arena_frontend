@@ -75,7 +75,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
-  await expect(page.getByRole("heading", { name: "BuddhistAI — Find the best AI for each task" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "BuddhistAI — Find the best AI for your task" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(page.getByText("Top performing", { exact: true })).toBeVisible();
   await expect(page.getByText("Best value", { exact: true })).toBeVisible();
