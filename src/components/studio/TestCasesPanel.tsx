@@ -197,7 +197,7 @@ export default function TestCasesPanel({
                 }
               >
                 <Plus className="size-4" aria-hidden />
-                Add a case
+                {label === "Questions" ? "Add a question" : "Add an example"}
               </button>
               <button
                 type="button"

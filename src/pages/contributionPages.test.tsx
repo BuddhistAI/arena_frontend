@@ -491,6 +491,11 @@ it("plans a file upload and saves the questions and participants together", asyn
   expect(await plan.findByText("120")).toBeVisible();
   await user.selectOptions(plan.getByLabelText("Comparison plan"), "coverage");
   expect(plan.getByText("40")).toBeVisible();
+  await user.clear(plan.getByLabelText("Reviewers"));
+  await user.type(plan.getByLabelText("Reviewers"), "4");
+  expect(plan.getByText(/10 battles and 0.3 hours per reviewer/)).toBeVisible();
+  await user.type(plan.getByLabelText("Hours available per reviewer"), "0.2");
+  expect(plan.getByText(/more review time needed/i)).toBeVisible();
   expect(create).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", {name:"Save draft"}));
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith(managed));

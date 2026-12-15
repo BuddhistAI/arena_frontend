@@ -18,6 +18,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
   const [chars, setChars] = useState("4");
   const [budget, setBudget] = useState("");
   const [hours, setHours] = useState("");
+  const [reviewers, setReviewers] = useState("1");
   const { currentUser } = useAuth();
   const versions = useQuery({
     queryKey: ["packages", currentUser?.id], queryFn: contributionsApi.packages,
@@ -42,7 +43,8 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
   const review = battles * (Number(minutes) > 0 ? Number(minutes) : 2) / 60;
   const ready = battles > 0;
   const over = cost != null && budget !== "" && cost > Number(budget);
-  const overtime = !ai && hours !== "" && review > Number(hours);
+  const teamSize = Math.max(1, Math.floor(Number(reviewers)) || 1);
+  const overtime = !ai && hours !== "" && review > Number(hours) * teamSize;
   const field = (title: string, value: string, set: (v: string) => void, min = 0) => (
     <label className={s.label}>{title}
       <input type="number" className={s.input} value={value} min={min} step="any"
@@ -81,7 +83,16 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
     </div>}
     <div className="grid gap-3 sm:grid-cols-2">
       {field("Available budget (USD)", budget, setBudget)}
-      {!ai && field("Available reviewer hours", hours, setHours)}
+      {!ai && <>
+        <label className={s.label}>Reviewers
+          <input type="number" className={s.input} value={reviewers} min={1} step={1}
+            onChange={e => setReviewers(e.target.value)} />
+        </label>
+        {field("Hours available per reviewer", hours, setHours)}
+        {ready && <p role="status" className="self-center text-sm">
+          About {Math.ceil(battles / teamSize).toLocaleString()} battles and {(review / teamSize).toFixed(1)} hours per reviewer if split evenly.
+        </p>}
+      </>}
     </div>
     <p className={s.hint}>{Number(tokens) > 0 ? Number(tokens) : 500} tokens per answer{!ai && ` · ${Number(minutes) > 0 ? Number(minutes) : 2} minutes per battle`} · USD at catalogue rates</p>
     <details>
