@@ -308,7 +308,7 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="BuddhistAI — Find the best AI for each task"
+        title="BuddhistAI — Find the best AI for your task"
       />
       <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query} method={method ? methodLabel(methodFrom(method)) : undefined}>
         <ScopeFilters
