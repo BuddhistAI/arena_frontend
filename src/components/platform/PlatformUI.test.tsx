@@ -64,12 +64,30 @@ it("lets users choose all three methods with consistent human/AI terminology", a
   }
   const user = userEvent.setup();
   render(<Methods />);
+  expect(screen.queryByRole("button", { name: "All" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Human voting" })).toHaveAttribute("aria-pressed", "true");
   await user.click(screen.getByRole("button", { name: "AI voting" }));
   expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("button", { name: "Human voting" })).toHaveAttribute("aria-pressed", "false");
   await user.click(screen.getByRole("button", { name: "Script scoring" }));
   expect(screen.getByRole("button", { name: "Script scoring" })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("adds an optional All choice without losing the concrete voting and scoring methods", async () => {
+  function Methods() {
+    const [method, setMethod] = useState<EvaluationMethod | "all">("all");
+    return <MethodTabs includeAll value={method} onChange={setMethod} />;
+  }
+  const user = userEvent.setup();
+  render(<Methods />);
+  expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["All", "Human voting", "AI voting", "Script scoring"]);
+  await user.click(screen.getByRole("button", { name: "AI voting" }));
+  expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByRole("button", { name: "All" }));
+  expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "false");
 });
 
 it("escapes untrusted names when exporting leaderboard CSV", () => {

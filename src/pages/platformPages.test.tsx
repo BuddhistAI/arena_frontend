@@ -8,9 +8,19 @@ import FindAI from "./FindAI";
 import EvaluateAI from "./EvaluateAI";
 import PlatformLeaderboards from "./PlatformLeaderboards";
 import { platformApi } from "../api/platform";
-import { evaluationFixture, leaderboardFixture, optionsFixture } from "../test/platformFixtures";
+import type { Evaluation, EvaluationFilters } from "../types/platform";
+import {
+  blindAiEvaluationFixture,
+  evaluationFixture,
+  leaderboardFixture,
+  optionsFixture,
+  overviewEvaluationsFixture,
+  overviewLeaderboardsFixture,
+  referenceAiEvaluationFixture,
+  unrankedHumanEvaluationFixture,
+} from "../test/platformFixtures";
 
-const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
+const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null as { id: string } | null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
 
 function Location() { return <output data-testid="location">{useLocation().search}</output>; }
@@ -22,6 +32,8 @@ function page(children: ReactNode, route: string) {
 beforeEach(() => {
   auth.isAuthenticated = false;
   auth.isLoading = false;
+  auth.currentUser = null;
+  auth.getToken.mockResolvedValue(null);
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(platformApi, "evaluations").mockResolvedValue({ items: [evaluationFixture], total: 1 });
@@ -29,6 +41,34 @@ beforeEach(() => {
   vi.spyOn(platformApi, "evaluation").mockResolvedValue(evaluationFixture);
   vi.spyOn(platformApi, "leaderboard").mockResolvedValue(leaderboardFixture);
 });
+
+function overviewCatalog(items: Evaluation[], filters: EvaluationFilters = {}) {
+  const matches = items.filter((item) =>
+    (!filters.task || item.task === filters.task) &&
+    (!filters.input_language || item.input_language === filters.input_language) &&
+    (!filters.output_language || item.output_language === filters.output_language) &&
+    (!filters.tags?.length || filters.tags.every((tag) => item.tags.includes(tag))) &&
+    (!filters.method || item.methods.includes(filters.method)) &&
+    (!filters.ranked_only || Boolean(item.can_view_results && item.top_performing &&
+      (!filters.method || item.top_performing.method === filters.method))),
+  );
+  const offset = filters.offset ?? 0;
+  return { items: matches.slice(offset, offset + (filters.limit ?? 50)), total: matches.length };
+}
+
+function mockOverview(items = overviewEvaluationsFixture) {
+  vi.mocked(platformApi.evaluations).mockImplementation(async (filters) => overviewCatalog(items, filters));
+  vi.mocked(platformApi.evaluation).mockImplementation(async (id) => {
+    const evaluation = items.find((item) => item.id === id);
+    if (!evaluation) throw new Error("Evaluation not present in synthetic catalog");
+    return evaluation;
+  });
+  vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method, _signal, _signedIn, runId) => {
+    const board = overviewLeaderboardsFixture[id];
+    if (!board || board.method !== method) throw new Error("Unexpected synthetic leaderboard request");
+    return runId && method === "ai" ? { ...board, run_id: runId } : board;
+  });
+}
 
 describe("Find AI", () => {
   it("shows incomplete billing visibly and suppresses stale value and average-cost claims", async () => {
@@ -196,13 +236,278 @@ describe("scoped leaderboards", () => {
     expect(screen.getByText("Lower is better")).toBeInTheDocument();
     expect(platformApi.leaderboard).toHaveBeenLastCalledWith("test-evaluation", "script", expect.any(AbortSignal), false, null);
   });
-  it("does not request or render team rankings for an unauthorized viewer", async () => {
+  it("keeps an evaluation-only legacy link on its first supported method", async () => {
+    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation");
+    await screen.findByRole("table");
+    expect(screen.getByRole("button", { name: "Human voting" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
+    expect(platformApi.leaderboard).toHaveBeenLastCalledWith("test-evaluation", "human", expect.any(AbortSignal), false, null);
+  });
+  it.each(["", "&method=all"])("does not request or render team rankings for an unauthorized viewer (%s)", async (methodQuery) => {
     const restricted = { ...evaluationFixture, can_view_results: false, result_visibility: "team" as const, top_performing: null, best_value: null };
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [restricted], total: 1 });
     vi.mocked(platformApi.evaluation).mockResolvedValue(restricted);
-    page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation");
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=test-evaluation${methodQuery}`);
     expect(await screen.findByText("These results are shared with the team")).toBeInTheDocument();
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});
+
+describe("all leaderboards", () => {
+  const blindRegion = `${blindAiEvaluationFixture.name}, AI voting leaderboard`;
+  const referenceRegion = `${referenceAiEvaluationFixture.name}, AI voting leaderboard`;
+
+  it("defaults to All and shows both completed AI evaluations before unranked human evaluations", async () => {
+    mockOverview();
+    page(<PlatformLeaderboards />, "/leaderboards");
+
+    const blind = await screen.findByRole("region", { name: blindRegion });
+    const reference = await screen.findByRole("region", { name: referenceRegion });
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue("");
+    expect(screen.getByRole("option", { name: "All evaluations" })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toBeEmptyDOMElement();
+    expect(within(blind).getByText("Test model Alpha", { exact: true })).toBeVisible();
+    expect(within(reference).getByText("Test model Beta", { exact: true })).toBeVisible();
+
+    const others = screen.getByRole("heading", { name: "Other evaluations" });
+    expect(blind.compareDocumentPosition(others) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(reference.compareDocumentPosition(others) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Awaiting results", { exact: true })).toBeInTheDocument();
+    // The summary view uses bounded catalogs instead of fetching every board.
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+    const rankedCalls = vi.mocked(platformApi.evaluations).mock.calls.filter(([filters]) => filters?.ranked_only);
+    expect(rankedCalls).toHaveLength(3);
+    expect(rankedCalls.map(([filters]) => filters?.method).sort()).toEqual(["ai", "human", "script"]);
+    expect(rankedCalls.every(([filters]) => (filters?.limit ?? Infinity) <= 6)).toBe(true);
+  });
+
+  it("filters the All evaluations view by voting method and returns to both AI studies", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards?method=all");
+    await screen.findByRole("region", { name: blindRegion });
+
+    await user.click(screen.getByRole("button", { name: "Human voting" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: blindRegion })).not.toBeInTheDocument());
+    expect(screen.queryByRole("region", { name: referenceRegion })).not.toBeInTheDocument();
+    expect(screen.getByText("Awaiting results", { exact: true })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "AI voting" }));
+    expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
+    expect(screen.getByRole("region", { name: referenceRegion })).toBeVisible();
+    expect(screen.queryByText("Awaiting results", { exact: true })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(await screen.findByText("Awaiting results", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: blindRegion })).toBeVisible();
+
+    for (const [filters] of vi.mocked(platformApi.evaluations).mock.calls) {
+      expect(filters?.method).not.toBe("all");
+    }
+    for (const [, , , method] of vi.mocked(platformApi.evaluation).mock.calls) {
+      expect(method).not.toBe("all");
+    }
+  });
+
+  it("removes cached human and script result cards when All is narrowed to AI voting", async () => {
+    const human: Evaluation = { ...evaluationFixture, id: "test-ranked-human", name: "Ranked human translation", methods: ["human"] };
+    const script: Evaluation = {
+      ...evaluationFixture, id: "test-ranked-script", name: "Ranked script translation", methods: ["script"], best_value: null,
+      top_performing: { ...evaluationFixture.top_performing!, method: "script", metric_label: "Character error rate", score: 0.02 },
+    };
+    mockOverview([human, ...overviewEvaluationsFixture, script]);
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards");
+    const humanName = `${human.name}, Human voting leaderboard`;
+    const scriptName = `${script.name}, Script scoring leaderboard`;
+    await screen.findByRole("region", { name: humanName });
+    await screen.findByRole("region", { name: scriptName });
+    await screen.findByRole("region", { name: blindRegion });
+
+    // The old queries remain in React Query's cache, but are outside this filter.
+    await user.click(screen.getByRole("button", { name: "AI voting" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: humanName })).not.toBeInTheDocument());
+    expect(screen.queryByRole("region", { name: scriptName })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: blindRegion })).toBeVisible();
+    expect(screen.getByRole("region", { name: referenceRegion })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(await screen.findByRole("region", { name: humanName })).toBeVisible();
+    expect(screen.getByRole("region", { name: scriptName })).toBeVisible();
+  });
+
+  it("lets the user escape the old empty human selection through both All controls", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${unrankedHumanEvaluationFixture.id}&method=human&run_id=stale-run`);
+    expect(await screen.findByText("No ranked results yet")).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Evaluation" }), "");
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
+    expect(screen.getByRole("region", { name: referenceRegion })).toBeVisible();
+    const params = new URLSearchParams(screen.getByTestId("location").textContent ?? "");
+    expect(params.has("evaluation")).toBe(false);
+    expect(params.has("run_id")).toBe(false);
+    expect(vi.mocked(platformApi.evaluation).mock.calls.map(([id]) => id)).not.toContain("all");
+  });
+
+  it("opens the selected summary's full leaderboard without changing the test set or method", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards");
+    const reference = await screen.findByRole("region", { name: referenceRegion });
+    const link = within(reference).getByRole("link", { name: "View leaderboard" });
+    const target = new URL(link.getAttribute("href")!, "https://example.org");
+    expect(target.searchParams.get("evaluation")).toBe(referenceAiEvaluationFixture.id);
+    expect(target.searchParams.get("method")).toBe("ai");
+    await user.click(link);
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Test model Beta");
+    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue(referenceAiEvaluationFixture.id);
+    expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "true");
+    expect(platformApi.leaderboard).toHaveBeenLastCalledWith(referenceAiEvaluationFixture.id, "ai", expect.any(AbortSignal), false, null);
+  });
+
+  it("preserves explicit historical AI run links and clears that run when All methods is chosen", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai&run_id=historical-test-run`);
+    await screen.findByRole("table");
+    expect(platformApi.leaderboard).toHaveBeenLastCalledWith(blindAiEvaluationFixture.id, "ai", expect.any(AbortSignal), false, "historical-test-run");
+
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
+    await waitFor(() => {
+      const latest = vi.mocked(platformApi.leaderboard).mock.lastCall;
+      expect(latest?.slice(0, 2)).toEqual([blindAiEvaluationFixture.id, "ai"]);
+      expect(latest?.[4] ?? null).toBeNull();
+    });
+    const params = new URLSearchParams(screen.getByTestId("location").textContent ?? "");
+    expect(params.get("evaluation")).toBe(blindAiEvaluationFixture.id);
+    expect(params.has("run_id")).toBe(false);
+  });
+
+  it("shows every supported method for a selected evaluation without mixing Elo and script scores", async () => {
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method) => ({
+      ...leaderboardFixture,
+      evaluation_id: id,
+      method,
+      metric_label: method === "script" ? "Character error rate" : "Elo rating",
+      higher_is_better: method !== "script",
+      rows: [{
+        ...leaderboardFixture.rows[0],
+        name: method === "human" ? "Human-choice model" : method === "ai" ? "AI-choice model" : "Script-choice model",
+        score: method === "script" ? 0.02 : method === "human" ? 1120 : 1250,
+      }],
+    }));
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${evaluationFixture.id}&method=all`);
+
+    const script = await screen.findByRole("region", { name: `${evaluationFixture.name}, Script scoring leaderboard` });
+    const human = screen.getByRole("region", { name: `${evaluationFixture.name}, Human voting leaderboard` });
+    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` });
+    expect(await within(human).findByText("Human-choice model", { exact: true })).toBeVisible();
+    expect(await within(ai).findByText("AI-choice model", { exact: true })).toBeVisible();
+    expect(await within(script).findByText("Script-choice model", { exact: true })).toBeVisible();
+    expect(within(script).getByText(/Character error rate/)).toBeVisible();
+    expect(within(script).getByText(/Lower is better/i)).toBeVisible();
+    expect(within(human).queryByText("Script-choice model", { exact: true })).not.toBeInTheDocument();
+    expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]);
+    expect(vi.mocked(platformApi.evaluation).mock.calls.every(([, , , method]) => method !== ("all" as string))).toBe(true);
+  });
+
+  it("keeps all method summaries for one evaluation and preserves All when that evaluation is selected", async () => {
+    const recommendations = {
+      human: { ...evaluationFixture.top_performing!, name: "Human-choice model", method: "human" as const },
+      ai: { ...evaluationFixture.top_performing!, name: "AI-choice model", method: "ai" as const },
+      script: { ...evaluationFixture.top_performing!, name: "Script-choice model", method: "script" as const, metric_label: "Character error rate", score: 0.02 },
+    };
+    // The unfiltered catalog exposes only its first ranked method. Each
+    // method-filtered catalog exposes that method's independent recommendation.
+    vi.mocked(platformApi.evaluations).mockImplementation(async (filters) => ({
+      items: [{ ...evaluationFixture, top_performing: recommendations[filters?.method ?? "human"], best_value: null }], total: 1,
+    }));
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method) => ({
+      ...leaderboardFixture,
+      evaluation_id: id,
+      method,
+      metric_label: recommendations[method].metric_label,
+      higher_is_better: method !== "script",
+      rows: [{ ...leaderboardFixture.rows[0], name: recommendations[method].name, score: recommendations[method].score }],
+    }));
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards");
+    for (const label of ["Human voting", "AI voting", "Script scoring"]) {
+      expect(await screen.findByRole("region", { name: `${evaluationFixture.name}, ${label} leaderboard` })).toBeVisible();
+    }
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Evaluation" }), evaluationFixture.id);
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]));
+    expect(await screen.findByText("Human-choice model", { exact: true })).toBeVisible();
+    expect(await screen.findByText("AI-choice model", { exact: true })).toBeVisible();
+    expect(await screen.findByText("Script-choice model", { exact: true })).toBeVisible();
+    const params = new URLSearchParams(screen.getByTestId("location").textContent ?? "");
+    expect(params.get("evaluation")).toBe(evaluationFixture.id);
+    expect(params.get("method")).toBe("all");
+  });
+
+  it("keeps language, context, and task filters effective in the All view", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards?method=all&input_language=en&output_language=same&tag=Madhyamaka");
+    await screen.findByRole("region", { name: blindRegion });
+    const rankedCalls = vi.mocked(platformApi.evaluations).mock.calls.filter(([filters]) => filters?.ranked_only);
+    expect(rankedCalls.every(([filters]) => filters?.input_language === "en" && filters.output_language === "en" && filters.tags?.includes("Madhyamaka"))).toBe(true);
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Task" }), "translation");
+    await waitFor(() => expect(screen.queryByRole("region", { name: blindRegion })).not.toBeInTheDocument());
+    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Task" }), "");
+    expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
+    expect(screen.getByTestId("location")).not.toHaveTextContent("evaluation=");
+  });
+
+  it("loads the next bounded page of ranked evaluations without replacing earlier results", async () => {
+    const items = Array.from({ length: 7 }, (_, index) => ({
+      ...blindAiEvaluationFixture,
+      id: `test-ranked-${index + 1}`,
+      name: `Ranked knowledge evaluation ${index + 1}`,
+    }));
+    mockOverview(items);
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards?method=ai");
+    await screen.findByRole("region", { name: `${items[0].name}, AI voting leaderboard` });
+    expect(screen.queryByRole("region", { name: `${items[6].name}, AI voting leaderboard` })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Load more AI voting results" }));
+    expect(await screen.findByRole("region", { name: `${items[6].name}, AI voting leaderboard` })).toBeVisible();
+    expect(screen.getByRole("region", { name: `${items[0].name}, AI voting leaderboard` })).toBeVisible();
+    expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ method: "ai", ranked_only: true, limit: 6, offset: 6 }), expect.any(AbortSignal), false);
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+  });
+
+  it("does not reuse private summary results after the signed-in viewer signs out", async () => {
+    auth.isAuthenticated = true;
+    auth.currentUser = { id: "test-private-owner" };
+    auth.getToken.mockResolvedValue("synthetic-test-token");
+    const privateItems = overviewEvaluationsFixture.map((item) => ({ ...item, participant_access: "team" as const, result_visibility: "team" as const }));
+    vi.mocked(platformApi.evaluations).mockImplementation(async (filters, _signal, signedIn) => overviewCatalog(signedIn ? privateItems : [], filters));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = () => <QueryClientProvider client={client}><MemoryRouter initialEntries={["/leaderboards"]}><PlatformLeaderboards /><Location /></MemoryRouter></QueryClientProvider>;
+    const rendered = render(view());
+    expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
+    expect(auth.getToken).toHaveBeenCalled();
+
+    auth.isAuthenticated = false;
+    auth.currentUser = null;
+    rendered.rerender(view());
+    expect(screen.queryByRole("region", { name: blindRegion })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: referenceRegion })).not.toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(platformApi.evaluations).mock.calls.some(([, , signedIn]) => signedIn === false)).toBe(true));
+    expect(screen.queryByText("Test model Alpha", { exact: true })).not.toBeInTheDocument();
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
   });
 });

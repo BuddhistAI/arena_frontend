@@ -1,5 +1,7 @@
 /** Public platform data. Recommendations always belong to one evaluation and method. */
 export type EvaluationMethod = "human" | "ai" | "script";
+/** Client-side filter only; API requests always use a concrete method. */
+export type EvaluationMethodFilter = EvaluationMethod | "all";
 
 export interface PlatformOption {
   id: string;

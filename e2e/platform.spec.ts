@@ -1,6 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { evaluationFixture, leaderboardFixture, optionsFixture } from "../src/test/platformFixtures";
+import {
+  blindAiEvaluationFixture,
+  evaluationFixture,
+  leaderboardFixture,
+  optionsFixture,
+  overviewEvaluationsFixture,
+  overviewLeaderboardsFixture,
+  referenceAiEvaluationFixture,
+} from "../src/test/platformFixtures";
 
 // Browser contract tests use explicitly synthetic responses, never live tokens,
 // real rankings, or paid inference. Backend workflows have separate API/DB tests.
@@ -71,6 +79,72 @@ test("leaderboards render scoped results and retain horizontal scrolling on phon
   const rows = page.getByRole("table").getByRole("row");
   await expect(rows.nth(1)).toContainText("Test model Beta");
   await expect(rows.last()).toContainText("Test model Gamma");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("All leaderboards exposes both completed AI evaluations and returns from a specific result", async ({ page }) => {
+  const errors: string[] = [];
+  const requestedMethods: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/api/platform/**", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "http://127.0.0.1:4173") return route.fallback();
+    const path = url.pathname.slice(4);
+    const method = url.searchParams.get("method");
+    if (method) requestedMethods.push(method);
+    if (method && !["human", "ai", "script"].includes(method)) {
+      return route.fulfill({ status: 422, json: { detail: "Only concrete evaluation methods may reach the API" } });
+    }
+    if (path === "/platform/evaluations") {
+      const rankedOnly = url.searchParams.get("ranked_only") === "true";
+      const items = overviewEvaluationsFixture.filter(item =>
+        (!method || item.methods.some(value => value === method)) &&
+        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))),
+      );
+      const offset = Number(url.searchParams.get("offset") || 0);
+      const limit = Number(url.searchParams.get("limit") || 50);
+      return route.fulfill({ json: { items: items.slice(offset, offset + limit), total: items.length } });
+    }
+    const evaluation = overviewEvaluationsFixture.find(item => path === `/platform/evaluations/${item.id}`);
+    if (evaluation) return route.fulfill({ json: evaluation });
+    const board = Object.values(overviewLeaderboardsFixture).find(item => path === `/platform/evaluations/${item.evaluation_id}/leaderboard` && item.method === method);
+    if (board) return route.fulfill({ json: board });
+    return route.fallback();
+  });
+
+  await page.goto("/leaderboards");
+  const all = page.getByRole("button", { name: "All", exact: true });
+  const selector = page.getByRole("combobox", { name: "Evaluation", exact: true });
+  const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI voting leaderboard` });
+  const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(selector).toHaveValue("");
+  await expect(blind.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  await expect(reference.getByText("Test model Beta", { exact: true })).toBeVisible();
+  await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/leaderboards$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+  await reference.getByRole("link", { name: "View leaderboard" }).click();
+  await expect(selector).toHaveValue(referenceAiEvaluationFixture.id);
+  await expect(page.getByRole("button", { name: "AI voting", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText("Test model Beta");
+  await selector.selectOption({ label: "All evaluations" });
+  await expect(blind).toBeVisible();
+  await expect(reference).toBeVisible();
+  await expect(page.getByText("Awaiting results", { exact: true })).toHaveCount(0);
+  await all.click();
+  await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(selector).toHaveValue("");
+  await expect(blind).toBeVisible();
+  await expect(reference).toBeVisible();
+  const params = new URL(page.url()).searchParams;
+  expect(params.has("evaluation")).toBe(false);
+  expect(params.has("run_id")).toBe(false);
+  expect(requestedMethods).not.toContain("all");
+  expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
