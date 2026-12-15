@@ -268,7 +268,7 @@ const Submission = () => {
         <div className="max-w-4xl mx-auto px-4">
           <div className="mb-6">
             <Link
-              to="/challenges"
+              to="/evaluate?method=script"
               className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -298,7 +298,7 @@ const Submission = () => {
         <div className="max-w-4xl mx-auto px-4">
           <div className="mb-6">
             <Link
-              to="/challenges"
+              to="/evaluate?method=script"
               className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -341,7 +341,7 @@ const Submission = () => {
       <div className="max-w-4xl mx-auto px-4">
         <div className="mb-6">
           <Link
-            to="/benchmark_eval"
+            to="/evaluate?method=script"
             className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
