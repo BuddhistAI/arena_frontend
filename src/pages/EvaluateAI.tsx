@@ -27,6 +27,7 @@ import {
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { ReadMoreText } from "../components/platform/ReadMoreText";
 import {
   applyScopeToParams,
   compareEvaluationResults,
@@ -161,9 +162,7 @@ function EvaluationCard({
         className="mt-3"
       />
       {evaluation.description && (
-        <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {evaluation.description}
-        </p>
+        <ReadMoreText text={evaluation.description} className="mt-3" />
       )}
       {evaluation.tags.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
