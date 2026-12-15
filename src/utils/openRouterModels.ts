@@ -19,3 +19,10 @@ export const providerBadgeClass = (provider: string) =>
       ? "bg-neutral-100 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300"
       : "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-200"
   }`;
+
+// The current AI voting worker requires enforceable provider price caps.
+export const supportsAiVoting = (model: OpenRouterModel) =>
+  model.provider === "OpenRouter" &&
+  [model.prompt_price_per_million, model.completion_price_per_million].every(
+    price => price != null && Number.isFinite(Number(price)) && Number(price) >= 0,
+  );

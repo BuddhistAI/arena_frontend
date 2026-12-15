@@ -1,3 +1,4 @@
+import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline } from "./baseline";
 import Configurations from "./Configurations";
 import { useEffect, useState, type FormEvent } from "react";
@@ -239,7 +240,7 @@ export default function EvaluationSetupForm({
       return;
     }
     if (configured && !locked) {
-      const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.max_tokens, c.temperature]));
+      const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.prompt?.trim() || '', c.max_tokens, c.temperature]));
       if ((selected.length && selected.length !== cards.length) || new Set(identities).size !== selected.length ||
         cards.some(c => !c.model_id.trim() && (c.package_id || c.name || c.harness !== "direct-v1" || c.temperature || c.max_tokens !== 4096))) {
         setLocalError("Enter an exact model ID for each card and choose at least two distinct configurations.");
@@ -418,15 +419,15 @@ export default function EvaluationSetupForm({
         {needsModels && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
             {configured ? <>
-              <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} />
-              {modelCatalog.isError && <p role="alert">Model suggestions unavailable. Enter exact IDs.</p>}
+              <Configurations cards={cards} setCards={setCards} locked={locked} models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models} />
+              {modelCatalog.isError && <p role="alert">Model catalogue unavailable. Refresh to retry.</p>}
               {methods.includes("ai") && <p className={formStyles.hint}>AI voting uses the shared prompt and distinct models only. Packages and per-card settings apply to human battles.</p>}
             </> : <ModelPicker
               id="evaluation-models"
               label="Models to compare"
               value={models}
               onChange={setModels}
-              models={modelCatalog.data?.models}
+              models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models}
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               disabled={locked}
@@ -510,17 +511,17 @@ export default function EvaluationSetupForm({
             />
             <ModelPicker
               id="evaluation-judges"
-              label="AI judges"
+              label="Judge models for AI voting"
               value={judges}
               onChange={setJudges}
               models={modelCatalog.data?.models.filter(
-                (model) => !models.includes(model.id),
+                (model) => supportsAiVoting(model) && !models.includes(model.id),
               )}
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               max={3}
               disabled={locked}
-              hint="Select up to three independent judges. Their decisions and the criteria used are recorded with each run."
+              hint="Choose up to three independent voters. Only priced OpenRouter models support the required spending limits."
             />
             <Field label="Judging criteria" htmlFor="evaluation-rubric">
               <textarea

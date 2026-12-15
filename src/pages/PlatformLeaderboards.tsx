@@ -31,7 +31,8 @@ import {
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
-import EvaluationEvidence, { caseLabel } from "../components/platform/EvaluationEvidence";
+import { caseLabel } from "../components/platform/platformUtils";
+import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
   EvaluationMethodsOverview,

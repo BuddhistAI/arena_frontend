@@ -60,7 +60,10 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "support").mockResolvedValue(funding);
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "harnesses").mockResolvedValue(["direct-v1"]);
-  vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
+  vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models:
+    ["test/alpha", "test/beta", "example/claude", "example/gemini"].map(id => ({
+      id, name:id, provider:"OpenRouter", released_at:"2026-01-01", prompt_price_per_million:"1", completion_price_per_million:"2"
+    })) });
   vi.spyOn(contributionsApi, "contributions").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "versions").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "evaluationPage").mockResolvedValue({ items: [], total: 0 });
@@ -171,8 +174,8 @@ describe("Studio", () => {
     page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
     await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
     const inputs = screen.getAllByLabelText("Exact model ID");
-    await user.type(inputs[0], "test/alpha");
-    await user.type(inputs[1], "test/beta");
+    await user.type(inputs[0], "test/alpha{Enter}");
+    await user.type(inputs[1], "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
     await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
     await user.click(screen.getByRole("button", { name: "Save & add questions" }));
@@ -332,7 +335,7 @@ it("rejects renamed duplicates and permits reusing a pinned skill on a second mo
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Human translations");
   const cards = screen.getAllByRole("group",{name:/^Configuration [12]$/});
-  for (const card of cards) await user.type(within(card).getByLabelText("Exact model ID"),"example/claude");
+  for (const card of cards) await user.type(within(card).getByLabelText("Exact model ID"),"example/claude{Enter}");
   await user.type(within(cards[1]).getByLabelText("Display name"),"Translator A");
   const save = screen.getByRole("button",{name:"Save & add questions"});
   await user.click(save);
@@ -340,7 +343,7 @@ it("rejects renamed duplicates and permits reusing a pinned skill on a second mo
   expect(create).not.toHaveBeenCalled();
   await user.selectOptions(within(cards[1]).getByLabelText("Skill package"),"package-a");
   await user.click(within(cards[1]).getByRole("button",{name:"Reuse with another model"}));
-  await user.type(screen.getAllByLabelText("Exact model ID")[2],"example/gemini");
+  await user.type(screen.getAllByLabelText("Exact model ID")[2],"example/gemini{Enter}");
   await user.click(save);
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
   expect(create.mock.calls[0][0].configurations?.map(c => [c.model_id,c.package_id])).toEqual([

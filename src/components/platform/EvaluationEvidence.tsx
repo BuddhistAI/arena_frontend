@@ -1,3 +1,4 @@
+import { caseLabel } from "./platformUtils";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -42,9 +43,6 @@ function useEvidence<T>(id: string, method: EvaluationMethod, runId: string | nu
     enabled: enabled && !auth.isLoading && Boolean(viewer),
     gcTime: 0, staleTime: 0, retry: false,
   });
-}
-export function caseLabel(evaluation: Evaluation) {
-  return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Test cases";
 }
 function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Evaluation; method:EvaluationMethod; runId?:string|null}) {
   const [expanded,setExpanded] = useState(false);

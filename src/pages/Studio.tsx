@@ -1,3 +1,4 @@
+import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import {
   useInfiniteQuery,
@@ -80,6 +81,7 @@ function StudioOverview() {
           </Link>
         }
       />
+      {isAuthenticated && <Link to="/studio?action=wallet" className={formStyles.secondary+" mb-5"}>My models, API keys and credits</Link>}
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         {[
           {
@@ -594,6 +596,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             )}
             {selected === "manage" && evaluation.can_manage && (
               <div className="space-y-6">
+                {(evaluation.methods.includes("human") || evaluation.methods.includes("ai")) && <EvaluationFunding id={evaluation.id}/>}
                 <EvaluationSetupForm
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -656,7 +659,7 @@ export default function Studio() {
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
   const scopedAction = Boolean(
-    evaluationId || action === "create" || action === "contribute",
+    evaluationId || action === "wallet" || action === "funding" || action === "create" || action === "contribute",
   );
   return (
     <PlatformPage>
@@ -671,6 +674,9 @@ export default function Studio() {
           />
           <SignInNotice action="contribute" />
         </>
+      ) : action === "wallet" || action === "funding" ? (
+        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage OpenRouter access and track generation costs.":"Manage platform funding and sponsored models."}/>
+        {action==="wallet"?<Wallet/>:<FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}

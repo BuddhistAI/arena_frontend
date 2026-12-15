@@ -1,5 +1,5 @@
 // UserbackProvider.tsx
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useEffect, useState, useMemo } from 'react';
 import Userback from '@userback/widget';
 import { useAuth } from '../auth/use-auth-hook';
 
@@ -52,8 +52,3 @@ export const UserbackProvider: React.FC<UserbackProviderProps> = ({ children }) 
     </UserbackContext.Provider>
   );
 };
-
-export const useUserback = () => useContext(UserbackContext);
-
-
-

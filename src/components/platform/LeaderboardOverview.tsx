@@ -13,7 +13,8 @@ import type {
 } from "../../types/platform";
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
-import { EvaluationCardTabs, InlineLeaderboard, CompactRanking, useEvaluationCardState } from "./EvaluationCardTabs";
+import { EvaluationCardTabs, InlineLeaderboard, CompactRanking } from "./EvaluationCardTabs";
+import { useEvaluationCardState } from "./useEvaluationCardState";
 import { platformStyles as s } from "./platformStyles";
 import {
   evaluationLink,

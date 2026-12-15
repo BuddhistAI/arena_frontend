@@ -295,6 +295,7 @@ export interface ItemsResponse<T> {
 }
 
 export interface HumanConfiguration {
+  prompt?: string;
   name: string;
   model_id: string;
   package_id: string | null;

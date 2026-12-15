@@ -1,3 +1,4 @@
+import ModelCombobox from "../ModelCombobox";
 import { baseline } from "./baseline";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -31,7 +32,7 @@ function PackageImporter({ onAdded }: { onAdded: (item: PackageVersion) => void 
     <details className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
       <summary className="cursor-pointer font-medium">Add a package version</summary>
       <div className="mt-4 space-y-4">
-        <p className={styles.hint}>Include SKILL.md and up to 99 additional UTF-8 files (2 MiB total). Remove secrets and personal data. Check copyright and permission to send text to model providers. Package names and version hashes appear in results. Models may quote private text in their answers.</p>
+        <p className={styles.hint}>Include SKILL.md and up to 99 additional UTF-8 files. ZIPs can use CLAUDE.md, AGENTS.md or INSTRUCTIONS.md as their sole entry point, normalized to SKILL.md (2 MiB total). Remove secrets and personal data. Check copyright and permission to send text to model providers. Package names and version hashes appear in results. Models may quote private text in their answers.</p>
         <label className={styles.label}>Package name
           <input className={styles.input} value={name} maxLength={100} onChange={e => setName(e.target.value)} />
         </label>
@@ -74,7 +75,7 @@ export default function Configurations({ cards, setCards, models, locked }: Prop
       {!locked && <PackageImporter onAdded={p => setAdded([p, ...added])} />}
       {versions.isError && <p role="alert">Could not load the package library.</p>}
       <FormFeedback error={download.error} />
-      <datalist id="available-models">{models?.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</datalist>
+
       {cards.map((card, index) => {
         const change = (values: Partial<HumanConfiguration>) => setCards(cards.map((c,i) => i === index ? {...c,...values} : c));
         const pkg = packages.find(p => p.id === card.package_id);
@@ -85,9 +86,12 @@ export default function Configurations({ cards, setCards, models, locked }: Prop
               <label className={styles.label}>Display name
                 <input className={styles.input} disabled={locked} maxLength={180} value={card.name} placeholder={card.model_id || "Defaults to model ID"} onChange={e => change({name:e.target.value})} />
               </label>
-              <label className={styles.label}>Exact model ID
-                <input className={styles.input} disabled={locked} list="available-models" maxLength={180} value={card.model_id} onChange={e => change({model_id:e.target.value})} />
-              </label>
+              <div>
+                <label className={styles.label} htmlFor={`configuration-model-${index}`}>Exact model ID</label>
+                {locked ? <input className={styles.input} id={`configuration-model-${index}`} value={card.model_id} disabled/> :
+                  <ModelCombobox id={`configuration-model-${index}`} models={models ?? []} value={card.model_id} onChange={model_id=>change({model_id})}/>}
+                {card.model_id && !locked && <p className={styles.hint}>{card.model_id}</p>}
+              </div>
               <label className={styles.label}>Harness
                 <select className={styles.input} disabled={locked} value={card.harness} onChange={e => change({harness:e.target.value})}>
                   {[...new Set(["direct-v1",card.harness,...(harnesses.data ?? [])])].map(h => <option key={h} value={h}>{h === "direct-v1" ? "Direct API · v1" : h}</option>)}
@@ -100,6 +104,9 @@ export default function Configurations({ cards, setCards, models, locked }: Prop
                   {packages.map(p => <option key={p.id} value={p.id}>{p.name} · {p.digest.slice(0,12)} · {p.shared ? "Shared" : "Private"}</option>)}
                 </select>
               </label>
+              <label className={styles.label + " sm:col-span-2"}>Additional instructions (optional)
+                <textarea className={styles.input} disabled={locked} rows={2} maxLength={4000} value={card.prompt ?? ""} onChange={e => change({prompt:e.target.value})} placeholder="Leave blank to use only the shared instructions" />
+              </label>
               <label className={styles.label}>Temperature
                 <input type="number" min={0} max={2} step="any" disabled={locked} className={styles.input} value={card.temperature} onChange={e => change({temperature:Number(e.target.value)})} />
               </label>
@@ -108,7 +115,7 @@ export default function Configurations({ cards, setCards, models, locked }: Prop
               </label>
             </div>
             {pkg && card.harness === "direct-v1" && pkg.manifest.some(file => file.role === "script") &&
-              <p role="status" className={styles.hint}>Scripts in this version are stored only. Direct API ignores them.</p>}
+              <p role="status" className={styles.hint}>Direct API cannot execute scripts. Select a text-only package or a supported isolated harness.</p>}
             {pkg && <details className="my-2 break-words text-sm">
               <summary className="cursor-pointer">{pkg.name} · {pkg.manifest.length} files</summary>
               {pkg.provenance.commit_sha && <p>Commit {pkg.provenance.commit_sha}</p>}
