@@ -51,7 +51,9 @@ import {
   methodLabel,
   responseCostNote,
   scopeApiFilters,
-  scopeFromParams,
+  discoveryScopeFromParams,
+  rememberLanguageChange,
+  clearRememberedLanguages,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -467,7 +469,7 @@ function ResultsTable({
 
 export default function PlatformLeaderboards() {
   const [params, setParams] = useSearchParams();
-  const scope = scopeFromParams(params);
+  const scope = discoveryScopeFromParams(params);
   const task = params.get("task") ?? "";
   const evaluationParam = params.get("evaluation");
   const requestedId = evaluationParam && evaluationParam !== "all" ? evaluationParam : null;
@@ -624,6 +626,7 @@ export default function PlatformLeaderboards() {
           </div>
         }
         onChange={(next) => {
+          rememberLanguageChange(scope, next);
           const updated = applyScopeToParams(params, next);
           for (const key of ["evaluation", "sort", "order", "search", "run_id"])
             updated.delete(key);
@@ -635,6 +638,7 @@ export default function PlatformLeaderboards() {
           type="button"
           className={`${s.textButton} mb-4 !py-1.5`}
           onClick={() => {
+            clearRememberedLanguages();
             const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
             for (const key of ["evaluation", "sort", "order", "search", "run_id"])
               updated.delete(key);
@@ -711,7 +715,7 @@ export default function PlatformLeaderboards() {
                 <button
                   type="button"
                   className={s.secondaryButton}
-                  onClick={() => setParams({}, { replace: true })}
+                  onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
                 >
                   Clear filters
                 </button>
