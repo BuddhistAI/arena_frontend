@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   BarChart3,
@@ -29,6 +29,10 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
+import {
+  AllEvaluationsOverview,
+  EvaluationMethodsOverview,
+} from "../components/platform/LeaderboardOverview";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
@@ -41,7 +45,6 @@ import {
   hasScopeFilters,
   incompleteCostNote,
   languageSummary,
-  methodFrom,
   methodLabel,
   responseCostNote,
   scopeApiFilters,
@@ -51,6 +54,8 @@ import {
 } from "../components/platform/platformUtils";
 import type {
   Evaluation,
+  EvaluationMethod,
+  EvaluationMethodFilter,
   LeaderboardEntry,
   PlatformLeaderboard,
 } from "../types/platform";
@@ -453,10 +458,16 @@ export default function PlatformLeaderboards() {
   const [params, setParams] = useSearchParams();
   const scope = scopeFromParams(params);
   const task = params.get("task") ?? "";
-  const requestedId = params.get("evaluation");
+  const evaluationParam = params.get("evaluation");
+  const requestedId = evaluationParam && evaluationParam !== "all" ? evaluationParam : null;
+  const methodParam = params.get("method");
+  const requestedMethod: EvaluationMethod | undefined =
+    methodParam === "human" || methodParam === "ai" || methodParam === "script"
+      ? methodParam
+      : undefined;
   const requestedEvaluation = usePlatformEvaluation(
     requestedId,
-    params.has("method") ? methodFrom(params.get("method")) : undefined,
+    requestedMethod,
   );
   const options = usePlatformOptions();
   // The evaluation selector stays independent of method: switching methods
@@ -471,24 +482,25 @@ export default function PlatformLeaderboards() {
     evaluationMatchesScope(requestedEvaluation.data, scope, task)
       ? requestedEvaluation.data
       : undefined;
-  const items =
+  const items = (
     requested && !baseItems.some((item) => item.id === requested.id)
       ? [requested, ...baseItems]
-      : baseItems;
+      : [...baseItems]
+  ).sort((a, b) =>
+    Number(b.can_view_results && Boolean(b.top_performing)) -
+    Number(a.can_view_results && Boolean(a.top_performing)),
+  );
   const selected = requestedId
     ? (requested ?? items.find((item) => item.id === requestedId))
-    : (items.find((item) =>
-        item.methods.includes(methodFrom(params.get("method"))),
-      ) ?? items[0]);
-  const method = methodFrom(
-    params.get("method"),
-    selected?.methods[0] ?? "human",
-  );
-  const methodAvailable = selected?.methods.includes(method) ?? false;
-  const runId = method === "ai" ? params.get("run_id") : null;
+    : undefined;
+  const method: EvaluationMethodFilter = params.has("method")
+    ? requestedMethod ?? "all"
+    : requestedId ? selected?.methods[0] ?? "all" : "all";
+  const methodAvailable = method !== "all" && (selected?.methods.includes(method) ?? false);
+  const runId = requestedId && method === "ai" ? params.get("run_id") : null;
   const leaderboard = usePlatformLeaderboard(
     selected?.id ?? null,
-    method,
+    method === "all" ? "human" : method,
     methodAvailable && Boolean(selected?.can_view_results),
     runId,
   );
@@ -518,18 +530,6 @@ export default function PlatformLeaderboards() {
       .slice()
       .sort((a, b) => compareRows(a, b, sort, order));
   }, [leaderboard.data, search, sort, order]);
-
-  useEffect(() => {
-    if (requestedId || !selected) return;
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (!next.has("evaluation")) next.set("evaluation", selected.id);
-        return next;
-      },
-      { replace: true },
-    );
-  }, [requestedId, selected, setParams]);
 
   function updateParams(
     changes: Record<string, string | null>,
@@ -574,7 +574,7 @@ export default function PlatformLeaderboards() {
             className={s.secondaryButton}
             to={
               selected
-                ? evaluationLink("/evaluate", selected.id, { method })
+                ? evaluationLink("/evaluate", selected.id, method === "all" ? {} : { method })
                 : "/evaluate"
             }
           >
@@ -618,20 +618,18 @@ export default function PlatformLeaderboards() {
           <select
             id="leaderboard-evaluation"
             className={s.input}
-            value={selected?.id ?? ""}
+            value={requestedId ?? ""}
             onChange={(event) =>
               updateParams(
-                { evaluation: event.target.value, run_id: null },
+                { evaluation: event.target.value, method, run_id: null },
                 true,
               )
             }
-            disabled={!items.length}
           >
-            {!selected && (
-              <option value="">
-                {evaluations.isLoading
-                  ? "Loading evaluations…"
-                  : "Choose an evaluation"}
+            <option value="">All evaluations</option>
+            {requestedId && !items.some((item) => item.id === requestedId) && (
+              <option value={requestedId}>
+                {requestedEvaluation.isLoading ? "Loading evaluation…" : "Evaluation unavailable"}
               </option>
             )}
             {items.map((evaluation) => (
@@ -693,6 +691,7 @@ export default function PlatformLeaderboards() {
         )}
       </details>
       <MethodTabs
+        includeAll
         value={method}
         onChange={(next) =>
           updateParams(
@@ -717,7 +716,9 @@ export default function PlatformLeaderboards() {
           if (requestedId) void requestedEvaluation.refetch();
         }}
       >
-        {!selected ? (
+        {!requestedId ? (
+          <AllEvaluationsOverview evaluations={items} scope={scope} task={task} method={method} />
+        ) : !selected ? (
           <EmptyState
             title={
               requestedId
@@ -759,6 +760,8 @@ export default function PlatformLeaderboards() {
               </Link>
             }
           />
+        ) : method === "all" ? (
+          <EvaluationMethodsOverview evaluation={selected} />
         ) : !methodAvailable ? (
           <EmptyState
             title={`No ${methodLabel(method).toLowerCase()} for this evaluation`}

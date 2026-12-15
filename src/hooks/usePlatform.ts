@@ -34,6 +34,7 @@ export function usePlatformOptions() {
 export function usePlatformEvaluations(
   filters: EvaluationFilters = {},
   discovery = false,
+  enabled = true,
 ) {
   const viewer = useViewer();
   return useInfiniteQuery({
@@ -71,7 +72,7 @@ export function usePlatformEvaluations(
       ],
       total: data.pages[data.pages.length - 1]?.total ?? 0,
     }),
-    enabled: viewer.ready,
+    enabled: viewer.ready && enabled,
     staleTime: 30_000,
   });
 }

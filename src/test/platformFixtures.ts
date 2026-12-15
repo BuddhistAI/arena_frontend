@@ -25,3 +25,84 @@ export const leaderboardFixture: PlatformLeaderboard = {
     { rank: 3, model_id: "test/gamma", name: "Test model Gamma", score: 1000, sample_count: 40, win_rate: 0.5, avg_cost_usd: null, skill_name: null, download_url: null, submission_id: null },
   ],
 };
+
+// Reproduces the navigation ordering that used to hide completed AI studies:
+// an unranked human evaluation arrives before two completed AI evaluations.
+export const unrankedHumanEvaluationFixture: Evaluation = {
+  ...evaluationFixture,
+  id: "test-human-knowledge",
+  name: "Human knowledge practice",
+  task: "question_answer",
+  input_language: "en",
+  output_language: "en",
+  methods: ["human"],
+  arena_id: "test-human-arena",
+  benchmark_id: null,
+  battle_count: 0,
+  top_performing: null,
+  best_value: null,
+  recommendation_note: null,
+};
+
+export const blindAiEvaluationFixture: Evaluation = {
+  ...unrankedHumanEvaluationFixture,
+  id: "test-ai-blind",
+  name: "Blind knowledge evaluation",
+  methods: ["ai"],
+  arena_id: "test-ai-blind-arena",
+  top_performing: { ...evaluationFixture.top_performing!, method: "ai" },
+};
+
+export const referenceAiEvaluationFixture: Evaluation = {
+  ...blindAiEvaluationFixture,
+  id: "test-ai-reference",
+  name: "Knowledge evaluation with references",
+  arena_id: "test-ai-reference-arena",
+  top_performing: {
+    ...evaluationFixture.best_value!,
+    method: "ai",
+    score: 1180,
+  },
+};
+
+export const overviewEvaluationsFixture: Evaluation[] = [
+  unrankedHumanEvaluationFixture,
+  blindAiEvaluationFixture,
+  referenceAiEvaluationFixture,
+];
+
+export const overviewLeaderboardsFixture: Record<string, PlatformLeaderboard> = {
+  [unrankedHumanEvaluationFixture.id]: {
+    ...leaderboardFixture,
+    evaluation_id: unrankedHumanEvaluationFixture.id,
+    rows: [],
+    total_votes: 0,
+    updated_at: null,
+  },
+  [blindAiEvaluationFixture.id]: {
+    ...leaderboardFixture,
+    evaluation_id: blindAiEvaluationFixture.id,
+    method: "ai",
+    run_id: "test-blind-run",
+    run_status: "completed",
+    completed_pairs: 400,
+    total_pairs: 400,
+    total_votes: 400,
+    dataset_version: 1,
+  },
+  [referenceAiEvaluationFixture.id]: {
+    ...leaderboardFixture,
+    evaluation_id: referenceAiEvaluationFixture.id,
+    method: "ai",
+    run_id: "test-reference-run",
+    run_status: "completed",
+    completed_pairs: 400,
+    total_pairs: 400,
+    total_votes: 400,
+    dataset_version: 1,
+    rows: [
+      { ...leaderboardFixture.rows[1], rank: 1, score: 1180 },
+      { ...leaderboardFixture.rows[0], rank: 2, score: 1100 },
+    ],
+  },
+};

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Code2,
   Cpu,
+  LayoutGrid,
   LoaderCircle,
   Search,
   Tag,
@@ -15,6 +16,7 @@ import {
 import { platformStyles as s } from "./platformStyles";
 import type {
   EvaluationMethod,
+  EvaluationMethodFilter,
   PlatformOptions,
   ScopeSelection,
 } from "../../types/platform";
@@ -158,38 +160,61 @@ export function MethodIcon({
   return <Icon size={size} aria-hidden="true" />;
 }
 
-export function MethodTabs({
-  value,
-  onChange,
-  counts,
-}: {
-  value: EvaluationMethod;
-  onChange: (method: EvaluationMethod) => void;
-  counts?: Partial<Record<EvaluationMethod, number>>;
-}) {
+type MethodTabsProps =
+  | {
+      includeAll: true;
+      value: EvaluationMethodFilter;
+      onChange: (method: EvaluationMethodFilter) => void;
+      counts?: Partial<Record<EvaluationMethodFilter, number>>;
+    }
+  | {
+      includeAll?: false;
+      value: EvaluationMethod;
+      onChange: (method: EvaluationMethod) => void;
+      counts?: Partial<Record<EvaluationMethod, number>>;
+    };
+
+export function MethodTabs(props: MethodTabsProps) {
+  const { value } = props;
+  const methods: EvaluationMethodFilter[] = props.includeAll
+    ? ["all", "human", "ai", "script"]
+    : ["human", "ai", "script"];
+
+  function select(method: EvaluationMethodFilter) {
+    if (props.includeAll) props.onChange(method);
+    else if (method !== "all") props.onChange(method);
+  }
+
   return (
     <div
-      className="mb-5 flex flex-wrap gap-1 rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800"
+      className={`mb-5 ${props.includeAll ? "grid grid-cols-2 gap-1 sm:grid-cols-4" : "flex flex-wrap gap-1"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
       role="group"
       aria-label="Evaluation method"
     >
-      {(["human", "ai", "script"] as const).map((method) => (
+      {methods.map((method) => {
+        const count = method === "all"
+          ? props.includeAll ? props.counts?.all : undefined
+          : props.counts?.[method];
+        return (
         <button
           key={method}
           type="button"
           aria-pressed={value === method}
-          onClick={() => onChange(method)}
+          onClick={() => select(method)}
           className={`flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${value === method ? "bg-white text-primary-700 shadow-sm dark:bg-neutral-900 dark:text-primary-300" : "text-neutral-600 hover:bg-white/60 dark:text-neutral-400 dark:hover:bg-neutral-900/50"}`}
         >
-          <MethodIcon method={method} />
-          {methodLabel(method)}
-          {counts?.[method] !== undefined && (
+          {method === "all"
+            ? <LayoutGrid size={17} aria-hidden="true" />
+            : <MethodIcon method={method} />}
+          {method === "all" ? "All" : methodLabel(method)}
+          {count !== undefined && (
             <span className="rounded-full bg-neutral-100 px-1.5 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-              {counts[method]}
+              {count}
             </span>
           )}
         </button>
-      ))}
+        );
+      })}
     </div>
   );
 }
