@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useCurrentUser, useUpdateUserProfile } from "../hooks/useUsers";
 import { challengeKeys } from "../hooks/useChallenges";
+import { platformKeys } from "../hooks/usePlatform";
 import ProtectedRoute from "../components/ProtectedRoute";
 import {
   Settings as SettingsIcon,
@@ -34,6 +35,8 @@ const UsernameField = ({ current }: { current: string }) => {
           setSaved(true);
           // Leaderboard rows name submitters by their current username.
           queryClient.invalidateQueries({ queryKey: challengeKeys.leaderboards() });
+          // So do evaluation cards, for their publisher.
+          queryClient.invalidateQueries({ queryKey: platformKeys.all });
         },
       }
     );

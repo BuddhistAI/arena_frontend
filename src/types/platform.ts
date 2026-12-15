@@ -70,6 +70,8 @@ export interface Evaluation {
   id: string;
   name: string;
   description: string | null;
+  /** The owner's public username; absent from older servers. */
+  publisher?: string | null;
   task: string;
   input_language: string;
   output_language: string;
