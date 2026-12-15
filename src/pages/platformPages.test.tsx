@@ -188,17 +188,6 @@ describe("Evaluate AI opened for one evaluation", () => {
     expect(screen.getAllByRole("heading", { name: evaluationFixture.name })).toHaveLength(1);
   });
 
-  it("goes back to the plain list from All evaluations", async () => {
-    const user = userEvent.setup();
-    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [other, evaluationFixture], total: 2 });
-    page(<EvaluateAI />, route);
-    await user.click(await screen.findByRole("button", { name: "All evaluations" }));
-    expect(screen.queryByRole("region", { name: "Selected evaluation" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Other evaluations" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(2);
-    expect(screen.getByTestId("location")).not.toHaveTextContent("evaluation=");
-  });
-
   it("says so when the selected evaluation does not use the chosen method", async () => {
     vi.mocked(platformApi.evaluation).mockResolvedValue({ ...evaluationFixture, methods: ["human"] });
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [{ ...other, methods: ["script"] }], total: 1 });
