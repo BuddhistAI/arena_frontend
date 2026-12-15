@@ -39,6 +39,7 @@ export interface BattleQuota {
 
 // One side's Arena Model, revealed once the Battle is voted on.
 export interface BattleModel {
+  configuration?: { model_id: string; harness: string; skill_name: string | null; package_hash: string | null } | null;
   id: string;
   display_name: string;
 }

@@ -6,6 +6,7 @@ export type ResultVisibility = "public" | "team";
 export type ReferenceMode = "blind" | "reference";
 
 export interface EvaluationDraft {
+  configurations?: HumanConfiguration[] | null;
   name: string;
   description: string;
   task: string;
@@ -291,4 +292,23 @@ export interface FundingPledge extends FundingPledgeRequest {
 export interface ItemsResponse<T> {
   items: T[];
   total?: number;
+}
+
+export interface HumanConfiguration {
+  prompt?: string;
+  name: string;
+  model_id: string;
+  package_id: string | null;
+  harness: string;
+  temperature: number;
+  max_tokens: number;
+}
+
+export interface PackageVersion {
+  id: string;
+  name: string;
+  shared: boolean;
+  digest: string;
+  provenance: { commit_sha?: string };
+  manifest: { path: string; role: string; size: number }[];
 }

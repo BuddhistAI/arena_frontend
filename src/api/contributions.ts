@@ -3,6 +3,7 @@ import { getAuthHeaders } from "../lib/auth";
 import type { OpenRouterList } from "../types/arenaModel";
 import type {
   AiEvaluationRun,
+  PackageVersion,
   AiRunRequest,
   AiRunEstimate,
   BudgetUpdate,
@@ -92,6 +93,19 @@ const upload = async <T>(path: string, data: FormData): Promise<T> => {
 };
 
 export const contributionsApi = {
+  packages: () => json<PackageVersion[]>("/packages"),
+  harnesses: () => json<string[]>("/harnesses"),
+  uploadPackage: (data: FormData) => upload<PackageVersion>("/packages", data),
+  downloadPackage: async (id: string) => {
+    const headers = await getAuthHeaders("none");
+    const response = await fetch(`${API_BASE_URL}/platform/packages/${id}/download`, { headers });
+    if (!response.ok) throw new Error("Package download failed.");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await response.blob());
+    link.download = `${id}.zip`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
   evaluationPage: (mine: boolean, offset = 0, q = "") =>
     json<ItemsResponse<ManagedEvaluation>>(
       `/evaluations?${new URLSearchParams({ mine: String(mine), limit: "50", offset: String(offset), ...(q ? { q } : {}) })}`,

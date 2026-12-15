@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import ModelCombobox from "../ModelCombobox";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import { formStyles } from "./formUtils";
@@ -29,7 +28,6 @@ export default function ModelPicker({
   max = 20,
   hint,
 }: ModelPickerProps) {
-  const [manualId, setManualId] = useState("");
   const add = (modelId: string) => {
     const clean = modelId.trim();
     if (
@@ -39,7 +37,6 @@ export default function ModelPicker({
       !value.includes(clean)
     )
       onChange([...value, clean]);
-    setManualId("");
   };
   return (
     <div>
@@ -85,37 +82,8 @@ export default function ModelPicker({
               onChange={add}
             />
           ) : (
-            <div className="flex items-start gap-2">
-              <input
-                id={id}
-                value={manualId}
-                onChange={(event) => setManualId(event.target.value)}
-                maxLength={180}
-                placeholder={loading ? "Loading models…" : "provider/model-id"}
-                aria-label={`Add ${label.toLowerCase()}`}
-                className={`${formStyles.input} min-w-0 flex-1`}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    add(manualId);
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => add(manualId)}
-                disabled={!manualId.trim()}
-                className={formStyles.secondary}
-              >
-                <Plus className="size-4" aria-hidden />
-                Add
-              </button>
-            </div>
-          )}
-          {Boolean(error) && (
-            <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
-              The model list could not be loaded. You can enter a provider’s
-              model ID; availability is checked when you publish.
+            <p role="status" className={formStyles.hint}>
+              {loading ? "Loading models…" : error ? "Could not load available models. Refresh to retry." : "No eligible models are available."}
             </p>
           )}
         </>

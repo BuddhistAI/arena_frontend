@@ -34,7 +34,15 @@ export interface PlatformOptions {
   methods: { id: EvaluationMethod; label: string }[];
 }
 
-export interface Recommendation {
+export interface ConfigurationResult {
+  configuration_id?: string;
+  harness?: string;
+  package_hash?: string | null;
+  avg_tokens?: number;
+  avg_latency_ms?: number;
+}
+
+export interface Recommendation extends ConfigurationResult {
   name: string;
   model_id: string;
   score: number;
@@ -55,7 +63,7 @@ export interface RankingPreview {
   metric_label: string;
   higher_is_better: boolean;
   run_id?: string | null;
-  rows: Pick<LeaderboardEntry, "rank" | "model_id" | "name" | "score" | "skill_name">[];
+  rows: (ConfigurationResult & Pick<LeaderboardEntry, "rank" | "model_id" | "name" | "score" | "skill_name">)[];
 }
 
 export interface Evaluation {
@@ -119,7 +127,7 @@ export interface ScopeSelection {
   tags: string[];
 }
 
-export interface LeaderboardEntry {
+export interface LeaderboardEntry extends ConfigurationResult {
   rank: number;
   model_id: string;
   name: string;

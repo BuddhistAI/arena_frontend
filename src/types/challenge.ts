@@ -130,6 +130,8 @@ export interface SubmissionRequest {
   description: string;
   model_link?: string;
   // Prompt and Skill only.
+  execution_model?: string;
+  recommended_model?: string;
   preferred_model?: string;
   license?: SubmissionLicense;
   // Prompt only. Send the prompt as `prompt_text` or `prompt_file`, not both.

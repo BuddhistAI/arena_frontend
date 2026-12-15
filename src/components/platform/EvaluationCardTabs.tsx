@@ -1,48 +1,13 @@
 import { type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEvaluationCardState } from "./useEvaluationCardState";
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { Evaluation, EvaluationMethod, RankingPreview } from "../../types/platform";
 import { usePlatformLeaderboard } from "../../hooks/usePlatform";
-import EvaluationEvidence, { caseLabel } from "./EvaluationEvidence";
+import { caseLabel } from "./platformUtils";
+import EvaluationEvidence from "./EvaluationEvidence";
 import { QueryState } from "./PlatformUI";
 import { platformStyles as s } from "./platformStyles";
 import { formatScore, formatCost } from "./platformUtils";
-
-type CardTab = "leaderboard" | "questions" | "methodology";
-
-export function useEvaluationCardState(evaluation: Evaluation, method: EvaluationMethod) {
-  const [params, setParams] = useSearchParams();
-  const focused = params.get("card") === evaluation.id && params.get("card_method") === method;
-  const legacy = !params.has("card") && params.get("evaluation") === evaluation.id &&
-    (!params.has("method") || params.get("method") === method) && !params.has("run_id");
-  const requested = focused ? params.get("card_tab") : legacy ? params.get("tab") : null;
-  const tab: CardTab = requested === "questions" || requested === "methodology" ? requested : "leaderboard";
-  const expanded = tab !== "leaderboard" || (focused && params.get("card_expanded") === "1");
-
-  function select(choice: CardTab, expand = false) {
-    setParams(current => {
-      const next = new URLSearchParams(current);
-      if (next.get("tab") === "questions" || next.get("tab") === "methodology") {
-        next.delete("evaluation");
-        next.delete("tab");
-        next.delete("run_id");
-      }
-      if (choice === "leaderboard" && !expand) {
-        if (focused || legacy) {
-          for (const key of ["card", "card_method", "card_tab", "card_expanded"]) next.delete(key);
-        }
-      } else {
-        next.set("card", evaluation.id);
-        next.set("card_method", method);
-        next.set("card_tab", choice);
-        if (expand) next.set("card_expanded", "1");
-        else next.delete("card_expanded");
-      }
-      return next;
-    }, { replace: true });
-  }
-  return { tab, expanded, select };
-}
 
 /** The URL retains the expanded card on refresh and after sign-in. */
 export function EvaluationCardTabs({ evaluation, method, children }: {
@@ -84,7 +49,7 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
   // Compatibility during rolling deployment; never invent the second or third rank.
   const board: RankingPreview | null = preview ?? (top ? {
     method, metric_label: top.metric_label, higher_is_better: method !== "script",
-    rows: [{ rank: 1, model_id: top.model_id, name: top.name, score: top.score, skill_name: top.skill_name }],
+    rows: [{ ...top, rank: 1, model_id: top.model_id, name: top.name, score: top.score, skill_name: top.skill_name }],
   } : null);
   if (!board?.rows.length) return <p className={s.muted}>No ranked results yet.</p>;
   return <table className="w-full text-sm">
@@ -93,9 +58,9 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
       <tr><th scope="col" className="py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="py-2 text-right font-medium">{board.metric_label}{preview && <span className="block font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
     </thead>
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-      {board.rows.slice(0,3).map((row,index) => <tr key={`${row.model_id}:${index}`}>
+      {board.rows.slice(0,3).map((row,index) => <tr key={`${row.configuration_id ?? row.model_id}:${index}`}>
         <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-        <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+        <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
         <td className="py-2 text-right align-top tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
       </tr>)}
     </tbody>
@@ -119,9 +84,9 @@ export function InlineLeaderboard({ evaluation, method }: { evaluation: Evaluati
             <tr><th scope="col" className="py-2 pr-2 text-left">#</th><th scope="col" className="py-2 pr-2 text-left">Model</th><th scope="col" className="py-2 text-right">{board.metric_label}</th><th scope="col" className="py-2 text-right">{board.method === "script" ? "Scored cases" : "Votes"}</th><th scope="col" className="py-2 text-right">Average cost</th></tr>
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-            {board.rows.map(row => <tr key={`${row.model_id}:${row.submission_id ?? ""}`}>
+            {board.rows.map(row => <tr key={`${row.configuration_id ?? row.model_id}:${row.submission_id ?? ""}`}>
               <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-              <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+              <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
               <td className="py-2 text-right align-top tabular-nums">{formatScore(row.score, board.metric_label)}</td>
               <td className="py-2 text-right align-top tabular-nums">{row.sample_count ?? "—"}</td>
               <td className="py-2 text-right align-top whitespace-nowrap text-xs">{board.method === "ai" && (board.candidate_cost_complete === false || board.cost_note) ? "Unavailable" : formatCost(row.avg_cost_usd)}</td>

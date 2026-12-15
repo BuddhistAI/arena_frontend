@@ -91,9 +91,7 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
         {expanded && user?.role === "admin" && <details className="mt-7 text-sm text-neutral-500 dark:text-neutral-400">
           <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-neutral-50 dark:hover:bg-neutral-800"><ShieldCheck size={16} />Administration</summary>
           <nav aria-label="Administration" className="mt-1 space-y-1 pl-2">
-            <Link className={linkClass(pathname === "/admin/arena-challenges")} to="/admin/arena-challenges" onClick={onCloseMobileMenu}>Manage evaluations</Link>
-            <Link className={linkClass(pathname === "/admin/arena-battles")} to="/admin/arena-battles" onClick={onCloseMobileMenu}>Review battles</Link>
-            <Link className={linkClass(pathname === "/admin/create-challenge")} to="/admin/create-challenge" onClick={onCloseMobileMenu}>Create script benchmark</Link>
+            <Link className={linkClass(false)} to="/studio?action=funding" onClick={onCloseMobileMenu}>Funding and provider keys</Link>
           </nav>
         </details>}
       </div>
