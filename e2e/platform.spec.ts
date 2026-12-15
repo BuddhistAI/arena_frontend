@@ -134,9 +134,13 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(page).toHaveURL(/\/leaderboards$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
+  const compactWidth = (await blind.boundingBox())!.width;
+  const desktopGrid = await page.evaluate(() => window.innerWidth >= 768);
   await blind.getByRole("button", {name:/^Questions/}).click();
   await expect(blind.getByText("A public sample question")).toBeVisible();
+  await expect(blind).toHaveAttribute("data-expanded","true");
   await expect(reference).toBeVisible();
+  if (desktopGrid) expect((await blind.boundingBox())!.width).toBeGreaterThan(compactWidth * 1.8);
   await expect(blind.getByRole("button",{name:"Sign in to view all 50 questions"})).toBeVisible();
   await expect(back).toHaveCount(0);
   await page.reload();
@@ -144,11 +148,18 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(reference).toBeVisible();
   await blind.getByRole("button",{name:"Methodology",exact:true}).click();
   await expect(blind.getByRole("heading",{name:"Methodology",exact:true})).toBeVisible();
+  await expect(blind).toHaveAttribute("data-expanded","true");
   await expect(reference).toBeVisible();
   await blind.getByRole("button",{name:"Leaderboard",exact:true}).click();
-  await blind.getByRole("button",{name:"Show all models"}).click();
-  await expect(blind.getByRole("table")).toBeVisible();
+  await expect(blind.getByRole("row")).toHaveCount(4);
+  await expect(blind).toHaveAttribute("data-expanded","false");
+  await blind.getByRole("button",{name:"Expand card"}).click();
+  await expect(blind).toHaveAttribute("data-expanded","true");
+  await expect(blind.getByRole("row")).toHaveCount(16);
   await expect(reference).toBeVisible();
+  await blind.getByRole("button",{name:"Collapse card"}).click();
+  await expect(blind.getByRole("row")).toHaveCount(4);
+  expect(Math.abs((await blind.boundingBox())!.width - compactWidth)).toBeLessThan(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await reference.getByRole("link", { name: "View leaderboard" }).click();
