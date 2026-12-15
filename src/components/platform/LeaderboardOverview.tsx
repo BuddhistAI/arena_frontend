@@ -13,7 +13,7 @@ import type {
 } from "../../types/platform";
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
-import { caseLabel } from "./EvaluationEvidence";
+import { EvaluationCardTabs, InlineLeaderboard } from "./EvaluationCardTabs";
 import { platformStyles as s } from "./platformStyles";
 import {
   evaluationLink,
@@ -93,6 +93,7 @@ function RankedEvaluationPreview({
       aria-label={`${evaluation.name}, ${methodLabel(method)} leaderboard`}
     >
       <RankingHeader evaluation={evaluation} method={method} />
+      <EvaluationCardTabs evaluation={evaluation} method={method}>
       <div className="flex-1 px-5 py-4">
         <p className="text-xs text-neutral-500 dark:text-neutral-400">Top performing</p>
         <p className="mt-1 break-words font-semibold">{top.name}</p>
@@ -118,10 +119,11 @@ function RankedEvaluationPreview({
           </p>
         )}
       </div>
-      <div className="px-5 pb-5 flex flex-wrap gap-2">
+      <div className="px-5 pb-5 space-y-3">
+        <InlineLeaderboard evaluation={evaluation} method={method} />
         <ViewLeaderboard evaluation={evaluation} method={method} />
-        <Link className={`${s.textButton} !text-sm`} to={evaluationLink("/leaderboards", evaluation.id, {method, tab:"questions"})}>View {caseLabel(evaluation).toLowerCase()}</Link>
       </div>
+      </EvaluationCardTabs>
     </section>
   );
 }
@@ -185,7 +187,7 @@ export function AllEvaluationsOverview({
         </p>
       </div>
       {ranked.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           {ranked.map(({ evaluation, method: choice }) => (
             <RankedEvaluationPreview
               key={`${evaluation.id}:${choice}`}
@@ -236,17 +238,12 @@ export function AllEvaluationsOverview({
               const waiting = evaluation.can_view_results && !evaluation.top_performing;
               const choice = method === "all" ? evaluation.methods[0] : method;
               return (
-                <div key={evaluation.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                  <div className="min-w-0 flex-1">
+                <div key={evaluation.id} className="min-w-0">
+                  <div className="px-5 py-4">
                     <p className="break-words font-medium">{evaluation.name}</p>
                     <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                       {languageSummary(evaluation)} · {evaluation.methods.map(methodLabel).join(" · ")}
                     </p>
-                    {(waiting || !evaluation.can_view_results) && (
-                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                        {waiting ? "Awaiting results" : "Results shared with the team"}
-                      </p>
-                    )}
                     <EvaluationResultStatus
                       summary={evaluation.result_summary}
                       method={method === "all" ? undefined : method}
@@ -254,17 +251,14 @@ export function AllEvaluationsOverview({
                       className="mt-2"
                     />
                   </div>
-                  <Link
-                    className={`${s.secondaryButton} !text-sm`}
-                    to={evaluationLink(
-                      waiting ? "/evaluate" : "/leaderboards",
-                      evaluation.id,
-                      waiting ? choice ? { method: choice } : {} : { method },
-                    )}
-                  >
-                    {waiting ? "Open evaluation" : "View results"}
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
+                  {choice && evaluation.can_view_results ? <EvaluationCardTabs evaluation={evaluation} method={choice}>
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                      {waiting && <p className="text-xs text-neutral-500 dark:text-neutral-400">Awaiting results</p>}
+                      <Link className={s.secondaryButton} to={evaluationLink(waiting ? "/evaluate" : "/leaderboards", evaluation.id, {method:choice})}>
+                        {waiting ? "Open evaluation" : "View results"}<ArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">Results shared with the team</p>}
                 </div>
               );
             })}
