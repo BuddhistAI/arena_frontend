@@ -662,3 +662,27 @@ describe("remembered language selection", () => {
     expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("bo");
   });
 });
+
+describe("benchmark evidence navigation", () => {
+  it("opens the questions tab from the evaluation card and shows only the returned public sample", async () => {
+    mockOverview();
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("/evidence?")) {
+        return new Response(JSON.stringify({
+          items: [{id:"sample1",input:"A public sample question",topic:"logic"}],
+          total:1,case_count:50,topics:["logic"],full_access:false,sample_count:1,
+          dataset_version:1,references_available:true,
+        }),{status:200});
+      }
+      throw new Error("Unexpected request: "+url);
+    }));
+    page(<PlatformLeaderboards />, "/leaderboards");
+    const card = await screen.findByRole("region", {name: `${blindAiEvaluationFixture.name}, AI voting leaderboard`});
+    await user.click(within(card).getByRole("link",{name:"View questions"}));
+    expect(await screen.findByText("A public sample question")).toBeVisible();
+    expect(screen.getByText(/Showing 1 public samples of 50/)).toBeVisible();
+    await user.click(screen.getByRole("button",{name:"Sign in to view all 50 questions"}));
+    expect(auth.login).toHaveBeenCalled();
+  });
+});
