@@ -291,6 +291,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
 export default function FindAI() {
   const [params, setParams] = useSearchParams();
   const scope = discoveryScopeFromParams(params);
+  const task = params.get("task") ?? "";
   const query = params.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
   const method = params.get("method");
@@ -298,14 +299,16 @@ export default function FindAI() {
   const rankings = useEvaluationPages(
     {
       ...scopeApiFilters(scope),
+      task: task || undefined,
       q: deferredQuery || undefined,
       method: method ? methodFrom(method) : undefined,
     },
     { source: "discovery", onLeavePage: closeEvaluationCard },
   );
-  const hasFilters = hasScopeFilters(scope) || Boolean(query || method);
+  const hasFilters = hasScopeFilters(scope) || Boolean(task || query || method);
   const { items, total } = rankings;
   const evaluationParams = applyScopeToParams(new URLSearchParams(), scope);
+  if (task) evaluationParams.set("task", task);
   if (query) evaluationParams.set("q", query);
   if (method) evaluationParams.set("method", methodFrom(method));
 
@@ -325,12 +328,36 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Find AI for your task"
-        description="Choose your languages. Add a tradition, topic or text if needed."
+        title="Find the best AI for your Buddhist task"
+        description="Choose a task and languages. Narrow your results by tradition, topic or text."
       />
       <ScopeFilters
         value={scope}
         options={options.data}
+        leadingFilter={
+          <div>
+            <label htmlFor="find-task" className={s.label}>
+              Task
+            </label>
+            <select
+              id="find-task"
+              className={s.input}
+              value={task}
+              onChange={(event) => updateParam("task", event.target.value)}
+            >
+              <option value="">All tasks</option>
+              {options.data?.tasks.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+              {task &&
+                !options.data?.tasks.some((option) => option.id === task) && (
+                  <option value={task}>{taskLabel(task)}</option>
+                )}
+            </select>
+          </div>
+        }
         onChange={(next) => {
           rememberLanguageChange(scope, next);
           const updated = applyScopeToParams(params, next);
@@ -411,7 +438,7 @@ export default function FindAI() {
         ) : (
           <EmptyState
             title="No ranked tasks match this selection"
-            description="Published results will appear here once models have been evaluated for these languages and context. You can help fill the gap."
+            description="Published results will appear here once models have been evaluated for this selection. You can help fill the gap."
             action={
               <>
                 {hasFilters && (
@@ -431,7 +458,7 @@ export default function FindAI() {
                 </Link>
                 <Link
                   className={s.textButton}
-                  to={createEvaluationLink(scope)}
+                  to={createEvaluationLink(scope, task)}
                 >
                   <Plus size={17} aria-hidden="true" />
                   Create an evaluation
@@ -448,7 +475,7 @@ export default function FindAI() {
           </span>
           <Link
             className={`${s.textButton} !px-0`}
-            to={createEvaluationLink(scope)}
+            to={createEvaluationLink(scope, task)}
           >
             Create an evaluation
           </Link>

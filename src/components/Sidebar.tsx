@@ -72,9 +72,9 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
     <aside ref={panel} id="app-sidebar" aria-label="Application navigation"
       className={`fixed inset-y-0 left-0 z-40 ${expanded ? "w-64" : "w-16"} ${isMobileMenuOpen ? "flex" : "hidden lg:flex"} flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 transition-[width] duration-200`}>
       <div className={`flex min-h-24 items-center ${expanded ? "justify-between px-5" : "justify-center px-2"}`}>
-        <Link to="/find" onClick={onCloseMobileMenu} className="flex min-w-0 items-center gap-3" aria-label="Buddhist AI home">
+        <Link to="/find" onClick={onCloseMobileMenu} className="flex min-w-0 items-center gap-3" aria-label="BuddhistAI home">
           <img src="/logo.png" alt="" className={`${expanded ? "h-10 w-10" : "h-9 w-9"} object-contain dark:invert`} />
-          {expanded && <span className="leading-tight"><span className="block text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">Buddhist AI</span><span className="mt-1 block text-[10px] font-semibold tracking-[.22em] text-neutral-500">ARENA</span></span>}
+          {expanded && <span className="text-lg font-semibold leading-tight tracking-tight text-neutral-900 dark:text-white">BuddhistAI</span>}
         </Link>
         {expanded && <button type="button" onClick={onCloseMobileMenu} className="p-2 lg:hidden text-neutral-500" aria-label="Close navigation"><X size={20} /></button>}
         {expanded && onToggle && <button type="button" onClick={onToggle} className="hidden p-1 lg:block text-neutral-400 hover:text-neutral-800 dark:hover:text-white" aria-label="Collapse navigation"><ChevronLeft size={16} /></button>}
