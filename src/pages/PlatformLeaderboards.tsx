@@ -349,13 +349,11 @@ function ResultsTable({
                       <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
                         with {row.skill_name}
                       </p>
-                    ) : (
+                    ) : row.skill_download_available ? (
                       <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                        {row.skill_download_available || row.setup_url
-                          ? "with an imported skill"
-                          : "No skill recorded"}
+                        with an imported skill
                       </p>
-                    )}
+                    ) : null}
                     {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
                       <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
                         {row.model_id}
