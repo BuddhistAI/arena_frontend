@@ -37,7 +37,9 @@ import {
   methodFrom,
   methodLabel,
   scopeApiFilters,
-  scopeFromParams,
+  discoveryScopeFromParams,
+  rememberLanguageChange,
+  clearRememberedLanguages,
   taskLabel,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
@@ -247,7 +249,7 @@ function EvaluationCard({
 
 export default function EvaluateAI() {
   const [params, setParams] = useSearchParams();
-  const scope = scopeFromParams(params);
+  const scope = discoveryScopeFromParams(params);
   const focusedId = params.get("evaluation");
   const focused = usePlatformEvaluation(
     focusedId,
@@ -294,6 +296,7 @@ export default function EvaluateAI() {
   }
 
   function clearFilters() {
+    clearRememberedLanguages();
     setParams({ method }, { replace: true });
   }
 
@@ -363,6 +366,7 @@ export default function EvaluateAI() {
           value={scope}
           options={options.data}
           onChange={(next) => {
+            rememberLanguageChange(scope, next);
             const updated = applyScopeToParams(params, next);
             updated.delete("evaluation");
             setParams(updated, { replace: true });
