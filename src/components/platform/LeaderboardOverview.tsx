@@ -1,7 +1,9 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, BarChart3 } from "lucide-react";
+import { useEvaluationPages } from "../../hooks/useEvaluationPages";
 import {
-  usePlatformEvaluations,
+  usePlatformEvaluation,
   usePlatformLeaderboard,
 } from "../../hooks/usePlatform";
 import type {
@@ -15,17 +17,18 @@ import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
 import { EvaluationCardTabs, InlineLeaderboard, CompactRanking } from "./EvaluationCardTabs";
 import { useEvaluationCardState } from "./useEvaluationCardState";
+import { Pagination } from "./Pagination";
 import { platformStyles as s } from "./platformStyles";
 import {
+  closeEvaluationCard,
   evaluationLink,
+  evaluationMatchesScope,
   compareEvaluationResults,
   formatScore,
   languageSummary,
   methodLabel,
   scopeApiFilters,
 } from "./platformUtils";
-
-const OVERVIEW_PAGE_SIZE = 6;
 
 function RankingHeader({
   evaluation,
@@ -106,141 +109,151 @@ function RankedEvaluationPreview({
   );
 }
 
-/** At most three paged catalog requests; never one request per evaluation. */
+/** A shared link that opens one card, as it was when this list was opened. */
+function linkedCard(params: URLSearchParams): {
+  id: string | null;
+  method?: EvaluationMethod;
+} {
+  const id = params.get("card") ?? params.get("evaluation");
+  const method = params.get(params.has("card") ? "card_method" : "method");
+  return {
+    id,
+    method: method === "human" || method === "ai" || method === "script" ? method : undefined,
+  };
+}
+
+/** Two lists, each in pages of ten that the server filters, sorts and cuts. */
 export function AllEvaluationsOverview({
-  evaluations,
   scope,
   task,
   method,
 }: {
-  evaluations: Evaluation[];
   scope: ScopeSelection;
   task: string;
   method: EvaluationMethodFilter;
 }) {
+  const [params] = useSearchParams();
   const filters = {
     ...scopeApiFilters(scope),
     task: task || undefined,
-    ranked_only: true,
-    limit: OVERVIEW_PAGE_SIZE,
+    method: method === "all" ? undefined : method,
   };
-  const human = usePlatformEvaluations(
-    { ...filters, method: "human" }, false, method === "all" || method === "human",
+  // An open card closes with the page it is on, not with the other list's.
+  function closeCardOutside(kept: Evaluation[], next: URLSearchParams) {
+    const open = linkedCard(next);
+    if (kept.some((evaluation) => evaluation.id === open.id)) return;
+    closeEvaluationCard(next);
+    if (next.has("evaluation")) next.set("method", method);
+    for (const key of ["evaluation", "tab"]) next.delete(key);
+  }
+  // Each item is one evaluation with one method's results.
+  const rankings = useEvaluationPages(
+    { ...filters, ranked_only: true, per_method: true },
+    { onLeavePage: (next) => closeCardOutside(others.items, next) },
   );
-  const ai = usePlatformEvaluations(
-    { ...filters, method: "ai" }, false, method === "all" || method === "ai",
+  const others = useEvaluationPages(
+    { ...filters, unranked_only: true },
+    { param: "others_page", onLeavePage: (next) => closeCardOutside(rankings.items, next) },
   );
-  const script = usePlatformEvaluations(
-    { ...filters, method: "script" }, false, method === "all" || method === "script",
-  );
-  const queries = [
-    { method: "human" as const, query: human },
-    { method: "ai" as const, query: ai },
-    { method: "script" as const, query: script },
-  ].filter((entry) => method === "all" || entry.method === method);
-  const ranked = queries.flatMap(({ method: choice, query }) =>
-    (query.data?.items ?? [])
-      .filter((evaluation) => evaluation.can_view_results &&
-        evaluation.methods.includes(choice) &&
-        evaluation.top_performing?.method === choice)
-      .map((evaluation) => ({ evaluation, method: choice })),
-  ).sort((a, b) =>
-    compareEvaluationResults(a.evaluation, b.evaluation) ||
-    a.method.localeCompare(b.method),
-  );
-  const rankedIds = new Set(ranked.map(({ evaluation }) => evaluation.id));
-  const others = evaluations.filter((evaluation) =>
-    !rankedIds.has(evaluation.id) &&
-    (method === "all" || evaluation.methods.includes(method)),
-  ).sort(compareEvaluationResults);
-  const loading = queries.some(({ query }) => query.isLoading);
-  const errors = queries.filter(({ query }) => query.error);
+
+  // A shared link can open a card that is on another page by now. Show it
+  // first on the page the link opened, so the link always works.
+  const view = JSON.stringify([scope, task, rankings.pagination.page, others.pagination.page]);
+  const [link] = useState(() => ({ ...linkedCard(params), view }));
+  const loaded = !rankings.loading && !others.loading;
+  const listed =
+    others.items.some((evaluation) => evaluation.id === link.id) ||
+    rankings.items.some((evaluation) => evaluation.id === link.id &&
+      (!link.method || evaluation.top_performing?.method === link.method));
+  const missing = loaded && !listed && link.view === view &&
+    (method === "all" || !link.method || link.method === method);
+  const linkedEvaluation = usePlatformEvaluation(missing ? link.id : null, link.method).data;
+  const extra = missing && linkedEvaluation &&
+    evaluationMatchesScope(linkedEvaluation, scope, task) &&
+    (method === "all" || linkedEvaluation.methods.includes(method))
+    ? [linkedEvaluation]
+    : [];
+  const ranked = [...extra.filter((evaluation) => evaluation.top_performing), ...rankings.items];
+  const unranked = [...extra.filter((evaluation) => !evaluation.top_performing), ...others.items];
 
   return (
     <div className="space-y-6">
-      <div>
+      <div ref={rankings.top} className="scroll-mt-20 lg:scroll-mt-6">
         <h2 className="text-lg font-semibold">Available rankings</h2>
         <p className={`${s.muted} mt-1`}>
           Completed evaluations first, newest results first. Each evaluation and method has its own ranking.
         </p>
       </div>
-      {ranked.length > 0 && (
-        <div className="grid items-start gap-4 md:grid-cols-2">
-          {ranked.map(({ evaluation, method: choice }) => (
-            <RankedEvaluationPreview
-              key={`${evaluation.id}:${choice}`}
-              evaluation={evaluation}
-              method={choice}
-            />
-          ))}
-        </div>
-      )}
-      {loading && (
+      {rankings.loading ? (
         <p className={s.muted} role="status">Loading rankings…</p>
-      )}
-      {errors.map(({ method: choice, query }) => (
-        <div key={choice}>
-          <p className="mb-2 text-sm font-medium">{methodLabel(choice)}</p>
-          <QueryState loading={false} error={query.error} onRetry={() => { void query.refetch(); }} />
+      ) : rankings.error ? (
+        <QueryState loading={false} error={rankings.error} onRetry={() => { void rankings.refetch(); }} />
+      ) : ranked.length > 0 ? (
+        <div>
+          <div
+            className={`grid items-start gap-4 transition-opacity md:grid-cols-2 ${rankings.changing ? "opacity-50" : ""}`}
+            aria-busy={rankings.changing}
+          >
+            {ranked.map((evaluation) => evaluation.top_performing && (
+              <RankedEvaluationPreview
+                key={`${evaluation.id}:${evaluation.top_performing.method}`}
+                evaluation={evaluation}
+                method={evaluation.top_performing.method}
+              />
+            ))}
+          </div>
+          <Pagination label="Ranking pages" {...rankings.pagination} />
         </div>
-      ))}
-      {!ranked.length && !loading && !errors.length && (
+      ) : (
         <EmptyState
           title="No ranked results yet"
           description="Results will appear here after votes or scored submissions are recorded. You can open an evaluation below to take part."
           icon={<BarChart3 size={23} aria-hidden="true" />}
         />
       )}
-      {queries.some(({ query }) => query.hasNextPage) && (
-        <div className="flex flex-wrap gap-3">
-          {queries.filter(({ query }) => query.hasNextPage).map(({ method: choice, query }) => (
-            <button
-              key={choice}
-              type="button"
-              className={s.secondaryButton}
-              disabled={query.isFetchingNextPage}
-              onClick={() => { void query.fetchNextPage(); }}
-            >
-              {query.isFetchingNextPage
-                ? `Loading more ${methodLabel(choice)} results…`
-                : `Load more ${methodLabel(choice)} results`}
-            </button>
-          ))}
-        </div>
-      )}
-      {others.length > 0 && (
+      {(unranked.length > 0 || others.error) && (
         <section aria-label="Other evaluations">
-          <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
-          <div className={`${s.card} divide-y divide-neutral-200 overflow-hidden dark:divide-neutral-700`}>
-            {others.map((evaluation) => {
-              const waiting = evaluation.can_view_results && !evaluation.top_performing;
-              const choice = method === "all" ? evaluation.methods[0] : method;
-              return (
-                <div key={evaluation.id} className="min-w-0">
-                  <div className="px-5 py-4">
-                    <p className="break-words font-medium">{evaluation.name}</p>
-                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {languageSummary(evaluation)} · {evaluation.methods.map(methodLabel).join(" · ")}
-                    </p>
-                    <EvaluationResultStatus
-                      summary={evaluation.result_summary}
-                      method={method === "all" ? undefined : method}
-                      canViewResults={evaluation.can_view_results}
-                      className="mt-2"
-                    />
-                  </div>
-                  {choice && evaluation.can_view_results ? <EvaluationCardTabs evaluation={evaluation} method={choice}>
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                      {waiting && <p className="text-xs text-neutral-500 dark:text-neutral-400">Awaiting results</p>}
-                      <Link className={s.secondaryButton} to={evaluationLink(waiting ? "/evaluate" : "/leaderboards", evaluation.id, {method:choice})}>
-                        {waiting ? "Open evaluation" : "View results"}<ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">Results shared with the team</p>}
-                </div>
-              );
-            })}
+          <div ref={others.top} className="scroll-mt-20 lg:scroll-mt-6">
+            <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
           </div>
+          {others.error ? (
+            <QueryState loading={false} error={others.error} onRetry={() => { void others.refetch(); }} />
+          ) : <>
+            <div
+              className={`${s.card} divide-y divide-neutral-200 overflow-hidden transition-opacity dark:divide-neutral-700 ${others.changing ? "opacity-50" : ""}`}
+              aria-busy={others.changing}
+            >
+              {unranked.map((evaluation) => {
+                const waiting = evaluation.can_view_results && !evaluation.top_performing;
+                const choice = method === "all" ? evaluation.methods[0] : method;
+                return (
+                  <div key={evaluation.id} className="min-w-0">
+                    <div className="px-5 py-4">
+                      <p className="break-words font-medium">{evaluation.name}</p>
+                      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        {languageSummary(evaluation)} · {evaluation.methods.map(methodLabel).join(" · ")}
+                      </p>
+                      <EvaluationResultStatus
+                        summary={evaluation.result_summary}
+                        method={method === "all" ? undefined : method}
+                        canViewResults={evaluation.can_view_results}
+                        className="mt-2"
+                      />
+                    </div>
+                    {choice && evaluation.can_view_results ? <EvaluationCardTabs evaluation={evaluation} method={choice}>
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        {waiting && <p className="text-xs text-neutral-500 dark:text-neutral-400">Awaiting results</p>}
+                        <Link className={s.secondaryButton} to={evaluationLink(waiting ? "/evaluate" : "/leaderboards", evaluation.id, {method:choice})}>
+                          {waiting ? "Open evaluation" : "View results"}<ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">Results shared with the team</p>}
+                  </div>
+                );
+              })}
+            </div>
+            <Pagination label="Other evaluation pages" {...others.pagination} />
+          </>}
         </section>
       )}
     </div>

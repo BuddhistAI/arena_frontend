@@ -11,6 +11,7 @@ import {
   overviewLeaderboardsFixture,
   referenceAiEvaluationFixture,
 } from "../src/test/platformFixtures";
+import { compareEvaluationResults } from "../src/components/platform/platformUtils";
 
 // Browser contract tests use explicitly synthetic responses, never live tokens,
 // real rankings, or paid inference. Backend workflows have separate API/DB tests.
@@ -101,7 +102,8 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
       const rankedOnly = url.searchParams.get("ranked_only") === "true";
       const items = overviewEvaluationsFixture.filter(item =>
         (!method || item.methods.some(value => value === method)) &&
-        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))),
+        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))) &&
+        (url.searchParams.get("unranked_only") !== "true" || !item.top_performing || Boolean(method && item.top_performing.method !== method)),
       );
       const offset = Number(url.searchParams.get("offset") || 0);
       const limit = Number(url.searchParams.get("limit") || 50);
@@ -197,8 +199,9 @@ test("completed public studies keep their real dates and appear above newer ongo
       const rankedOnly = path === "/platform/discovery" || url.searchParams.get("ranked_only") === "true";
       const items = completedFirstEvaluationsFixture.filter(item =>
         (!method || item.methods.some(value => value === method)) &&
-        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))),
-      );
+        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))) &&
+        (url.searchParams.get("unranked_only") !== "true" || !item.top_performing || Boolean(method && item.top_performing.method !== method)),
+      ).sort(compareEvaluationResults); // the server sorts
       const offset = Number(url.searchParams.get("offset") || 0);
       const limit = Number(url.searchParams.get("limit") || 50);
       return route.fulfill({ json: { items: items.slice(offset, offset + limit), total: items.length } });

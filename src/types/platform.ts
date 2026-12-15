@@ -116,6 +116,12 @@ export interface EvaluationFilters {
   method?: EvaluationMethod;
   mine?: boolean;
   ranked_only?: boolean;
+  /** Only evaluations without a ranking the viewer may see. */
+  unranked_only?: boolean;
+  /** List an evaluation once for each of its methods. */
+  per_method?: boolean;
+  /** An evaluation id to leave out of the items and the total. */
+  exclude?: string;
   limit?: number;
   offset?: number;
 }
