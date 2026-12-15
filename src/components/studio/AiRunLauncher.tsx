@@ -164,25 +164,25 @@ export default function AiRunLauncher({
         </h2>
       </div>
       <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Compare model responses to accepted test cases, using the same judging
+        Compare model responses to accepted questions or examples, using the same judging
         criteria for each pair.
       </p>
       {!published ? (
         <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm leading-6 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-          Publish the evaluation and accept at least one test case before
+          Publish the evaluation and accept at least one question or example before
           starting a run.
         </p>
       ) : caseCount === 0 ? (
         <div className="mt-4 space-y-3">
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            Add test cases first. At least one accepted question or input is
+            Add questions or examples first. At least one accepted question or input is
             needed before AI voting can be estimated or started.
           </p>
           <Link
             to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=contribute`}
             className={formStyles.secondary}
           >
-            Add test cases
+            Add questions or examples
           </Link>
         </div>
       ) : (

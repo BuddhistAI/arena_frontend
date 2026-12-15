@@ -92,7 +92,24 @@ const upload = async <T>(path: string, data: FormData): Promise<T> => {
   return response.json() as Promise<T>;
 };
 
+export interface QuestionPreview {
+  count: number;
+  input_chars: number;
+  references: number;
+  reference_chars: number;
+}
+
 export const contributionsApi = {
+  publicModelUsage: () => json<Record<string, number>>("/models/public-usage"),
+  previewQuestions: (file: File) => {
+    const body = new FormData();
+    body.set("file", file);
+    return upload<QuestionPreview>("/question-preview", body);
+  },
+  createWithInputs: (draft: EvaluationDraft, files: FormData) => {
+    files.set("setup", JSON.stringify(draft));
+    return upload<ManagedEvaluation>("/evaluations/with-inputs", files);
+  },
   packages: () => json<PackageVersion[]>("/packages"),
   harnesses: () => json<string[]>("/harnesses"),
   uploadPackage: (data: FormData) => upload<PackageVersion>("/packages", data),

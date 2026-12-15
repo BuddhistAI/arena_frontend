@@ -52,6 +52,7 @@ export interface ManagedEvaluation
   updated_at?: string;
   dataset_version?: number | null;
   dataset_case_count?: number | null;
+  question_preview?: { count: number; input_chars: number; references: number; reference_chars: number };
   benchmark_dataset_version?: number | null;
   revision?: number;
   parent_id?: string | null;

@@ -257,7 +257,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             recommendation?.sample_count !== undefined && (
               <span>
                 {recommendation.sample_count.toLocaleString()}{" "}
-                {recommendation.sample_count === 1 ? "scored case" : "scored cases"}{" "}
+                {recommendation.sample_count === 1 ? "scored example" : "scored examples"}{" "}
                 for the top model
               </span>
             )}

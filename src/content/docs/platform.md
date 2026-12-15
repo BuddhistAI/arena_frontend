@@ -9,14 +9,18 @@ Save a draft while you prepare the setup. Publishing makes the configured evalua
 - Published evaluations, their progress, and their results are visible to everyone. Drafts stay with their creator until publication.
 - **Open voting** lets anyone signed in vote and contribute.
 - **Assigned reviewers** limits participation to the creator and selected reviewers, with administrator oversight. It does not hide the evaluation or its rankings.
-- In Studio, choose the models and participation setting, then upload questions under **Test cases**. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
+- In Studio, choose participants and add **Questions** or **Examples** on the same page. Paste one item per line or upload a file. The first set you save becomes version 1. Later contributions go through review.
+
+- **Most used** ranks model IDs by how many published public evaluations include them. Each evaluation counts once. Country describes the developer, not where a model runs. License filters use known releases and exclude unknowns.
+- With 20 questions and 10 models, every pair requires 20 × 45 = 900 comparisons. Covering every model once takes 20 × 5 = 100 comparisons in a balanced plan. Human matchups can repeat. Reviewer hours include all reviewers combined.
+- The cost preview uses provider prices and adjustable answer length. It does not start a run. Confirm your funding and actual run limits before launching. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
 - Completed evaluations appear first in Find AI and Leaderboards. Each card shows its result status and actual evaluation date. Human voting shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
 
 Add evaluators by the username or email associated with an existing account. They need to have signed in once before they can be added. Adding a member grants access; it does not send an invitation email.
 
 ### Improve a benchmark
 
-Open an evaluation in Studio and contribute a single test case or a supported case file. Give enough context to explain what the case is testing. The owner reviews the contribution before it becomes part of an accepted dataset version.
+Open an evaluation in Studio and contribute a question, an example or a file of examples. Give enough context to explain what the case is testing. The owner reviews the contribution before it becomes part of an accepted dataset version.
 
 References and expected answers are restricted. Public dataset downloads contain inputs, not private reference answers. A scored benchmark is locked after its first submission: later contributions must not silently change the test material behind existing rankings. Prepare a new version or evaluation when the fixed benchmark needs to change.
 

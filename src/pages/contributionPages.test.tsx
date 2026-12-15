@@ -60,6 +60,7 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "resources").mockResolvedValue({ items: resources });
   vi.spyOn(contributionsApi, "resourceSuggestions").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "support").mockResolvedValue(funding);
+  vi.spyOn(contributionsApi, "publicModelUsage").mockResolvedValue({});
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "harnesses").mockResolvedValue(["direct-v1"]);
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models:
@@ -134,7 +135,7 @@ describe("Studio", () => {
     page(<Studio />, "/studio");
     expect(await screen.findByText("Sign in to create an evaluation")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Test a prompt or skill/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Add a useful test case/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Contribute questions or examples/ })).toBeInTheDocument();
     expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
   });
   it.each(["public", "team"] as const)("keeps same-language Q&A results public with %s voting access", async (participant_access) => {
@@ -155,7 +156,7 @@ describe("Studio", () => {
     } else {
       expect(screen.getByText(/People can browse the evaluation and results without signing in/)).toBeVisible();
     }
-    await user.click(screen.getByRole("button", { name: "Save & add questions" }));
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ input_language: "en", output_language: "en", methods: ["human"], participant_access, result_visibility: "public" }));
     expect(onSaved).toHaveBeenCalledWith(managed);
@@ -180,11 +181,13 @@ describe("Studio", () => {
     await user.type(picker, "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
     await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
-    await user.click(screen.getByRole("button", { name: "Save & add questions" }));
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
 
-    expect(await screen.findByRole("heading", { name: "Test cases" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Test cases" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText(/Draft saved. Upload your questions or test cases/)).toBeVisible();
+    expect(await screen.findByText(/Draft saved. Review your setup/)).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Questions" }));
+    expect(await screen.findByRole("heading", { name: "Questions" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Questions" })).toHaveAttribute("aria-current", "page");
+
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
       name: "Shared Buddhist questions", input_language: "en", output_language: "en", tags: ["Madhyamaka"],
       model_ids: ["test/alpha", "test/beta"], methods: ["human"],
@@ -193,10 +196,10 @@ describe("Studio", () => {
     }));
     expect(publish).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Upload cases" }));
+    await user.click(screen.getByRole("button", { name: "Upload questions" }));
     const contents = '{"id":"synthetic-case","input":"Explain this synthetic test question."}\n';
     const file = new File([contents], "synthetic-questions.jsonl", { type: "application/x-ndjson" });
-    await user.upload(screen.getByLabelText("Test cases file"), file);
+    await user.upload(screen.getByLabelText("Questions file"), file);
     await user.click(screen.getByRole("button", { name: "Submit for review" }));
     await waitFor(() => expect(add).toHaveBeenCalledOnce());
     expect(add.mock.calls[0][0]).toBe(managed.id);
@@ -287,7 +290,7 @@ describe("Studio", () => {
     auth.isAuthenticated = true;
     vi.mocked(contributionsApi.evaluationPage).mockResolvedValue({ items: [{ ...managed, task: "question_answer", input_language: "en", output_language: "en", question_count: 0, dataset_case_count: 50 }], total: 1 });
     page(<Studio />, "/studio");
-    expect(await screen.findByText("50 test cases")).toBeInTheDocument();
+    expect(await screen.findByText("50 questions")).toBeInTheDocument();
     expect(screen.queryByText(/English → English/)).not.toBeInTheDocument();
   });
   it("submits a multiline question and its private reference as one JSONL case", async () => {
@@ -394,7 +397,7 @@ it("adds raw and skilled participants from one picker and saves the battle names
   await user.type(picker, "claude{Enter}");
   await user.type(picker, "claude{Enter}");
   expect(picker).toHaveValue("");
-  const save = screen.getByRole("button", { name: "Save & add questions" });
+  const save = screen.getByRole("button", { name: "Save draft" });
   await user.click(save);
   expect(await screen.findByText(/each participant needs a different model/i)).toBeVisible();
   expect(create).not.toHaveBeenCalled();
@@ -459,10 +462,86 @@ it("restores the saved evaluation on cancel and re-enables tabs", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
   await user.type(await screen.findByLabelText("Evaluation name"), " edited");
-  expect(screen.getByRole("button", { name: "Test cases" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Examples" })).toBeDisabled();
   await user.click(screen.getAllByRole("button", { name: "Cancel" })[0]);
   expect(screen.getByLabelText("Evaluation name")).toHaveValue(managed.name);
-  expect(screen.getByRole("button", { name: "Test cases" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Examples" })).toBeEnabled();
   expect(update).not.toHaveBeenCalled();
   confirm.mockRestore();
+});
+
+it("plans a file upload and saves the questions and participants together", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  const preview = vi.spyOn(contributionsApi, "previewQuestions").mockResolvedValue({
+    count: 20, input_chars: 480, references: 0, reference_chars: 0,
+  });
+  const create = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
+  const onSaved = vi.fn();
+  page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer")} onSaved={onSaved} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "Planned study");
+  const picker = await screen.findByRole("combobox", {name: "Add a model"});
+  for (const id of ["test/alpha", "test/beta", "example/claude", "example/gemini"]) {
+    await user.type(picker, id + "{Enter}");
+  }
+  const file = new File(["example"], "questions.csv", {type: "text/csv"});
+  await user.upload(screen.getByLabelText("Upload questions"), file);
+  expect(preview).toHaveBeenCalledWith(file);
+  const plan = within(screen.getByRole("region", {name: "Estimated workload"}));
+  expect(await plan.findByText("120")).toBeVisible();
+  await user.selectOptions(plan.getByLabelText("Comparison plan"), "coverage");
+  expect(plan.getByText("40")).toBeVisible();
+  await user.clear(plan.getByLabelText("Reviewers"));
+  await user.type(plan.getByLabelText("Reviewers"), "4");
+  expect(plan.getByText(/10 battles and 0.3 hours per reviewer/)).toBeVisible();
+  await user.type(plan.getByLabelText("Hours available per reviewer"), "0.2");
+  expect(plan.getByText(/more review time needed/i)).toBeVisible();
+  expect(create).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", {name:"Save draft"}));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(managed));
+  expect(create.mock.calls[0][1].get("inputs_file")).toBe(file);
+});
+
+it("adds the most used matching models without selecting hidden or unclassified models", async () => {
+  auth.isAuthenticated = true;
+  vi.mocked(contributionsApi.availableModels).mockResolvedValue({models:
+    ["openai/gpt-oss-20b", "qwen/qwen3-8b", "unknown/test", "deepseek/deepseek-r1", "openai/gpt-oss-120b"]
+      .map(id => ({id, name: id, provider:"OpenRouter", released_at:"", prompt_price_per_million:"1", completion_price_per_million:"2"})),
+  });
+  vi.mocked(contributionsApi.publicModelUsage).mockResolvedValue({
+    "qwen/qwen3-8b": 40, "unknown/test": 30, "openai/gpt-oss-20b": 2, "openai/gpt-oss-120b": 5,
+  });
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await user.click(await screen.findByRole("button", {name:"Most used"}));
+  await user.click(screen.getByRole("button", {name:"Outside China"}));
+  await user.click(screen.getByRole("button", {name:"Open licenses"}));
+  await user.click(screen.getByRole("button", {name:"Add 2 models"}));
+  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual([
+    "openai/gpt-oss-120b", "openai/gpt-oss-20b",
+  ]);
+});
+
+it("submits scoring inputs and reference answers on the creation page", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(challengeApi, "getScorers").mockResolvedValue([
+    { name: "cer", label: "Character Error Rate (CER)", direction: "lower_is_better",
+      display_format: { style: "percent", decimals: 2 } as Scorer["display_format"],
+      public_summary: [], parameter_schema: { properties: {} } },
+  ]);
+  vi.spyOn(challengeApi, "getCategories").mockResolvedValue({ data: [{ id: "ocr", name: "OCR" }] } as Awaited<ReturnType<typeof challengeApi.getCategories>>);
+  const save = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm preset={new URLSearchParams("method=script")} onSaved={vi.fn()} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "OCR study");
+  await user.selectOptions(await screen.findByLabelText("Scoring method"), "cer");
+  await user.selectOptions(screen.getByLabelText("Benchmark category"), "ocr");
+  const inputs = new File(["{}"], "inputs.jsonl");
+  const answers = new File(["{}"], "answers.jsonl");
+  await user.upload(screen.getByLabelText("Inputs (JSONL)"), inputs);
+  await user.upload(screen.getByLabelText("Reference answers (JSONL)"), answers);
+  await user.click(screen.getByRole("button", {name:"Save draft"}));
+  await waitFor(() => expect(save).toHaveBeenCalledOnce());
+  expect(save.mock.calls[0][0].scorer?.name).toBe("cer");
+  expect(save.mock.calls[0][1].get("ground_truth_file")).toBe(answers);
 });

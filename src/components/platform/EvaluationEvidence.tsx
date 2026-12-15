@@ -104,15 +104,15 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
         {data.topics.length>0 && <select className={`${s.input} !w-auto max-w-full`} aria-label="Topic" value={topic} onChange={e=>{setTopic(e.target.value);setPage(0);}}><option value="">All topics</option>{data.topics.map(t=><option key={t}>{t}</option>)}</select>}
       </div>
       {data.items.map(item=><CaseCard key={item.id} item={item} evaluation={evaluation} method={method} runId={data.run_id ?? runId}/>)}
-      {!data.items.length && <p className={s.muted}>No matching test cases available.</p>}
+      {!data.items.length && <p className={s.muted}>No matching {label.toLowerCase()} available.</p>}
       {data.total>25 && <div className="flex items-center gap-3"><button className={s.secondaryButton} disabled={page===0} onClick={()=>setPage(page-1)}>Previous</button><span className="text-sm">Page {page+1} of {Math.ceil(data.total/25)}</span><button className={s.secondaryButton} disabled={(page+1)*25>=data.total} onClick={()=>setPage(page+1)}>Next</button></div>}
-      <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or contribute a test case</Link>
+      <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or add an example</Link>
     </section> : <section className={`${s.card} space-y-4 p-5`}>
       <h2 className="text-xl font-semibold">Methodology</h2>
       <p className="text-sm">{evaluation.description}</p>
       <dl className="grid gap-4 text-sm sm:grid-cols-2">
         <div><dt className={s.muted}>Dataset version</dt><dd>{data.dataset_version ?? "Not recorded"}</dd></div>
-        <div><dt className={s.muted}>Test cases</dt><dd>{data.case_count}</dd></div>
+        <div><dt className={s.muted}>{label}</dt><dd>{data.case_count}</dd></div>
         {data.methodology && <>
           <div><dt className={s.muted}>Completed</dt><dd>{data.methodology.completed_at ? new Date(data.methodology.completed_at.endsWith("Z") ? data.methodology.completed_at : data.methodology.completed_at+"Z").toLocaleString() : "Not recorded"}</dd></div>
           <div><dt className={s.muted}>Comparisons</dt><dd>{data.methodology.completed_pairs}/{data.methodology.total_pairs}</dd></div>

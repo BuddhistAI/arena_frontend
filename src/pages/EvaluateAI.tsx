@@ -1,3 +1,4 @@
+import { caseLabel } from "../components/platform/platformUtils";
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -108,7 +109,7 @@ function ParticipationAction({
         className={s.primaryButton}
         to={evaluationLink("/studio", evaluation.id, { action: "contribute" })}
       >
-        Contribute a test case
+        Contribute an example
       </Link>
     );
   if (method === "script" && evaluation.benchmark_id)
@@ -127,7 +128,7 @@ function ParticipationAction({
         action: evaluation.can_manage ? "manage" : "contribute",
       })}
     >
-      {evaluation.can_manage ? "Set up evaluation" : "Contribute a test case"}
+      {evaluation.can_manage ? "Set up evaluation" : "Contribute an example"}
     </Link>
   );
 }
@@ -183,14 +184,14 @@ function EvaluationCard({
           {method === "script" &&
           evaluation.dataset_case_count !== null &&
           evaluation.dataset_case_count !== undefined
-            ? `${evaluation.dataset_case_count.toLocaleString()} test cases`
+            ? `${evaluation.dataset_case_count.toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
             : evaluation.question_count
-              ? `${evaluation.question_count.toLocaleString()} test cases`
+              ? `${evaluation.question_count.toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
               : evaluation.benchmark_id
                 ? "Reference dataset"
                 : method === "human"
                   ? "Bring your own question"
-                  : "Test cases not yet added"}
+                  : `${caseLabel(evaluation)} not yet added`}
         </span>
         {method === "human" && (
           <span>
@@ -239,7 +240,7 @@ function EvaluationCard({
             })}
           >
             <FilePlus2 size={13} aria-hidden="true" />
-            Suggest a test case
+            Suggest an example
           </Link>
         )}
       {method === "ai" && evaluation.can_view_results && (

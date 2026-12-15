@@ -7,7 +7,7 @@ describe("evaluation result status and date", () => {
   it("shows the completed study's actual date, complete comparisons, and coverage", () => {
     const { container } = render(<EvaluationResultStatus summary={completedAiResultFixture} method="ai" />);
     expect(screen.getByText("Completed", { exact: true })).toBeVisible();
-    expect(screen.getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(screen.getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
     const date = container.querySelector("time");
     expect(date).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
     expect(date?.parentElement).toHaveTextContent("Evaluated");
@@ -18,7 +18,7 @@ describe("evaluation result status and date", () => {
     const { container } = render(<EvaluationResultStatus summary={ongoingHumanResultFixture} method="human" />);
     expect(screen.getByText("Voting open")).toBeVisible();
     expect(container.querySelector("time")?.parentElement).toHaveTextContent("Last vote");
-    expect(screen.getByText("2 models · 20 test cases · 1 vote")).toBeVisible();
+    expect(screen.getByText("2 models · 20 items · 1 vote")).toBeVisible();
     expect(screen.queryByText("Completed", { exact: true })).not.toBeInTheDocument();
   });
 
@@ -60,7 +60,7 @@ describe("evaluation result status and date", () => {
     }} method="script" />);
     expect(screen.getByText("Completed", { exact: true })).toBeVisible();
     expect(screen.getByText("Evaluation date not recorded")).toBeVisible();
-    expect(screen.getByText("1 setup · 50 test cases")).toBeVisible();
+    expect(screen.getByText("1 setup · 50 items")).toBeVisible();
     expect(container.querySelector("time")).toBeNull();
   });
 
@@ -70,7 +70,7 @@ describe("evaluation result status and date", () => {
       comparison_count: null, completed_count: null, total_count: null,
     }} method="script" />);
     expect(container.querySelector("time")?.parentElement).toHaveTextContent("Scored");
-    expect(screen.getByText("15 setups · 50 test cases")).toBeVisible();
+    expect(screen.getByText("15 setups · 50 items")).toBeVisible();
   });
 
   it("does not reuse an AI completion summary on a human leaderboard", () => {

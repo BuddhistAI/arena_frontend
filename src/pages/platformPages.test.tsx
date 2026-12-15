@@ -158,7 +158,7 @@ describe("Find AI", () => {
       best_value: null,
     }], total: 1 });
     page(<FindAI />, "/find");
-    expect(await screen.findByText("1 scored case for the top model")).toBeInTheDocument();
+    expect(await screen.findByText("1 scored example for the top model")).toBeInTheDocument();
     expect(screen.queryByText(/^Based on \d+ votes?$/)).not.toBeInTheDocument();
     expect(screen.queryByText("Early result")).not.toBeInTheDocument();
   });
@@ -801,7 +801,7 @@ describe("completed evaluations and genuine result dates", () => {
     expect(within(cards[2]).getByText("Voting open")).toBeVisible();
     expect(cards[1].querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
     expect(cards[1].querySelector("time")).not.toHaveAttribute("datetime", blindAiEvaluationFixture.updated_at);
-    expect(within(cards[1]).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(within(cards[1]).getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.any(Object), expect.any(AbortSignal), false);
     expect(auth.getToken).not.toHaveBeenCalled();
   });
@@ -828,7 +828,7 @@ describe("completed evaluations and genuine result dates", () => {
     await screen.findByRole("table");
     const result = screen.getByRole("region", { name: `${blindAiEvaluationFixture.name} leaderboard` });
     expect(within(result).getByText("Completed", { exact: true })).toBeVisible();
-    expect(within(result).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(within(result).getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
     expect(result.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
     expect(within(result).getAllByRole("row")).toHaveLength(16);
   });
@@ -859,7 +859,7 @@ describe("completed evaluations and genuine result dates", () => {
     expect(blind).toBeDefined();
     expect(within(blind!).getByText("Completed", { exact: true })).toBeVisible();
     expect(blind!.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-    expect(within(blind!).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(within(blind!).getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
   });
 
   it("keeps each selected method's completion status and date attached to its own results", async () => {

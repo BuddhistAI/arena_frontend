@@ -272,8 +272,8 @@ export function csvCell(value: string | number | null | undefined): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function caseLabel(evaluation: Evaluation) {
-  return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Test cases";
+export function caseLabel(evaluation: { task: string }) {
+  return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Examples";
 }
 
 /** The URL parameters that keep one card open. */

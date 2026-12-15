@@ -1,3 +1,4 @@
+import { caseLabel } from "../platform/platformUtils";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, FileUp, Plus, Upload } from "lucide-react";
@@ -26,6 +27,7 @@ export default function TestCasesPanel({
   evaluation: ManagedEvaluation;
 }) {
   const { currentUser } = useAuth();
+  const label = caseLabel(evaluation);
   const viewer = currentUser?.id;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -118,7 +120,7 @@ export default function TestCasesPanel({
       return;
     }
     if (mode === "text" && needsReference && !reference.trim()) {
-      setError("This evaluation needs a reference answer for each test case.");
+      setError("This evaluation needs a reference answer for each item.");
       return;
     }
     let referenceValue: unknown = reference.trim();
@@ -158,7 +160,7 @@ export default function TestCasesPanel({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="test-cases-title" className="text-lg font-semibold">
-              Test cases
+              {label}
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
               Add a difficult question, passage, or correction. The evaluation
@@ -184,7 +186,7 @@ export default function TestCasesPanel({
             <div
               className="flex flex-wrap gap-2"
               role="group"
-              aria-label="How to contribute test cases"
+              aria-label="How to contribute"
             >
               <button
                 type="button"
@@ -195,7 +197,7 @@ export default function TestCasesPanel({
                 }
               >
                 <Plus className="size-4" aria-hidden />
-                Add a case
+                {label === "Questions" ? "Add a question" : "Add an example"}
               </button>
               <button
                 type="button"
@@ -206,7 +208,7 @@ export default function TestCasesPanel({
                 }
               >
                 <FileUp className="size-4" aria-hidden />
-                Upload cases
+                Upload {label.toLowerCase()}
               </button>
             </div>
             {mode === "text" ? (
@@ -271,7 +273,7 @@ export default function TestCasesPanel({
             ) : (
               <div>
                 <label htmlFor="case-file" className={formStyles.label}>
-                  Test cases file
+                  {label} file
                 </label>
                 {file && (
                   <div className="mb-3">
@@ -305,7 +307,7 @@ export default function TestCasesPanel({
                   <code>input</code>, and{" "}
                   {needsReference ? "required" : "optional"}{" "}
                   <code>reference</code>. A text file adds one input per line.
-                  Up to 1,000 cases and 2 MB.
+                  Up to 1,000 items and 2 MB.
                 </p>
               </div>
             )}
@@ -362,7 +364,7 @@ export default function TestCasesPanel({
           {contributions.data?.length === 0 ? (
             <EmptyState
               title="No contributions yet"
-              description="The cases you submit will appear here with their review status."
+              description="Your submissions will appear here with their review status."
               icon={<FileUp className="size-6" aria-hidden />}
             />
           ) : (
@@ -378,8 +380,8 @@ export default function TestCasesPanel({
                         {contribution.filename ||
                           contribution.file_name ||
                           (contribution.case_count === 1
-                            ? "Test case"
-                            : `${contribution.case_count ?? "New"} test cases`)}
+                            ? label.slice(0, -1)
+                            : `${contribution.case_count ?? "New"} ${label.toLowerCase()}`)}
                       </h3>
                       <p className="mt-1 text-xs text-neutral-500">
                         {formatDate(contribution.created_at)}
@@ -407,7 +409,7 @@ export default function TestCasesPanel({
                     <details className="mt-3">
                       <summary className="cursor-pointer text-sm font-medium text-primary-700 dark:text-primary-300">
                         View {contribution.cases.length}{" "}
-                        {contribution.cases.length === 1 ? "case" : "cases"}
+                        {contribution.cases.length === 1 ? label.slice(0, -1).toLowerCase() : label.toLowerCase()}
                       </summary>
                       <ol className="mt-3 max-h-96 space-y-3 overflow-y-auto">
                         {contribution.cases.map((testCase) => (
@@ -528,7 +530,7 @@ export default function TestCasesPanel({
                   >
                     <div>
                       <p className="text-sm font-medium">
-                        Version {version.version} · {version.case_count} cases
+                        Version {version.version} · {version.case_count} {label.toLowerCase()}
                       </p>
                       <p className="mt-1 text-xs text-neutral-500">
                         {formatDate(version.created_at)}
@@ -558,14 +560,14 @@ export default function TestCasesPanel({
                 Create the next evaluation version
               </h3>
               <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Use the reviewed cases in a new evaluation with fresh results.
+                Use the reviewed inputs in a new evaluation with fresh results.
                 The current evaluation and its scores stay available.
               </p>
               {evaluation.methods.includes("script") && (
                 <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
                   The scorer and reference answers are carried into a new
                   benchmark. Publish the new draft to score future submissions
-                  against the updated cases.
+                  against the updated inputs.
                 </p>
               )}
               <button

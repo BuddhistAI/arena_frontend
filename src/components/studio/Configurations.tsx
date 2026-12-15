@@ -1,8 +1,8 @@
-import ModelCombobox from "../ModelCombobox";
+import ModelSelection from "./ModelSelection";
 import { X } from "lucide-react";
 import { baseline, participantName } from "./baseline";
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { contributionsApi as api } from "../../api/contributions";
 import type { HumanConfiguration, PackageVersion } from "../../types/contributions";
 import type { OpenRouterModel } from "../../types/arenaModel";
@@ -67,13 +67,13 @@ export default function Configurations({ cards, setCards, models = [], locked, l
   const { currentUser } = useAuth();
   const versions = useQuery({ queryKey: ["packages", currentUser?.id], queryFn: api.packages, retry: false });
   const download = useMutation({ mutationFn: api.downloadPackage });
-  const [added, setAdded] = useState<PackageVersion[]>([]);
-  const packages = [...new Map([...added, ...(versions.data ?? [])].map(p => [p.id, p])).values()];
+  const cache = useQueryClient();
+  const packages = versions.data ?? [];
   const catalogue = new Map(models.map(model => [model.id, model]));
-  function add(modelId: string) {
-    const model = catalogue.get(modelId);
-    if (!model || cards.length >= 20) return;
-    setCards([...cards, { ...baseline(modelId), name: participantName(model.name || modelId) }]);
+  function add(picks: OpenRouterModel[]) {
+    setCards([...cards, ...picks.map(model => ({
+      ...baseline(model.id), name: participantName(model.name || model.id),
+    }))].slice(0, 20));
   }
 
   return (
@@ -95,7 +95,7 @@ export default function Configurations({ cards, setCards, models = [], locked, l
         <div>
           <label className={styles.label} htmlFor="battle-model">Add a model</label>
           {loading ? <p role="status">Loading models…</p> :
-            <ModelCombobox id="battle-model" models={models} value="" onChange={add} />}
+            <ModelSelection id="battle-model" models={models} selected={cards.map(c => c.model_id)} add={add} limit={20} />}
         </div>
       )}
       {!locked && <p role="status" className="sr-only">{cards.length} participants selected</p>}
@@ -168,7 +168,8 @@ export default function Configurations({ cards, setCards, models = [], locked, l
           );
         })}
       </div>
-      {!locked && <PackageImporter onAdded={p => setAdded(current => [p, ...current])} />}
+      {!locked && <PackageImporter onAdded={p => cache.setQueryData<PackageVersion[]>(["packages", currentUser?.id],
+        (current = []) => [p, ...current.filter(item => item.id !== p.id)])} />}
     </section>
   );
 }
