@@ -95,7 +95,7 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
       {board.rows.slice(0,3).map((row,index) => <tr key={`${row.model_id}:${index}`}>
         <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-        <td className="py-2 pr-2 break-words font-medium">{row.name}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+        <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
         <td className="py-2 text-right align-top tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
       </tr>)}
     </tbody>
@@ -121,7 +121,7 @@ export function InlineLeaderboard({ evaluation, method }: { evaluation: Evaluati
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {board.rows.map(row => <tr key={`${row.model_id}:${row.submission_id ?? ""}`}>
               <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-              <td className="py-2 pr-2 break-words font-medium">{row.name}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+              <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
               <td className="py-2 text-right align-top tabular-nums">{formatScore(row.score, board.metric_label)}</td>
               <td className="py-2 text-right align-top tabular-nums">{row.sample_count ?? "—"}</td>
               <td className="py-2 text-right align-top whitespace-nowrap text-xs">{board.method === "ai" && (board.candidate_cost_complete === false || board.cost_note) ? "Unavailable" : formatCost(row.avg_cost_usd)}</td>
