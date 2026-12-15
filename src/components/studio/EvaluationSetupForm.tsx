@@ -42,14 +42,6 @@ const DEFAULT_LANGUAGES = [
   { code: "it", label: "Italian" },
   { code: "ko", label: "Korean" },
 ];
-const DEFAULT_TASKS = [
-  { id: "translation", label: "Translate a text" },
-  { id: "question_answer", label: "Answer a Buddhist question" },
-  { id: "ocr", label: "Read a scanned text" },
-  { id: "transcription", label: "Transcribe audio" },
-  { id: "summarization", label: "Summarize a text" },
-  { id: "extraction", label: "Extract structured information" },
-];
 const METHODS = [
   {
     id: "human",
@@ -93,9 +85,20 @@ export default function EvaluationSetupForm({
   const options = usePlatformOptions();
   const [name, setName] = useState(evaluation?.name || "");
   const [description, setDescription] = useState(evaluation?.description || "");
-  const [task, setTask] = useState(
-    evaluation?.task || preset?.get("task") || "translation",
+  const [selectedTask, setSelectedTask] = useState(
+    evaluation?.task || preset?.get("task") || "",
   );
+  const [customTask, setCustomTask] = useState<string | null>(null);
+  const tasks = [...(options.data?.tasks ?? [])];
+  if (selectedTask && !tasks.some((item) => item.id === selectedTask))
+    tasks.push({ id: selectedTask, label: selectedTask });
+  const defaultTask = tasks.some((item) => item.id === "translation") ? "translation" : "";
+  const existingTask = selectedTask || defaultTask;
+  const newName = customTask?.trim().replace(/\s+/g, " ") ?? "";
+  const match = tasks.find(({ id, label }) =>
+    [id, label].some((value) => value.toLowerCase() === newName.toLowerCase()),
+  );
+  const task = customTask === null ? existingTask : match?.id ?? newName;
   const [inputLanguage, setInputLanguage] = useState(
     evaluation?.input_language || preset?.get("input_language") || "bo",
   );
@@ -138,7 +141,6 @@ export default function EvaluationSetupForm({
   const script = methods.includes("script");
   const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media);
   const inputLabel = caseLabel({task});
-  const [customTask, setCustomTask] = useState(false);
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
@@ -171,12 +173,6 @@ export default function EvaluationSetupForm({
     )
       languages.push({ code: language, label: language });
   languages.sort((a, b) => a.label.localeCompare(b.label));
-  const tasks = [...DEFAULT_TASKS];
-  options.data?.tasks.forEach((item) => {
-    if (!tasks.some((existing) => existing.id === item.id)) tasks.push(item);
-  });
-  if (task && !tasks.some((item) => item.id === task))
-    tasks.push({ id: task, label: task });
   const draft: EvaluationDraft = {
     name: name.trim(),
     description: description.trim(),
@@ -205,7 +201,8 @@ export default function EvaluationSetupForm({
       },
     }),
   };
-  const draftKey = JSON.stringify(draft);
+  // Loading the default task from the catalogue is not a user edit.
+  const draftKey = JSON.stringify({ ...draft, task: customTask === null ? selectedTask : task });
   const [savedDraftKey, setSavedDraftKey] = useState(draftKey);
   useEffect(() => {
     onDirtyChange?.(draftKey !== savedDraftKey);
@@ -229,7 +226,7 @@ export default function EvaluationSetupForm({
         : hasInputs ? contributionsApi.createWithInputs(draft, inputFiles(inputs))
         : contributionsApi.createEvaluation(draft),
     onSuccess: (data, submittedDraft) => {
-      setSavedDraftKey(JSON.stringify(submittedDraft));
+      setSavedDraftKey(JSON.stringify({ ...submittedDraft, task: customTask === null && !selectedTask && submittedDraft.task === defaultTask ? "" : submittedDraft.task }));
       void queryClient.invalidateQueries({ queryKey: ["platform"] });
       onSaved(data);
     },
@@ -242,6 +239,10 @@ export default function EvaluationSetupForm({
     event.preventDefault();
     if (mutation.isPending) return;
     setLocalError(null);
+    if (!locked && !task) {
+      setLocalError("Choose a task or enter a new task name.");
+      return;
+    }
     if (!locked && methods.length !== 1) {
       setLocalError("Choose one evaluation method.");
       return;
@@ -326,43 +327,58 @@ export default function EvaluationSetupForm({
             />
           </Field>
           <div className="grid items-start gap-5 sm:grid-cols-2">
-            <Field label="Task" htmlFor="evaluation-task">
-              {customTask ? (
-                <input
-                  id="evaluation-task"
-                  value={task}
-                  onChange={(event) => setTask(event.target.value)}
-                  required
-                  maxLength={80}
-                  placeholder="Name your task"
-                  className={formStyles.input}
-                />
+            <div className="min-w-0">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label className="text-sm font-medium" htmlFor="evaluation-task">Task</label>
+                {!locked && (
+                  <button
+                    type="button"
+                    className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
+                    onClick={() => setCustomTask(customTask === null ? "" : null)}
+                  >
+                    {customTask === null ? "+ New task" : "Choose existing"}
+                  </button>
+                )}
+              </div>
+              {customTask !== null ? (
+                <>
+                  <input
+                    id="evaluation-task"
+                    autoFocus
+                    value={customTask}
+                    onChange={(event) => setCustomTask(event.target.value)}
+                    required
+                    maxLength={80}
+                    placeholder="e.g. Align parallel passages"
+                    className={formStyles.input}
+                    aria-describedby="task-help"
+                  />
+                  <p id="task-help" className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                    {match ? `Using the existing task “${match.label}”.` : "Save this evaluation to reuse the task."}
+                  </p>
+                </>
               ) : (
                 <select
                   id="evaluation-task"
-                  value={task}
+                  value={existingTask}
                   disabled={locked}
+                  required
                   onChange={(event) => {
-                    if (event.target.value === "__custom") {
-                      setCustomTask(true);
-                      setTask("");
-                    } else {
-                      setTask(event.target.value);
-                      if (event.target.value === "question_answer")
-                        setOutputLanguage("same");
-                    }
+                    setSelectedTask(event.target.value);
+                    if (event.target.value === "question_answer")
+                      setOutputLanguage("same");
                   }}
                   className={formStyles.input}
                 >
+                  {!existingTask && <option value="" disabled>{tasks.length ? "Choose a task" : "Create a new task above"}</option>}
                   {tasks.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
                     </option>
                   ))}
-                  <option value="__custom">Create a new task…</option>
                 </select>
               )}
-            </Field>
+            </div>
             <ContextTagPicker
               label="Context"
               value={tags}
