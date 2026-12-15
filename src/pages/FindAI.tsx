@@ -37,7 +37,9 @@ import {
   methodLabel,
   responseCostNote,
   scopeApiFilters,
-  scopeFromParams,
+  discoveryScopeFromParams,
+  rememberLanguageChange,
+  clearRememberedLanguages,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -279,7 +281,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
 
 export default function FindAI() {
   const [params, setParams] = useSearchParams();
-  const scope = scopeFromParams(params);
+  const scope = discoveryScopeFromParams(params);
   const query = params.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
   const method = params.get("method");
@@ -319,9 +321,10 @@ export default function FindAI() {
       <ScopeFilters
         value={scope}
         options={options.data}
-        onChange={(next) =>
-          setParams(applyScopeToParams(params, next), { replace: true })
-        }
+        onChange={(next) => {
+          rememberLanguageChange(scope, next);
+          setParams(applyScopeToParams(params, next), { replace: true });
+        }}
       />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <div className="relative min-w-48 flex-1">
@@ -354,7 +357,7 @@ export default function FindAI() {
           <button
             type="button"
             className={s.textButton}
-            onClick={() => setParams({}, { replace: true })}
+            onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
           >
             Clear filters
           </button>
@@ -413,7 +416,7 @@ export default function FindAI() {
                   <button
                     type="button"
                     className={s.secondaryButton}
-                    onClick={() => setParams({}, { replace: true })}
+                    onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
                   >
                     Clear filters
                   </button>
