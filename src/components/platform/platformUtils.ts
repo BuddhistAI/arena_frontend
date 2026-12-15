@@ -271,3 +271,7 @@ export function csvCell(value: string | number | null | undefined): string {
     typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;
 }
+
+export function caseLabel(evaluation: Evaluation) {
+  return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Test cases";
+}

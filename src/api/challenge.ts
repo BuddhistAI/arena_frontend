@@ -287,6 +287,8 @@ export const challengeApi = {
     formData.append("description", submission.description);
     const optionalFields = {
       model_link: submission.model_link,
+      execution_model: submission.execution_model,
+      recommended_model: submission.recommended_model,
       preferred_model: submission.preferred_model,
       license: submission.license,
       prompt_text: submission.prompt_text,

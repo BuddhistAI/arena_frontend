@@ -34,7 +34,7 @@ const ModelCombobox = ({ id, models, value, onChange }: ModelComboboxProps) => {
     if (!open) return;
     listRef.current
       ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+      ?.scrollIntoView?.({ block: "nearest" });
   }, [active, open]);
 
   const openList = () => {
@@ -90,7 +90,7 @@ const ModelCombobox = ({ id, models, value, onChange }: ModelComboboxProps) => {
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={open && shown[active] ? optionId(active) : undefined}
-        value={open ? query : selected?.name ?? ""}
+        value={open ? query : selected?.name ?? value}
         placeholder={
           open && selected ? selected.name : t("arenaAdmin.tryPrompt.searchModel")
         }

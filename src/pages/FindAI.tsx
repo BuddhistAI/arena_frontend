@@ -82,6 +82,7 @@ function RecommendationCard({
             {recommendation.name}
           </p>
           <p className={`${s.muted} mt-1 break-words`}>
+            {recommendation.harness && <span className="block break-words">{recommendation.model_id} · {recommendation.harness} · {recommendation.package_hash?.slice(0,12) ?? "Baseline"}</span>}
             {recommendation.skill_name
               ? `with ${recommendation.skill_name}`
               : recommendation.skill_download_available ||

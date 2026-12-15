@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Check, FlaskConical, Plus, X } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
-import ArenaPromptInput from "./ArenaPromptInput";
-import OpenRouterModelList from "./OpenRouterModelList";
+import { baseline } from "./studio/baseline";
+import Configurations from "./studio/Configurations";
+
 import {
   DESCRIPTION_MAX_CHARACTERS,
   type ArenaChallengeAccess,
@@ -14,7 +15,7 @@ import {
   type PromptSource,
   type SkillPreview,
 } from "../types/arenaChallenge";
-import { promptOf } from "../utils/arena";
+
 import { LANGUAGES } from "../utils/const";
 
 const inputClass =
@@ -24,9 +25,6 @@ const labelClass =
 const hintClass = "text-xs text-neutral-500 dark:text-neutral-400 mt-1";
 const pickClass =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors";
-
-// A Battle needs two different Arena Models.
-const MIN_STARTING_MODELS = 2;
 
 const TYPES: ArenaChallengeType[] = ["translation", "question_answer"];
 
@@ -51,73 +49,6 @@ const EMPTY: CreateFields = {
   prompt: "",
   access: "open",
   model_ids: [],
-};
-
-interface StartingModelsProps {
-  modelIds: string[];
-  onChange: (modelIds: string[]) => void;
-}
-
-// The new Arena Challenge's starting Arena Model Pool, picked from
-// OpenRouter's live list. More can be added (or removed) later.
-const StartingModels = ({ modelIds, onChange }: StartingModelsProps) => {
-  const { t } = useTranslation();
-  const openRouter = useOpenRouterModels(true);
-  const names = new Map((openRouter.data?.models ?? []).map((model) => [model.id, model.name]));
-  const toggle = (id: string) =>
-    onChange(modelIds.includes(id) ? modelIds.filter((m) => m !== id) : [...modelIds, id]);
-
-  return (
-    <div>
-      <p className={labelClass}>{t("arenaAdmin.startingModels")}</p>
-      <p className={`${hintClass} mb-2`}>
-        {t("arenaAdmin.startingModelsHint", { count: MIN_STARTING_MODELS })}
-      </p>
-      {modelIds.length > 0 && (
-        <ul className="flex flex-wrap gap-2 mb-3" aria-label={t("arenaAdmin.startingModelsChosen")}>
-          {modelIds.map((id) => (
-            <li
-              key={id}
-              className="inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-xs text-blue-800 dark:text-blue-200"
-            >
-              {names.get(id) ?? id}
-              <button
-                type="button"
-                onClick={() => toggle(id)}
-                className="p-0.5 rounded-full hover:bg-blue-100 dark:hover:bg-blue-800"
-                aria-label={t("arenaAdmin.unselectModel", { name: names.get(id) ?? id })}
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <OpenRouterModelList
-        models={openRouter.data?.models}
-        isLoading={openRouter.isLoading}
-        error={openRouter.error}
-        renderAction={(model) => {
-          const selected = modelIds.includes(model.id);
-          return (
-            <button
-              type="button"
-              onClick={() => toggle(model.id)}
-              aria-pressed={selected}
-              className={
-                selected
-                  ? `${pickClass} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`
-                  : `${pickClass} border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`
-              }
-            >
-              {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-              {selected ? t("arenaAdmin.selectedModel") : t("arenaAdmin.selectModel")}
-            </button>
-          );
-        }}
-      />
-    </div>
-  );
 };
 
 interface LanguageSelectProps {
@@ -168,29 +99,11 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
     name: initial?.skill?.name ?? "",
     description: (initial?.skill?.description ?? "").slice(0, DESCRIPTION_MAX_CHARACTERS),
   }));
-  const [promptSource, setPromptSource] = useState<PromptSource>(initial?.source ?? "write");
-  const [skill, setSkill] = useState<SkillPreview | null>(initial?.skill ?? null);
-
+  const [cards, setCards] = useState(() => [baseline(), baseline()]);
+  const models = useOpenRouterModels(true);
   const set = (change: Partial<CreateFields>) =>
     setFields((current) => ({ ...current, ...change }));
-
-  // A newly imported skill fills in the name and the card description from
-  // its SKILL.md, where the admin has not written them yet.
-  const changeSkill = (preview: SkillPreview | null) => {
-    setSkill(preview);
-    if (!preview) return;
-    setFields((current) => ({
-      ...current,
-      name: current.name.trim() || preview.name || "",
-      description:
-        current.description?.trim() ||
-        (preview.description ?? "").slice(0, DESCRIPTION_MAX_CHARACTERS),
-    }));
-  };
-
-  // The Arena Prompt the models would get: the one written here, or the one
-  // the imported skill makes.
-  const prompt = promptOf(promptSource, fields.prompt, skill);
+  const prompt = fields.prompt;
   const context = fields.type;
   const setType = (type: ArenaChallengeType) =>
     set(
@@ -202,7 +115,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
   const canSubmit =
     fields.name.trim() !== "" &&
     prompt.trim() !== "" &&
-    fields.model_ids.length >= MIN_STARTING_MODELS &&
+    cards.every(card => card.model_id.trim() !== "") &&
     !createMutation.isPending;
 
   const submit = (e: React.FormEvent) => {
@@ -212,14 +125,15 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
     createMutation.mutate(
       {
         ...rest,
-        ...(promptSource === "skill" && skill ? { skill: skill.pin } : { prompt: writtenPrompt }),
+        prompt: writtenPrompt,
+        configurations: cards.map(card => ({...card, name: card.name.trim() || card.model_id.trim(), model_id: card.model_id.trim()})),
         name: fields.name.trim(),
         description: fields.description?.trim() || undefined,
       },
       {
         onSuccess: () => {
           setFields(EMPTY);
-          setSkill(null);
+          setCards([baseline(), baseline()]);
           onCreated?.();
         },
       }
@@ -301,21 +215,13 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
       </div>
 
       <div>
-        <p className={labelClass}>{t("arenaAdmin.prompt")}</p>
-        <ArenaPromptInput
-          id="arena-challenge-prompt"
-          source={promptSource}
-          onSourceChange={setPromptSource}
-          written={fields.prompt}
-          onWrittenChange={(value) => set({ prompt: value })}
-          skill={skill}
-          onSkillChange={changeSkill}
-          context={context}
-        />
+        <label className={labelClass}>{t("arenaAdmin.prompt")}
+          <textarea className={inputClass} rows={5} value={fields.prompt} onChange={e => set({prompt:e.target.value})} />
+        </label>
         <p className={hintClass}>{t("arenaAdmin.promptHint")}</p>
         <Link
           to="/admin/arena-challenges/try-prompt"
-          state={{ source: promptSource, prompt: fields.prompt, skill } satisfies PromptHandoff}
+          state={{ source: "write", prompt: fields.prompt, skill: null } satisfies PromptHandoff}
           className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline"
         >
           <FlaskConical className="w-4 h-4" aria-hidden />
@@ -349,10 +255,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
         </div>
       </fieldset>
 
-      <StartingModels
-        modelIds={fields.model_ids}
-        onChange={(modelIds) => set({ model_ids: modelIds })}
-      />
+      <Configurations cards={cards} setCards={setCards} models={models.data?.models} locked={false} />
 
       {createMutation.isError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

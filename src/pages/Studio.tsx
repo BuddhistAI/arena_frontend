@@ -1,3 +1,5 @@
+import GeneratePredictions from "../components/studio/GeneratePredictions";
+import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import {
   useInfiniteQuery,
@@ -80,6 +82,7 @@ function StudioOverview() {
           </Link>
         }
       />
+      {isAuthenticated && <Link to="/studio?action=wallet" className={formStyles.secondary+" mb-5"}>My models, API keys and credits</Link>}
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         {[
           {
@@ -435,9 +438,9 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
     ? [
         ...((evaluation.methods.includes("human") ||
           evaluation.methods.includes("ai")) &&
-        ((evaluation.model_ids?.length || 0) < 2 ||
+        (((evaluation.methods.includes("ai") ? evaluation.model_ids : evaluation.configurations ?? evaluation.model_ids)?.length || 0) < 2 ||
           (!evaluation.prompt && !evaluation.skill_url))
-          ? ["Save instructions or a skill, and choose at least two models."]
+          ? ["Save instructions and choose at least two configurations for human voting or two models for AI voting."]
           : []),
         ...(evaluation.methods.includes("ai") &&
         (!evaluation.judge_model_ids?.length || !evaluation.rubric)
@@ -594,6 +597,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             )}
             {selected === "manage" && evaluation.can_manage && (
               <div className="space-y-6">
+                <EvaluationFunding id={evaluation.id}/>
                 <EvaluationSetupForm
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -602,7 +606,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   onSavingChange={setSetupSaving}
                 />
                 {evaluation.methods.includes("script") && (
-                  <BenchmarkSetup evaluation={evaluation} onSaved={save} />
+                  <><BenchmarkSetup evaluation={evaluation} onSaved={save} />
+                  {evaluation.status==="published" && evaluation.benchmark_id && <GeneratePredictions id={evaluation.id}/>}</>
                 )}
                 {evaluation.status === "published" && (
                   <div className="flex flex-wrap gap-3">
@@ -653,10 +658,11 @@ export default function Studio() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
   const scopedAction = Boolean(
-    evaluationId || action === "create" || action === "contribute",
+    evaluationId || action === "wallet" || action === "funding" || action === "create" || action === "contribute",
   );
   return (
     <PlatformPage>
@@ -671,6 +677,11 @@ export default function Studio() {
           />
           <SignInNotice action="contribute" />
         </>
+      ) : action === "funding" && viewer.data?.data?.role !== "admin" ? (
+        <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
+      ) : action === "wallet" || action === "funding" ? (
+        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage provider access and track generation costs.":"Manage platform funding and sponsored models."}/>
+        {action==="wallet"?<Wallet/>:<FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}

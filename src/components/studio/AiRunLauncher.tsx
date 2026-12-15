@@ -1,3 +1,4 @@
+import { supportsAiVoting } from "../../utils/openRouterModels";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cpu, LoaderCircle, Play } from "lucide-react";
@@ -192,16 +193,16 @@ export default function AiRunLauncher({
           />
           <ModelPicker
             id="run-judges"
-            label="AI judges"
+            label="Judge models for AI voting"
             value={judges}
             onChange={setJudges}
             models={modelCatalog.data?.models.filter(
-              (model) => !evaluation.model_ids?.includes(model.id),
+              (model) => supportsAiVoting(model) && !evaluation.model_ids?.includes(model.id),
             )}
             loading={modelCatalog.isLoading}
             error={modelCatalog.error}
             max={3}
-            hint="Use judges that are different from the models being compared."
+            hint="Choose up to three independent models from OpenRouter or your linked providers. Contestants are excluded."
           />
           <Field label="Judging criteria" htmlFor="run-rubric">
             <textarea

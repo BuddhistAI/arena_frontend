@@ -1,3 +1,6 @@
+import { supportsAiVoting } from "../../utils/openRouterModels";
+import { baseline } from "./baseline";
+import Configurations from "./Configurations";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
@@ -117,7 +120,7 @@ export default function EvaluationSetupForm({
   );
   const [prompt, setPrompt] = useState(evaluation?.prompt || "");
   const [skillUrl, setSkillUrl] = useState(evaluation?.skill_url || "");
-  const [models, setModels] = useState(evaluation?.model_ids || []);
+  const [legacyModels, setModels] = useState(evaluation?.model_ids || []);
   const [judges, setJudges] = useState(evaluation?.judge_model_ids || []);
   const [rubric, setRubric] = useState(evaluation?.rubric || "");
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
@@ -127,6 +130,14 @@ export default function EvaluationSetupForm({
   const [customTask, setCustomTask] = useState(false);
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
+  const [cards, setCards] = useState(() =>
+    evaluation?.configurations ?? (evaluation?.model_ids?.length ? evaluation.model_ids.map(baseline) : [baseline(), baseline()]),
+  );
+  const configured = methods.includes("human") && !evaluation?.skill_url && (!locked || !!evaluation?.configurations);
+  const selected = cards.filter(c => c.model_id.trim()).map(c => ({
+    ...c, model_id: c.model_id.trim(), name: c.name.trim() || c.model_id.trim(),
+  }));
+  const models = configured ? [...new Set(selected.map(c => c.model_id))] : legacyModels;
   const modelCatalog = useQuery({
     queryKey: ["platform", "availableModels", currentUser?.id],
     queryFn: contributionsApi.availableModels,
@@ -166,11 +177,12 @@ export default function EvaluationSetupForm({
     participant_access: participantAccess,
     result_visibility: "public",
     reference_mode: referenceMode,
+    configurations: configured && selected.length ? selected : null,
     model_ids: needsModels ? models : [],
     judge_model_ids: methods.includes("ai") ? judges : [],
-    prompt: needsModels && source === "prompt" ? prompt.trim() || null : null,
+    prompt: needsModels && (configured || source === "prompt") ? prompt.trim() || null : null,
     skill_url:
-      needsModels && source === "skill" ? skillUrl.trim() || null : null,
+      needsModels && !configured && source === "skill" ? skillUrl.trim() || null : null,
     rubric: methods.includes("ai") ? rubric.trim() || null : null,
   };
   const draftKey = JSON.stringify(draft);
@@ -226,6 +238,14 @@ export default function EvaluationSetupForm({
         "Choose AI judges that are different from the models being compared.",
       );
       return;
+    }
+    if (configured && !locked) {
+      const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.prompt?.trim() || '', c.max_tokens, c.temperature]));
+      if ((selected.length && selected.length !== cards.length) || new Set(identities).size !== selected.length ||
+        cards.some(c => !c.model_id.trim() && (c.package_id || c.name || c.harness !== "direct-v1" || c.temperature || c.max_tokens !== 4096))) {
+        setLocalError("Enter an exact model ID for each card and choose at least two distinct configurations.");
+        return;
+      }
     }
     mutation.mutate(draft);
   };
@@ -398,22 +418,26 @@ export default function EvaluationSetupForm({
         </div>
         {needsModels && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
-            <ModelPicker
+            {configured ? <>
+              <Configurations cards={cards} setCards={setCards} locked={locked} models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models} />
+              {modelCatalog.isError && <p role="alert">Model catalogue unavailable. Refresh to retry.</p>}
+              {methods.includes("ai") && <p className={formStyles.hint}>AI voting uses the shared prompt and distinct models only. Packages and per-card settings apply to human battles.</p>}
+            </> : <ModelPicker
               id="evaluation-models"
               label="Models to compare"
               value={models}
               onChange={setModels}
-              models={modelCatalog.data?.models}
+              models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models}
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               disabled={locked}
               hint="Choose at least two models before publishing. You can save the draft first."
-            />
+            />}
             <fieldset>
               <legend className={formStyles.label}>
                 Instructions for the models
               </legend>
-              <div
+              {!configured && <div
                 className="mb-4 flex flex-wrap gap-2"
                 role="group"
                 aria-label="Instructions source"
@@ -439,8 +463,8 @@ export default function EvaluationSetupForm({
                     {label}
                   </button>
                 ))}
-              </div>
-              {source === "prompt" ? (
+              </div>}
+              {configured || source === "prompt" ? (
                 <Field
                   label="Prompt"
                   htmlFor="evaluation-prompt"
@@ -487,17 +511,17 @@ export default function EvaluationSetupForm({
             />
             <ModelPicker
               id="evaluation-judges"
-              label="AI judges"
+              label="Judge models for AI voting"
               value={judges}
               onChange={setJudges}
               models={modelCatalog.data?.models.filter(
-                (model) => !models.includes(model.id),
+                (model) => supportsAiVoting(model) && !models.includes(model.id),
               )}
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               max={3}
               disabled={locked}
-              hint="Select up to three independent judges. Their decisions and the criteria used are recorded with each run."
+              hint="Choose up to three independent voters. Choose a priced OpenRouter or configured provider model. Add the matching keys in Studio."
             />
             <Field label="Judging criteria" htmlFor="evaluation-rubric">
               <textarea

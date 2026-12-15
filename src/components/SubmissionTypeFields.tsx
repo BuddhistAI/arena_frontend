@@ -1,3 +1,5 @@
+import ModelCombobox from "./ModelCombobox";
+import type { OpenRouterModel } from "../types/arenaModel";
 import { CheckCircle, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FieldErrors } from "./SubmissionNotices";
@@ -109,7 +111,7 @@ export const PromptFields = ({
   return (
     <div>
       <label htmlFor="promptText" className={labelClass}>
-        {t("submission.prompt")} *
+        Optional prompt
       </label>
       <textarea
         id="promptText"
@@ -176,6 +178,7 @@ export const SkillFields = ({
 
 // The Preferred Model and license every Prompt and Skill carries.
 export const PreferredModelAndLicenseFields = ({
+  showRecommendation = true,
   preferredModel,
   onPreferredModelChange,
   suggestions,
@@ -183,9 +186,10 @@ export const PreferredModelAndLicenseFields = ({
   onLicenseChange,
   errorsFor,
 }: {
+  showRecommendation?: boolean;
   preferredModel: string;
   onPreferredModelChange: (value: string) => void;
-  suggestions: string[];
+  suggestions: OpenRouterModel[];
   license: SubmissionLicense;
   onLicenseChange: (value: SubmissionLicense) => void;
   errorsFor: ErrorsFor;
@@ -193,29 +197,14 @@ export const PreferredModelAndLicenseFields = ({
   const { t } = useTranslation();
   return (
     <>
-      <div>
+      {showRecommendation && <div>
         <label htmlFor="preferredModel" className={labelClass}>
-          {t("submission.preferredModel")} *
+          Preferred model (optional)
         </label>
-        <input
-          type="text"
-          id="preferredModel"
-          list="preferredModelSuggestions"
-          autoComplete="off"
-          value={preferredModel}
-          onChange={(e) => onPreferredModelChange(e.target.value)}
-          className={inputClass}
-          placeholder={t("submission.preferredModelPlaceholder")}
-          required
-        />
-        <datalist id="preferredModelSuggestions">
-          {suggestions.map((modelId) => (
-            <option key={modelId} value={modelId} />
-          ))}
-        </datalist>
-        <p className={hintClass}>{t("submission.preferredModelHint")}</p>
+        <ModelCombobox id="preferredModel" models={suggestions} value={preferredModel} onChange={onPreferredModelChange}/>
+        <p className={hintClass}>Recommend a model for future use. This does not change the execution model.</p>
         <FieldErrors errors={errorsFor("preferred_model")} />
-      </div>
+      </div>}
 
       <div>
         <label htmlFor="license" className={labelClass}>

@@ -1,10 +1,12 @@
+import ModelCombobox from "../components/ModelCombobox";
+import { useQuery } from "@tanstack/react-query";
+import { contributionsApi } from "../api/contributions";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useToast } from "../components/use-toast";
 import { ArrowLeft, Upload, CheckCircle, Info, Download } from "lucide-react";
 import {
   useChallenge,
-  usePreferredModels,
   useSubmitToChallenge,
   useUserSubmissions,
 } from "../hooks/useChallenges";
@@ -40,7 +42,7 @@ import {
   type SubmissionType,
 } from "../types/challenge";
 
-const SUBMISSION_TYPES: SubmissionType[] = ["model", "prompt", "skill"];
+const SUBMISSION_TYPES: SubmissionType[] = ["model", "skill"];
 const DEFAULT_LICENSE: SubmissionLicense = "CC-BY-4.0";
 // Form fields that show their errors under the input; any other field's
 // errors are listed with the summary.
@@ -95,12 +97,11 @@ const Submission = () => {
   const [preferredModel, setPreferredModel] = useState("");
   const [license, setLicense] = useState<SubmissionLicense>(DEFAULT_LICENSE);
   const [dragActive, setDragActive] = useState(false);
-  const isPrompt = submissionType === "prompt";
+  const [execution, setExecution] = useState("");
+  const catalog = useQuery({ queryKey: ["scoringModels"], queryFn: contributionsApi.availableModels, enabled: isAuthenticated, retry: false });
+  const isPrompt = submissionType === "model" && Boolean(promptFile || promptText.trim());
   const isSkill = submissionType === "skill";
   const isPromptOrSkill = isPrompt || isSkill;
-  const { data: preferredModelSuggestions = [] } = usePreferredModels({
-    enabled: isPromptOrSkill,
-  });
   const [submissionError, setSubmissionError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<ChallengeDataError[]>([]);
   const [limitResetAt, setLimitResetAt] = useState<Date | null>(null);
@@ -149,7 +150,7 @@ const Submission = () => {
     if (!isPromptOrSkill) {
       return { model_link: modelLink.trim() || undefined };
     }
-    const shared = { preferred_model: preferredModel.trim(), license };
+    const shared = { preferred_model: execution.trim(), recommended_model: isSkill ? preferredModel.trim() || undefined : undefined, license };
     if (isSkill) {
       return { ...shared, skill_file: skillFile ?? undefined };
     }
@@ -168,6 +169,7 @@ const Submission = () => {
     setPromptFile(null);
     setSkillFile(null);
     setPreferredModel("");
+    setExecution("");
     setLicense(DEFAULT_LICENSE);
   };
 
@@ -210,7 +212,8 @@ const Submission = () => {
     try {
       await submitMutation.mutateAsync({
         challenge_id: challengeId,
-        type: submissionType,
+        type: isPrompt ? "prompt" : submissionType,
+        execution_model: execution.trim(),
         name: name.trim(),
         description: description.trim(),
         ...typeFields(),
@@ -241,7 +244,7 @@ const Submission = () => {
     !!name.trim() &&
     !!description.trim() &&
     artifactReady &&
-    (!isPromptOrSkill || !!preferredModel.trim()) &&
+    !!catalog.data?.models.some(m => m.id === execution.trim()) &&
     !submitMutation.isPending;
 
   if (challengeLoading) {
@@ -388,7 +391,7 @@ const Submission = () => {
 
             <fieldset>
               <legend className={labelClass}>{t("submission.typeLabel")}</legend>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {SUBMISSION_TYPES.map((type) => {
                   const selected = submissionType === type;
                   return (
@@ -409,16 +412,21 @@ const Submission = () => {
                         className="sr-only"
                       />
                       <span className="block font-medium text-neutral-700 dark:text-neutral-100">
-                        {t(`submission.types.${type}.title`)}
+                        {type === "model" ? "Models" : "Skills"}
                       </span>
                       <span className="block text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                        {t(`submission.types.${type}.hint`)}
+                        {type === "model" ? "A model with optional instructions" : "A skill package run on a model"}
                       </span>
                     </label>
                   );
                 })}
               </div>
               <FieldErrors errors={errorsFor("type")} />
+              <label className={labelClass} htmlFor="execution-model">Execution model *</label>
+              <ModelCombobox id="execution-model" models={catalog.data?.models ?? []} value={execution} onChange={setExecution}/>
+              <p className={hintClass}>Choose the model that generated this predictions file. Scoring runs the benchmark script without calling the model.</p>
+              {catalog.isError && <button type="button" onClick={() => catalog.refetch()}>Retry loading models</button>}
+              {execution && catalog.data && !catalog.data.models.some(m => m.id === execution.trim()) && <p role="alert">Select a model from the catalogue.</p>}
             </fieldset>
 
             <div>
@@ -486,7 +494,7 @@ const Submission = () => {
               />
             )}
 
-            {isPrompt && (
+            {!isSkill && (
               <PromptFields
                 promptText={promptText}
                 onPromptTextChange={withClear(setPromptText)}
@@ -508,9 +516,10 @@ const Submission = () => {
 
             {isPromptOrSkill && (
               <PreferredModelAndLicenseFields
+                showRecommendation={isSkill}
                 preferredModel={preferredModel}
                 onPreferredModelChange={withClear(setPreferredModel)}
-                suggestions={preferredModelSuggestions}
+                suggestions={catalog.data?.models ?? []}
                 license={license}
                 onLicenseChange={withClear(setLicense)}
                 errorsFor={errorsFor}
