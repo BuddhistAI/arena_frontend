@@ -1,3 +1,4 @@
+import ModelSelection from "./ModelSelection";
 import { X } from "lucide-react";
 import ModelCombobox from "../ModelCombobox";
 import type { OpenRouterModel } from "../../types/arenaModel";
@@ -74,7 +75,10 @@ export default function ModelPicker({
       )}
       {!disabled && value.length < max && (
         <>
-          {models.length > 0 ? (
+          {models.length > 0 && id === "evaluation-models" ? (
+            <ModelSelection id={id} models={models.filter(model => !value.includes(model.id))}
+              selected={value} limit={max} add={batch => onChange([...value, ...batch.map(m => m.id)])} />
+          ) : models.length > 0 ? (
             <ModelCombobox
               id={id}
               models={models.filter((model) => !value.includes(model.id))}

@@ -1,3 +1,4 @@
+import { caseLabel } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
@@ -75,7 +76,7 @@ function StudioOverview() {
     <>
       <PageHeading
         title="Studio"
-        description="Create evaluations, test your skills, and improve the cases we measure."
+        description="Create evaluations, test your skills, and contribute questions and examples."
         action={
           <Link to="/studio?action=create" className={formStyles.primary}>
             <Plus className="size-4" aria-hidden />
@@ -101,7 +102,7 @@ function StudioOverview() {
           {
             to: "/studio?action=contribute",
             icon: FileUp,
-            title: "Add a useful test case",
+            title: "Contribute questions or examples",
             description:
               "Help an existing evaluation cover what matters to you.",
           },
@@ -219,7 +220,7 @@ function StudioOverview() {
                       <span>
                         {evaluation.dataset_case_count ??
                           evaluation.question_count}{" "}
-                        test cases
+                        {caseLabel(evaluation).toLowerCase()}
                       </span>
                     </div>
                     <EvaluationResultStatus summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
@@ -319,7 +320,7 @@ function ContributionChooser() {
     <>
       <BackToStudio />
       <PageHeading
-        title="Add a useful test case"
+        title="Contribute questions or examples"
         description="Choose the evaluation that your question, passage, or file can help improve."
       />
       <div className="relative mb-5">
@@ -361,7 +362,7 @@ function ContributionChooser() {
                   to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=contribute`}
                 >
                   <Plus className="size-4" aria-hidden />
-                  Add a test case
+                  Add an example
                 </Link>
               </li>
             ))}
@@ -550,7 +551,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             </div>
             {params.get("created") === "1" && (
               <div className="mb-5">
-                <FormFeedback success="Draft saved. Upload your questions or test cases, assign reviewers if needed, and publish when ready. Everyone will be able to follow the evaluation and its results." />
+                <FormFeedback success="Draft saved. Review your setup and assign reviewers if needed before publishing." />
               </div>
             )}
             {evaluation.can_manage &&
@@ -590,7 +591,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               >
                 {[
                   { action: "manage", title: "Setup", icon: Settings2 },
-                  { action: "contribute", title: "Test cases", icon: FileUp },
+                  { action: "contribute", title: caseLabel(evaluation), icon: FileUp },
                   { action: "team", title: "Reviewers", icon: Users },
                   ...(evaluation.methods.includes("ai")
                     ? [{ action: "run", title: "AI runs", icon: Cpu }]
@@ -724,14 +725,14 @@ export default function Studio() {
                 ? "Test your skill"
                 : "Create an evaluation"
             }
-            description="Choose models and voting access, upload your questions, then publish for everyone to follow."
+            description="Choose participants, add questions or examples, and check the workload before saving."
           />
           <EvaluationSetupForm
             preset={params}
             onCancel={() => navigate("/studio", { replace: true })}
             onSaved={(evaluation) =>
               navigate(
-                `/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=${evaluation.methods.includes("script") ? "manage" : "contribute"}&created=1`,
+                `/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=manage&created=1`,
               )
             }
           />

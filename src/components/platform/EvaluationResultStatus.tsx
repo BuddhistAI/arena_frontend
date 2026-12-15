@@ -26,7 +26,7 @@ function evidenceSummary(summary: EvaluationResultSummary): string {
     parts.push(`${summary.entry_count.toLocaleString()} ${unit}${summary.entry_count === 1 ? "" : "s"}`);
   }
   if (summary.case_count != null && summary.case_count > 0) {
-    parts.push(`${summary.case_count.toLocaleString()} test ${summary.case_count === 1 ? "case" : "cases"}`);
+    parts.push(`${summary.case_count.toLocaleString()} ${summary.case_count === 1 ? "item" : "items"}`);
   }
   if (summary.method === "ai" && summary.completed_count != null && summary.total_count != null) {
     parts.push(`${summary.completed_count.toLocaleString()}/${summary.total_count.toLocaleString()} comparisons`);

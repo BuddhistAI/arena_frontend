@@ -81,7 +81,7 @@ export function InlineLeaderboard({ evaluation, method }: { evaluation: Evaluati
         <table className="w-full min-w-[480px] text-sm">
           <caption className="sr-only">{evaluation.name} full ranking</caption>
           <thead className="border-b border-neutral-200 text-xs text-neutral-500 dark:border-neutral-700">
-            <tr><th scope="col" className="py-2 pr-2 text-left">#</th><th scope="col" className="py-2 pr-2 text-left">Model</th><th scope="col" className="py-2 text-right">{board.metric_label}</th><th scope="col" className="py-2 text-right">{board.method === "script" ? "Scored cases" : "Votes"}</th><th scope="col" className="py-2 text-right">Average cost</th></tr>
+            <tr><th scope="col" className="py-2 pr-2 text-left">#</th><th scope="col" className="py-2 pr-2 text-left">Model</th><th scope="col" className="py-2 text-right">{board.metric_label}</th><th scope="col" className="py-2 text-right">{board.method === "script" ? "Scored examples" : "Votes"}</th><th scope="col" className="py-2 text-right">Average cost</th></tr>
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {board.rows.map(row => <tr key={`${row.configuration_id ?? row.model_id}:${row.submission_id ?? ""}`}>

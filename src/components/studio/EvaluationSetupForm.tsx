@@ -1,3 +1,6 @@
+import CreationInputs, { inputFiles, type InitialInputs } from "./CreationInputs";
+import PlanEstimate from "./PlanEstimate";
+import { caseLabel } from "../platform/platformUtils";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
@@ -131,6 +134,10 @@ export default function EvaluationSetupForm({
   );
   const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [inputs, setInputs] = useState<InitialInputs>({});
+  const script = methods.includes("script");
+  const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media);
+  const inputLabel = caseLabel({task});
   const [customTask, setCustomTask] = useState(false);
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
@@ -181,7 +188,7 @@ export default function EvaluationSetupForm({
     methods,
     participant_access: participantAccess,
     result_visibility: "public",
-    reference_mode: referenceMode,
+    reference_mode: methods.includes("ai") ? referenceMode : "blind",
     configurations: configured && selected.length ? selected : null,
     model_ids: needsModels ? models : [],
     judge_model_ids: methods.includes("ai") ? judges : [],
@@ -219,6 +226,7 @@ export default function EvaluationSetupForm({
                 }
               : draft,
           )
+        : hasInputs ? contributionsApi.createWithInputs(draft, inputFiles(inputs))
         : contributionsApi.createEvaluation(draft),
     onSuccess: (data, submittedDraft) => {
       setSavedDraftKey(JSON.stringify(submittedDraft));
@@ -237,6 +245,21 @@ export default function EvaluationSetupForm({
     if (!locked && methods.length !== 1) {
       setLocalError("Choose one evaluation method.");
       return;
+    }
+    if (!evaluation && hasInputs) {
+      if (inputs.busy || inputs.error) {
+        setLocalError(inputs.error || "Wait for file validation.");
+        return;
+      }
+      if (script && (!inputs.category || !scorer || !inputs.file || !inputs.references)) {
+        setLocalError("Choose a scoring method and category, and add both JSONL files.");
+        return;
+      }
+      if (!script && referenceMode === "reference" && methods.includes("ai") &&
+          inputs.preview?.references !== inputs.preview?.count) {
+        setLocalError("Include a reference answer for every question.");
+        return;
+      }
     }
     if (tags.length > 30) {
       setLocalError("Choose no more than 30 context tags.");
@@ -268,6 +291,7 @@ export default function EvaluationSetupForm({
 
   return (
     <form id="evaluation-setup-form" onSubmit={submit} className="space-y-6">
+      <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6">
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-details-title"
@@ -416,7 +440,13 @@ export default function EvaluationSetupForm({
                   name="evaluation-method"
                   value={method.id}
                   checked={methods.includes(method.id)}
-                  onChange={() => setMethods([method.id])}
+                  onChange={() => {
+                    if (script !== (method.id === "script")) {
+                      if (hasInputs && !window.confirm("Switching scoring formats will clear the selected inputs. Continue?")) return;
+                      setInputs({});
+                    }
+                    setMethods([method.id]);
+                  }}
                 />
               )}
               {locked && methods.includes(method.id) && <span className="sr-only">Selected</span>}
@@ -560,7 +590,7 @@ export default function EvaluationSetupForm({
               onChange={setScorer}
               disabled={locked || Boolean(evaluation?.benchmark_id)}
             />
-            {!evaluation?.benchmark_id && (
+            {evaluation && !evaluation.benchmark_id && (
               <p className={formStyles.hint}>
                 After saving, attach the test inputs and private reference
                 answers. Submissions are then scored with this method.
@@ -569,6 +599,14 @@ export default function EvaluationSetupForm({
           </div>
         )}
       </section>
+
+      {!evaluation && <section className={formStyles.card + " space-y-5"}>
+        <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
+          reference={methods.includes("ai") && referenceMode === "reference"}
+          value={inputs} change={setInputs} />
+        {!script && <PlanEstimate draft={draft} preview={inputs.preview} label={inputLabel}
+          models={modelCatalog.data?.models ?? []} count={inputs.preview?.count ?? 0} />}
+      </section>}
 
       <section
         className={formStyles.card}
@@ -600,13 +638,13 @@ export default function EvaluationSetupForm({
         </p>
         <p className={formStyles.hint}>
           {participantAccess === "team"
-            ? `You and the reviewers you assign can ${methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. After saving, add people by username or email in Reviewers.`
-            : `Anyone signed in can ${methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. People can browse the evaluation and results without signing in.`}
+            ? `You and the reviewers you assign can ${methods.includes("human") ? "vote and contribute" : "contribute examples and outputs"}. After saving, add people by username or email in Reviewers.`
+            : `Anyone signed in can ${methods.includes("human") ? "vote and contribute" : "contribute examples and outputs"}. People can browse the evaluation and results without signing in.`}
         </p>
         {methods.includes("ai") && <p className={formStyles.hint}>Only you and administrators can start AI voting runs and approve inference spending.</p>}
         {!evaluation && (
           <p className={`${formStyles.hint} mt-3`}>
-            Next, upload your questions or test cases, assign reviewers if needed, and publish when ready.
+            Save your draft to review it, assign reviewers or publish when ready.
           </p>
         )}
       </section>
@@ -618,7 +656,7 @@ export default function EvaluationSetupForm({
         <div className="flex flex-wrap gap-2">
           <SubmitButton pending={mutation.isPending}>
             <Save className="size-4" aria-hidden />
-            {evaluation ? "Save changes" : methods.includes("script") ? "Save & set up scoring" : "Save & add questions"}
+            {evaluation ? "Save changes" : "Save draft"}
           </SubmitButton>
           {onCancel && (!evaluation || draftKey !== savedDraftKey) && (
             <button
@@ -626,7 +664,7 @@ export default function EvaluationSetupForm({
               className={formStyles.secondary}
               disabled={mutation.isPending}
               onClick={() => {
-                if (draftKey === savedDraftKey || window.confirm("Discard unsaved evaluation changes?")) {
+                if ((draftKey === savedDraftKey && !hasInputs) || window.confirm("Discard unsaved evaluation changes?")) {
                   onCancel();
                 }
               }}
@@ -641,6 +679,7 @@ export default function EvaluationSetupForm({
           <ExternalLink className="size-3.5" aria-hidden />
         </Link>
       </div>
+      </fieldset>
     </form>
   );
 }

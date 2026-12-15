@@ -223,7 +223,7 @@ function ResultsTable({
     ? "Higher is better"
     : "Lower is better";
   const sampleLabel =
-    leaderboard.method === "script" ? "Scored cases" : "Votes";
+    leaderboard.method === "script" ? "Scored examples" : "Votes";
 
   function heading(key: SortKey, title: string, note?: string, right = false) {
     const active = sort === key;
@@ -374,7 +374,7 @@ function ResultsTable({
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
                     {row.sample_count === null ? (
-                      <span aria-label="Test case count not recorded">—</span>
+                      <span aria-label="Item count not recorded">—</span>
                     ) : (
                       row.sample_count.toLocaleString()
                     )}
@@ -931,7 +931,7 @@ export default function PlatformLeaderboards() {
                       })}
                     >
                       <FilePlus2 size={15} aria-hidden="true" />
-                      Contribute a test case
+                      Contribute an example
                     </Link>
                   </div>
                 </details>

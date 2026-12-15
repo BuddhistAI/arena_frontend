@@ -230,7 +230,7 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(2).getByRole("heading", { level: 2 })).toHaveText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText("Completed", { exact: true })).toBeVisible();
   await expect(cards.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-  await expect(cards.nth(1).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+  await expect(cards.nth(1).getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
   await expect(cards.nth(2).getByText("Voting open", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
