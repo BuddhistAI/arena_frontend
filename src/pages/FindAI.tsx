@@ -8,10 +8,8 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import {
-  usePlatformEvaluations,
-  usePlatformOptions,
-} from "../hooks/usePlatform";
+import { usePlatformOptions } from "../hooks/usePlatform";
+import { useEvaluationPages } from "../hooks/useEvaluationPages";
 import { platformDownloadUrl } from "../api/platform";
 import {
   EmptyState,
@@ -24,10 +22,11 @@ import {
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import { EvaluationCardTabs, InlineLeaderboard } from "../components/platform/EvaluationCardTabs";
+import { Pagination } from "../components/platform/Pagination";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
-  compareEvaluationResults,
+  closeEvaluationCard,
   createEvaluationLink,
   evaluationLink,
   formatCost,
@@ -291,16 +290,16 @@ export default function FindAI() {
   const deferredQuery = useDeferredValue(query);
   const method = params.get("method");
   const options = usePlatformOptions();
-  const rankings = usePlatformEvaluations(
+  const rankings = useEvaluationPages(
     {
       ...scopeApiFilters(scope),
       q: deferredQuery || undefined,
       method: method ? methodFrom(method) : undefined,
     },
-    true,
+    { source: "discovery", onLeavePage: closeEvaluationCard },
   );
   const hasFilters = hasScopeFilters(scope) || Boolean(query || method);
-  const items = [...(rankings.data?.items ?? [])].sort(compareEvaluationResults);
+  const { items, total } = rankings;
   const evaluationParams = applyScopeToParams(new URLSearchParams(), scope);
   if (query) evaluationParams.set("q", query);
   if (method) evaluationParams.set("method", methodFrom(method));
@@ -311,6 +310,7 @@ export default function FindAI() {
         const next = new URLSearchParams(current);
         if (value) next.set(key, value);
         else next.delete(key);
+        next.delete("page");
         return next;
       },
       { replace: true },
@@ -328,7 +328,9 @@ export default function FindAI() {
         options={options.data}
         onChange={(next) => {
           rememberLanguageChange(scope, next);
-          setParams(applyScopeToParams(params, next), { replace: true });
+          const updated = applyScopeToParams(params, next);
+          updated.delete("page");
+          setParams(updated, { replace: true });
         }}
       />
       <div className="mb-5 flex flex-wrap items-end gap-3">
@@ -368,12 +370,12 @@ export default function FindAI() {
           </button>
         )}
       </div>
-      <div className="mb-4 flex flex-wrap justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+      <div ref={rankings.top} className="mb-4 flex scroll-mt-20 flex-wrap justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400 lg:scroll-mt-6">
         <p>Only evaluations with matching rankings are shown.</p>
         <p role="status" aria-live="polite">
-          {rankings.isFetching
+          {rankings.loading || rankings.isFetching
             ? "Updating…"
-            : `${rankings.data?.total ?? 0} ranked evaluation${rankings.data?.total === 1 ? "" : "s"}`}
+            : `${total} ranked evaluation${total === 1 ? "" : "s"}`}
         </p>
       </div>
       {items.some((evaluation) => evaluation.top_performing?.method !== "script") && (
@@ -382,7 +384,7 @@ export default function FindAI() {
         </p>
       )}
       <QueryState
-        loading={rankings.isLoading}
+        loading={rankings.loading}
         error={rankings.error || options.error}
         onRetry={() => {
           void rankings.refetch();
@@ -390,27 +392,17 @@ export default function FindAI() {
         }}
       >
         {items.length ? (
-          <div className="space-y-5">
-            {items.map((evaluation) => (
-              <RankedTaskCard key={evaluation.id} evaluation={evaluation} />
-            ))}
-            {rankings.hasNextPage && (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  disabled={rankings.isFetchingNextPage}
-                  className={s.secondaryButton}
-                  onClick={() => {
-                    void rankings.fetchNextPage();
-                  }}
-                >
-                  {rankings.isFetchingNextPage
-                    ? "Loading…"
-                    : "Show more ranked tasks"}
-                </button>
-              </div>
-            )}
-          </div>
+          <>
+            <div
+              className={`space-y-5 transition-opacity ${rankings.changing ? "opacity-50" : ""}`}
+              aria-busy={rankings.changing}
+            >
+              {items.map((evaluation) => (
+                <RankedTaskCard key={evaluation.id} evaluation={evaluation} />
+              ))}
+            </div>
+            <Pagination label="Ranked task pages" {...rankings.pagination} />
+          </>
         ) : (
           <EmptyState
             title="No ranked tasks match this selection"

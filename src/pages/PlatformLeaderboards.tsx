@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import {
   usePlatformEvaluation,
-  usePlatformEvaluations,
   usePlatformLeaderboard,
   usePlatformOptions,
 } from "../hooks/usePlatform";
@@ -40,7 +39,6 @@ import {
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
-  compareEvaluationResults,
   createEvaluationLink,
   csvCell,
   evaluationLink,
@@ -52,7 +50,6 @@ import {
   languageSummary,
   methodLabel,
   responseCostNote,
-  scopeApiFilters,
   discoveryScopeFromParams,
   rememberLanguageChange,
   clearRememberedLanguages,
@@ -66,6 +63,12 @@ import type {
   LeaderboardEntry,
   PlatformLeaderboard,
 } from "../types/platform";
+
+/** Everything in the URL that stops making sense when a filter changes. */
+const SELECTION_PARAMS = [
+  "evaluation", "sort", "order", "search", "run_id", "tab",
+  "card", "card_method", "card_tab", "card_expanded", "page", "others_page",
+];
 
 type SortKey = "rank" | "name" | "score" | "cost" | "count";
 type SortOrder = "asc" | "desc";
@@ -486,28 +489,14 @@ export default function PlatformLeaderboards() {
   const requestedEvaluation = usePlatformEvaluation(
     requestedId,
     requestedMethod,
+    true,
   );
   const options = usePlatformOptions();
-  // The evaluation selector stays independent of method: switching methods
-  // must never quietly switch to a different test set.
-  const evaluations = usePlatformEvaluations({
-    ...scopeApiFilters(scope),
-    task: task || undefined,
-  });
-  const baseItems = evaluations.data?.items ?? [];
-  const requested =
+  const selected =
     requestedEvaluation.data &&
     evaluationMatchesScope(requestedEvaluation.data, scope, task)
       ? requestedEvaluation.data
       : undefined;
-  const items = (
-    requested && !baseItems.some((item) => item.id === requested.id)
-      ? [requested, ...baseItems]
-      : [...baseItems]
-  ).sort(compareEvaluationResults);
-  const selected = requestedId
-    ? (requested ?? items.find((item) => item.id === requestedId))
-    : undefined;
   const method: EvaluationMethodFilter = params.has("method")
     ? requestedMethod ?? "all"
     : requestedId ? selected?.methods[0] ?? "all" : "all";
@@ -565,6 +554,8 @@ export default function PlatformLeaderboards() {
           next.delete("sort");
           next.delete("order");
           next.delete("search");
+          next.delete("page");
+          next.delete("others_page");
         }
         return next;
       },
@@ -637,7 +628,7 @@ export default function PlatformLeaderboards() {
         onChange={(next) => {
           rememberLanguageChange(scope, next);
           const updated = applyScopeToParams(params, next);
-          for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab", "card_expanded"])
+          for (const key of SELECTION_PARAMS)
             updated.delete(key);
           setParams(updated, { replace: true });
         }}
@@ -649,7 +640,7 @@ export default function PlatformLeaderboards() {
           onClick={() => {
             clearRememberedLanguages();
             const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
-            for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab", "card_expanded"])
+            for (const key of SELECTION_PARAMS)
               updated.delete(key);
             setParams(updated, { replace: true });
           }}
@@ -684,35 +675,18 @@ export default function PlatformLeaderboards() {
         </div>
       </div>}
       <QueryState
-        loading={
-          evaluations.isLoading ||
-          Boolean(requestedId && !selected && requestedEvaluation.isLoading)
-        }
+        loading={Boolean(requestedId) && requestedEvaluation.isPending}
         error={
-          evaluations.error ||
           options.error ||
           (requestedId && !selected ? requestedEvaluation.error : null)
         }
         onRetry={() => {
-          void evaluations.refetch();
           void options.refetch();
           if (requestedId) void requestedEvaluation.refetch();
         }}
       >
         {!requestedId || (inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable)) ? (
-          <>
-            <AllEvaluationsOverview evaluations={items} scope={scope} task={task} method={method} />
-            {evaluations.hasNextPage && (
-              <button
-                type="button"
-                className={`${s.secondaryButton} mt-4`}
-                disabled={evaluations.isFetchingNextPage}
-                onClick={() => { void evaluations.fetchNextPage(); }}
-              >
-                {evaluations.isFetchingNextPage ? "Loading more…" : "Load more evaluations"}
-              </button>
-            )}
-          </>
+          <AllEvaluationsOverview scope={scope} task={task} method={method} />
         ) : !selected ? (
           <EmptyState
             title={

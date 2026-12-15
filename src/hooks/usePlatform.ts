@@ -1,7 +1,11 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { hashKey, useQuery } from "@tanstack/react-query";
 import { useAuth } from "../auth/use-auth-hook";
 import { platformApi } from "../api/platform";
-import type { EvaluationFilters, EvaluationMethod } from "../types/platform";
+import type {
+  Evaluation,
+  EvaluationFilters,
+  EvaluationMethod,
+} from "../types/platform";
 
 export const platformKeys = { all: ["platform"] as const };
 
@@ -31,48 +35,44 @@ export function usePlatformOptions() {
   });
 }
 
-export function usePlatformEvaluations(
-  filters: EvaluationFilters = {},
-  discovery = false,
-  enabled = true,
+export type EvaluationSource = "evaluations" | "discovery";
+
+/**
+ * One page of evaluations, filtered, sorted and cut by the server. While the
+ * next page loads, the previous one stays (`isPlaceholderData`), but only for
+ * the same viewer and filters.
+ */
+export function usePlatformEvaluationPage(
+  filters: Omit<EvaluationFilters, "limit" | "offset">,
+  page: number,
+  pageSize: number,
+  source: EvaluationSource = "evaluations",
 ) {
   const viewer = useViewer();
-  return useInfiniteQuery({
-    queryKey: [
-      ...platformKeys.all,
-      viewer.key,
-      discovery ? "discovery" : "evaluations",
-      filters,
-    ],
-    queryFn: async ({ signal, pageParam }) => {
+  const listKey = [
+    ...platformKeys.all,
+    viewer.key,
+    "evaluation-page",
+    source,
+    filters,
+    pageSize,
+  ];
+  return useQuery({
+    queryKey: [...listKey, page],
+    queryFn: async ({ signal }) => {
       await viewer.prepare();
-      const page = {
-        ...filters,
-        limit: filters.limit ?? 50,
-        offset: pageParam,
-      };
-      return discovery
-        ? platformApi.discovery(page, signal, viewer.signedIn)
-        : platformApi.evaluations(page, signal, viewer.signedIn);
+      return platformApi[source](
+        { ...filters, limit: pageSize, offset: (page - 1) * pageSize },
+        signal,
+        viewer.signedIn,
+      );
     },
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, _pages, lastPageOffset) => {
-      const nextOffset = lastPageOffset + lastPage.items.length;
-      return lastPage.items.length && nextOffset < lastPage.total
-        ? nextOffset
-        : undefined;
-    },
-    select: (data) => ({
-      items: [
-        ...new Map(
-          data.pages
-            .flatMap((page) => page.items)
-            .map((item) => [item.id, item]),
-        ).values(),
-      ],
-      total: data.pages[data.pages.length - 1]?.total ?? 0,
-    }),
-    enabled: viewer.ready && enabled,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery &&
+      hashKey(previousQuery.queryKey.slice(0, -1)) === hashKey(listKey)
+        ? previous
+        : undefined,
+    enabled: viewer.ready,
     staleTime: 30_000,
   });
 }
@@ -80,10 +80,19 @@ export function usePlatformEvaluations(
 export function usePlatformEvaluation(
   id: string | null,
   method?: EvaluationMethod,
+  /** Keep showing the same evaluation while another method's results load. */
+  keepWhileSwitching = false,
 ) {
   const viewer = useViewer();
+  const evaluationKey = [...platformKeys.all, viewer.key, "evaluation", id];
   return useQuery({
-    queryKey: [...platformKeys.all, viewer.key, "evaluation", id, method],
+    queryKey: [...evaluationKey, method],
+    placeholderData: (previous: Evaluation | undefined, previousQuery) =>
+      keepWhileSwitching &&
+      previousQuery &&
+      hashKey(previousQuery.queryKey.slice(0, -1)) === hashKey(evaluationKey)
+        ? previous
+        : undefined,
     queryFn: async ({ signal }) => {
       await viewer.prepare();
       return platformApi.evaluation(id!, signal, viewer.signedIn, method);

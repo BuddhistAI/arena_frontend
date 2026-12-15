@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import FindAI from "./FindAI";
 import EvaluateAI from "./EvaluateAI";
 import PlatformLeaderboards from "./PlatformLeaderboards";
+import { compareEvaluationResults } from "../components/platform/platformUtils";
 import { platformApi } from "../api/platform";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 import {
@@ -47,6 +48,12 @@ beforeEach(() => {
   vi.spyOn(platformApi, "leaderboard").mockResolvedValue(leaderboardFixture);
 });
 
+function isRanked(item: Evaluation, filters: EvaluationFilters) {
+  return Boolean(item.can_view_results && item.top_performing &&
+    (!filters.method || item.top_performing.method === filters.method));
+}
+
+/** Filters, sorts and pages the way the server does. */
 function overviewCatalog(items: Evaluation[], filters: EvaluationFilters = {}) {
   const matches = items.filter((item) =>
     (!filters.task || item.task === filters.task) &&
@@ -54,9 +61,9 @@ function overviewCatalog(items: Evaluation[], filters: EvaluationFilters = {}) {
     (!filters.output_language || item.output_language === filters.output_language) &&
     (!filters.tags?.length || filters.tags.every((tag) => item.tags.includes(tag))) &&
     (!filters.method || item.methods.includes(filters.method)) &&
-    (!filters.ranked_only || Boolean(item.can_view_results && item.top_performing &&
-      (!filters.method || item.top_performing.method === filters.method))),
-  );
+    (!filters.ranked_only || isRanked(item, filters)) &&
+    (!filters.unranked_only || !isRanked(item, filters)),
+  ).sort(compareEvaluationResults);
   const offset = filters.offset ?? 0;
   return { items: matches.slice(offset, offset + (filters.limit ?? 50)), total: matches.length };
 }
@@ -178,7 +185,7 @@ describe("Evaluate AI opened for one evaluation", () => {
   const route = `/evaluate?evaluation=${evaluationFixture.id}&method=human`;
 
   it("shows the selected evaluation first and the others below it, each once", async () => {
-    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [other, evaluationFixture], total: 2 });
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [other], total: 1 });
     page(<EvaluateAI />, route);
     const selected = within(await screen.findByRole("region", { name: "Selected evaluation" }));
     expect(await selected.findByRole("heading", { name: evaluationFixture.name })).toBeVisible();
@@ -194,6 +201,112 @@ describe("Evaluate AI opened for one evaluation", () => {
     page(<EvaluateAI />, `/evaluate?evaluation=${evaluationFixture.id}&method=script`);
     expect(await screen.findByText(/does not use this method/)).toBeVisible();
     expect(await screen.findByRole("heading", { name: other.name })).toBeVisible();
+  });
+});
+
+describe("Evaluate AI pages", () => {
+  // Answers like the server: `limit` evaluations from `offset`, without `exclude`.
+  function catalogue(size: number) {
+    const all = Array.from({ length: size }, (_, index) => ({
+      ...evaluationFixture, id: `e-${index + 1}`, name: `Evaluation ${index + 1}`,
+    }));
+    vi.mocked(platformApi.evaluations).mockImplementation(async ({ offset = 0, limit = 100, exclude } = {}) => {
+      const matches = all.filter((item) => item.id !== exclude);
+      return { items: matches.slice(offset, offset + limit), total: matches.length };
+    });
+    return all;
+  }
+  const names = () => screen.getAllByRole("article").map((card) => within(card).getByRole("heading").textContent);
+  const numbered = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => `Evaluation ${from + index}`);
+
+  it("does not say that nothing matches while sign-in is being checked", async () => {
+    auth.isLoading = true;
+    page(<EvaluateAI />, "/evaluate");
+    expect(await screen.findByText(/loading/i)).toBeInTheDocument();
+    expect(screen.queryByText("No human voting evaluations match")).not.toBeInTheDocument();
+    expect(platformApi.evaluations).not.toHaveBeenCalled();
+  });
+
+  it("asks the server for one page of ten at a time", async () => {
+    const user = userEvent.setup();
+    catalogue(23);
+    page(<EvaluateAI />, "/evaluate");
+    expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+    expect(names()).toEqual(numbered(1, 10));
+    expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
+    expect(platformApi.evaluations).toHaveBeenCalledTimes(1);
+    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 0 }), expect.any(AbortSignal), false);
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    await waitFor(() => expect(names()).toEqual(numbered(11, 20)));
+    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 10 }), expect.any(AbortSignal), false);
+    expect(screen.getByTestId("location")).toHaveTextContent("page=2");
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    await waitFor(() => expect(names()).toEqual(numbered(21, 23)));
+    expect(screen.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
+  });
+
+  it("keeps the order the server gives", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ total: 2, items: [
+      { ...evaluationFixture, id: "z", name: "Server first" }, { ...evaluationFixture, id: "a", name: "Server second" },
+    ] });
+    page(<EvaluateAI />, "/evaluate");
+    expect(await screen.findByText("Server first")).toBeVisible();
+    expect(names()).toEqual(["Server first", "Server second"]);
+  });
+
+  it("shows no page buttons when everything fits on one page", async () => {
+    catalogue(10);
+    page(<EvaluateAI />, "/evaluate");
+    expect(await screen.findByText("Evaluation 10")).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "Evaluation pages" })).not.toBeInTheDocument();
+  });
+
+  it("opens the last page when the link asks for one that does not exist", async () => {
+    catalogue(12);
+    page(<EvaluateAI />, "/evaluate?page=99");
+    expect(await screen.findByText("Showing 11–12 of 12")).toBeVisible();
+    expect(names()).toEqual(numbered(11, 12));
+    expect(screen.getByTestId("location")).toHaveTextContent("page=2");
+  });
+
+  it("returns to the first page when a filter changes", async () => {
+    const user = userEvent.setup();
+    catalogue(23);
+    page(<EvaluateAI />, "/evaluate?page=3");
+    expect(await screen.findByText("Showing 21–23 of 23")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /^AI voting/ }));
+    expect(screen.getByTestId("location")).not.toHaveTextContent("page=");
+    await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "ai", offset: 0 }), expect.any(AbortSignal), false));
+  });
+
+  it("keeps the old page while the next loads, but never another method's cards", async () => {
+    const user = userEvent.setup();
+    const all = catalogue(23);
+    page(<EvaluateAI />, "/evaluate");
+    expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+    let answer: (list: { items: Evaluation[]; total: number }) => void = () => {};
+    vi.mocked(platformApi.evaluations).mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(names()).toEqual(numbered(1, 10));
+    answer({ items: all.slice(10, 20), total: 23 });
+    await waitFor(() => expect(names()).toEqual(numbered(11, 20)));
+
+    await user.click(screen.getByRole("button", { name: /^AI voting/ }));
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeVisible();
+  });
+
+  it("keeps ten on each page below a selected evaluation", async () => {
+    const all = catalogue(21);
+    vi.mocked(platformApi.evaluation).mockResolvedValue(all[4]);
+    page(<EvaluateAI />, "/evaluate?evaluation=e-5&method=human");
+    expect(await screen.findByText("Showing 1–10 of 20")).toBeVisible();
+    await waitFor(() => expect(names()).toEqual(["Evaluation 5", ...numbered(1, 4), ...numbered(6, 11)]));
+    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ exclude: "e-5" }), expect.any(AbortSignal), false);
   });
 });
 
@@ -309,9 +422,9 @@ describe("all leaderboards", () => {
     // The summary view uses bounded catalogs instead of fetching every board.
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
     const rankedCalls = vi.mocked(platformApi.evaluations).mock.calls.filter(([filters]) => filters?.ranked_only);
-    expect(rankedCalls).toHaveLength(3);
-    expect(rankedCalls.map(([filters]) => filters?.method).sort()).toEqual(["ai", "human", "script"]);
-    expect(rankedCalls.every(([filters]) => (filters?.limit ?? Infinity) <= 6)).toBe(true);
+    expect(rankedCalls).toHaveLength(1);
+    expect(rankedCalls[0][0]).toMatchObject({ per_method: true, limit: 10, offset: 0 });
+    expect(platformApi.evaluations).toHaveBeenCalledTimes(2);
   });
 
   it("filters the All evaluations view by voting method and returns to both AI studies", async () => {
@@ -453,11 +566,13 @@ describe("all leaderboards", () => {
       ai: { ...evaluationFixture.top_performing!, name: "AI-choice model", method: "ai" as const },
       script: { ...evaluationFixture.top_performing!, name: "Script-choice model", method: "script" as const, metric_label: "Character error rate", score: 0.02 },
     };
-    // The unfiltered catalog exposes only its first ranked method. Each
-    // method-filtered catalog exposes that method's independent recommendation.
-    vi.mocked(platformApi.evaluations).mockImplementation(async (filters) => ({
-      items: [{ ...evaluationFixture, top_performing: recommendations[filters?.method ?? "human"], best_value: null }], total: 1,
-    }));
+    // The server lists the evaluation once for each method, with its results.
+    vi.mocked(platformApi.evaluations).mockImplementation(async (filters = {}) => {
+      const items = filters.unranked_only ? [] : evaluationFixture.methods
+        .filter((method) => !filters.method || method === filters.method)
+        .map((method) => ({ ...evaluationFixture, top_performing: recommendations[method], best_value: null }));
+      return { items, total: items.length };
+    });
     vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method) => ({
       ...leaderboardFixture,
       evaluation_id: id,
@@ -503,22 +618,100 @@ describe("all leaderboards", () => {
     expect(screen.getByTestId("location")).not.toHaveTextContent("evaluation=");
   });
 
-  it("loads the next bounded page of ranked evaluations without replacing earlier results", async () => {
-    const items = Array.from({ length: 7 }, (_, index) => ({
+  describe("in pages", () => {
+    const rankedItems = Array.from({ length: 23 }, (_, index) => ({
       ...blindAiEvaluationFixture,
-      id: `test-ranked-${index + 1}`,
+      id: `test-ranked-${String(index + 1).padStart(2, "0")}`,
       name: `Ranked knowledge evaluation ${index + 1}`,
     }));
-    mockOverview(items);
-    const user = userEvent.setup();
-    page(<PlatformLeaderboards />, "/leaderboards?method=ai");
-    await screen.findByRole("region", { name: `${items[0].name}, AI voting leaderboard` });
-    expect(screen.queryByRole("region", { name: `${items[6].name}, AI voting leaderboard` })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Load more AI voting results" }));
-    expect(await screen.findByRole("region", { name: `${items[6].name}, AI voting leaderboard` })).toBeVisible();
-    expect(screen.getByRole("region", { name: `${items[0].name}, AI voting leaderboard` })).toBeVisible();
-    expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ method: "ai", ranked_only: true, limit: 6, offset: 6 }), expect.any(AbortSignal), false);
-    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+    const waitingItems = Array.from({ length: 12 }, (_, index) => ({
+      ...unrankedHumanEvaluationFixture,
+      id: `test-waiting-${String(index + 1).padStart(2, "0")}`,
+      name: `Waiting evaluation ${index + 1}`,
+    }));
+    const rankingPages = () => screen.findByRole("navigation", { name: "Ranking pages" });
+    const otherPages = () => screen.findByRole("navigation", { name: "Other evaluation pages" });
+    const rankedCards = () => screen.getAllByRole("region", { name: /leaderboard$/ });
+    const rankedCard = (number: number) => screen.queryByRole("region", { name: `Ranked knowledge evaluation ${number}, AI voting leaderboard` });
+    const searchParams = () => new URLSearchParams(screen.getByTestId("location").textContent ?? "");
+
+    it("turns the pages of each list on its own", async () => {
+      mockOverview([...rankedItems, ...waitingItems]);
+      const user = userEvent.setup();
+      page(<PlatformLeaderboards />, "/leaderboards");
+      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+      expect(screen.getByText("Showing 1–10 of 12")).toBeVisible();
+      expect(rankedCards()).toHaveLength(10);
+
+      await user.click(within(await rankingPages()).getByRole("button", { name: "Page 3" }));
+      expect(await screen.findByText("Showing 21–23 of 23")).toBeVisible();
+      expect(rankedCards()).toHaveLength(3);
+      expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ ranked_only: true, per_method: true, limit: 10, offset: 20 }), expect.any(AbortSignal), false);
+      expect(screen.getByText("Showing 1–10 of 12")).toBeVisible();
+
+      await user.click(within(await otherPages()).getByRole("button", { name: "Next page" }));
+      expect(await screen.findByText("Showing 11–12 of 12")).toBeVisible();
+      expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ unranked_only: true, limit: 10, offset: 10 }), expect.any(AbortSignal), false);
+      expect(rankedCards()).toHaveLength(3);
+      expect(searchParams().get("page")).toBe("3");
+      expect(searchParams().get("others_page")).toBe("2");
+      expect(platformApi.leaderboard).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "AI voting" }));
+      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+      expect(searchParams().has("page")).toBe(false);
+      expect(searchParams().has("others_page")).toBe(false);
+    });
+
+    it("closes an open card with its own page, not with the other list's", async () => {
+      mockOverview([...rankedItems, ...waitingItems]);
+      const user = userEvent.setup();
+      page(<PlatformLeaderboards />, "/leaderboards");
+      await rankingPages();
+      await user.click(within(rankedCard(1)!).getByRole("button", { name: "Expand card" }));
+      await user.click(within(await otherPages()).getByRole("button", { name: "Next page" }));
+      await screen.findByText("Showing 11–12 of 12");
+      expect(rankedCard(1)).toHaveAttribute("data-expanded", "true");
+      await user.click(within(await rankingPages()).getByRole("button", { name: "Next page" }));
+      await screen.findByText("Showing 11–20 of 23");
+      expect(rankedCard(1)).not.toBeInTheDocument();
+      expect(searchParams().has("card")).toBe(false);
+    });
+
+    it.each([
+      "evaluation=test-ranked-15&method=ai&tab=questions",
+      "card=test-ranked-15&card_method=ai&card_tab=questions",
+    ])("opens a linked card that is on another page (%s)", async (link) => {
+      mockOverview([...rankedItems, ...waitingItems]);
+      const user = userEvent.setup();
+      page(<PlatformLeaderboards />, `/leaderboards?${link}`);
+      await waitFor(() => expect(rankedCard(15)).toHaveAttribute("data-expanded", "true"));
+      expect(rankedCards()[0]).toBe(rankedCard(15));
+      expect(rankedCards()).toHaveLength(11);
+
+      await user.click(within(await rankingPages()).getByRole("button", { name: "Next page" }));
+      await screen.findByText("Showing 11–20 of 23");
+      expect(rankedCards()).toHaveLength(10);
+      expect(rankedCard(15)).toHaveAttribute("data-expanded", "false");
+      expect(searchParams().has("card")).toBe(false);
+      expect(searchParams().has("evaluation")).toBe(false);
+    });
+
+    it("pages Find AI and returns to the first page when a filter changes", async () => {
+      vi.mocked(platformApi.discovery).mockImplementation(async (filters) => overviewCatalog(rankedItems, { ...filters, ranked_only: true }));
+      const user = userEvent.setup();
+      page(<FindAI />, "/find");
+      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+      expect(screen.getByText("23 ranked evaluations")).toBeVisible();
+      expect(screen.getAllByRole("article")).toHaveLength(10);
+      await user.click(screen.getByRole("button", { name: "Page 3" }));
+      expect(await screen.findByText("Showing 21–23 of 23")).toBeVisible();
+      expect(screen.getAllByRole("article")).toHaveLength(3);
+      expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 20 }), expect.any(AbortSignal), false);
+      await user.selectOptions(screen.getByRole("combobox", { name: "Filter by evaluation method" }), "ai");
+      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+      expect(searchParams().has("page")).toBe(false);
+    });
   });
 
   it("does not reuse private summary results after the signed-in viewer signs out", async () => {
@@ -547,8 +740,7 @@ describe("all leaderboards", () => {
 
 describe("completed evaluations and genuine result dates", () => {
   it("shows public completed studies first in Find AI despite a newer human result", async () => {
-    const items = completedFirstEvaluationsFixture.filter((item) => item.top_performing);
-    vi.mocked(platformApi.discovery).mockResolvedValue({ items, total: items.length });
+    vi.mocked(platformApi.discovery).mockImplementation(async (filters) => overviewCatalog(completedFirstEvaluationsFixture, { ...filters, ranked_only: true }));
     page(<FindAI />, "/find");
     await screen.findByRole("heading", { name: referenceAiEvaluationFixture.name });
     const cards = screen.getAllByRole("article");

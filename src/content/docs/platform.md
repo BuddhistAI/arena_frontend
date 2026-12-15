@@ -2,7 +2,7 @@
 
 Sign in and open **Studio → Create an evaluation**. Choose a task, input and output languages, and any context tags. Write the instruction the models should follow, or import a skill. Choose which methods this evaluation will use.
 
-Save a draft while you prepare the setup. Publishing makes the configured evaluation available according to its access settings. For voting, you need a model pool with at least two models. Script scoring also needs a valid benchmark and scorer.
+Save a draft while you prepare the setup. Publishing makes the configured evaluation available according to its access settings. For voting, you need a model pool with at least two models. For script scoring, choose a scoring method (such as CER or WER) in the setup, save, then attach the test inputs and reference answers. The method is fixed once the files are attached.
 
 ### Public evaluations, open or assigned voting
 

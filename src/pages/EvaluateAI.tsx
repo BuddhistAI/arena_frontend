@@ -12,9 +12,9 @@ import {
   Swords,
 } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
+import { useEvaluationPages } from "../hooks/useEvaluationPages";
 import {
   usePlatformEvaluation,
-  usePlatformEvaluations,
   usePlatformOptions,
 } from "../hooks/usePlatform";
 import {
@@ -27,10 +27,10 @@ import {
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { Pagination } from "../components/platform/Pagination";
 import { ReadMoreText } from "../components/platform/ReadMoreText";
 import {
   applyScopeToParams,
-  compareEvaluationResults,
   createEvaluationLink,
   evaluationLink,
   hasScopeFilters,
@@ -268,20 +268,15 @@ export default function EvaluateAI() {
   const deferredQuery = useDeferredValue(query);
   const task = params.get("task") ?? "";
   const options = usePlatformOptions();
-  const evaluations = usePlatformEvaluations({
+  // A link about one evaluation (e.g. from its leaderboard) shows that one
+  // first, and every other one below it, so it never looks like the only one.
+  const evaluations = useEvaluationPages({
     ...scopeApiFilters(scope),
     q: deferredQuery || undefined,
     task: task || undefined,
     method,
+    exclude: focused.data?.id ?? focusedId ?? undefined,
   });
-  // A link about one evaluation (e.g. from its leaderboard) shows that one
-  // first, and every other one below it, so it never looks like the only one.
-  const items = (evaluations.data?.items ?? [])
-    .filter(
-      (evaluation) =>
-        evaluation.id !== focusedId && evaluation.methods.includes(method),
-    )
-    .sort(compareEvaluationResults);
   const hasFilters = hasScopeFilters(scope) || Boolean(query || task);
 
   function updateParam(key: string, value: string) {
@@ -291,6 +286,7 @@ export default function EvaluateAI() {
         if (value) next.set(key, value);
         else next.delete(key);
         if (key !== "method") next.delete("evaluation");
+        next.delete("page");
         return next;
       },
       { replace: true },
@@ -371,6 +367,7 @@ export default function EvaluateAI() {
             rememberLanguageChange(scope, next);
             const updated = applyScopeToParams(params, next);
             updated.delete("evaluation");
+            updated.delete("page");
             setParams(updated, { replace: true });
           }}
         />
@@ -401,21 +398,25 @@ export default function EvaluateAI() {
           </QueryState>
         </section>
       )}
+      <div ref={evaluations.top} className="scroll-mt-20 lg:scroll-mt-6" />
       {focusedId && (
         <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
       )}
       <QueryState
-        loading={evaluations.isLoading}
+        loading={evaluations.loading}
         error={evaluations.error || options.error}
         onRetry={() => {
           void evaluations.refetch();
           void options.refetch();
         }}
       >
-        {items.length ? (
+        {evaluations.items.length ? (
           <>
-            <div className="grid gap-5 md:grid-cols-2">
-              {items.map((evaluation) => (
+            <div
+              className={`grid gap-5 transition-opacity md:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
+              aria-busy={evaluations.changing}
+            >
+              {evaluations.items.map((evaluation) => (
                 <EvaluationCard
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -423,22 +424,7 @@ export default function EvaluateAI() {
                 />
               ))}
             </div>
-            {evaluations.hasNextPage && (
-              <div className="mt-5 flex justify-center">
-                <button
-                  type="button"
-                  className={s.secondaryButton}
-                  disabled={evaluations.isFetchingNextPage}
-                  onClick={() => {
-                    void evaluations.fetchNextPage();
-                  }}
-                >
-                  {evaluations.isFetchingNextPage
-                    ? "Loading…"
-                    : "Show more evaluations"}
-                </button>
-              </div>
-            )}
+            <Pagination label="Evaluation pages" {...evaluations.pagination} />
           </>
         ) : focusedId && !hasFilters ? (
           <p className={s.muted}>No other evaluations use this method yet.</p>

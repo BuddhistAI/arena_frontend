@@ -5,6 +5,13 @@ export type ParticipantAccess = "public" | "team";
 export type ResultVisibility = "public" | "team";
 export type ReferenceMode = "blind" | "reference";
 
+// The scorer for script scoring and its settings. Blank or missing settings use
+// the scorer's defaults.
+export interface ScorerChoice {
+  name: string;
+  params: Record<string, unknown>;
+}
+
 export interface EvaluationDraft {
   configurations?: HumanConfiguration[] | null;
   name: string;
@@ -22,6 +29,7 @@ export interface EvaluationDraft {
   model_ids: string[];
   judge_model_ids: string[];
   rubric?: string | null;
+  scorer?: ScorerChoice | null;
   budget_usd?: number;
 }
 

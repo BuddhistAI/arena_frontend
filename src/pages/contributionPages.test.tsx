@@ -11,6 +11,8 @@ import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import { contributionsApi } from "../api/contributions";
 import { platformApi } from "../api/platform";
+import { challengeApi } from "../api/challenge";
+import type { Scorer } from "../types/challenge";
 import type { EvaluationMember, FundingSummary, ManagedEvaluation, ResourceEntry } from "../types/contributions";
 import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
 
@@ -233,6 +235,53 @@ describe("Studio", () => {
     await user.click(await screen.findByRole("button", { name: "Publish evaluation" }));
     await waitFor(() => expect(publish).toHaveBeenCalledOnce());
     expect(screen.getByRole("button", { name: "Reviewers" })).toBeEnabled();
+  });
+  it("saves the scoring method with the draft, then attaches the files with it and locks it", async () => {
+    auth.isAuthenticated = true;
+    const percent = { style: "percent", decimals: 2 } as Scorer["display_format"];
+    vi.spyOn(challengeApi, "getScorers").mockResolvedValue([
+      { name: "cer", label: "Character Error Rate (CER)", direction: "lower_is_better", display_format: percent, public_summary: [],
+        parameter_schema: { properties: { language: { type: "string", default: "bo" } } } },
+      { name: "span_f1", label: "Span IoU F1", direction: "higher_is_better", display_format: percent, public_summary: [],
+        parameter_schema: { properties: { iou_threshold: { type: "number", default: 0.5, maximum: 1 } } } },
+    ]);
+    vi.spyOn(challengeApi, "getCategories").mockResolvedValue({ data: [{ id: "ocr", name: "OCR" }] } as Awaited<ReturnType<typeof challengeApi.getCategories>>);
+    let saved: ManagedEvaluation = { ...managed, methods: ["script"], model_ids: [], prompt: null, benchmark_id: null, arena_id: null, scorer: null };
+    vi.spyOn(contributionsApi, "evaluation").mockImplementation(async () => saved);
+    const update = vi.spyOn(contributionsApi, "updateEvaluation").mockImplementation(async (_id, draft) => (saved = { ...saved, ...draft } as ManagedEvaluation));
+    const attach = vi.spyOn(contributionsApi, "attachBenchmark").mockImplementation(async () => (saved = { ...saved, benchmark_id: "benchmark" }));
+    const user = userEvent.setup();
+    page(<Studio />, `/studio?evaluation=${managed.id}`);
+
+    const method = await screen.findByRole("combobox", { name: "Scoring method" });
+    const attachButton = await screen.findByRole("button", { name: "Attach scoring benchmark" });
+    expect(attachButton).toBeDisabled();
+    expect(screen.getByText("Choose a scoring method, then attach the scoring files.")).toBeVisible();
+    await user.selectOptions(method, "span_f1");
+    expect(screen.getByText("Higher scores rank higher.")).toBeVisible();
+    const threshold = screen.getByLabelText("iou threshold");
+    expect(threshold).toHaveValue(0.5);
+    await user.clear(threshold);
+    await user.type(threshold, "0.75");
+    expect(screen.getByText("Save your setup changes before attaching files.")).toBeVisible();
+    expect(attachButton).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(update).toHaveBeenCalledOnce());
+    expect(update.mock.calls[0][1]).toMatchObject({ methods: ["script"], scorer: { name: "span_f1", params: { iou_threshold: 0.75 } } });
+    await waitFor(() => expect(attachButton).toBeEnabled());
+
+    await user.selectOptions(screen.getByLabelText("Benchmark category"), "ocr");
+    await user.upload(screen.getByLabelText("Test inputs (JSONL)"), new File(["{}"], "inputs.jsonl"));
+    await user.upload(screen.getByLabelText("Reference answers (JSONL)"), new File(["{}"], "references.jsonl"));
+    await user.click(attachButton);
+    await waitFor(() => expect(attach).toHaveBeenCalledOnce());
+    const sent = attach.mock.calls[0][1];
+    expect(sent.get("scorer_name")).toBe("span_f1");
+    expect(JSON.parse(String(sent.get("scorer_params")))).toEqual({ iou_threshold: 0.75 });
+    expect(await screen.findByText("Submissions are scored with Span IoU F1.")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Scoring method" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Publish evaluation" })).toBeEnabled();
   });
   it("uses the accepted dataset count for evaluations without arena questions", async () => {
     auth.isAuthenticated = true;
