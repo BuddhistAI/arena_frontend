@@ -34,6 +34,7 @@ function page(children: ReactNode, route: string) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   auth.isAuthenticated = false;
   auth.isLoading = false;
   auth.currentUser = null;
@@ -617,5 +618,47 @@ describe("completed evaluations and genuine result dates", () => {
     expect(within(script).getByText("Evaluation date not recorded")).toBeVisible();
     expect(script.querySelector("time")).toBeNull();
     expect(within(human).queryByText("Completed", { exact: true })).not.toBeInTheDocument();
+  });
+});
+
+describe("remembered language selection", () => {
+  it("restores the selected input and same-as-input output across pages and allows clearing", async () => {
+    const user = userEvent.setup();
+    const first = page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "bo");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Output language" }), "same");
+    first.unmount();
+
+    const second = page(<PlatformLeaderboards />, "/leaderboards");
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("bo");
+    expect(screen.getByRole("combobox", { name: "Output language" })).toHaveValue("same");
+    await waitFor(() => expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ input_language: "bo", output_language: "bo" }), expect.any(AbortSignal), false));
+    await user.click(screen.getByRole("button", { name: "Clear language and context filters" }));
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Output language" })).toHaveValue("");
+    second.unmount();
+
+    page(<FindAI />, "/find");
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Output language" })).toHaveValue("");
+  });
+
+  it("does not let remembered languages override explicit URLs or an evaluation deep link", async () => {
+    const user = userEvent.setup();
+    const first = page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "bo");
+    first.unmount();
+    const second = page(<FindAI />, "/find?input_language=en&output_language=en");
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("en");
+    expect(screen.getByRole("combobox", { name: "Output language" })).toHaveValue("en");
+    second.unmount();
+    mockOverview();
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai`);
+    expect(await screen.findByRole("table")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "All evaluations" }));
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("bo");
   });
 });
