@@ -46,19 +46,19 @@ test("public discovery remains usable without authentication", async ({ page }) 
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
-  await expect(page.getByRole("heading", { name: "Find the best AI for your Buddhist task" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "BuddhistAI — Find the best AI for each task" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(page.getByText("Top performing", { exact: true })).toBeVisible();
   await expect(page.getByText("Best value", { exact: true })).toBeVisible();
-  await navigate(page, "Evaluate AI");
-  await expect(page.getByRole("heading", { name: "Evaluate AI", exact: true })).toBeVisible();
+  await navigate(page, "Evaluate AIs");
+  await expect(page.getByRole("heading", { name: "Evaluate AIs", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Human voting/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^AI voting/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Script scoring/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("Find AI filters ranked results by task and preserves the selection", async ({ page }) => {
+test("Find the best AI filters ranked results by task and preserves the selection", async ({ page }) => {
   await page.goto("/find?input_language=en");
   const task = page.getByRole("combobox", { name: "Task", exact: true });
   await expect(task).toHaveValue("");
@@ -319,7 +319,7 @@ test("language preferences persist across navigation and reload, but deep links 
   await page.goto("/leaderboards");
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
-  await navigate(page, "Find AI");
+  await navigate(page, "Find the best AI");
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("");
   await page.reload();

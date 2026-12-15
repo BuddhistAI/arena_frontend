@@ -2,7 +2,7 @@ Buddhist AI helps you find useful models and skills for your Buddhist projects, 
 
 ## Start with your task
 
-Open **Find AI** and choose an **Input language** and an **Output language**. For questions and answers in one language, choose **Same as input**. You can also leave a language unrestricted.
+Open **Find the best AI** and choose an **Input language** and an **Output language**. For questions and answers in one language, choose **Same as input**. You can also leave a language unrestricted.
 
 Use **Context** to select tags together: a tradition, a school, a topic such as Madhyamaka, or a specific text. Selecting several tags narrows the results to evaluations matching all of them. The tags describe the material tested; a result for one language or subject is not evidence for every Buddhist task.
 
@@ -10,7 +10,7 @@ Task cards show **Top performing** and **Best value** when there is enough compa
 
 ## Contribute an evaluation
 
-Open **Evaluate AI** to find an evaluation and participate. The three methods are kept separate:
+Open **Evaluate AIs** to find an evaluation and participate. The three methods are kept separate:
 
 | Method | What happens |
 |---|---|

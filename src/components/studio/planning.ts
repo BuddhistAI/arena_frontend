@@ -1,9 +1,13 @@
 import type { OpenRouterModel } from "../../types/arenaModel";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 
-export function workload(count: number, participants: number, full: boolean) {
-  if (participants < 2) return 0;
-  return count * (full ? participants * (participants - 1) / 2 : Math.ceil(participants / 2));
+export const minimumHumanVotes = 10;
+
+export function workload(count: number, participants: number, full: boolean, human = false) {
+  if (participants < 2 || count < 1) return 0;
+  const planned = count * (full ? participants * (participants - 1) / 2 : Math.ceil(participants / 2));
+  // One battle contributes one vote to each of two participants.
+  return human ? Math.max(planned, Math.ceil(participants * minimumHumanVotes / 2)) : planned;
 }
 
 interface Participant { id: string; contextTokens: number | null }

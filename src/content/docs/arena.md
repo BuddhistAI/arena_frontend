@@ -1,4 +1,4 @@
-The Arena compares models by human judgement, on translation and on question answering. Open **Evaluate AI → Human voting** in the navigation.
+The Arena compares models by human judgement, on translation and on question answering. Open **Evaluate AIs → Human voting** in the navigation.
 
 ### Arena Challenges
 

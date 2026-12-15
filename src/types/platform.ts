@@ -12,6 +12,8 @@ export interface EvaluationResultSummary {
   has_results: boolean;
   entry_count: number;
   case_count: number | null;
+  minimum_votes_per_model?: number;
+  least_votes?: number;
   comparison_count: number | null;
   completed_count: number | null;
   total_count: number | null;

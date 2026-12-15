@@ -156,7 +156,7 @@ function EvaluationCard({
         </span>
         <span className={s.pill}>
           <AccessIcon size={12} aria-hidden="true" />
-          {team ? "Assigned reviewers" : method === "human" ? "Open voting" : "Open participation"}
+          {team ? "Assigned reviewers" : evaluation.status === "archived" ? "Public" : method === "human" ? "Open voting" : "Open participation"}
         </span>
       </div>
       <h2 className="break-words text-xl font-semibold">{evaluation.name}</h2>
@@ -304,7 +304,7 @@ export default function EvaluateAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Evaluate AI"
+        title="Evaluate AIs"
         description="Help find the best AI for Buddhist tasks."
         action={
           <Link

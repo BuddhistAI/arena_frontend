@@ -5,7 +5,7 @@ import { useAuth } from "../../auth/use-auth-hook";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import type { EvaluationDraft } from "../../types/contributions";
 import { formStyles as s } from "./formUtils";
-import { planCost, workload } from "./planning";
+import { minimumHumanVotes, planCost, workload } from "./planning";
 
 const usd = (n: number) => n > 0 && n < 0.01 ? "< $0.01" : "$" + n.toFixed(2);
 
@@ -33,7 +33,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
       Math.ceil(((bytes || 0) + (card.prompt?.length || 0)) / perToken) };
   }) ?? draft.model_ids.map(id => ({ id, contextTokens: draft.skill_url ? null : 0 }));
   const n = participants.length;
-  const battles = workload(count, n, full);
+  const battles = workload(count, n, full, !ai);
   const questionChars = preview && count ? preview.input_chars / count : 0;
   const input = Math.ceil((questionChars + (draft.prompt?.length || 0)) / perToken) + 40;
   const reference = draft.reference_mode === "reference" && count ? (preview?.reference_chars ?? 0) / count : 0;
@@ -74,7 +74,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
     {ready && <div className="text-sm leading-6">
       <p>{answers.toLocaleString()} model responses. {ai
         ? "Each answer is generated once and reused. Set the comparison limit when starting the run."
-        : "Two fresh responses per battle. Random pairings can repeat, so covering every pair may take more votes."}</p>
+        : `Two fresh responses per battle. The estimate includes at least ${minimumHumanVotes} votes per participant. Random pairings may require extra battles.`}</p>
       {ai && (answers > 2000 || battles > 10000) && <p role="alert">This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.</p>}
       {cost == null && <p>{ai && !draft.judge_model_ids.length ? "Choose a judge to include voting costs." : "A price or skill size is unknown. No partial total is shown."}</p>}
       {(over || overtime) && <p role="status" className="font-semibold text-amber-800 dark:text-amber-300">

@@ -364,7 +364,7 @@ const App = () => {
                           </div>
                         }
                       />
-                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-3 text-neutral-600">This link may have moved. Find evaluations, rankings, and resources from the navigation.</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">Find AI</a></div>} />
+                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-3 text-neutral-600">This link may have moved. Find evaluations, rankings, and resources from the navigation.</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">Find the best AI</a></div>} />
                     </Routes></Suspense>
                   </main>
                 </div>

@@ -22,7 +22,7 @@ const Callback: React.FC = () => {
         <h2 className="text-2xl font-semibold mb-4 text-neutral-700 dark:text-neutral-100">
           {error ? "Sign-in could not be completed" : "Processing your login…"}
         </h2>
-        {error ? <><p className="mb-4 text-neutral-600 dark:text-neutral-300">Please return to the app and try signing in again.</p><a className="text-primary-600 underline" href="/find">Return to Find AI</a></> : <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto" />}
+        {error ? <><p className="mb-4 text-neutral-600 dark:text-neutral-300">Please return to the app and try signing in again.</p><a className="text-primary-600 underline" href="/find">Return to Find the best AI</a></> : <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto" />}
       </div>
     </div>
   );

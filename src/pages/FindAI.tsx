@@ -307,7 +307,7 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Find the best AI for your Buddhist task"
+        title="BuddhistAI — Find the best AI for each task"
         description="Choose a task and languages. Narrow your results by tradition, topic or text."
       />
       <ScopeFilters

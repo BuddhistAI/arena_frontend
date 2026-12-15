@@ -51,7 +51,7 @@ export function PageHeading({
 }) {
   return (
     <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
-      <div className="max-w-2xl">
+      <div className={action ? "max-w-2xl" : "max-w-full"}>
         {eyebrow && (
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-400">
             {eyebrow}
@@ -61,7 +61,7 @@ export function PageHeading({
           {title}
         </h1>
         {description && (
-          <p className="mt-3 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
             {description}
           </p>
         )}
