@@ -61,7 +61,13 @@ const ArenaLeaderboard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }
               {entries.map((entry, index) => (
                 <tr key={entry.arena_model_id} className="text-neutral-800 dark:text-neutral-200">
                   <td className={`${cellClass} text-neutral-500`}>{index + 1}</td>
-                  <td className={cellClass}>{entry.display_name}</td>
+                  <td className={cellClass}>{entry.display_name}
+                    {entry.configuration && <div className="text-xs">
+                      {entry.configuration.model_id} · {entry.configuration.skill_name ?? "Baseline"} {entry.configuration.package_hash?.slice(0,12)} · {entry.configuration.harness}
+                      <br />{entry.configuration.avg_cost_usd != null && `$${entry.configuration.avg_cost_usd.toFixed(5)} · `}
+                      {entry.configuration.avg_latency_ms?.toFixed()} ms · {entry.configuration.avg_tokens?.toFixed()} tokens (avg)
+                    </div>}
+                  </td>
                   <td className={`${cellClass} text-right font-mono`}>
                     {Math.round(entry.rating)}
                   </td>

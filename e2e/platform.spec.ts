@@ -293,3 +293,24 @@ test("language preferences persist across navigation and reload, but deep links 
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("same-model configurations retain distinct names, versions and usage", async ({page}) => {
+  await page.route("**/platform/evaluations/*/leaderboard*", route => route.fulfill({ json: {
+    ...leaderboardFixture, method: "human",
+    rows: leaderboardFixture.rows.slice(0, 2).map((row, i) => ({
+      ...row, configuration_id: "cfg-" + i, model_id: "example/same",
+      name: i ? "With glossary" : "Without glossary", harness: "direct-v1",
+      skill_name: i ? "Translator" : null, package_hash: i ? "1234567890abcdef" : null,
+      avg_tokens: 502, avg_latency_ms: 321,
+    })),
+  }}));
+  await page.goto(`/leaderboards?evaluation=${evaluationFixture.id}&method=human`);
+  const table = page.getByRole("table");
+  await expect(table.getByText("example/same", {exact:true})).toHaveCount(2);
+  await expect(table.getByText("direct-v1 · 1234567890ab")).toBeVisible();
+  await expect(table.getByText("direct-v1 · Baseline")).toBeVisible();
+  await expect(table.getByText("321 ms avg")).toHaveCount(2);
+  await expect(table.getByText("502 tokens avg")).toHaveCount(2);
+  const scan = await new AxeBuilder({page}).include("table").withTags(["wcag2a"]).analyze();
+  expect(scan.violations).toEqual([]);
+});

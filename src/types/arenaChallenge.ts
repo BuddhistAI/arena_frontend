@@ -114,6 +114,7 @@ export interface ArenaChallengeCreateRequest {
   // OpenRouter ids of at least two different text models: the Arena Model
   // Pool it starts with, so Battles can start at once.
   model_ids: string[];
+  configurations?: import("./contributions").HumanConfiguration[];
 }
 
 // Try prompt (POST /arena/challenges/try-prompt): a draft Arena Prompt run

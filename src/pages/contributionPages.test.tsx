@@ -58,6 +58,8 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "resources").mockResolvedValue({ items: resources });
   vi.spyOn(contributionsApi, "resourceSuggestions").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "support").mockResolvedValue(funding);
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+  vi.spyOn(contributionsApi, "harnesses").mockResolvedValue(["direct-v1"]);
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
   vi.spyOn(contributionsApi, "contributions").mockResolvedValue([]);
   vi.spyOn(contributionsApi, "versions").mockResolvedValue([]);
@@ -168,9 +170,9 @@ describe("Studio", () => {
     const user = userEvent.setup();
     page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
     await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
-    const models = screen.getByRole("textbox", { name: "Add models to compare" });
-    await user.type(models, "test/alpha{Enter}");
-    await user.type(models, "test/beta{Enter}");
+    const inputs = screen.getAllByLabelText("Exact model ID");
+    await user.type(inputs[0], "test/alpha");
+    await user.type(inputs[1], "test/beta");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
     await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
     await user.click(screen.getByRole("button", { name: "Save & add questions" }));
@@ -200,9 +202,7 @@ describe("Studio", () => {
     await user.click(screen.getByRole("button", { name: "Setup" }));
     expect(screen.getByLabelText("Evaluation name")).toHaveValue("Shared Buddhist questions");
     expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
-    const selected = within(screen.getByRole("list", { name: "Selected models to compare" }));
-    expect(selected.getByText("test/alpha")).toBeVisible();
-    expect(selected.getByText("test/beta")).toBeVisible();
+    expect(screen.getAllByLabelText("Exact model ID").map(input => (input as HTMLInputElement).value)).toEqual(["test/alpha","test/beta"]);
   });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;
@@ -320,4 +320,30 @@ describe("reviewer assignment", () => {
     expect(screen.getByLabelText("Username or email")).toHaveValue("unregistered@example.org");
     expect(screen.queryByText(/invitation sent|email sent|invited by email/i)).not.toBeInTheDocument();
   });
+});
+
+it("rejects renamed duplicates and permits reusing a pinned skill on a second model", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(contributionsApi,"packages").mockResolvedValue([{
+    id:"package-a",name:"Translator",digest:"1234567890abcdef",shared:true,provenance:{},manifest:[],
+  }]);
+  const create = vi.spyOn(contributionsApi,"createEvaluation").mockResolvedValue(managed);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "Human translations");
+  const cards = screen.getAllByRole("group",{name:/^Configuration [12]$/});
+  for (const card of cards) await user.type(within(card).getByLabelText("Exact model ID"),"example/claude");
+  await user.type(within(cards[1]).getByLabelText("Display name"),"Translator A");
+  const save = screen.getByRole("button",{name:"Save & add questions"});
+  await user.click(save);
+  expect(await screen.findByText(/choose at least two distinct configurations/i)).toBeVisible();
+  expect(create).not.toHaveBeenCalled();
+  await user.selectOptions(within(cards[1]).getByLabelText("Skill package"),"package-a");
+  await user.click(within(cards[1]).getByRole("button",{name:"Reuse with another model"}));
+  await user.type(screen.getAllByLabelText("Exact model ID")[2],"example/gemini");
+  await user.click(save);
+  await waitFor(() => expect(create).toHaveBeenCalledOnce());
+  expect(create.mock.calls[0][0].configurations?.map(c => [c.model_id,c.package_id])).toEqual([
+    ["example/claude",null],["example/claude","package-a"],["example/gemini","package-a"],
+  ]);
 });

@@ -121,7 +121,7 @@ function downloadResults(
     "context_tags",
     "method",
     "rank",
-    "model_id",
+    "model_id", "configuration_id", "harness", "package_hash", "avg_latency_ms", "avg_tokens",
     "model",
     "skill",
     "metric",
@@ -149,7 +149,7 @@ function downloadResults(
     evaluation.tags.join("; "),
     leaderboard.method,
     row.rank,
-    row.model_id,
+    row.model_id, row.configuration_id, row.harness, row.package_hash, row.avg_latency_ms, row.avg_tokens,
     row.name,
     row.skill_name,
     leaderboard.metric_label,
@@ -322,7 +322,7 @@ function ResultsTable({
               const setupSource = platformDownloadUrl(row.setup_url);
               return (
                 <tr
-                  key={`${row.model_id}-${row.submission_id ?? "model"}`}
+                  key={`${row.configuration_id ?? row.model_id}-${row.submission_id ?? "model"}`}
                   className="hover:bg-primary-50/40 dark:hover:bg-primary-950/30"
                 >
                   <td className="px-4 py-5 align-top font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
@@ -334,7 +334,7 @@ function ResultsTable({
                         {row.name}
                       </span>
                       {quality &&
-                        row.model_id === quality.model_id &&
+                        (row.configuration_id ?? row.model_id) === (quality.configuration_id ?? quality.model_id) &&
                         (quality.submission_id ?? null) ===
                           row.submission_id && (
                           <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
@@ -342,13 +342,14 @@ function ResultsTable({
                           </span>
                         )}
                       {value &&
-                        row.model_id === value.model_id &&
+                        (row.configuration_id ?? row.model_id) === (value.configuration_id ?? value.model_id) &&
                         (value.submission_id ?? null) === row.submission_id && (
                           <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[10px] font-medium text-saffron-700 dark:bg-saffron-950 dark:text-saffron-300">
                             Best value
                           </span>
                         )}
                     </div>
+                    {row.harness && <div className="text-xs">{row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</div>}
                     {row.skill_name ? (
                       <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
                         with {row.skill_name}
@@ -378,6 +379,8 @@ function ResultsTable({
                     className={`whitespace-nowrap px-4 py-5 text-right align-top tabular-nums ${row.avg_cost_usd === null ? "text-xs text-neutral-500 dark:text-neutral-400" : "font-mono text-neutral-700 dark:text-neutral-300"}`}
                   >
                     {costUnavailable ? "Unavailable" : formatCost(row.avg_cost_usd)}
+                    {row.avg_latency_ms != null && <div className="text-xs">{Math.round(row.avg_latency_ms)} ms avg</div>}
+                    {row.avg_tokens != null && <div className="text-xs">{Math.round(row.avg_tokens)} tokens avg</div>}
                     {!costUnavailable && row.avg_cost_usd !== null &&
                       row.cost_sample_count !== undefined && (
                         <span className="mt-1 block font-sans text-[10px] text-neutral-500 dark:text-neutral-400">

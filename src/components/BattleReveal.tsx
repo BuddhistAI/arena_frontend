@@ -12,6 +12,7 @@ const BattleReveal = ({
   arenaChallengeType: ArenaChallengeType;
 }) => {
   const { t } = useTranslation();
+  if (battle.status !== "voted") return null;
 
   return (
     <section className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 p-4 sm:p-5 space-y-3">
@@ -23,13 +24,21 @@ const BattleReveal = ({
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
             {t("arena.modelA")}
           </dt>
-          <dd className="font-medium">{battle.model_a?.display_name}</dd>
+          <dd className="font-medium">{battle.model_a?.display_name}
+            {battle.model_a?.configuration && <span className="block break-words text-sm">
+              {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? "Baseline"} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}
+            </span>}
+          </dd>
         </div>
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
             {t("arena.modelB")}
           </dt>
-          <dd className="font-medium">{battle.model_b?.display_name}</dd>
+          <dd className="font-medium">{battle.model_b?.display_name}
+            {battle.model_b?.configuration && <span className="block break-words text-sm">
+              {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? "Baseline"} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}
+            </span>}
+          </dd>
         </div>
       </dl>
       {battle.result && (
