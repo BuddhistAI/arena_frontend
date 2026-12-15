@@ -71,6 +71,26 @@ test("phone discovery keeps the first model in view and filters easy to reopen",
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
 });
 
+test("a phone reader can browse public examples and return to rankings", async ({ page }) => {
+  await page.setViewportSize({width: 320, height: 740});
+  await page.route("**/platform/evaluations/*/evidence?*", route => route.fulfill({
+    json: {
+      items: ["First passage", "Second passage", "Third passage"].map((input, id) => ({ id: String(id), input })),
+      total: 3, case_count: 1665, topics: [], full_access: false, sample_count: 3,
+    },
+  }));
+  await page.goto("/find");
+  await page.getByRole("button", {name: /^Examples/}).click();
+  await expect(page.getByText("First passage")).toBeVisible();
+  await expect(page.getByText("Second passage")).toHaveCount(0);
+  await page.getByRole("button", {name: "Next example"}).click();
+  await expect(page.getByText("Second passage")).toBeVisible();
+  await expect(page.getByText("First passage")).toHaveCount(0);
+  expect(await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", {name: "Leaderboard", exact:true}).click();
+  await expect(page.getByText("Test model Alpha", {exact:true})).toBeVisible();
+});
+
 test("public discovery remains usable without authentication", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -284,8 +304,10 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(2).getByRole("heading", { level: 2 })).toHaveText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText("Completed", { exact: true })).toBeVisible();
   await expect(cards.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-  await expect(cards.nth(1).getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
+  await expect(cards.nth(1).getByText("15 models · 50 questions · 400/400 comparisons")).toBeVisible();
   await expect(cards.nth(2).getByText("Voting open", { exact: true })).toBeVisible();
+  await expect(cards.nth(1).getByRole("row")).toHaveCount(4);
+  await expect(cards.nth(1).getByText("Test model Gamma")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await cards.nth(1).getByRole("link", { name: "View leaderboard", exact: true }).click();

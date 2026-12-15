@@ -189,7 +189,7 @@ function StudioOverview() {
                         {caseLabel(evaluation).toLowerCase()}
                       </span>
                     </div>
-                    <EvaluationResultStatus summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
+                    <EvaluationResultStatus task={evaluation.task} summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
                   </div>
                   <Link
                     to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}`}

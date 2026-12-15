@@ -2,11 +2,9 @@ import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   BarChart3,
-  Coins,
   ExternalLink,
   Plus,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { usePlatformOptions } from "../hooks/usePlatform";
 import { useEvaluationPages } from "../hooks/useEvaluationPages";
@@ -22,7 +20,8 @@ import {
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
-import { EvaluationCardTabs, InlineLeaderboard } from "../components/platform/EvaluationCardTabs";
+import { useEvaluationCardState } from "../components/platform/useEvaluationCardState";
+import { CompactRanking, EvaluationCardTabs, InlineLeaderboard } from "../components/platform/EvaluationCardTabs";
 import { Pagination } from "../components/platform/Pagination";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
@@ -46,120 +45,33 @@ import {
 } from "../components/platform/platformUtils";
 import type { Evaluation, Recommendation } from "../types/platform";
 
-function RecommendationCard({
-  recommendation,
-  value,
-  evaluation,
-  costUnavailable = false,
-  wide = false,
-}: {
-  recommendation: Recommendation | null;
-  value?: boolean;
+function PickDetails({ pick, evaluation, value, hideCost }: {
+  pick: Recommendation;
   evaluation: Evaluation;
-  costUnavailable?: boolean;
-  wide?: boolean;
+  value?: boolean;
+  hideCost?: boolean;
 }) {
-  const Icon = value ? Coins : Sparkles;
-  const source = platformDownloadUrl(recommendation?.setup_url);
+  const source = platformDownloadUrl(pick.setup_url);
   const label = value ? "Best value" : "Top performing";
-  const usesVotes =
-    recommendation?.method === "human" || recommendation?.method === "ai";
-  const voteCount = recommendation?.sample_count;
-  const hasVoteCount = voteCount !== null && voteCount !== undefined;
-  const isEarlyResult = usesVotes && hasVoteCount && voteCount < 10;
+  const votes = pick.sample_count;
   return (
-    <section
-      className={`min-w-0 rounded-lg border p-4 ${wide ? "sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6" : ""} ${value ? "border-saffron-100 bg-saffron-50/60 dark:border-saffron-900 dark:bg-saffron-950/40" : "border-primary-100 bg-primary-50/60 dark:border-primary-900 dark:bg-primary-950/40"}`}
-      aria-label={`${label} in ${evaluation.name}`}
-    >
-      <h3
-        className={`mb-1 flex items-center gap-2 text-sm font-medium ${value ? "text-saffron-700 dark:text-saffron-300" : "text-primary-700 dark:text-primary-300"}`}
-      >
-        <Icon size={17} aria-hidden="true" />
-        {label}
-      </h3>
-      {recommendation ? (
-        <>
-          <div className="min-w-0">
-            <p className="break-words text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-              {recommendation.name}
-            </p>
-            {(recommendation.skill_name || recommendation.skill_download_available || source) && (
-              <p className={`${s.muted} mt-1 break-words`}>
-                {recommendation.skill_name ? `with ${recommendation.skill_name}` : "with an imported skill"}
-              </p>
-            )}
-            {usesVotes && (
-              <div className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span>
-                    {hasVoteCount
-                      ? `Based on ${voteCount.toLocaleString()} ${voteCount === 1 ? "vote" : "votes"}`
-                      : "Vote count not reported"}
-                  </span>
-                  {isEarlyResult && (
-                    <span className="font-medium">Early result</span>
-                  )}
-                </p>
-                {isEarlyResult && (
-                  <p className="mt-1">
-                    Few votes so far; the ranking may change.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-          <div className={`mt-3 flex flex-wrap gap-x-6 gap-y-2 ${wide ? "sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center sm:text-right" : ""}`}>
-            <div>
-              <p className="font-mono text-lg font-semibold tabular-nums">
-                {formatScore(recommendation.score, recommendation.metric_label)}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                {recommendation.metric_label}
-              </p>
-            </div>
-            {!costUnavailable && recommendation.avg_cost_usd != null && (
-              <div>
-                <p className="font-mono text-lg font-semibold tabular-nums">
-                  {formatCost(recommendation.avg_cost_usd)}
-                </p>
-                <p className={s.muted}>Avg. cost per response</p>
-              </div>
-            )}
-          </div>
-          {recommendation.harness && (
-            <details className="col-span-full mt-2 break-words text-xs text-neutral-600 dark:text-neutral-400">
-              <summary className="cursor-pointer">Model setup</summary>
-              {recommendation.model_id} · {recommendation.harness} · {recommendation.package_hash?.slice(0,12) ?? "Baseline"}
-            </details>
-          )}
-          {(recommendation.download_url ||
-            recommendation.skill_download_available ||
-            source) && (
-            <div className="col-span-full mt-3 flex flex-wrap items-center gap-2">
-              <EvaluationDownload
-                evaluationId={evaluation.id}
-                record={recommendation}
-                label={`Get ${recommendation.skill_name || recommendation.skill_download_available ? "skill" : "setup"}`}
-                className="!px-3 !py-2"
-              />
-              {source && (
-                <a
-                  className={`${s.textButton} !px-2 !py-2 !text-xs`}
-                  href={source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Skill source
-                  <ExternalLink size={13} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          )}
-        </>
-      ) : (
-        <p className="font-medium">No ranked results yet</p>
-      )}
+    <section aria-label={`${label} in ${evaluation.name}`}
+      className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600 dark:text-neutral-300">
+      <span className={value ? "font-medium text-saffron-800 dark:text-saffron-300" : "font-medium text-primary-700 dark:text-primary-300"}>{label}</span>
+      {pick.method !== "script" && <>
+        <span>{votes == null ? "Vote count not reported" : `Based on ${votes.toLocaleString()} ${votes === 1 ? "vote" : "votes"}`}</span>
+        {votes != null && votes < 10 && <>
+          <strong>Early result</strong>
+          <span>Few votes so far. The ranking may change.</span>
+        </>}
+      </>}
+      {!hideCost && pick.avg_cost_usd != null && <span>{formatCost(pick.avg_cost_usd)} per response</span>}
+      {!pick.skill_name && (pick.skill_download_available || source) && <span>with an imported skill</span>}
+      <EvaluationDownload evaluationId={evaluation.id} record={pick}
+        label={pick.skill_name || pick.skill_download_available ? "Get skill" : "Get setup"} className="!px-2 !py-1.5" />
+      {source && <a className={`${s.textButton} !px-2 !py-1.5 !text-xs`} href={source} target="_blank" rel="noopener noreferrer">
+        Skill source <ExternalLink size={13} aria-hidden="true" />
+      </a>}
     </section>
   );
 }
@@ -169,7 +81,14 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
     evaluation.top_performing?.method ?? evaluation.methods[0] ?? "human";
   const recommendation = evaluation.top_performing;
   const costNote = method === "ai" ? evaluation.cost_note : null;
-  const bestValue = costNote ? null : evaluation.best_value;
+  const { expanded } = useEvaluationCardState(evaluation, method);
+  const preview = evaluation.ranking_preview?.method === method ? evaluation.ranking_preview : null;
+  const bestValue = !costNote && evaluation.best_value?.method === method ? evaluation.best_value : null;
+  // Several submissions can share a model ID. Avoid assigning value to another setup.
+  const valueIndex = bestValue ? preview?.rows.slice(0, 3).findIndex(row =>
+    row.model_id === bestValue.model_id && row.configuration_id === bestValue.configuration_id &&
+    row.name === bestValue.name && row.skill_name === bestValue.skill_name && row.score === bestValue.score
+  ) ?? -1 : -1;
   const recommendationNote = withoutCostNote(
     evaluation.recommendation_note,
     costNote,
@@ -199,7 +118,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             <span className={s.pill}>Team results</span>
           )}
         </div>
-        <EvaluationResultStatus
+        <EvaluationResultStatus task={evaluation.task}
           summary={evaluation.result_summary}
           method={method}
           canViewResults={evaluation.can_view_results}
@@ -208,17 +127,20 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
         />
       </header>
       <EvaluationCardTabs evaluation={evaluation} method={method}>
-        <div className={`mt-4 grid gap-3 ${bestValue ? "sm:grid-cols-2" : ""}`}>
-          <RecommendationCard
-            recommendation={recommendation}
-            evaluation={evaluation}
-            costUnavailable={Boolean(costNote)}
-            wide={!bestValue}
-          />
-          {bestValue && (
-            <RecommendationCard recommendation={bestValue} evaluation={evaluation} value />
-          )}
-        </div>
+        {expanded ? <InlineLeaderboard evaluation={evaluation} method={method} /> : <>
+          <CompactRanking evaluation={evaluation} method={method} renderExtra={(_, index) => <>
+            {index === 0 && recommendation && <PickDetails pick={recommendation} evaluation={evaluation} hideCost={Boolean(costNote)} />}
+            {index === valueIndex && bestValue && <PickDetails pick={bestValue} evaluation={evaluation} value />}
+          </>} />
+          {bestValue && valueIndex < 0 && <div className="border-t border-neutral-200 py-3 text-sm dark:border-neutral-700">
+            <strong>{bestValue.name}</strong>{bestValue.skill_name && <span> with {bestValue.skill_name}</span>}
+            <span className="float-right tabular-nums">{formatScore(bestValue.score, bestValue.metric_label)}</span>
+            <PickDetails pick={bestValue} evaluation={evaluation} value />
+          </div>}
+        </>}
+        {preview && recommendation && /character error rate|^cer$/i.test(preview.metric_label) && (
+          <p className={`${s.muted} mt-2`}>The leading score corresponds to about {(recommendation.score * 100).toLocaleString(undefined, {maximumFractionDigits: 1})} edits per 100 reference characters.</p>
+        )}
         {costNote && (
           <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
             Costs and best value are unavailable while billing is pending.
@@ -230,6 +152,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
               <span className="break-words">Published by @{evaluation.publisher}</span>
             )}
             {method === "script" &&
+              recommendation?.sample_count !== evaluation.result_summary?.case_count &&
               recommendation?.sample_count !== null &&
               recommendation?.sample_count !== undefined && (
                 <span>
@@ -239,10 +162,9 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
                 </span>
               )}
           </div>
-          <InlineLeaderboard evaluation={evaluation} method={method} />
           <Link
             className={`${s.textButton} !px-3 !py-2`}
-            to={evaluationLink("/leaderboards", evaluation.id, { method })}
+            to={evaluationLink("/leaderboards", evaluation.id, { method, ...(preview?.run_id ? { run_id: preview.run_id } : {}) })}
           >
             <BarChart3 size={16} aria-hidden="true" />
             View leaderboard
@@ -287,6 +209,9 @@ export default function FindAI() {
   );
   const hasFilters = hasScopeFilters(scope) || Boolean(task || query || method);
   const { items, total } = rankings;
+  const searchTerm = (task || query).trim().toLowerCase();
+  const reviewTask = ["translation", "translate", "translator"].includes(searchTerm) ? "translation"
+    : ["proofreading", "proofread", "proofreader"].includes(searchTerm) ? "proofreading" : undefined;
   const evaluationParams = applyScopeToParams(new URLSearchParams(), scope);
   if (task) evaluationParams.set("task", task);
   if (query) evaluationParams.set("q", query);
@@ -316,9 +241,11 @@ export default function FindAI() {
           options={options.data}
           leadingFilter={
             <div>
-              <label htmlFor="find-task" className={s.label}>
-                Task
-              </label>
+              <div className="flex flex-wrap justify-between gap-x-2">
+                <label htmlFor="find-task" className={s.label}>Task</label>
+                <Link className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
+                  to={createEvaluationLink(scope) + "&new_task=1"}>+ New task</Link>
+              </div>
               <select
                 id="find-task"
                 className={s.input}
@@ -389,6 +316,7 @@ export default function FindAI() {
             ? "Updating…"
             : `${total} ranked evaluation${total === 1 ? "" : "s"}`}
         </p>
+        <Link className="text-primary-700 hover:underline dark:text-primary-300" to="/docs#overview">Task guide</Link>
         {items.some(item => item.top_performing?.avg_cost_usd != null || item.best_value?.avg_cost_usd != null) && (
           <details className="text-sm">
             <summary className="cursor-pointer text-primary-700 dark:text-primary-300">How costs are calculated</summary>
@@ -419,9 +347,14 @@ export default function FindAI() {
         ) : (
           <EmptyState
             title="No ranked tasks match this selection"
-            description="Try fewer filters or explore evaluations still collecting results."
+            description={task || query.trim()
+              ? `No ranking matches “${task ? taskLabel(task) : query.trim()}” with these filters. Explore ongoing evaluations or start one with your own material.`
+              : "Try fewer filters or explore evaluations still collecting results."}
             action={
               <>
+                {reviewTask && <Link className={s.secondaryButton} to="/resources?type=workflows&q=glossary">
+                  Review a translation with a glossary
+                </Link>}
                 <Link
                   className={s.primaryButton}
                   to={`/evaluate?${evaluationParams}`}
@@ -430,7 +363,7 @@ export default function FindAI() {
                 </Link>
                 <Link
                   className={s.textButton}
-                  to={createEvaluationLink(scope, task)}
+                  to={createEvaluationLink(scope, task || reviewTask)}
                 >
                   <Plus size={17} aria-hidden="true" />
                   Create an evaluation

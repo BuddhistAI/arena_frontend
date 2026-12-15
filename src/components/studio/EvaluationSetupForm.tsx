@@ -98,7 +98,9 @@ export default function EvaluationSetupForm({
   const [selectedTask, setSelectedTask] = useState(
     evaluation?.task || preset?.get("task") || "",
   );
-  const [customTask, setCustomTask] = useState<string | null>(null);
+  const [customTask, setCustomTask] = useState<string | null>(
+    !evaluation && preset?.get("new_task") === "1" ? "" : null,
+  );
   const tasks = [...(options.data?.tasks ?? [])];
   if (selectedTask && !tasks.some((item) => item.id === selectedTask))
     tasks.push({ id: selectedTask, label: selectedTask });

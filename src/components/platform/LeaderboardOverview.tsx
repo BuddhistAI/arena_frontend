@@ -61,7 +61,7 @@ function RankingHeader({
         </span>
         {context && <span className="[overflow-wrap:anywhere]">{context}</span>}
       </div>
-      {showStatus && <EvaluationResultStatus
+      {showStatus && <EvaluationResultStatus task={evaluation.task}
         summary={summary}
         method={method}
         canViewResults={evaluation.can_view_results}
@@ -240,7 +240,7 @@ export function AllEvaluationsOverview({
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                       </p>
-                      <EvaluationResultStatus
+                      <EvaluationResultStatus task={evaluation.task}
                         summary={evaluation.result_summary}
                         method={method === "all" ? undefined : method}
                         canViewResults={evaluation.can_view_results}

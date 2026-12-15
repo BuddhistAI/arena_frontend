@@ -273,7 +273,7 @@ function ResultsTable({
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
             {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{methodLabel(leaderboard.method)}
           </p>
-          <EvaluationResultStatus
+          <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
             summary={leaderboard.result_summary}
             method={leaderboard.method}
@@ -952,7 +952,7 @@ export default function PlatformLeaderboards() {
               </>
             ) : (
               <>
-                <EvaluationResultStatus
+                <EvaluationResultStatus task={selected.task}
                   summary={leaderboard.data?.result_summary}
                   method={method}
                   canViewResults={selected.can_view_results}

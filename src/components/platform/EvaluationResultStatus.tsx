@@ -1,3 +1,4 @@
+import { caseLabel } from "./platformUtils";
 import { CalendarDays, CheckCircle2, Clock3 } from "lucide-react";
 import type { EvaluationMethod, EvaluationResultSummary } from "../../types/platform";
 
@@ -19,14 +20,15 @@ function resultDate(value: string | null | undefined): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-function evidenceSummary(summary: EvaluationResultSummary): string {
+function evidenceSummary(summary: EvaluationResultSummary, task?: string): string {
   const parts: string[] = [];
   if (summary.entry_count > 0) {
-    const unit = summary.method === "script" ? "setup" : "model";
+    const unit = summary.method === "script" ? "submission" : "model";
     parts.push(`${summary.entry_count.toLocaleString()} ${unit}${summary.entry_count === 1 ? "" : "s"}`);
   }
   if (summary.case_count != null && summary.case_count > 0) {
-    parts.push(`${summary.case_count.toLocaleString()} ${summary.case_count === 1 ? "item" : "items"}`);
+    const plural = task ? caseLabel({ task }).toLowerCase() : "items";
+    parts.push(`${summary.case_count.toLocaleString()} ${summary.case_count === 1 ? plural.slice(0, -1) : plural}`);
   }
   if (summary.method === "ai" && summary.completed_count != null && summary.total_count != null) {
     parts.push(`${summary.completed_count.toLocaleString()}/${summary.total_count.toLocaleString()} comparisons`);
@@ -39,11 +41,13 @@ function evidenceSummary(summary: EvaluationResultSummary): string {
 
 export function EvaluationResultStatus({
   summary,
+  task,
   method,
   canViewResults = true,
   inlineEvidence = false,
   className = "",
 }: {
+  task?: string;
   summary?: EvaluationResultSummary | null;
   method?: EvaluationMethod;
   canViewResults?: boolean;
@@ -62,7 +66,7 @@ export function EvaluationResultStatus({
   const missingDate = !result || result.has_results
     ? "Evaluation date not recorded"
     : result.status === "not_started" ? "Not evaluated yet" : "No completed results yet";
-  const evidence = result ? evidenceSummary(result) : "";
+  const evidence = result ? evidenceSummary(result, task) : "";
   const Icon = complete ? CheckCircle2 : Clock3;
 
   const target = result?.method === "human" ? result.minimum_votes_per_model : undefined;
