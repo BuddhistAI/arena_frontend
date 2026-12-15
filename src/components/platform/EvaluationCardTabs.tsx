@@ -90,7 +90,7 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
   return <table className="w-full text-sm">
     <caption className="sr-only">{evaluation.name} top models</caption>
     <thead className="text-xs text-neutral-500 dark:text-neutral-400">
-      <tr><th scope="col" className="py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="py-2 text-right font-medium">{board.metric_label}<span className="block font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span></th></tr>
+      <tr><th scope="col" className="py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="py-2 text-right font-medium">{board.metric_label}{preview && <span className="block font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
     </thead>
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
       {board.rows.slice(0,3).map((row,index) => <tr key={`${row.model_id}:${index}`}>
