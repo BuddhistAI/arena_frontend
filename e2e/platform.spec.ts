@@ -100,7 +100,9 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
     }
     if (path === "/platform/evaluations") {
       const rankedOnly = url.searchParams.get("ranked_only") === "true";
-      const items = overviewEvaluationsFixture.filter(item =>
+      const items = overviewEvaluationsFixture.map(item => item.id === blindAiEvaluationFixture.id
+        ? { ...item, input_language: null, output_language: null }
+        : item).filter(item =>
         (!method || item.methods.some(value => value === method)) &&
         (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))) &&
         (url.searchParams.get("unranked_only") !== "true" || !item.top_performing || Boolean(method && item.top_performing.method !== method)),
@@ -130,6 +132,14 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(page.getByRole("combobox", { name: "Input language", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Output language", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Context", exact: true })).toBeVisible();
+  const header = blind.locator("header").first();
+  const title = header.getByRole("heading", { name: blindAiEvaluationFixture.name });
+  const methodLabel = header.getByText("AI voting", { exact: true });
+  await expect(title).toBeVisible();
+  await expect(header.getByText("Languages not specified", { exact: false })).toHaveCount(0);
+  expect((await title.boundingBox())!.y).toBeLessThan((await methodLabel.boundingBox())!.y);
+  expect(await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize)))
+    .toBeGreaterThan(await methodLabel.evaluate(el => parseFloat(getComputedStyle(el).fontSize)));
   await expect(blind.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(reference.getByText("Test model Beta", { exact: true })).toBeVisible();
   await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();

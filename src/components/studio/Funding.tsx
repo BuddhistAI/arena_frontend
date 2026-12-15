@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaRequest } from "../../api/arenaRequest";
 import { contributionsApi } from "../../api/contributions";
-import { useAuth } from "../../auth/use-auth-hook";
+import { useFunding } from "./useFunding";
 import { formStyles as s, money } from "./formUtils";
 import { FormFeedback } from "./FormUI";
 
@@ -57,39 +57,6 @@ interface Policy {
   requests: string[];
   uncertain: string[];
   usage: number;
-}
-
-function useFunding<T>(path: string) {
-  const { currentUser } = useAuth();
-  const cache = useQueryClient();
-  const query = useQuery({
-    queryKey: ["funding", currentUser?.id, path],
-    queryFn: () => arenaRequest<T>(root + path),
-    retry: false,
-    gcTime: 0,
-  });
-  const save = useMutation({
-    mutationFn: ({
-      route,
-      body,
-      method = "POST",
-    }: {
-      route: string;
-      body?: unknown;
-      method?: string;
-    }) => arenaRequest(root + route, { method, body: JSON.stringify(body) }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: ["funding"] }),
-  });
-  return {
-    ...query,
-    save,
-    feedback: (
-      <FormFeedback
-        error={query.error || save.error}
-        success={save.isSuccess ? "Saved." : undefined}
-      />
-    ),
-  };
 }
 
 function KeyEditor({
@@ -471,6 +438,7 @@ export function EvaluationFunding({ id }: { id: string }) {
 
 export function FundingAdmin() {
   const { data, save, feedback } = useFunding<Policy>("/admin");
+  const [target, setTarget] = useState("user");
   const grant = useFunding<Policy>("/admin");
   const review = useFunding<Policy>("/admin");
   if (!data) return feedback;
@@ -546,6 +514,7 @@ export function FundingAdmin() {
             route: "/admin/grants",
             body: {
               ...Object.fromEntries(form),
+              ...(target === "in-house" ? {target: "team", identifier: "In-house"} : {}),
               members: String(form.get("members") || "")
                 .split(/[,\s]+/)
                 .filter(Boolean),
@@ -559,22 +528,26 @@ export function FundingAdmin() {
         <p className={s.hint}>
           Pending requests · {data.requests.join(", ") || "None"}
         </p>
-        <select className={s.input} name="target" aria-label="Grant type">
+        <select className={s.input} name="target" aria-label="Grant type" value={target} onChange={e => setTarget(e.target.value)}>
           <option value="user">User</option>
           <option value="evaluation">Public or assigned evaluation</option>
-          <option value="team">Team</option>
+          <option value="in-house">In-house budget</option>
+          <option value="team">Other team</option>
         </select>
-        <input
+        {target === "in-house" ? (
+          <p className={s.hint}>This adds to the shared balance. Manage membership in <Link className="underline" to="/studio?action=users">Users and access</Link>.</p>
+        ) : <input
+          key={target}
           name="identifier"
           className={s.input}
           required
           aria-label="Recipient ID"
           placeholder="User ID, evaluation ID or team name"
-        />
-        <label className={s.label}>
+        />}
+        {target === "team" && <label className={s.label}>
           Team member IDs (team grants only, replaces the full list)
           <textarea className={s.input} name="members" rows={2} />
-        </label>
+        </label>}
         {data.teams?.map((t) => (
           <p key={t.name} className={s.hint}>
             {t.name} · {t.credits} battles · {money(t.usd)} ·{" "}

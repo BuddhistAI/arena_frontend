@@ -399,3 +399,51 @@ it("rejects renamed duplicates and permits reusing a pinned skill on a second mo
     ["example/claude",null],["example/claude","package-a"],["example/gemini","package-a"],
   ]);
 });
+it("keeps exactly one evaluation tile selected with pointer and keyboard input", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  const group = within(screen.getByRole("radiogroup", { name: "Evaluation methods" }));
+  const selected = () => group.getByRole("radio", { checked: true });
+  expect(selected()).toHaveAttribute("value", "human");
+  await user.click(group.getByText("AI voting"));
+  expect(selected()).toHaveAttribute("value", "ai");
+  await user.click(group.getByText("AI voting"));
+  expect(selected()).toHaveAttribute("value", "ai");
+  await user.keyboard("{ArrowRight}");
+  expect(selected()).toHaveAttribute("value", "script");
+  await user.click(group.getByText("Human voting"));
+  expect(selected()).toHaveAttribute("value", "human");
+});
+
+it("cancels creation without saving and lets the user decline discard", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  const create = vi.spyOn(contributionsApi, "createEvaluation");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  page(<Studio />, "/studio?action=create");
+  await user.type(screen.getByLabelText("Evaluation name"), "Not saved");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.getByLabelText("Evaluation name")).toHaveValue("Not saved");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByLabelText("Evaluation name")).toBeNull();
+  expect(create).not.toHaveBeenCalled();
+  confirm.mockRestore();
+});
+
+it("restores the saved evaluation on cancel and re-enables tabs", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  vi.spyOn(contributionsApi, "evaluation").mockResolvedValue(managed);
+  const update = vi.spyOn(contributionsApi, "updateEvaluation");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
+  await user.type(await screen.findByLabelText("Evaluation name"), " edited");
+  expect(screen.getByRole("button", { name: "Test cases" })).toBeDisabled();
+  await user.click(screen.getAllByRole("button", { name: "Cancel" })[0]);
+  expect(screen.getByLabelText("Evaluation name")).toHaveValue(managed.name);
+  expect(screen.getByRole("button", { name: "Test cases" })).toBeEnabled();
+  expect(update).not.toHaveBeenCalled();
+  confirm.mockRestore();
+});

@@ -52,16 +52,16 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
     rows: [{ ...top, rank: 1, model_id: top.model_id, name: top.name, score: top.score, skill_name: top.skill_name }],
   } : null);
   if (!board?.rows.length) return <p className={s.muted}>No ranked results yet.</p>;
-  return <table className="w-full text-sm">
+  return <table className="w-full text-sm [overflow-wrap:anywhere]">
     <caption className="sr-only">{evaluation.name} top models</caption>
-    <thead className="text-xs text-neutral-500 dark:text-neutral-400">
-      <tr><th scope="col" className="py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="py-2 text-right font-medium">{board.metric_label}{preview && <span className="block font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
+    <thead className="border-b border-neutral-200 text-[13px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
+      <tr><th scope="col" className="w-7 py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="max-w-40 py-2 text-right font-semibold">{board.metric_label}{preview && <span className="block text-xs font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
     </thead>
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-      {board.rows.slice(0,3).map((row,index) => <tr key={`${row.configuration_id ?? row.model_id}:${index}`}>
-        <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-        <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
-        <td className="py-2 text-right align-top tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
+      {board.rows.slice(0,3).map((row,index) => <tr className={row.rank === 1 ? "text-primary-800 dark:text-primary-200" : undefined} key={`${row.configuration_id ?? row.model_id}:${index}`}>
+        <td className="py-2.5 pr-2 align-top tabular-nums">{row.rank}</td>
+        <td className="py-2.5 pr-2 font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+        <td className="py-2.5 text-right align-top font-semibold tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
       </tr>)}
     </tbody>
   </table>;

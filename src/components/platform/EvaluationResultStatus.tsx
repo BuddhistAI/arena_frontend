@@ -41,11 +41,13 @@ export function EvaluationResultStatus({
   summary,
   method,
   canViewResults = true,
+  inlineEvidence = false,
   className = "",
 }: {
   summary?: EvaluationResultSummary | null;
   method?: EvaluationMethod;
   canViewResults?: boolean;
+  inlineEvidence?: boolean;
   className?: string;
 }) {
   if (!canViewResults) {
@@ -63,6 +65,7 @@ export function EvaluationResultStatus({
   const evidence = result ? evidenceSummary(result) : "";
   const Icon = complete ? CheckCircle2 : Clock3;
 
+  const counts = evidence && <p className="leading-relaxed text-neutral-600 dark:text-neutral-300">{evidence}</p>;
   return (
     <div className={`space-y-1.5 text-xs ${className}`} aria-label="Evaluation status and date">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -70,6 +73,7 @@ export function EvaluationResultStatus({
           <Icon size={13} aria-hidden="true" />
           {label}
         </span>
+        {inlineEvidence && counts}
         <span className="inline-flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
           <CalendarDays size={13} aria-hidden="true" />
           {date ? <>
@@ -83,7 +87,7 @@ export function EvaluationResultStatus({
           </> : missingDate}
         </span>
       </div>
-      {evidence && <p className="leading-relaxed text-neutral-500 dark:text-neutral-400">{evidence}</p>}
+      {!inlineEvidence && counts}
     </div>
   );
 }
