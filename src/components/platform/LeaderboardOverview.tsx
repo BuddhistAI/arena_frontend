@@ -13,6 +13,7 @@ import type {
 } from "../../types/platform";
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
+import { caseLabel } from "./EvaluationEvidence";
 import { platformStyles as s } from "./platformStyles";
 import {
   evaluationLink,
@@ -117,8 +118,9 @@ function RankedEvaluationPreview({
           </p>
         )}
       </div>
-      <div className="px-5 pb-5">
+      <div className="px-5 pb-5 flex flex-wrap gap-2">
         <ViewLeaderboard evaluation={evaluation} method={method} />
+        <Link className={`${s.textButton} !text-sm`} to={evaluationLink("/leaderboards", evaluation.id, {method, tab:"questions"})}>View {caseLabel(evaluation).toLowerCase()}</Link>
       </div>
     </section>
   );

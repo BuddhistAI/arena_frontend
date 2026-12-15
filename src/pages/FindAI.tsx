@@ -23,6 +23,7 @@ import {
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { caseLabel } from "../components/platform/EvaluationEvidence";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
@@ -255,6 +256,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
               </span>
             )}
         </div>
+        <Link className={`${s.textButton} !px-3 !py-2`} to={evaluationLink("/leaderboards", evaluation.id, {method, tab:"questions"})}>View {caseLabel(evaluation).toLowerCase()}</Link>
         <Link
           className={`${s.textButton} !px-3 !py-2`}
           to={evaluationLink("/leaderboards", evaluation.id, { method })}
