@@ -102,6 +102,17 @@ describe("Find AI", () => {
     expect(screen.queryByText("Test model Beta")).not.toBeInTheDocument();
     expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
   });
+  it("shows who published each evaluation, and nothing when the publisher is unknown", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [
+      { ...evaluationFixture, publisher: "test-publisher" },
+      { ...evaluationFixture, id: "unknown-publisher", name: "Unknown publisher evaluation" },
+    ], total: 2 });
+    page(<FindAI />, "/find");
+    const known = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    expect(known.getByText("Published by @test-publisher")).toBeVisible();
+    const unknown = within(screen.getByRole("article", { name: "Unknown publisher evaluation" }));
+    expect(unknown.queryByText(/Published by/)).not.toBeInTheDocument();
+  });
   it("shows model and skill recommendations for the exact selected context", async () => {
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka");
     expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();

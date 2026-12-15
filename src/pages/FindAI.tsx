@@ -203,6 +203,11 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           >
             {evaluation.name}
           </h2>
+          {evaluation.publisher && (
+            <p className={`${s.muted} mt-1 break-words`}>
+              Published by @{evaluation.publisher}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
             <span>{languageSummary(evaluation)}</span>
             {evaluation.tags.map((tag) => (
