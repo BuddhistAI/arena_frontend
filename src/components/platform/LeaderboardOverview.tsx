@@ -13,7 +13,7 @@ import type {
 } from "../../types/platform";
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
-import { EvaluationCardTabs, InlineLeaderboard } from "./EvaluationCardTabs";
+import { EvaluationCardTabs, InlineLeaderboard, CompactRanking, useEvaluationCardState } from "./EvaluationCardTabs";
 import { platformStyles as s } from "./platformStyles";
 import {
   evaluationLink,
@@ -84,45 +84,22 @@ function RankedEvaluationPreview({
   evaluation: Evaluation;
   method: EvaluationMethod;
 }) {
+  const { expanded } = useEvaluationCardState(evaluation, method);
   const top = evaluation.top_performing;
   if (!evaluation.can_view_results || !top || top.method !== method) return null;
 
   return (
     <section
-      className={`${s.card} flex min-w-0 flex-col overflow-hidden`}
+      className={`${s.card} flex min-w-0 flex-col overflow-hidden ${expanded ? "md:col-span-2" : ""}`}
+      data-expanded={expanded}
       aria-label={`${evaluation.name}, ${methodLabel(method)} leaderboard`}
     >
       <RankingHeader evaluation={evaluation} method={method} />
       <EvaluationCardTabs evaluation={evaluation} method={method}>
-      <div className="flex-1 px-5 py-4">
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">Top performing</p>
-        <p className="mt-1 break-words font-semibold">{top.name}</p>
-        {top.skill_name && <p className={`${s.muted} mt-1`}>with {top.skill_name}</p>}
-        <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
-          {top.metric_label}{" "}
-          <strong className="ml-1 tabular-nums text-neutral-900 dark:text-neutral-100">
-            {formatScore(top.score, top.metric_label)}
-          </strong>
-        </p>
-        {top.sample_count !== null && top.sample_count !== undefined && (
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            {top.sample_count.toLocaleString()}{" "}
-            {method === "script"
-              ? top.sample_count === 1 ? "scored case" : "scored cases"
-              : top.sample_count === 1 ? "vote" : "votes"}{" "}
-            for the top model
-          </p>
-        )}
-        {method === "ai" && evaluation.cost_note && (
-          <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
-            Cost comparison unavailable until billing is confirmed complete.
-          </p>
-        )}
-      </div>
-      <div className="px-5 pb-5 space-y-3">
-        <InlineLeaderboard evaluation={evaluation} method={method} />
-        <ViewLeaderboard evaluation={evaluation} method={method} />
-      </div>
+        <div className="px-4 py-3 sm:px-5">
+          {expanded ? <InlineLeaderboard evaluation={evaluation} method={method} /> : <CompactRanking evaluation={evaluation} method={method} />}
+          <div className="mt-3"><ViewLeaderboard evaluation={evaluation} method={method} /></div>
+        </div>
       </EvaluationCardTabs>
     </section>
   );
