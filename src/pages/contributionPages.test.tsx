@@ -594,6 +594,11 @@ it("compares pasted translations with a saved private profile and reuses the per
   page(<Studio />, "/studio?action=personal");
   await user.type(await screen.findByLabelText("Source passages"), result.source);
   await user.type(screen.getByLabelText("Response from My Claude"), result.personal);
+  const discard = vi.spyOn(window, "confirm").mockReturnValue(false);
+  await user.click(screen.getByRole("button", { name: "New profile" }));
+  expect(discard).toHaveBeenCalledWith(expect.stringContaining("Discard"));
+  discard.mockRestore();
+  expect(screen.getByLabelText("Response from My Claude")).toHaveValue(result.personal);
   await user.type(screen.getByLabelText("Baseline responses"), result.raw);
   await user.click(screen.getByRole("checkbox", { name: /My pasted/ }));
   await user.click(screen.getByRole("button", { name: "Start private comparison" }));

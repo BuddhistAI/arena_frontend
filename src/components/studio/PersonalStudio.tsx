@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Copy, Download, LockKeyhole } from "lucide-react";
@@ -472,12 +472,20 @@ export default function PersonalStudio({ owner }: { owner: string }) {
   const [study, setStudy] = useState("");
   const [repeat, setRepeat] = useState<Comparison>();
   const [revision, setRevision] = useState(0);
+  const dirty = useRef(false);
+  function canLeaveSetup() {
+    return (
+      !dirty.current ||
+      window.confirm("Discard your unsaved passages and responses?")
+    );
+  }
   const profiles = library.data?.profiles ?? [];
   const profile = profiles.find((p) => p.id === selected) ?? profiles[0];
   function refresh() {
     void cache.invalidateQueries({ queryKey: key });
   }
   function start(id: string, previous?: Comparison) {
+    dirty.current = false;
     setSelected(id);
     setEditing(null);
     setStudy("");
@@ -547,7 +555,9 @@ export default function PersonalStudio({ owner }: { owner: string }) {
               <div>
                 <button
                   className={s.secondary}
-                  onClick={() => setStudy(item.id)}
+                  onClick={() => {
+                    if (canLeaveSetup()) setStudy(item.id);
+                  }}
                 >
                   {item.reviewed === item.total ? "Results" : "Resume"}
                 </button>
@@ -606,7 +616,9 @@ export default function PersonalStudio({ owner }: { owner: string }) {
               className={s.input}
               id="my-ai"
               value={profile.id}
-              onChange={(e) => start(e.target.value)}
+              onChange={(e) => {
+                if (canLeaveSetup()) start(e.target.value);
+              }}
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -618,10 +630,26 @@ export default function PersonalStudio({ owner }: { owner: string }) {
               <p className={s.hint}>{profile.base_model}</p>
             )}
             <div className="flex flex-wrap">
-              <button className={s.quiet} onClick={() => setEditing("new")}>
+              <button
+                className={s.quiet}
+                onClick={() => {
+                  if (canLeaveSetup()) {
+                    dirty.current = false;
+                    setEditing("new");
+                  }
+                }}
+              >
                 New profile
               </button>
-              <button className={s.quiet} onClick={() => setEditing("edit")}>
+              <button
+                className={s.quiet}
+                onClick={() => {
+                  if (canLeaveSetup()) {
+                    dirty.current = false;
+                    setEditing("edit");
+                  }
+                }}
+              >
                 Edit
               </button>
               <button
@@ -629,7 +657,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
                 onClick={() => {
                   if (
                     window.confirm(
-                      "Delete this profile and notes? Existing comparisons retain their original labels and answers.",
+                      "Delete this profile, notes and unsaved responses? Saved comparisons retain their original labels and answers.",
                     )
                   )
                     remove.mutate("/profiles/" + profile.id);
@@ -639,17 +667,24 @@ export default function PersonalStudio({ owner }: { owner: string }) {
               </button>
             </div>
           </section>
-          <Setup
-            key={profile.id + revision}
-            profile={profile}
-            models={models}
-            previous={repeat?.profile_id === profile.id ? repeat : undefined}
-            open={(id) => {
-              refresh();
-              setStudy(id);
-              document.getElementById("main-content")?.scrollTo?.(0, 0);
+          <div
+            onChangeCapture={() => {
+              dirty.current = true;
             }}
-          />
+          >
+            <Setup
+              key={profile.id + revision}
+              profile={profile}
+              models={models}
+              previous={repeat?.profile_id === profile.id ? repeat : undefined}
+              open={(id) => {
+                dirty.current = false;
+                refresh();
+                setStudy(id);
+                document.getElementById("main-content")?.scrollTo?.(0, 0);
+              }}
+            />
+          </div>
         </>
       )}
     </div>
