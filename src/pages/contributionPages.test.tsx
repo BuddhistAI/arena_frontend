@@ -111,7 +111,7 @@ describe("funding", () => {
   it("does not present recurring commitments as the available balance", async () => {
     page(<Support />, "/support");
     expect((await screen.findAllByText("Not reported")).length).toBeGreaterThan(0);
-    expect(screen.getByText(/A current balance has not been reported/)).toBeInTheDocument();
+    expect(screen.getByText("Available balance")).toBeVisible();
     expect(screen.getByText("Test sponsor")).toBeInTheDocument();
   });
   it("records an offer once and clearly distinguishes it from a payment", async () => {
@@ -134,6 +134,7 @@ describe("Studio", () => {
   it("offers the three ways to contribute without fetching a signed-out user's evaluations", async () => {
     page(<Studio />, "/studio");
     expect(await screen.findByText("Sign in to create an evaluation")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Create an evaluation" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Test a prompt or skill/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Contribute questions or examples/ })).toBeInTheDocument();
     expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
@@ -154,7 +155,7 @@ describe("Studio", () => {
     if (participant_access === "team") {
       expect(screen.getByText(/After saving, add people by username or email in Reviewers/)).toBeVisible();
     } else {
-      expect(screen.getByText(/People can browse the evaluation and results without signing in/)).toBeVisible();
+      expect(screen.queryByText(/After saving, add people/)).not.toBeInTheDocument();
     }
     await user.click(screen.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());

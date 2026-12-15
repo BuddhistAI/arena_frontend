@@ -87,7 +87,7 @@ export default function Configurations({ cards, setCards, models = [], locked, l
         </h3>
         {!locked && (
           <p className={styles.hint}>
-            Choose at least two participants. Pick the same model twice to compare it with and without a skill.
+            Choose at least two. Add a model twice to test it with and without a skill.
           </p>
         )}
       </div>

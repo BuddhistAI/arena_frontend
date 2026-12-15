@@ -25,6 +25,7 @@ import {
   PlatformPage,
   QueryState,
   ScopeFilters,
+  ResultsFilters,
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatasetDownload";
@@ -47,13 +48,6 @@ import {
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
 
-const METHOD_DESCRIPTIONS: Record<EvaluationMethod, string> = {
-  human:
-    "Compare two anonymous answers and vote for the better one. Your votes help others find the right AI.",
-  ai: "AI judges compare answers using stated criteria. Their votes are recorded separately from human votes.",
-  script:
-    "Test outputs against reference answers with a fixed scoring rule. Explore datasets and submit your results.",
-};
 
 function ParticipationAction({
   evaluation,
@@ -150,22 +144,23 @@ function EvaluationCard({
     <article
       className={`${s.card} flex flex-col p-5 sm:p-6 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-primary-600 dark:text-primary-400">
-          {taskLabel(evaluation.task)}
-        </span>
-        <span className={s.pill}>
-          <AccessIcon size={12} aria-hidden="true" />
-          {team ? "Assigned reviewers" : evaluation.status === "archived" ? "Public" : method === "human" ? "Open voting" : "Open participation"}
-        </span>
+      <h2 className="break-words text-xl font-semibold leading-snug">{evaluation.name}</h2>
+      <div className={`${s.muted} mt-2 flex flex-wrap items-center gap-x-3 gap-y-1`}>
+        <span>{taskLabel(evaluation.task)}</span>
+        {(evaluation.input_language || evaluation.output_language) && <span>{languageSummary(evaluation)}</span>}
+        {evaluation.status === "published" && (
+          <span className={s.pill}>
+            <AccessIcon size={12} aria-hidden="true" />
+            {team ? "Assigned reviewers" : "Public"}
+          </span>
+        )}
       </div>
-      <h2 className="break-words text-xl font-semibold">{evaluation.name}</h2>
-      <p className={`${s.muted} mt-2`}>{languageSummary(evaluation)}</p>
       <EvaluationResultStatus
         summary={evaluation.result_summary}
         method={method}
         canViewResults={evaluation.can_view_results}
         className="mt-3"
+        inlineEvidence
       />
       {evaluation.description && (
         <ReadMoreText text={evaluation.description} className="mt-3" />
@@ -179,32 +174,15 @@ function EvaluationCard({
           ))}
         </div>
       )}
-      <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 pt-4 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-        <span>
-          {method === "script" &&
-          evaluation.dataset_case_count !== null &&
-          evaluation.dataset_case_count !== undefined
-            ? `${evaluation.dataset_case_count.toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
-            : evaluation.question_count
-              ? `${evaluation.question_count.toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
-              : evaluation.benchmark_id
-                ? "Reference dataset"
-                : method === "human"
-                  ? "Bring your own question"
-                  : `${caseLabel(evaluation)} not yet added`}
-        </span>
-        {method === "human" && (
-          <span>
-            {evaluation.battle_count.toLocaleString()} completed battles
-          </span>
-        )}
-        <span>
-          {evaluation.result_visibility === "team"
-            ? "Team results"
-            : "Public results"}
-        </span>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+      {evaluation.result_summary?.case_count == null && (
+        <p className={`${s.muted} mt-3`}>
+          {evaluation.dataset_case_count || evaluation.question_count
+            ? `${(evaluation.dataset_case_count || evaluation.question_count).toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
+            : method === "human" ? "Bring your own question" : method === "script" ? "Reference dataset" : "No examples yet"}
+        </p>
+      )}
+      <div className="mt-auto pt-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
         <ParticipationAction evaluation={evaluation} method={method} />
         {method === "script" && evaluation.benchmark_id && (
           <BenchmarkDatasetDownload evaluation={evaluation} />
@@ -228,6 +206,7 @@ function EvaluationCard({
             <span className="sm:sr-only">Manage</span>
           </Link>
         )}
+        </div>
       </div>
       {evaluation.status === "published" &&
         (evaluation.can_participate ||
@@ -305,14 +284,14 @@ export default function EvaluateAI() {
     <PlatformPage>
       <PageHeading
         title="Evaluate AIs"
-        description="Help find the best AI for Buddhist tasks."
         action={
           <Link
             className={s.secondaryButton}
             to={createEvaluationLink(scope, task)}
+            aria-label="Create an evaluation"
           >
             <Plus size={17} aria-hidden="true" />
-            Create an evaluation
+            <span className="sm:hidden">Create</span><span className="hidden sm:inline">Create an evaluation</span>
           </Link>
         }
       />
@@ -320,61 +299,60 @@ export default function EvaluateAI() {
         value={method}
         onChange={(next) => updateParam("method", next)}
       />
-      <p className="mb-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-        {METHOD_DESCRIPTIONS[method]}
-      </p>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative min-w-48 flex-1">
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
-            aria-hidden="true"
-          />
-          <input
-            className={`${s.input} pl-10`}
-            type="search"
-            aria-label="Search evaluations"
-            placeholder="Search evaluations"
-            value={query}
-            onChange={(event) => updateParam("q", event.target.value)}
-          />
+      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query}>
+        <div className="mb-4 flex flex-wrap gap-3">
+          <div className="relative min-w-0 basis-full sm:flex-1">
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
+              aria-hidden="true"
+            />
+            <input
+              className={`${s.input} pl-10`}
+              type="search"
+              aria-label="Search evaluations"
+              placeholder="Search evaluations"
+              value={query}
+              onChange={(event) => updateParam("q", event.target.value)}
+            />
+          </div>
+          <select
+            className={`${s.input} sm:!w-auto max-w-full !text-sm`}
+            aria-label="Filter evaluations by task"
+            value={task}
+            onChange={(event) => updateParam("task", event.target.value)}
+          >
+            <option value="">All tasks</option>
+            {options.data?.tasks.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          {hasFilters && (
+            <button type="button" className={s.textButton} onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
-        <select
-          className={`${s.input} !w-auto max-w-full !text-sm`}
-          aria-label="Filter evaluations by task"
-          value={task}
-          onChange={(event) => updateParam("task", event.target.value)}
-        >
-          <option value="">All tasks</option>
-          {options.data?.tasks.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        {hasFilters && (
-          <button type="button" className={s.textButton} onClick={clearFilters}>
-            Clear filters
-          </button>
-        )}
-      </div>
-      <details className="mb-5" open={hasScopeFilters(scope) || undefined}>
-        <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
-          Languages & context
-          <ChevronDown size={15} aria-hidden="true" />
-        </summary>
-        <ScopeFilters
-          value={scope}
-          options={options.data}
-          onChange={(next) => {
-            rememberLanguageChange(scope, next);
-            const updated = applyScopeToParams(params, next);
-            updated.delete("evaluation");
-            updated.delete("page");
-            setParams(updated, { replace: true });
-          }}
-        />
-      </details>
+        <details className="mb-4" open={hasScopeFilters(scope) || undefined}>
+          <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
+            Languages & context
+            <ChevronDown size={15} aria-hidden="true" />
+          </summary>
+          <ScopeFilters
+            value={scope}
+            options={options.data}
+            onChange={(next) => {
+              rememberLanguageChange(scope, next);
+              const updated = applyScopeToParams(params, next);
+              updated.delete("evaluation");
+              updated.delete("page");
+              setParams(updated, { replace: true });
+            }}
+          />
+        </details>
+      </ResultsFilters>
       {focusedId && (
         <section aria-labelledby="selected-evaluation" className="mb-10">
           <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
@@ -434,7 +412,7 @@ export default function EvaluateAI() {
         ) : (
           <EmptyState
             title={`No ${methodLabel(method).toLowerCase()} evaluations match`}
-            description="Create an evaluation for your task, or choose different languages and context."
+            description="Try a different task or language."
             action={
               <>
                 {hasFilters && (

@@ -56,31 +56,32 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
       <h3 className="text-lg font-semibold">Estimated workload</h3>
       <p className={s.hint}>{count.toLocaleString()} {label.toLowerCase()} · {n} participants{ai && ` · ${draft.judge_model_ids.length} judges`}</p>
     </div>
-    <label className={s.label}>Comparison plan
+    {ready && <label className={s.label}>Comparison plan
       <select className={s.input} value={full ? "full" : "coverage"} onChange={e => setFull(e.target.value === "full")}>
         <option value="full">Every pair on every {label === "Questions" ? "question" : "example"}</option>
         <option value="coverage">Each participant at least once per item</option>
       </select>
-    </label>
+    </label>}
     {!ready ? <p role="status">Add at least two participants and one {label === "Questions" ? "question" : "example"} for an estimate.</p> :
-      <div aria-live="polite" className="grid gap-3 sm:grid-cols-3">
+      <div aria-live="polite" className="grid grid-cols-3 gap-2">
         {[[ai ? "Comparisons" : "Battles", battles.toLocaleString()],
           [ai ? "Judge calls" : "Reviewer hours", ai ? calls.toLocaleString() : review.toLocaleString(undefined, {maximumFractionDigits: 2})],
           ["Estimated cost", cost == null ? "Unavailable" : usd(cost)]].map(([title, value]) =>
-          <div key={title} className="rounded-lg bg-white p-3 dark:bg-neutral-900">
-            <p className="text-sm">{title}</p><strong className="text-xl tabular-nums">{value}</strong>
+          <div key={title} className="min-w-0 rounded-lg bg-white p-2 [overflow-wrap:anywhere] sm:p-3 dark:bg-neutral-900">
+            <p className="text-xs sm:text-sm">{title}</p><strong className="text-base tabular-nums sm:text-xl">{value}</strong>
           </div>)}
       </div>}
     {ready && <div className="text-sm leading-6">
       <p>{answers.toLocaleString()} model responses. {ai
         ? "Each answer is generated once and reused. Set the comparison limit when starting the run."
-        : `Two fresh responses per battle. The estimate includes at least ${minimumHumanVotes} votes per participant. Random pairings may require extra battles.`}</p>
+        : `Each participant needs ${minimumHumanVotes} votes. Random pairings may require extra battles.`}</p>
       {ai && (answers > 2000 || battles > 10000) && <p role="alert">This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.</p>}
       {cost == null && <p>{ai && !draft.judge_model_ids.length ? "Choose a judge to include voting costs." : "A price or skill size is unknown. No partial total is shown."}</p>}
       {(over || overtime) && <p role="status" className="font-semibold text-amber-800 dark:text-amber-300">
         {over && "Over your budget. "}{overtime && "More review time needed. "}Try fewer participants or a smaller comparison plan.
       </p>}
     </div>}
+    {ready && <>
     <div className="grid gap-3 sm:grid-cols-2">
       {field("Available budget (USD)", budget, setBudget)}
       {!ai && <>
@@ -104,6 +105,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
       </div>
       <p className={s.hint}>Uses catalogue rates, {Number(tokens) > 0 ? Number(tokens) : 500} output tokens, {perToken} characters per token and 40 tokens of formatting. {preview ? "Inputs are averaged across your upload." : "Existing input lengths are unavailable and excluded."} Package size is estimated from file bytes. {ai ? "Each judge reads both answers plus about 500 extra instruction tokens and generates 150 tokens." : "Assumes equal participation and " + (Number(minutes) > 0 ? Number(minutes) : 2) + " minutes per vote."} Reasoning tokens and retries can increase costs.</p>
     </details>
+    </>}
     <p className={s.hint}>Planning only. Saving a draft does not run models, reserve funds or change spending limits.</p>
   </section>;
 }

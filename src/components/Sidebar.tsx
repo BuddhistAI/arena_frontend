@@ -2,13 +2,34 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Search, Vote, BarChart3, FlaskConical, Library, Heart, BookOpen,
-  ChevronLeft, ChevronRight, User, LogOut, Settings, FileText,
-  Sun, Moon, Monitor, ShieldCheck, X,
+  PanelLeft, PanelLeftOpen, User, LogOut, Settings, FileText,
+  Sun, Moon, Monitor, ShieldCheck,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
+
+export function SidebarToggle({ open, toggle, className = "" }: {
+  open: boolean;
+  toggle?: () => void;
+  className?: string;
+}) {
+  const label = open ? "Close sidebar" : "Open sidebar";
+  const Icon = open ? PanelLeft : PanelLeftOpen;
+  return (
+    <button type="button" onClick={toggle} aria-expanded={open} aria-controls="app-sidebar"
+      aria-label={label}
+      className={`group relative z-10 size-11 shrink-0 rounded-full p-1 text-neutral-700 outline-offset-2 dark:text-neutral-200 ${className}`}>
+      <span className="flex size-9 items-center justify-center rounded-full bg-neutral-100 transition-colors group-hover:bg-neutral-200 group-focus-visible:bg-neutral-200 dark:bg-neutral-800 dark:group-hover:bg-neutral-700">
+        <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+      </span>
+      <span aria-hidden="true" className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-xl bg-black px-3 py-2 text-xs font-medium text-white group-focus-visible:block [@media(hover:hover)]:group-hover:block ${open ? "right-full" : "left-full"}`}>
+        {label}
+      </span>
+    </button>
+  );
+}
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -73,12 +94,14 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
       className={`fixed inset-y-0 left-0 z-40 ${expanded ? "w-64" : "w-16"} ${isMobileMenuOpen ? "flex" : "hidden lg:flex"} flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 transition-[width] duration-200`}>
       <div className={`relative shrink-0 ${expanded ? "px-4 py-2" : "px-2 py-4"}`}>
         <Link to="/find" onClick={onCloseMobileMenu} className="block w-full" aria-label="BuddhistAI home">
-          <img src="/logo.png" alt="" width="400" height="400" className="h-auto w-full object-contain dark:invert" />
+          <img src="/logo.png" alt="" width="400" height="400" className="h-auto max-h-[26dvh] w-full object-contain dark:invert" />
         </Link>
-        {expanded && <button type="button" onClick={onCloseMobileMenu} className="absolute right-1 top-1 p-2 lg:hidden text-neutral-500" aria-label="Close navigation"><X size={20} /></button>}
-        {expanded && onToggle && <button type="button" onClick={onToggle} className="absolute right-1 top-1 hidden p-2 lg:block text-neutral-500 hover:text-neutral-800 dark:hover:text-white" aria-label="Collapse navigation"><ChevronLeft size={16} /></button>}
+        {expanded && <div className="absolute right-1 top-1">
+          <SidebarToggle open toggle={onCloseMobileMenu} className="lg:hidden" />
+          {onToggle && <SidebarToggle open toggle={onToggle} className="hidden lg:block" />}
+        </div>}
       </div>
-      {!expanded && onToggle && <button type="button" onClick={onToggle} className="mx-auto mb-3 p-2 text-neutral-500" aria-label="Expand navigation"><ChevronRight size={16} /></button>}
+      {!expanded && onToggle && <SidebarToggle open={false} toggle={onToggle} className="mx-auto mb-3" />}
       <div className={`flex-1 overflow-y-auto ${expanded ? "px-4" : "px-1"}`}>
         <nav aria-label="Main navigation" className="space-y-1">
           {primaryNavigation.map(({ label, path, icon: Icon, matches }) => (

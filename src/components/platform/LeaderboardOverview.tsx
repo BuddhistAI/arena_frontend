@@ -190,9 +190,6 @@ export function AllEvaluationsOverview({
     <div className="space-y-6">
       <div ref={rankings.top} className="scroll-mt-20 lg:scroll-mt-6">
         <h2 className="text-lg font-semibold">Available rankings</h2>
-        <p className={`${s.muted} mt-1`}>
-          Completed evaluations first, newest results first. Each evaluation and method has its own ranking.
-        </p>
       </div>
       {rankings.loading ? (
         <p className={s.muted} role="status">Loading rankings…</p>
@@ -217,7 +214,7 @@ export function AllEvaluationsOverview({
       ) : (
         <EmptyState
           title="No ranked results yet"
-          description="Human rankings appear once each model has enough votes. You can open an evaluation below to take part."
+          description="Human rankings need 10 votes per model."
           icon={<BarChart3 size={23} aria-hidden="true" />}
         />
       )}

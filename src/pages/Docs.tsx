@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
@@ -52,6 +52,7 @@ const sectionBodies: Record<SectionId, React.ReactNode> = {
 // How BuddhistAI Arena works: public, one page, one anchor per section.
 const Docs = () => {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>(hash.slice(1) || sections[0].id);
   // The Scorer cards load after the page, pushing later sections down, so
   // scroll to the linked section again once they have settled.
@@ -80,17 +81,19 @@ const Docs = () => {
   }, []);
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto px-4 py-3 sm:p-6">
       <div className="flex items-center gap-3 mb-2">
         <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400" />
         <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">Docs</h1>
       </div>
-      <p className="mb-8 text-neutral-600 dark:text-neutral-400">
-        Find the right AI, contribute to evaluations, and understand the results.
-      </p>
+      <select className="my-4 w-full rounded-lg border border-neutral-300 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900 lg:hidden"
+        aria-label="Jump to section" value={activeId}
+        onChange={event => navigate({ hash: event.target.value })}>
+        {sections.map(section => <option value={section.id} key={section.id}>{section.title}</option>)}
+      </select>
 
       <div className="lg:grid lg:grid-cols-[12rem_1fr] lg:gap-10">
-        <nav aria-label="Docs sections" className="mb-8 lg:mb-0">
+        <nav aria-label="Docs sections" className="hidden lg:block">
           <ul className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5">
             {sections.map((section) => (
               <li key={section.id}>

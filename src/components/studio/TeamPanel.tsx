@@ -154,7 +154,7 @@ export default function TeamPanel({
           ) : (
             <EmptyState
               title="No reviewers assigned yet"
-              description="You can always participate as the creator. Assign registered colleagues here. With open voting, everyone signed in can participate whether or not they are on this list."
+              description="Add registered users here. Open voting also allows anyone signed in to participate."
               icon={<Users className="size-6" aria-hidden />}
             />
           )}

@@ -18,6 +18,7 @@ import {
   PlatformPage,
   QueryState,
   ScopeFilters,
+  ResultsFilters,
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
@@ -308,92 +309,93 @@ export default function FindAI() {
     <PlatformPage>
       <PageHeading
         title="BuddhistAI — Find the best AI for each task"
-        description="Choose a task and languages. Narrow your results by tradition, topic or text."
       />
-      <ScopeFilters
-        value={scope}
-        options={options.data}
-        leadingFilter={
-          <div>
-            <label htmlFor="find-task" className={s.label}>
-              Task
-            </label>
-            <select
-              id="find-task"
-              className={s.input}
-              value={task}
-              onChange={(event) => updateParam("task", event.target.value)}
-            >
-              <option value="">All tasks</option>
-              {options.data?.tasks.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-              {task &&
-                !options.data?.tasks.some((option) => option.id === task) && (
-                  <option value={task}>{taskLabel(task)}</option>
-                )}
-            </select>
+      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query} method={method ? methodLabel(methodFrom(method)) : undefined}>
+        <ScopeFilters
+          value={scope}
+          options={options.data}
+          leadingFilter={
+            <div>
+              <label htmlFor="find-task" className={s.label}>
+                Task
+              </label>
+              <select
+                id="find-task"
+                className={s.input}
+                value={task}
+                onChange={(event) => updateParam("task", event.target.value)}
+              >
+                <option value="">All tasks</option>
+                {options.data?.tasks.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+                {task &&
+                  !options.data?.tasks.some((option) => option.id === task) && (
+                    <option value={task}>{taskLabel(task)}</option>
+                  )}
+              </select>
+            </div>
+          }
+          onChange={(next) => {
+            rememberLanguageChange(scope, next);
+            const updated = applyScopeToParams(params, next);
+            updated.delete("page");
+            setParams(updated, { replace: true });
+          }}
+        />
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 basis-full min-[370px]:flex-1">
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              className={`${s.input} pl-10`}
+              aria-label="Search ranked tasks"
+              placeholder="Search rankings"
+              value={query}
+              onChange={(event) => updateParam("q", event.target.value)}
+            />
           </div>
-        }
-        onChange={(next) => {
-          rememberLanguageChange(scope, next);
-          const updated = applyScopeToParams(params, next);
-          updated.delete("page");
-          setParams(updated, { replace: true });
-        }}
-      />
-      <div className="mb-5 flex flex-wrap items-end gap-3">
-        <div className="relative min-w-48 flex-1">
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            className={`${s.input} pl-10`}
-            aria-label="Search ranked tasks"
-            placeholder="Search ranked tasks"
-            value={query}
-            onChange={(event) => updateParam("q", event.target.value)}
-          />
-        </div>
-        <select
-          className={`${s.input} !w-auto max-w-full !text-sm`}
-          aria-label="Filter by evaluation method"
-          value={method ?? ""}
-          onChange={(event) => updateParam("method", event.target.value)}
-        >
-          <option value="">All methods</option>
-          <option value="human">Human voting</option>
-          <option value="ai">AI voting</option>
-          <option value="script">Script scoring</option>
-        </select>
-        {hasFilters && (
-          <button
-            type="button"
-            className={s.textButton}
-            onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
+          <select
+            className={`${s.input} !w-auto max-w-full !text-sm !pr-1`}
+            aria-label="Filter by evaluation method"
+            value={method ?? ""}
+            onChange={(event) => updateParam("method", event.target.value)}
           >
-            Clear filters
-          </button>
-        )}
-      </div>
-      <div ref={rankings.top} className="mb-4 flex scroll-mt-20 flex-wrap justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400 lg:scroll-mt-6">
-        <p>Only evaluations with matching rankings are shown.</p>
+            <option value="">All methods</option>
+            <option value="human">Human voting</option>
+            <option value="ai">AI voting</option>
+            <option value="script">Script scoring</option>
+          </select>
+          {hasFilters && (
+            <button
+              type="button"
+              className={s.textButton}
+              onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      </ResultsFilters>
+      <div ref={rankings.top} className="mb-3 flex scroll-mt-20 flex-wrap items-center justify-between gap-2 text-sm text-neutral-600 dark:text-neutral-400 lg:scroll-mt-6">
         <p role="status" aria-live="polite">
           {rankings.loading || rankings.isFetching
             ? "Updating…"
             : `${total} ranked evaluation${total === 1 ? "" : "s"}`}
         </p>
+        {items.some(item => item.top_performing?.avg_cost_usd != null || item.best_value?.avg_cost_usd != null) && (
+          <details className="text-sm">
+            <summary className="cursor-pointer text-primary-700 dark:text-primary-300">How costs are calculated</summary>
+            <p className="mt-2 max-w-md">{responseCostNote}</p>
+          </details>
+        )}
       </div>
-      {items.some((evaluation) => evaluation.top_performing?.method !== "script") && (
-        <p className="mb-4 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {responseCostNote}
-        </p>
-      )}
       <QueryState
         loading={rankings.loading}
         error={rankings.error || options.error}
@@ -417,18 +419,9 @@ export default function FindAI() {
         ) : (
           <EmptyState
             title="No ranked tasks match this selection"
-            description="Published results will appear here once models have been evaluated for this selection. You can help fill the gap."
+            description="Try fewer filters or explore evaluations still collecting results."
             action={
               <>
-                {hasFilters && (
-                  <button
-                    type="button"
-                    className={s.secondaryButton}
-                    onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
-                  >
-                    Clear filters
-                  </button>
-                )}
                 <Link
                   className={s.primaryButton}
                   to={`/evaluate?${evaluationParams}`}
@@ -448,10 +441,7 @@ export default function FindAI() {
         )}
       </QueryState>
       {items.length > 0 && (
-        <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-neutral-500 dark:text-neutral-400">
-            Missing a task or language?
-          </span>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <Link
             className={`${s.textButton} !px-0`}
             to={createEvaluationLink(scope, task)}
