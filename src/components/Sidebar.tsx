@@ -9,7 +9,6 @@ import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -103,8 +102,7 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
           {secondaryNavigation.map(({ label, path, icon: Icon }) => <Link key={path} to={path} onClick={onCloseMobileMenu} className={linkClass(pathname === path)} aria-current={pathname === path ? "page" : undefined} title={expanded ? undefined : label}><Icon size={18} aria-hidden="true" />{expanded && label}</Link>)}
         </nav>
         <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
-          <div className={`mb-3 flex items-center ${expanded ? "justify-between gap-2 px-2" : "justify-center"}`}>
-            {expanded && <LanguageSwitcher variant="toggle" />}
+          <div className={`mb-3 flex items-center ${expanded ? "justify-end px-2" : "justify-center"}`}>
             <button type="button" onClick={() => setTheme(themes[(themes.indexOf(theme) + 1) % themes.length])} className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800" aria-label={`Theme: ${theme}. Switch theme.`} title={`Theme: ${theme}`}><ThemeIcon size={17} /></button>
           </div>
           {isAuthenticated ? <details className="group">
