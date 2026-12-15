@@ -117,10 +117,15 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await page.goto("/leaderboards");
   const all = page.getByRole("button", { name: "All", exact: true });
   const selector = page.getByRole("combobox", { name: "Evaluation", exact: true });
+  const back = page.getByRole("button", { name: "All evaluations", exact: true });
   const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI voting leaderboard` });
   const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
   await expect(all).toHaveAttribute("aria-pressed", "true");
-  await expect(selector).toHaveValue("");
+  await expect(selector).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Task", exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Input language", exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Output language", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Context", exact: true })).toBeVisible();
   await expect(blind.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(reference.getByText("Test model Beta", { exact: true })).toBeVisible();
   await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
@@ -128,10 +133,10 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await reference.getByRole("link", { name: "View leaderboard" }).click();
-  await expect(selector).toHaveValue(referenceAiEvaluationFixture.id);
+  await expect(back).toBeVisible();
   await expect(page.getByRole("button", { name: "AI voting", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText("Test model Beta");
-  await selector.selectOption({ label: "All evaluations" });
+  await back.click();
   await expect(blind).toBeVisible();
   await expect(reference).toBeVisible();
   await expect(page.getByText("Awaiting results", { exact: true })).toHaveCount(0);
@@ -139,7 +144,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
   await page.reload();
   await expect(all).toHaveAttribute("aria-pressed", "true");
-  await expect(selector).toHaveValue("");
+  await expect(selector).toHaveCount(0);
   await expect(blind).toBeVisible();
   await expect(reference).toBeVisible();
   const params = new URL(page.url()).searchParams;
@@ -193,7 +198,7 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(full.getByRole("table").getByRole("row")).toHaveCount(16);
 
   await navigate(page, "Leaderboards");
-  await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveValue("");
+  await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveCount(0);
   const previews = page.getByRole("region", { name: /, (AI voting|Human voting) leaderboard$/ });
   await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI voting leaderboard`);
   await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI voting leaderboard`);
