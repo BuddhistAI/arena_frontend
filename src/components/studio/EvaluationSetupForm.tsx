@@ -1,5 +1,5 @@
 import { supportsAiVoting } from "../../utils/openRouterModels";
-import { baseline } from "./baseline";
+import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -135,13 +135,9 @@ export default function EvaluationSetupForm({
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
-    evaluation?.configurations ?? (evaluation?.model_ids?.length ? evaluation.model_ids.map(baseline) : [baseline(), baseline()]),
+    evaluation?.configurations ?? evaluation?.model_ids.map(baseline) ?? [],
   );
   const configured = methods.includes("human") && !evaluation?.skill_url && (!locked || !!evaluation?.configurations);
-  const selected = cards.filter(c => c.model_id.trim()).map(c => ({
-    ...c, model_id: c.model_id.trim(), name: c.name.trim() || c.model_id.trim(),
-  }));
-  const models = configured ? [...new Set(selected.map(c => c.model_id))] : legacyModels;
   const modelCatalog = useQuery({
     queryKey: ["platform", "availableModels", currentUser?.id],
     queryFn: contributionsApi.availableModels,
@@ -149,6 +145,11 @@ export default function EvaluationSetupForm({
     staleTime: 5 * 60_000,
     retry: false,
   });
+  const selected = cards.map(card => ({
+    ...card,
+    name: card.name || participantName(card.model_id),
+  }));
+  const models = configured ? [...new Set(selected.map(c => c.model_id))] : legacyModels;
   const languages = [...DEFAULT_LANGUAGES];
   options.data?.languages.forEach((language) => {
     const index = languages.findIndex((item) => item.code === language.code);
@@ -253,9 +254,12 @@ export default function EvaluationSetupForm({
     }
     if (configured && !locked) {
       const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.prompt?.trim() || '', c.max_tokens, c.temperature]));
-      if ((selected.length && selected.length !== cards.length) || new Set(identities).size !== selected.length ||
-        cards.some(c => !c.model_id.trim() && (c.package_id || c.name || c.harness !== "direct-v1" || c.temperature || c.max_tokens !== 4096))) {
-        setLocalError("Enter an exact model ID for each card and choose at least two distinct configurations.");
+      if (selected.length === 1) {
+        setLocalError("Add a second participant or remove the model to save an empty draft.");
+        return;
+      }
+      if (new Set(identities).size !== selected.length) {
+        setLocalError("Each participant needs a different model or skill package.");
         return;
       }
     }
@@ -432,9 +436,8 @@ export default function EvaluationSetupForm({
         {needsModels && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
             {configured ? <>
-              <Configurations cards={cards} setCards={setCards} locked={locked} models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models} />
+              <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} loading={modelCatalog.isLoading} />
               {modelCatalog.isError && <p role="alert">Model catalogue unavailable. Refresh to retry.</p>}
-              {methods.includes("ai") && <p className={formStyles.hint}>AI voting uses the shared prompt and distinct models only. Packages and per-card settings apply to human battles.</p>}
             </> : <ModelPicker
               id="evaluation-models"
               label="Models to compare"

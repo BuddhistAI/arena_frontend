@@ -175,9 +175,9 @@ describe("Studio", () => {
     const user = userEvent.setup();
     page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
     await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
-    const inputs = screen.getAllByLabelText("Exact model ID");
-    await user.type(inputs[0], "test/alpha{Enter}");
-    await user.type(inputs[1], "test/beta{Enter}");
+    const picker = await screen.findByRole("combobox", { name: "Add a model" });
+    await user.type(picker, "test/alpha{Enter}");
+    await user.type(picker, "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
     await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
     await user.click(screen.getByRole("button", { name: "Save & add questions" }));
@@ -207,7 +207,7 @@ describe("Studio", () => {
     await user.click(screen.getByRole("button", { name: "Setup" }));
     expect(screen.getByLabelText("Evaluation name")).toHaveValue("Shared Buddhist questions");
     expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
-    expect(screen.getAllByLabelText("Exact model ID").map(input => (input as HTMLInputElement).value)).toEqual(["test/alpha","test/beta"]);
+    expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(expect.arrayContaining(["test/alpha", "test/beta"]));
   });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;
@@ -374,31 +374,50 @@ describe("reviewer assignment", () => {
   });
 });
 
-it("rejects renamed duplicates and permits reusing a pinned skill on a second model", async () => {
+it("adds raw and skilled participants from one picker and saves the battle names", async () => {
   auth.isAuthenticated = true;
-  vi.spyOn(contributionsApi,"packages").mockResolvedValue([{
-    id:"package-a",name:"Translator",digest:"1234567890abcdef",shared:true,provenance:{},manifest:[],
-  }]);
-  const create = vi.spyOn(contributionsApi,"createEvaluation").mockResolvedValue(managed);
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([
+    { id: "a", name: "Translator", digest: "1234567890abcdef", shared: true, provenance: {}, manifest: [] },
+    { id: "b", name: "Editor", digest: "abcdef1234567890", shared: false, provenance: {}, manifest: [] },
+  ]);
+  vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [
+    { id: "example/claude", name: "Claude", provider: "OpenRouter", released_at: "2026-01-01", prompt_price_per_million: "1", completion_price_per_million: "2" },
+    { id: "local/model", name: "Local model", provider: "Monlam", released_at: "2026-01-01", prompt_price_per_million: "1", completion_price_per_million: "2" },
+  ] });
+  const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
-  await user.type(screen.getByLabelText("Evaluation name"), "Human translations");
-  const cards = screen.getAllByRole("group",{name:/^Configuration [12]$/});
-  for (const card of cards) await user.type(within(card).getByLabelText("Exact model ID"),"example/claude{Enter}");
-  await user.type(within(cards[1]).getByLabelText("Display name"),"Translator A");
-  const save = screen.getByRole("button",{name:"Save & add questions"});
+  await user.type(screen.getByLabelText("Evaluation name"), "Translations");
+  const picker = await screen.findByRole("combobox", { name: "Add a model" });
+  expect(screen.queryByLabelText("Temperature")).toBeNull();
+  expect(screen.queryByLabelText("Display name")).toBeNull();
+  await user.type(picker, "claude{Enter}");
+  await user.type(picker, "claude{Enter}");
+  expect(picker).toHaveValue("");
+  const save = screen.getByRole("button", { name: "Save & add questions" });
   await user.click(save);
-  expect(await screen.findByText(/choose at least two distinct configurations/i)).toBeVisible();
+  expect(await screen.findByText(/each participant needs a different model/i)).toBeVisible();
   expect(create).not.toHaveBeenCalled();
-  await user.selectOptions(within(cards[1]).getByLabelText("Skill package"),"package-a");
-  await user.click(within(cards[1]).getByRole("button",{name:"Reuse with another model"}));
-  await user.type(screen.getAllByLabelText("Exact model ID")[2],"example/gemini{Enter}");
+  const skills = () => screen.getAllByRole("combobox", { name: "Skill package" });
+  await user.selectOptions(skills()[1], "a");
+  expect(screen.getByRole("heading", { name: "Claude + Translator" })).toBeVisible();
+  await user.type(picker, "local/model{Enter}");
+  await user.selectOptions(skills()[2], "a");
+  await user.type(picker, "claude{Enter}");
+  await user.selectOptions(skills()[3], "b");
+  expect(screen.getByRole("heading", { name: "Claude + Editor" })).toBeVisible();
+  await user.type(picker, "local/model{Enter}");
+  await user.click(screen.getByRole("button", { name: "Remove Local model" }));
   await user.click(save);
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
-  expect(create.mock.calls[0][0].configurations?.map(c => [c.model_id,c.package_id])).toEqual([
-    ["example/claude",null],["example/claude","package-a"],["example/gemini","package-a"],
+  expect(create.mock.calls[0][0].configurations?.map(c => [c.model_id, c.package_id, c.name])).toEqual([
+    ["example/claude", null, "Claude"],
+    ["example/claude", "a", "Claude + Translator"],
+    ["local/model", "a", "Local model + Translator"],
+    ["example/claude", "b", "Claude + Editor"],
   ]);
 });
+
 it("keeps exactly one evaluation tile selected with pointer and keyboard input", async () => {
   auth.isAuthenticated = true;
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);

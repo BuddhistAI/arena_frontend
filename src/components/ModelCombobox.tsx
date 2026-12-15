@@ -47,6 +47,7 @@ const ModelCombobox = ({ id, models, value, onChange }: ModelComboboxProps) => {
 
   const choose = (model: OpenRouterModel) => {
     onChange(model.id);
+    setQuery("");
     setOpen(false);
   };
 

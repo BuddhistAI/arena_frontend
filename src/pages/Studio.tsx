@@ -447,7 +447,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
           evaluation.methods.includes("ai")) &&
         (((evaluation.methods.includes("ai") ? evaluation.model_ids : evaluation.configurations ?? evaluation.model_ids)?.length || 0) < 2 ||
           (!evaluation.prompt && !evaluation.skill_url))
-          ? ["Save instructions and choose at least two configurations for human voting or two models for AI voting."]
+          ? ["Save instructions and choose at least two participants for human voting or two models for AI voting."]
           : []),
         ...(evaluation.methods.includes("ai") &&
         (!evaluation.judge_model_ids?.length || !evaluation.rubric)

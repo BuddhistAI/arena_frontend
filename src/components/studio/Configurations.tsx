@@ -1,5 +1,6 @@
 import ModelCombobox from "../ModelCombobox";
-import { baseline } from "./baseline";
+import { X } from "lucide-react";
+import { baseline, participantName } from "./baseline";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { contributionsApi as api } from "../../api/contributions";
@@ -30,9 +31,9 @@ export function PackageImporter({ onAdded }: { onAdded: (item: PackageVersion) =
   });
   return (
     <details className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
-      <summary className="cursor-pointer font-medium">Add a package version</summary>
+      <summary className="cursor-pointer font-medium">Import a skill package</summary>
       <div className="mt-4 space-y-4">
-        <p className={styles.hint}>Include SKILL.md and up to 99 additional UTF-8 files. ZIPs can use CLAUDE.md, AGENTS.md or INSTRUCTIONS.md as their sole entry point, normalized to SKILL.md (2 MiB total). Remove secrets and personal data. Check copyright and permission to send text to model providers. Package names and version hashes appear in results. Models may quote private text in their answers.</p>
+        <p className={styles.hint}>Upload a ZIP with SKILL.md, CLAUDE.md, AGENTS.md or INSTRUCTIONS.md as the main file. Include other context as Markdown, text, JSON, YAML or CSV files. Use up to 100 files and 2 MiB total. GitHub folders need SKILL.md. Remove secrets and personal data. Check copyright and permission to send text to model providers. Package names and version hashes appear in results. Models may quote private text in their answers.</p>
         <label className={styles.label}>Package name
           <input className={styles.input} value={name} maxLength={100} onChange={e => setName(e.target.value)} />
         </label>
@@ -48,7 +49,7 @@ export function PackageImporter({ onAdded }: { onAdded: (item: PackageVersion) =
         <button type="button" className={styles.secondary} disabled={upload.isPending || !name.trim() || !(file || github.trim())} onClick={() => upload.mutate()}>
           {upload.isPending ? "Validating…" : "Validate and save version"}
         </button>
-        <FormFeedback error={upload.error} success={upload.data && `Saved ${upload.data.name} · ${upload.data.digest.slice(0,12)}. Select it in a configuration below.`} />
+        <FormFeedback error={upload.error} success={upload.data && `Saved ${upload.data.name} · ${upload.data.digest.slice(0,12)}. Choose it on any model card.`} />
       </div>
     </details>
   );
@@ -59,77 +60,115 @@ interface Props {
   setCards: (cards: HumanConfiguration[]) => void;
   models?: OpenRouterModel[];
   locked: boolean;
+  loading: boolean;
 }
 
-export default function Configurations({ cards, setCards, models, locked }: Props) {
+export default function Configurations({ cards, setCards, models = [], locked, loading }: Props) {
   const { currentUser } = useAuth();
   const versions = useQuery({ queryKey: ["packages", currentUser?.id], queryFn: api.packages, retry: false });
-  const harnesses = useQuery({ queryKey: ["harnesses"], queryFn: api.harnesses, retry: false });
   const download = useMutation({ mutationFn: api.downloadPackage });
   const [added, setAdded] = useState<PackageVersion[]>([]);
   const packages = [...new Map([...added, ...(versions.data ?? [])].map(p => [p.id, p])).values()];
+  const catalogue = new Map(models.map(model => [model.id, model]));
+  function add(modelId: string) {
+    const model = catalogue.get(modelId);
+    if (!model || cards.length >= 20) return;
+    setCards([...cards, { ...baseline(modelId), name: participantName(model.name || modelId) }]);
+  }
+
   return (
-    <section aria-label="Human configurations" className="space-y-4">
-      <h3 className="font-semibold">Configurations to compare</h3>
-      <p className={styles.hint}>Choose at least two distinct setups. Direct API loads text resources without running scripts. Native modes send packages to isolated workers and allow read-only access.</p>
-      {!locked && <PackageImporter onAdded={p => setAdded([p, ...added])} />}
+    <section aria-label="Models to compare" className="space-y-4">
+      <div>
+        <h3 className="flex items-center justify-between gap-2 font-semibold">
+          Models to compare
+          <span className="text-sm font-normal text-neutral-600 dark:text-neutral-300">
+            {cards.length} / 20
+          </span>
+        </h3>
+        {!locked && (
+          <p className={styles.hint}>
+            Choose at least two participants. Pick the same model twice to compare it with and without a skill.
+          </p>
+        )}
+      </div>
+      {!locked && cards.length < 20 && (
+        <div>
+          <label className={styles.label} htmlFor="battle-model">Add a model</label>
+          {loading ? <p role="status">Loading models…</p> :
+            <ModelCombobox id="battle-model" models={models} value="" onChange={add} />}
+        </div>
+      )}
+      {!locked && <p role="status" className="sr-only">{cards.length} participants selected</p>}
       {versions.isError && <p role="alert">Could not load the package library.</p>}
       <FormFeedback error={download.error} />
-
-      {cards.map((card, index) => {
-        const change = (values: Partial<HumanConfiguration>) => setCards(cards.map((c,i) => i === index ? {...c,...values} : c));
-        const pkg = packages.find(p => p.id === card.package_id);
-        return (
-          <fieldset key={index} className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
-            <legend className="px-2 text-sm font-semibold">Configuration {index+1}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className={styles.label}>Display name
-                <input className={styles.input} disabled={locked} maxLength={180} value={card.name} placeholder={card.model_id || "Defaults to model ID"} onChange={e => change({name:e.target.value})} />
-              </label>
-              <div>
-                <label className={styles.label} htmlFor={`configuration-model-${index}`}>Exact model ID</label>
-                {locked ? <input className={styles.input} id={`configuration-model-${index}`} value={card.model_id} disabled/> :
-                  <ModelCombobox id={`configuration-model-${index}`} models={models ?? []} value={card.model_id} onChange={model_id=>change({model_id})}/>}
-                {card.model_id && !locked && <p className={styles.hint}>{card.model_id}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {cards.map((card, index) => {
+          const pkg = packages.find(p => p.id === card.package_id);
+          const model = catalogue.get(card.model_id);
+          const modelName = model?.name || card.model_id;
+          const title = card.name || participantName(modelName, pkg?.name);
+          const duplicate = cards.slice(0, index).some(other =>
+            other.model_id === card.model_id && other.harness === card.harness &&
+            other.prompt === card.prompt && other.max_tokens === card.max_tokens &&
+            other.temperature === card.temperature && other.package_id === card.package_id
+          );
+          function chooseSkill(id: string) {
+            const skill = packages.find(p => p.id === id);
+            setCards(cards.map((item, i) => i === index ? {
+              ...item, package_id: skill?.id ?? null, name: participantName(modelName, skill?.name),
+            } : item));
+          }
+          return (
+            <article key={index} aria-label={title}
+              className="min-w-0 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-900">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h4 className="font-semibold leading-snug [overflow-wrap:anywhere]">{title}</h4>
+                  <p className="mt-1 text-xs text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-300">
+                    {[model?.provider, card.model_id !== title ? card.model_id : null].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                {!locked && (
+                  <button type="button" aria-label={`Remove ${title}`}
+                    className="shrink-0 rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    onClick={() => setCards(cards.filter((_, i) => i !== index))}>
+                    <X size={18} aria-hidden />
+                  </button>
+                )}
               </div>
-              <label className={styles.label}>Harness
-                <select className={styles.input} disabled={locked} value={card.harness} onChange={e => change({harness:e.target.value})}>
-                  {[...new Set(["direct-v1",card.harness,...(harnesses.data ?? [])])].map(h => <option key={h} value={h}>{h === "direct-v1" ? "Direct API · v1" : h}</option>)}
-                </select>
-              </label>
-              <label className={styles.label}>Skill package
-                <select className={styles.input} disabled={locked} value={card.package_id ?? ""} onChange={e => change({package_id:e.target.value || null})}>
-                  <option value="">Baseline · no skill</option>
+              <label className="mt-3 block text-sm font-medium">
+                Skill package
+                <select className={styles.input + " mt-1.5 min-w-0 !text-sm"}
+                  disabled={locked} value={card.package_id ?? ""} onChange={e => chooseSkill(e.target.value)}>
+                  <option value="">Raw model · no skill</option>
                   {card.package_id && !pkg && <option value={card.package_id}>Pinned version {card.package_id.slice(0,8)}</option>}
-                  {packages.map(p => <option key={p.id} value={p.id}>{p.name} · {p.digest.slice(0,12)} · {p.shared ? "Shared" : "Private"}</option>)}
+                  {packages.map(p => {
+                    const unsupported = card.harness === "direct-v1" && p.manifest.some(file => file.role === "script");
+                    return (
+                      <option key={p.id} value={p.id} disabled={unsupported}>
+                        {p.name} · {p.digest.slice(0,8)}{unsupported ? " · contains scripts" : ""}
+                      </option>
+                    );
+                  })}
                 </select>
               </label>
-              <label className={styles.label + " sm:col-span-2"}>Additional instructions (optional)
-                <textarea className={styles.input} disabled={locked} rows={2} maxLength={4000} value={card.prompt ?? ""} onChange={e => change({prompt:e.target.value})} placeholder="Leave blank to use only the shared instructions" />
-              </label>
-              <label className={styles.label}>Temperature
-                <input type="number" min={0} max={2} step="any" disabled={locked} className={styles.input} value={card.temperature} onChange={e => change({temperature:Number(e.target.value)})} />
-              </label>
-              <label className={styles.label}>Maximum output tokens
-                <input type="number" min={256} max={16384} disabled={locked} className={styles.input} value={card.max_tokens || ""} onChange={e => change({max_tokens:Number(e.target.value)})} />
-              </label>
-            </div>
-            {pkg && card.harness === "direct-v1" && pkg.manifest.some(file => file.role === "script") &&
-              <p role="status" className={styles.hint}>Direct API cannot execute scripts. Select a text-only package or a supported isolated harness.</p>}
-            {pkg && <details className="my-2 break-words text-sm">
-              <summary className="cursor-pointer">{pkg.name} · {pkg.manifest.length} files</summary>
+              {duplicate && !locked && (
+                <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
+                  This participant is already selected. Choose a different skill or remove this card.
+                </p>
+              )}
+            {pkg && <details className="mt-2 break-words text-sm">
+              <summary className="cursor-pointer">Package details · {pkg.manifest.length} files</summary>
               {pkg.provenance.commit_sha && <p>Commit {pkg.provenance.commit_sha}</p>}
               <ul>{pkg.manifest.map(f => <li key={f.path}>{f.path} · {f.role} · {f.size} bytes</li>)}</ul>
               <button type="button" className={styles.quiet} onClick={() => download.mutate(pkg.id)}>Download this version</button>
             </details>}
-            {!locked && <div className="flex flex-wrap gap-2">
-              <button type="button" className={styles.quiet} disabled={cards.length >= 20} onClick={() => setCards([...cards,{...card,name:"",model_id:""}])}>Reuse with another model</button>
-              {cards.length > 2 && <button type="button" className={styles.quiet} onClick={() => setCards(cards.filter((_,i) => i !== index))}>Remove configuration {index+1}</button>}
-            </div>}
-          </fieldset>
-        );
-      })}
-      {!locked && <button type="button" className={styles.secondary} disabled={cards.length >= 20} onClick={() => setCards([...cards,baseline()])}>Add configuration</button>}
+
+            </article>
+          );
+        })}
+      </div>
+      {!locked && <PackageImporter onAdded={p => setAdded(current => [p, ...current])} />}
     </section>
   );
 }
