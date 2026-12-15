@@ -103,14 +103,12 @@ function ParticipationAction({
       </Link>
     );
   if (method === "ai")
-    return (
+    return evaluation.can_manage ? null : (
       <Link
         className={s.primaryButton}
-        to={evaluationLink("/studio", evaluation.id, {
-          action: evaluation.can_manage ? "run" : "contribute",
-        })}
+        to={evaluationLink("/studio", evaluation.id, { action: "contribute" })}
       >
-        {evaluation.can_manage ? "Run AI votes" : "Contribute a test case"}
+        Contribute a test case
       </Link>
     );
   if (method === "script" && evaluation.benchmark_id)
