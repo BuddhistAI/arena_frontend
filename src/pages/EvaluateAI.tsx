@@ -26,6 +26,7 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
+import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatasetDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import { Pagination } from "../components/platform/Pagination";
 import { ReadMoreText } from "../components/platform/ReadMoreText";
@@ -206,6 +207,9 @@ function EvaluationCard({
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
         <ParticipationAction evaluation={evaluation} method={method} />
+        {method === "script" && evaluation.benchmark_id && (
+          <BenchmarkDatasetDownload evaluation={evaluation} />
+        )}
         {evaluation.can_view_results && (
           <Link
             className={`${s.textButton} !px-3`}

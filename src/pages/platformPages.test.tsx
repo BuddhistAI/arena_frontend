@@ -9,6 +9,8 @@ import EvaluateAI from "./EvaluateAI";
 import PlatformLeaderboards from "./PlatformLeaderboards";
 import { compareEvaluationResults } from "../components/platform/platformUtils";
 import { platformApi } from "../api/platform";
+import { apiUrl, challengeApi } from "../api/challenge";
+import type { Challenge } from "../types/challenge";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 import {
   blindAiEvaluationFixture,
@@ -178,6 +180,42 @@ it("keeps all three evaluation methods visible and changes the requested method"
   expect(screen.getByRole("button", { name: /^AI voting/ })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /^Script scoring/ }));
   await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "script" }), expect.any(AbortSignal), false));
+});
+
+describe("Evaluate AI dataset download", () => {
+  const path = "/challenges/test-benchmark/download/dataset";
+  const name = `Download dataset for ${evaluationFixture.name}`;
+  const benchmark = (dataset_download_url: string | null) =>
+    vi.spyOn(challengeApi, "getChallenges").mockResolvedValue({
+      data: [{ id: "test-benchmark", dataset_download_url } as Challenge], message: "", success: true,
+    });
+
+  it("links each script scoring card to its benchmark's dataset", async () => {
+    benchmark(path);
+    page(<EvaluateAI />, "/evaluate?method=script");
+    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", apiUrl(path));
+  });
+
+  it("is not shown for voting methods", async () => {
+    const list = benchmark(path);
+    page(<EvaluateAI />, "/evaluate?method=human");
+    expect(await screen.findByText(evaluationFixture.name)).toBeVisible();
+    expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the dataset is not built yet", null, evaluationFixture],
+    ["only assigned reviewers may take part", path, { ...evaluationFixture, participant_access: "team" as const }],
+  ])("is not shown when %s", async (_, url, evaluation) => {
+    const list = benchmark(url);
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluation], total: 1 });
+    page(<EvaluateAI />, "/evaluate?method=script");
+    expect(await screen.findByText(evaluation.name)).toBeVisible();
+    await waitFor(() => expect(list).toHaveBeenCalled());
+    await list.mock.results[0].value;
+    expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+  });
 });
 
 describe("Evaluate AI opened for one evaluation", () => {
