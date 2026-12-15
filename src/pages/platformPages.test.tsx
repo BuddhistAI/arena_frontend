@@ -451,7 +451,7 @@ describe("all leaderboards", () => {
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
 
     await user.click(within(screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` })).getByRole("link", { name: "View leaderboard" }));
-    await user.click(screen.getByRole("button", { name: "All", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^All$/ }));
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]));
     expect(await screen.findByText("Human-choice model", { exact: true })).toBeVisible();
