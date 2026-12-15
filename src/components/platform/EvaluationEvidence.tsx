@@ -1,3 +1,4 @@
+import { BenchmarkDatasetDownload } from "./BenchmarkDatasetDownload";
 import { caseLabel } from "./platformUtils";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -11,7 +12,7 @@ import { platformStyles as s } from "./platformStyles";
 import { evaluationLink } from "./platformUtils";
 
 type Case = {
-  id: string; input: string; topic?: string | null; source_title?: string | null;
+  id: string; input: unknown; topic?: string | null; source_title?: string | null;
   source_page_start?: number | null; source_page_end?: number | null;
   translation_reviewed?: boolean | null;
 };
@@ -44,13 +45,32 @@ function useEvidence<T>(id: string, method: EvaluationMethod, runId: string | nu
     gcTime: 0, staleTime: 0, retry: false,
   });
 }
+function exampleText(input: unknown): string {
+  if (typeof input === "string") return input;
+  if (input == null) return "No text preview available.";
+  if (Array.isArray(input)) return input.map(exampleText).join("\n");
+  if (typeof input !== "object") return String(input);
+  return Object.entries(input).map(([key, value]) => {
+    if (key === "audio_len" && typeof value === "number") return `Audio length · ${value} s`;
+    const label = key.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+    return `${label} · ${exampleText(value)}`;
+  }).join("\n");
+}
+
 function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Evaluation; method:EvaluationMethod; runId?:string|null}) {
   const [expanded,setExpanded] = useState(false);
   const detail = useEvidence<Detail>(evaluation.id,method,runId,{case_id:item.id},expanded);
+  const preview = <span className="mt-2 block whitespace-pre-wrap [overflow-wrap:anywhere] font-medium">{exampleText(item.input)}</span>;
+  if (method !== "ai" && !item.source_title) return (
+    <article className={`${s.card} p-4`}>
+      <span className={`${s.muted} break-all`}>{item.id}{item.topic && ` · ${item.topic}`}</span>
+      {preview}
+    </article>
+  );
   return <article className={`${s.card} p-4`}>
     <button type="button" className="w-full text-left" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
       <span className="flex flex-wrap gap-2 text-xs text-neutral-500"><span>{item.id}</span>{item.topic && <span className={s.pill}>{item.topic}</span>}</span>
-      <span className="mt-2 block whitespace-pre-wrap break-words font-medium">{item.input}</span>
+      {preview}
       <span className="mt-2 block text-sm text-primary-700 dark:text-primary-300">{expanded ? "Hide details" : "View details"}</span>
     </button>
     {expanded && <div className="mt-4 border-t border-neutral-200 pt-4 dark:border-neutral-700">
@@ -90,15 +110,26 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
   const label=caseLabel(evaluation);
   const query=useEvidence<Evidence>(evaluation.id,method,runId,{limit:"25",offset:String(page*25),q,topic});
   const data=query.data;
+  const download = method === "script" && evaluation.benchmark_id && evaluation.participant_access === "public"
+    ? <BenchmarkDatasetDownload evaluation={evaluation} /> : null;
+  if (tab === "questions" && data && !data.case_count) {
+    return <section className="space-y-3">
+      <h2 className="text-xl font-semibold">{label}</h2>
+      <p className={s.muted}>No {label.toLowerCase()} are available to preview here.</p>
+      {download}
+    </section>;
+  }
   return <QueryState loading={query.isLoading || auth.isLoading} error={query.error} onRetry={()=>void query.refetch()}>
     {data && (tab==="questions" ? <section className="space-y-4">
       <h2 className="text-xl font-semibold">{label} ({data.case_count})</h2>
+      {download}
       <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
         <p className="flex items-center gap-2 font-semibold"><ShieldCheck size={19} aria-hidden="true"/> Benchmark integrity</p>
-        <p className="mt-2 text-sm leading-6">{data.full_access ? "You can view the full available test set." : `Showing ${data.sample_count} public samples of ${data.case_count}. Sign in to explore the full available benchmark.`} Access controls discourage bulk collection, but cannot guarantee that data will not be used for AI training.</p>
-        {!auth.isAuthenticated && !data.full_access && data.case_count>data.sample_count && <button type="button" className={`${s.primaryButton} mt-3`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count} {label.toLowerCase()}</button>}
+        <p className="mt-2 text-sm leading-6">{data.full_access ? "You can view the full available test set." : data.sample_count ? `Showing ${data.sample_count} public samples of ${data.case_count}.` : "No public preview is available for this evaluation."} Access controls discourage bulk collection, but cannot guarantee that data will not be used for AI training.</p>
+        {!auth.isAuthenticated && evaluation.status === "published" && !data.full_access && data.case_count>data.sample_count && <button type="button" className={`${s.primaryButton} mt-3`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count} {label.toLowerCase()}</button>}
         {auth.isAuthenticated && !data.full_access && <p className="mt-2 text-sm">Full material access is restricted for this evaluation.</p>}
       </div>
+      {(data.full_access || data.sample_count > 0) && <>
       <div className="flex flex-wrap gap-3">
         <input type="search" aria-label={`Search ${label.toLowerCase()}`} className={`${s.input} flex-1`} value={q} placeholder={`Search ${label.toLowerCase()}`} onChange={e=>{setQ(e.target.value);setPage(0);}}/>
         {data.topics.length>0 && <select className={`${s.input} !w-auto max-w-full`} aria-label="Topic" value={topic} onChange={e=>{setTopic(e.target.value);setPage(0);}}><option value="">All topics</option>{data.topics.map(t=><option key={t}>{t}</option>)}</select>}
@@ -106,7 +137,8 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
       {data.items.map(item=><CaseCard key={item.id} item={item} evaluation={evaluation} method={method} runId={data.run_id ?? runId}/>)}
       {!data.items.length && <p className={s.muted}>No matching {label.toLowerCase()} available.</p>}
       {data.total>25 && <div className="flex items-center gap-3"><button className={s.secondaryButton} disabled={page===0} onClick={()=>setPage(page-1)}>Previous</button><span className="text-sm">Page {page+1} of {Math.ceil(data.total/25)}</span><button className={s.secondaryButton} disabled={(page+1)*25>=data.total} onClick={()=>setPage(page+1)}>Next</button></div>}
-      <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or add an example</Link>
+      </>}
+      {evaluation.status === "published" && <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or add an example</Link>}
     </section> : <section className={`${s.card} space-y-4 p-5`}>
       <h2 className="text-xl font-semibold">Methodology</h2>
       <p className="text-sm">{evaluation.description}</p>

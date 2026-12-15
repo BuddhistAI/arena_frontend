@@ -589,7 +589,7 @@ export default function PlatformLeaderboards() {
             }
           >
             <Users size={17} aria-hidden="true" />
-            Evaluate AI
+            Evaluate AIs
           </Link>
         }
       />

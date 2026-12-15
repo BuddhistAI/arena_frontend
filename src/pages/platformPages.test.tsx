@@ -931,6 +931,24 @@ describe("remembered language selection", () => {
 });
 
 describe("benchmark evidence navigation", () => {
+  it.each([true, false])("opens script inputs and links the dataset (inline samples %s)", async (inline) => {
+    mockOverview([{ ...evaluationFixture, methods: ["script"], best_value: null,
+      top_performing: { ...evaluationFixture.top_performing!, method: "script" } }]);
+    const path = "/challenges/test-benchmark/download/dataset";
+    vi.spyOn(challengeApi, "getChallenges").mockResolvedValue({
+      data: [{ id: "test-benchmark", dataset_download_url: path } as Challenge], message: "", success: true,
+    });
+    const items = inline ? [{ id: "clip1", input: { domain: "Teaching", audio_len: 11 } }] : [];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      items, total: items.length, case_count: items.length, topics: [], sample_count: items.length, full_access: false,
+    }))));
+    const user = userEvent.setup();
+    page(<PlatformLeaderboards />, "/leaderboards");
+    await user.click(await screen.findByRole("button", { name: /^Examples/ }));
+    expect(await screen.findByRole("link", { name: /Download dataset/ })).toHaveAttribute("href", apiUrl(path));
+    expect(screen.getByText(inline ? /Audio length · 11 s/ : /No examples are available/)).toBeVisible();
+  });
+
   it("opens the questions tab from the evaluation card and shows only the returned public sample", async () => {
     mockOverview();
     const user = userEvent.setup();

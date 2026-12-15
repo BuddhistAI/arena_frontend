@@ -18,8 +18,8 @@ interface SidebarProps {
 }
 
 const primaryNavigation = [
-  { label: "Find AI", path: "/find", icon: Search, matches: (path: string) => path === "/" || path === "/find" },
-  { label: "Evaluate AI", path: "/evaluate", icon: Vote, matches: (path: string) => ["/evaluate", "/arena", "/benchmark_eval", "/benchmarks"].includes(path) },
+  { label: "Find the best AI", path: "/find", icon: Search, matches: (path: string) => path === "/" || path === "/find" },
+  { label: "Evaluate AIs", path: "/evaluate", icon: Vote, matches: (path: string) => ["/evaluate", "/arena", "/benchmark_eval", "/benchmarks"].includes(path) },
   { label: "Leaderboards", path: "/leaderboards", icon: BarChart3, matches: (path: string) => path.startsWith("/leaderboard") },
   { label: "Studio", path: "/studio", icon: FlaskConical, matches: (path: string) => path.startsWith("/studio") || path.startsWith("/admin") || path.startsWith("/submit/") },
   { label: "Resources", path: "/resources", icon: Library, matches: (path: string) => path === "/resources" || path === "/directory" },
@@ -71,13 +71,12 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
   return (
     <aside ref={panel} id="app-sidebar" aria-label="Application navigation"
       className={`fixed inset-y-0 left-0 z-40 ${expanded ? "w-64" : "w-16"} ${isMobileMenuOpen ? "flex" : "hidden lg:flex"} flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 transition-[width] duration-200`}>
-      <div className={`flex min-h-24 items-center ${expanded ? "justify-between px-5" : "justify-center px-2"}`}>
-        <Link to="/find" onClick={onCloseMobileMenu} className="flex min-w-0 items-center gap-3" aria-label="BuddhistAI home">
-          <img src="/logo.png" alt="" className={`${expanded ? "h-10 w-10" : "h-9 w-9"} object-contain dark:invert`} />
-          {expanded && <span className="text-lg font-semibold leading-tight tracking-tight text-neutral-900 dark:text-white">BuddhistAI</span>}
+      <div className={`relative shrink-0 ${expanded ? "px-4 py-2" : "px-2 py-4"}`}>
+        <Link to="/find" onClick={onCloseMobileMenu} className="block w-full" aria-label="BuddhistAI home">
+          <img src="/logo.png" alt="" width="400" height="400" className="h-auto w-full object-contain dark:invert" />
         </Link>
-        {expanded && <button type="button" onClick={onCloseMobileMenu} className="p-2 lg:hidden text-neutral-500" aria-label="Close navigation"><X size={20} /></button>}
-        {expanded && onToggle && <button type="button" onClick={onToggle} className="hidden p-1 lg:block text-neutral-400 hover:text-neutral-800 dark:hover:text-white" aria-label="Collapse navigation"><ChevronLeft size={16} /></button>}
+        {expanded && <button type="button" onClick={onCloseMobileMenu} className="absolute right-1 top-1 p-2 lg:hidden text-neutral-500" aria-label="Close navigation"><X size={20} /></button>}
+        {expanded && onToggle && <button type="button" onClick={onToggle} className="absolute right-1 top-1 hidden p-2 lg:block text-neutral-500 hover:text-neutral-800 dark:hover:text-white" aria-label="Collapse navigation"><ChevronLeft size={16} /></button>}
       </div>
       {!expanded && onToggle && <button type="button" onClick={onToggle} className="mx-auto mb-3 p-2 text-neutral-500" aria-label="Expand navigation"><ChevronRight size={16} /></button>}
       <div className={`flex-1 overflow-y-auto ${expanded ? "px-4" : "px-1"}`}>

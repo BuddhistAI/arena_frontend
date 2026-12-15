@@ -304,7 +304,7 @@ export default function EvaluateAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Evaluate AI"
+        title="Evaluate AIs"
         description="Help find the best AI for Buddhist tasks."
         action={
           <Link
