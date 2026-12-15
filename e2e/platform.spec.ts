@@ -107,6 +107,8 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
       const limit = Number(url.searchParams.get("limit") || 50);
       return route.fulfill({ json: { items: items.slice(offset, offset + limit), total: items.length } });
     }
+    const evidence = overviewEvaluationsFixture.find(item => path === `/platform/evaluations/${item.id}/evidence`);
+    if (evidence) return route.fulfill({json: {items:[{id:"sample",input:"A public sample question",topic:"logic"}],total:1,case_count:50,topics:["logic"],full_access:false,sample_count:1,references_available:true}});
     const evaluation = overviewEvaluationsFixture.find(item => path === `/platform/evaluations/${item.id}`);
     if (evaluation) return route.fulfill({ json: evaluation });
     const board = Object.values(overviewLeaderboardsFixture).find(item => path === `/platform/evaluations/${item.evaluation_id}/leaderboard` && item.method === method);
@@ -130,6 +132,23 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(reference.getByText("Test model Beta", { exact: true })).toBeVisible();
   await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/leaderboards$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+  await blind.getByRole("button", {name:/^Questions/}).click();
+  await expect(blind.getByText("A public sample question")).toBeVisible();
+  await expect(reference).toBeVisible();
+  await expect(blind.getByRole("button",{name:"Sign in to view all 50 questions"})).toBeVisible();
+  await expect(back).toHaveCount(0);
+  await page.reload();
+  await expect(blind.getByText("A public sample question")).toBeVisible();
+  await expect(reference).toBeVisible();
+  await blind.getByRole("button",{name:"Methodology",exact:true}).click();
+  await expect(blind.getByRole("heading",{name:"Methodology",exact:true})).toBeVisible();
+  await expect(reference).toBeVisible();
+  await blind.getByRole("button",{name:"Leaderboard",exact:true}).click();
+  await blind.getByRole("button",{name:"Show all models"}).click();
+  await expect(blind.getByRole("table")).toBeVisible();
+  await expect(reference).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await reference.getByRole("link", { name: "View leaderboard" }).click();

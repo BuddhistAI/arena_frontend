@@ -23,7 +23,7 @@ import {
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
-import { caseLabel } from "../components/platform/EvaluationEvidence";
+import { EvaluationCardTabs, InlineLeaderboard } from "../components/platform/EvaluationCardTabs";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
@@ -222,7 +222,8 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           <span className={s.pill}>Team results</span>
         )}
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <EvaluationCardTabs evaluation={evaluation} method={method}>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <RecommendationCard
           recommendation={recommendation}
           evaluation={evaluation}
@@ -256,7 +257,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
               </span>
             )}
         </div>
-        <Link className={`${s.textButton} !px-3 !py-2`} to={evaluationLink("/leaderboards", evaluation.id, {method, tab:"questions"})}>View {caseLabel(evaluation).toLowerCase()}</Link>
+        <InlineLeaderboard evaluation={evaluation} method={method} />
         <Link
           className={`${s.textButton} !px-3 !py-2`}
           to={evaluationLink("/leaderboards", evaluation.id, { method })}
@@ -277,6 +278,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           </p>
         </details>
       )}
+      </EvaluationCardTabs>
     </article>
   );
 }

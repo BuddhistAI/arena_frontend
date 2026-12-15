@@ -510,6 +510,8 @@ export default function PlatformLeaderboards() {
   const methodAvailable = method !== "all" && (selected?.methods.includes(method) ?? false);
   const runId = requestedId && method === "ai" ? params.get("run_id") : null;
   const tab = params.get("tab") === "questions" ? "questions" : params.get("tab") === "methodology" ? "methodology" : "leaderboard";
+  // Previously shared question/methodology links now open their card in the catalog.
+  const inlineEvidenceLink = Boolean(requestedId && tab !== "leaderboard" && !runId);
   const evidenceMethod = method === "all" ? selected?.result_summary?.method ?? selected?.methods[0] ?? "human" : method;
   const leaderboard = usePlatformLeaderboard(
     selected?.id ?? null,
@@ -610,7 +612,7 @@ export default function PlatformLeaderboards() {
               value={task}
               onChange={(event) =>
                 updateParams(
-                  { task: event.target.value, evaluation: null, run_id: null, tab: null },
+                  { task: event.target.value, evaluation: null, run_id: null, tab: null, card: null, card_method: null, card_tab: null },
                   true,
                 )
               }
@@ -631,7 +633,7 @@ export default function PlatformLeaderboards() {
         onChange={(next) => {
           rememberLanguageChange(scope, next);
           const updated = applyScopeToParams(params, next);
-          for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab"])
+          for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab"])
             updated.delete(key);
           setParams(updated, { replace: true });
         }}
@@ -643,7 +645,7 @@ export default function PlatformLeaderboards() {
           onClick={() => {
             clearRememberedLanguages();
             const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
-            for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab"])
+            for (const key of ["evaluation", "sort", "order", "search", "run_id", "tab", "card", "card_method", "card_tab"])
               updated.delete(key);
             setParams(updated, { replace: true });
           }}
@@ -651,7 +653,7 @@ export default function PlatformLeaderboards() {
           Clear language and context filters
         </button>
       )}
-      {requestedId && (
+      {requestedId && !inlineEvidenceLink && (
         <button
           type="button"
           className={`${s.textButton} mb-4 !px-0`}
@@ -671,7 +673,7 @@ export default function PlatformLeaderboards() {
           )
         }
       />
-      {selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
+      {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
         <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
         <div className="flex flex-wrap gap-2 border-b border-neutral-200 pb-2 dark:border-neutral-700" role="group" aria-label="Evaluation details">
           {(["leaderboard","questions","methodology"] as const).map(choice => <button key={choice} type="button" aria-pressed={tab===choice} className={tab===choice ? s.primaryButton : s.textButton} onClick={()=>updateParams({tab:choice==="leaderboard"?null:choice},true)}>{choice==="leaderboard"?"Leaderboard":choice==="questions"?`${caseLabel(selected)}${(leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count) != null ? ` (${leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count})` : ""}`:"Methodology"}</button>)}
@@ -693,7 +695,7 @@ export default function PlatformLeaderboards() {
           if (requestedId) void requestedEvaluation.refetch();
         }}
       >
-        {!requestedId ? (
+        {!requestedId || (inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable)) ? (
           <>
             <AllEvaluationsOverview evaluations={items} scope={scope} task={task} method={method} />
             {evaluations.hasNextPage && (
