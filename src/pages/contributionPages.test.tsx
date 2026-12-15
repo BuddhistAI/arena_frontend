@@ -565,3 +565,10 @@ it("lets a creator add a task or return to the previous evaluation task", async 
   await user.click(screen.getByRole("button", { name: "Choose existing" }));
   expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");
 });
+
+it("opens a blank task field directly from discovery", async () => {
+  auth.isAuthenticated = true;
+  page(<EvaluationSetupForm preset={new URLSearchParams("new_task=1")} onSaved={vi.fn()} />);
+  expect(screen.getByRole("textbox", {name:"Task"})).toHaveValue("");
+  expect(screen.getByRole("button", {name:"Choose existing"})).toBeVisible();
+});

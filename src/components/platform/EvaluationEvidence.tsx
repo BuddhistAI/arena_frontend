@@ -3,7 +3,7 @@ import { caseLabel } from "./platformUtils";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
 import { useAuth } from "../../auth/use-auth-hook";
 import { arenaRequest } from "../../api/arenaRequest";
 import type { Evaluation, EvaluationMethod } from "../../types/platform";
@@ -50,29 +50,58 @@ function exampleText(input: unknown): string {
   if (input == null) return "No text preview available.";
   if (Array.isArray(input)) return input.map(exampleText).join("\n");
   if (typeof input !== "object") return String(input);
-  return Object.entries(input).map(([key, value]) => {
+  const fields = Object.entries(input);
+  const domain = fields.find(([key]) => key === "domain")?.[1];
+  return fields.filter(([key, value]) =>
+    key !== "subset" || typeof value !== "string" || typeof domain !== "string" ||
+    value.replace(/_/g, " ").toLowerCase() !== domain.toLowerCase()
+  ).map(([key, value]) => {
     if (key === "audio_len" && typeof value === "number") return `Audio length · ${value} s`;
     const label = key.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
     return `${label} · ${exampleText(value)}`;
   }).join("\n");
 }
 
+function AnswerComparison({ answers }: { answers: Detail["answers"] }) {
+  const [left, setLeft] = useState(0);
+  const [right, setRight] = useState(1);
+  return <details className="mt-4">
+    <summary className="cursor-pointer font-medium">{answers.length === 1 ? "Model answer" : `Compare answers (${answers.length})`}</summary>
+    <div className="mt-3 grid gap-3 md:grid-cols-2">
+      {[left, right].map((index, side) => answers[index] && <section key={side} className="min-w-0 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+        {answers.length > 2 ? <select className={s.input} aria-label={`Model ${side + 1}`} value={index}
+          onChange={event => (side ? setRight : setLeft)(Number(event.target.value))}>
+          {answers.map((answer, i) => <option key={i} value={i} disabled={i === (side ? left : right)}>{answer.model_id}</option>)}
+        </select> : <h4 className="break-all text-sm font-medium">{answers[index].model_id}</h4>}
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{answers[index].output || "No visible answer recorded."}</p>
+      </section>)}
+    </div>
+  </details>;
+}
+
 function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Evaluation; method:EvaluationMethod; runId?:string|null}) {
   const [expanded,setExpanded] = useState(false);
   const detail = useEvidence<Detail>(evaluation.id,method,runId,{case_id:item.id},expanded);
-  const preview = <span className="mt-2 block whitespace-pre-wrap [overflow-wrap:anywhere] font-medium">{exampleText(item.input)}</span>;
-  if (method !== "ai" && !item.source_title) return (
-    <article className={`${s.card} p-4`}>
-      <span className={`${s.muted} break-all`}>{item.id}{item.topic && ` · ${item.topic}`}</span>
-      {preview}
-    </article>
-  );
-  return <article className={`${s.card} p-4`}>
-    <button type="button" className="w-full text-left" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-      <span className="flex flex-wrap gap-2 text-xs text-neutral-500"><span>{item.id}</span>{item.topic && <span className={s.pill}>{item.topic}</span>}</span>
-      {preview}
-      <span className="mt-2 block text-sm text-primary-700 dark:text-primary-300">{expanded ? "Hide details" : "View details"}</span>
-    </button>
+  const text = exampleText(item.input);
+  const long = text.length > 320 || text.split("\n").length > 6;
+  const [showAll, setShowAll] = useState(false);
+  return <article className={`${s.card} min-w-0 p-3 sm:p-4`}>
+    {item.topic && <span className={s.pill}>{item.topic}</span>}
+    <p className="whitespace-pre-wrap [overflow-wrap:anywhere] font-medium">
+      {long && !showAll ? text.split("\n").slice(0,6).join("\n").slice(0,320) + "…" : text}
+    </p>
+    {long && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+      {showAll ? "Show less" : "Read full input"}
+    </button>}
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {(method === "ai" || item.source_title) && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+        {expanded ? "Hide details" : method === "ai" ? "Answers and judging" : "View source"}
+      </button>}
+      <details className="mt-2 min-w-0 text-xs text-neutral-600 dark:text-neutral-300">
+        <summary className="cursor-pointer">Input ID</summary>
+        <code className="break-all">{item.id}</code>
+      </details>
+    </div>
     {expanded && <div className="mt-4 border-t border-neutral-200 pt-4 dark:border-neutral-700">
       <QueryState loading={detail.isLoading} error={detail.error} onRetry={()=>void detail.refetch()}>
         {detail.data && <>
@@ -82,13 +111,7 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
             {detail.data.translation_reviewed===false && <p className="mt-2 text-xs text-neutral-500">AI-assisted translation; specialist review pending.</p>}
           </section>}
           {detail.data.source_title && <p className="mt-3 break-words text-xs text-neutral-500">Source: {detail.data.source_title}{detail.data.source_page_start != null && ` · PDF page ${detail.data.source_page_start}${detail.data.source_page_end && detail.data.source_page_end!==detail.data.source_page_start ? "–"+detail.data.source_page_end : ""}`}</p>}
-          {detail.data.answers.length>0 && <details className="mt-4">
-            <summary className="cursor-pointer font-medium">Model answers ({detail.data.answers.length})</summary>
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">{detail.data.answers.map(a=><section key={a.model_id} className="min-w-0 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-              <h4 className="break-all text-sm font-medium">{a.model_id}</h4>
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{a.output || "No visible answer recorded."}</p>
-            </section>)}</div>
-          </details>}
+          {detail.data.answers.length > 0 && <AnswerComparison answers={detail.data.answers} />}
           {detail.data.comparisons.length>0 && <details className="mt-4">
             <summary className="cursor-pointer font-medium">AI judgments ({detail.data.comparisons.length})</summary>
             <div className="mt-3 space-y-3">{detail.data.comparisons.map(c=><section key={c.id} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
@@ -102,13 +125,73 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
     </div>}
   </article>;
 }
+const batchSize = 3;
+
+function ExampleReader({ evaluation, method, runId, initial }: {
+  evaluation: Evaluation;
+  method: EvaluationMethod;
+  runId?: string | null;
+  initial: Evidence;
+}) {
+  const label = caseLabel(evaluation).toLowerCase();
+  const singular = label.slice(0, -1);
+  const [index, setIndex] = useState(0);
+  const [q, setQ] = useState("");
+  const [topic, setTopic] = useState("");
+  const offset = index - index % batchSize;
+  const filtered = Boolean(q || topic);
+  const useInitial = !filtered && offset === 0;
+  const query = useEvidence<Evidence>(evaluation.id, method, runId,
+    {limit: String(batchSize), offset: String(offset), q, topic}, !useInitial);
+  const data = useInitial ? initial : query.data;
+  const item = data?.items[index - offset];
+  const total = data?.total ?? 0;
+  return <>
+    {initial.total > batchSize && <details className="text-sm">
+      <summary className="cursor-pointer py-1 font-medium">Search {label}{filtered && " · Filtered"}</summary>
+      <form className="mt-2 flex flex-wrap gap-2" onSubmit={event => {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        setQ(String(fields.get("q") ?? "").trim());
+        setTopic(String(fields.get("topic") ?? ""));
+        setIndex(0);
+      }} onReset={() => { setQ(""); setTopic(""); setIndex(0); }}>
+        <input name="q" type="search" maxLength={300} aria-label={`Search ${label}`} className={`${s.input} flex-1 basis-48`} placeholder={`Search ${label}`} />
+        {initial.topics.length > 0 && <select name="topic" className={`${s.input} !w-auto max-w-full`} aria-label="Topic">
+          <option value="">All topics</option>{initial.topics.map(t => <option key={t}>{t}</option>)}
+        </select>}
+        <button className={s.primaryButton}>Search</button>
+        {filtered && <button type="reset" className={s.textButton}>Clear</button>}
+      </form>
+    </details>}
+    <div className="flex items-center justify-between gap-1">
+      <span role="status" className="text-sm font-medium">
+        {item ? `${singular === "example" ? "Example" : "Question"} ${(index+1).toLocaleString()} of ${total.toLocaleString()}` : data ? "No matches" : ""}
+      </span>
+      {initial.total > 1 && <div className="flex gap-1">
+        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={`Previous ${singular}`} disabled={!index || query.isLoading} onClick={() => setIndex(index-1)}><ChevronLeft size={18}/></button>
+        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={`Next ${singular}`} disabled={index+1 >= total} onClick={() => setIndex(index+1)}><ChevronRight size={18}/></button>
+      </div>}
+    </div>
+    <QueryState loading={!useInitial && query.isLoading} error={useInitial ? null : query.error} onRetry={() => void query.refetch()}>
+      {item && <CaseCard key={item.id} item={item} evaluation={evaluation} method={method} runId={data?.run_id ?? runId}/>}
+      {total > 10 && <form className="flex flex-wrap items-center gap-2 text-sm" onSubmit={event => {
+        event.preventDefault();
+        const position = Number(new FormData(event.currentTarget).get("position"));
+        setIndex(position - 1);
+        event.currentTarget.reset();
+      }}>
+        <label>Jump to {singular} <input name="position" className={`${s.input} !w-24`} type="number" required min={1} max={total}/></label>
+        <button className={s.secondaryButton}>Go</button>
+      </form>}
+    </QueryState>
+  </>;
+}
+
 export default function EvaluationEvidence({evaluation,method,runId,tab}: {evaluation:Evaluation;method:EvaluationMethod;runId?:string|null;tab:"questions"|"methodology"}) {
   const auth=useAuth();
-  const [q,setQ]=useState("");
-  const [topic,setTopic]=useState("");
-  const [page,setPage]=useState(0);
   const label=caseLabel(evaluation);
-  const query=useEvidence<Evidence>(evaluation.id,method,runId,{limit:"25",offset:String(page*25),q,topic});
+  const query=useEvidence<Evidence>(evaluation.id,method,runId,{limit:String(batchSize),offset:"0"});
   const data=query.data;
   const download = method === "script" && evaluation.benchmark_id && evaluation.participant_access === "public"
     ? <BenchmarkDatasetDownload evaluation={evaluation} /> : null;
@@ -121,26 +204,17 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
   }
   return <QueryState loading={query.isLoading || auth.isLoading} error={query.error} onRetry={()=>void query.refetch()}>
     {data && (tab==="questions" ? <section className="space-y-4">
-      <h2 className="text-xl font-semibold">{label} ({data.case_count})</h2>
+      <h2 className="sr-only">{label} ({data.case_count})</h2>
+      {data.items.length > 0 ? <ExampleReader key={`${evaluation.id}:${method}:${data.run_id}:${auth.currentUser?.id}`}
+        evaluation={evaluation} method={method} runId={data.run_id ?? runId} initial={data} />
+        : <p className={s.muted}>No public preview is available for this evaluation.</p>}
+      {!data.full_access && data.case_count > data.sample_count && <div className="text-sm">
+        {data.sample_count > 0 && <p>Showing {data.sample_count} public {data.sample_count === 1 ? "sample" : "samples"} of {data.case_count.toLocaleString()}.</p>}
+        {!auth.isAuthenticated && evaluation.status === "published" && evaluation.participant_access === "public"
+          ? <button type="button" className={`${s.primaryButton} mt-2`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count.toLocaleString()} {label.toLowerCase()}</button>
+          : <p>Full access is restricted.</p>}
+      </div>}
       {download}
-      <div className="text-sm">
-        <p className="flex items-center gap-2"><ShieldCheck className="shrink-0" size={17} aria-hidden="true"/>{data.full_access ? "Full access" : data.sample_count ? `Showing ${data.sample_count} public samples of ${data.case_count}.` : "No public preview is available for this evaluation."}</p>
-        {!auth.isAuthenticated && evaluation.status === "published" && !data.full_access && data.case_count>data.sample_count && <button type="button" className={`${s.primaryButton} mt-3`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count} {label.toLowerCase()}</button>}
-        {auth.isAuthenticated && !data.full_access && <p className="mt-2 text-sm">Full access is restricted.</p>}
-        <details className="mt-2">
-          <summary className="cursor-pointer text-neutral-600 dark:text-neutral-300">Benchmark integrity</summary>
-          Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.
-        </details>
-      </div>
-      {(data.full_access || data.sample_count > 0) && <>
-      <div className="flex flex-wrap gap-3">
-        <input type="search" aria-label={`Search ${label.toLowerCase()}`} className={`${s.input} flex-1`} value={q} placeholder={`Search ${label.toLowerCase()}`} onChange={e=>{setQ(e.target.value);setPage(0);}}/>
-        {data.topics.length>0 && <select className={`${s.input} !w-auto max-w-full`} aria-label="Topic" value={topic} onChange={e=>{setTopic(e.target.value);setPage(0);}}><option value="">All topics</option>{data.topics.map(t=><option key={t}>{t}</option>)}</select>}
-      </div>
-      {data.items.map(item=><CaseCard key={item.id} item={item} evaluation={evaluation} method={method} runId={data.run_id ?? runId}/>)}
-      {!data.items.length && <p className={s.muted}>No matching {label.toLowerCase()} available.</p>}
-      {data.total>25 && <div className="flex items-center gap-3"><button className={s.secondaryButton} disabled={page===0} onClick={()=>setPage(page-1)}>Previous</button><span className="text-sm">Page {page+1} of {Math.ceil(data.total/25)}</span><button className={s.secondaryButton} disabled={(page+1)*25>=data.total} onClick={()=>setPage(page+1)}>Next</button></div>}
-      </>}
       {evaluation.status === "published" && <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or add an example</Link>}
     </section> : <section className={`${s.card} space-y-4 p-5`}>
       <h2 className="text-xl font-semibold">Methodology</h2>
@@ -159,7 +233,13 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
         </>}
       </dl>
       {data.methodology && [["Candidate prompt",data.methodology.prompt],["Judging criteria",data.methodology.rubric],["Judge instructions",data.methodology.judge_instructions],["Generation settings",JSON.stringify(data.methodology.generation_settings,null,2)]].map(([name,value])=><details key={name} className="border-t border-neutral-200 pt-3 dark:border-neutral-700"><summary className="cursor-pointer font-medium">{name}</summary><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{value}</p></details>)}
-      {!data.methodology && <p className={s.muted}>Detailed AI run settings are not recorded for this method.</p>}
+      {!data.methodology && <p className={s.muted}>{method === "script"
+        ? "A scorer compares submissions with reference answers."
+        : method === "human" ? "People compare two anonymous responses at a time." : "Detailed AI run settings are unavailable."}</p>}
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium">Benchmark integrity</summary>
+        Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.
+      </details>
     </section>)}
   </QueryState>;
 }

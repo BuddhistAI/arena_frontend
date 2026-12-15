@@ -1,22 +1,26 @@
-## Create an evaluation in Studio
+### Set up an evaluation
 
-Sign in and open **Studio → Create an evaluation**. Choose a task, input and output languages, and any context tags. Write the instruction the models should follow, or import a skill. Choose which methods this evaluation will use.
+In [Studio](/studio?action=create), name your evaluation and choose an existing task or **+ New task**. Set both languages. Add context when the tradition, topic or text affects the answer.
 
-Save a draft while you prepare the setup. Publishing makes the configured evaluation available according to its access settings. For voting, you need a model pool with at least two models. For script scoring, choose a scoring method (such as CER or WER) in the setup, save, then attach the test inputs and reference answers. The method is fixed once the files are attached.
+Choose **one** method. For human or AI voting, pick at least two participants. Leave a model as it is or attach a skill. For AI voting, choose a separate judge and write the criteria. For script scoring, select a scorer and supply the inputs and matching private references together.
 
-### Public evaluations, open or assigned voting
+Save a draft to finish later. Check your task, languages, method and models before publishing.
+
+### Who can participate?
 
 - Published evaluations, their progress, and their results are visible to everyone. Drafts stay with their creator until publication.
 - **Open voting** lets anyone signed in vote and contribute.
 - **Assigned reviewers** limits participation to the creator and selected reviewers, with administrator oversight. It does not hide the evaluation or its rankings.
 - In Studio, choose participants and add **Questions** or **Examples** on the same page. Paste one item per line or upload a file. The first set you save becomes version 1. Later contributions go through review.
 
+### Plan the workload and cost
+
 - **Most used** ranks model IDs by how many published public evaluations include them. Each evaluation counts once. Country describes the developer, not where a model runs. License filters use known releases and exclude unknowns.
 - With 20 questions and 10 models, every pair requires 20 × 45 = 900 comparisons. Covering every model once takes 20 × 5 = 100 comparisons in a balanced plan. Human matchups can repeat. Reviewer hours include all reviewers combined.
 - The cost preview uses provider prices and adjustable answer length. It does not start a run. Confirm your funding and actual run limits before launching. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
 - Completed evaluations appear first in Find the best AI and Leaderboards. Each card shows its result status and actual evaluation date. Human voting shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
 
-Add evaluators by the username or email associated with an existing account. They need to have signed in once before they can be added. Adding a member grants access; it does not send an invitation email.
+Reviewers need to have signed in once. Send them the evaluation link separately. Adding a reviewer does not send an invitation email.
 
 ### Improve a benchmark
 

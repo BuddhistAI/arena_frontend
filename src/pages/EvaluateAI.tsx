@@ -155,7 +155,7 @@ function EvaluationCard({
           </span>
         )}
       </div>
-      <EvaluationResultStatus
+      <EvaluationResultStatus task={evaluation.task}
         summary={evaluation.result_summary}
         method={method}
         canViewResults={evaluation.can_view_results}

@@ -70,7 +70,7 @@ describe("evaluation result status and date", () => {
     }} method="script" />);
     expect(screen.getByText("Completed", { exact: true })).toBeVisible();
     expect(screen.getByText("Evaluation date not recorded")).toBeVisible();
-    expect(screen.getByText("1 setup · 50 items")).toBeVisible();
+    expect(screen.getByText("1 submission · 50 items")).toBeVisible();
     expect(container.querySelector("time")).toBeNull();
   });
 
@@ -80,7 +80,7 @@ describe("evaluation result status and date", () => {
       comparison_count: null, completed_count: null, total_count: null,
     }} method="script" />);
     expect(container.querySelector("time")?.parentElement).toHaveTextContent("Scored");
-    expect(screen.getByText("15 setups · 50 items")).toBeVisible();
+    expect(screen.getByText("15 submissions · 50 items")).toBeVisible();
   });
 
   it("does not reuse an AI completion summary on a human leaderboard", () => {

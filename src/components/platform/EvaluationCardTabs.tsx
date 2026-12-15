@@ -51,12 +51,16 @@ export function EvaluationCardTabs({ evaluation, method, children }: {
       </button>
     </div>
     {tab === "leaderboard" ? children : <div className="min-w-0 p-4 sm:p-5">
-      <EvaluationEvidence key={`${evaluation.id}:${method}`} evaluation={evaluation} method={method} tab={tab} />
+      <EvaluationEvidence key={`${evaluation.id}:${method}`} evaluation={evaluation} method={method} runId={evaluation.ranking_preview?.method === method ? evaluation.ranking_preview.run_id : undefined} tab={tab} />
     </div>}
   </>;
 }
 
-export function CompactRanking({ evaluation, method }: { evaluation: Evaluation; method: EvaluationMethod }) {
+export function CompactRanking({ evaluation, method, renderExtra }: {
+  evaluation: Evaluation;
+  method: EvaluationMethod;
+  renderExtra?: (row: RankingPreview["rows"][number], index: number) => ReactNode;
+}) {
   const preview = evaluation.ranking_preview?.method === method ? evaluation.ranking_preview : null;
   const top = evaluation.top_performing?.method === method ? evaluation.top_performing : null;
   // Compatibility during rolling deployment; never invent the second or third rank.
@@ -68,12 +72,20 @@ export function CompactRanking({ evaluation, method }: { evaluation: Evaluation;
   return <table className="w-full text-sm [overflow-wrap:anywhere]">
     <caption className="sr-only">{evaluation.name} top models</caption>
     <thead className="border-b border-neutral-200 text-[13px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
-      <tr><th scope="col" className="w-7 py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="max-w-40 py-2 text-right font-semibold">{board.metric_label}{preview && <span className="block text-xs font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
+      <tr><th scope="col" className="w-7 py-2 pr-2 text-left font-medium">#</th><th scope="col" className="py-2 pr-2 text-left font-medium">Model</th><th scope="col" className="w-[38%] py-2 text-right font-semibold sm:w-auto">{board.metric_label}{preview && <span className="block text-xs font-normal">{board.higher_is_better ? "Higher is better" : "Lower is better"}</span>}</th></tr>
     </thead>
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-      {board.rows.slice(0,3).map((row,index) => <tr className={row.rank === 1 ? "text-primary-800 dark:text-primary-200" : undefined} key={`${row.configuration_id ?? row.model_id}:${index}`}>
-        <td className="py-2.5 pr-2 align-top tabular-nums">{row.rank}</td>
-        <td className="py-2.5 pr-2 font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">with {row.skill_name}</span>}</td>
+      {board.rows.slice(0,3).map((row,index) => <tr className={row.rank === 1 ? "bg-primary-50/60 text-primary-800 dark:bg-primary-950/30 dark:text-primary-200" : undefined} key={`${row.configuration_id ?? row.model_id}:${index}`}>
+        <td className="py-2.5 pl-1 pr-2 align-top tabular-nums">{row.rank}</td>
+        <td className="py-2.5 pr-2">
+          <span className={row.rank === 1 ? "font-semibold" : "font-medium"}>{row.name}</span>
+          {row.skill_name && <span className="block text-xs text-neutral-600 dark:text-neutral-300">with {row.skill_name}</span>}
+          {row.harness && <details className="mt-1 text-xs">
+            <summary className="cursor-pointer">Model setup</summary>
+            {row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}
+          </details>}
+          {renderExtra?.(row, index)}
+        </td>
         <td className="py-2.5 text-right align-top font-semibold tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
       </tr>)}
     </tbody>

@@ -1,29 +1,21 @@
-Buddhist AI helps you find useful models and skills for your Buddhist projects, and contribute evidence about how well they work.
+### What are you working on?
 
-## Start with your task
+- **Translating a text?** Choose the source and target languages in [Find the best AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/resources?type=workflows&q=glossary).
+- **Proofreading?** Look for examples with subtle spelling errors, names and passages that should stay unchanged. If you need a new evaluation, [start a task](/studio?action=create&new_task=1) and choose **Same as input** when both texts use the same language.
+- **Transcribing a teaching?** [Compare speech models](/find?task=transcription). Open **Examples** to check the recording details. Listen to a clip from the dataset before choosing a system for a different speaker.
+- **Digitizing scans?** [Compare text recognition](/find?task=ocr). Check the script, print quality and page layout in the dataset. A low character error rate can still hide mistakes in proper names.
+- **Checking a Buddhist source?** [Browse question rankings](/find?task=question_answer). In AI voting studies, open **Questions → Answers and judging**. Check the cited passage yourself, especially when the judges had no reference answer.
 
-Open **Find the best AI** and choose an **Input language** and an **Output language**. For questions and answers in one language, choose **Same as input**. You can also leave a language unrestricted.
+### How to read the results
 
-Use **Context** to select tags together: a tradition, a school, a topic such as Madhyamaka, or a specific text. Selecting several tags narrows the results to evaluations matching all of them. The tags describe the material tested; a result for one language or subject is not evidence for every Buddhist task.
+Compare scores within one evaluation. Check **Methodology** for the scoring method and any recorded judging criteria. The card shows up to three ranked entries. **View leaderboard** opens the full comparison.
 
-Task cards show **Top performing** and **Best value** when there is enough comparable evidence. The model, its skill or setup, evaluation method, and measured cost belong to the stated evaluation. Missing measurements stay marked as missing.
+- **Character error rate** measures edits against a reference. Lower is better. A score of 0.10 means about 10 edits per 100 reference characters.
+- **Elo** measures relative performance in head-to-head comparisons. Higher is better. The number of votes helps you judge how much evidence supports a result.
+- **Best value** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
 
-## Contribute an evaluation
+### How to contribute
 
-Open **Evaluate AIs** to find an evaluation and participate. The three methods are kept separate:
+[Vote on responses](/evaluate?method=human) if you know the language and subject. Read the instructions before choosing an answer. When reviewing a translation, check omissions, added claims and consistent terminology.
 
-| Method | What happens |
-|---|---|
-| **Human voting** | People compare two anonymous responses and vote for the better one. |
-| **AI voting** | Selected AI judges compare responses using a recorded rubric. |
-| **Script scoring** | A fixed scorer checks submitted outputs against a benchmark's private reference data. |
-
-**Leaderboards** show the evidence behind the recommendations. Voting results use **Elo rating — higher is better**. Script scores use the name and direction of their scorer. Elo is a relative rating, not an accuracy percentage, and ratings from different evaluations or methods should not be compared as one shared scale.
-
-## Build on what works
-
-**Studio** is where you create an evaluation, choose its models or skill, contribute test cases, and manage an evaluator team. Save a draft first, then publish when its instructions and data are ready. Who can participate and who can see results are separate settings.
-
-**Resources** brings projects, tools and skills, texts and datasets, and practical guides together in one searchable list. Guides such as optimizing a skill with GEPA live there alongside the tools they explain.
-
-**Support** shows partner commitments and any recorded inference-budget report. A funding offer is a saved expression of interest, not a payment or an increase in available credits.
+[Create an evaluation](/studio?action=create) if none fits your work. Compare models with or without a skill and choose one method. Human reviewers vote, AI judges apply a rubric, or a script scores submissions against reference answers. Check access and estimated workload before publishing.
