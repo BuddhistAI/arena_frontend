@@ -95,10 +95,10 @@ describe("Find AI", () => {
     }], total: 1 });
     page(<FindAI />, "/find?method=ai");
     expect(await screen.findByText("Test model Alpha")).toBeVisible();
-    expect(screen.getByText("Awaiting complete billing")).toBeVisible();
-    expect(screen.getByText("Unavailable")).toBeVisible();
-    expect(screen.getByText(note)).toBeVisible();
-    expect(document.body.textContent?.split(note)).toHaveLength(2);
+    expect(screen.getByText("Costs and best value are unavailable while billing is pending.")).toBeVisible();
+    expect(screen.queryByText("Best value")).not.toBeInTheDocument();
+    expect(screen.queryByText("Unavailable")).not.toBeInTheDocument();
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
     expect(screen.queryByText("Test model Beta")).not.toBeInTheDocument();
     expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
   });
@@ -109,6 +109,8 @@ describe("Find AI", () => {
     ], total: 2 });
     page(<FindAI />, "/find");
     const known = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    const title = known.getByRole("heading", { name: evaluationFixture.name, level: 2 });
+    expect(title.closest("header")?.firstElementChild).toBe(title);
     expect(known.getByText("Published by @test-publisher")).toBeVisible();
     const unknown = within(screen.getByRole("article", { name: "Unknown publisher evaluation" }));
     expect(unknown.queryByText(/Published by/)).not.toBeInTheDocument();

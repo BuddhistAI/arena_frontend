@@ -545,3 +545,22 @@ it("submits scoring inputs and reference answers on the creation page", async ()
   expect(save.mock.calls[0][0].scorer?.name).toBe("cer");
   expect(save.mock.calls[0][1].get("ground_truth_file")).toBe(answers);
 });
+
+it("lets a creator add a task or return to the previous evaluation task", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  const menu = screen.getByRole("combobox", { name: "Task" });
+  await waitFor(() => expect(menu).toHaveValue("translation"));
+  expect(within(menu).getAllByRole("option")).toHaveLength(optionsFixture.tasks.length);
+  await user.selectOptions(menu, "question_answer");
+  await user.click(screen.getByRole("button", { name: /New task/ }));
+  const name = screen.getByRole("textbox", { name: "Task" });
+  await user.type(name, "translation");
+  expect(screen.getByText(/Using the existing task/)).toBeVisible();
+  await user.clear(name);
+  await user.type(name, "Align Pāli passages");
+  expect(screen.getByText(/Save this evaluation to reuse/)).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Choose existing" }));
+  expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");
+});

@@ -46,7 +46,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
-  await expect(page.getByRole("heading", { name: "Find AI for your task" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find the best AI for your Buddhist task" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(page.getByText("Top performing", { exact: true })).toBeVisible();
   await expect(page.getByText("Best value", { exact: true })).toBeVisible();
@@ -56,6 +56,26 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await expect(page.getByRole("button", { name: /^AI voting/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Script scoring/ })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("Find AI filters ranked results by task and preserves the selection", async ({ page }) => {
+  await page.goto("/find?input_language=en");
+  const task = page.getByRole("combobox", { name: "Task", exact: true });
+  await expect(task).toHaveValue("");
+  const filtered = page.waitForRequest(request => {
+    const url = new URL(request.url());
+    return url.pathname.endsWith("/platform/discovery") &&
+      url.searchParams.get("task") === "translation" &&
+      url.searchParams.get("input_language") === "en";
+  });
+  await task.selectOption("translation");
+  await filtered;
+  await page.reload();
+  await expect(task).toHaveValue("translation");
+  await expect(page.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", /task=translation/);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(task).toHaveValue("");
+  await expect(page).toHaveURL(/\/find$/);
 });
 
 test("same-language filters and selectable tag pills survive refresh", async ({ page }) => {
