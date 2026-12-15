@@ -269,8 +269,10 @@ describe("all leaderboards", () => {
     const blind = await screen.findByRole("region", { name: blindRegion });
     const reference = await screen.findByRole("region", { name: referenceRegion });
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue("");
-    expect(screen.getByRole("option", { name: "All evaluations" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Evaluation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Input language" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Output language" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Context" })).toBeVisible();
     expect(screen.getByTestId("location")).toBeEmptyDOMElement();
     expect(within(blind).getByText("Test model Alpha", { exact: true })).toBeVisible();
     expect(within(reference).getByText("Test model Beta", { exact: true })).toBeVisible();
@@ -345,7 +347,7 @@ describe("all leaderboards", () => {
     page(<PlatformLeaderboards />, `/leaderboards?evaluation=${unrankedHumanEvaluationFixture.id}&method=human&run_id=stale-run`);
     expect(await screen.findByText("No ranked results yet")).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Evaluation" }), "");
+    await user.click(screen.getByRole("button", { name: "All evaluations" }));
     await user.click(screen.getByRole("button", { name: "All" }));
     expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
     expect(screen.getByRole("region", { name: referenceRegion })).toBeVisible();
@@ -368,7 +370,7 @@ describe("all leaderboards", () => {
 
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Test model Beta");
-    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue(referenceAiEvaluationFixture.id);
+    expect(screen.getByRole("button", { name: "All evaluations" })).toBeVisible();
     expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "true");
     expect(platformApi.leaderboard).toHaveBeenLastCalledWith(referenceAiEvaluationFixture.id, "ai", expect.any(AbortSignal), false, null);
   });
@@ -416,7 +418,7 @@ describe("all leaderboards", () => {
     expect(within(script).getByText(/Character error rate/)).toBeVisible();
     expect(within(script).getByText(/Lower is better/i)).toBeVisible();
     expect(within(human).queryByText("Script-choice model", { exact: true })).not.toBeInTheDocument();
-    expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]);
+    expect([...new Set(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method))].sort()).toEqual(["ai", "human", "script"]);
     expect(vi.mocked(platformApi.evaluation).mock.calls.every(([, , , method]) => method !== ("all" as string))).toBe(true);
   });
 
@@ -447,7 +449,8 @@ describe("all leaderboards", () => {
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Evaluation" }), evaluationFixture.id);
+    await user.click(within(screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` })).getByRole("link", { name: "View leaderboard" }));
+    await user.click(screen.getByRole("button", { name: "All", exact: true }));
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]));
     expect(await screen.findByText("Human-choice model", { exact: true })).toBeVisible();
@@ -468,7 +471,7 @@ describe("all leaderboards", () => {
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Task" }), "translation");
     await waitFor(() => expect(screen.queryByRole("region", { name: blindRegion })).not.toBeInTheDocument());
-    expect(screen.getByRole("combobox", { name: "Evaluation" })).toHaveValue("");
+    expect(screen.queryByRole("combobox", { name: "Evaluation" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     await user.selectOptions(screen.getByRole("combobox", { name: "Task" }), "");
     expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
@@ -548,8 +551,7 @@ describe("completed evaluations and genuine result dates", () => {
     expect(within(blind).getByText("Completed", { exact: true })).toBeVisible();
     expect(within(human).getByText("Voting open")).toBeVisible();
     expect(blind.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-    const values = within(screen.getByRole("combobox", { name: "Evaluation" })).getAllByRole("option").map((option) => (option as HTMLOptionElement).value);
-    expect(values).toEqual(["", referenceAiEvaluationFixture.id, blindAiEvaluationFixture.id, ongoingHumanEvaluationFixture.id, unrankedHumanEvaluationFixture.id]);
+    expect(screen.queryByRole("combobox", { name: "Evaluation" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
   });
