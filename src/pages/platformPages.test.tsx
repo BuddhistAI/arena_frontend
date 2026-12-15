@@ -681,6 +681,8 @@ describe("benchmark evidence navigation", () => {
     const card = await screen.findByRole("region", {name: `${blindAiEvaluationFixture.name}, AI voting leaderboard`});
     await user.click(within(card).getByRole("button",{name:/^Questions/}));
     expect(await within(card).findByText("A public sample question")).toBeVisible();
+    expect(card).toHaveAttribute("data-expanded","true");
+    expect(card).toHaveClass("md:col-span-2");
     const other = screen.getByRole("region", {name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard`});
     expect(other).toBeVisible();
     expect(within(other).getByRole("button", {name:/^Leaderboard$/})).toHaveAttribute("aria-pressed","true");
@@ -691,11 +693,19 @@ describe("benchmark evidence navigation", () => {
     expect(auth.login).toHaveBeenCalled();
     await user.click(within(card).getByRole("button",{name:"Methodology"}));
     expect(await within(card).findByRole("heading",{name:"Methodology"})).toBeVisible();
+    expect(card).toHaveAttribute("data-expanded","true");
     expect(other).toBeVisible();
     await user.click(within(card).getByRole("button",{name:/^Leaderboard$/}));
-    await user.click(within(card).getByRole("button",{name:"Show all models"}));
-    expect(await within(card).findByRole("table")).toBeVisible();
+    expect(card).toHaveAttribute("data-expanded","false");
+    expect(within(card).getByRole("table")).toBeVisible();
+    expect(within(card).getAllByRole("row")).toHaveLength(4);
+    await user.click(within(card).getByRole("button",{name:"Expand card"}));
+    expect(card).toHaveAttribute("data-expanded","true");
+    await waitFor(() => expect(within(card).getAllByRole("row")).toHaveLength(16));
     expect(other).toBeVisible();
+    await user.click(within(card).getByRole("button",{name:"Collapse card"}));
+    expect(card).toHaveAttribute("data-expanded","false");
+    expect(within(card).getAllByRole("row")).toHaveLength(4);
   });
 
   it("keeps other cards visible when opening a previously shared questions link", async () => {
