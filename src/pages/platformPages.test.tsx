@@ -683,7 +683,7 @@ describe("benchmark evidence navigation", () => {
     expect(await within(card).findByText("A public sample question")).toBeVisible();
     const other = screen.getByRole("region", {name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard`});
     expect(other).toBeVisible();
-    expect(within(other).getByRole("button", {name:"Leaderboard",exact:true})).toHaveAttribute("aria-pressed","true");
+    expect(within(other).getByRole("button", {name:/^Leaderboard$/})).toHaveAttribute("aria-pressed","true");
     expect(screen.queryByRole("button",{name:"All evaluations"})).not.toBeInTheDocument();
     expect(new URLSearchParams(screen.getByTestId("location").textContent ?? "").get("evaluation")).toBeNull();
     expect(screen.getByText(/Showing 1 public samples of 50/)).toBeVisible();
@@ -692,7 +692,7 @@ describe("benchmark evidence navigation", () => {
     await user.click(within(card).getByRole("button",{name:"Methodology"}));
     expect(await within(card).findByRole("heading",{name:"Methodology"})).toBeVisible();
     expect(other).toBeVisible();
-    await user.click(within(card).getByRole("button",{name:"Leaderboard",exact:true}));
+    await user.click(within(card).getByRole("button",{name:/^Leaderboard$/}));
     await user.click(within(card).getByRole("button",{name:"Show all models"}));
     expect(await within(card).findByRole("table")).toBeVisible();
     expect(other).toBeVisible();
