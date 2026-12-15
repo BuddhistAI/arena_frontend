@@ -679,10 +679,37 @@ describe("benchmark evidence navigation", () => {
     }));
     page(<PlatformLeaderboards />, "/leaderboards");
     const card = await screen.findByRole("region", {name: `${blindAiEvaluationFixture.name}, AI voting leaderboard`});
-    await user.click(within(card).getByRole("link",{name:"View questions"}));
-    expect(await screen.findByText("A public sample question")).toBeVisible();
+    await user.click(within(card).getByRole("button",{name:/^Questions/}));
+    expect(await within(card).findByText("A public sample question")).toBeVisible();
+    const other = screen.getByRole("region", {name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard`});
+    expect(other).toBeVisible();
+    expect(within(other).getByRole("button", {name:"Leaderboard",exact:true})).toHaveAttribute("aria-pressed","true");
+    expect(screen.queryByRole("button",{name:"All evaluations"})).not.toBeInTheDocument();
+    expect(new URLSearchParams(screen.getByTestId("location").textContent ?? "").get("evaluation")).toBeNull();
     expect(screen.getByText(/Showing 1 public samples of 50/)).toBeVisible();
     await user.click(screen.getByRole("button",{name:"Sign in to view all 50 questions"}));
     expect(auth.login).toHaveBeenCalled();
+    await user.click(within(card).getByRole("button",{name:"Methodology"}));
+    expect(await within(card).findByRole("heading",{name:"Methodology"})).toBeVisible();
+    expect(other).toBeVisible();
+    await user.click(within(card).getByRole("button",{name:"Leaderboard",exact:true}));
+    await user.click(within(card).getByRole("button",{name:"Show all models"}));
+    expect(await within(card).findByRole("table")).toBeVisible();
+    expect(other).toBeVisible();
+  });
+
+  it("keeps other cards visible when opening a previously shared questions link", async () => {
+    mockOverview();
+    vi.stubGlobal("fetch",vi.fn(async (url:string) => {
+      if (url.includes("/evidence?")) return new Response(JSON.stringify({
+        items:[{id:"sample1",input:"A public sample question",topic:"logic"}],
+        total:1,case_count:50,topics:["logic"],full_access:false,sample_count:1,references_available:true,
+      }),{status:200});
+      throw new Error("Unexpected request: "+url);
+    }));
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai&tab=questions`);
+    const card = await screen.findByRole("region",{name:`${blindAiEvaluationFixture.name}, AI voting leaderboard`});
+    expect(await within(card).findByText("A public sample question")).toBeVisible();
+    expect(screen.getByRole("region",{name:`${referenceAiEvaluationFixture.name}, AI voting leaderboard`})).toBeVisible();
   });
 });
