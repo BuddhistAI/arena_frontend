@@ -164,3 +164,16 @@ export const overviewLeaderboardsFixture: Record<string, PlatformLeaderboard> = 
     ],
   },
 };
+
+
+// The catalogue embeds a bounded preview from the exact same method/run.
+for (const item of [...overviewEvaluationsFixture, ongoingHumanEvaluationFixture]) {
+  const board = overviewLeaderboardsFixture[item.id] ?? leaderboardFixture;
+  if (item.top_performing) item.ranking_preview = {
+    method: item.top_performing.method,
+    metric_label: board.metric_label,
+    higher_is_better: board.higher_is_better,
+    run_id: board.run_id,
+    rows: board.rows.slice(0, 3).map(({rank, model_id, name, score, skill_name}) => ({rank, model_id, name, score, skill_name})),
+  };
+}
