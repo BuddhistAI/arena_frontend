@@ -8,12 +8,15 @@ import type {
   Evaluation,
   EvaluationMethod,
   EvaluationMethodFilter,
+  EvaluationResultSummary,
   ScopeSelection,
 } from "../../types/platform";
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
+import { EvaluationResultStatus } from "./EvaluationResultStatus";
 import { platformStyles as s } from "./platformStyles";
 import {
   evaluationLink,
+  compareEvaluationResults,
   formatScore,
   languageSummary,
   methodLabel,
@@ -25,9 +28,13 @@ const OVERVIEW_PAGE_SIZE = 6;
 function RankingHeader({
   evaluation,
   method,
+  summary = evaluation.result_summary,
+  showStatus = true,
 }: {
   evaluation: Evaluation;
   method: EvaluationMethod;
+  summary?: EvaluationResultSummary | null;
+  showStatus?: boolean;
 }) {
   return (
     <header className="border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
@@ -40,6 +47,12 @@ function RankingHeader({
         {languageSummary(evaluation)}
         {evaluation.tags.length > 0 && ` · ${evaluation.tags.join(" · ")}`}
       </p>
+      {showStatus && <EvaluationResultStatus
+        summary={summary}
+        method={method}
+        canViewResults={evaluation.can_view_results}
+        className="mt-3"
+      />}
     </header>
   );
 }
@@ -150,15 +163,14 @@ export function AllEvaluationsOverview({
         evaluation.top_performing?.method === choice)
       .map((evaluation) => ({ evaluation, method: choice })),
   ).sort((a, b) =>
-    b.evaluation.created_at.localeCompare(a.evaluation.created_at) ||
-    a.evaluation.name.localeCompare(b.evaluation.name) ||
+    compareEvaluationResults(a.evaluation, b.evaluation) ||
     a.method.localeCompare(b.method),
   );
   const rankedIds = new Set(ranked.map(({ evaluation }) => evaluation.id));
   const others = evaluations.filter((evaluation) =>
     !rankedIds.has(evaluation.id) &&
     (method === "all" || evaluation.methods.includes(method)),
-  );
+  ).sort(compareEvaluationResults);
   const loading = queries.some(({ query }) => query.isLoading);
   const errors = queries.filter(({ query }) => query.error);
 
@@ -167,7 +179,7 @@ export function AllEvaluationsOverview({
       <div>
         <h2 className="text-lg font-semibold">Available rankings</h2>
         <p className={`${s.muted} mt-1`}>
-          Results stay separate for each evaluation and method. Open a leaderboard to see all models.
+          Completed evaluations first, newest results first. Each evaluation and method has its own ranking.
         </p>
       </div>
       {ranked.length > 0 && (
@@ -233,6 +245,12 @@ export function AllEvaluationsOverview({
                         {waiting ? "Awaiting results" : "Results shared with the team"}
                       </p>
                     )}
+                    <EvaluationResultStatus
+                      summary={evaluation.result_summary}
+                      method={method === "all" ? undefined : method}
+                      canViewResults={evaluation.can_view_results}
+                      className="mt-2"
+                    />
                   </div>
                   <Link
                     className={`${s.secondaryButton} !text-sm`}
@@ -272,7 +290,12 @@ function MethodPreview({
       className={`${s.card} min-w-0 overflow-hidden`}
       aria-label={`${evaluation.name}, ${methodLabel(method)} leaderboard`}
     >
-      <RankingHeader evaluation={evaluation} method={method} />
+      <RankingHeader
+        evaluation={evaluation}
+        method={method}
+        summary={board?.result_summary ?? null}
+        showStatus={!query.isLoading}
+      />
       <div className="px-5 py-4">
         <QueryState loading={query.isLoading} error={query.error} onRetry={() => { void query.refetch(); }}>
           {board && board.rows.length > 0 ? (
@@ -343,8 +366,10 @@ export function EvaluationMethodsOverview({ evaluation }: { evaluation: Evaluati
     { method: "ai" as const, query: ai },
     { method: "script" as const, query: script },
   ].filter(({ method }) => evaluation.methods.includes(method)).sort((a, b) =>
-    Number(Boolean(b.query.data?.rows.length)) - Number(Boolean(a.query.data?.rows.length)) ||
-    Number(evaluation.top_performing?.method === b.method) - Number(evaluation.top_performing?.method === a.method),
+    compareEvaluationResults(
+      { id: a.method, result_summary: a.query.data?.result_summary, top_performing: a.query.data?.rows[0] },
+      { id: b.method, result_summary: b.query.data?.result_summary, top_performing: b.query.data?.rows[0] },
+    ),
   );
   return (
     <div className="space-y-4">

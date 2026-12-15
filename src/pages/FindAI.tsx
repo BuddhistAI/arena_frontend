@@ -22,9 +22,11 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
+import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
+  compareEvaluationResults,
   createEvaluationLink,
   evaluationLink,
   formatCost,
@@ -206,6 +208,12 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
               </span>
             ))}
           </div>
+          <EvaluationResultStatus
+            summary={evaluation.result_summary}
+            method={method}
+            canViewResults={evaluation.can_view_results}
+            className="mt-3"
+          />
         </div>
         {evaluation.result_visibility === "team" && (
           <span className={s.pill}>Team results</span>
@@ -285,7 +293,7 @@ export default function FindAI() {
     true,
   );
   const hasFilters = hasScopeFilters(scope) || Boolean(query || method);
-  const items = rankings.data?.items ?? [];
+  const items = [...(rankings.data?.items ?? [])].sort(compareEvaluationResults);
   const evaluationParams = applyScopeToParams(new URLSearchParams(), scope);
   if (query) evaluationParams.set("q", query);
   if (method) evaluationParams.set("method", methodFrom(method));

@@ -110,9 +110,6 @@ export default function EvaluationSetupForm({
   const [participantAccess, setParticipantAccess] = useState(
     evaluation?.participant_access || "public",
   );
-  const [resultVisibility, setResultVisibility] = useState(
-    evaluation?.result_visibility || "public",
-  );
   const [source, setSource] = useState<"prompt" | "skill">(
     evaluation?.skill_url || preset?.get("source") === "skill"
       ? "skill"
@@ -167,7 +164,7 @@ export default function EvaluationSetupForm({
     tags,
     methods,
     participant_access: participantAccess,
-    result_visibility: resultVisibility,
+    result_visibility: "public",
     reference_mode: referenceMode,
     model_ids: needsModels ? models : [],
     judge_model_ids: methods.includes("ai") ? judges : [],
@@ -530,11 +527,11 @@ export default function EvaluationSetupForm({
         aria-labelledby="evaluation-access-title"
       >
         <h2 id="evaluation-access-title" className="text-lg font-semibold">
-          Who can take part?
+          {methods.includes("human") ? "Who can vote?" : "Who can contribute?"}
         </h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div className="mt-5 max-w-xl">
           <Field
-            label="Who can vote and contribute?"
+            label={methods.includes("human") ? "Voting access" : "Participation"}
             htmlFor="evaluation-participant-access"
           >
             <select
@@ -545,33 +542,25 @@ export default function EvaluationSetupForm({
               }
               className={formStyles.input}
             >
-              <option value="public">Anyone signed in</option>
-              <option value="team">My team only</option>
-            </select>
-          </Field>
-          <Field label="Who can see the results?" htmlFor="evaluation-results">
-            <select
-              id="evaluation-results"
-              value={resultVisibility}
-              onChange={(event) =>
-                setResultVisibility(event.target.value as "public" | "team")
-              }
-              className={formStyles.input}
-            >
-              <option value="public">Everyone</option>
-              <option value="team">My team only</option>
+              <option value="public">{methods.includes("human") ? "Open voting — anyone signed in" : "Open participation — anyone signed in"}</option>
+              <option value="team">Assigned reviewers only</option>
             </select>
           </Field>
         </div>
+        <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+          Once published, everyone can see this evaluation, its progress, and its results.
+        </p>
         <p className={formStyles.hint}>
           {participantAccess === "team"
-            ? resultVisibility === "team"
-              ? "After publication, only you and your invited team can participate and see results. Invite registered members from the Team tab."
-              : "After publication, only your invited team can participate. Rankings are public; team questions, responses, and instructions stay private."
-            : resultVisibility === "team"
-              ? "After publication, anyone signed in can participate and see the material needed for that task. Rankings are visible only to you and your invited team."
-              : "After publication, anyone signed in can participate, and everyone can view the results."}
+            ? `You and the reviewers you assign can ${methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. After saving, add people by username or email in Reviewers.`
+            : `Anyone signed in can ${methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. People can browse the evaluation and results without signing in.`}
         </p>
+        {methods.includes("ai") && <p className={formStyles.hint}>Only you and administrators can start AI voting runs and approve inference spending.</p>}
+        {!evaluation && (
+          <p className={`${formStyles.hint} mt-3`}>
+            Next, upload your questions or test cases, assign reviewers if needed, and publish when ready.
+          </p>
+        )}
       </section>
       <FormFeedback
         error={localError || mutation.error}
@@ -580,7 +569,7 @@ export default function EvaluationSetupForm({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <SubmitButton pending={mutation.isPending}>
           <Save className="size-4" aria-hidden />
-          {evaluation ? "Save changes" : "Save evaluation draft"}
+          {evaluation ? "Save changes" : methods.includes("script") ? "Save & set up scoring" : "Save & add questions"}
         </SubmitButton>
         <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
           <BookOpen className="size-4" aria-hidden />

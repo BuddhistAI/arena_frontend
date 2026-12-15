@@ -3,6 +3,20 @@ export type EvaluationMethod = "human" | "ai" | "script";
 /** Client-side filter only; API requests always use a concrete method. */
 export type EvaluationMethodFilter = EvaluationMethod | "all";
 
+/** Completion and dates of the actual results, separate from publication status. */
+export interface EvaluationResultSummary {
+  method: EvaluationMethod;
+  status: "completed" | "in_progress" | "not_started" | "incomplete" | "failed" | "cancelled";
+  evaluated_at: string | null;
+  date_kind: "completed" | "last_vote" | "scored" | null;
+  has_results: boolean;
+  entry_count: number;
+  case_count: number | null;
+  comparison_count: number | null;
+  completed_count: number | null;
+  total_count: number | null;
+}
+
 export interface PlatformOption {
   id: string;
   label: string;
@@ -63,6 +77,7 @@ export interface Evaluation {
   best_value: Recommendation | null;
   cost_note?: string | null;
   recommendation_note: string | null;
+  result_summary?: EvaluationResultSummary | null;
   /** Owner-only fields are omitted from public responses. */
   prompt?: string;
   model_ids?: string[];
@@ -120,6 +135,7 @@ export interface PlatformLeaderboard {
   total_votes: number;
   updated_at: string | null;
   description: string;
+  result_summary?: EvaluationResultSummary | null;
   candidate_cost_complete?: boolean | null;
   cost_note?: string | null;
   run_id?: string | null;

@@ -11,6 +11,10 @@ import { platformApi } from "../api/platform";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 import {
   blindAiEvaluationFixture,
+  completedAiResultFixture,
+  completedFirstEvaluationsFixture,
+  ongoingHumanEvaluationFixture,
+  ongoingHumanResultFixture,
   evaluationFixture,
   leaderboardFixture,
   optionsFixture,
@@ -509,5 +513,107 @@ describe("all leaderboards", () => {
     await waitFor(() => expect(vi.mocked(platformApi.evaluations).mock.calls.some(([, , signedIn]) => signedIn === false)).toBe(true));
     expect(screen.queryByText("Test model Alpha", { exact: true })).not.toBeInTheDocument();
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("completed evaluations and genuine result dates", () => {
+  it("shows public completed studies first in Find AI despite a newer human result", async () => {
+    const items = completedFirstEvaluationsFixture.filter((item) => item.top_performing);
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items, total: items.length });
+    page(<FindAI />, "/find");
+    await screen.findByRole("heading", { name: referenceAiEvaluationFixture.name });
+    const cards = screen.getAllByRole("article");
+    expect(cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent)).toEqual([
+      referenceAiEvaluationFixture.name, blindAiEvaluationFixture.name, ongoingHumanEvaluationFixture.name,
+    ]);
+    expect(within(cards[0]).getByText("Completed", { exact: true })).toBeVisible();
+    expect(within(cards[1]).getByText("Completed", { exact: true })).toBeVisible();
+    expect(within(cards[2]).getByText("Voting open")).toBeVisible();
+    expect(cards[1].querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+    expect(cards[1].querySelector("time")).not.toHaveAttribute("datetime", blindAiEvaluationFixture.updated_at);
+    expect(within(cards[1]).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(platformApi.discovery).toHaveBeenCalledWith(expect.any(Object), expect.any(AbortSignal), false);
+    expect(auth.getToken).not.toHaveBeenCalled();
+  });
+
+  it("orders all leaderboard previews and dropdown options by completion before creation date", async () => {
+    mockOverview(completedFirstEvaluationsFixture);
+    page(<PlatformLeaderboards />, "/leaderboards");
+    const human = await screen.findByRole("region", { name: `${ongoingHumanEvaluationFixture.name}, Human voting leaderboard` });
+    const blind = await screen.findByRole("region", { name: `${blindAiEvaluationFixture.name}, AI voting leaderboard` });
+    const reference = await screen.findByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
+    expect(reference.compareDocumentPosition(blind) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(blind.compareDocumentPosition(human) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(blind).getByText("Completed", { exact: true })).toBeVisible();
+    expect(within(human).getByText("Voting open")).toBeVisible();
+    expect(blind.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+    const values = within(screen.getByRole("combobox", { name: "Evaluation" })).getAllByRole("option").map((option) => (option as HTMLOptionElement).value);
+    expect(values).toEqual(["", referenceAiEvaluationFixture.id, blindAiEvaluationFixture.id, ongoingHumanEvaluationFixture.id, unrankedHumanEvaluationFixture.id]);
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+  });
+
+  it("shows the completed AI run's real date and coverage on its full leaderboard", async () => {
+    mockOverview();
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai`);
+    await screen.findByRole("table");
+    const result = screen.getByRole("region", { name: `${blindAiEvaluationFixture.name} leaderboard` });
+    expect(within(result).getByText("Completed", { exact: true })).toBeVisible();
+    expect(within(result).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+    expect(result.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+    expect(within(result).getAllByRole("row")).toHaveLength(16);
+  });
+
+  it("keeps an explicitly selected partial historical run distinct from current completed results", async () => {
+    mockOverview();
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({
+      ...overviewLeaderboardsFixture[blindAiEvaluationFixture.id],
+      run_id: "partial-historical-run", run_status: "budget_exhausted", completed_pairs: 120,
+      result_summary: { ...completedAiResultFixture, status: "incomplete", completed_count: 120,
+        comparison_count: 120, evaluated_at: "2026-12-13T12:00:00Z" },
+    });
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai&run_id=partial-historical-run`);
+    await screen.findByRole("table");
+    const result = screen.getByRole("region", { name: `${blindAiEvaluationFixture.name} leaderboard` });
+    expect(within(result).getByText("Partial results")).toBeVisible();
+    expect(within(result).queryByText("Completed", { exact: true })).not.toBeInTheDocument();
+    expect(result.querySelector("time")).toHaveAttribute("datetime", "2026-12-13T12:00:00Z");
+    expect(within(result).getByText(/120\/400 comparisons/)).toBeVisible();
+  });
+
+  it("shows completion and dates on the public Evaluate AI cards", async () => {
+    mockOverview();
+    page(<EvaluateAI />, "/evaluate?method=ai");
+    await screen.findByRole("heading", { name: blindAiEvaluationFixture.name });
+    const cards = screen.getAllByRole("article");
+    const blind = cards.find((card) => within(card).queryByRole("heading", { name: blindAiEvaluationFixture.name }));
+    expect(blind).toBeDefined();
+    expect(within(blind!).getByText("Completed", { exact: true })).toBeVisible();
+    expect(blind!.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+    expect(within(blind!).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+  });
+
+  it("keeps each selected method's completion status and date attached to its own results", async () => {
+    vi.mocked(platformApi.evaluation).mockResolvedValue({ ...evaluationFixture, result_summary: completedAiResultFixture });
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method) => ({
+      ...leaderboardFixture, evaluation_id: id, method,
+      result_summary: method === "human" ? ongoingHumanResultFixture : method === "ai" ? completedAiResultFixture : {
+        ...completedAiResultFixture, method: "script", evaluated_at: null, date_kind: "scored",
+        comparison_count: null, completed_count: null, total_count: null,
+      },
+    }));
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${evaluationFixture.id}&method=all`);
+    const human = await screen.findByRole("region", { name: `${evaluationFixture.name}, Human voting leaderboard` });
+    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` });
+    const script = screen.getByRole("region", { name: `${evaluationFixture.name}, Script scoring leaderboard` });
+    expect(await within(human).findByText("Voting open")).toBeVisible();
+    expect(await within(ai).findByText("Completed", { exact: true })).toBeVisible();
+    expect(await within(script).findByText("Completed", { exact: true })).toBeVisible();
+    expect(human.querySelector("time")?.parentElement).toHaveTextContent("Last vote");
+    expect(ai.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+    expect(within(script).getByText("Evaluation date not recorded")).toBeVisible();
+    expect(script.querySelector("time")).toBeNull();
+    expect(within(human).queryByText("Completed", { exact: true })).not.toBeInTheDocument();
   });
 });
