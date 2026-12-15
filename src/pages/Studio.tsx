@@ -402,6 +402,11 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [setupDirty, setSetupDirty] = useState(false);
+  const [setupRevision, setSetupRevision] = useState(0);
+  const discardSetup = () => {
+    setSetupDirty(false);
+    setSetupRevision((value) => value + 1);
+  };
   const [setupSaving, setSetupSaving] = useState(false);
   const evaluationQuery = useQuery({
     queryKey: ["platform", "studioEvaluation", currentUser?.id, id],
@@ -437,6 +442,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
       : "contribute";
   const publicationNeeds = evaluation
     ? [
+        ...(evaluation.methods.length !== 1 ? ["Choose one evaluation method and save the setup."] : []),
         ...((evaluation.methods.includes("human") ||
           evaluation.methods.includes("ai")) &&
         (((evaluation.methods.includes("ai") ? evaluation.model_ids : evaluation.configurations ?? evaluation.model_ids)?.length || 0) < 2 ||
@@ -470,15 +476,27 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               }
               action={
                 evaluation.can_manage && setupDirty ? (
-                  <button
-                    type="submit"
-                    form="evaluation-setup-form"
-                    disabled={setupSaving}
-                    className={formStyles.primary}
-                  >
-                    <Save className="size-4" aria-hidden />
-                    {setupSaving ? "Saving setup…" : "Save setup changes"}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="submit"
+                      form="evaluation-setup-form"
+                      disabled={setupSaving}
+                      className={formStyles.primary}
+                    >
+                      <Save className="size-4" aria-hidden />
+                      {setupSaving ? "Saving setup…" : "Save setup changes"}
+                    </button>
+                    <button
+                      type="button"
+                      className={formStyles.secondary}
+                      disabled={setupSaving}
+                      onClick={() => {
+                        if (window.confirm("Discard unsaved evaluation changes?")) discardSetup();
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 ) : evaluation.can_manage && evaluation.status === "draft" ? (
                   <button
                     type="button"
@@ -562,7 +580,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 role="status"
                 className="mb-4 text-sm text-neutral-600 dark:text-neutral-300"
               >
-                Save your setup changes before switching sections or publishing.
+                Save or cancel your changes before switching sections or publishing.
               </p>
             )}
             {evaluation.can_manage && (
@@ -600,8 +618,9 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               <div className="space-y-6">
                 <EvaluationFunding id={evaluation.id}/>
                 <EvaluationSetupForm
-                  key={evaluation.id}
+                  key={`${evaluation.id}-${setupRevision}`}
                   evaluation={evaluation}
+                  onCancel={discardSetup}
                   onSaved={save}
                   onDirtyChange={setSetupDirty}
                   onSavingChange={setSetupSaving}
@@ -709,6 +728,7 @@ export default function Studio() {
           />
           <EvaluationSetupForm
             preset={params}
+            onCancel={() => navigate("/studio", { replace: true })}
             onSaved={(evaluation) =>
               navigate(
                 `/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=${evaluation.methods.includes("script") ? "manage" : "contribute"}&created=1`,

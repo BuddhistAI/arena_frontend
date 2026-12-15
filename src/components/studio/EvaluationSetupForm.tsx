@@ -71,6 +71,7 @@ interface SetupProps {
   evaluation?: ManagedEvaluation;
   preset?: URLSearchParams;
   onSaved: (evaluation: ManagedEvaluation) => void;
+  onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
   onSavingChange?: (saving: boolean) => void;
 }
@@ -79,6 +80,7 @@ export default function EvaluationSetupForm({
   evaluation,
   preset,
   onSaved,
+  onCancel,
   onDirtyChange,
   onSavingChange,
 }: SetupProps) {
@@ -592,10 +594,26 @@ export default function EvaluationSetupForm({
         success={mutation.isSuccess ? "Evaluation saved." : undefined}
       />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <SubmitButton pending={mutation.isPending}>
-          <Save className="size-4" aria-hidden />
-          {evaluation ? "Save changes" : methods.includes("script") ? "Save & set up scoring" : "Save & add questions"}
-        </SubmitButton>
+        <div className="flex flex-wrap gap-2">
+          <SubmitButton pending={mutation.isPending}>
+            <Save className="size-4" aria-hidden />
+            {evaluation ? "Save changes" : methods.includes("script") ? "Save & set up scoring" : "Save & add questions"}
+          </SubmitButton>
+          {onCancel && (!evaluation || draftKey !== savedDraftKey) && (
+            <button
+              type="button"
+              className={formStyles.secondary}
+              disabled={mutation.isPending}
+              onClick={() => {
+                if (draftKey === savedDraftKey || window.confirm("Discard unsaved evaluation changes?")) {
+                  onCancel();
+                }
+              }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
         <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
           <BookOpen className="size-4" aria-hidden />
           Improve a prompt or skill with GEPA
