@@ -1,7 +1,6 @@
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft,
   BarChart3,
   ChevronDown,
   FilePlus2,
@@ -378,19 +377,9 @@ export default function EvaluateAI() {
       </details>
       {focusedId && (
         <section aria-labelledby="selected-evaluation" className="mb-10">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="selected-evaluation" className="text-lg font-semibold">
-              Selected evaluation
-            </h2>
-            <button
-              type="button"
-              className={`${s.textButton} !px-2 !py-1.5`}
-              onClick={clearFilters}
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              All evaluations
-            </button>
-          </div>
+          <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
+            Selected evaluation
+          </h2>
           <QueryState
             loading={focused.isLoading}
             error={focused.error}
