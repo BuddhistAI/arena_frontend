@@ -26,8 +26,10 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { platformStyles as s } from "../components/platform/platformStyles";
+import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import {
   applyScopeToParams,
+  compareEvaluationResults,
   createEvaluationLink,
   evaluationLink,
   hasScopeFilters,
@@ -83,7 +85,7 @@ function ParticipationAction({
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
         <LockKeyhole size={15} aria-hidden="true" />
-        Team members only
+        Assigned reviewers only
       </span>
     );
   if (method === "human" && evaluation.arena_id)
@@ -145,11 +147,17 @@ function EvaluationCard({
         </span>
         <span className={s.pill}>
           <AccessIcon size={12} aria-hidden="true" />
-          {team ? "Team participation" : "Open participation"}
+          {team ? "Assigned reviewers" : method === "human" ? "Open voting" : "Open participation"}
         </span>
       </div>
       <h2 className="break-words text-xl font-semibold">{evaluation.name}</h2>
       <p className={`${s.muted} mt-2`}>{languageSummary(evaluation)}</p>
+      <EvaluationResultStatus
+        summary={evaluation.result_summary}
+        method={method}
+        canViewResults={evaluation.can_view_results}
+        className="mt-3"
+      />
       {evaluation.description && (
         <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
           {evaluation.description}
@@ -241,10 +249,13 @@ export default function EvaluateAI() {
   const [params, setParams] = useSearchParams();
   const scope = scopeFromParams(params);
   const focusedId = params.get("evaluation");
-  const focused = usePlatformEvaluation(focusedId);
+  const focused = usePlatformEvaluation(
+    focusedId,
+    params.has("method") ? methodFrom(params.get("method")) : undefined,
+  );
   const method = methodFrom(
     params.get("method"),
-    focused.data?.methods[0] ?? "human",
+    focused.data?.result_summary?.method ?? focused.data?.methods[0] ?? "human",
   );
   const query = params.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
@@ -262,7 +273,7 @@ export default function EvaluateAI() {
       : (evaluations.data?.items ?? []);
   const items = source.filter((evaluation) =>
     evaluation.methods.includes(method),
-  );
+  ).sort(compareEvaluationResults);
   const loading = focusedId ? focused.isLoading : evaluations.isLoading;
   const error =
     (focusedId ? focused.error : evaluations.error) || options.error;

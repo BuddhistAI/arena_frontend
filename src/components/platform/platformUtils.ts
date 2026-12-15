@@ -3,8 +3,39 @@ import type {
   Evaluation,
   EvaluationFilters,
   EvaluationMethod,
+  EvaluationResultSummary,
   ScopeSelection,
 } from "../../types/platform";
+
+type ResultSortable = {
+  id: string;
+  result_summary?: EvaluationResultSummary | null;
+  can_view_results?: boolean;
+  top_performing?: unknown;
+};
+
+/** Mirrors server ordering, which is applied before catalogue pagination. */
+export function compareEvaluationResults(a: ResultSortable, b: ResultSortable): number {
+  function evidence(item: ResultSortable) {
+    const result = item.can_view_results === false ? null : item.result_summary;
+    const hasResults = result?.has_results ?? (item.can_view_results !== false && Boolean(item.top_performing));
+    const group = result?.status === "completed" && hasResults ? 0 : hasResults ? 1 : result?.status === "in_progress" ? 2 : 3;
+    const parsedDate = result?.evaluated_at ? Date.parse(result.evaluated_at) : NaN;
+    return {
+      group,
+      date: Number.isFinite(parsedDate) ? parsedDate : -Infinity,
+      comparisons: result?.comparison_count ?? 0,
+      entries: result?.entry_count ?? 0,
+    };
+  }
+  const left = evidence(a);
+  const right = evidence(b);
+  return left.group - right.group ||
+    (left.date === right.date ? 0 : left.date > right.date ? -1 : 1) ||
+    right.comparisons - left.comparisons ||
+    right.entries - left.entries ||
+    a.id.localeCompare(b.id);
+}
 
 export const responseCostNote =
   "Averages use recorded model responses; failed requests and judging are excluded.";

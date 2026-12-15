@@ -29,6 +29,7 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { EvaluationDownload } from "../components/platform/EvaluationDownload";
+import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import {
   AllEvaluationsOverview,
   EvaluationMethodsOverview,
@@ -36,6 +37,7 @@ import {
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
+  compareEvaluationResults,
   createEvaluationLink,
   csvCell,
   evaluationLink,
@@ -130,6 +132,8 @@ function downloadResults(
     "ai_run_id",
     "judge_model_ids",
     "rubric_version",
+    "evaluation_result_status",
+    "evaluation_date_kind",
     "results_updated_at",
   ];
   const records = rows.map((row) => [
@@ -156,7 +160,9 @@ function downloadResults(
     leaderboard.run_id,
     leaderboard.judge_model_ids?.join("; "),
     leaderboard.rubric_version,
-    leaderboard.updated_at,
+    leaderboard.result_summary?.status,
+    leaderboard.result_summary?.date_kind,
+    leaderboard.result_summary?.evaluated_at,
   ]);
   const csv = [fields, ...records]
     .map((row) => row.map(csvCell).join(","))
@@ -258,6 +264,12 @@ function ResultsTable({
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             {languageSummary(evaluation)} · {methodLabel(leaderboard.method)}
           </p>
+          <EvaluationResultStatus
+            summary={leaderboard.result_summary}
+            method={leaderboard.method}
+            canViewResults={evaluation.can_view_results}
+            className="mt-3"
+          />
         </div>
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
           {rows.length} of {leaderboard.rows.length} ranked models
@@ -486,10 +498,7 @@ export default function PlatformLeaderboards() {
     requested && !baseItems.some((item) => item.id === requested.id)
       ? [requested, ...baseItems]
       : [...baseItems]
-  ).sort((a, b) =>
-    Number(b.can_view_results && Boolean(b.top_performing)) -
-    Number(a.can_view_results && Boolean(a.top_performing)),
-  );
+  ).sort(compareEvaluationResults);
   const selected = requestedId
     ? (requested ?? items.find((item) => item.id === requestedId))
     : undefined;
@@ -953,20 +962,6 @@ export default function PlatformLeaderboards() {
                       leaderboard.data.method !== "script" && (
                         <p>{withoutCostNote(selected.recommendation_note, selected.cost_note)}</p>
                       )}
-                    {leaderboard.data.updated_at && (
-                      <p className="text-xs">
-                        Results updated{" "}
-                        {new Date(
-                          leaderboard.data.updated_at.endsWith("Z") ||
-                            /[+-]\d{2}:?\d{2}$/.test(
-                              leaderboard.data.updated_at,
-                            )
-                            ? leaderboard.data.updated_at
-                            : `${leaderboard.data.updated_at}Z`,
-                        ).toLocaleString()}
-                        .
-                      </p>
-                    )}
                     <Link
                       className="inline-flex items-center gap-1.5 rounded text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
                       to={evaluationLink("/studio", selected.id, {
@@ -980,19 +975,27 @@ export default function PlatformLeaderboards() {
                 </details>
               </>
             ) : (
-              <EmptyState
-                title="No ranked results yet"
-                description={`This evaluation has not published ${methodLabel(method).toLowerCase()} results. The leaderboard will appear after votes or scored submissions are recorded.`}
-                icon={<BarChart3 size={23} aria-hidden="true" />}
-                action={
-                  <Link
-                    className={s.primaryButton}
-                    to={evaluationLink("/evaluate", selected.id, { method })}
-                  >
-                    Open evaluation
-                  </Link>
-                }
-              />
+              <>
+                <EvaluationResultStatus
+                  summary={leaderboard.data?.result_summary}
+                  method={method}
+                  canViewResults={selected.can_view_results}
+                  className="mb-4"
+                />
+                <EmptyState
+                  title="No ranked results yet"
+                  description={`This evaluation has not published ${methodLabel(method).toLowerCase()} results. The leaderboard will appear after votes or scored submissions are recorded.`}
+                  icon={<BarChart3 size={23} aria-hidden="true" />}
+                  action={
+                    <Link
+                      className={s.primaryButton}
+                      to={evaluationLink("/evaluate", selected.id, { method })}
+                    >
+                      Open evaluation
+                    </Link>
+                  }
+                />
+              </>
             )}
           </QueryState>
         )}

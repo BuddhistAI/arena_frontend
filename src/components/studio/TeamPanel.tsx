@@ -54,24 +54,24 @@ export default function TeamPanel({
           aria-hidden
         />
         <h2 id="evaluation-team-title" className="text-lg font-semibold">
-          Your evaluation team
+          Assign reviewers
         </h2>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Add people who should take part in this evaluation. Enter the username
-        or email of someone who has already signed in to Buddhist AI.
+        Choose who can {evaluation.methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. Enter the username or email of someone
+        who has already signed in to Buddhist AI. Reviewers do not gain access to
+        your evaluation settings or spending controls.
       </p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm text-neutral-600 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1.5">
           <LockKeyhole className="size-4" aria-hidden />
           Participation:{" "}
           {evaluation.participant_access === "team"
-            ? "team only"
-            : "anyone signed in"}
+            ? "assigned reviewers only"
+            : "open to anyone signed in"}
         </span>
         <span>
-          Results:{" "}
-          {evaluation.result_visibility === "team" ? "team only" : "public"}
+          {evaluation.status === "draft" ? "Evaluation and results: public after publication" : evaluation.result_visibility === "public" ? "Evaluation and results: public" : "Results are not yet public — save the setup to publish results"}
         </span>
       </div>
       <form onSubmit={submit} className="mt-6 space-y-4">
@@ -92,14 +92,14 @@ export default function TeamPanel({
           </div>
           <SubmitButton pending={add.isPending} disabled={!identity.trim()}>
             <UserPlus className="size-4" aria-hidden />
-            Add team member
+            Assign reviewer
           </SubmitButton>
         </div>
         <FormFeedback
           error={add.error}
           success={
             add.isSuccess
-              ? "Team member added. No email invitation has been sent."
+              ? "Reviewer assigned. Share the evaluation link with them."
               : undefined
           }
         />
@@ -126,7 +126,7 @@ export default function TeamPanel({
                         {member.name ||
                           member.username ||
                           member.email ||
-                          "Team member"}
+                          "Reviewer"}
                       </p>
                       {member.email && member.email !== member.name && (
                         <p className="truncate text-xs text-neutral-500">
@@ -143,7 +143,7 @@ export default function TeamPanel({
                       className={formStyles.quiet}
                       disabled={remove.isPending}
                       onClick={() => remove.mutate(member.user_id)}
-                      aria-label={`Remove ${member.username || member.name || "team member"}`}
+                      aria-label={`Remove ${member.username || member.name || "reviewer"}`}
                     >
                       Remove
                     </button>
@@ -153,8 +153,8 @@ export default function TeamPanel({
             </ul>
           ) : (
             <EmptyState
-              title="Your team starts here"
-              description="The evaluation owner always has access. Add a registered member to bring a colleague into the evaluation."
+              title="No reviewers assigned yet"
+              description="You can always participate as the creator. Assign registered colleagues here. With open voting, everyone signed in can participate whether or not they are on this list."
               icon={<Users className="size-6" aria-hidden />}
             />
           )}
@@ -162,7 +162,7 @@ export default function TeamPanel({
       </div>
       <FormFeedback
         error={remove.error}
-        success={remove.isSuccess ? "Team member removed." : undefined}
+        success={remove.isSuccess ? "Reviewer removed." : undefined}
       />
     </section>
   );

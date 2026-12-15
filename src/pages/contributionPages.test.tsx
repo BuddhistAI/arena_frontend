@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -11,7 +11,7 @@ import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import { contributionsApi } from "../api/contributions";
 import { platformApi } from "../api/platform";
-import type { FundingSummary, ManagedEvaluation, ResourceEntry } from "../types/contributions";
+import type { EvaluationMember, FundingSummary, ManagedEvaluation, ResourceEntry } from "../types/contributions";
 import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
 
 const auth = vi.hoisted(() => ({
@@ -52,6 +52,7 @@ function blobText(blob: Blob): Promise<string> {
 
 beforeEach(() => {
   auth.isAuthenticated = false;
+  auth.getToken.mockResolvedValue("synthetic-test-token");
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(contributionsApi, "resources").mockResolvedValue({ items: resources });
@@ -129,19 +130,79 @@ describe("Studio", () => {
     expect(screen.getByRole("link", { name: /Add a useful test case/ })).toBeInTheDocument();
     expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
   });
-  it("saves same-language Q&A and preserves independent participation and result access", async () => {
+  it.each(["public", "team"] as const)("keeps same-language Q&A results public with %s voting access", async (participant_access) => {
     auth.isAuthenticated = true;
     const save = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
     const onSaved = vi.fn();
     const user = userEvent.setup();
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
-    await user.selectOptions(screen.getByLabelText("Who can vote and contribute?"), "team");
-    expect(screen.getByText(/Rankings are public; team questions, responses, and instructions stay private/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Save evaluation draft" }));
+    const access = screen.getByRole("combobox", { name: "Voting access" });
+    expect(within(access).getByRole("option", { name: "Open voting — anyone signed in" })).toBeInTheDocument();
+    expect(within(access).getByRole("option", { name: "Assigned reviewers only" })).toBeInTheDocument();
+    await user.selectOptions(access, participant_access);
+    expect(screen.getByText("Once published, everyone can see this evaluation, its progress, and its results.")).toBeVisible();
+    expect(screen.queryByRole("combobox", { name: /results|visibility/i })).not.toBeInTheDocument();
+    if (participant_access === "team") {
+      expect(screen.getByText(/After saving, add people by username or email in Reviewers/)).toBeVisible();
+    } else {
+      expect(screen.getByText(/People can browse the evaluation and results without signing in/)).toBeVisible();
+    }
+    await user.click(screen.getByRole("button", { name: "Save & add questions" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ input_language: "en", output_language: "en", methods: ["human"], participant_access: "team", result_visibility: "public" }));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ input_language: "en", output_language: "en", methods: ["human"], participant_access, result_visibility: "public" }));
     expect(onSaved).toHaveBeenCalledWith(managed);
+  });
+  it("preserves selected models and voting access when saving a draft into question upload", async () => {
+    auth.isAuthenticated = true;
+    let saved = managed;
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockImplementation(async (draft) => {
+      saved = { ...managed, ...draft };
+      return saved;
+    });
+    vi.spyOn(contributionsApi, "evaluation").mockImplementation(async () => saved);
+    const publish = vi.spyOn(contributionsApi, "publishEvaluation").mockResolvedValue({ ...managed, status: "published" });
+    const add = vi.spyOn(contributionsApi, "addContribution").mockResolvedValue({
+      id: "uploaded-cases", evaluation_id: managed.id, status: "pending", created_at: "2026-01-01T00:00:00Z",
+    });
+    const user = userEvent.setup();
+    page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
+    await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
+    const models = screen.getByRole("textbox", { name: "Add models to compare" });
+    await user.type(models, "test/alpha{Enter}");
+    await user.type(models, "test/beta{Enter}");
+    await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
+    await user.click(screen.getByRole("button", { name: "Save & add questions" }));
+
+    expect(await screen.findByRole("heading", { name: "Test cases" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Test cases" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText(/Draft saved. Upload your questions or test cases/)).toBeVisible();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({
+      name: "Shared Buddhist questions", input_language: "en", output_language: "en", tags: ["Madhyamaka"],
+      model_ids: ["test/alpha", "test/beta"], methods: ["human"],
+      participant_access: "team", result_visibility: "public",
+      prompt: "Answer in English and keep Buddhist terms precise.",
+    }));
+    expect(publish).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Upload cases" }));
+    const contents = '{"id":"synthetic-case","input":"Explain this synthetic test question."}\n';
+    const file = new File([contents], "synthetic-questions.jsonl", { type: "application/x-ndjson" });
+    await user.upload(screen.getByLabelText("Test cases file"), file);
+    await user.click(screen.getByRole("button", { name: "Submit for review" }));
+    await waitFor(() => expect(add).toHaveBeenCalledOnce());
+    expect(add.mock.calls[0][0]).toBe(managed.id);
+    expect(await blobText(add.mock.calls[0][1].get("file") as Blob)).toBe(contents);
+    expect(await screen.findByText("Your contribution has been submitted for review.")).toBeVisible();
+    expect(publish).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Setup" }));
+    expect(screen.getByLabelText("Evaluation name")).toHaveValue("Shared Buddhist questions");
+    expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
+    const selected = within(screen.getByRole("list", { name: "Selected models to compare" }));
+    expect(selected.getByText("test/alpha")).toBeVisible();
+    expect(selected.getByText("test/beta")).toBeVisible();
   });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;
@@ -161,14 +222,14 @@ describe("Studio", () => {
     await user.clear(screen.getByLabelText("Evaluation name"));
     await user.type(screen.getByLabelText("Evaluation name"), "Revised translation evaluation");
     expect(screen.queryByRole("button", { name: "Publish evaluation" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Team" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reviewers" })).toBeDisabled();
     expect(publish).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Save setup changes" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save.mock.calls[0][1]).toEqual(expect.objectContaining({ name: "Revised translation evaluation" }));
     await user.click(await screen.findByRole("button", { name: "Publish evaluation" }));
     await waitFor(() => expect(publish).toHaveBeenCalledOnce());
-    expect(screen.getByRole("button", { name: "Team" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Reviewers" })).toBeEnabled();
   });
   it("uses the accepted dataset count for evaluations without arena questions", async () => {
     auth.isAuthenticated = true;
@@ -196,5 +257,67 @@ describe("Studio", () => {
     page(<TestCasesPanel evaluation={{ ...managed, can_manage: false, can_participate: false, participant_access: "team" }} />);
     expect(await screen.findByText(/Contributions are limited to this evaluation’s team/)).toBeInTheDocument();
     expect(screen.queryByLabelText("Input or question")).not.toBeInTheDocument();
+  });
+});
+
+
+describe("reviewer assignment", () => {
+  const owner: EvaluationMember = { user_id: "test-user", username: "creator", name: "Evaluation creator", role: "owner" };
+  const reviewer: EvaluationMember = { user_id: "test-reviewer-user", username: "registered-reviewer", name: "Registered reviewer", email: "reviewer@example.org", role: "reviewer" };
+  const assignedEvaluation: ManagedEvaluation = { ...managed, status: "published", participant_access: "team", result_visibility: "public" };
+
+  it("assigns and removes an existing reviewer without claiming to send an invitation", async () => {
+    auth.isAuthenticated = true;
+    let members = [owner];
+    vi.spyOn(contributionsApi, "evaluation").mockResolvedValue(assignedEvaluation);
+    vi.spyOn(contributionsApi, "members").mockImplementation(async () => members);
+    const add = vi.spyOn(contributionsApi, "addMember").mockImplementation(async () => {
+      members = [...members, reviewer];
+      return { items: members };
+    });
+    const remove = vi.spyOn(contributionsApi, "removeMember").mockImplementation(async (_id, userId) => {
+      members = members.filter((member) => member.user_id !== userId);
+    });
+    const user = userEvent.setup();
+    page(<Studio />, `/studio?evaluation=${managed.id}&action=team`);
+    expect(await screen.findByRole("heading", { name: "Assign reviewers" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Reviewers" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText(/who has already signed in to Buddhist AI/)).toBeVisible();
+    expect(screen.getByText("Evaluation and results: public", { exact: true })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Remove creator" })).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Username or email"), "  reviewer@example.org  ");
+    await user.click(screen.getByRole("button", { name: "Assign reviewer" }));
+    expect(await screen.findByText("Reviewer assigned. Share the evaluation link with them.")).toBeVisible();
+    expect(await screen.findByText("Registered reviewer", { exact: true })).toBeVisible();
+    expect(add).toHaveBeenCalledWith(managed.id, "reviewer@example.org");
+    expect(add).toHaveBeenCalledOnce();
+    expect(screen.getByLabelText("Username or email")).toHaveValue("");
+    expect(screen.queryByText(/invitation sent|email sent|invited by email/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove registered-reviewer" }));
+    expect(await screen.findByText("Reviewer removed.")).toBeVisible();
+    await waitFor(() => expect(screen.queryByText("Registered reviewer", { exact: true })).not.toBeInTheDocument());
+    expect(remove).toHaveBeenCalledWith(managed.id, reviewer.user_id);
+    expect(remove).toHaveBeenCalledOnce();
+    expect(screen.getByText("Evaluation creator", { exact: true })).toBeVisible();
+    expect(screen.getByText("Evaluation and results: public", { exact: true })).toBeVisible();
+  });
+
+  it("shows a registration error without inventing an assigned reviewer", async () => {
+    auth.isAuthenticated = true;
+    vi.spyOn(contributionsApi, "evaluation").mockResolvedValue(assignedEvaluation);
+    vi.spyOn(contributionsApi, "members").mockResolvedValue([owner]);
+    const add = vi.spyOn(contributionsApi, "addMember").mockRejectedValue(new Error("No registered user found. Ask them to sign in first."));
+    const user = userEvent.setup();
+    page(<Studio />, `/studio?evaluation=${managed.id}&action=team`);
+    await screen.findByRole("heading", { name: "Assign reviewers" });
+    await user.type(screen.getByLabelText("Username or email"), "unregistered@example.org");
+    await user.click(screen.getByRole("button", { name: "Assign reviewer" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No registered user found. Ask them to sign in first.");
+    expect(add).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Reviewer assigned. Share the evaluation link with them.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Remove / })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Username or email")).toHaveValue("unregistered@example.org");
+    expect(screen.queryByText(/invitation sent|email sent|invited by email/i)).not.toBeInTheDocument();
   });
 });

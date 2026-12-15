@@ -4,12 +4,13 @@ Sign in and open **Studio → Create an evaluation**. Choose a task, input and o
 
 Save a draft while you prepare the setup. Publishing makes the configured evaluation available according to its access settings. For voting, you need a model pool with at least two models. Script scoring also needs a valid benchmark and scorer.
 
-### Keep participation and results separate
+### Public evaluations, open or assigned voting
 
-- **Public participation** lets signed-in users contribute to the evaluation.
-- **Team participation** limits it to the evaluation owner and added evaluators, with administrator oversight.
-- **Public results** makes its measured rankings discoverable.
-- **Team results** keeps the results available to the authorized team.
+- Published evaluations, their progress, and their results are visible to everyone. Drafts stay with their creator until publication.
+- **Open voting** lets anyone signed in vote and contribute.
+- **Assigned reviewers** limits participation to the creator and selected reviewers, with administrator oversight. It does not hide the evaluation or its rankings.
+- In Studio, choose the models and participation setting, then upload questions under **Test cases**. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
+- Completed evaluations appear first in Find AI and Leaderboards. Each card shows its result status and actual evaluation date. Human voting shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
 
 Add evaluators by the username or email associated with an existing account. They need to have signed in once before they can be added. Adding a member grants access; it does not send an invitation email.
 

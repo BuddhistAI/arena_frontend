@@ -1,3 +1,5 @@
+import type { EvaluationResultSummary } from "./platform";
+
 export type EvaluationMethod = "human" | "ai" | "script";
 export type ParticipantAccess = "public" | "team";
 export type ResultVisibility = "public" | "team";
@@ -46,6 +48,7 @@ export interface ManagedEvaluation
   parent_id?: string | null;
   question_count: number;
   battle_count: number;
+  result_summary?: EvaluationResultSummary | null;
 }
 
 export interface EvaluationMember {

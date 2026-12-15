@@ -42,7 +42,8 @@ import {
   FormFeedback,
   SignInNotice,
 } from "../components/studio/FormUI";
-import { formStyles, formatDate } from "../components/studio/formUtils";
+import { formStyles } from "../components/studio/formUtils";
+import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import TeamPanel from "../components/studio/TeamPanel";
@@ -160,7 +161,7 @@ function StudioOverview() {
               description={
                 query
                   ? "Try another task or evaluation name."
-                  : "Choose Human voting, AI voting, or Script scoring. Keep the evaluation open to everyone or invite your team."
+                  : "Choose Human voting, AI voting, or Script scoring. Everyone can follow published evaluations; choose open voting or assign reviewers."
               }
               icon={<FlaskConical className="size-6" aria-hidden />}
               action={
@@ -216,12 +217,8 @@ function StudioOverview() {
                           evaluation.question_count}{" "}
                         test cases
                       </span>
-                      <span>
-                        {formatDate(
-                          evaluation.updated_at || evaluation.created_at,
-                        )}
-                      </span>
                     </div>
+                    <EvaluationResultStatus summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
                   </div>
                   <Link
                     to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}`}
@@ -522,18 +519,16 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   <Users className="size-3" aria-hidden />
                 )}
                 {evaluation.participant_access === "team"
-                  ? "Team participation"
-                  : "Open participation"}
+                  ? "Assigned reviewers"
+                  : evaluation.methods.includes("human") ? "Open voting" : "Open participation"}
               </span>
               <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {evaluation.result_visibility === "team"
-                  ? "Team results"
-                  : "Public results"}
+                {evaluation.status === "draft" ? "Public when published" : evaluation.result_visibility === "public" ? "Public results" : "Results not public"}
               </span>
             </div>
             {params.get("created") === "1" && (
               <div className="mb-5">
-                <FormFeedback success="Evaluation draft saved. You can now add test cases, invite your team, and publish when the setup is ready." />
+                <FormFeedback success="Draft saved. Upload your questions or test cases, assign reviewers if needed, and publish when ready. Everyone will be able to follow the evaluation and its results." />
               </div>
             )}
             {evaluation.can_manage &&
@@ -574,7 +569,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 {[
                   { action: "manage", title: "Setup", icon: Settings2 },
                   { action: "contribute", title: "Test cases", icon: FileUp },
-                  { action: "team", title: "Team", icon: Users },
+                  { action: "team", title: "Reviewers", icon: Users },
                   ...(evaluation.methods.includes("ai")
                     ? [{ action: "run", title: "AI runs", icon: Cpu }]
                     : []),
@@ -672,7 +667,7 @@ export default function Studio() {
           <BackToStudio />
           <PageHeading
             title="Studio"
-            description="Keep your evaluations, test cases, and team in one place."
+            description="Keep your evaluations, questions, and reviewers in one place."
           />
           <SignInNotice action="contribute" />
         </>
@@ -691,7 +686,7 @@ export default function Studio() {
                 ? "Test your skill"
                 : "Create an evaluation"
             }
-            description="Start with a draft. Add test cases and publish when you are ready."
+            description="Choose models and voting access, upload your questions, then publish for everyone to follow."
           />
           <EvaluationSetupForm
             preset={params}

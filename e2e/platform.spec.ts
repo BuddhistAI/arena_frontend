@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {
   blindAiEvaluationFixture,
+  completedFirstEvaluationsFixture,
+  ongoingHumanEvaluationFixture,
   evaluationFixture,
   leaderboardFixture,
   optionsFixture,
@@ -144,6 +146,61 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   expect(params.has("evaluation")).toBe(false);
   expect(params.has("run_id")).toBe(false);
   expect(requestedMethods).not.toContain("all");
+  expect(errors).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("completed public studies keep their real dates and appear above newer ongoing evaluations", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/api/platform/**", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "http://127.0.0.1:4173") return route.fallback();
+    const path = url.pathname.slice(4);
+    const method = url.searchParams.get("method");
+    if (path === "/platform/evaluations" || path === "/platform/discovery") {
+      const rankedOnly = path === "/platform/discovery" || url.searchParams.get("ranked_only") === "true";
+      const items = completedFirstEvaluationsFixture.filter(item =>
+        (!method || item.methods.some(value => value === method)) &&
+        (!rankedOnly || Boolean(item.top_performing && (!method || item.top_performing.method === method))),
+      );
+      const offset = Number(url.searchParams.get("offset") || 0);
+      const limit = Number(url.searchParams.get("limit") || 50);
+      return route.fulfill({ json: { items: items.slice(offset, offset + limit), total: items.length } });
+    }
+    const evaluation = completedFirstEvaluationsFixture.find(item => path === `/platform/evaluations/${item.id}`);
+    if (evaluation) return route.fulfill({ json: evaluation });
+    const board = Object.values(overviewLeaderboardsFixture).find(item => path === `/platform/evaluations/${item.evaluation_id}/leaderboard` && item.method === method);
+    if (board) return route.fulfill({ json: board });
+    return route.fallback();
+  });
+
+  await page.goto("/find");
+  const cards = page.getByRole("article");
+  await expect(cards.nth(0).getByRole("heading", { level: 2 })).toHaveText(referenceAiEvaluationFixture.name);
+  await expect(cards.nth(1).getByRole("heading", { level: 2 })).toHaveText(blindAiEvaluationFixture.name);
+  await expect(cards.nth(2).getByRole("heading", { level: 2 })).toHaveText(ongoingHumanEvaluationFixture.name);
+  await expect(cards.nth(1).getByText("Completed", { exact: true })).toBeVisible();
+  await expect(cards.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+  await expect(cards.nth(1).getByText("15 models · 50 test cases · 400/400 comparisons")).toBeVisible();
+  await expect(cards.nth(2).getByText("Voting open", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+  await cards.nth(1).getByRole("link", { name: "View leaderboard", exact: true }).click();
+  const full = page.getByRole("region", { name: `${blindAiEvaluationFixture.name} leaderboard`, exact: true });
+  await expect(full.getByText("Completed", { exact: true })).toBeVisible();
+  await expect(full.locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
+  await expect(full.getByRole("table").getByRole("row")).toHaveCount(16);
+
+  await navigate(page, "Leaderboards");
+  await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveValue("");
+  const previews = page.getByRole("region", { name: /, (AI voting|Human voting) leaderboard$/ });
+  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI voting leaderboard`);
+  await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI voting leaderboard`);
+  await expect(previews.nth(2)).toHaveAccessibleName(`${ongoingHumanEvaluationFixture.name}, Human voting leaderboard`);
+  await page.reload();
+  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI voting leaderboard`);
+  await expect(previews.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
