@@ -239,3 +239,27 @@ test("a shared workflow can be read and downloaded on desktop and phones", async
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
 });
+
+test("language preferences persist across navigation and reload, but deep links override them", async ({ page }) => {
+  await page.goto("/find");
+  await page.getByLabel("Input language", { exact: true }).selectOption("bo");
+  await page.getByLabel("Output language", { exact: true }).selectOption("same");
+  await navigate(page, "Leaderboards");
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
+  await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
+  await page.reload();
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
+  await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("same");
+  await page.goto("/leaderboards?input_language=en&output_language=en");
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
+  await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
+  await page.goto("/leaderboards");
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
+  await page.getByRole("button", { name: "Clear language and context filters" }).click();
+  await navigate(page, "Find AI");
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("");
+  await page.reload();
+  await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
