@@ -135,7 +135,7 @@ export default function EvaluationSetupForm({
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
-    evaluation?.configurations ?? evaluation?.model_ids.map(baseline) ?? [],
+    evaluation?.configurations ?? evaluation?.model_ids?.map(baseline) ?? [],
   );
   const configured = methods.includes("human") && !evaluation?.skill_url && (!locked || !!evaluation?.configurations);
   const modelCatalog = useQuery({

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCreateArenaChallenge } from "../hooks/useArenaChallenges";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
-import { baseline } from "./studio/baseline";
+import type { HumanConfiguration } from "../types/contributions";
 import Configurations from "./studio/Configurations";
 
 import {
@@ -99,7 +99,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
     name: initial?.skill?.name ?? "",
     description: (initial?.skill?.description ?? "").slice(0, DESCRIPTION_MAX_CHARACTERS),
   }));
-  const [cards, setCards] = useState(() => [baseline(), baseline()]);
+  const [cards, setCards] = useState<HumanConfiguration[]>([]);
   const models = useOpenRouterModels(true);
   const set = (change: Partial<CreateFields>) =>
     setFields((current) => ({ ...current, ...change }));
@@ -115,7 +115,8 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
   const canSubmit =
     fields.name.trim() !== "" &&
     prompt.trim() !== "" &&
-    cards.every(card => card.model_id.trim() !== "") &&
+    cards.length >= 2 &&
+    new Set(cards.map(card => JSON.stringify([card.model_id, card.package_id]))).size === cards.length &&
     !createMutation.isPending;
 
   const submit = (e: React.FormEvent) => {
@@ -133,7 +134,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
       {
         onSuccess: () => {
           setFields(EMPTY);
-          setCards([baseline(), baseline()]);
+          setCards([]);
           onCreated?.();
         },
       }
@@ -255,7 +256,8 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
         </div>
       </fieldset>
 
-      <Configurations cards={cards} setCards={setCards} models={models.data?.models} locked={false} />
+      <Configurations cards={cards} setCards={setCards} models={models.data?.models} loading={models.isLoading} locked={false} />
+      {models.isError && <p role="alert">Could not load the model catalogue.</p>}
 
       {createMutation.isError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
