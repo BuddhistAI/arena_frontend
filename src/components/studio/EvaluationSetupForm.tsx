@@ -521,7 +521,7 @@ export default function EvaluationSetupForm({
               error={modelCatalog.error}
               max={3}
               disabled={locked}
-              hint="Choose up to three independent voters. Only priced OpenRouter models support the required spending limits."
+              hint="Choose up to three independent voters. Choose a priced OpenRouter or configured provider model. Add the matching keys in Studio."
             />
             <Field label="Judging criteria" htmlFor="evaluation-rubric">
               <textarea

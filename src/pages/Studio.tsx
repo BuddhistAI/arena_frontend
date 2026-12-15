@@ -1,3 +1,4 @@
+import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import {
@@ -596,7 +597,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             )}
             {selected === "manage" && evaluation.can_manage && (
               <div className="space-y-6">
-                {(evaluation.methods.includes("human") || evaluation.methods.includes("ai")) && <EvaluationFunding id={evaluation.id}/>}
+                <EvaluationFunding id={evaluation.id}/>
                 <EvaluationSetupForm
                   key={evaluation.id}
                   evaluation={evaluation}
@@ -605,7 +606,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   onSavingChange={setSetupSaving}
                 />
                 {evaluation.methods.includes("script") && (
-                  <BenchmarkSetup evaluation={evaluation} onSaved={save} />
+                  <><BenchmarkSetup evaluation={evaluation} onSaved={save} />
+                  {evaluation.status==="published" && evaluation.benchmark_id && <GeneratePredictions id={evaluation.id}/>}</>
                 )}
                 {evaluation.status === "published" && (
                   <div className="flex flex-wrap gap-3">
@@ -656,6 +658,7 @@ export default function Studio() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
   const scopedAction = Boolean(
@@ -674,8 +677,10 @@ export default function Studio() {
           />
           <SignInNotice action="contribute" />
         </>
+      ) : action === "funding" && viewer.data?.data?.role !== "admin" ? (
+        <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
       ) : action === "wallet" || action === "funding" ? (
-        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage OpenRouter access and track generation costs.":"Manage platform funding and sponsored models."}/>
+        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"} description={action === "wallet"?"Manage provider access and track generation costs.":"Manage platform funding and sponsored models."}/>
         {action==="wallet"?<Wallet/>:<FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace

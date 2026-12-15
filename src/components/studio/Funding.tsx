@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { arenaRequest } from "../../api/arenaRequest";
 import { contributionsApi } from "../../api/contributions";
@@ -7,7 +8,20 @@ import { formStyles as s, money } from "./formUtils";
 import { FormFeedback } from "./FormUI";
 
 const root = "/platform/funding";
+interface Provider {
+  name: string;
+  endpoint: string;
+  key: string | null;
+  models: string[];
+}
+interface Team {
+  name: string;
+  members?: string[];
+  credits: number;
+  usd: number;
+}
 interface WalletData {
+  providers: Provider[];
   remaining: number;
   key: string | null;
   requested: boolean;
@@ -17,6 +31,7 @@ interface WalletData {
   favorites: string[];
 }
 interface Plan {
+  teams: Team[];
   source: string;
   budget: number;
   personal_spent: number;
@@ -34,6 +49,9 @@ const fields = {
   output_price: "Output ceiling ($ per million tokens)",
 };
 interface Policy {
+  teams: Team[];
+  providers: Provider[];
+  predictions: string[];
   key: string | null;
   limits: (Record<keyof typeof fields, number> & { models: string[] }) | null;
   requests: string[];
@@ -77,9 +95,11 @@ function useFunding<T>(path: string) {
 function KeyEditor({
   mask,
   staff = false,
+  provider,
 }: {
   mask: string | null;
   staff?: boolean;
+  provider?: Provider;
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,7 +109,13 @@ function KeyEditor({
     setMessage("");
     try {
       await arenaRequest(
-        root + "/key/" + action + (staff ? "?platform=true" : ""),
+        root +
+          "/key/" +
+          action +
+          "?platform=" +
+          staff +
+          "&provider=" +
+          encodeURIComponent(provider?.name ?? ""),
         { method: "POST", body: key ? JSON.stringify({ key }) : undefined },
       );
       setMessage(
@@ -97,9 +123,11 @@ function KeyEditor({
           ? "Key revoked."
           : action === "test"
             ? "Key verified."
-            : "Key verified and saved.",
+            : provider
+              ? "Key saved. The provider will verify it on first use."
+              : "Key verified and saved.",
       );
-      await cache.invalidateQueries({ queryKey: ["funding"] });
+      await cache.invalidateQueries();
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Could not verify key.",
@@ -121,35 +149,46 @@ function KeyEditor({
       }}
     >
       <h2 className="font-semibold">
-        {staff ? "Platform" : "Personal"} OpenRouter key
+        {staff ? "Platform" : "Personal"} {provider?.name ?? "OpenRouter"} key
       </h2>
       <p className={s.hint}>
+        {provider && (
+          <>
+            Linked to {provider.models.join(", ")} at {provider.endpoint}.{" "}
+          </>
+        )}
         {mask || "No key saved"} · Replacing or revoking a key stops queued
         calls. In-flight requests may still incur charges.
       </p>
       <input
         className={s.input}
         name="secret"
-        aria-label="OpenRouter API key"
+        aria-label={(provider?.name ?? "OpenRouter") + " API key"}
         type="password"
         autoComplete="off"
         required
-        placeholder="Paste an OpenRouter key"
+        placeholder={"Paste a key for " + (provider?.name ?? "OpenRouter")}
       />
       <div className="flex flex-wrap gap-2">
         <button disabled={busy} className={s.primary}>
-          {mask ? "Replace key" : "Verify and save"}
+          {mask
+            ? "Replace key"
+            : provider
+              ? "Save provider key"
+              : "Verify and save"}
         </button>
         {mask && (
           <>
-            <button
-              type="button"
-              disabled={busy}
-              className={s.secondary}
-              onClick={() => update("test")}
-            >
-              Test key
-            </button>
+            {!provider && (
+              <button
+                type="button"
+                disabled={busy}
+                className={s.secondary}
+                onClick={() => update("test")}
+              >
+                Test key
+              </button>
+            )}
             <button
               type="button"
               disabled={busy}
@@ -183,7 +222,9 @@ export function Wallet() {
         ? (m.name + " " + m.id)
             .toLowerCase()
             .includes(search.trim().toLowerCase())
-        : data.favorites.includes(m.id) || data.models.includes(m.id),
+        : data.favorites.includes(m.id) ||
+          data.models.includes(m.id) ||
+          data.providers?.some((p) => p.key && p.models.includes(m.id)),
     )
     .slice(0, 25);
   return (
@@ -204,7 +245,7 @@ export function Wallet() {
         <p className={s.hint}>
           {data.active
             ? "Creators fund new responses. Voting is free."
-            : "Metering is inactive. These balances do not apply yet."}
+            : "Sponsorship is inactive. Link your keys below and choose personal funding on your evaluation."}
         </p>
         <div className="my-4 grid gap-3 sm:grid-cols-3">
           {Object.entries(data.usage).map(([key, value]) => (
@@ -223,11 +264,14 @@ export function Wallet() {
         {feedback}
       </section>
       <KeyEditor mask={data.key} />
+      {data.providers?.map((p) => (
+        <KeyEditor key={p.name} provider={p} mask={p.key} />
+      ))}
       <section className={s.card}>
         <h2 className="font-semibold">My models and sponsored models</h2>
         <p className={s.hint}>
           Search the full catalogue by provider, name or model ID. Personal keys
-          support OpenRouter models.
+          are linked by provider and work for contestants and judges.
         </p>
         <input
           type="search"
@@ -289,68 +333,139 @@ export function EvaluationFunding({ id }: { id: string }) {
   const { data, save, feedback } = useFunding<Plan>(route);
   const wallet = useFunding<WalletData>("");
   const [source, setSource] = useState("");
-  if (!wallet.data?.active) return null;
+  if (!wallet.data) return null;
   if (!data) return feedback;
-  const selection = source || data.source;
+  const linked = !!wallet.data.key || wallet.data.providers?.some((p) => p.key);
+  const selection =
+    source || (!wallet.data.active && linked ? "personal" : data.source);
   return (
-    <form
-      className={s.card + " space-y-3"}
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate({
-          route,
-          method: "PUT",
-          body: {
-            source: selection,
-            budget: Number(new FormData(e.currentTarget).get("budget") || 0),
-          },
-        });
-      }}
-    >
-      <h2 className="font-semibold">Evaluation funding</h2>
-      <p className={s.hint}>
-        This source covers generation for every participant. In-flight calls may
-        be billed. Unconfirmed charges hold the maximum estimate.
-      </p>
-      <label className={s.label}>
-        Funding source
-        <select
-          className={s.input}
-          value={selection}
-          onChange={(e) => setSource(e.target.value)}
+    <>
+      {data.teams?.map((t) => (
+        <form
+          key={t.name}
+          className={s.card + " space-y-3"}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            save.mutate({
+              route: route + "/transfer",
+              body: {
+                team: t.name,
+                credits: Number(form.get("credits")),
+                usd: Number(form.get("usd")),
+              },
+            });
+          }}
         >
-          <option value="credits">
-            My free credits · {wallet.data.remaining} battles ·{" "}
-            {money(data.credits_usd)} evaluation balance
-          </option>
-          <option value="sponsored" disabled={data.remaining <= 0}>
-            Dedicated sponsorship · {data.remaining} battles ·{" "}
-            {money(data.sponsored_usd)}
-          </option>
-          <option value="personal" disabled={!wallet.data.key}>
-            My OpenRouter key · {wallet.data.key || "Add a key in Studio"}
-          </option>
-        </select>
-      </label>
-      {selection === "personal" && (
+          <h2 className="font-semibold">
+            {t.name} · {t.credits} battles · {money(t.usd)}
+          </h2>
+          <p className={s.hint}>
+            Move part of the team balance to this evaluation, then choose
+            dedicated sponsorship.
+          </p>
+          <label className={s.label}>
+            Battles to transfer
+            <input
+              name="credits"
+              type="number"
+              min={0}
+              max={t.credits}
+              defaultValue={0}
+              required
+              className={s.input}
+            />
+          </label>
+          <label className={s.label}>
+            USD to transfer
+            <input
+              name="usd"
+              type="number"
+              min={0}
+              step="0.01"
+              max={t.usd}
+              defaultValue={0}
+              required
+              className={s.input}
+            />
+          </label>
+          <button disabled={save.isPending} className={s.secondary}>
+            Transfer to evaluation
+          </button>
+        </form>
+      ))}
+      <form
+        className={s.card + " space-y-3"}
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate({
+            route,
+            method: "PUT",
+            body: {
+              source: selection,
+              budget: Number(new FormData(e.currentTarget).get("budget") || 0),
+            },
+          });
+        }}
+      >
+        <h2 className="font-semibold">Evaluation funding</h2>
+        <Link className={s.quiet} to="/studio?action=wallet">Link provider keys</Link>
+        <p className={s.hint}>
+          Current funding ·{" "}
+          {data.source === "personal"
+            ? "Personal provider keys"
+            : data.source === "sponsored"
+              ? "Evaluation sponsorship"
+              : wallet.data.active
+                ? "Credits"
+                : "No sponsored allocation"}
+          . This source covers generation for every participant. In-flight calls
+          may be billed. Unconfirmed charges hold the maximum estimate.
+        </p>
         <label className={s.label}>
-          Lifetime limit in USD · {money(data.personal_spent)} used
-          <input
+          Funding source
+          <select
             className={s.input}
-            name="budget"
-            type="number"
-            min="0.01"
-            step="0.01"
-            defaultValue={data.budget}
-            required
-          />
+            value={selection}
+            onChange={(e) => setSource(e.target.value)}
+          >
+            <option disabled={!wallet.data.active} value="credits">
+              My free credits · {wallet.data.remaining} battles ·{" "}
+              {money(data.credits_usd)} evaluation balance
+            </option>
+            <option
+              value="sponsored"
+              disabled={data.remaining <= 0 && data.sponsored_usd <= 0}
+            >
+              Dedicated sponsorship · {data.remaining} battles ·{" "}
+              {money(data.sponsored_usd)}
+            </option>
+            <option value="personal" disabled={!linked}>
+              My provider keys ·{" "}
+              {linked ? "Use each model’s linked key" : "Add a key in Studio"}
+            </option>
+          </select>
         </label>
-      )}
-      <button className={s.secondary} disabled={save.isPending}>
-        Save funding source
-      </button>
-      {feedback}
-    </form>
+        {selection === "personal" && (
+          <label className={s.label}>
+            Lifetime limit in USD · {money(data.personal_spent)} used
+            <input
+              className={s.input}
+              name="budget"
+              type="number"
+              min="0.01"
+              step="0.01"
+              defaultValue={data.budget}
+              required
+            />
+          </label>
+        )}
+        <button className={s.secondary} disabled={save.isPending}>
+          Save funding source
+        </button>
+        {feedback}
+      </form>
+    </>
   );
 }
 
@@ -362,6 +477,9 @@ export function FundingAdmin() {
   return (
     <div className="space-y-5">
       <KeyEditor mask={data.key} staff />
+      {data.providers?.map((p) => (
+        <KeyEditor staff key={p.name} provider={p} mask={p.key} />
+      ))}
       <form
         className={s.card + " space-y-4"}
         onSubmit={(e) => {
@@ -406,7 +524,7 @@ export function FundingAdmin() {
           ))}
         </div>
         <label className={s.label}>
-          Sponsored OpenRouter IDs, one per line
+          Sponsored model IDs, one per line
           <textarea
             name="models"
             rows={4}
@@ -428,6 +546,9 @@ export function FundingAdmin() {
             route: "/admin/grants",
             body: {
               ...Object.fromEntries(form),
+              members: String(form.get("members") || "")
+                .split(/[,\s]+/)
+                .filter(Boolean),
               credits: Number(form.get("credits")),
               usd: Number(form.get("usd")),
             },
@@ -440,15 +561,26 @@ export function FundingAdmin() {
         </p>
         <select className={s.input} name="target" aria-label="Grant type">
           <option value="user">User</option>
-          <option value="evaluation">Evaluation</option>
+          <option value="evaluation">Public or assigned evaluation</option>
+          <option value="team">Team</option>
         </select>
         <input
           name="identifier"
           className={s.input}
           required
           aria-label="Recipient ID"
-          placeholder="User or evaluation ID"
+          placeholder="User ID, evaluation ID or team name"
         />
+        <label className={s.label}>
+          Team member IDs (team grants only, replaces the full list)
+          <textarea className={s.input} name="members" rows={2} />
+        </label>
+        {data.teams?.map((t) => (
+          <p key={t.name} className={s.hint}>
+            {t.name} · {t.credits} battles · {money(t.usd)} ·{" "}
+            {t.members?.join(", ")}
+          </p>
+        ))}
         <label className={s.label}>
           Additional battles
           <input
@@ -460,7 +592,7 @@ export function FundingAdmin() {
           />
         </label>
         <label className={s.label}>
-          Additional USD (evaluation grants only)
+          Additional USD (evaluation or team)
           <input
             name="usd"
             className={s.input}
@@ -474,21 +606,23 @@ export function FundingAdmin() {
         </button>
         {grant.feedback}
       </form>
-      {data.uncertain.length > 0 && (
+      {(data.uncertain.length > 0 || !!data.predictions?.length) && (
         <section className={s.card}>
           <h2 className="font-semibold">Billing review</h2>
           <p className={s.hint}>
             Verify the total with the provider. Zero releases the battle credit.
             This decision is final.
           </p>
-          {data.uncertain.map((id) => (
+          {[...data.uncertain, ...(data.predictions ?? [])].map((id) => (
             <form
               key={id}
               className="mt-4 space-y-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 review.save.mutate({
-                  route: "/admin/settle/" + id,
+                  route: data.predictions?.includes(id)
+                    ? "/admin/predictions/" + id + "/settle"
+                    : "/admin/settle/" + id,
                   body: {
                     billed_usd: Number(
                       new FormData(e.currentTarget).get("total"),

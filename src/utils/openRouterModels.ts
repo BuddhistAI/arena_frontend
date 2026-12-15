@@ -20,9 +20,9 @@ export const providerBadgeClass = (provider: string) =>
       : "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-200"
   }`;
 
-// The current AI voting worker requires enforceable provider price caps.
+// Configured providers use fixed tariffs. The server validates each adapter and key.
 export const supportsAiVoting = (model: OpenRouterModel) =>
-  model.provider === "OpenRouter" &&
+  !!model.provider &&
   [model.prompt_price_per_million, model.completion_price_per_million].every(
     price => price != null && Number.isFinite(Number(price)) && Number(price) >= 0,
   );

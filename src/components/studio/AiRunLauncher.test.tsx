@@ -100,9 +100,9 @@ describe("paid AI run controls", () => {
 
 it("offers independent priced voters and estimates using the selected judge", async () => {
   const user = userEvent.setup();
-  const models = ["test/model-0", "test/new-voter", "custom/unbounded"].map(id => ({
+  const models = ["test/model-0", "custom/new-voter", "custom/unbounded"].map(id => ({
     id, name:id, provider:id.startsWith("custom")?"Configured":"OpenRouter",
-    prompt_price_per_million:"1", completion_price_per_million:"3", released_at:"2026-01-01",
+    prompt_price_per_million:id==="custom/unbounded"?null:"1", completion_price_per_million:"3", released_at:"2026-01-01",
   }));
   vi.mocked(contributionsApi.availableModels).mockResolvedValue({models});
   const estimates = vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue(estimate);
@@ -112,6 +112,6 @@ it("offers independent priced voters and estimates using the selected judge", as
   expect(screen.getAllByRole("option")).toHaveLength(1);
   await user.keyboard("new-voter{Enter}");
   await waitFor(() => expect(estimates).toHaveBeenCalledWith(evaluation.id, expect.objectContaining({
-    judge_model_ids:["test/new-voter"]
+    judge_model_ids:["custom/new-voter"]
   })), {timeout:3000});
 });

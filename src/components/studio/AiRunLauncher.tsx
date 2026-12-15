@@ -202,7 +202,7 @@ export default function AiRunLauncher({
             loading={modelCatalog.isLoading}
             error={modelCatalog.error}
             max={3}
-            hint="Choose up to three priced OpenRouter models. Contestants are excluded."
+            hint="Choose up to three independent models from OpenRouter or your linked providers. Contestants are excluded."
           />
           <Field label="Judging criteria" htmlFor="run-rubric">
             <textarea

@@ -9,7 +9,7 @@ import { formStyles as styles } from "./formUtils";
 import { FormFeedback } from "./FormUI";
 import { useAuth } from "../../auth/use-auth-hook";
 
-function PackageImporter({ onAdded }: { onAdded: (item: PackageVersion) => void }) {
+export function PackageImporter({ onAdded }: { onAdded: (item: PackageVersion) => void }) {
   const [name, setName] = useState("");
   const [file, setFile] = useState<File>();
   const [github, setGithub] = useState("");
