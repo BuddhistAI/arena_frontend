@@ -11,21 +11,21 @@ vi.mock("../../auth/use-auth-hook", () => ({
   useAuth: () => ({ currentUser: { id: "me" } }),
 }));
 vi.mock("../../api/contributions", () => ({
-  contributionsApi: { packages: vi.fn(), uploadPackage: vi.fn() },
+  contributionsApi: { packages: vi.fn(), uploadPackage: vi.fn(), deletePackage: vi.fn() },
 }));
 
 const api = vi.mocked(contributionsApi);
 const skill = (name: string, role = "instructions"): PackageVersion => ({
-  id: name, name, shared: false, created_at: "2026-12-16T08:00:00", digest: "abc",
+  id: name, name, shared: false, owned: true, created_at: "2026-12-16T08:00:00", digest: "abc",
   provenance: {}, manifest: [{ path: "SKILL.md", role, size: 10 }],
 });
 const zip = (name = "translation.zip") => new File(["zip"], name, { type: "application/zip" });
 
-function show(saved: PackageVersion[], submit = vi.fn()) {
+function show(saved: PackageVersion[], submit = vi.fn(), onDeleted = vi.fn()) {
   api.packages.mockResolvedValue(saved);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <form onSubmit={submit}><SkillLibrary /></form>
+      <form onSubmit={submit}><SkillLibrary onDeleted={onDeleted} /></form>
     </QueryClientProvider>,
   );
   return submit;
@@ -111,6 +111,38 @@ it("says when a saved skill has scripts, and returns focus after Cancel", async 
   await user.click(screen.getByRole("button", { name: "Add a skill" }));
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(document.activeElement?.textContent).toContain("Add a skill"));
+});
+
+it("deletes one version after confirmation and keeps the other", async () => {
+  const user = userEvent.setup();
+  const submit = vi.fn(), onDeleted = vi.fn();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  api.deletePackage.mockResolvedValue(undefined);
+  show([skill("verse-v2"), skill("verse-v1")], submit, onDeleted);
+  const button = await screen.findByRole("button", { name: "Delete verse-v1" });
+  await user.click(button);
+  expect(api.deletePackage).not.toHaveBeenCalled();
+  await user.click(button);
+  expect(confirm).toHaveBeenLastCalledWith("Delete verse-v1? This can’t be undone.");
+  expect(await screen.findByText("Deleted verse-v1.")).toBeTruthy();
+  expect(api.deletePackage).toHaveBeenCalledExactlyOnceWith("verse-v1");
+  expect(onDeleted).toHaveBeenCalledExactlyOnceWith("verse-v1");
+  expect(screen.queryByRole("button", { name: "Delete verse-v1" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Delete verse-v2" })).toBeTruthy();
+  expect(submit).not.toHaveBeenCalled();
+});
+
+it("keeps a skill that is in use and says why, and offers no Delete for other people’s skills", async () => {
+  const user = userEvent.setup();
+  const onDeleted = vi.fn();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  api.deletePackage.mockRejectedValueOnce(new Error("“Verse test” uses this skill for its results."));
+  show([skill("verse-v1"), { ...skill("theirs"), shared: true, owned: false }], vi.fn(), onDeleted);
+  await user.click(await screen.findByRole("button", { name: "Delete verse-v1" }));
+  expect(await screen.findByText(/“Verse test” uses this skill/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Delete verse-v1" })).toBeTruthy();
+  expect(onDeleted).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Delete theirs" })).toBeNull();
 });
 
 it("suggests names", () => {

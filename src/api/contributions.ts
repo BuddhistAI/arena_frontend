@@ -115,6 +115,7 @@ export const contributionsApi = {
   packages: () => json<PackageVersion[]>("/packages"),
   harnesses: () => json<string[]>("/harnesses"),
   uploadPackage: (data: FormData) => upload<PackageVersion>("/packages", data),
+  deletePackage: (id: string) => json<void>(`/packages/${encodeURIComponent(id)}`, "DELETE"),
   downloadPackage: async (id: string) => {
     const headers = await getAuthHeaders("none");
     const response = await fetch(`${API_BASE_URL}/platform/packages/${id}/download`, { headers });
