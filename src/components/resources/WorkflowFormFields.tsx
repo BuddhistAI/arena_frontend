@@ -1,11 +1,28 @@
 import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import type { SharedWorkflow } from "../../types/contributions";
+import { platformLanguageName } from "../platform/platformUtils";
 import { Field } from "../studio/FormUI";
 import { formStyles } from "../studio/formUtils";
 
-export default function WorkflowFormFields() {
-  const nextStep = useRef(2);
-  const [steps, setSteps] = useState([1]);
+export default function WorkflowFormFields({
+  initial,
+  reviewed = true,
+}: {
+  initial?: SharedWorkflow | null;
+  reviewed?: boolean;
+}) {
+  const initialSteps = initial?.steps.length ? initial.steps : [""];
+  const nextStep = useRef(initialSteps.length + 1);
+  const [steps, setSteps] = useState(() =>
+    initialSteps.map((_, index) => index + 1),
+  );
+  const hasDetails = Boolean(
+    initial?.prompt ||
+      initial?.skill_urls.length ||
+      initial?.evaluation_id ||
+      initial?.notes,
+  );
   return (
     <div className="space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -13,6 +30,7 @@ export default function WorkflowFormFields() {
           <input
             id="workflow-task"
             name="workflow-task"
+            defaultValue={initial?.task}
             required
             maxLength={80}
             className={formStyles.input}
@@ -27,6 +45,7 @@ export default function WorkflowFormFields() {
           <input
             id="workflow-models"
             name="workflow-models"
+            defaultValue={initial?.model_ids.join(", ")}
             maxLength={4000}
             className={formStyles.input}
             placeholder="Provider/model name and version"
@@ -36,6 +55,9 @@ export default function WorkflowFormFields() {
           <input
             id="workflow-input-language"
             name="workflow-input-language"
+            defaultValue={
+              initial ? platformLanguageName(initial.input_language) : undefined
+            }
             required
             maxLength={40}
             className={formStyles.input}
@@ -50,6 +72,9 @@ export default function WorkflowFormFields() {
           <input
             id="workflow-output-language"
             name="workflow-output-language"
+            defaultValue={
+              initial ? platformLanguageName(initial.output_language) : undefined
+            }
             required
             maxLength={40}
             className={formStyles.input}
@@ -75,6 +100,7 @@ export default function WorkflowFormFields() {
                 <textarea
                   id={`workflow-step-${id}`}
                   name="workflow-step"
+                  defaultValue={initialSteps[id - 1]}
                   required
                   maxLength={3000}
                   rows={3}
@@ -109,7 +135,9 @@ export default function WorkflowFormFields() {
           Add a step
         </button>
       </fieldset>
-      <details className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+      <details
+        open={hasDetails}
+        className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
         <summary className="cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-200">
           Prompt, skills & evaluation evidence (optional)
         </summary>
@@ -122,6 +150,7 @@ export default function WorkflowFormFields() {
             <textarea
               id="workflow-prompt"
               name="workflow-prompt"
+              defaultValue={initial?.prompt || ""}
               maxLength={16000}
               rows={6}
               className={formStyles.input}
@@ -136,6 +165,7 @@ export default function WorkflowFormFields() {
             <textarea
               id="workflow-skills"
               name="workflow-skills"
+              defaultValue={initial?.skill_urls.join("\n")}
               maxLength={20010}
               rows={2}
               className={formStyles.input}
@@ -150,6 +180,7 @@ export default function WorkflowFormFields() {
             <input
               id="workflow-evaluation"
               name="workflow-evaluation"
+              defaultValue={initial?.evaluation_id || ""}
               maxLength={2000}
               className={formStyles.input}
               placeholder="Paste a BuddhistAI evaluation link or ID"
@@ -159,6 +190,7 @@ export default function WorkflowFormFields() {
             <textarea
               id="workflow-notes"
               name="workflow-notes"
+              defaultValue={initial?.notes || ""}
               maxLength={3000}
               rows={3}
               className={formStyles.input}
@@ -168,7 +200,10 @@ export default function WorkflowFormFields() {
         </div>
       </details>
       <p className={formStyles.hint}>
-        This setup will be public after review. Share material you have
+        {reviewed
+          ? "This setup will be public after review."
+          : "This setup is public once it is listed."}{" "}
+        Share material you have
         permission to publish, and leave out API keys, passwords, and private
         data.
       </p>

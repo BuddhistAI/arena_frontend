@@ -1,9 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Archive,
+  ArchiveRestore,
   BookOpen,
   Check,
   ExternalLink,
+  Pencil,
   Plus,
   Search,
   ShieldCheck,
@@ -14,6 +17,7 @@ import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
 import { contributionsApi } from "../api/contributions";
 import type {
+  ManagedResource,
   ResourceCategory,
   ResourceEntry,
   ResourceSuggestion,
@@ -28,46 +32,21 @@ import {
   Field,
   FormFeedback,
   SignInNotice,
-  SubmitButton,
 } from "../components/studio/FormUI";
 import {
   formStyles,
   formatDate,
-  listValues,
   safeExternalUrl,
 } from "../components/studio/formUtils";
 import WorkflowDetails from "../components/resources/WorkflowDetails";
-import WorkflowFormFields from "../components/resources/WorkflowFormFields";
-import {
-  workflowFromForm,
-  workflowPath,
-} from "../components/resources/workflowUtils";
+import ResourceEditor from "../components/resources/ResourceEditor";
+import ResourceForm, {
+  SameLinkWarning,
+} from "../components/resources/ResourceForm";
+import { CATEGORIES, categoryName } from "../components/resources/resourceUtils";
+import { workflowPath } from "../components/resources/workflowUtils";
 import { platformLanguageName } from "../components/platform/platformUtils";
 
-const CATEGORIES: { id: ResourceCategory; title: string }[] = [
-  {
-    id: "projects",
-    title: "Projects",
-  },
-  {
-    id: "tools",
-    title: "Tools & skills",
-  },
-  {
-    id: "datasets",
-    title: "Texts & datasets",
-  },
-  {
-    id: "workflows",
-    title: "Workflows",
-  },
-  {
-    id: "guides",
-    title: "Guides",
-  },
-];
-const categoryName = (value: string) =>
-  CATEGORIES.find((category) => category.id === value)?.title || "Resource";
 const fold = (value: string) =>
   value
     .normalize("NFD")
@@ -77,9 +56,11 @@ const fold = (value: string) =>
 function ResourceRow({
   resource,
   expanded = false,
+  children,
 }: {
   resource: ResourceEntry;
   expanded?: boolean;
+  children?: ReactNode;
 }) {
   const url = safeExternalUrl(resource.url);
   const contactUrl = safeExternalUrl(resource.contact);
@@ -133,6 +114,7 @@ function ResourceRow({
         {resource.workflow && (
           <WorkflowDetails resource={resource} shareable expanded={expanded} />
         )}
+        {children}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-4 text-sm font-medium text-primary-700 sm:pt-0.5 dark:text-primary-300">
         {url && (
@@ -174,6 +156,77 @@ function ResourceRow({
   );
 }
 
+function LastEdited({ resource }: { resource: ManagedResource }) {
+  if (!resource.updated_at) return null;
+  return (
+    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+      Last edited{resource.updated_by ? ` by ${resource.updated_by}` : ""} ·{" "}
+      {formatDate(resource.updated_at)}
+    </span>
+  );
+}
+
+function ArchivedList({
+  entries,
+  pending,
+  onRestore,
+}: {
+  entries: ManagedResource[];
+  pending: boolean;
+  onRestore: (resource: ManagedResource) => void;
+}) {
+  return (
+    <section
+      aria-labelledby="archived-resources-title"
+      className={formStyles.card}
+    >
+      <h2
+        id="archived-resources-title"
+        className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
+      >
+        Archived resources
+      </h2>
+      {entries.length === 0 ? (
+        <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+          Nothing is archived. Archiving hides a resource from visitors, and you
+          can restore it here.
+        </p>
+      ) : (
+        <ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-700">
+          {entries.map((item) => (
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center justify-between gap-3 py-4"
+            >
+              <div className="min-w-0 flex-1">
+                <h3 className="font-medium text-neutral-900 dark:text-neutral-100">
+                  {item.name}
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  {item.description}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  {categoryName(item.category)} · <LastEdited resource={item} />
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={pending}
+                className={formStyles.secondary}
+                aria-label={`Restore ${item.name}`}
+                onClick={() => onRestore(item)}
+              >
+                <ArchiveRestore className="size-4" aria-hidden />
+                Restore
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function SuggestResourceForm({
   initialCategory = "projects",
 }: {
@@ -181,7 +234,6 @@ function SuggestResourceForm({
 }) {
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<ResourceCategory>(initialCategory);
-  const [validationError, setValidationError] = useState<string | null>(null);
   const isWorkflow = category === "workflows";
   const mutation = useMutation({
     mutationFn: contributionsApi.suggestResource,
@@ -191,50 +243,6 @@ function SuggestResourceForm({
       });
     },
   });
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (mutation.isPending) return;
-    setValidationError(null);
-    const data = new FormData(event.currentTarget);
-    try {
-      const workflow = isWorkflow ? workflowFromForm(data) : undefined;
-      const url = String(data.get("url") || "").trim();
-      const name = String(data.get("name") || "").trim();
-      const description = String(data.get("description") || "").trim();
-      const tags = listValues(String(data.get("tags") || ""));
-      if (!name || description.length < 10)
-        throw new Error(
-          "Add a name and a description of at least 10 characters.",
-        );
-      if (tags.length > 30 || tags.some((tag) => tag.length > 80))
-        throw new Error(
-          "Use up to 30 tags, with no more than 80 characters each.",
-        );
-      if ((!isWorkflow && !url) || (url && !safeExternalUrl(url)))
-        throw new Error(
-          "Use a public http or https website or repository link without a password.",
-        );
-      mutation.mutate({
-        name,
-        url: url || undefined,
-        category,
-        description,
-        languages: workflow
-          ? [...new Set([workflow.input_language, workflow.output_language])]
-          : listValues(String(data.get("languages") || "")),
-        tags,
-        contact: String(data.get("contact") || "").trim() || undefined,
-        license: String(data.get("license") || "").trim() || undefined,
-        ...(workflow ? { workflow } : {}),
-      });
-    } catch (error) {
-      setValidationError(
-        error instanceof Error
-          ? error.message
-          : "Check the workflow details and try again.",
-      );
-    }
-  };
   return (
     <section
       className={formStyles.card}
@@ -270,138 +278,32 @@ function SuggestResourceForm({
           </button>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-5 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name" htmlFor="resource-name">
-              <input
-                id="resource-name"
-                name="name"
-                required
-                maxLength={180}
-                className={formStyles.input}
-                placeholder={
-                  isWorkflow
-                    ? "Give your workflow a useful name"
-                    : "Project or resource name"
-                }
-              />
-            </Field>
-            <Field
-              label={
-                isWorkflow
-                  ? "Website or repository (optional)"
-                  : "Website or repository"
-              }
-              htmlFor="resource-url"
-            >
-              <input
-                id="resource-url"
-                name="url"
-                type="url"
-                required={!isWorkflow}
-                maxLength={2000}
-                className={formStyles.input}
-                placeholder="https://"
-              />
-            </Field>
-            <Field label="Category" htmlFor="resource-category">
-              <select
-                id="resource-category"
-                name="category"
-                value={category}
-                onChange={(event) =>
-                  setCategory(event.target.value as ResourceCategory)
-                }
-                className={formStyles.input}
-              >
-                {CATEGORIES.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.title}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {!isWorkflow && (
-              <Field
-                label="Languages"
-                htmlFor="resource-languages"
-                hint="Separate languages with commas."
-              >
-                <input
-                  id="resource-languages"
-                  name="languages"
-                  maxLength={500}
-                  className={formStyles.input}
-                  placeholder="Tibetan, English"
-                />
-              </Field>
-            )}
-          </div>
-          <Field
-            label="What does it help people do?"
-            htmlFor="resource-description"
-          >
-            <textarea
-              id="resource-description"
-              name="description"
-              required
-              minLength={10}
-              maxLength={3000}
-              rows={3}
-              className={formStyles.input}
-            />
-          </Field>
-          {isWorkflow && <WorkflowFormFields />}
-          <Field
-            label="Tags"
-            htmlFor="resource-tags"
-            hint="Traditions, topics, or tasks, separated by commas."
-          >
-            <input
-              id="resource-tags"
-              name="tags"
-              maxLength={500}
-              className={formStyles.input}
-              placeholder="Madhyamaka, translation"
-            />
-          </Field>
-          <details className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-            <summary className="cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-200">
-              Contact and reuse information (optional)
-            </summary>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="Public contact page" htmlFor="resource-contact">
-                <input
-                  id="resource-contact"
-                  name="contact"
-                  type="url"
-                  maxLength={320}
-                  className={formStyles.input}
-                  placeholder="https://"
-                />
-              </Field>
-              <Field label="License or reuse terms" htmlFor="resource-license">
-                <input
-                  id="resource-license"
-                  name="license"
-                  maxLength={200}
-                  className={formStyles.input}
-                  placeholder="For example, CC BY 4.0"
-                />
-              </Field>
-            </div>
-          </details>
-          <FormFeedback error={validationError || mutation.error} />
-          <SubmitButton pending={mutation.isPending}>
-            Submit for review
-          </SubmitButton>
-        </form>
+        <ResourceForm
+          category={category}
+          onCategoryChange={setCategory}
+          pending={mutation.isPending}
+          error={mutation.error}
+          submitLabel="Submit for review"
+          onSubmit={(request) => mutation.mutate(request)}
+        />
       )}
     </section>
   );
 }
 
-function SuggestionList({ review }: { review: boolean }) {
+function SuggestionList({
+  review,
+  existing = [],
+  editing,
+  onEdit,
+  onSaved,
+}: {
+  review: boolean;
+  existing?: ManagedResource[];
+  editing?: string | null;
+  onEdit?: (id: string | null) => void;
+  onSaved?: (saved: ManagedResource) => void;
+}) {
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -430,6 +332,9 @@ function SuggestionList({ review }: { review: boolean }) {
       void queryClient.invalidateQueries({
         queryKey: ["platform", "resources"],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["platform", "managedResources"],
+      });
     },
   });
   const entries = review
@@ -440,7 +345,9 @@ function SuggestionList({ review }: { review: boolean }) {
       ? "Accepted"
       : item.status === "rejected"
         ? "Not accepted"
-        : "Awaiting review";
+        : item.status === "archived"
+          ? "No longer listed"
+          : "Awaiting review";
   return (
     <section
       aria-labelledby="resource-suggestions-title"
@@ -465,7 +372,16 @@ function SuggestionList({ review }: { review: boolean }) {
           </p>
         ) : (
           <ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-700">
-            {entries?.map((item) => (
+            {entries?.map((item) => review && editing === item.id && onSaved ? (
+              <li key={item.id} className="py-4">
+                <ResourceEditor
+                  resource={item}
+                  existing={existing}
+                  onSaved={onSaved}
+                  onClose={() => onEdit?.(null)}
+                />
+              </li>
+            ) : (
               <li key={item.id} className="space-y-3 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -494,6 +410,13 @@ function SuggestionList({ review }: { review: boolean }) {
                     {item.url}
                     <ExternalLink className="size-3.5 shrink-0" aria-hidden />
                   </a>
+                )}
+                {review && (
+                  <SameLinkWarning
+                    url={item.url}
+                    existing={existing}
+                    ownId={item.id}
+                  />
                 )}
                 {item.workflow && <WorkflowDetails resource={item} />}
                 {item.review_note && (
@@ -536,6 +459,16 @@ function SuggestionList({ review }: { review: boolean }) {
                         type="button"
                         disabled={mutation.isPending}
                         className={formStyles.secondary}
+                        aria-label={`Edit ${item.name}`}
+                        onClick={() => onEdit?.(item.id)}
+                      >
+                        <Pencil className="size-4" aria-hidden />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={mutation.isPending}
+                        className={formStyles.secondary}
                         onClick={() =>
                           mutation.mutate({ id: item.id, decision: "rejected" })
                         }
@@ -560,7 +493,7 @@ function SuggestionList({ review }: { review: boolean }) {
 
 export default function Resources() {
   const [params, setParams] = useSearchParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, currentUser } = useAuth();
   const user = useCurrentUser();
   const isAdmin = isAuthenticated && user.data?.data?.role === "admin";
   const resources = useQuery({
@@ -569,6 +502,53 @@ export default function Resources() {
     staleTime: 5 * 60_000,
     retry: 1,
   });
+  const queryClient = useQueryClient();
+  const managed = useQuery({
+    queryKey: ["platform", "managedResources", currentUser?.id],
+    queryFn: contributionsApi.managedResources,
+    enabled: isAdmin,
+    retry: 1,
+  });
+  // One admin form is open at a time: an entry's id, or "new".
+  const [editing, setEditing] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    text: string;
+    undo?: ManagedResource;
+  } | null>(null);
+  const refresh = () =>
+    ["resources", "managedResources", "resourceSuggestions"].forEach(
+      (key) =>
+        void queryClient.invalidateQueries({ queryKey: ["platform", key] }),
+    );
+  const setStatus = useMutation({
+    mutationFn: ({
+      resource,
+      status,
+    }: {
+      resource: ManagedResource;
+      status: "accepted" | "archived";
+    }) => contributionsApi.setResourceStatus(resource.id, status),
+    onMutate: () => setNotice(null),
+    onSuccess: (saved, { status }) => {
+      setNotice(
+        status === "archived"
+          ? { text: `“${saved.name}” is archived.`, undo: saved }
+          : { text: `“${saved.name}” is listed again.` },
+      );
+      refresh();
+    },
+  });
+  const onSaved = (saved: ManagedResource) => {
+    setNotice({
+      text:
+        editing === "new"
+          ? `“${saved.name}” is now listed.`
+          : `Changes to “${saved.name}” are saved.`,
+    });
+    setEditing(null);
+    refresh();
+  };
+  const existing = managed.data || [];
   const typeParam = params.get("type") || "all";
   const category = CATEGORIES.some((item) => item.id === typeParam)
     ? typeParam
@@ -578,6 +558,7 @@ export default function Resources() {
   const showSuggestions = params.get("suggest") === "1";
   const shareWorkflow = params.get("kind") === "workflow";
   const showReview = isAdmin && params.get("review") === "1";
+  const showArchived = isAdmin && params.get("archived") === "1";
   const updateParams = (values: Record<string, string | undefined>) =>
     setParams(
       (current) => {
@@ -589,6 +570,12 @@ export default function Resources() {
       },
       { replace: true },
     );
+  const openEditor = (id: string | null) => {
+    setNotice(null);
+    setStatus.reset();
+    setEditing(id);
+    if (id) updateParams({ suggest: undefined, kind: undefined });
+  };
   const terms = fold(query).trim().split(/\s+/).filter(Boolean);
   const allMatches = (resources.data?.items || []).filter((item) =>
     terms.every((term) =>
@@ -626,43 +613,58 @@ export default function Resources() {
         title="Resources"
         action={
           <div className="flex flex-wrap gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_svg]:hidden">
-            {!showSuggestions && (
-              <button
-                type="button"
-                onClick={() =>
-                  updateParams({
-                    suggest: "1",
-                    kind: "workflow",
-                    type: "workflows",
-                    review: undefined,
-                    resource: undefined,
-                  })
-                }
-                className={formStyles.primary}
-              >
-                <Plus className="size-4" aria-hidden />
-                Share a workflow
-              </button>
+            {isAdmin ? (
+              editing !== "new" && (
+                <button
+                  type="button"
+                  onClick={() => openEditor("new")}
+                  className={formStyles.primary}
+                >
+                  <Plus className="size-4" aria-hidden />
+                  Add a resource
+                </button>
+              )
+            ) : (
+              <>
+                {!showSuggestions && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams({
+                        suggest: "1",
+                        kind: "workflow",
+                        type: "workflows",
+                        review: undefined,
+                        resource: undefined,
+                      })
+                    }
+                    className={formStyles.primary}
+                  >
+                    <Plus className="size-4" aria-hidden />
+                    Share a workflow
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateParams({
+                      suggest: showSuggestions ? undefined : "1",
+                      review: undefined,
+                      kind: undefined,
+                      resource: undefined,
+                    })
+                  }
+                  className={formStyles.secondary}
+                >
+                  {showSuggestions ? (
+                    <X className="size-4" aria-hidden />
+                  ) : (
+                    <Plus className="size-4" aria-hidden />
+                  )}
+                  {showSuggestions ? "Close suggestion form" : "Suggest a resource"}
+                </button>
+              </>
             )}
-            <button
-              type="button"
-              onClick={() =>
-                updateParams({
-                  suggest: showSuggestions ? undefined : "1",
-                  review: undefined,
-                  kind: undefined,
-                  resource: undefined,
-                })
-              }
-              className={formStyles.secondary}
-            >
-              {showSuggestions ? (
-                <X className="size-4" aria-hidden />
-              ) : (
-                <Plus className="size-4" aria-hidden />
-              )}
-              {showSuggestions ? "Close suggestion form" : "Suggest a resource"}
-            </button>
           </div>
         }
       />
@@ -679,7 +681,48 @@ export default function Resources() {
           </button>
         </div>
       )}
-      {(showSuggestions || showReview) && (
+      {isAdmin && (notice || setStatus.error || managed.error) && (
+        <div className="sticky top-3 z-20 mb-5 rounded-lg bg-white shadow-lg dark:bg-neutral-900">
+          <FormFeedback
+            error={setStatus.error || managed.error}
+            success={
+              notice && (
+                <>
+                  {notice.text}{" "}
+                  {notice.undo && (
+                    <button
+                      type="button"
+                      className="font-semibold underline"
+                      onClick={() =>
+                        notice.undo &&
+                        setStatus.mutate({
+                          resource: notice.undo,
+                          status: "accepted",
+                        })
+                      }
+                    >
+                      Undo
+                    </button>
+                  )}
+                </>
+              )
+            }
+          />
+        </div>
+      )}
+      {isAdmin && editing === "new" && (
+        <div className="mb-7">
+          <ResourceEditor
+            initialCategory={
+              CATEGORIES.find((item) => item.id === category)?.id
+            }
+            existing={existing}
+            onSaved={onSaved}
+            onClose={() => openEditor(null)}
+          />
+        </div>
+      )}
+      {(showSuggestions || showReview || showArchived) && (
         <div className="mb-7 space-y-5">
           {showSuggestions &&
             (isAuthenticated ? (
@@ -696,7 +739,24 @@ export default function Resources() {
                 }
               />
             ))}
-          {showReview && <SuggestionList review />}
+          {showReview && (
+            <SuggestionList
+              review
+              existing={existing}
+              editing={editing}
+              onEdit={openEditor}
+              onSaved={onSaved}
+            />
+          )}
+          {showArchived && (
+            <ArchivedList
+              entries={existing.filter((item) => item.status === "archived")}
+              pending={setStatus.isPending || managed.isLoading}
+              onRestore={(resource) =>
+                setStatus.mutate({ resource, status: "accepted" })
+              }
+            />
+          )}
         </div>
       )}
       <div className="relative">
@@ -760,19 +820,36 @@ export default function Resources() {
             : "Curated resources"}
         </span>
         {isAdmin ? (
-          <button
-            type="button"
-            onClick={() =>
-              updateParams({
-                review: showReview ? undefined : "1",
-                suggest: undefined,
-              })
-            }
-            className="inline-flex items-center gap-1.5 text-primary-700 hover:underline dark:text-primary-300"
-          >
-            <ShieldCheck className="size-4" aria-hidden />
-            {showReview ? "Close review" : "Review suggestions"}
-          </button>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({
+                  review: showReview ? undefined : "1",
+                  archived: undefined,
+                  suggest: undefined,
+                })
+              }
+              className="inline-flex items-center gap-1.5 text-primary-700 hover:underline dark:text-primary-300"
+            >
+              <ShieldCheck className="size-4" aria-hidden />
+              {showReview ? "Close review" : "Review suggestions"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({
+                  archived: showArchived ? undefined : "1",
+                  review: undefined,
+                  suggest: undefined,
+                })
+              }
+              className="inline-flex items-center gap-1.5 text-primary-700 hover:underline dark:text-primary-300"
+            >
+              <Archive className="size-4" aria-hidden />
+              {showArchived ? "Close archived" : "View archived"}
+            </button>
+          </div>
         ) : null}
       </div>
       <QueryState
@@ -804,11 +881,13 @@ export default function Resources() {
                     type="button"
                     className={formStyles.primary}
                     onClick={() =>
-                      updateParams({
-                        suggest: "1",
-                        kind: "workflow",
-                        review: undefined,
-                      })
+                      isAdmin
+                        ? openEditor("new")
+                        : updateParams({
+                            suggest: "1",
+                            kind: "workflow",
+                            review: undefined,
+                          })
                     }
                   >
                     Share the first workflow
@@ -850,13 +929,59 @@ export default function Resources() {
                       </span>
                     </div>
                     <ul className="mt-2">
-                      {entries.map((entry) => (
-                        <ResourceRow
-                          key={entry.id}
-                          resource={entry}
-                          expanded={entry.id === resourceId}
-                        />
-                      ))}
+                      {entries.map((entry) => {
+                        const own = isAdmin
+                          ? existing.find((item) => item.id === entry.id)
+                          : undefined;
+                        if (own && editing === entry.id)
+                          return (
+                            <li key={entry.id} className="py-5">
+                              <ResourceEditor
+                                resource={own}
+                                existing={existing}
+                                onSaved={onSaved}
+                                onClose={() => openEditor(null)}
+                              />
+                            </li>
+                          );
+                        return (
+                          <ResourceRow
+                            key={entry.id}
+                            resource={entry}
+                            expanded={entry.id === resourceId}
+                          >
+                            {own && (
+                              <div className="-ml-3 mt-1 flex flex-wrap items-center">
+                                <button
+                                  type="button"
+                                  className={formStyles.quiet}
+                                  aria-label={`Edit ${entry.name}`}
+                                  onClick={() => openEditor(entry.id)}
+                                >
+                                  <Pencil className="size-4" aria-hidden />
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={setStatus.isPending}
+                                  className={formStyles.quiet}
+                                  aria-label={`Archive ${entry.name}`}
+                                  onClick={() =>
+                                    setStatus.mutate({
+                                      resource: own,
+                                      status: "archived",
+                                    })
+                                  }
+                                >
+                                  <Archive className="size-4" aria-hidden />
+                                  Archive
+                                </button>
+                                <LastEdited resource={own} />
+                              </div>
+                            )}
+                          </ResourceRow>
+                        );
+                      })}
                     </ul>
                   </section>
                 )
