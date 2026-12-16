@@ -21,7 +21,7 @@ import type {
   PlatformOptions,
   ScopeSelection,
 } from "../../types/platform";
-import { methodLabel, platformLanguageName } from "./platformUtils";
+import { languageChoices, methodLabel, platformLanguageName } from "./platformUtils";
 
 export function PlatformPage({
   children,
@@ -490,16 +490,10 @@ export function ScopeFilters({
   leadingFilter?: ReactNode;
 }) {
   const id = useId();
-  const languages = [...(options?.languages ?? [])];
-  for (const code of [value.input_language, value.output_language]) {
-    if (
-      code &&
-      code !== "same" &&
-      !languages.some((language) => language.code === code)
-    )
-      languages.push({ code, label: platformLanguageName(code) });
-  }
-  languages.sort((a, b) => a.label.localeCompare(b.label));
+  const languages = languageChoices(options?.languages, [
+    value.input_language,
+    value.output_language,
+  ]);
   return (
     <section
       className={`${s.card} mb-4 p-3 sm:p-4`}

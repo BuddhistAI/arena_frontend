@@ -1,6 +1,6 @@
 import CreationInputs, { type InitialInputs } from "./CreationInputs";
 import PlanEstimate from "./PlanEstimate";
-import { caseLabel } from "../platform/platformUtils";
+import { caseLabel, languageChoices } from "../platform/platformUtils";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
@@ -24,24 +24,6 @@ import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
 
-const DEFAULT_LANGUAGES = [
-  { code: "en", label: "English" },
-  { code: "bo", label: "Tibetan" },
-  { code: "pi", label: "Pāli" },
-  { code: "sa", label: "Sanskrit" },
-  { code: "zh", label: "Chinese" },
-  { code: "ja", label: "Japanese" },
-  { code: "th", label: "Thai" },
-  { code: "vi", label: "Vietnamese" },
-  { code: "si", label: "Sinhala" },
-  { code: "my", label: "Burmese" },
-  { code: "hi", label: "Hindi" },
-  { code: "fr", label: "French" },
-  { code: "de", label: "German" },
-  { code: "es", label: "Spanish" },
-  { code: "it", label: "Italian" },
-  { code: "ko", label: "Korean" },
-];
 const METHODS = [
   {
     id: "human",
@@ -171,20 +153,10 @@ export default function EvaluationSetupForm({
     name: card.name || participantName(card.model_id),
   }));
   const models = configured ? [...new Set(selected.map(c => c.model_id))] : legacyModels;
-  const languages = [...DEFAULT_LANGUAGES];
-  options.data?.languages.forEach((language) => {
-    const index = languages.findIndex((item) => item.code === language.code);
-    if (index < 0) languages.push(language);
-    else languages[index] = language;
-  });
-  for (const language of [inputLanguage, outputLanguage])
-    if (
-      language &&
-      language !== "same" &&
-      !languages.some((item) => item.code === language)
-    )
-      languages.push({ code: language, label: language });
-  languages.sort((a, b) => a.label.localeCompare(b.label));
+  const languages = languageChoices(options.data?.languages, [
+    inputLanguage,
+    outputLanguage,
+  ]);
   const draft: EvaluationDraft = {
     name: name.trim(),
     description: description.trim(),
@@ -414,6 +386,11 @@ export default function EvaluationSetupForm({
               </select>
             </Field>
           </div>
+          {options.isError && !options.data && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              Could not load the language list.
+            </p>
+          )}
           <details className="group" open={evaluation?.description || evaluation?.tags.length || preset?.getAll("tag").length ? true : undefined}>
             <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">Description and context (optional)</summary>
             <div className="mt-3 space-y-3">
