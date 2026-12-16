@@ -4,9 +4,10 @@ import { X } from "lucide-react";
 import { baseline, participantName } from "./baseline";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { contributionsApi as api } from "../../api/contributions";
-import type { HumanConfiguration } from "../../types/contributions";
+import type { HumanConfiguration, PackageVersion } from "../../types/contributions";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import { formStyles as styles } from "./formUtils";
+import { DIRECT, SCRIPTS, hasScripts, skillProblem } from "./skillScripts";
 import { FormFeedback } from "./FormUI";
 import { useAuth } from "../../auth/use-auth-hook";
 
@@ -18,9 +19,15 @@ interface Props {
   loading: boolean;
 }
 
+/** Skills with scripts need the mode that can run them. Other modes (set through the API) are kept. */
+const harnessFor = (current: string, skill?: PackageVersion) =>
+  [DIRECT, SCRIPTS].includes(current) ? (skill && hasScripts(skill) ? SCRIPTS : DIRECT) : current;
+
 export default function Configurations({ cards, setCards, models = [], locked, loading }: Props) {
   const { currentUser } = useAuth();
   const versions = useQuery({ queryKey: ["packages", currentUser?.id], queryFn: api.packages, retry: false });
+  const harnesses = useQuery({ queryKey: ["harnesses", currentUser?.id], queryFn: api.harnesses, retry: false });
+  const canRunScripts = harnesses.data?.includes(SCRIPTS) ?? false;
   const download = useMutation({ mutationFn: api.downloadPackage });
   const packages = versions.data ?? [];
   const catalogue = new Map(models.map(model => [model.id, model]));
@@ -70,6 +77,7 @@ export default function Configurations({ cards, setCards, models = [], locked, l
             const skill = packages.find(p => p.id === id);
             setCards(cards.map((item, i) => i === index ? {
               ...item, package_id: skill?.id ?? null, name: participantName(modelName, skill?.name),
+              harness: harnessFor(item.harness, skill),
             } : item));
           }
           return (
@@ -97,15 +105,21 @@ export default function Configurations({ cards, setCards, models = [], locked, l
                   <option value="">Raw model · no skill</option>
                   {card.package_id && !pkg && <option value={card.package_id}>Pinned version {card.package_id.slice(0,8)}</option>}
                   {packages.map(p => {
-                    const unsupported = card.harness === "direct-v1" && p.manifest.some(file => file.role === "script");
+                    const unsupported = [DIRECT, SCRIPTS].includes(card.harness) && (skillProblem(p, canRunScripts) ||
+                      (hasScripts(p) && model?.supports_tools === false && "this model can’t run scripts"));
                     return (
-                      <option key={p.id} value={p.id} disabled={unsupported}>
-                        {p.name} · {p.digest.slice(0,8)}{unsupported ? " · contains scripts" : ""}
+                      <option key={p.id} value={p.id} disabled={!!unsupported}>
+                        {p.name} · {p.digest.slice(0,8)}{unsupported ? ` · ${unsupported}` : ""}
                       </option>
                     );
                   })}
                 </select>
               </label>
+              {card.harness === SCRIPTS && (
+                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+                  This model can run the skill’s scripts in a sandbox, up to 5 times per answer. Each run adds a model call, so answers cost more and take longer.
+                </p>
+              )}
               {duplicate && !locked && (
                 <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
                   This participant is already selected. Choose a different skill or remove this card.
@@ -122,8 +136,8 @@ export default function Configurations({ cards, setCards, models = [], locked, l
           );
         })}
       </div>
-      {!locked && <SkillLibrary onDeleted={id => setCards(cards.map(card => card.package_id === id ? {
-        ...card, package_id: null, name: participantName(catalogue.get(card.model_id)?.name || card.model_id),
+      {!locked && <SkillLibrary canRunScripts={canRunScripts} onDeleted={id => setCards(cards.map(card => card.package_id === id ? {
+        ...card, package_id: null, harness: harnessFor(card.harness), name: participantName(catalogue.get(card.model_id)?.name || card.model_id),
       } : card))} />}
     </section>
   );

@@ -39,9 +39,22 @@ export interface BattleQuota {
 
 // One side's Arena Model, revealed once the Battle is voted on.
 export interface BattleModel {
-  configuration?: { model_id: string; harness: string; skill_name: string | null; package_hash: string | null } | null;
+  configuration?: { model_id: string; harness: string; skill_name: string | null; package_hash: string | null; script_calls?: number } | null;
   id: string;
   display_name: string;
+}
+
+// One call a model made to run a script of its skill: what came out, or why
+// it was refused (then nothing ran).
+export interface ScriptRun {
+  script: string;
+  input: string;
+  stdout: string;
+  stderr: string;
+  exit_code: number | null;
+  timed_out: boolean;
+  truncated: boolean;
+  refused: string | null;
 }
 
 // A Battle as its starter reads it: the models are null until it is voted
@@ -85,4 +98,7 @@ export interface BattleAdminView extends Battle {
   output_translation_error: string | null;
   usage_a: ArenaUsage | null;
   usage_b: ArenaUsage | null;
+  // Null where the models may not run scripts.
+  script_runs_a?: ScriptRun[] | null;
+  script_runs_b?: ScriptRun[] | null;
 }

@@ -30,6 +30,7 @@ export interface OpenRouterModel {
   // per request (OpenRouter's routers).
   prompt_price_per_million: string | null;
   completion_price_per_million: string | null;
+  supports_tools?: boolean; // whether it can run a skill's scripts
 }
 
 export interface OpenRouterList {

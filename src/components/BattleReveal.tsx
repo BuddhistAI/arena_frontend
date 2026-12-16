@@ -2,6 +2,9 @@ import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
 import type { ArenaChallengeType } from "../types/arenaChallenge";
 
+const scriptCalls = (count?: number) =>
+  count === undefined ? "" : count ? ` · ran scripts ${count}×` : " · ran no scripts";
+
 // After the Vote: which Arena Model was A and which was B. The next Battle
 // starts from the message box. Rating changes are never shown.
 const BattleReveal = ({
@@ -26,7 +29,7 @@ const BattleReveal = ({
           </dt>
           <dd className="font-medium">{battle.model_a?.display_name}
             {battle.model_a?.configuration && <span className="block break-words text-sm">
-              {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? "Baseline"} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}
+              {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? "Baseline"} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}{scriptCalls(battle.model_a.configuration.script_calls)}
             </span>}
           </dd>
         </div>
@@ -36,7 +39,7 @@ const BattleReveal = ({
           </dt>
           <dd className="font-medium">{battle.model_b?.display_name}
             {battle.model_b?.configuration && <span className="block break-words text-sm">
-              {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? "Baseline"} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}
+              {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? "Baseline"} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}{scriptCalls(battle.model_b.configuration.script_calls)}
             </span>}
           </dd>
         </div>

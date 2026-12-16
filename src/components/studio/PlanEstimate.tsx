@@ -5,6 +5,7 @@ import { useAuth } from "../../auth/use-auth-hook";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import type { EvaluationDraft } from "../../types/contributions";
 import { formStyles as s } from "./formUtils";
+import { SCRIPTS } from "./skillScripts";
 import { minimumHumanVotes, planCost, workload } from "./planning";
 
 const usd = (n: number) => n > 0 && n < 0.01 ? "< $0.01" : "$" + n.toFixed(2);
@@ -28,8 +29,9 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
   const perToken = Number(chars) > 0 ? Number(chars) : 4;
   const participants = draft.configurations?.map(card => {
     const pkg = versions.data?.find(p => p.id === card.package_id);
-    const bytes = pkg?.manifest.reduce((total, file) => total + file.size, 0);
-    return { id: card.model_id, contextTokens: card.package_id && bytes == null ? null :
+    // Scripts are run, not read by the model.
+    const bytes = pkg?.manifest.reduce((total, file) => total + (file.role === "script" ? 0 : file.size), 0);
+    return { id: card.model_id, calls: card.harness === SCRIPTS ? 2 : 1, contextTokens: card.package_id && bytes == null ? null :
       Math.ceil(((bytes || 0) + (card.prompt?.length || 0)) / perToken) };
   }) ?? draft.model_ids.map(id => ({ id, contextTokens: draft.skill_url ? null : 0 }));
   const n = participants.length;
@@ -76,6 +78,8 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
         ? "Each answer is generated once and reused. Set the comparison limit when starting the run."
         : `Each participant needs ${minimumHumanVotes} votes. Random pairings may require extra battles.`}</p>
       {ai && (answers > 2000 || battles > 10000) && <p role="alert">This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.</p>}
+      {draft.configurations?.some(card => card.harness === SCRIPTS) &&
+        <p>Cost assumes each skill with scripts runs one script per answer. Up to 5 runs are possible, and each adds a model call.</p>}
       {cost == null && <p>{ai && !draft.judge_model_ids.length ? "Choose a judge to include voting costs." : "A price or skill size is unknown. No partial total is shown."}</p>}
       {(over || overtime) && <p role="status" className="font-semibold text-amber-800 dark:text-amber-300">
         {over && "Over your budget. "}{overtime && "More review time needed. "}Try fewer participants or a smaller comparison plan.

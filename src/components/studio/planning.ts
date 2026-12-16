@@ -10,7 +10,8 @@ export function workload(count: number, participants: number, full: boolean, hum
   return human ? Math.max(planned, Math.ceil(participants * minimumHumanVotes / 2)) : planned;
 }
 
-interface Participant { id: string; contextTokens: number | null }
+/** `calls`: model calls per answer; each one reads the whole context again. */
+interface Participant { id: string; contextTokens: number | null; calls?: number }
 
 export function planCost(
   models: OpenRouterModel[], participants: Participant[], judges: string[],
@@ -26,7 +27,7 @@ export function planCost(
   }
   const answers = ai ? count * participants.length : battles * 2;
   const perRound = participants.reduce((sum, p) =>
-    sum + price(p.id, input + (p.contextTokens ?? NaN), output), 0);
+    sum + (p.calls ?? 1) * price(p.id, input + (p.contextTokens ?? NaN), output), 0);
   const responses = perRound * answers / participants.length;
   const judging = ai ? battles * judges.reduce((sum, id) =>
     sum + price(id, judgeInput + 2 * output, 150), 0) : 0;
