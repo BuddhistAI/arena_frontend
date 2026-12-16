@@ -7,12 +7,15 @@ import type { PackageVersion } from "../../types/contributions";
 import { Field, FormFeedback, SelectedFile } from "./FormUI";
 import { formatDate, formStyles as s } from "./formUtils";
 import { nextVersionName, suggestedName } from "./skillNames";
+import { hasScripts, skillProblem } from "./skillScripts";
 
 const SHOWN = 5;
-const hasScripts = (item: PackageVersion) => item.manifest.some(file => file.role === "script");
 
 /** Saved skills, each with a way to add its next version. A new version never replaces a saved one. */
-export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) => void }) {
+export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
+  onDeleted?: (id: string) => void;
+  canRunScripts?: boolean;
+}) {
   const { currentUser } = useAuth();
   const cache = useQueryClient();
   const key = ["packages", currentUser?.id];
@@ -74,8 +77,8 @@ export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) =
 
       {saved && (
         <div ref={status} tabIndex={-1} className="mt-4 outline-none">
-          <FormFeedback success={hasScripts(saved)
-            ? `Saved ${saved.name}. It contains scripts, so it can’t be used here. Add a version without them.`
+          <FormFeedback success={skillProblem(saved, canRunScripts)
+            ? `Saved ${saved.name}, but it can’t be used here: ${skillProblem(saved, canRunScripts)}.`
             : `Saved ${saved.name}. You can now choose it as a skill.`} />
         </div>
       )}
@@ -89,6 +92,7 @@ export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) =
 
       {adding && (
         <SkillForm
+          canRunScripts={canRunScripts}
           key={adding === "new" ? "new" : adding.id}
           previous={adding === "new" ? undefined : adding}
           taken={skills.map(item => item.name)}
@@ -118,9 +122,9 @@ export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) =
                     `${item.manifest.length} ${item.manifest.length === 1 ? "file" : "files"}`,
                     item.shared && "Shared",
                   ].filter(Boolean).join(" · ")}
-                  {hasScripts(item) && (
-                    <span className="text-amber-800 dark:text-amber-300"> · Contains scripts, can’t be used here</span>
-                  )}
+                  {skillProblem(item, canRunScripts)
+                    ? <span className="text-amber-800 dark:text-amber-300"> · Can’t be used: {skillProblem(item, canRunScripts)}</span>
+                    : hasScripts(item) && " · Runs scripts"}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -152,7 +156,8 @@ export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) =
   );
 }
 
-function SkillForm({ previous, taken, onCancel, onSaved }: {
+function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
+  canRunScripts: boolean;
   previous?: PackageVersion;
   taken: string[];
   onCancel: () => void;
@@ -251,7 +256,9 @@ function SkillForm({ previous, taken, onCancel, onSaved }: {
           <ul className={`${s.hint} list-inside list-disc`}>
             <li>Use Markdown, text, JSON, YAML or CSV files: up to 100 files and 2 MiB in total.</li>
             <li>A ZIP’s main file can be SKILL.md, CLAUDE.md, AGENTS.md or INSTRUCTIONS.md. A GitHub folder needs SKILL.md.</li>
-            <li>Skills with scripts can be saved, but not used here.</li>
+            <li>{canRunScripts
+              ? "Scripts (.py, .sh, .js) run in a sandbox without internet. They read text from standard input, print their result and must finish in 10 seconds. Only Python’s and Node’s built-in modules are available."
+              : "Skills with scripts can be saved, but your account can’t run them here."}</li>
             <li>Remove secrets and personal data. Check copyright, and that you may send the text to model providers.</li>
             <li>Names and version hashes appear in results, and models may quote the skill’s text in their answers.</li>
           </ul>

@@ -17,7 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { formatUtc } from "../../utils/arena";
 import type { ArenaUsage } from "../../types/arenaUsage";
-import type { BattleAdminView } from "../../types/battle";
+import type { BattleAdminView, ScriptRun } from "../../types/battle";
 import ArenaStatusBadge from "../ArenaStatusBadge";
 import ExpandedResponse, { TIBETAN } from "../ExpandedResponse";
 import MarkdownText from "../MarkdownText";
@@ -90,6 +90,37 @@ const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
   );
 };
 
+// What a model ran while it wrote its answer.
+const ScriptRuns = ({ runs }: { runs: ScriptRun[] }) => {
+  const { t } = useTranslation();
+  if (!runs.length) return <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("arenaBattles.noScriptRuns")}</p>;
+  const block = "mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-neutral-50 p-2 text-xs [overflow-wrap:anywhere] dark:bg-neutral-900";
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer font-medium">{t("arenaBattles.scriptRuns", { count: runs.length })}</summary>
+      <ol className="mt-2 space-y-3">
+        {runs.map((run, index) => (
+          <li key={index} className="min-w-0">
+            <p className="text-xs [overflow-wrap:anywhere]">
+              <span className="font-mono">{run.script}</span>{" · "}
+              {run.refused ? t("arenaBattles.scriptRefused", { reason: run.refused })
+                : run.timed_out ? t("arenaBattles.scriptTimedOut")
+                : t("arenaBattles.scriptExit", { code: run.exit_code })}
+            </p>
+            {([["scriptInput", run.input], ["scriptOutput", run.stdout], ["scriptErrors", run.stderr]] as const).map(
+              ([label, text]) => text && (
+                <div key={label} className="mt-1">
+                  <p className={sectionLabel}>{t(`arenaBattles.${label}`)}</p>
+                  <pre className={block}>{text}</pre>
+                </div>
+              ))}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+};
+
 // One model's response: its name, whether the evaluator chose it, its
 // answer in the chosen language, and what the call used.
 const ResponsePanel = ({
@@ -106,6 +137,9 @@ const ResponsePanel = ({
   const english = side === "a" ? battle.output_a : battle.output_b;
   const tibetan = side === "a" ? battle.output_a_translated : battle.output_b_translated;
   const usage = side === "a" ? battle.usage_a : battle.usage_b;
+  // Where each side has its own skill, the raw model beside it has no scripts.
+  const runs = model?.configuration && model.configuration.script_calls === undefined
+    ? null : side === "a" ? battle.script_runs_a : battle.script_runs_b;
   const sideLabel = t(side === "a" ? "arena.modelA" : "arena.modelB");
   const title = `${sideLabel}: ${model?.display_name ?? "?"}`;
   const winner = winnerOf(battle);
@@ -200,7 +234,8 @@ const ResponsePanel = ({
         {badge}
       </header>
       <div className="flex-1 px-4 py-3">{body}</div>
-      <footer className="px-4 py-2 border-t border-neutral-100 dark:border-neutral-700/60">
+      <footer className="space-y-2 px-4 py-2 border-t border-neutral-100 dark:border-neutral-700/60">
+        {runs && <ScriptRuns runs={runs} />}
         <UsageLine usage={usage} />
       </footer>
     </section>

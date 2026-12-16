@@ -21,11 +21,11 @@ const skill = (name: string, role = "instructions"): PackageVersion => ({
 });
 const zip = (name = "translation.zip") => new File(["zip"], name, { type: "application/zip" });
 
-function show(saved: PackageVersion[], submit = vi.fn(), onDeleted = vi.fn()) {
+function show(saved: PackageVersion[], submit = vi.fn(), onDeleted = vi.fn(), canRunScripts = false) {
   api.packages.mockResolvedValue(saved);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <form onSubmit={submit}><SkillLibrary onDeleted={onDeleted} /></form>
+      <form onSubmit={submit}><SkillLibrary onDeleted={onDeleted} canRunScripts={canRunScripts} /></form>
     </QueryClientProvider>,
   );
   return submit;
@@ -107,10 +107,17 @@ it("offers the next version when a name is taken, and keeps the form after an er
 it("says when a saved skill has scripts, and returns focus after Cancel", async () => {
   const user = userEvent.setup();
   show([skill("checker", "script")]);
-  expect(await screen.findByText(/Contains scripts, can’t be used here/)).toBeTruthy();
+  expect(await screen.findByText(/Can’t be used: contains scripts/)).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Add a skill" }));
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(document.activeElement?.textContent).toContain("Add a skill"));
+});
+
+it("accepts scripts the sandbox can run where the user may run them", async () => {
+  const script = (name: string, path: string) => ({ ...skill(name), manifest: [{ path, role: "script", size: 10 }] });
+  show([script("python", "scripts/check.py"), script("typescript", "scripts/check.ts")], vi.fn(), vi.fn(), true);
+  expect(await screen.findByText(/· Runs scripts$/)).toBeTruthy();
+  expect(screen.getAllByText(/Can’t be used: its scripts can’t run here/)).toHaveLength(1);
 });
 
 it("deletes one version after confirmation and keeps the other", async () => {

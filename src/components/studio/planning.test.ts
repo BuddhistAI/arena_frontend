@@ -19,6 +19,8 @@ it("distinguishes full coverage, balanced sampling and repeated human generation
   const human = planCost(models, participants, [], 20, 20, false, 100, 500, 0);
   expect(human.answers).toBe(40);
   expect(human.cost).toBeCloseTo(0.044);
+  const scripted = [participants[0], { ...participants[1], calls: 2 }];
+  expect(planCost(models, scripted, [], 20, 20, false, 100, 500, 0).cost).toBeCloseTo(0.066);
   const ai = planCost(models, participants, [models[2].id], 20, 20, true, 100, 500, 600);
   expect(ai.calls).toBe(20);
   expect(ai.cost).toBeCloseTo(0.082);
