@@ -18,6 +18,8 @@ import type {
   ResourceEntry,
   ResourceSuggestion,
   ResourceSuggestionRequest,
+  ResourceWriteRequest,
+  ManagedResource,
   ReusableRun,
   TestCaseContribution,
 } from "../types/contributions";
@@ -275,6 +277,20 @@ export const contributionsApi = {
       {},
       { signedIn: false },
     ),
+  managedResources: async () =>
+    items(await json<ItemsResponse<ManagedResource>>("/resources/manage")),
+  addResource: (request: ResourceWriteRequest) =>
+    json<ManagedResource>("/resources", "POST", request),
+  editResource: (id: string, request: ResourceWriteRequest) =>
+    json<ManagedResource>(
+      `/resources/${encodeURIComponent(id)}`,
+      "PUT",
+      request,
+    ),
+  setResourceStatus: (id: string, status: "accepted" | "archived") =>
+    json<ManagedResource>(`/resources/${encodeURIComponent(id)}`, "PATCH", {
+      status,
+    }),
   suggestResource: (request: ResourceSuggestionRequest) =>
     json<ResourceSuggestion>("/resources/suggestions", "POST", request),
   resourceSuggestions: async (mine = true) =>

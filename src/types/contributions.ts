@@ -244,14 +244,27 @@ export interface ResourceSuggestionRequest {
   workflow?: SharedWorkflow | null;
 }
 
+/** An admin's entry. Without `links`, an edit keeps the links there are. */
+export interface ResourceWriteRequest extends ResourceSuggestionRequest {
+  links?: { label: string; url: string }[];
+}
+
+/** A listed or archived entry, as admins see it. */
+export interface ManagedResource extends ResourceEntry {
+  status: "pending" | "accepted" | "archived";
+  updated_at?: string | null;
+  updated_by?: string | null;
+}
+
 export interface ResourceSuggestion
   extends Omit<ResourceSuggestionRequest, "contact" | "license"> {
   id: string;
-  status: "pending" | "accepted" | "rejected";
+  status: "pending" | "accepted" | "rejected" | "archived";
   created_at?: string;
   review_note?: string;
   contact?: string | null;
   license?: string | null;
+  links?: { label: string; url: string }[];
   evidence?: WorkflowEvidence | null;
 }
 
