@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import type { ArenaChallenge, PromptSource, SkillPreview } from "../types/arenaChallenge";
 import { getLanguageName } from "./const";
 
-// A language code's name, or the code itself when it is not in LANGUAGES.
+// A language code's name, or the code itself when it has no known name.
 export const languageName = (code: string) => getLanguageName(code) ?? code;
 
 // What an Arena Challenge does, in a few words: its language pair for a
