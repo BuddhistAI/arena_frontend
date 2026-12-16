@@ -122,7 +122,9 @@ export default function Configurations({ cards, setCards, models = [], locked, l
           );
         })}
       </div>
-      {!locked && <SkillLibrary />}
+      {!locked && <SkillLibrary onDeleted={id => setCards(cards.map(card => card.package_id === id ? {
+        ...card, package_id: null, name: participantName(catalogue.get(card.model_id)?.name || card.model_id),
+      } : card))} />}
     </section>
   );
 }

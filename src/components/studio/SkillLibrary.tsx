@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, Plus } from "lucide-react";
+import { LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { contributionsApi as api } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import type { PackageVersion } from "../../types/contributions";
@@ -11,8 +11,8 @@ import { nextVersionName, suggestedName } from "./skillNames";
 const SHOWN = 5;
 const hasScripts = (item: PackageVersion) => item.manifest.some(file => file.role === "script");
 
-/** Saved skills, each with a way to add its next version. Nothing here replaces or removes a saved one. */
-export default function SkillLibrary() {
+/** Saved skills, each with a way to add its next version. A new version never replaces a saved one. */
+export default function SkillLibrary({ onDeleted }: { onDeleted?: (id: string) => void }) {
   const { currentUser } = useAuth();
   const cache = useQueryClient();
   const key = ["packages", currentUser?.id];
@@ -21,6 +21,13 @@ export default function SkillLibrary() {
   const [adding, setAdding] = useState<PackageVersion | "new" | null>(null);
   const [saved, setSaved] = useState<PackageVersion>();
   const [all, setAll] = useState(false);
+  const remove = useMutation({
+    mutationFn: (item: PackageVersion) => api.deletePackage(item.id),
+    onSuccess: (_, item) => {
+      cache.setQueryData<PackageVersion[]>(key, (current = []) => current.filter(other => other.id !== item.id));
+      onDeleted?.(item.id);
+    },
+  });
   const status = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -28,13 +35,22 @@ export default function SkillLibrary() {
   const visible = all ? skills : skills.slice(0, SHOWN);
 
   useEffect(() => {
-    if (saved) status.current?.focus();
-  }, [saved]);
+    // The button that was pressed is gone, so keep keyboard users here.
+    if (saved || remove.isSuccess) status.current?.focus();
+  }, [saved, remove.isSuccess]);
 
   function open(target: PackageVersion | "new") {
     opener.current = document.activeElement as HTMLElement | null;
     setSaved(undefined);
+    remove.reset();
     setAdding(target);
+  }
+
+  function confirmDelete(item: PackageVersion) {
+    const shared = item.shared ? " Other people will no longer be able to use it." : "";
+    if (!window.confirm(`Delete ${item.name}?${shared} This can’t be undone.`)) return;
+    setSaved(undefined);
+    remove.mutate(item);
   }
 
   return (
@@ -44,7 +60,7 @@ export default function SkillLibrary() {
           <h3 id={heading} className="font-semibold">Saved skills</h3>
           <p className={s.hint}>
             {skills.length
-              ? "Every version is kept, so you can compare them. You don’t need to remove the old one first."
+              ? "Every version is kept, so you can compare them. You don’t need to delete the old one first."
               : "Add a skill, then choose it for a model."}
           </p>
         </div>
@@ -63,6 +79,13 @@ export default function SkillLibrary() {
             : `Saved ${saved.name}. You can now choose it as a skill.`} />
         </div>
       )}
+
+      {remove.isSuccess && (
+        <div ref={status} tabIndex={-1} className="mt-4 outline-none">
+          <FormFeedback success={`Deleted ${remove.variables.name}.`} />
+        </div>
+      )}
+      {remove.isError && <div className="mt-4"><FormFeedback error={remove.error} /></div>}
 
       {adding && (
         <SkillForm
@@ -100,10 +123,22 @@ export default function SkillLibrary() {
                   )}
                 </p>
               </div>
-              <button type="button" className={s.quiet} disabled={!!adding}
-                aria-label={`Add a new version of ${item.name}`} onClick={() => open(item)}>
-                New version
-              </button>
+              <div className="flex items-center gap-1">
+                <button type="button" className={s.quiet} disabled={!!adding || remove.isPending}
+                  aria-label={`Add a new version of ${item.name}`} onClick={() => open(item)}>
+                  New version
+                </button>
+                {item.owned && (
+                  <button type="button" disabled={!!adding || remove.isPending}
+                    aria-label={`Delete ${item.name}`} title="Delete"
+                    className="rounded-lg p-2 text-neutral-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:hover:bg-red-950 dark:hover:text-red-300"
+                    onClick={() => confirmDelete(item)}>
+                    {remove.isPending && remove.variables.id === item.id
+                      ? <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                      : <Trash2 className="size-4" aria-hidden />}
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>

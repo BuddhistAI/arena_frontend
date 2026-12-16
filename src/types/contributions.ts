@@ -330,6 +330,8 @@ export interface PackageVersion {
   id: string;
   name: string;
   shared: boolean;
+  /** Whether the signed-in user saved it, and so may delete it. */
+  owned?: boolean;
   created_at?: string;
   digest: string;
   provenance: { commit_sha?: string };
