@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/use-auth-hook";
 import { arenaRequest } from "../../api/arenaRequest";
 import type { Evaluation, EvaluationMethod } from "../../types/platform";
 import { QueryState } from "./PlatformUI";
+import { QueryErrorBoundary } from "../QueryErrorBoundary";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink } from "./platformUtils";
 
@@ -203,7 +204,7 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
     </section>;
   }
   return <QueryState loading={query.isLoading || auth.isLoading} error={query.error} onRetry={()=>void query.refetch()}>
-    {data && (tab==="questions" ? <section className="space-y-4">
+    <QueryErrorBoundary resetKey={tab}>{data && (tab==="questions" ? <section className="space-y-4">
       <h2 className="sr-only">{label} ({data.case_count})</h2>
       {data.items.length > 0 ? <ExampleReader key={`${evaluation.id}:${method}:${data.run_id}:${auth.currentUser?.id}`}
         evaluation={evaluation} method={method} runId={data.run_id ?? runId} initial={data} />
@@ -240,6 +241,6 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
         <summary className="cursor-pointer font-medium">Benchmark integrity</summary>
         Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.
       </details>
-    </section>)}
+    </section>)}</QueryErrorBoundary>
   </QueryState>;
 }

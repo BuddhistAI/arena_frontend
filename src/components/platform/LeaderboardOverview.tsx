@@ -18,6 +18,7 @@ import { EvaluationResultStatus } from "./EvaluationResultStatus";
 import { EvaluationCardTabs, InlineLeaderboard, CompactRanking } from "./EvaluationCardTabs";
 import { useEvaluationCardState } from "./useEvaluationCardState";
 import { Pagination } from "./Pagination";
+import { QueryErrorBoundary } from "../QueryErrorBoundary";
 import { platformStyles as s } from "./platformStyles";
 import {
   closeEvaluationCard,
@@ -202,11 +203,12 @@ export function AllEvaluationsOverview({
             aria-busy={rankings.changing}
           >
             {ranked.map((evaluation) => evaluation.top_performing && (
-              <RankedEvaluationPreview
-                key={`${evaluation.id}:${evaluation.top_performing.method}`}
-                evaluation={evaluation}
-                method={evaluation.top_performing.method}
-              />
+              <QueryErrorBoundary key={`${evaluation.id}:${evaluation.top_performing.method}`}>
+                <RankedEvaluationPreview
+                  evaluation={evaluation}
+                  method={evaluation.top_performing.method}
+                />
+              </QueryErrorBoundary>
             ))}
           </div>
           <Pagination label="Ranking pages" {...rankings.pagination} />
@@ -234,7 +236,7 @@ export function AllEvaluationsOverview({
                 const waiting = evaluation.can_view_results && !evaluation.top_performing && !evaluation.result_summary?.has_results;
                 const choice = method === "all" ? evaluation.methods[0] : method;
                 return (
-                  <div key={evaluation.id} className="min-w-0">
+                  <QueryErrorBoundary key={evaluation.id}><div className="min-w-0">
                     <div className="px-5 py-4">
                       <p className="break-words text-lg font-semibold">{evaluation.name}</p>
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -255,7 +257,7 @@ export function AllEvaluationsOverview({
                         </Link>
                       </div>
                     </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">Results shared with the team</p>}
-                  </div>
+                  </div></QueryErrorBoundary>
                 );
               })}
             </div>

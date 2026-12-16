@@ -42,6 +42,7 @@ interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: React.ComponentType<ErrorFallbackProps>;
   onReset?: () => void;
+  resetKey?: string;
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -56,6 +57,10 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('Error caught by boundary:', error, errorInfo);
+  }
+
+  componentDidUpdate(previous: ErrorBoundaryProps) {
+    if (this.state.hasError && previous.resetKey !== this.props.resetKey) this.resetErrorBoundary();
   }
 
   resetErrorBoundary = () => {
@@ -81,11 +86,14 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 interface QueryErrorBoundaryProps {
   children: React.ReactNode;
   fallback?: React.ComponentType<ErrorFallbackProps>;
+  /** A change clears the error, such as moving to another page or tab. */
+  resetKey?: string;
 }
 
 export function QueryErrorBoundary({ 
   children, 
-  fallback = ErrorFallback 
+  fallback = ErrorFallback,
+  resetKey,
 }: QueryErrorBoundaryProps) {
   return (
     <QueryErrorResetBoundary>
@@ -93,6 +101,7 @@ export function QueryErrorBoundary({
         <ErrorBoundary
           fallback={fallback}
           onReset={reset}
+          resetKey={resetKey}
         >
           {children}
         </ErrorBoundary>

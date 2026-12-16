@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-
 
 import Sidebar, { SidebarToggle } from "./components/Sidebar";
 import { ToastProvider } from "./components/ToastContainer";
+import { QueryErrorBoundary } from "./components/QueryErrorBoundary";
 
 
 
@@ -185,7 +186,7 @@ const App = () => {
                   </div>
                   {/* Main Content */}
                   <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto bg-background outline-none">
-                    <Suspense fallback={<Loading message="Loading page…" />}><Routes>
+                    <QueryErrorBoundary resetKey={location.pathname}><Suspense fallback={<Loading message="Loading page…" />}><Routes>
                       <Route
                         path="/login"
                         element={
@@ -361,7 +362,7 @@ const App = () => {
                         }
                       />
                       <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-3 text-neutral-600">This link may have moved. Find evaluations, rankings, and resources from the navigation.</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">Find the best AI</a></div>} />
-                    </Routes></Suspense>
+                    </Routes></Suspense></QueryErrorBoundary>
                   </main>
                 </div>
               </>

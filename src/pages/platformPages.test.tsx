@@ -1018,6 +1018,37 @@ describe("benchmark evidence navigation", () => {
     expect(screen.getByText(inline ? /Audio length · 11 s/ : /No examples are available/)).toBeVisible();
   });
 
+  it.each([
+    ["Find AI", <FindAI />, "/find"],
+    ["Leaderboards", <PlatformLeaderboards />, "/leaderboards"],
+  ])("keeps the rest of %s when one card's examples cannot be shown", async (_, children, route) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const other = { ...evaluationFixture, id: "other", name: "Another evaluation" };
+    mockOverview([evaluationFixture, other]);
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluationFixture, other], total: 2 });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      items: [{ id: "1", input: "Text", topic: { unexpected: "object" } }],
+      total: 1, case_count: 1, topics: [], sample_count: 1, full_access: true,
+    }))));
+    const user = userEvent.setup();
+    page(children, route);
+    await user.click((await screen.findAllByRole("button", { name: /^Examples/ }))[0]);
+    expect(await screen.findByText("Something went wrong")).toBeVisible();
+    expect(screen.getByRole("heading", { name: evaluationFixture.name })).toBeVisible();
+    expect(screen.getByRole("heading", { name: other.name })).toBeVisible();
+    await user.click(screen.getAllByRole("button", { name: "Leaderboard" })[0]);
+    expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument();
+  });
+
+  it("keeps the other cards when one card cannot be shown", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = { ...evaluationFixture, id: "broken", name: { unexpected: "object" } as unknown as string };
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [broken, evaluationFixture], total: 2 });
+    page(<FindAI />, "/find");
+    expect(await screen.findByRole("heading", { name: evaluationFixture.name })).toBeVisible();
+    expect(screen.getByText("Something went wrong")).toBeVisible();
+  });
+
   it("opens the questions tab from the evaluation card and shows only the returned public sample", async () => {
     mockOverview();
     const user = userEvent.setup();

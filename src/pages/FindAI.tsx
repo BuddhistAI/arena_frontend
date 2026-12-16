@@ -23,6 +23,7 @@ import { EvaluationResultStatus } from "../components/platform/EvaluationResultS
 import { useEvaluationCardState } from "../components/platform/useEvaluationCardState";
 import { CompactRanking, EvaluationCardTabs, InlineLeaderboard } from "../components/platform/EvaluationCardTabs";
 import { Pagination } from "../components/platform/Pagination";
+import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
@@ -339,7 +340,9 @@ export default function FindAI() {
               aria-busy={rankings.changing}
             >
               {items.map((evaluation) => (
-                <RankedTaskCard key={evaluation.id} evaluation={evaluation} />
+                <QueryErrorBoundary key={evaluation.id}>
+                  <RankedTaskCard evaluation={evaluation} />
+                </QueryErrorBoundary>
               ))}
             </div>
             <Pagination label="Ranked task pages" {...rankings.pagination} />
