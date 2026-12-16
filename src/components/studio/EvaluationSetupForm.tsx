@@ -295,7 +295,7 @@ export default function EvaluationSetupForm({
         return;
       }
       if (new Set(identities).size !== selected.length) {
-        setLocalError("Each participant needs a different model or skill package.");
+        setLocalError("Each participant needs a different model or skill.");
         return;
       }
     }

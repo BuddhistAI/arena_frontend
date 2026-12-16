@@ -330,6 +330,7 @@ export interface PackageVersion {
   id: string;
   name: string;
   shared: boolean;
+  created_at?: string;
   digest: string;
   provenance: { commit_sha?: string };
   manifest: { path: string; role: string; size: number }[];

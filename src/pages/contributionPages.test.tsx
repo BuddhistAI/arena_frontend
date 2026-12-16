@@ -402,7 +402,7 @@ it("adds raw and skilled participants from one picker and saves the battle names
   await user.click(save);
   expect(await screen.findByText(/each participant needs a different model/i)).toBeVisible();
   expect(create).not.toHaveBeenCalled();
-  const skills = () => screen.getAllByRole("combobox", { name: "Skill package" });
+  const skills = () => screen.getAllByRole("combobox", { name: "Skill" });
   await user.selectOptions(skills()[1], "a");
   expect(screen.getByRole("heading", { name: "Claude + Translator" })).toBeVisible();
   await user.type(picker, "local/model{Enter}");

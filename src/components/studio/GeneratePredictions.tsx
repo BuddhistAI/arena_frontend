@@ -1,4 +1,4 @@
-import { PackageImporter } from "./Configurations";
+import SkillLibrary from "./SkillLibrary";
 import { useState, useRef } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { arenaRequest } from "../../api/arenaRequest";
@@ -72,7 +72,7 @@ export default function GeneratePredictions({ id }: { id: string }) {
         provider. Reference answers stay private. The evaluation funding source
         pays for generation, including partial results.
       </p>
-      {skill && <PackageImporter onAdded={()=>void packages.refetch()}/>}
+      {skill && <div className="mt-4"><SkillLibrary /></div>}
       <form
         className="mt-4 space-y-4"
         onSubmit={(e) => {
