@@ -410,3 +410,28 @@ test("same-model configurations retain distinct names, versions and usage", asyn
   const scan = await new AxeBuilder({page}).include("table").withTags(["wcag2a"]).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test("sidebar logo reveals its toggle in the same position on hover and focus", async ({page, isMobile}) => {
+  test.skip(isMobile, "The mobile drawer has a persistent touch control.");
+  await page.goto("/find");
+  const close = page.getByRole("button", {name:"Close sidebar"});
+  await expect(close).toBeVisible();
+  const original = await close.boundingBox();
+  await close.click();
+  const open = page.getByRole("button", {name:"Open sidebar"});
+  await page.mouse.move(400, 200);
+  const logo = open.locator("img");
+  await expect(logo).toHaveCSS("opacity","1");
+  expect(await open.boundingBox()).toEqual(original);
+  await open.hover();
+  await expect(logo).toHaveCSS("opacity","0");
+  await expect(open.getByText("Open sidebar")).toBeVisible();
+  await page.mouse.move(400, 200);
+  await open.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(open).toBeFocused();
+  await expect(logo).toHaveCSS("opacity","0");
+  await open.press("Enter");
+  await expect(close).toBeVisible();
+  expect(await close.boundingBox()).toEqual(original);
+});

@@ -352,6 +352,7 @@ export default function FindAI() {
               : "Try fewer filters or explore evaluations still collecting results."}
             action={
               <>
+                {reviewTask && <Link className={s.primaryButton} to="/studio?action=personal">Compare my Claude</Link>}
                 {reviewTask && <Link className={s.secondaryButton} to="/resources?type=workflows&q=glossary">
                   Review a translation with a glossary
                 </Link>}

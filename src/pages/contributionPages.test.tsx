@@ -572,3 +572,40 @@ it("opens a blank task field directly from discovery", async () => {
   expect(screen.getByRole("textbox", {name:"Task"})).toHaveValue("");
   expect(screen.getByRole("button", {name:"Choose existing"})).toBeVisible();
 });
+
+it("compares pasted translations with a saved private profile and reuses the personal answer", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  const profile = { id: "p", name: "My Claude", base_model: "example/claude", notes: "Private preferences" };
+  const study = { id: "c", profile_id: "p", name: profile.name, model: profile.base_model,
+    manual: true, total: 1, reviewed: 0, prompt: "Translate", current: { source: "ཆོས་", a: "Dharma", b: "Teaching" } };
+  const result = { source: "ཆོས་", personal: "Dharma", raw: "Teaching", outcome: "personal" };
+  const request = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/personal")) return Response.json({ profiles: [profile], studies: [] });
+    if (url.endsWith("/vote")) return Response.json({ ...study, current: null, reviewed: 1,
+      scores: { personal: 1, raw: 0, tie: 0, neither: 0 }, results: [result] });
+    if (url.endsWith("/comparisons") && init?.method === "POST") {
+      expect(init.body).not.toContain(profile.notes);
+      expect(JSON.parse(String(init.body)).passages).toEqual([{ source: result.source, personal: result.personal, raw: result.raw }]);
+    }
+    return Response.json(study);
+  });
+  vi.stubGlobal("fetch", request);
+  page(<Studio />, "/studio?action=personal");
+  await user.type(await screen.findByLabelText("Source passages"), result.source);
+  await user.type(screen.getByLabelText("Response from My Claude"), result.personal);
+  const discard = vi.spyOn(window, "confirm").mockReturnValue(false);
+  await user.click(screen.getByRole("button", { name: "New profile" }));
+  expect(discard).toHaveBeenCalledWith(expect.stringContaining("Discard"));
+  discard.mockRestore();
+  expect(screen.getByLabelText("Response from My Claude")).toHaveValue(result.personal);
+  await user.type(screen.getByLabelText("Baseline responses"), result.raw);
+  await user.click(screen.getByRole("checkbox", { name: /My pasted/ }));
+  await user.click(screen.getByRole("button", { name: "Start private comparison" }));
+  await user.click(await screen.findByRole("button", { name: "Prefer A" }));
+  expect(await screen.findByText(/You preferred My Claude on 1 of 1/)).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Compare another model" }));
+  expect(await screen.findByLabelText("Response from My Claude")).toHaveValue(result.personal);
+  expect(screen.getByLabelText("Baseline responses")).toHaveValue("");
+  expect(request.mock.calls.some(([url]) => url.endsWith("/generate"))).toBe(false);
+});
