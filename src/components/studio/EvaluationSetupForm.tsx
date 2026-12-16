@@ -18,6 +18,7 @@ import type {
   ReferenceMode,
 } from "../../types/contributions";
 import { ContextTagPicker } from "../platform/PlatformUI";
+import DictationField from "./DictationField";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { formStyles } from "./formUtils";
 import ModelPicker from "./ModelPicker";
@@ -317,7 +318,7 @@ export default function EvaluationSetupForm({
         </h2>
         <div className="space-y-4">
           <div className="grid items-start gap-3 sm:grid-cols-2">
-            <Field label="Evaluation name" htmlFor="evaluation-name">
+            <DictationField label="Evaluation name" htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
               <input
                 id="evaluation-name"
                 value={name}
@@ -327,7 +328,7 @@ export default function EvaluationSetupForm({
                 className={formStyles.input}
                 placeholder="For example, Madhyamaka translation"
               />
-            </Field>
+            </DictationField>
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium" htmlFor="evaluation-task">Task</label>
@@ -417,7 +418,7 @@ export default function EvaluationSetupForm({
           <details className="group" open={evaluation?.description || evaluation?.tags.length || preset?.getAll("tag").length ? true : undefined}>
             <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">Description and context (optional)</summary>
             <div className="mt-3 space-y-3">
-              <Field label="Short description" htmlFor="evaluation-description">
+              <DictationField label="Short description" htmlFor="evaluation-description" onChange={setDescription} maxLength={5000} disabled={mutation.isPending}>
                 <textarea
                   id="evaluation-description"
                   value={description}
@@ -427,7 +428,7 @@ export default function EvaluationSetupForm({
                   className={formStyles.input}
                   placeholder="What are you testing, and what does a good result look like?"
                 />
-              </Field>
+              </DictationField>
                 <ContextTagPicker
                   label="Context"
                   value={tags}
@@ -541,9 +542,12 @@ export default function EvaluationSetupForm({
                 ))}
               </div>}
               {configured || source === "prompt" ? (
-                <Field
+                <DictationField
                   label="Prompt"
                   htmlFor="evaluation-prompt"
+                  onChange={setPrompt}
+                  maxLength={16000}
+                  disabled={locked || mutation.isPending}
                 >
                   <textarea
                     id="evaluation-prompt"
@@ -555,7 +559,7 @@ export default function EvaluationSetupForm({
                     className={formStyles.input}
                     placeholder="Describe the task, expected response, and any important conventions."
                   />
-                </Field>
+                </DictationField>
               ) : (
                 <Field
                   label="Skill folder on GitHub"
