@@ -8,6 +8,7 @@ import Resources from "./Resources";
 import Support from "./Support";
 import Studio from "./Studio";
 import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
+import ArenaChallengeCreateForm from "../components/ArenaChallengeCreateForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import { contributionsApi } from "../api/contributions";
 import { platformApi } from "../api/platform";
@@ -608,4 +609,45 @@ it("compares pasted translations with a saved private profile and reuses the per
   expect(await screen.findByLabelText("Response from My Claude")).toHaveValue(result.personal);
   expect(screen.getByLabelText("Baseline responses")).toHaveValue("");
   expect(request.mock.calls.some(([url]) => url.endsWith("/generate"))).toBe(false);
+});
+
+describe("language pickers offer the backend's list", () => {
+  const codes = (picker: HTMLElement) =>
+    within(picker).getAllByRole<HTMLOptionElement>("option").map((option) => option.value);
+  const languages = [
+    { code: "bo", label: "Tibetan" },
+    { code: "en", label: "English" },
+    { code: "pi", label: "Pāli" },
+    { code: "bo-classical", label: "bo-classical" },
+  ];
+
+  it("in the evaluation form", async () => {
+    vi.spyOn(platformApi, "options").mockResolvedValue({ ...optionsFixture, languages });
+    page(<EvaluationSetupForm onSaved={vi.fn()} />);
+    const input = screen.getByLabelText("Input language");
+    await within(input).findByRole("option", { name: "Pāli" });
+    expect(codes(input)).toEqual(["bo-classical", "en", "pi", "bo"]);
+    expect(within(input).getByRole("option", { name: "Classical Tibetan" })).toBeInTheDocument();
+    expect(codes(screen.getByLabelText("Output language"))).toEqual(["same", "bo-classical", "en", "pi", "bo"]);
+  });
+
+  it("in the Arena Challenge form", async () => {
+    vi.spyOn(platformApi, "options").mockResolvedValue({ ...optionsFixture, languages });
+    const { container } = page(<ArenaChallengeCreateForm />);
+    const source = container.querySelector<HTMLElement>("#arena-challenge-source")!;
+    const target = container.querySelector<HTMLElement>("#arena-challenge-target")!;
+    await within(source).findByRole("option", { name: "Pāli (pi)" });
+    expect(codes(source)).toEqual(["bo-classical", "en", "pi", "bo"]);
+    expect(codes(target)).toEqual(codes(source));
+    expect(source).toHaveValue("bo");
+    expect(target).toHaveValue("en");
+  });
+
+  it("and keep their selection, with a message, when the list cannot be loaded", async () => {
+    vi.spyOn(platformApi, "options").mockRejectedValue(new Error("offline"));
+    page(<EvaluationSetupForm onSaved={vi.fn()} />);
+    expect(await screen.findByText("Could not load the language list.")).toBeVisible();
+    expect(screen.getByLabelText("Input language")).toHaveValue("bo");
+    expect(screen.getByLabelText("Output language")).toHaveValue("en");
+  });
 });

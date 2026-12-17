@@ -478,6 +478,7 @@
     "creating": "Creating...",
     "listTitle": "All Arena Challenges",
     "loadFailed": "Could not load the Arena Challenges.",
+    "languagesFailed": "Could not load the language list.",
     "createdAt": "created {{time}}",
     "closedAt": "closed {{time}}",
     "showPrompt": "Show prompt",

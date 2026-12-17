@@ -4,6 +4,7 @@ import type {
   EvaluationFilters,
   EvaluationMethod,
   EvaluationResultSummary,
+  LanguageOption,
   ScopeSelection,
 } from "../../types/platform";
 
@@ -65,19 +66,27 @@ export function methodFrom(
 }
 
 export function platformLanguageName(code: string): string {
-  const additional: Record<string, string> = {
-    pi: "Pāli",
-    sa: "Sanskrit",
-    my: "Burmese",
-    si: "Sinhala",
-    km: "Khmer",
-    mn: "Mongolian",
-    dz: "Dzongkha",
-    ne: "Nepali",
-    "zh-classical": "Classical Chinese",
-    "bo-classical": "Classical Tibetan",
-  };
-  return additional[code] ?? getLanguageName(code) ?? code;
+  return getLanguageName(code) ?? code;
+}
+
+/**
+ * The languages a picker offers: the backend's list, plus any selected code
+ * it lacks (or has not loaded yet), so a select always shows its value.
+ */
+export function languageChoices(
+  languages: LanguageOption[] = [],
+  selected: string[] = [],
+): LanguageOption[] {
+  const labels = new Map(languages.map(({ code, label }) => [code, label]));
+  for (const code of selected)
+    if (code && code !== "same" && !labels.has(code)) labels.set(code, code);
+  return [...labels]
+    // The backend labels a code it has no name for with the code itself.
+    .map(([code, label]) => ({
+      code,
+      label: label === code ? platformLanguageName(code) : label,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }
 
 export function languageSummary(

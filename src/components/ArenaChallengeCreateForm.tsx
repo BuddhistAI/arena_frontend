@@ -16,7 +16,9 @@ import {
   type SkillPreview,
 } from "../types/arenaChallenge";
 
-import { LANGUAGES } from "../utils/const";
+import { usePlatformOptions } from "../hooks/usePlatform";
+import type { LanguageOption } from "../types/platform";
+import { languageChoices } from "./platform/platformUtils";
 
 const inputClass =
   "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -55,10 +57,11 @@ interface LanguageSelectProps {
   id: string;
   label: string;
   value: string;
+  languages: LanguageOption[];
   onChange: (code: string) => void;
 }
 
-const LanguageSelect = ({ id, label, value, onChange }: LanguageSelectProps) => (
+const LanguageSelect = ({ id, label, value, languages, onChange }: LanguageSelectProps) => (
   <div>
     <label htmlFor={id} className={labelClass}>
       {label}
@@ -69,9 +72,9 @@ const LanguageSelect = ({ id, label, value, onChange }: LanguageSelectProps) => 
       onChange={(e) => onChange(e.target.value)}
       className={inputClass}
     >
-      {LANGUAGES.map((language) => (
+      {languages.map((language) => (
         <option key={language.code} value={language.code}>
-          {language.name} ({language.code})
+          {language.label} ({language.code})
         </option>
       ))}
     </select>
@@ -101,6 +104,11 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
   }));
   const [cards, setCards] = useState<HumanConfiguration[]>([]);
   const models = useOpenRouterModels(true);
+  const options = usePlatformOptions();
+  const languages = languageChoices(options.data?.languages, [
+    fields.source_language,
+    fields.target_language,
+  ]);
   const set = (change: Partial<CreateFields>) =>
     setFields((current) => ({ ...current, ...change }));
   const prompt = fields.prompt;
@@ -205,15 +213,22 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
           id="arena-challenge-source"
           label={t("arenaAdmin.sourceLanguage", { context })}
           value={fields.source_language}
+          languages={languages}
           onChange={(code) => set({ source_language: code })}
         />
         <LanguageSelect
           id="arena-challenge-target"
           label={t("arenaAdmin.targetLanguage", { context })}
           value={fields.target_language}
+          languages={languages}
           onChange={(code) => set({ target_language: code })}
         />
       </div>
+      {options.isError && !options.data && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {t("arenaAdmin.languagesFailed")}
+        </p>
+      )}
 
       <div>
         <label className={labelClass}>{t("arenaAdmin.prompt")}

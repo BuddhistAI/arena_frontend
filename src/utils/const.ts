@@ -1,30 +1,40 @@
-const LANGUAGES = [
-    {code: "bo", name: "Tibetan"},
-    {code: "en", name: "English"},
-    {code: "zh", name: "Chinese"},
-    {code: "es", name: "Spanish"},
-    {code: "fr", name: "French"},
-    {code: "de", name: "German"},
-    {code: "ja", name: "Japanese"},
-    {code: "ko", name: "Korean"},
-    {code: "hi", name: "Hindi"},
-    {code: "ar", name: "Arabic"},
-    {code: "pt", name: "Portuguese"},
-    {code: "ru", name: "Russian"},
-    {code: "it", name: "Italian"},
-    {code: "nl", name: "Dutch"},
-    {code: "sv", name: "Swedish"},
-    {code: "no", name: "Norwegian"},
-    {code: "da", name: "Danish"},
-    {code: "fi", name: "Finnish"},
-    {code: "pl", name: "Polish"},
-    {code: "tr", name: "Turkish"},
-    {code: "th", name: "Thai"},
-    {code: "vi", name: "Vietnamese"},
-]
-
-const getLanguageName = (code: string) => {
-    return LANGUAGES.find(language => language.code === code)?.name;
+// Names for showing a stored language code. The languages a form offers come
+// from the backend (GET /platform/options), not from here.
+const LANGUAGE_NAMES: Record<string, string> = {
+    bo: "Tibetan",
+    en: "English",
+    zh: "Chinese",
+    es: "Spanish",
+    fr: "French",
+    de: "German",
+    ja: "Japanese",
+    ko: "Korean",
+    hi: "Hindi",
+    ar: "Arabic",
+    pt: "Portuguese",
+    ru: "Russian",
+    it: "Italian",
+    nl: "Dutch",
+    sv: "Swedish",
+    no: "Norwegian",
+    da: "Danish",
+    fi: "Finnish",
+    pl: "Polish",
+    tr: "Turkish",
+    th: "Thai",
+    vi: "Vietnamese",
+    pi: "Pāli",
+    sa: "Sanskrit",
+    my: "Burmese",
+    si: "Sinhala",
+    km: "Khmer",
+    mn: "Mongolian",
+    dz: "Dzongkha",
+    ne: "Nepali",
+    "zh-classical": "Classical Chinese",
+    "bo-classical": "Classical Tibetan",
 }
 
-export { LANGUAGES, getLanguageName };
+const getLanguageName = (code: string): string | undefined => LANGUAGE_NAMES[code];
+
+export { getLanguageName };
