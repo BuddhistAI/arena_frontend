@@ -228,6 +228,10 @@ function QuestionText({
               <span className="font-semibold text-neutral-500">EN </span>
               {question.text_en}
             </p>
+          ) : question.text_bo ? (
+            <p className="font-bo text-base text-neutral-600 dark:text-neutral-300 line-clamp-2" title={question.text_bo}>
+              {question.text_bo}
+            </p>
           ) : isTranslating(question) ? (
             <p className="inline-flex items-center gap-1 text-neutral-500">
               <Loader2 className="w-3 h-3 animate-spin" />
@@ -238,7 +242,7 @@ function QuestionText({
               {t("arenaQuestions.translationFailed")}
             </p>
           )}
-          {editable && !isTranslating(question) && (
+          {editable && !question.text_bo && !isTranslating(question) && (
             <button
               type="button"
               onClick={() => setDraft(question.text_en ?? "")}
@@ -267,7 +271,7 @@ const ArenaQuestions = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }) 
   const list = questions.data ?? [];
   const votes = list.map((q) => q.votes);
   const totalVotes = votes.reduce((sum, v) => sum + v, 0);
-  const translated = list.filter((q) => q.text_en !== null).length;
+  const translated = list.filter((q) => q.text_en !== null || q.text_bo).length;
   const translating = list.filter(isTranslating).length;
   const missing = list.length - translated - translating;
 

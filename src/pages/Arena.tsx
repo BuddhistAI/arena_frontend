@@ -239,6 +239,7 @@ const ThreadBattle = ({
       }
       arenaChallengeType={arenaChallenge?.type ?? "translation"}
       presetQuestions={(arenaChallenge?.question_count ?? 0) > 0}
+      sourceLanguage={arenaChallenge?.source_language}
       onStarted={onStarted}
     />
   );

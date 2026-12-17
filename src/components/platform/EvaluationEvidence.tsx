@@ -1,13 +1,14 @@
 import { BenchmarkDatasetDownload } from "./BenchmarkDatasetDownload";
 import { caseLabel } from "./platformUtils";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
 import { useAuth } from "../../auth/use-auth-hook";
 import { arenaRequest } from "../../api/arenaRequest";
 import type { Evaluation, EvaluationMethod } from "../../types/platform";
 import { QueryState } from "./PlatformUI";
+import { BilingualQuestion, TranslationStatus, VotedAnswers, type Translation, type VotedBattle } from "./BilingualCase";
 import { QueryErrorBoundary } from "../QueryErrorBoundary";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink } from "./platformUtils";
@@ -16,8 +17,12 @@ type Case = {
   id: string; input: unknown; topic?: string | null; source_title?: string | null;
   source_page_start?: number | null; source_page_end?: number | null;
   translation_reviewed?: boolean | null;
+  // A human voting question in both languages, once it is translated.
+  input_en?: string | null; input_bo?: string | null; translation?: Translation;
 };
 type Detail = Case & {
+  // The answers people voted on, for the evaluation's owner and admins only.
+  battles?: VotedBattle[]; battle_count?: number; translation_error?: string | null;
   reference?: string | null;
   answers: { model_id: string; output: string; finish_reason?: string | null }[];
   comparisons: { id: string; model_a: string; model_b: string; result: string;
@@ -26,6 +31,7 @@ type Detail = Case & {
 type Evidence = {
   items: Case[]; total: number; case_count: number; topics: string[];
   full_access: boolean; sample_count: number; dataset_version?: number;
+  untranslated_count?: number; translating?: boolean;
   run_id?: string; reference_mode?: string; references_available: boolean;
   methodology?: { status: string; completed_at?: string; model_ids: string[];
     judge_model_ids: string[]; prompt: string; judge_instructions: string;
@@ -44,6 +50,8 @@ function useEvidence<T>(id: string, method: EvaluationMethod, runId: string | nu
     },
     enabled: enabled && !auth.isLoading && Boolean(viewer),
     gcTime: 0, staleTime: 0, retry: false,
+    // Questions show up in their other language as they are translated.
+    refetchInterval: query => (query.state.data as Evidence | undefined)?.translating ? 3000 : false,
   });
 }
 function exampleText(input: unknown): string {
@@ -81,22 +89,27 @@ function AnswerComparison({ answers }: { answers: Detail["answers"] }) {
 }
 
 function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Evaluation; method:EvaluationMethod; runId?:string|null}) {
-  const [expanded,setExpanded] = useState(false);
+  // Its owner and admins see the answers of human voting at once.
+  const answersVisible = method === "human" && evaluation.can_manage;
+  const [expanded,setExpanded] = useState(answersVisible);
   const detail = useEvidence<Detail>(evaluation.id,method,runId,{case_id:item.id},expanded);
   const text = exampleText(item.input);
   const long = text.length > 320 || text.split("\n").length > 6;
   const [showAll, setShowAll] = useState(false);
   return <article className={`${s.card} min-w-0 p-3 sm:p-4`}>
     {item.topic && <span className={s.pill}>{item.topic}</span>}
+    {item.input_en && item.input_bo ? <BilingualQuestion uploaded={text} english={item.input_en} tibetan={item.input_bo} /> : <>
     <p className="whitespace-pre-wrap [overflow-wrap:anywhere] font-medium">
       {long && !showAll ? text.split("\n").slice(0,6).join("\n").slice(0,320) + "…" : text}
     </p>
     {long && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
       {showAll ? "Show less" : "Read full input"}
     </button>}
+    <TranslationStatus translation={item.translation} error={detail.data?.translation_error} />
+    </>}
     <div className="flex flex-wrap items-center justify-between gap-2">
-      {(method === "ai" || item.source_title) && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-        {expanded ? "Hide details" : method === "ai" ? "Answers and judging" : "View source"}
+      {(method === "ai" || answersVisible || item.source_title) && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+        {expanded ? answersVisible ? "Hide answers" : "Hide details" : method === "ai" ? "Answers and judging" : answersVisible ? "Answers" : "View source"}
       </button>}
       <details className="mt-2 min-w-0 text-xs text-neutral-600 dark:text-neutral-300">
         <summary className="cursor-pointer">Input ID</summary>
@@ -112,6 +125,7 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
             {detail.data.translation_reviewed===false && <p className="mt-2 text-xs text-neutral-500">AI-assisted translation; specialist review pending.</p>}
           </section>}
           {detail.data.source_title && <p className="mt-3 break-words text-xs text-neutral-500">Source: {detail.data.source_title}{detail.data.source_page_start != null && ` · PDF page ${detail.data.source_page_start}${detail.data.source_page_end && detail.data.source_page_end!==detail.data.source_page_start ? "–"+detail.data.source_page_end : ""}`}</p>}
+          {detail.data.battles && <div className="mt-3"><VotedAnswers battles={detail.data.battles} count={detail.data.battle_count ?? 0} /></div>}
           {detail.data.answers.length > 0 && <AnswerComparison answers={detail.data.answers} />}
           {detail.data.comparisons.length>0 && <details className="mt-4">
             <summary className="cursor-pointer font-medium">AI judgments ({detail.data.comparisons.length})</summary>
@@ -189,6 +203,26 @@ function ExampleReader({ evaluation, method, runId, initial }: {
   </>;
 }
 
+/** For the owner of a challenge with questions in one language only: an older
+ *  one, or one whose translation failed. */
+function TranslateQuestions({ evaluation, count }: { evaluation: Evaluation; count: number }) {
+  const client = useQueryClient();
+  const translate = useMutation({
+    mutationFn: () => arenaRequest<{ translating: number }>(
+      `/platform/evaluations/${encodeURIComponent(evaluation.id)}/translate-questions`, { method: "POST" }),
+    onSuccess: () => client.invalidateQueries({
+      predicate: ({ queryKey }) => queryKey[0] === "platform" && queryKey[2] === "evidence" && queryKey[3] === evaluation.id }),
+  });
+  return <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">
+    <p>{count.toLocaleString()} {count === 1 ? "question is" : "questions are"} not in both Tibetan and English yet.
+      Once translated, models answer the English version and each answer is also kept in Tibetan. Earlier answers stay as they are.</p>
+    <button type="button" className={`${s.secondaryButton} mt-2`} disabled={translate.isPending} onClick={() => translate.mutate()}>
+      {translate.isPending ? "Starting…" : `Translate ${count === 1 ? "the question" : `${count.toLocaleString()} questions`}`}
+    </button>
+    {translate.isError && <p role="alert" className="mt-2 text-red-700 dark:text-red-300">{translate.error.message}</p>}
+  </div>;
+}
+
 export default function EvaluationEvidence({evaluation,method,runId,tab}: {evaluation:Evaluation;method:EvaluationMethod;runId?:string|null;tab:"questions"|"methodology"}) {
   const auth=useAuth();
   const label=caseLabel(evaluation);
@@ -206,6 +240,8 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
   return <QueryState loading={query.isLoading || auth.isLoading} error={query.error} onRetry={()=>void query.refetch()}>
     <QueryErrorBoundary resetKey={tab}>{data && (tab==="questions" ? <section className="space-y-4">
       <h2 className="sr-only">{label} ({data.case_count})</h2>
+      {evaluation.can_manage && evaluation.status === "published" && Boolean(data.untranslated_count) &&
+        <TranslateQuestions evaluation={evaluation} count={data.untranslated_count!} />}
       {data.items.length > 0 ? <ExampleReader key={`${evaluation.id}:${method}:${data.run_id}:${auth.currentUser?.id}`}
         evaluation={evaluation} method={method} runId={data.run_id ?? runId} initial={data} />
         : <p className={s.muted}>No public preview is available for this evaluation.</p>}

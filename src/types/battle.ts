@@ -69,8 +69,8 @@ export interface Battle {
   question_number: number | null;
   // What both models were given.
   input_text: string;
-  // The question as uploaded, where the models were given its English
-  // translation (input_text) instead; null otherwise.
+  // The question in Tibetan, where the models were given its English version
+  // (input_text); null for a question in one language only.
   source_text: string | null;
   status: BattleStatus;
   output_a: string | null;
