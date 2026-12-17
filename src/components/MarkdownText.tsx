@@ -1,4 +1,4 @@
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { type Components, type Options } from "react-markdown";
 
 // Tailwind styles for the markdown elements a model's answer uses. Raw HTML
 // in the text is not rendered (react-markdown's default), so a model's
@@ -43,9 +43,9 @@ const components: Components = {
 };
 
 // A model's output, rendered as markdown.
-const MarkdownText = ({ text }: { text: string }) => (
+const MarkdownText = ({ text, rehypePlugins }: { text: string; rehypePlugins?: Options["rehypePlugins"] }) => (
   <div className="text-neutral-800 dark:text-neutral-100 break-words">
-    <ReactMarkdown components={components}>{text}</ReactMarkdown>
+    <ReactMarkdown components={components} rehypePlugins={rehypePlugins}>{text}</ReactMarkdown>
   </div>
 );
 

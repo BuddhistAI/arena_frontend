@@ -3,6 +3,8 @@ import type {
   BattleQuota,
   BattleStartRequest,
   BattleStarted,
+  ResponseNote,
+  ResponseNoteCreate,
   VoteResult,
 } from "../types/battle";
 import { ArenaRequestError, arenaRequest } from "./arenaRequest";
@@ -62,4 +64,15 @@ export const battlesApi = {
   // without voting: no Rating moves (403 not the starter, 409 not Open).
   skip: (id: string, note?: string): Promise<Battle> =>
     send(`/${id}/skip`, { method: "POST", body: JSON.stringify(note ? { note } : {}) }),
+
+  // The starter's notes on words of a response: added and deleted before the
+  // Vote or the Skip (409 afterwards), updated at any time.
+  addNote: (id: string, note: ResponseNoteCreate): Promise<ResponseNote> =>
+    send(`/${id}/notes`, { method: "POST", body: JSON.stringify(note) }),
+
+  updateNote: (id: string, noteId: string, comment: string): Promise<ResponseNote> =>
+    send(`/${id}/notes/${noteId}`, { method: "PATCH", body: JSON.stringify({ comment }) }),
+
+  deleteNote: (id: string, noteId: string): Promise<void> =>
+    send(`/${id}/notes/${noteId}`, { method: "DELETE" }),
 };

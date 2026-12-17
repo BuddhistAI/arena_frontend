@@ -17,10 +17,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { formatUtc } from "../../utils/arena";
 import type { ArenaUsage } from "../../types/arenaUsage";
-import type { BattleAdminView, ScriptRun } from "../../types/battle";
+import type { BattleAdminView, ResponseNote, ResponseVersion, ScriptRun } from "../../types/battle";
 import ArenaStatusBadge from "../ArenaStatusBadge";
 import ExpandedResponse, { TIBETAN } from "../ExpandedResponse";
-import MarkdownText from "../MarkdownText";
+import NotedResponse from "../responseNotes/NotedResponse";
 import { totalCost, verdictOf, winnerOf, type Verdict } from "./verdict";
 
 type Side = "a" | "b";
@@ -41,12 +41,25 @@ const BANNER: Record<Verdict, { icon: typeof Trophy; className: string }> = {
 
 const sectionLabel = "text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400";
 
-// A block of a model's text, rendered as markdown, with a button to read it
-// full screen.
-const TextBlock = ({ label, title, text }: { label?: string; title: string; text: string }) => {
+// A block of a model's text, rendered as markdown with the evaluator's notes
+// on it, and a button to read it full screen.
+const TextBlock = ({
+  label,
+  title,
+  text,
+  ...noted
+}: {
+  label?: string;
+  title: string;
+  text: string;
+  side: Side;
+  version: ResponseVersion;
+  notes: ResponseNote[];
+}) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const tibetan = TIBETAN.test(text);
+  const responseLabel = t(noted.side === "a" ? "arena.battlePage.responseA" : "arena.battlePage.responseB");
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-2 mb-1">
@@ -61,13 +74,24 @@ const TextBlock = ({ label, title, text }: { label?: string; title: string; text
           <Maximize2 className="w-4 h-4" />
         </button>
       </div>
-      <div
-        lang={tibetan ? "bo" : undefined}
+      <NotedResponse
+        {...noted}
+        label={responseLabel}
+        text={text}
         className={`max-h-[30rem] overflow-y-auto pr-1 ${tibetan ? "font-bo text-[1.05rem] leading-loose" : "text-sm"}`}
-      >
-        <MarkdownText text={text} />
-      </div>
-      {expanded && <ExpandedResponse label={title} output={text} onClose={() => setExpanded(false)} />}
+        listClassName="mt-3 border-t border-neutral-200 dark:border-neutral-700 pt-3"
+      />
+      {expanded && (
+        <ExpandedResponse label={title} output={text} onClose={() => setExpanded(false)}>
+          <NotedResponse
+            {...noted}
+            label={responseLabel}
+            text={text}
+            className={`min-h-0 overflow-y-auto px-6 py-5 ${tibetan ? "font-bo text-lg leading-loose" : ""}`}
+            listClassName="shrink-0 border-t border-neutral-200 dark:border-neutral-700 px-6 py-4"
+          />
+        </ExpandedResponse>
+      )}
     </div>
   );
 };
@@ -145,6 +169,7 @@ const ResponsePanel = ({
   const winner = winnerOf(battle);
   const verdict = verdictOf(battle);
   const translated = battle.source_text !== null;
+  const noted = { side, notes: battle.response_notes ?? [] };
 
   let frame = "border-neutral-200 dark:border-neutral-700";
   let badge: ReactNode = null;
@@ -180,6 +205,8 @@ const ResponsePanel = ({
         label={withLabel ? t("arenaBattles.outputTibetan") : undefined}
         title={`${title} (${t("arena.battlePage.tibetan")})`}
         text={tibetan}
+        version="translated"
+        {...noted}
       />
     ) : (
       <div>
@@ -202,6 +229,8 @@ const ResponsePanel = ({
         label={translated ? t("arenaBattles.outputEnglish") : undefined}
         title={translated ? `${title} (${t("arena.battlePage.english")})` : title}
         text={english}
+        version="original"
+        {...noted}
       />
     );
   } else if (language === "bo") {
@@ -215,6 +244,8 @@ const ResponsePanel = ({
             label={t("arenaBattles.outputEnglish")}
             title={`${title} (${t("arena.battlePage.english")})`}
             text={english}
+            version="original"
+            {...noted}
           />
         </div>
       </div>

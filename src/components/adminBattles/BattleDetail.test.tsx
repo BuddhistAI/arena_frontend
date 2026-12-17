@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import "../../i18n";
 import type { BattleAdminView } from "../../types/battle";
@@ -25,4 +25,20 @@ it("shows admins what the side with scripts ran, and nothing for the raw model",
   expect(screen.getByText("my draft")).toBeTruthy();
   expect(screen.getByText("RESULT: PASS")).toBeTruthy();
   expect(screen.queryByText("Ran no scripts")).toBeNull();
+});
+
+it("shows admins the evaluator's notes to read, with what a later edit replaced", async () => {
+  const note = {
+    id: "n1", side: "b" as const, version: "original" as const, start_offset: 0, end_offset: 6, quote: "Answer",
+    comment: "Second thought.", comment_before_edit: "Blind opinion.", edited_after_battle: true,
+    created_at: "2026-12-16T08:00:00", updated_at: "2026-12-16T09:00:00",
+  };
+  const { container } = render(<BattleDetail battle={{ ...battle, response_notes: [note] }} evaluator="Tenzin" position={1} count={1} onPrevious={null} onNext={null} onBack={vi.fn()} />);
+  expect([...container.querySelectorAll("mark")].map((mark) => mark.textContent)).toEqual(["Answer"]);
+  const notes = screen.getByRole("list", { name: "Notes on Response B (1)" });
+  expect(notes.textContent).toContain("Second thought.");
+  expect(notes.textContent).toContain("Blind opinion.");
+  fireEvent.click(container.querySelector("mark")!);
+  expect(screen.getByRole("dialog", { name: "Note on Response B" })).toBeTruthy();
+  expect(screen.queryByRole("textbox")).toBeNull();
 });

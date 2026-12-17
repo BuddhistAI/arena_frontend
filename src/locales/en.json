@@ -424,6 +424,26 @@
       "save": "Save note",
       "yours": "Your note:"
     },
+    "responseNote": {
+      "selectHint": "Select any words in a response to write a note on them.",
+      "on": "Note on {{label}}",
+      "placeholder": "Write a note…",
+      "comment": "Your note",
+      "save": "Save note",
+      "update": "Update note",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "close": "Close",
+      "copy": "Copy",
+      "copied": "Copied",
+      "list": "Notes on {{label}} ({{count}})",
+      "elsewhere_one": "{{count}} more note on the {{language}} version",
+      "elsewhere_other": "{{count}} more notes on the {{language}} version",
+      "editedAfter": "Edited after voting or skipping",
+      "before": "Before the edit:",
+      "lateHint": "This battle is finished, so the note will be marked as edited afterwards.",
+      "finishFirst": "Save or cancel the note you are writing before you go on."
+    },
     "battlePage": {
       "questionEyebrow": "Question {{number}}",
       "yourText": "Your text",

@@ -14,8 +14,9 @@ An **Arena Challenge** is one task in one language pair with one fixed **Arena P
 1. Sign in, pick a Live Arena Challenge, and type or paste a text to translate, or a question (up to 2,000 characters).
 2. Two different **Arena Models**, drawn at random from that Arena Challenge's **Arena Model Pool**, translate it or answer it. Each gets the Arena Prompt and your text, and nothing else: no examples, no extra context, no earlier questions.
 3. You see the two outputs as **Model A** and **Model B**, without their names.
-4. **Vote**: *A is better*, *B is better*, *Tie* or *Both bad*.
-5. The two models' names are revealed, and your Vote moves their Ratings.
+4. If you like, **write notes on the outputs**: select any words, even one Tibetan letter, and say what you think of them. Each note is saved at once and its words stay highlighted; click them to update or delete it. After you vote you can still update a note, which is then marked as edited, but not add or delete one.
+5. **Vote**: *A is better*, *B is better*, *Tie* or *Both bad*.
+6. The two models' names are revealed, and your Vote moves their Ratings.
 
 Rules that keep the results fair:
 

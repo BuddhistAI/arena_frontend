@@ -14,6 +14,35 @@ export const BATTLE_INPUT_MAX_CHARACTERS = 2000;
 // The longest note an evaluator may give with a Vote or a Skip.
 export const BATTLE_NOTE_MAX_CHARACTERS = 2000;
 
+// The longest comment a response note may have.
+export const RESPONSE_NOTE_MAX_CHARACTERS = 2000;
+
+// Which text of a response: the model's own, or its translation.
+export type ResponseVersion = "original" | "translated";
+
+// The evaluator's comment on some words of one response. The offsets count
+// Unicode characters in the stored response, end excluded.
+export interface ResponseNote {
+  id: string;
+  side: "a" | "b";
+  version: ResponseVersion;
+  start_offset: number;
+  end_offset: number;
+  quote: string;
+  comment: string;
+  // Whether the comment was changed after the Vote or the Skip.
+  edited_after_battle: boolean;
+  created_at: string;
+  updated_at: string;
+  // The comment it had at the Vote or the Skip; admins only.
+  comment_before_edit?: string | null;
+}
+
+export type ResponseNoteCreate = Pick<
+  ResponseNote,
+  "side" | "version" | "start_offset" | "end_offset" | "comment"
+>;
+
 // Leave out input_text in an Arena Challenge with Arena Questions: the
 // server picks the question.
 export interface BattleStartRequest {
@@ -85,6 +114,8 @@ export interface Battle {
   result: VoteResult | null;
   // The evaluator's note, given with the Vote or the Skip.
   note: string | null;
+  // Their notes on words they selected in the responses.
+  response_notes?: ResponseNote[];
   created_at: string;
   voted_at: string | null;
 }
