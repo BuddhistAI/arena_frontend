@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import MarkdownText from "./MarkdownText";
@@ -6,15 +6,18 @@ import MarkdownText from "./MarkdownText";
 // Tibetan script anywhere in the text: set it in the Tibetan typeface.
 export const TIBETAN = /[ༀ-࿿]/;
 
-// One full-screen response, closed with Escape, × or a click outside.
+// One full-screen response, closed with Escape, × or a click outside. Its
+// children take the place of the plain output.
 const ExpandedResponse = ({
   label,
   output,
   onClose,
+  children,
 }: {
   label: string;
   output: string;
   onClose: () => void;
+  children?: ReactNode;
 }) => {
   const { t } = useTranslation();
   useEffect(() => {
@@ -46,12 +49,14 @@ const ExpandedResponse = ({
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div
-          lang={TIBETAN.test(output) ? "bo" : undefined}
-          className={`overflow-y-auto px-6 py-5 ${TIBETAN.test(output) ? "font-bo text-lg leading-loose" : ""}`}
-        >
-          <MarkdownText text={output} />
-        </div>
+        {children ?? (
+          <div
+            lang={TIBETAN.test(output) ? "bo" : undefined}
+            className={`overflow-y-auto px-6 py-5 ${TIBETAN.test(output) ? "font-bo text-lg leading-loose" : ""}`}
+          >
+            <MarkdownText text={output} />
+          </div>
+        )}
       </div>
     </div>
   );

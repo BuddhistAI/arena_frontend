@@ -6,9 +6,11 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import ExpandedResponse, { TIBETAN } from "./ExpandedResponse";
 import FailedBattle from "./FailedBattle";
-import MarkdownText from "./MarkdownText";
+import NotedResponse, { type NoteWriting } from "./responseNotes/NotedResponse";
+import SkippedNotes from "./responseNotes/SkippedNotes";
 import { Landscape, TINTS } from "./ArenaChallengeGrid";
 import type { ArenaChallengeType } from "../types/arenaChallenge";
+import type { ResponseNote, ResponseVersion } from "../types/battle";
 
 const Placeholder = () => (
   <div aria-hidden className="space-y-2 animate-pulse">
@@ -18,20 +20,30 @@ const Placeholder = () => (
   </div>
 );
 
-// One side's response, with an expand button once it is there.
+// One side's response, with an expand button and notes once it is there.
 const ResponseCard = ({
   label,
   output,
+  side,
+  version,
+  notes,
+  writing,
   waiting,
 }: {
   label: string;
   output: string | null;
+  side: "a" | "b";
+  version: ResponseVersion;
+  notes: ResponseNote[];
+  writing: NoteWriting;
   // Shown with the placeholder while the output is on its way.
   waiting?: string;
 }) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const hasVisibleOutput = output !== null && output.trim().length > 0;
+  const noted = { label, side, version, notes, writing };
+  const script = output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : "";
   return (
     <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
@@ -48,12 +60,8 @@ const ResponseCard = ({
           </button>
         )}
       </div>
-      <div
-        className={`px-5 pb-5 max-h-[28rem] overflow-y-auto ${
-          output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : ""
-        }`}
-      >
-        {output === null ? (
+      {output === null ? (
+        <div className="px-5 pb-5">
           <div className="space-y-3">
             {waiting && (
               <p className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 font-sans">
@@ -63,17 +71,32 @@ const ResponseCard = ({
             )}
             <Placeholder />
           </div>
-        ) : !hasVisibleOutput ? (
+        </div>
+      ) : !hasVisibleOutput ? (
+        <div className="px-5 pb-5">
           <div role="note" className="space-y-1 text-sm text-neutral-600 dark:text-neutral-300">
             <p className="font-medium">{t("arena.battlePage.noVisibleAnswer")}</p>
             <p>{t("arena.battlePage.noVisibleAnswerHint")}</p>
           </div>
-        ) : (
-          <MarkdownText text={output} />
-        )}
-      </div>
+        </div>
+      ) : (
+        <NotedResponse
+          key={version}
+          {...noted}
+          text={output}
+          className={`px-5 pb-5 max-h-[28rem] overflow-y-auto ${script}`}
+          listClassName="border-t border-neutral-200 dark:border-neutral-700 px-5 py-3"
+        />
+      )}
       {expanded && hasVisibleOutput && output !== null && (
-        <ExpandedResponse label={label} output={output} onClose={() => setExpanded(false)} />
+        <ExpandedResponse label={label} output={output} onClose={() => !writing.unsaved && setExpanded(false)}>
+          <NotedResponse
+            {...noted}
+            text={output}
+            className={`min-h-0 overflow-y-auto px-6 py-5 ${script}`}
+            listClassName="shrink-0 border-t border-neutral-200 dark:border-neutral-700 px-6 py-4"
+          />
+        </ExpandedResponse>
       )}
     </section>
   );
@@ -114,6 +137,7 @@ const BattleView = ({
   const uploadedInEnglish = sourceLanguage === "en";
   const [chosenEnglish, setShowEnglish] = useState<boolean | null>(null);
   const showEnglish = chosenEnglish ?? uploadedInEnglish;
+  const [unsavedNote, setUnsavedNote] = useState(false);
 
   if (battle.isError) {
     return (
@@ -146,6 +170,11 @@ const BattleView = ({
     return inTibetan
       ? data[`output_${side}_translated` as const]
       : original;
+  };
+  const noted = {
+    version: inTibetan ? ("translated" as const) : ("original" as const),
+    notes: data.response_notes ?? [],
+    writing: { battleId, open: data.status === "ready", unsaved: unsavedNote, onUnsaved: setUnsavedNote },
   };
   const tint = TINTS[(data.question_number ?? 0) % TINTS.length];
   const banner = (
@@ -195,6 +224,7 @@ const BattleView = ({
             {data.note}
           </p>
         )}
+        <SkippedNotes battle={data} />
       </article>
     );
   }
@@ -238,7 +268,7 @@ const BattleView = ({
                     key={option.label}
                     type="button"
                     aria-pressed={showEnglish === option.english}
-                    disabled={!option.english && data.output_translation === "failed"}
+                    disabled={unsavedNote || (!option.english && data.output_translation === "failed")}
                     onClick={() => setShowEnglish(option.english)}
                     className={`px-3 py-1 rounded-md font-medium disabled:opacity-40 ${
                       (option.english ? showEnglish || !inTibetan : inTibetan)
@@ -256,14 +286,21 @@ const BattleView = ({
             <ResponseCard
               label={t("arena.battlePage.responseA")}
               output={outputOf("a")}
+              side="a"
+              {...noted}
               waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
             />
             <ResponseCard
               label={t("arena.battlePage.responseB")}
               output={outputOf("b")}
+              side="b"
+              {...noted}
               waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
             />
           </div>
+          {data.status === "ready" && (
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">{t("arena.responseNote.selectHint")}</p>
+          )}
           {(data.status === "ready" || data.status === "generating") && (
             <BattleVoting
               battleId={battleId}
@@ -271,6 +308,7 @@ const BattleView = ({
               arenaChallengeType={arenaChallengeType}
               ready={data.status === "ready"}
               presetQuestions={presetQuestions}
+              unsavedNote={unsavedNote}
               onStarted={onStarted}
             />
           )}

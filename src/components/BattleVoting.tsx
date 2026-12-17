@@ -14,10 +14,12 @@ const voteButtonClass =
 const linkButtonClass =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50";
 
-// Typing in a field must not vote.
+// Typing in a field or a dialog must not vote.
 const typingIn = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+  (target.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+    target.closest('[role="dialog"]') !== null);
 
 interface BattleVotingProps {
   battleId: string;
@@ -27,6 +29,9 @@ interface BattleVotingProps {
   ready: boolean;
   // In an Arena Challenge with preset questions, a Skip starts the next one.
   presetQuestions: boolean;
+  // While a note on a response is unsaved, voting and Skip wait for it: no
+  // note can be added after them.
+  unsavedNote: boolean;
   onStarted: (battleId: string) => void;
 }
 
@@ -39,6 +44,7 @@ const BattleVoting = ({
   arenaChallengeType,
   ready,
   presetQuestions,
+  unsavedNote,
   onStarted,
 }: BattleVotingProps) => {
   const { t } = useTranslation();
@@ -63,7 +69,7 @@ const BattleVoting = ({
     });
 
   useEffect(() => {
-    if (!ready || noting || busy) return;
+    if (!ready || noting || busy || unsavedNote) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target)) return;
       const result = RESULTS[Number(event.key) - 1];
@@ -74,7 +80,7 @@ const BattleVoting = ({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, noting, busy, note, voteMutation]);
+  }, [ready, noting, busy, unsavedNote, note, voteMutation]);
 
   const error = voteMutation.error ?? skipMutation.error ?? startMutation.error;
 
@@ -95,7 +101,7 @@ const BattleVoting = ({
             {note ? t("arena.note.edit") : t("arena.note.add")}
             {note && <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-blue-600" />}
           </button>
-          <button type="button" className={linkButtonClass} disabled={busy} onClick={skip}>
+          <button type="button" className={linkButtonClass} disabled={busy || unsavedNote} onClick={skip}>
             <SkipForward aria-hidden className="w-4 h-4" />
             {t("arena.skip")}
           </button>
@@ -114,7 +120,7 @@ const BattleVoting = ({
             key={result}
             type="button"
             className={voteButtonClass}
-            disabled={!ready || busy}
+            disabled={!ready || busy || unsavedNote}
             onClick={() => vote(result)}
           >
             <span>{t(`arena.vote.${result}`)}</span>
@@ -125,6 +131,11 @@ const BattleVoting = ({
         ))}
       </div>
 
+      {unsavedNote && (
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+          {t("arena.responseNote.finishFirst")}
+        </p>
+      )}
       {voteMutation.isPending && (
         <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
           {t("arena.voting")}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { battlesApi } from "../api/battles";
 import { useAuth } from "../auth/use-auth-hook";
-import type { BattleStartRequest, VoteResult } from "../types/battle";
+import type { Battle, BattleStartRequest, ResponseNote, ResponseNoteCreate, VoteResult } from "../types/battle";
 
 export const battleKeys = {
   all: ["battles"] as const,
@@ -127,3 +127,44 @@ export const useSkipBattle = (id: string) => {
     },
   });
 };
+
+// The notes on Battle `id`'s responses. Each change is saved at once and put
+// in the cached Battle.
+const useNoteMutation = <Input, Output>(
+  id: string,
+  save: (input: Input) => Promise<Output>,
+  change: (notes: ResponseNote[], saved: Output, input: Input) => ResponseNote[]
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: save,
+    retry: false,
+    onSuccess: (saved, input) =>
+      queryClient.setQueryData<Battle>(
+        battleKeys.detail(id),
+        (battle) => battle && { ...battle, response_notes: change(battle.response_notes ?? [], saved, input) }
+      ),
+  });
+};
+
+export const useAddResponseNote = (id: string) =>
+  useNoteMutation(
+    id,
+    (note: ResponseNoteCreate) => battlesApi.addNote(id, note),
+    (notes, added) =>
+      [...notes, added].sort((x, y) => x.side.localeCompare(y.side) || x.start_offset - y.start_offset)
+  );
+
+export const useUpdateResponseNote = (id: string) =>
+  useNoteMutation(
+    id,
+    ({ noteId, comment }: { noteId: string; comment: string }) => battlesApi.updateNote(id, noteId, comment),
+    (notes, updated) => notes.map((note) => (note.id === updated.id ? updated : note))
+  );
+
+export const useDeleteResponseNote = (id: string) =>
+  useNoteMutation(
+    id,
+    (noteId: string) => battlesApi.deleteNote(id, noteId),
+    (notes, _, noteId) => notes.filter((note) => note.id !== noteId)
+  );
