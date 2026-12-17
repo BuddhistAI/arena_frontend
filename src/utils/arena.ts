@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { ArenaChallenge, PromptSource, SkillPreview } from "../types/arenaChallenge";
+import type { ArenaChallenge, ArenaWording, PromptSource, SkillPreview } from "../types/arenaChallenge";
 import { getLanguageName } from "./const";
 
 // A language code's name, or the code itself when it has no known name.
@@ -8,10 +8,11 @@ export const languageName = (code: string) => getLanguageName(code) ?? code;
 // What an Arena Challenge does, in a few words: its language pair for a
 // translation one ("Tibetan → English"); "Q&A · Tibetan", or
 // "Q&A · Tibetan → English" when the answers are in another language, for a
-// question-answer one.
+// question-answer one, and "Segmentation · Tibetan" when worded as one.
 export const arenaChallengeSummary = (
   arenaChallenge: Pick<ArenaChallenge, "type" | "source_language" | "target_language">,
-  t: TFunction
+  t: TFunction,
+  wording: ArenaWording = arenaChallenge.type
 ) => {
   const source = languageName(arenaChallenge.source_language);
   const target = languageName(arenaChallenge.target_language);
@@ -20,7 +21,7 @@ export const arenaChallengeSummary = (
     arenaChallenge.source_language === arenaChallenge.target_language
       ? source
       : `${source} → ${target}`;
-  return `${t("arena.questionAnswer")} · ${languages}`;
+  return `${t("arena.questionAnswer", { context: wording })} · ${languages}`;
 };
 
 // A backend time in the user's locale. The backend sends UTC times without

@@ -29,7 +29,7 @@ const page = (battle: Battle) => {
   const vote = vi.spyOn(battlesApi, "vote").mockImplementation(() => new Promise(() => {}));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   render(<QueryClientProvider client={client}><MemoryRouter>
-    <BattleView battleId="battle" arenaChallengeLabel="Q&A" arenaChallengeType="question_answer" presetQuestions={false} onStarted={vi.fn()} />
+    <BattleView battleId="battle" arenaChallengeLabel="Q&A" wording="question_answer" presetQuestions={false} onStarted={vi.fn()} />
   </MemoryRouter></QueryClientProvider>);
   return vote;
 };

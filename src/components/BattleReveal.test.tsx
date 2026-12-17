@@ -10,9 +10,9 @@ it("withholds configuration metadata until the vote, even with populated sides",
     configuration: {model_id:"test/one",harness:"direct-v1",skill_name:"Translator A",package_hash:"abcdef123456789"}},
     model_b: {id:"cfg-b",display_name:"B",configuration:{model_id:"test/one",harness:"direct-v1",skill_name:null,package_hash:null}},
   } as Battle;
-  const {rerender,container} = render(<BattleReveal battle={battle} arenaChallengeType="translation" />);
+  const {rerender,container} = render(<BattleReveal battle={battle} wording="translation" />);
   expect(container).toBeEmptyDOMElement();
-  rerender(<BattleReveal battle={{...battle,status:"voted",result:"a"}} arenaChallengeType="translation" />);
+  rerender(<BattleReveal battle={{...battle,status:"voted",result:"a"}} wording="translation" />);
   expect(screen.getByText(/test\/one · Translator A abcdef123456 · direct-v1/)).toBeVisible();
   expect(screen.getByText(/test\/one · Baseline/)).toBeVisible();
 });

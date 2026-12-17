@@ -10,6 +10,11 @@ export type ArenaChallengeStatus = "live" | "closed";
 // `_question_answer` variant, else the key itself.
 export type ArenaChallengeType = "translation" | "question_answer";
 
+// The i18next context of the Arena's wording: the type, except that a
+// segmentation evaluation, which runs as a question-answer one, is worded as
+// texts to segment rather than questions.
+export type ArenaWording = ArenaChallengeType | "segmentation";
+
 // Who may start Battles: anyone signed in ("open"), or only the Arena
 // Evaluators an admin adds, and admins ("evaluators"). Can change any time.
 export type ArenaChallengeAccess = "open" | "evaluators";

@@ -1,7 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { battlesApi } from "../api/battles";
-import { useAuth } from "../auth/use-auth-hook";
 import type { Battle, BattleStartRequest, ResponseNote, ResponseNoteCreate, VoteResult } from "../types/battle";
 
 export const battleKeys = {
@@ -80,24 +79,6 @@ export const useOpenBattle = (enabled: boolean) =>
     staleTime: 0,
     retry: false,
   });
-
-// When the page loads for a signed-in user, calls `resume` with their Open
-// Battle's id, if they have one, so a refresh or a return visit lands back
-// on it. Only once per mount, and not when `showing` (a Battle is already
-// on screen).
-export const useResumeOpenBattle = (
-  showing: boolean,
-  resume: (battleId: string) => void
-) => {
-  const { isAuthenticated } = useAuth();
-  const open = useOpenBattle(isAuthenticated);
-  const checked = useRef(false);
-  useEffect(() => {
-    if (checked.current || !open.isSuccess) return;
-    checked.current = true;
-    if (open.data && !showing) resume(open.data.id);
-  }, [open.isSuccess, open.data, showing, resume]);
-};
 
 // Vote on Battle `id`: the voted Battle (models revealed) replaces the
 // cached one, and every other Battle query is refreshed.
