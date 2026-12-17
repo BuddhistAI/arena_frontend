@@ -94,3 +94,18 @@ it("keeps genuinely failed battles on the retry path without showing votable emp
   expect(screen.queryByText("No visible answer")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Both are poor/ })).not.toBeInTheDocument();
 });
+
+it("shows a question uploaded in English, and its answers, in English first", async () => {
+  const battle: Battle = { ...ready, source_text: "སྙིང་རྗེ་ཅི་ཡིན།", output_a: "English answer.", output_translation: "done",
+    output_a_translated: "བོད་ཡིག་གི་ལན།", output_b_translated: "མཐོང་ཐུབ་པའི་ལན།" };
+  vi.spyOn(battlesApi, "get").mockResolvedValue(battle);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(<QueryClientProvider client={client}><MemoryRouter>
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" arenaChallengeType="question_answer"
+      presetQuestions sourceLanguage="en" onStarted={vi.fn()} />
+  </MemoryRouter></QueryClientProvider>);
+  expect(await screen.findByText("English answer.")).toBeVisible();
+  expect(screen.getByText("སྙིང་རྗེ་ཅི་ཡིན།")).toBeVisible();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Tibetan" }));
+  expect(screen.getByText("བོད་ཡིག་གི་ལན།")).toBeVisible();
+});

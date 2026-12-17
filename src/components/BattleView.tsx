@@ -87,6 +87,8 @@ interface BattleViewProps {
   arenaChallengeType: ArenaChallengeType;
   // Whether it has preset questions: a Skip then starts the next one.
   presetQuestions: boolean;
+  // The language its questions are uploaded in, which is shown first.
+  sourceLanguage?: string;
   onStarted: (battleId: string) => void;
 }
 
@@ -102,13 +104,16 @@ const BattleView = ({
   arenaChallengeLabel,
   arenaChallengeType,
   presetQuestions,
+  sourceLanguage,
   onStarted,
 }: BattleViewProps) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
   // Which language the answers are shown in, where they were translated
-  // back: the source text's (Tibetan) by default, or the English originals.
-  const [showEnglish, setShowEnglish] = useState(false);
+  // back: the uploaded question's language until the evaluator picks one.
+  const uploadedInEnglish = sourceLanguage === "en";
+  const [chosenEnglish, setShowEnglish] = useState<boolean | null>(null);
+  const showEnglish = chosenEnglish ?? uploadedInEnglish;
 
   if (battle.isError) {
     return (
@@ -127,8 +132,10 @@ const BattleView = ({
   }
 
   const data = battle.data;
-  // The question as uploaded, where the models were given its English.
-  const shownQuestion = data.source_text ?? data.input_text;
+  // The question as uploaded first, then its translation. The models were
+  // given the English one.
+  const shownQuestion = uploadedInEnglish ? data.input_text : data.source_text ?? data.input_text;
+  const otherQuestion = data.source_text === null ? null : uploadedInEnglish ? data.source_text : data.input_text;
   const translated = data.output_translation !== null;
   const inTibetan = translated && !showEnglish && data.output_translation !== "failed";
   const outputOf = (side: "a" | "b") => {
@@ -160,12 +167,12 @@ const BattleView = ({
         >
           {shownQuestion}
         </p>
-        {data.source_text !== null && (
+        {otherQuestion !== null && (
           <div className="mt-3 border-t border-neutral-900/10 pt-2">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-              {t("arena.battlePage.givenInEnglish")}
+              {uploadedInEnglish ? t("arena.battlePage.tibetan") : t("arena.battlePage.givenInEnglish")}
             </p>
-            <p className="mt-0.5 text-sm text-neutral-700 whitespace-pre-wrap">{data.input_text}</p>
+            <p className={`mt-0.5 text-neutral-700 whitespace-pre-wrap ${TIBETAN.test(otherQuestion) ? "font-bo leading-loose" : "text-sm"}`}>{otherQuestion}</p>
           </div>
         )}
         {arenaChallengeLabel && (

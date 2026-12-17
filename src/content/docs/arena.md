@@ -33,6 +33,8 @@ Each Arena Model has an Elo **Rating** in each Arena Challenge, starting at 1,00
 
 Contributors can create evaluations in **Studio**. The existing administration tools remain available for managing older Arena Challenges.
 
+In Studio, human voting on Tibetan or English questions keeps every question and answer in **both languages**. The models answer the English version, and their answers are translated into Tibetan. Voters can switch between the two. The evaluation's owner and admins can read the answers people voted on in the **Questions** tab of its card. For an older evaluation, use **Translate questions** there.
+
 1. Give it a **name** and a **type**. For translation, pick a **input language** and an **output language**. For question answering, pick a **input language** and an **output language** (the same one by default).
 2. Choose **who can battle**: *Everyone signed in*, or *Evaluators only*. You can change this later.
 3. Write the **Arena Prompt**, for example *Translate the Tibetan text into English. Answer with the translation only.* or *Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.*

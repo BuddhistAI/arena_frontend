@@ -11,6 +11,9 @@ export interface ArenaQuestion {
   // Its English translation, which the models are given instead; null until
   // translated (right after upload, in the background).
   text_en: string | null;
+  // The Tibetan translation of a question uploaded in English, in a Studio
+  // challenge; null otherwise.
+  text_bo?: string | null;
   // The translation model's id, or "admin" once an admin edited the English.
   translated_by: string | null;
   // Why the last translation attempt failed.
@@ -27,4 +30,4 @@ export const MAX_QUESTIONS_PER_ADD = 1000;
 
 // Still being translated: no English yet, and no failure recorded.
 export const isTranslating = (question: ArenaQuestion) =>
-  question.text_en === null && question.translation_error === null;
+  question.text_en === null && !question.text_bo && question.translation_error === null;
