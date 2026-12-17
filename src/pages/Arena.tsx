@@ -6,9 +6,12 @@ import ArenaAccessBadge from "../components/ArenaAccessBadge";
 import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
+import OpenBattleElsewhere from "../components/OpenBattleElsewhere";
+import { useAuth } from "../auth/use-auth-hook";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
-import { useBattle, useResumeOpenBattle } from "../hooks/useBattles";
-import type { ArenaChallenge } from "../types/arenaChallenge";
+import { useBattle, useOpenBattle } from "../hooks/useBattles";
+import { usePlatformEvaluation } from "../hooks/usePlatform";
+import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
 
 // Human Eval at /arena. It opens on "My evaluations": a card for every Arena
@@ -17,9 +20,12 @@ import { arenaChallengeSummary } from "../utils/arena";
 // question where it has preset questions, and each Battle joins the thread
 // in between. The current Battle's id is kept in the URL (?battle=), so a
 // refresh comes back to it; without one, the page opens the user's Open
-// Battle, if any. The Arena Leaderboards are on the Leaderboards page.
+// Battle, if any. An Arena Challenge only ever shows its own Battles: while
+// the Open Battle is in another one, a notice offers to go there or skip it.
+// The Arena Leaderboards are on the Leaderboards page.
 const Arena = () => {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   const arenaChallenges = useArenaChallenges();
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
@@ -63,8 +69,6 @@ const Arena = () => {
     setStartingId(null);
     setSearchParams({});
   };
-  useResumeOpenBattle(battleId !== null, resume);
-
   const currentId = thread.length > 0 ? thread[thread.length - 1] : null;
   const current = useBattle(currentId);
   const currentStatus = current.data?.status;
@@ -74,6 +78,51 @@ const Arena = () => {
       : currentStatus === "ready"
       ? "ready"
       : null;
+
+  // The Arena Challenge whose Battles may be shown: the one in the URL, else
+  // the current Battle's own.
+  const shownArenaId = arenaId ?? current.data?.arena_challenge_id ?? null;
+  // A Battle of another Arena Challenge in the URL or the thread is dropped.
+  const strayId =
+    currentId !== null && arenaId !== null && current.data !== undefined && current.data.arena_challenge_id !== arenaId
+      ? currentId
+      : null;
+  useEffect(() => {
+    if (strayId === null) return;
+    setThread((ids) => ids.filter((id) => id !== strayId));
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        if (next.get("battle") === strayId) next.delete("battle");
+        return next;
+      },
+      { replace: true }
+    );
+  }, [strayId, setSearchParams]);
+
+  // The user's Open Battle, once its latest state is known.
+  const openQuery = useOpenBattle(isAuthenticated);
+  const openBattle = openQuery.isFetching ? null : openQuery.data ?? null;
+  const openBattleId = openBattle?.id ?? null;
+  const openIsHere = openBattle !== null && openBattle.arena_challenge_id === shownArenaId;
+  // Inside its own Arena Challenge the Open Battle is always picked up; on
+  // "My evaluations" only when the page loads, so the user can go back there.
+  const checkedOnLoad = useRef(false);
+  useEffect(() => {
+    if (!openQuery.isSuccess || openQuery.isFetching) return;
+    const onLoad = !checkedOnLoad.current && battleId === null && arenaId === null;
+    checkedOnLoad.current = true;
+    if (openBattleId !== null && !thread.includes(openBattleId) && (onLoad || openIsHere)) resume(openBattleId);
+  }, [openQuery.isSuccess, openQuery.isFetching, openBattleId, openIsHere, arenaId, battleId, thread, resume]);
+  // Kept while its state is refreshed, so the notice does not flicker.
+  const lastOpen = openQuery.data ?? null;
+  const openElsewhere =
+    lastOpen !== null && shownArenaId !== null && lastOpen.arena_challenge_id !== shownArenaId ? lastOpen : null;
+  const goToOpenBattle = (arenaChallengeId: string, id: string) => {
+    setThread([id]);
+    setStartingId(null);
+    setSearchParams({ arena: arenaChallengeId, battle: id });
+  };
 
   const all = arenaChallenges.data ?? [];
   // The ones the user may battle in: an Arena Challenge restricted to its
@@ -99,8 +148,15 @@ const Arena = () => {
 
   const arenaChallengeOf = (arenaChallengeId: string | undefined) =>
     all.find((candidate) => candidate.id === arenaChallengeId);
-  // The wording follows the selected Arena Challenge's type.
-  const context = selected?.type;
+  // The wording follows the selected Arena Challenge's type, and its
+  // evaluation's task where that says more.
+  const evaluation = usePlatformEvaluation(
+    selected?.type === "question_answer" ? `arena:${selected.id}` : null
+  );
+  const context: ArenaWording | undefined =
+    selected?.type === "question_answer" && evaluation.data?.task === "segmentation"
+      ? "segmentation"
+      : selected?.type;
 
   // Keep the newest message in view as Battles start, generate and are voted.
   useEffect(() => {
@@ -145,7 +201,7 @@ const Arena = () => {
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {selected.question_count > 0
                   ? t("arena.cards.questions", { count: selected.question_count })
-                  : arenaChallengeSummary(selected, t)}
+                  : arenaChallengeSummary(selected, t, context)}
               </p>
             )}
           </div>
@@ -188,6 +244,8 @@ const Arena = () => {
               <ThreadBattle
                 key={id}
                 battleId={id}
+                shownArenaId={shownArenaId}
+                wording={context}
                 arenaChallengeOf={arenaChallengeOf}
                 onStarted={show}
               />
@@ -199,45 +257,65 @@ const Arena = () => {
 
       <div className="shrink-0 border-t border-neutral-200 dark:border-neutral-700 px-4 lg:px-6 py-3">
         <div className="max-w-5xl mx-auto">
-          <BattleComposer
-            arenaChallengeId={selected?.id ?? null}
-            arenaChallengeType={selected?.type ?? "translation"}
-            presetQuestions={(selected?.question_count ?? 0) > 0}
-            lock={lock}
-            autoStart={
-              startingId !== null && startingId === selected?.id && thread.length === 0 && !battleId
-            }
-            onStarted={show}
-          />
+          {openElsewhere && lock === null ? (
+            <OpenBattleElsewhere
+              key={openElsewhere.id}
+              battleId={openElsewhere.id}
+              arenaChallengeName={arenaChallengeOf(openElsewhere.arena_challenge_id)?.name ?? null}
+              onGo={() => goToOpenBattle(openElsewhere.arena_challenge_id, openElsewhere.id)}
+            />
+          ) : (
+            <BattleComposer
+              arenaChallengeId={selected?.id ?? null}
+              wording={context ?? "translation"}
+              presetQuestions={(selected?.question_count ?? 0) > 0}
+              lock={lock}
+              autoStart={
+                startingId !== null &&
+                startingId === selected?.id &&
+                thread.length === 0 &&
+                !battleId &&
+                !openQuery.isFetching &&
+                openBattle === null
+              }
+              onStarted={show}
+            />
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-// One Battle of the thread, labelled with its Arena Challenge and worded by
-// that Arena Challenge's type.
+// One Battle of the thread, labelled with its Arena Challenge and worded like
+// the page, or else by its type. Nothing for a Battle of another Arena
+// Challenge than the one shown.
 const ThreadBattle = ({
   battleId,
+  shownArenaId,
+  wording,
   arenaChallengeOf,
   onStarted,
 }: {
   battleId: string;
+  shownArenaId: string | null;
+  wording: ArenaWording | undefined;
   arenaChallengeOf: (arenaChallengeId: string | undefined) => ArenaChallenge | undefined;
   onStarted: (battleId: string) => void;
 }) => {
   const { t } = useTranslation();
   const battle = useBattle(battleId);
   const arenaChallenge = arenaChallengeOf(battle.data?.arena_challenge_id);
+  if (battle.data !== undefined && shownArenaId !== null && battle.data.arena_challenge_id !== shownArenaId) return null;
   return (
     <BattleView
       battleId={battleId}
       arenaChallengeLabel={
         arenaChallenge
-          ? `${arenaChallenge.name} · ${arenaChallengeSummary(arenaChallenge, t)}`
+          ? `${arenaChallenge.name} · ${arenaChallengeSummary(arenaChallenge, t, wording)}`
           : null
       }
-      arenaChallengeType={arenaChallenge?.type ?? "translation"}
+      wording={wording ?? arenaChallenge?.type ?? "translation"}
       presetQuestions={(arenaChallenge?.question_count ?? 0) > 0}
       sourceLanguage={arenaChallenge?.source_language}
       onStarted={onStarted}

@@ -3,7 +3,7 @@ import { NotebookPen, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSkipBattle, useStartBattle, useVoteOnBattle } from "../hooks/useBattles";
 import type { VoteResult } from "../types/battle";
-import type { ArenaChallengeType } from "../types/arenaChallenge";
+import type { ArenaWording } from "../types/arenaChallenge";
 import BattleNoteDialog from "./BattleNoteDialog";
 
 const RESULTS: VoteResult[] = ["a", "b", "draw", "both_worst"];
@@ -24,7 +24,7 @@ const typingIn = (target: EventTarget | null) =>
 interface BattleVotingProps {
   battleId: string;
   arenaChallengeId: string;
-  arenaChallengeType: ArenaChallengeType;
+  wording: ArenaWording;
   // False while the Battle generates: the note and Skip work, voting waits.
   ready: boolean;
   // In an Arena Challenge with preset questions, a Skip starts the next one.
@@ -41,7 +41,7 @@ interface BattleVotingProps {
 const BattleVoting = ({
   battleId,
   arenaChallengeId,
-  arenaChallengeType,
+  wording,
   ready,
   presetQuestions,
   unsavedNote,
@@ -88,7 +88,7 @@ const BattleVoting = ({
     <section className="rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">
-          {t("arena.votePrompt", { context: arenaChallengeType })}
+          {t("arena.votePrompt", { context: wording })}
         </h3>
         <div className="flex items-center gap-1">
           <button

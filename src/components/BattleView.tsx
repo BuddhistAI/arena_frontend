@@ -9,7 +9,7 @@ import FailedBattle from "./FailedBattle";
 import NotedResponse, { type NoteWriting } from "./responseNotes/NotedResponse";
 import SkippedNotes from "./responseNotes/SkippedNotes";
 import { Landscape, TINTS } from "./ArenaChallengeGrid";
-import type { ArenaChallengeType } from "../types/arenaChallenge";
+import type { ArenaWording } from "../types/arenaChallenge";
 import type { ResponseNote, ResponseVersion } from "../types/battle";
 
 const Placeholder = () => (
@@ -106,8 +106,8 @@ interface BattleViewProps {
   battleId: string;
   // The Arena Challenge's name and language pair, shown on the banner.
   arenaChallengeLabel: string | null;
-  // Its type, which words the Battle: translations, or answers.
-  arenaChallengeType: ArenaChallengeType;
+  // Words the Battle: translations, answers, or segmentations.
+  wording: ArenaWording;
   // Whether it has preset questions: a Skip then starts the next one.
   presetQuestions: boolean;
   // The language its questions are uploaded in, which is shown first.
@@ -125,7 +125,7 @@ interface BattleViewProps {
 const BattleView = ({
   battleId,
   arenaChallengeLabel,
-  arenaChallengeType,
+  wording,
   presetQuestions,
   sourceLanguage,
   onStarted,
@@ -187,7 +187,7 @@ const BattleView = ({
         >
           {data.question_number !== null
             ? t("arena.battlePage.questionEyebrow", { number: String(data.question_number).padStart(2, "0") })
-            : t("arena.battlePage.yourText", { context: arenaChallengeType })}
+            : t("arena.battlePage.yourText", { context: wording })}
         </p>
         <p
           className={`mt-2 text-neutral-900 whitespace-pre-wrap ${
@@ -243,7 +243,7 @@ const BattleView = ({
               className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
             >
               <Loader2 className="w-4 h-4 animate-spin" />
-              {t("arena.generating", { context: arenaChallengeType })}
+              {t("arena.generating", { context: wording })}
             </p>
           )}
           {translated && (
@@ -305,7 +305,7 @@ const BattleView = ({
             <BattleVoting
               battleId={battleId}
               arenaChallengeId={data.arena_challenge_id}
-              arenaChallengeType={arenaChallengeType}
+              wording={wording}
               ready={data.status === "ready"}
               presetQuestions={presetQuestions}
               unsavedNote={unsavedNote}
@@ -313,7 +313,7 @@ const BattleView = ({
             />
           )}
           {data.status === "voted" && (
-            <BattleReveal battle={data} arenaChallengeType={arenaChallengeType} />
+            <BattleReveal battle={data} wording={wording} />
           )}
         </>
       )}

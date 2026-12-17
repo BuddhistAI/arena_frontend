@@ -25,7 +25,7 @@ function page(battle: Battle) {
   vi.spyOn(battlesApi, "vote").mockImplementation(() => new Promise<Battle>(() => {}));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter>
-    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" arenaChallengeType="question_answer" presetQuestions={false} onStarted={vi.fn()} />
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording="question_answer" presetQuestions={false} onStarted={vi.fn()} />
   </MemoryRouter></QueryClientProvider>);
 }
 
@@ -101,7 +101,7 @@ it("shows a question uploaded in English, and its answers, in English first", as
   vi.spyOn(battlesApi, "get").mockResolvedValue(battle);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   render(<QueryClientProvider client={client}><MemoryRouter>
-    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" arenaChallengeType="question_answer"
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording="question_answer"
       presetQuestions sourceLanguage="en" onStarted={vi.fn()} />
   </MemoryRouter></QueryClientProvider>);
   expect(await screen.findByText("English answer.")).toBeVisible();

@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
+import { dailyLimitResetOf } from "../api/battles";
 import { useRefreshQuotaAfterFailure, useStartBattle } from "../hooks/useBattles";
 import type { Battle } from "../types/battle";
 import { DailyLimitReached } from "./DailyBattleLimit";
@@ -10,8 +10,9 @@ const buttonClass =
 
 interface FailedBattleProps {
   battle: Battle;
-  // Called with the new Battle's id once it is queued, or with the user's
-  // Open Battle's id when the restart is refused for it, to show that one.
+  // Called with the new Battle's id once it is queued. A restart refused for
+  // the user's Open Battle is left to the Arena page, which shows that Battle
+  // only in its own Arena Challenge.
   onStarted: (battleId: string) => void;
 }
 
@@ -29,13 +30,7 @@ const FailedBattle = ({ battle, onStarted }: FailedBattleProps) => {
   const tryAgain = () =>
     startMutation.mutate(
       { arena_challenge_id: battle.arena_challenge_id, input_text: battle.input_text },
-      {
-        onSuccess: (started) => onStarted(started.id),
-        onError: (error) => {
-          const openBattleId = openBattleIdOf(error);
-          if (openBattleId) onStarted(openBattleId);
-        },
-      }
+      { onSuccess: (started) => onStarted(started.id) }
     );
 
   return (

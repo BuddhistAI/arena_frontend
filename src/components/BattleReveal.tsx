@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
-import type { ArenaChallengeType } from "../types/arenaChallenge";
+import type { ArenaWording } from "../types/arenaChallenge";
 
 const scriptCalls = (count?: number) =>
   count === undefined ? "" : count ? ` · ran scripts ${count}×` : " · ran no scripts";
@@ -9,10 +9,10 @@ const scriptCalls = (count?: number) =>
 // starts from the message box. Rating changes are never shown.
 const BattleReveal = ({
   battle,
-  arenaChallengeType,
+  wording,
 }: {
   battle: Battle;
-  arenaChallengeType: ArenaChallengeType;
+  wording: ArenaWording;
 }) => {
   const { t } = useTranslation();
   if (battle.status !== "voted") return null;
@@ -57,7 +57,7 @@ const BattleReveal = ({
         </p>
       )}
       <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        {t("arena.nextHint", { context: arenaChallengeType })}
+        {t("arena.nextHint", { context: wording })}
       </p>
     </section>
   );

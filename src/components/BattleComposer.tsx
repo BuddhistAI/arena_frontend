@@ -5,7 +5,7 @@ import { useAuth } from "../auth/use-auth-hook";
 import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
 import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
-import type { ArenaChallengeType } from "../types/arenaChallenge";
+import type { ArenaWording } from "../types/arenaChallenge";
 import { BattlesLeft } from "./DailyBattleLimit";
 
 // The textarea grows with its text up to this height, then scrolls.
@@ -19,8 +19,8 @@ interface BattleComposerProps {
   // The Live Arena Challenge the next Battle is started in, or null when
   // there is none.
   arenaChallengeId: string | null;
-  // Its type, which words the box: a text to translate, or a question.
-  arenaChallengeType: ArenaChallengeType;
+  // Words the box: a text to translate, a question, or a text to segment.
+  wording: ArenaWording;
   // True when it has Arena Questions: the server picks each Battle's
   // question, so the box becomes a "Next question" button.
   presetQuestions: boolean;
@@ -29,8 +29,9 @@ interface BattleComposerProps {
   // Challenge with Arena Questions: the first Battle starts at once, so
   // they land on a question instead of an empty page.
   autoStart?: boolean;
-  // Called with the new Battle's id once it is queued, or with the user's
-  // Open Battle's id when the start is refused for it, to show that one.
+  // Called with the new Battle's id once it is queued. A start refused for
+  // the user's Open Battle is left to the Arena page, which shows that Battle
+  // only in its own Arena Challenge.
   onStarted: (battleId: string) => void;
 }
 
@@ -43,14 +44,14 @@ interface BattleComposerProps {
 // question" button starts a Battle on the question the server picks.
 const BattleComposer = ({
   arenaChallengeId,
-  arenaChallengeType,
+  wording,
   presetQuestions,
   lock,
   autoStart = false,
   onStarted,
 }: BattleComposerProps) => {
   const { t } = useTranslation();
-  const context = arenaChallengeType;
+  const context = wording;
   const { isAuthenticated, login } = useAuth();
   const startMutation = useStartBattle();
   const quota = useBattleQuota(isAuthenticated);
@@ -98,10 +99,6 @@ const BattleComposer = ({
           setTriedEmpty(false);
           onStarted(started.id);
         },
-        onError: (error) => {
-          const openBattleId = openBattleIdOf(error);
-          if (openBattleId) onStarted(openBattleId);
-        },
       }
     );
   };
@@ -138,8 +135,10 @@ const BattleComposer = ({
         </p>
       )}
       {startMutation.isError &&
-        // A 429 is shown by the counter below, once the quota is refreshed.
-        dailyLimitResetOf(startMutation.error) === null && (
+        // A 429 is shown by the counter below, once the quota is refreshed,
+        // and an Open Battle by the Arena page.
+        dailyLimitResetOf(startMutation.error) === null &&
+        openBattleIdOf(startMutation.error) === null && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {startMutation.error.message}
           </p>
