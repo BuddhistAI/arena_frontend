@@ -23,7 +23,7 @@ const auth = vi.hoisted(() => ({
   login: vi.fn(), getToken: vi.fn(), logout: vi.fn(), error: null,
 }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
-vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: "user" } }, isLoading: false }) }));
+vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: "user", username: "test-owner" } }, isLoading: false }) }));
 
 const managed: ManagedEvaluation = {
   ...evaluationFixture, status: "draft", can_manage: true,
@@ -213,6 +213,24 @@ describe("Studio", () => {
     expect(screen.getByLabelText("Evaluation name")).toHaveValue("Shared Buddhist questions");
     expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
     expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(expect.arrayContaining(["test/alpha", "test/beta"]));
+  });
+  it.each([["test-owner", true], ["someone-else", false]])("shows funding to the owner only (published by %s)", async (publisher, shown) => {
+    auth.isAuthenticated = true;
+    vi.spyOn(contributionsApi, "evaluation").mockResolvedValue({ ...managed, publisher });
+    const request = vi.fn(async (url: RequestInfo | URL) => new Response(JSON.stringify(
+      String(url).includes("/funding/evaluation/")
+        ? { teams: [], source: "credits", budget: 0, remaining: 0, sponsored_usd: 0, personal_spent: 0, credits_usd: 0 }
+        : { remaining: 20, requested: false, key: null, providers: [], models: [], active: false, favorites: [], usage: {} },
+    ), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", request);
+    page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
+    expect(await screen.findByLabelText("Evaluation name")).toBeVisible();
+    if (shown) {
+      expect(await screen.findByRole("heading", { name: "Evaluation funding" })).toBeVisible();
+    } else {
+      expect(screen.queryByRole("heading", { name: "Evaluation funding" })).not.toBeInTheDocument();
+      expect(request.mock.calls.some(([url]) => String(url).includes("/funding/evaluation/"))).toBe(false);
+    }
   });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;

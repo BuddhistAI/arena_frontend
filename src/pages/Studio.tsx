@@ -345,6 +345,7 @@ function ContributionChooser() {
 
 function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
   const { currentUser, isAuthenticated } = useAuth();
+  const username = useCurrentUser().data?.data?.username;
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [setupDirty, setSetupDirty] = useState(false);
@@ -379,6 +380,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
       return next;
     });
   const evaluation = evaluationQuery.data;
+  // Admins manage every evaluation, but only its owner may fund it.
+  const owns = Boolean(username) && evaluation?.publisher === username;
   const selected = evaluation?.can_manage
     ? ["contribute", "team", "run"].includes(action)
       ? action
@@ -562,7 +565,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             )}
             {selected === "manage" && evaluation.can_manage && (
               <div className="space-y-6">
-                <EvaluationFunding id={evaluation.id}/>
+                {owns && <EvaluationFunding id={evaluation.id}/>}
                 <EvaluationSetupForm
                   key={`${evaluation.id}-${setupRevision}`}
                   evaluation={evaluation}

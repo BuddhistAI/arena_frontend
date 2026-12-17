@@ -38,6 +38,8 @@ export interface ManagedEvaluation
     EvaluationDraft,
     "description" | "model_ids" | "judge_model_ids"
   > {
+  /** The owner's public username; null when unknown. */
+  publisher?: string | null;
   id: string;
   description: string | null;
   status: string;
