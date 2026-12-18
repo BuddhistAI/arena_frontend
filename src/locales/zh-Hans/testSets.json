@@ -1,0 +1,129 @@
+{
+  "title": "测试集与考试试卷",
+  "eyebrow": "资源",
+  "intro": "我们所知、能用来测试 AI 处理佛教任务的所有测试集，以及我们持有的寺院考试试卷。合作伙伴可以看到现有什么、我们在用什么，以及还缺什么。",
+  "back": "所有资源",
+  "cardTitle": "测试集与考试试卷",
+  "cardBody": "{{sets}} 个测试集和 {{papers}} 份寺院考试试卷：现有什么、我们在用什么、还缺什么。",
+  "cardLink": "打开目录",
+  "stats": {
+    "sets": "测试集",
+    "papers": "我们持有的考试试卷",
+    "lineages": "藏传佛教传承",
+    "partners": "合作伙伴"
+  },
+  "bench": {
+    "eyebrow": "BuddhistBench",
+    "title": "一个由其他测试集的部分组成的佛学知识基准测试",
+    "partsTitle": "组成部分",
+    "state": {
+      "included": "已包含",
+      "planned": "计划中",
+      "candidate": "候选"
+    }
+  },
+  "sets": {
+    "eyebrow": "所有测试集",
+    "title": "目前有哪些",
+    "search": "搜索测试集",
+    "filterLabel": "测试集类型",
+    "all": "全部",
+    "count_one": "{{count}} 个测试集",
+    "count_other": "{{count}} 个测试集",
+    "empty": "没有符合搜索条件的测试集。",
+    "clear": "清除",
+    "traditions": "传承",
+    "languages": "语言",
+    "size": "规模",
+    "format": "格式",
+    "level": "程度",
+    "madeBy": "制作者",
+    "license": "许可证",
+    "missing": "还缺什么",
+    "open": "打开",
+    "checked": "核对于 {{date}}"
+  },
+  "kinds": {
+    "combined": "综合基准测试",
+    "exam-papers": "考试试卷",
+    "expert-questions": "专家题集",
+    "task-benchmark": "任务基准测试"
+  },
+  "access": {
+    "open": "开放",
+    "open-nc": "开放，仅限非商业用途",
+    "free": "可免费阅读",
+    "gated": "需向制作者申请",
+    "private": "不公开",
+    "none-yet": "尚无数据"
+  },
+  "accessHint": {
+    "open": "开放许可证：可以重复使用。",
+    "open-nc": "开放许可证，仅限非商业用途。",
+    "free": "可以阅读或下载，但未说明许可证。重复使用前请先询问。",
+    "gated": "必须向制作者申请或登录。",
+    "private": "不公开。",
+    "none-yet": "尚无数据。"
+  },
+  "use": {
+    "leaderboard": "在我们的排行榜上",
+    "external-leaderboard": "有自己的排行榜",
+    "imported": "已收入 BuddhistBench",
+    "pilot": "用于试点",
+    "building": "正在制作",
+    "collected": "已收集，尚未申请许可",
+    "planned": "计划中",
+    "listed": "尚未使用"
+  },
+  "traditionNames": {
+    "Theravada": "上座部",
+    "Tibetan": "藏传",
+    "East Asian": "东亚",
+    "Indian": "印度",
+    "Several": "多个传承",
+    "None": "无传承（语言测试）"
+  },
+  "papers": {
+    "eyebrow": "寺院考试试卷",
+    "title": "我们持有的考试试卷，按传承分类",
+    "body": "我们持有这些试卷的副本。它们不公开，我们也尚未申请使用许可。在取得许可、参考答案和考官之后，它们将成为 BuddhistBench 的考试部分。",
+    "lineageLabel": "传承",
+    "all": "所有传承",
+    "count_one": "{{count}} 份试卷",
+    "count_other": "{{count}} 份试卷",
+    "col": {
+      "id": "编号",
+      "title": "试卷上的标题",
+      "subject": "科目",
+      "institution": "寺院或佛学院",
+      "year": "学年",
+      "examYear": "考试年份",
+      "format": "格式"
+    },
+    "noTitle": "尚无标题",
+    "notKnown": "尚不清楚",
+    "showAll": "显示全部 {{count}} 份试卷",
+    "showFewer": "显示较少",
+    "formats": {
+      "Scan (PDF)": "扫描件（PDF）",
+      "Typed text": "打字文本",
+      "Photos": "照片",
+      "Book (EPUB)": "电子书（EPUB）"
+    },
+    "lineages": {
+      "Kagyu": "噶举",
+      "Geluk": "格鲁",
+      "Nyingma": "宁玛",
+      "Sakya": "萨迦",
+      "Jonang": "觉囊",
+      "Rimé": "利美"
+    }
+  },
+  "partners": {
+    "title": "合作伙伴提供试卷和考官",
+    "body": "分享试卷或指定考官的考试办公室、寺院和佛学院列在“合作伙伴”页面。",
+    "link": "查看合作伙伴"
+  },
+  "source": "数据来自 BuddhistAI 知识库（test-sets）。名称、规模和许可证按来源原文记录。",
+  "sourceLink": "查看或更正数据"
+}

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   Search, Vote, BarChart3, FlaskConical, Library, Heart, BookOpen,
   PanelLeft, PanelLeftOpen, User, LogOut, Settings, FileText,
-  Sun, Moon, Monitor, ShieldCheck,
+  Sun, Moon, Monitor, ShieldCheck, Info, Handshake,
 } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTheme } from "../hooks/useTheme";
@@ -47,9 +47,11 @@ const primaryNavigation = [
   { label: "sidebar.evaluate", path: "/evaluate", icon: Vote, matches: (path: string) => ["/evaluate", "/arena", "/benchmark_eval", "/benchmarks"].includes(path) },
   { label: "sidebar.leaderboards", path: "/leaderboards", icon: BarChart3, matches: (path: string) => path.startsWith("/leaderboard") },
   { label: "sidebar.studio", path: "/studio", icon: FlaskConical, matches: (path: string) => path.startsWith("/studio") || path.startsWith("/admin") || path.startsWith("/submit/") },
-  { label: "sidebar.resources", path: "/resources", icon: Library, matches: (path: string) => path === "/resources" || path === "/directory" },
+  { label: "sidebar.resources", path: "/resources", icon: Library, matches: (path: string) => path === "/resources" || path.startsWith("/resources/") || path === "/directory" },
 ];
 const secondaryNavigation = [
+  { label: "sidebar.about", path: "/about", icon: Info },
+  { label: "sidebar.partners", path: "/partners", icon: Handshake },
   { label: "sidebar.support", path: "/support", icon: Heart },
   { label: "sidebar.docs", path: "/docs", icon: BookOpen },
 ];
