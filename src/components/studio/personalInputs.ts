@@ -1,3 +1,5 @@
+import i18n from "i18next";
+
 export interface Profile {
   id: string;
   name: string;
@@ -66,9 +68,7 @@ export function parseAnswers(
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
   const fail = () =>
-    new Error(
-      `${label} needs ${count} answers. Use one per line or JSON with each ID from 1 to ${count} exactly once.`,
-    );
+    new Error(i18n.t("studioSetup.personal.answersMismatch", { label, count }));
   if (cleaned.startsWith("[")) {
     let rows: unknown;
     try {

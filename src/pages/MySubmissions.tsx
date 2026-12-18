@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { FileText, Trophy, Calendar, Filter, AlertCircle } from "lucide-react";
@@ -11,7 +12,10 @@ import {
 import DeleteSubmissionButton from "../components/DeleteSubmissionButton";
 import type { UserSubmission } from "../types/challenge";
 
+const STATUS_FILTERS = ["all", "pending", "processing", "completed", "failed"] as const;
+
 const MySubmissions = () => {
+  const { t, i18n } = useTranslation();
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("date");
 
@@ -34,10 +38,10 @@ const MySubmissions = () => {
     const map: Record<string, string> = {};
     challenges.forEach((challenge) => {
       map[challenge.id] =
-        challenge.title || challenge.name || "Unknown Challenge";
+        challenge.title || challenge.name || t("pages.mySubmissions.unknownChallenge");
     });
     return map;
-  }, [challengesResponse?.data]);
+  }, [challengesResponse?.data, t]);
 
   const repoUrls = useMemo(
     () =>
@@ -78,7 +82,7 @@ const MySubmissions = () => {
           {/* Header */}
           <div className="mb-4">
             <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-              My Submissions
+              {t("navigation.mySubmissions")}
             </h1>
           </div>
 
@@ -92,7 +96,7 @@ const MySubmissions = () => {
                     htmlFor="status-filter"
                     className="text-sm font-medium text-neutral-700 dark:text-neutral-300"
                   >
-                    Status:
+                    {t("pages.mySubmissions.statusLabel")}
                   </label>
                   <select
                     id="status-filter"
@@ -100,11 +104,11 @@ const MySubmissions = () => {
                     onChange={(e) => setFilterStatus(e.target.value)}
                     className="ml-2 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
                   >
-                    <option value="all">All</option>
-                    <option value="pending">Pending</option>
-                    <option value="processing">Processing</option>
-                    <option value="completed">Completed</option>
-                    <option value="failed">Failed</option>
+                    {STATUS_FILTERS.map((status) => (
+                      <option key={status} value={status}>
+                        {t(`pages.mySubmissions.status.${status}`)}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -113,7 +117,7 @@ const MySubmissions = () => {
                     htmlFor="sort-by"
                     className="text-sm font-medium text-neutral-700 dark:text-neutral-300"
                   >
-                    Sort by:
+                    {t("pages.mySubmissions.sortLabel")}
                   </label>
                   <select
                     id="sort-by"
@@ -121,14 +125,13 @@ const MySubmissions = () => {
                     onChange={(e) => setSortBy(e.target.value)}
                     className="ml-2 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
                   >
-                    <option value="date">Date</option>
+                    <option value="date">{t("pages.mySubmissions.sortDate")}</option>
                   </select>
                 </div>
               </div>
 
               <div className="text-sm text-neutral-500 dark:text-neutral-400">
-                {filteredSubmissions.length} submission
-                {filteredSubmissions.length !== 1 ? "s" : ""}
+                {t("pages.mySubmissions.count", { count: filteredSubmissions.length })}
               </div>
             </div>
           </div>
@@ -138,7 +141,7 @@ const MySubmissions = () => {
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
               <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-                Loading your submissions...
+                {t("pages.mySubmissions.loading")}
               </p>
             </div>
           )}
@@ -149,12 +152,12 @@ const MySubmissions = () => {
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 max-w-md mx-auto">
                 <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                  Error Loading Submissions
+                  {t("pages.mySubmissions.loadErrorTitle")}
                 </h3>
                 <p className="text-red-600 dark:text-red-400 text-sm">
                   {submissionsError instanceof Error
                     ? submissionsError.message
-                    : "Failed to load your submissions. Please try again later."}
+                    : t("pages.mySubmissions.loadError")}
                 </p>
               </div>
             </div>
@@ -184,14 +187,14 @@ const MySubmissions = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                         <div>
                           <p className="text-neutral-500 dark:text-neutral-400">
-                            Challenge
+                            {t("pages.mySubmissions.challenge")}
                           </p>
                           <Link
                             to={`/leaderboard/${submission.challenge_id}`}
                             className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                           >
                             {challengeMap[submission.challenge_id] ||
-                              "Unknown Challenge"}
+                              t("pages.mySubmissions.unknownChallenge")}
                           </Link>
                         </div>
 
@@ -211,10 +214,10 @@ const MySubmissions = () => {
                     <div className="mt-4 lg:mt-0 lg:ml-6 flex flex-col lg:items-end text-sm text-neutral-500 dark:text-neutral-400">
                       <div className="flex items-center mb-2">
                         <Calendar className="w-4 h-4 mr-1" />
-                        {new Date(submission.created_at).toLocaleDateString()}
+                        {new Date(submission.created_at).toLocaleDateString(i18n.language)}
                       </div>
                       <div className="text-xs">
-                        Submission ID: {submission.id.slice(0, 8)}...
+                        {t("pages.mySubmissions.submissionId", { id: submission.id.slice(0, 8) })}
                       </div>
                       <div className="mt-2">
                         <Link
@@ -222,7 +225,7 @@ const MySubmissions = () => {
                           className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                         >
                           <Trophy className="w-4 h-4 mr-1" />
-                          View Leaderboard
+                          {t("pages.shared.viewLeaderboard")}
                         </Link>
                       </div>
                       <div className="mt-2">
@@ -237,12 +240,14 @@ const MySubmissions = () => {
             <div className="text-center py-12">
               <FileText className="w-16 h-16 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-neutral-700 dark:text-neutral-100 mb-2">
-                No submissions found
+                {t("pages.mySubmissions.emptyTitle")}
               </h3>
               <p className="text-neutral-500 dark:text-neutral-400 mb-6">
                 {filterStatus === "all"
-                  ? "You haven't made any submissions yet."
-                  : `No submissions with status "${filterStatus}".`}
+                  ? t("pages.mySubmissions.emptyAll")
+                  : t("pages.mySubmissions.emptyWithStatus", {
+                      status: t(`pages.mySubmissions.status.${filterStatus}`),
+                    })}
               </p>
             </div>
           ) : null}

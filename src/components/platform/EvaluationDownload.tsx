@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Download, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../auth/use-auth-hook";
 import { platformApi, platformDownloadUrl } from "../../api/platform";
@@ -14,7 +15,7 @@ type DownloadRecord = Pick<
 export function EvaluationDownload({
   evaluationId,
   record,
-  label = "Download setup",
+  label,
   className = "",
 }: {
   evaluationId: string;
@@ -22,6 +23,7 @@ export function EvaluationDownload({
   label?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const { isAuthenticated, getToken } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export function EvaluationDownload({
     setError(null);
     try {
       if (isAuthenticated && !(await getToken()))
-        throw new Error("Please sign in again to download this setup.");
+        throw new Error(t("platform.download.signInAgain"));
       const submissionId =
         record.submission_id ??
         record.download_url?.match(
@@ -57,7 +59,7 @@ export function EvaluationDownload({
       }
       const href = platformDownloadUrl(path);
       if (!href)
-        throw new Error("This setup does not have a valid download link.");
+        throw new Error(t("platform.download.invalidLink"));
       const link = document.createElement("a");
       link.href = href;
       link.rel = "noopener noreferrer";
@@ -70,7 +72,7 @@ export function EvaluationDownload({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Download could not be started. Please try again.",
+          : t("platform.download.failed"),
       );
     } finally {
       setPending(false);
@@ -94,7 +96,7 @@ export function EvaluationDownload({
         ) : (
           <Download size={14} aria-hidden="true" />
         )}
-        {pending ? "Preparing…" : label}
+        {pending ? t("platform.download.preparing") : label ?? t("platform.download.setup")}
       </button>
       {error && (
         <span

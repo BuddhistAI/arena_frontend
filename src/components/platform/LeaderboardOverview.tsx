@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, BarChart3 } from "lucide-react";
 import { useEvaluationPages } from "../../hooks/useEvaluationPages";
 import {
@@ -80,12 +81,13 @@ function ViewLeaderboard({
   evaluation: Evaluation;
   method: EvaluationMethod;
 }) {
+  const { t } = useTranslation();
   return (
     <Link
       className={`${s.secondaryButton} !text-sm`}
       to={evaluationLink("/leaderboards", evaluation.id, { method })}
     >
-      View leaderboard
+      {t("platform.shared.viewLeaderboard")}
       <ArrowRight size={15} aria-hidden="true" />
     </Link>
   );
@@ -99,6 +101,7 @@ function RankedEvaluationPreview({
   evaluation: Evaluation;
   method: EvaluationMethod;
 }) {
+  const { t } = useTranslation();
   const { expanded } = useEvaluationCardState(evaluation, method);
   const top = evaluation.top_performing;
   if (!evaluation.can_view_results || !top || top.method !== method) return null;
@@ -107,7 +110,7 @@ function RankedEvaluationPreview({
     <section
       className={`${s.card} flex min-w-0 flex-col overflow-hidden ${expanded ? "md:col-span-2" : ""}`}
       data-expanded={expanded}
-      aria-label={`${evaluation.name}, ${methodLabel(method)} leaderboard`}
+      aria-label={t("platform.leaderboards.methodLeaderboard", { name: evaluation.name, method: methodLabel(method) })}
     >
       <RankingHeader evaluation={evaluation} method={method} />
       <EvaluationCardTabs evaluation={evaluation} method={method}>
@@ -143,6 +146,7 @@ export function AllEvaluationsOverview({
   task: string;
   method: EvaluationMethodFilter;
 }) {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const filters = {
     ...scopeApiFilters(scope),
@@ -190,10 +194,10 @@ export function AllEvaluationsOverview({
   return (
     <div className="space-y-6">
       <div ref={rankings.top} className="scroll-mt-20 lg:scroll-mt-6">
-        <h2 className="text-lg font-semibold">Available rankings</h2>
+        <h2 className="text-lg font-semibold">{t("platform.leaderboards.availableRankings")}</h2>
       </div>
       {rankings.loading ? (
-        <p className={s.muted} role="status">Loading rankings…</p>
+        <p className={s.muted} role="status">{t("platform.leaderboards.loadingRankings")}</p>
       ) : rankings.error ? (
         <QueryState loading={false} error={rankings.error} onRetry={() => { void rankings.refetch(); }} />
       ) : ranked.length > 0 ? (
@@ -211,19 +215,19 @@ export function AllEvaluationsOverview({
               </QueryErrorBoundary>
             ))}
           </div>
-          <Pagination label="Ranking pages" {...rankings.pagination} />
+          <Pagination label={t("platform.leaderboards.rankingPages")} {...rankings.pagination} />
         </div>
       ) : (
         <EmptyState
-          title="No ranked results yet"
-          description="Human rankings need 10 votes per model."
+          title={t("platform.ranking.noRankedResults")}
+          description={t("platform.leaderboards.humanNeedsVotes")}
           icon={<BarChart3 size={23} aria-hidden="true" />}
         />
       )}
       {(unranked.length > 0 || others.error) && (
-        <section aria-label="Other evaluations">
+        <section aria-label={t("platform.shared.otherEvaluations")}>
           <div ref={others.top} className="scroll-mt-20 lg:scroll-mt-6">
-            <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
+            <h2 className="mb-3 text-lg font-semibold">{t("platform.shared.otherEvaluations")}</h2>
           </div>
           {others.error ? (
             <QueryState loading={false} error={others.error} onRetry={() => { void others.refetch(); }} />
@@ -251,17 +255,17 @@ export function AllEvaluationsOverview({
                     </div>
                     {choice && evaluation.can_view_results ? <EvaluationCardTabs evaluation={evaluation} method={choice}>
                       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                        {waiting && <p className="text-xs text-neutral-500 dark:text-neutral-400">Awaiting results</p>}
+                        {waiting && <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("platform.leaderboards.awaitingResults")}</p>}
                         <Link className={s.secondaryButton} to={evaluationLink(waiting ? "/evaluate" : "/leaderboards", evaluation.id, {method:choice})}>
-                          {waiting ? "Open evaluation" : "View results"}<ArrowRight size={15} aria-hidden="true" />
+                          {waiting ? t("platform.shared.openEvaluation") : t("platform.leaderboards.viewResults")}<ArrowRight size={15} aria-hidden="true" />
                         </Link>
                       </div>
-                    </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">Results shared with the team</p>}
+                    </EvaluationCardTabs> : <p className="px-5 pb-4 text-xs text-neutral-500">{t("platform.leaderboards.teamOnly")}</p>}
                   </div></QueryErrorBoundary>
                 );
               })}
             </div>
-            <Pagination label="Other evaluation pages" {...others.pagination} />
+            <Pagination label={t("platform.leaderboards.otherPages")} {...others.pagination} />
           </>}
         </section>
       )}
@@ -280,11 +284,12 @@ function MethodPreview({
   method: EvaluationMethod;
   query: BoardQuery;
 }) {
+  const { t } = useTranslation();
   const board = query.data;
   return (
     <section
       className={`${s.card} min-w-0 overflow-hidden`}
-      aria-label={`${evaluation.name}, ${methodLabel(method)} leaderboard`}
+      aria-label={t("platform.leaderboards.methodLeaderboard", { name: evaluation.name, method: methodLabel(method) })}
     >
       <RankingHeader
         evaluation={evaluation}
@@ -299,16 +304,16 @@ function MethodPreview({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <caption className="sr-only">
-                    Leading models in {evaluation.name}, {methodLabel(method)}. Each ranking is for this evaluation and method only.
+                    {t("platform.leaderboards.leadingCaption", { name: evaluation.name, method: methodLabel(method) })}
                   </caption>
                   <thead className="text-xs text-neutral-500 dark:text-neutral-400">
                     <tr>
                       <th scope="col" className="py-2 pr-3 text-left font-medium">#</th>
-                      <th scope="col" className="py-2 pr-3 text-left font-medium">Model + skill</th>
+                      <th scope="col" className="py-2 pr-3 text-left font-medium">{t("platform.ranking.modelAndSkill")}</th>
                       <th scope="col" className="py-2 text-right font-medium">
                         {board.metric_label}
                         <span className="mt-1 block font-normal">
-                          {board.higher_is_better ? "Higher is better" : "Lower is better"}
+                          {board.higher_is_better ? t("platform.ranking.higherIsBetter") : t("platform.ranking.lowerIsBetter")}
                         </span>
                       </th>
                     </tr>
@@ -319,7 +324,7 @@ function MethodPreview({
                         <td className="py-3 pr-3 align-top tabular-nums">{row.rank}</td>
                         <td className="py-3 pr-3 align-top">
                           <p className="break-words font-medium">{row.name}</p>
-                          {row.skill_name && <p className="mt-1 text-xs text-neutral-500">with {row.skill_name}</p>}
+                          {row.skill_name && <p className="mt-1 text-xs text-neutral-500">{t("platform.ranking.withSkill", { skill: row.skill_name })}</p>}
                         </td>
                         <td className="py-3 text-right align-top tabular-nums">{formatScore(row.score, board.metric_label)}</td>
                       </tr>
@@ -330,19 +335,19 @@ function MethodPreview({
               {method === "ai" && board.completed_pairs !== undefined && board.completed_pairs !== null &&
                 board.total_pairs !== undefined && board.total_pairs !== null && (
                 <p className={`${s.muted} mt-3`}>
-                  {board.completed_pairs?.toLocaleString()} of {board.total_pairs?.toLocaleString()} comparisons completed
+                  {t("platform.shared.comparisonsCompleted", { completed: board.completed_pairs, total: board.total_pairs })}
                 </p>
               )}
               <div className="mt-4"><ViewLeaderboard evaluation={evaluation} method={method} /></div>
             </>
           ) : board ? (
             <>
-              <p className={s.muted}>No ranked results yet</p>
+              <p className={s.muted}>{t("platform.ranking.noRankedResults")}</p>
               <Link
                 className={`${s.secondaryButton} mt-4 !text-sm`}
                 to={evaluationLink("/evaluate", evaluation.id, { method })}
               >
-                Open evaluation
+                {t("platform.shared.openEvaluation")}
               </Link>
             </>
           ) : null}
@@ -354,6 +359,7 @@ function MethodPreview({
 
 /** A selected evaluation has at most three separately queried methods. */
 export function EvaluationMethodsOverview({ evaluation }: { evaluation: Evaluation }) {
+  const { t } = useTranslation();
   const human = usePlatformLeaderboard(evaluation.id, "human", evaluation.can_view_results && evaluation.methods.includes("human"));
   const ai = usePlatformLeaderboard(evaluation.id, "ai", evaluation.can_view_results && evaluation.methods.includes("ai"));
   const script = usePlatformLeaderboard(evaluation.id, "script", evaluation.can_view_results && evaluation.methods.includes("script"));
@@ -369,7 +375,7 @@ export function EvaluationMethodsOverview({ evaluation }: { evaluation: Evaluati
   );
   return (
     <div className="space-y-4">
-      <p className={s.muted}>Results stay separate for each evaluation method.</p>
+      <p className={s.muted}>{t("platform.leaderboards.separateMethods")}</p>
       <div className="grid items-start gap-4 md:grid-cols-2">
         {entries.map(({ method, query }) => (
           <MethodPreview key={method} evaluation={evaluation} method={method} query={query} />

@@ -34,6 +34,7 @@ import { useAuth } from "./auth/use-auth-hook";
 import { useTheme } from "./hooks/useTheme";
 import { useTokenExpiration } from "./hooks/useTokenExpiration";
 import { useTranslation } from "react-i18next";
+import { findUiLanguage } from "./i18n/languages";
 
 const Home = lazy(() => import("./pages/Home"));
 const Arena = lazy(() => import("./pages/Arena"));
@@ -67,7 +68,7 @@ const App = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, getToken } = useAuth();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -93,21 +94,15 @@ const App = () => {
   useTheme();
   useTokenExpiration();
 
-  // Handle font switching based on language
+  // <html lang> lets the browser pick the right glyphs (Simplified vs
+  // Traditional) and line breaking; some scripts also need their own font.
   useEffect(() => {
-    const body = document.body;
-    
-    if (i18n.language === 'bo') {
-      // Add Tibetan font for Tibetan language
-      body.classList.add('font-monlam');
-    } else {
-      // Remove Tibetan font for other languages
-      body.classList.remove('font-monlam');
-    }
-    
-    // Cleanup function to remove the class when component unmounts
+    document.documentElement.lang = i18n.language;
+    const fontClass = findUiLanguage(i18n.language)?.fontClass;
+    if (!fontClass) return;
+    document.body.classList.add(fontClass);
     return () => {
-      body.classList.remove('font-monlam');
+      document.body.classList.remove(fontClass);
     };
   }, [i18n.language]);
 
@@ -121,7 +116,7 @@ const App = () => {
   // Show loading state while auth is initializing
   const isPublicPage = ["/", "/find", "/evaluate", "/leaderboards", "/resources", "/support", "/docs", "/directory", "/benchmarks"].includes(location.pathname);
   if (isLoading && !isPublicPage) {
-    return <FullScreenLoading message="Loading..." />;
+    return <FullScreenLoading message={t("common.loading")} />;
   }
   
 
@@ -142,7 +137,7 @@ const App = () => {
   return (
     <ToastProvider>
       <div className="min-h-screen ">
-        <a href="#main-content" className="skip-link">Skip to content</a>
+        <a href="#main-content" className="skip-link">{t("pages.app.skipToContent")}</a>
         <Routes>
           {/* Embed routes - no sidebar */}
           <Route
@@ -169,7 +164,7 @@ const App = () => {
                     <button
                       className="fixed inset-0 bg-black/20 bg-opacity-50 border-0 p-0"
                       onClick={closeMobileMenu}
-                      aria-label="Dismiss navigation"
+                      aria-label={t("pages.app.dismissNavigation")}
                     />
                   </div>
                 )}
@@ -186,13 +181,13 @@ const App = () => {
                   </div>
                   {/* Main Content */}
                   <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto bg-background outline-none">
-                    <QueryErrorBoundary resetKey={location.pathname}><Suspense fallback={<Loading message="Loading page…" />}><Routes>
+                    <QueryErrorBoundary resetKey={location.pathname}><Suspense fallback={<Loading message={t("pages.app.loadingPage")} />}><Routes>
                       <Route
                         path="/login"
                         element={
                           <Suspense
                             fallback={
-                              <FullScreenLoading message="Loading Login..." />
+                              <FullScreenLoading message={t("auth.loadingLogin")} />
                             }
                           >
                             <Login />
@@ -204,7 +199,7 @@ const App = () => {
                         element={
                           <Suspense
                             fallback={
-                              <FullScreenLoading message="Authenticating..." />
+                              <FullScreenLoading message={t("auth.authenticating")} />
                             }
                           >
                             <Callback />
@@ -361,7 +356,7 @@ const App = () => {
                           </div>
                         }
                       />
-                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-3 text-neutral-600">This link may have moved. Find evaluations, rankings, and resources from the navigation.</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">Find the best AI</a></div>} />
+                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">{t("pages.app.notFoundTitle")}</h1><p className="mt-3 text-neutral-600">{t("pages.app.notFoundHint")}</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">{t("sidebar.find")}</a></div>} />
                     </Routes></Suspense></QueryErrorBoundary>
                   </main>
                 </div>
@@ -378,12 +373,15 @@ const App = () => {
 export default App;
 
 export const FullScreenLoading: React.FC<{ message?: string }> = ({
-  message = "Loading Dashboard...",
-}) => (
-  <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-16 flex items-center justify-center">
-    <Loading size="lg" message={message} />
-  </div>
-);
+  message,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-16 flex items-center justify-center">
+      <Loading size="lg" message={message ?? t("pages.app.loadingDashboard")} />
+    </div>
+  );
+};
 interface LoadingProps {
   size?: "sm" | "md" | "lg";
   message?: string;
@@ -392,9 +390,10 @@ interface LoadingProps {
 
 export const Loading: React.FC<LoadingProps> = ({
   size = "md",
-  message = "Loading...",
+  message,
   className = "",
 }) => {
+  const { t } = useTranslation();
   const sizeClasses = {
     sm: "w-4 h-4",
     md: "w-8 h-8",
@@ -413,7 +412,7 @@ export const Loading: React.FC<LoadingProps> = ({
         <div
           className={`inline-block animate-spin rounded-full border-2 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite] ${sizeClasses[size]} text-blue-600 mb-2`}
         />
-        <p className={`text-blue-600 ${textSizeClasses[size]}`}>{message}</p>
+        <p className={`text-blue-600 ${textSizeClasses[size]}`}>{message ?? t("common.loading")}</p>
       </div>
     </div>
   );

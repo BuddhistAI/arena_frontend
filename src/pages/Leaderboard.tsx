@@ -29,7 +29,7 @@ import { submissionDetailPath } from "../utils/submissionPath";
 import type { LeaderboardFilter } from "../types/challenge";
 
 const Leaderboard = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { challengeId } = useParams<{ challengeId: string }>();
   const [viewMode, setViewMode] = useState<"table" | "chart">("table");
   const [page, setPage] = useState(1);
@@ -69,9 +69,7 @@ const Leaderboard = () => {
 
   const handleDeleteSubmission = async (submissionId: string) => {
     if (
-      window.confirm(
-        "Are you sure you want to delete this submission? This action cannot be undone."
-      )
+      window.confirm(t("leaderboards.confirmDelete"))
     ) {
       try {
         await deleteSubmissionMutation.mutateAsync({
@@ -80,13 +78,13 @@ const Leaderboard = () => {
         });
         // Show success toast
         success(
-          "Submission deleted successfully! ✅",
-          "The submission has been removed from the leaderboard.",
+          t("leaderboards.submissionDeleted"),
+          t("leaderboards.submissionDeletedDesc"),
           4000
         );
       } catch (error) {
         console.error("Failed to delete submission:", error);
-        alert("Failed to delete submission. Please try again.");
+        alert(t("leaderboards.failedToDelete"));
       }
     }
   };
@@ -98,7 +96,7 @@ const Leaderboard = () => {
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-              Loading leaderboard...
+              {t("pages.leaderboard.loading")}
             </p>
           </div>
         </div>
@@ -116,18 +114,18 @@ const Leaderboard = () => {
               className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Leaderboards
+              {t("pages.leaderboard.back")}
             </Link>
           </div>
           <div className="text-center">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                Error Loading Leaderboard
+                {t("pages.leaderboard.loadErrorTitle")}
               </h2>
               <p className="text-red-600 dark:text-red-400">
                 {!challenge
-                  ? "Challenge not found."
-                  : "Failed to load leaderboard data. Please try again later."}
+                  ? t("pages.leaderboard.challengeNotFound")
+                  : t("leaderboards.failedToLoadLeaderboards")}
               </p>
             </div>
           </div>
@@ -147,7 +145,7 @@ const Leaderboard = () => {
             className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Leaderboards
+            {t("pages.leaderboard.back")}
           </Link>
         </div>
 
@@ -164,9 +162,9 @@ const Leaderboard = () => {
               {/* View Toggle, Admin Controls & Share Button */}
               <div className="flex flex-wrap items-center space-x-6 text-sm">
                 <div className="flex flex-col items-start">
-                  <span className="text-sm text-neutral-500 dark:text-neutral-400 capitalize">Last updated</span>
+                  <span className="text-sm text-neutral-500 dark:text-neutral-400 capitalize">{t("pages.leaderboard.lastUpdated")}</span>
                   <span className="text-lg mt-2 font-medium text-neutral-700 dark:text-neutral-100">
-                    {new Date(challenge.updated_at).toLocaleDateString()}
+                    {new Date(challenge.updated_at).toLocaleDateString(i18n.language)}
                   </span>
                 </div>
             </div>
@@ -183,7 +181,7 @@ const Leaderboard = () => {
                           ? "bg-neutral-500/30 text-neutral-700 dark:text-neutral-100 shadow-sm"
                           : "text-neutral-500/70 hover:text-neutral-700 dark:hover:text-neutral-100"
                       }`}
-                      title="Table view"
+                      title={t("leaderboards.tableView")}
                     >
                       <Table className="w-4 h-4 mr-1 inline-block" />
                     </button>
@@ -194,7 +192,7 @@ const Leaderboard = () => {
                           ? "bg-neutral-500/30 text-neutral-700 dark:text-neutral-100 shadow-sm"
                           : "text-neutral-500/70 hover:text-neutral-700 dark:hover:text-neutral-100"
                       }`}
-                      title="Chart view"
+                      title={t("leaderboards.chartView")}
                     >
                       <BarChart3 className="w-4 h-4 mr-1 inline-block" />
                     </button>
@@ -206,7 +204,7 @@ const Leaderboard = () => {
                   <ShareButton
                   challengeId={challengeId || ""}
                   challengeTitle={
-                    challenge.title || challenge.name || "Leaderboard"
+                    challenge.title || challenge.name || t("challenges.leaderboard")
                   }
               
                 />
@@ -232,7 +230,7 @@ const Leaderboard = () => {
 
           {counts && counts.all > 0 && rows.length === 0 && page === 1 && (
             <p className="text-center py-12 text-neutral-600 dark:text-neutral-400">
-              No submissions match.
+              {t("pages.leaderboard.noMatches")}
             </p>
           )}
 
@@ -240,16 +238,16 @@ const Leaderboard = () => {
             <div className="text-center py-12">
               <Trophy className="w-16 h-16 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-neutral-600 dark:text-neutral-100 mb-2">
-                No submissions yet
+                {t("leaderboards.noSubmissionsYet")}
               </h3>
               <p className="text-neutral-600 dark:text-neutral-400 mb-4">
-                Be the first to submit your results to this challenge!
+                {t("pages.leaderboard.beFirstToSubmit")}
               </p>
               <Link
                 to={`/submit/${challengeId}`}
                 className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-200"
               >
-                Submit Results
+                {t("leaderboards.submitResults")}
               </Link>
             </div>
           )}
@@ -260,25 +258,25 @@ const Leaderboard = () => {
                 <thead className="">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Rank
+                      {t("pages.leaderboard.columns.rank")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Type
+                      {t("pages.leaderboard.columns.type")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Name
+                      {t("pages.leaderboard.columns.name")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Submitter
+                      {t("pages.leaderboard.columns.submitter")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                       {scorer.label}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Preferred Model
+                      {t("pages.leaderboard.columns.preferredModel")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Submitted
+                      {t("pages.leaderboard.columns.submitted")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                       {t('leaderboards.actions')}
@@ -299,7 +297,7 @@ const Leaderboard = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-neutral-600 dark:text-neutral-100">
-                          {new Date(row.created_at).toLocaleDateString()}
+                          {new Date(row.created_at).toLocaleDateString(i18n.language)}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -307,10 +305,10 @@ const Leaderboard = () => {
                           <Link
                             to={submissionDetailPath(challengeId || "", row.submission_id)}
                             className="inline-flex items-center px-2 py-1 text-xs font-medium text-neutral-600 dark:text-neutral-300 bg-neutral-500/10 hover:bg-neutral-500/20 rounded"
-                            title="View Detail"
+                            title={t("pages.leaderboard.viewDetail")}
                           >
                             <Eye className="w-3 h-3 mr-1" />
-                            View Detail
+                            {t("pages.leaderboard.viewDetail")}
                           </Link>
                           {row.download_url && (
                             <DownloadButton path={row.download_url} />
@@ -320,12 +318,12 @@ const Leaderboard = () => {
                               onClick={() => handleDeleteSubmission(row.submission_id)}
                               disabled={deleteSubmissionMutation.isPending}
                               className="inline-flex items-center px-2 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                              title="Delete submission"
+                              title={t("leaderboards.deleteSubmission")}
                             >
                               <Trash2 className="w-3 h-3 mr-1" />
                               {deleteSubmissionMutation.isPending
-                                ? "Deleting..."
-                                : "Delete"}
+                                ? t("submission.deleting")
+                                : t("common.delete")}
                             </button>
                           )}
                         </div>
@@ -349,15 +347,15 @@ const Leaderboard = () => {
                 className="flex items-center px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Previous
+                {t("common.previous")}
               </button>
-              <span className="text-sm text-neutral-700 dark:text-neutral-300">Page {page}</span>
+              <span className="text-sm text-neutral-700 dark:text-neutral-300">{t("pages.leaderboard.page", { page })}</span>
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={!hasNextPage}
                 className="flex items-center px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Next
+                {t("common.next")}
                 <ChevronRight className="w-4 h-4 ml-1" />
               </button>
             </div>

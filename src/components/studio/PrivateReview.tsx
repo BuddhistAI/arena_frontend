@@ -1,55 +1,54 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { arenaRequest } from "../../api/arenaRequest";
 import { formStyles as s } from "./formUtils";
 import { FormFeedback } from "./FormUI";
 import { downloadText, type Choice, type Comparison } from "./personalInputs";
 
 const decisions: [Choice, string][] = [
-  ["a", "Prefer A"],
-  ["b", "Prefer B"],
-  ["tie", "Tie"],
-  ["neither", "Neither"],
+  ["a", "studio.review.preferA"],
+  ["b", "studio.review.preferB"],
+  ["tie", "studio.review.tie"],
+  ["neither", "studio.review.neither"],
 ];
 
 function Results({ study, repeat }: { study: Comparison; repeat: () => void }) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const item = study.results?.[index];
   if (!study.scores || !item) return null;
   const outcomes = {
     personal: study.name,
-    raw: "Baseline",
-    tie: "Tie",
-    neither: "Neither",
+    raw: t("studio.review.baseline"),
+    tie: t("studio.review.tie"),
+    neither: t("studio.review.neither"),
   };
   const { personal, raw, tie, neither } = study.scores;
   return (
     <div className="space-y-4">
       <section className={s.card}>
         <h2 className="text-xl font-semibold">
-          You preferred {study.name} on {personal} of {study.total}{" "}
-          {study.total === 1 ? "passage" : "passages"}
+          {t("studio.review.preferred", { name: study.name, wins: personal, count: study.total })}
         </h2>
         <p className={s.hint}>
-          Baseline wins {raw} · Ties {tie} · Neither {neither}
+          {t("studio.review.otherScores", { raw, tie, neither })}
         </p>
         {!study.manual &&
           study.base_model &&
           study.base_model !== study.model && (
             <p className={s.hint}>
-              The models differ. This comparison cannot isolate the effect of
-              personalization.
+              {t("studio.review.modelsDiffer")}
             </p>
           )}
         {study.manual && (
           <p className={s.hint}>
-            The baseline was supplied manually. Its model and settings are
-            self-reported.
+            {t("studio.review.manualBaseline")}
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           <button className={s.primary} onClick={repeat}>
-            Compare another model
+            {t("studio.review.compareAnother")}
           </button>
           <button
             className={s.secondary}
@@ -57,13 +56,13 @@ function Results({ study, repeat }: { study: Comparison; repeat: () => void }) {
               downloadText("comparison.json", JSON.stringify(study, null, 2))
             }
           >
-            Download results
+            {t("studio.review.downloadResults")}
           </button>
         </div>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong>
-          Passage {index + 1} · {outcomes[item.outcome]}
+          {t("studio.review.passageOutcome", { number: index + 1, outcome: outcomes[item.outcome] })}
         </strong>
         {study.total > 1 && (
           <div className="flex gap-2">
@@ -72,14 +71,14 @@ function Results({ study, repeat }: { study: Comparison; repeat: () => void }) {
               disabled={!index}
               onClick={() => setIndex(index - 1)}
             >
-              Previous
+              {t("studio.review.previous")}
             </button>
             <button
               className={s.secondary}
               disabled={index + 1 >= study.total}
               onClick={() => setIndex(index + 1)}
             >
-              Next
+              {t("studio.review.next")}
             </button>
           </div>
         )}
@@ -91,7 +90,7 @@ function Results({ study, repeat }: { study: Comparison; repeat: () => void }) {
       </div>
       {item.served_model && (
         <p className={s.hint}>
-          Served by {item.served_model} · Recorded cost USD {item.cost}
+          {t("studio.review.servedBy", { model: item.served_model, cost: item.cost })}
         </p>
       )}
     </div>
@@ -120,6 +119,7 @@ export default function PrivateReview({
   back: () => void;
   repeat: (study: Comparison) => void;
 }) {
+  const { t } = useTranslation();
   const cache = useQueryClient();
   const path = "/platform/personal/comparisons/" + encodeURIComponent(id);
   const key = ["personal", owner, id];
@@ -158,9 +158,9 @@ export default function PrivateReview({
     return (
       <>
         <button className={s.quiet} onClick={back}>
-          My comparisons
+          {t("studio.review.myComparisons")}
         </button>
-        {query.isLoading && <p role="status">Loading comparison…</p>}
+        {query.isLoading && <p role="status">{t("studio.review.loading")}</p>}
         <FormFeedback error={query.error} />
       </>
     );
@@ -168,18 +168,17 @@ export default function PrivateReview({
   return (
     <div className="space-y-4 [overflow-wrap:anywhere]">
       <button className={s.quiet} onClick={back}>
-        ← My comparisons
+        ← {t("studio.review.myComparisons")}
       </button>
       <div>
         <h2 className="text-xl font-semibold">
-          {study.name} vs {study.model}
+          {t("studio.versus", { a: study.name, b: study.model })}
         </h2>
         <p className={s.hint}>
-          {study.manual ? "Manually supplied baseline" : "Raw API model"} ·
-          Private self-review
+          {study.manual ? t("studio.review.manualSubtitle") : t("studio.review.apiSubtitle")}
         </p>
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer">Shared instruction</summary>
+          <summary className="cursor-pointer">{t("studio.personal.sharedInstruction")}</summary>
           <p className="mt-2 whitespace-pre-wrap">{study.prompt}</p>
         </details>
       </div>
@@ -188,7 +187,7 @@ export default function PrivateReview({
         <>
           <section className={s.card}>
             <h3 className="mb-2 font-medium" role="status">
-              Passage {study.reviewed + 1} of {study.total}
+              {t("studio.review.passageOf", { number: study.reviewed + 1, total: study.total })}
             </h3>
             <p className="whitespace-pre-wrap leading-7">{current.source}</p>
           </section>
@@ -200,7 +199,7 @@ export default function PrivateReview({
               </div>
               <fieldset disabled={action.isPending} className="space-y-3">
                 <legend className="font-semibold">
-                  Which translation best preserves the meaning and terminology?
+                  {t("studio.review.question")}
                 </legend>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {decisions.map(([choice, label]) => (
@@ -213,34 +212,32 @@ export default function PrivateReview({
                       }
                       onClick={() => action.mutate(choice)}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
                 <p className={s.hint}>
-                  Each choice is final. We shuffle the order for each passage
-                  and reveal the names at the end.
+                  {t("studio.review.choiceFinal")}
                 </p>
               </fieldset>
             </>
           ) : (
             <section className={s.card + " space-y-3"}>
               <h3 className="font-semibold">
-                Generate one baseline translation
+                {t("studio.review.generateTitle")}
               </h3>
               <p>
-                Only the shared instruction and this passage go to{" "}
-                {study.provider}. Your personal key will be billed.
+                {t("studio.review.generateHint", { provider: study.provider })}
               </p>
               <p className={s.hint}>
-                USD per million tokens · Input {Number(study.input_rate) * 1e6}{" "}
-                · Output {Number(study.output_rate) * 1e6} · Up to 4,096 output
-                tokens
+                {t("studio.review.rates", {
+                  input: Number(study.input_rate) * 1e6,
+                  output: Number(study.output_rate) * 1e6,
+                })}
               </p>
               {current.busy && (
                 <p role="status">
-                  A request was started. Refresh before retrying. A retry may
-                  cost extra.
+                  {t("studio.review.busy")}
                 </p>
               )}
               <button
@@ -249,17 +246,17 @@ export default function PrivateReview({
                 onClick={() => action.mutate("generate")}
               >
                 {action.isPending
-                  ? "Generating…"
+                  ? t("studio.review.generating")
                   : current.busy
-                    ? "Retry generation"
-                    : "Generate with my key"}
+                    ? t("studio.review.retry")
+                    : t("studio.review.generate")}
               </button>
               {current.busy && (
                 <button
                   className={s.quiet}
                   onClick={() => void query.refetch()}
                 >
-                  Refresh
+                  {t("common.refresh")}
                 </button>
               )}
             </section>
@@ -269,7 +266,7 @@ export default function PrivateReview({
       <FormFeedback error={action.error} />
       {action.isError && (
         <button className={s.secondary} onClick={() => void query.refetch()}>
-          Refresh comparison
+          {t("studio.review.refresh")}
         </button>
       )}
     </div>

@@ -1,9 +1,12 @@
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
 import type { ArenaWording } from "../types/arenaChallenge";
 
-const scriptCalls = (count?: number) =>
-  count === undefined ? "" : count ? ` · ran scripts ${count}×` : " · ran no scripts";
+const scriptCalls = (t: TFunction, count?: number) =>
+  count === undefined
+    ? ""
+    : ` · ${count ? t("ui.configuration.scriptCalls", { times: count }) : t("ui.configuration.noScriptCalls")}`;
 
 // After the Vote: which Arena Model was A and which was B. The next Battle
 // starts from the message box. Rating changes are never shown.
@@ -29,7 +32,7 @@ const BattleReveal = ({
           </dt>
           <dd className="font-medium">{battle.model_a?.display_name}
             {battle.model_a?.configuration && <span className="block break-words text-sm">
-              {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? "Baseline"} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}{scriptCalls(battle.model_a.configuration.script_calls)}
+              {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? t("ui.configuration.baseline")} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}{scriptCalls(t, battle.model_a.configuration.script_calls)}
             </span>}
           </dd>
         </div>
@@ -39,7 +42,7 @@ const BattleReveal = ({
           </dt>
           <dd className="font-medium">{battle.model_b?.display_name}
             {battle.model_b?.configuration && <span className="block break-words text-sm">
-              {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? "Baseline"} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}{scriptCalls(battle.model_b.configuration.script_calls)}
+              {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? t("ui.configuration.baseline")} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}{scriptCalls(t, battle.model_b.configuration.script_calls)}
             </span>}
           </dd>
         </div>

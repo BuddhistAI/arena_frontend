@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { contributionsApi, type QuestionPreview } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import type { EvaluationDraft } from "../../types/contributions";
-import { formStyles as s } from "./formUtils";
+import { formStyles as s, type CaseKind } from "./formUtils";
 import { SCRIPTS } from "./skillScripts";
 import { minimumHumanVotes, planCost, workload } from "./planning";
 
 const usd = (n: number) => n > 0 && n < 0.01 ? "< $0.01" : "$" + n.toFixed(2);
 
-export default function PlanEstimate({ draft, preview, models, count, label }: {
-  draft: EvaluationDraft; preview?: QuestionPreview; models: OpenRouterModel[]; count: number; label: string;
+export default function PlanEstimate({ draft, preview, models, count, kind }: {
+  draft: EvaluationDraft; preview?: QuestionPreview; models: OpenRouterModel[]; count: number; kind: CaseKind;
 }) {
+  const { t, i18n } = useTranslation();
   const [full, setFull] = useState(true);
   const [minutes, setMinutes] = useState("2");
   const [tokens, setTokens] = useState("500");
@@ -50,67 +52,86 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
   const field = (title: string, value: string, set: (v: string) => void, min = 0) => (
     <label className={s.label}>{title}
       <input type="number" className={s.input} value={value} min={min} step="any"
-        placeholder="Optional" onChange={e => set(e.target.value)} />
+        placeholder={t("studioSetup.plan.optional")} onChange={e => set(e.target.value)} />
     </label>
   );
-  const item = label.toLowerCase().replace(/s$/, "");
-  return <section aria-label="Estimated workload" className="space-y-4 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-800 dark:bg-primary-950/30">
+  const answerTokens = Number(tokens) > 0 ? Number(tokens) : 500;
+  const voteMinutes = Number(minutes) > 0 ? Number(minutes) : 2;
+  return <section aria-label={t("studioSetup.plan.title")} className="space-y-4 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-800 dark:bg-primary-950/30">
     <div>
-      <h3 className="text-lg font-semibold">Estimated workload</h3>
-      <p className={s.hint}>{count.toLocaleString()} {label.toLowerCase()} · {n} participants{ai && ` · ${draft.judge_model_ids.length} judges`}</p>
+      <h3 className="text-lg font-semibold">{t("studioSetup.plan.title")}</h3>
+      <p className={s.hint}>{[
+        t("studioSetup.cases.count", { context: kind, count }),
+        t("studioSetup.plan.participants", { count: n }),
+        ...(ai ? [t("studioSetup.plan.judges", { count: draft.judge_model_ids.length })] : []),
+      ].join(" · ")}</p>
     </div>
-    {ready && <label className={s.label}>Comparison plan
+    {ready && <label className={s.label}>{t("studioSetup.plan.comparisonPlan")}
       <select className={s.input} value={full ? "full" : "coverage"} onChange={e => setFull(e.target.value === "full")}>
-        <option value="full">Every pair on every {item}</option>
-        <option value="coverage">Each participant at least once per item</option>
+        <option value="full">{t("studioSetup.plan.everyPair", { context: kind })}</option>
+        <option value="coverage">{t("studioSetup.plan.coverage")}</option>
       </select>
     </label>}
-    {!ready ? <p role="status">Add at least two participants and one {item} for an estimate.</p> :
+    {!ready ? <p role="status">{t("studioSetup.plan.needMore", { context: kind })}</p> :
       <div aria-live="polite" className="grid grid-cols-3 gap-2">
-        {[[ai ? "Comparisons" : "Battles", battles.toLocaleString()],
-          [ai ? "Judge calls" : "Reviewer hours", ai ? calls.toLocaleString() : review.toLocaleString(undefined, {maximumFractionDigits: 2})],
-          ["Estimated cost", cost == null ? "Unavailable" : usd(cost)]].map(([title, value]) =>
+        {[[ai ? t("studioSetup.plan.comparisons") : t("studioSetup.plan.battles"), battles.toLocaleString(i18n.language)],
+          [ai ? t("studioSetup.plan.judgeCalls") : t("studioSetup.plan.reviewerHours"),
+            ai ? calls.toLocaleString(i18n.language) : review.toLocaleString(i18n.language, {maximumFractionDigits: 2})],
+          [t("studioSetup.plan.cost"), cost == null ? t("studioSetup.plan.unavailable") : usd(cost)]].map(([title, value]) =>
           <div key={title} className="min-w-0 rounded-lg bg-white p-2 [overflow-wrap:anywhere] sm:p-3 dark:bg-neutral-900">
             <p className="text-xs sm:text-sm">{title}</p><strong className="text-base tabular-nums sm:text-xl">{value}</strong>
           </div>)}
       </div>}
     {ready && <div className="text-sm leading-6">
-      <p>{answers.toLocaleString()} model responses. {ai
-        ? "Each answer is generated once and reused. Set the comparison limit when starting the run."
-        : `Each participant needs ${minimumHumanVotes} votes. Random pairings may require extra battles.`}</p>
-      {ai && (answers > 2000 || battles > 10000) && <p role="alert">This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.</p>}
+      <p>{ai
+        ? t("studioSetup.plan.responsesAi", { count: answers })
+        : t("studioSetup.plan.responsesHuman", { count: answers, votes: minimumHumanVotes })}</p>
+      {ai && (answers > 2000 || battles > 10000) && <p role="alert">{t("studioSetup.plan.overRunLimit")}</p>}
       {draft.configurations?.some(card => card.harness === SCRIPTS) &&
-        <p>Cost assumes each skill with scripts runs one script per answer. Up to 5 runs are possible, and each adds a model call.</p>}
-      {cost == null && <p>{ai && !draft.judge_model_ids.length ? "Choose a judge to include voting costs." : "A price or skill size is unknown. No partial total is shown."}</p>}
+        <p>{t("studioSetup.plan.scriptsCost")}</p>}
+      {cost == null && <p>{ai && !draft.judge_model_ids.length ? t("studioSetup.plan.chooseJudge") : t("studioSetup.plan.unknownPrice")}</p>}
       {(over || overtime) && <p role="status" className="font-semibold text-amber-800 dark:text-amber-300">
-        {over && "Over your budget. "}{overtime && "More review time needed. "}Try fewer participants or a smaller comparison plan.
+        {over && overtime ? t("studioSetup.plan.overBoth") : over ? t("studioSetup.plan.overBudget") : t("studioSetup.plan.overTime")}
       </p>}
     </div>}
     {ready && <>
     <div className="grid gap-3 sm:grid-cols-2">
-      {field("Available budget (USD)", budget, setBudget)}
+      {field(t("studioSetup.plan.budget"), budget, setBudget)}
       {!ai && <>
-        <label className={s.label}>Reviewers
+        <label className={s.label}>{t("studioSetup.plan.reviewers")}
           <input type="number" className={s.input} value={reviewers} min={1} step={1}
             onChange={e => setReviewers(e.target.value)} />
         </label>
-        {field("Hours available per reviewer", hours, setHours)}
+        {field(t("studioSetup.plan.hours"), hours, setHours)}
         {ready && <p role="status" className="self-center text-sm">
-          About {Math.ceil(battles / teamSize).toLocaleString()} battles and {(review / teamSize).toFixed(1)} hours per reviewer if split evenly.
+          {t("studioSetup.plan.perReviewer", {
+            battles: Math.ceil(battles / teamSize),
+            hours: (review / teamSize).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+          })}
         </p>}
       </>}
     </div>
-    <p className={s.hint}>{Number(tokens) > 0 ? Number(tokens) : 500} tokens per answer{!ai && ` · ${Number(minutes) > 0 ? Number(minutes) : 2} minutes per battle`} · USD at catalogue rates</p>
+    <p className={s.hint}>{[
+      t("studioSetup.plan.tokensPerAnswer", { count: answerTokens }),
+      ...(!ai ? [t("studioSetup.plan.minutesPerBattle", { count: voteMinutes })] : []),
+      t("studioSetup.plan.catalogueRates"),
+    ].join(" · ")}</p>
     <details>
-      <summary className="cursor-pointer text-sm font-medium">Adjust assumptions</summary>
+      <summary className="cursor-pointer text-sm font-medium">{t("studioSetup.plan.adjust")}</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {!ai && field("Minutes per battle", minutes, setMinutes, 0.01)}
-        {field("Tokens per answer", tokens, setTokens, 1)}
-        {field("Characters per token", chars, setChars, 0.1)}
+        {!ai && field(t("studioSetup.plan.minutesField"), minutes, setMinutes, 0.01)}
+        {field(t("studioSetup.plan.tokensField"), tokens, setTokens, 1)}
+        {field(t("studioSetup.plan.charsField"), chars, setChars, 0.1)}
       </div>
-      <p className={s.hint}>Uses catalogue rates, {Number(tokens) > 0 ? Number(tokens) : 500} output tokens, {perToken} characters per token and 40 tokens of formatting. {preview ? "Inputs are averaged across your upload." : "Existing input lengths are unavailable and excluded."} Package size is estimated from file bytes. {ai ? "Each judge reads both answers plus about 500 extra instruction tokens and generates 150 tokens." : "Assumes equal participation and " + (Number(minutes) > 0 ? Number(minutes) : 2) + " minutes per vote."} Reasoning tokens and retries can increase costs.</p>
+      <p className={s.hint}>{[
+        t("studioSetup.plan.assumptions.rates", { tokens: answerTokens, chars: perToken }),
+        preview ? t("studioSetup.plan.assumptions.averaged") : t("studioSetup.plan.assumptions.noLengths"),
+        t("studioSetup.plan.assumptions.packageSize"),
+        ai ? t("studioSetup.plan.assumptions.judges") : t("studioSetup.plan.assumptions.human", { minutes: voteMinutes }),
+        t("studioSetup.plan.assumptions.reasoning"),
+      ].join(" ")}</p>
     </details>
     </>}
-    <p className={s.hint}>Planning only. Saving a draft does not run models, reserve funds or change spending limits.</p>
+    <p className={s.hint}>{t("studioSetup.plan.planningOnly")}</p>
   </section>;
 }

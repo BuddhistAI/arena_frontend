@@ -1,110 +1,41 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-// Import translation files
-import en from '../locales/en.json';
-import bo from '../locales/bo.json';
+import { DEFAULT_LANGUAGE, STORAGE_KEY, UI_LANGUAGE_CODES, detectLanguage } from './languages';
+// A language with no strings yet shows English (locales.test.ts fails on it).
+import { resources } from './resources';
 
-// The translations
-const resources = {
-  en: {
-    translation: en
-  },
-  bo: {
-    translation: bo
-  }
-};
-
-// Simple language detection function
-const detectLanguage = (): string => {
-  // Check localStorage first
-  const savedLanguage = localStorage.getItem('i18nextLng');
-  if (savedLanguage && ['en', 'bo'].includes(savedLanguage)) {
-    return savedLanguage;
-  }
-
-  // Check browser language
-  const browserLanguage = navigator.language || navigator.languages?.[0];
-  if (browserLanguage) {
-    // Extract language code (e.g., 'en-US' -> 'en')
-    const langCode = browserLanguage.split('-')[0];
-    if (['en', 'bo'].includes(langCode)) {
-      return langCode;
-    }
-  }
-
-  // Default to English
-  return 'en';
-};
-
-// Detect the initial language
-const initialLanguage = detectLanguage();
+const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
 
 i18n
-  // Pass the i18n instance to react-i18next
   .use(initReactI18next)
-  // Initialize i18next
   .init({
     resources,
-    
-    // Language to use if translations in user language are not available
-    fallbackLng: 'en',
-    
-    // Default language
-    lng: initialLanguage,
-    
-    // Debug mode for development
-    debug: process.env.NODE_ENV === 'development',
-    
-    // Interpolation options
+    lng: detectLanguage(localStorage.getItem(STORAGE_KEY), browserLanguages),
+    supportedLngs: UI_LANGUAGE_CODES,
+    // A string missing in Traditional Chinese is better shown in Simplified
+    // than in English.
+    fallbackLng: { 'zh-Hant': ['zh-Hans', DEFAULT_LANGUAGE], default: [DEFAULT_LANGUAGE] },
+    // Keep 'zh-Hans' and 'zh-Hant' whole: 'languageOnly' would cut both to 'zh'.
+    load: 'currentOnly',
+    nonExplicitSupportedLngs: false,
+    debug: import.meta.env.DEV,
     interpolation: {
-      escapeValue: false, // React already does escaping
+      escapeValue: false, // React already escapes
     },
-    
-    // Available languages
-    supportedLngs: ['en', 'bo'],
-    
-    // Don't load a fallback
-    load: 'languageOnly',
-    
-    // Tell i18next we have bundled languages and don't need backend
-    initImmediate: false,
-    partialBundledLanguages: true,
-    
-    // Explicitly disable backend loading
-    backend: false,
-    
-    // Don't try to load missing resources
-    saveMissing: false,
-    saveMissingTo: 'fallback',
-    
-    // Don't update missing resources
-    updateMissing: false,
-    
-    // Cleanup
-    cleanCode: true,
-    
-    // React specific options
+    initAsync: false, // resources are bundled: ready before the first render
     react: {
-      // Use React Suspense for loading translations
       useSuspense: false,
-      
-      // Bind i18n instance
       bindI18n: 'languageChanged loaded',
-      
-      // Bind store
       bindI18nStore: false,
-      
-      // Translation components
       transEmptyNodeValue: '',
       transSupportBasicHtmlNodes: true,
       transKeepBasicHtmlNodesFor: ['br', 'strong', 'i', 'p'],
-    }
+    },
   });
 
-// Save language changes to localStorage
 i18n.on('languageChanged', (lng: string) => {
-  localStorage.setItem('i18nextLng', lng);
+  localStorage.setItem(STORAGE_KEY, lng);
 });
 
 export default i18n;

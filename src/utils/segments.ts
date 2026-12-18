@@ -1,4 +1,5 @@
 import type { Element, ElementContent, Root, RootContent, Text } from "hast";
+import i18n from "i18next";
 
 const TIBETAN_CHARACTERS = /[ༀ-࿿]/g;
 // The tags a segmentation may add around instructions and colophons.
@@ -73,7 +74,7 @@ export const showSegments = ({ source }: { source: string }) => (tree: Root) => 
         tagName: "div",
         properties: {
           role: "group",
-          ariaLabel: `Segment ${index + 1}`,
+          ariaLabel: i18n.t("pages.segmentLabel", { number: index + 1 }),
           className: "flex items-baseline gap-3 border-t border-neutral-200 py-2 first:border-t-0 dark:border-neutral-700",
         },
         children: [

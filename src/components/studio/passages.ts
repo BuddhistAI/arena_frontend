@@ -1,3 +1,5 @@
+import i18n from "i18next";
+
 // The raw texts of a segmentation evaluation: one file is one passage, kept
 // as written, unless lines of --- divide it into several. The API reads a
 // text file line by line, so passages are sent to it as JSONL.
@@ -39,18 +41,23 @@ export function splitPassages(content: string): string[] {
 }
 
 const nameOf = ({ source }: Passage, index: number) =>
-  `Passage ${index + 1}${source ? ` (${source})` : ""}`;
+  source
+    ? i18n.t("studioSetup.passages.nameWithSource", { number: index + 1, source })
+    : i18n.t("studioSetup.passages.name", { number: index + 1 });
 
 function problemWith(passages: Passage[]): string | undefined {
-  if (!passages.length) return "Add at least one passage.";
-  if (passages.length > MAX_PASSAGES) return `Use up to ${MAX_PASSAGES.toLocaleString()} passages.`;
+  if (!passages.length) return i18n.t("studioSetup.passages.errors.none");
+  if (passages.length > MAX_PASSAGES) return i18n.t("studioSetup.passages.errors.tooMany", { max: MAX_PASSAGES });
   const long = passages.findIndex(({ text }) => passageLength(text) > MAX_PASSAGE_CHARACTERS);
   if (long !== -1)
-    return `${nameOf(passages[long], long)} has ${passageLength(passages[long].text).toLocaleString()} characters. Use up to ${MAX_PASSAGE_CHARACTERS.toLocaleString()}, or divide it with a line of ---.`;
+    return i18n.t("studioSetup.passages.errors.tooLong", {
+      name: nameOf(passages[long], long), length: passageLength(passages[long].text), max: MAX_PASSAGE_CHARACTERS,
+    });
   const seen = new Map<string, number>();
   for (const [index, { text }] of passages.entries()) {
     const first = seen.get(text);
-    if (first !== undefined) return `${nameOf(passages[index], index)} is the same as passage ${first + 1}. Remove one of them.`;
+    if (first !== undefined)
+      return i18n.t("studioSetup.passages.errors.duplicate", { name: nameOf(passages[index], index), number: first + 1 });
     seen.set(text, index);
   }
 }
@@ -63,27 +70,27 @@ export function passageFile(passages: Passage[], name = "passages"): PassageFile
     `${name}.jsonl`,
     { type: "application/x-ndjson" },
   );
-  if (file.size > MAX_BYTES) return { passages, error: "Use up to 2 MB of text at a time." };
+  if (file.size > MAX_BYTES) return { passages, error: i18n.t("studioSetup.passages.errors.tooMuchText") };
   return { file, passages };
 }
 
 export async function readPassages(files: File[]): Promise<PassageFile> {
   if (files.some(({ name }) => STRUCTURED.test(name)))
     return files.length === 1
-      ? files[0].size > MAX_BYTES ? { error: "Choose a file under 2 MB." } : { file: files[0] }
-      : { error: "Upload a JSONL, JSON or CSV file on its own." };
+      ? files[0].size > MAX_BYTES ? { error: i18n.t("studioSetup.files.tooLarge") } : { file: files[0] }
+      : { error: i18n.t("studioSetup.passages.errors.structuredAlone") };
   const passages: Passage[] = [];
   for (const file of files) {
-    if (!TEXT.test(file.name)) return { error: `${file.name} is not a TXT or Markdown file.` };
-    if (file.size > MAX_BYTES) return { error: `${file.name} is larger than 2 MB.` };
+    if (!TEXT.test(file.name)) return { error: i18n.t("studioSetup.passages.errors.notText", { name: file.name }) };
+    if (file.size > MAX_BYTES) return { error: i18n.t("studioSetup.passages.errors.fileTooLarge", { name: file.name }) };
     let content: string;
     try {
       content = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
     } catch {
-      return { error: `${file.name} could not be read. Save it as UTF-8 text.` };
+      return { error: i18n.t("studioSetup.passages.errors.notUtf8", { name: file.name }) };
     }
     const found = splitPassages(content);
-    if (!found.length) return { error: `${file.name} is empty.` };
+    if (!found.length) return { error: i18n.t("studioSetup.passages.errors.empty", { name: file.name }) };
     passages.push(...found.map((text) => ({ text, source: file.name })));
   }
   return passageFile(passages, files.length === 1 ? files[0].name.replace(TEXT, "") : undefined);

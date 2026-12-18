@@ -1,5 +1,6 @@
 // One request helper and one error class for every Arena API module.
 import { getAuthHeaders } from "../lib/auth";
+import i18n from "i18next";
 
 import { API_BASE_URL } from "./base";
 export { API_BASE_URL } from "./base";
@@ -43,7 +44,7 @@ const requestError = async (response: Response) => {
   }
   return new ArenaRequestError(
     response.status,
-    detailMessage(body.detail) || `Request failed (status ${response.status})`,
+    detailMessage(body.detail) || i18n.t("pages.errors.requestStatus", { status: response.status }),
     body
   );
 };
@@ -66,7 +67,7 @@ export const arenaRequest = async <T>(
     });
   } catch (error) {
     if (error && typeof error === "object" && "name" in error && error.name === "AbortError") throw error;
-    throw new Error("Could not reach the server");
+    throw new Error(i18n.t("pages.errors.unreachable"));
   }
   if (!response.ok) throw await requestError(response);
   return (response.status === 204 ? undefined : await response.json()) as T;

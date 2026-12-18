@@ -1,14 +1,15 @@
-import { caseLabel, isSegmentation } from "../platform/platformUtils";
+import { isSegmentation } from "../platform/platformUtils";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, FileUp, Plus, Upload } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import type { ManagedEvaluation } from "../../types/contributions";
 import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SelectedFile, SubmitButton } from "./FormUI";
-import { formStyles, formatDate } from "./formUtils";
+import { caseKind, formStyles, formatDate } from "./formUtils";
 import { PassageList } from "./PassageInputs";
 import { readPassages, type Passage } from "./passages";
 
@@ -29,7 +30,8 @@ export default function TestCasesPanel({
   evaluation: ManagedEvaluation;
 }) {
   const { currentUser } = useAuth();
-  const label = caseLabel(evaluation);
+  const { t } = useTranslation();
+  const kind = caseKind(evaluation.task);
   const viewer = currentUser?.id;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -119,15 +121,15 @@ export default function TestCasesPanel({
     event.preventDefault();
     setError(null);
     if (mode === "file" && !file) {
-      setError("Choose a JSONL, CSV, or text file.");
+      setError(t("studioSetup.testCases.errors.noFile"));
       return;
     }
     if (mode === "text" && !input.trim()) {
-      setError("Add the input or question you would like tested.");
+      setError(t("studioSetup.testCases.errors.noInput"));
       return;
     }
     if (mode === "text" && needsReference && !reference.trim()) {
-      setError("This evaluation needs a reference answer for each item.");
+      setError(t("studioSetup.testCases.errors.noReference"));
       return;
     }
     let referenceValue: unknown = reference.trim();
@@ -135,9 +137,7 @@ export default function TestCasesPanel({
       try {
         referenceValue = JSON.parse(reference);
       } catch {
-        setError(
-          "The reference answer is not valid JSON. Correct it or choose plain text.",
-        );
+        setError(t("studioSetup.testCases.errors.invalidJson"));
         return;
       }
     }
@@ -167,12 +167,10 @@ export default function TestCasesPanel({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="test-cases-title" className="text-lg font-semibold">
-              {label}
+              {t("studioSetup.cases.title", { context: kind })}
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-              Add a difficult question, passage, or correction. The evaluation
-              owner reviews each contribution before it becomes a new test-set
-              version.
+              {t("studioSetup.testCases.intro")}
             </p>
           </div>
           {(evaluation.question_count > 0 ||
@@ -184,7 +182,7 @@ export default function TestCasesPanel({
               className={formStyles.secondary}
             >
               <Download className="size-4" aria-hidden />
-              Download inputs
+              {t("studioSetup.testCases.download")}
             </button>
           )}
         </div>
@@ -193,7 +191,7 @@ export default function TestCasesPanel({
             <div
               className="flex flex-wrap gap-2"
               role="group"
-              aria-label="How to contribute"
+              aria-label={t("studioSetup.testCases.howToContribute")}
             >
               <button
                 type="button"
@@ -204,7 +202,7 @@ export default function TestCasesPanel({
                 }
               >
                 <Plus className="size-4" aria-hidden />
-                {label === "Questions" ? "Add a question" : segmentation ? "Add a passage" : "Add an example"}
+                {t("studioSetup.cases.add", { context: kind })}
               </button>
               <button
                 type="button"
@@ -215,15 +213,15 @@ export default function TestCasesPanel({
                 }
               >
                 <FileUp className="size-4" aria-hidden />
-                Upload {label.toLowerCase()}
+                {t("studioSetup.cases.upload", { context: kind })}
               </button>
             </div>
             {mode === "text" ? (
               <>
                 <Field
-                  label={segmentation ? "Raw text to segment" : "Input or question"}
+                  label={segmentation ? t("studioSetup.passages.rawText") : t("studioSetup.testCases.input")}
                   htmlFor="case-input"
-                  hint={`${input.length.toLocaleString()} / ${maxInputLength.toLocaleString()} characters`}
+                  hint={t("studioSetup.testCases.counter", { length: input.length, max: maxInputLength })}
                 >
                   <textarea
                     id="case-input"
@@ -233,17 +231,17 @@ export default function TestCasesPanel({
                     maxLength={maxInputLength}
                     rows={5}
                     className={formStyles.input}
-                    placeholder="Paste the question or source text."
+                    placeholder={t("studioSetup.testCases.inputPlaceholder")}
                   />
                 </Field>
                 <Field
                   label={
                     needsReference
-                      ? "Reference answer"
-                      : "Reference answer (optional)"
+                      ? t("studioSetup.testCases.reference")
+                      : t("studioSetup.testCases.referenceOptional")
                   }
                   htmlFor="case-reference"
-                  hint="Reference answers are kept out of public dataset downloads."
+                  hint={t("studioSetup.testCases.referenceHint")}
                 >
                   <textarea
                     id="case-reference"
@@ -253,12 +251,12 @@ export default function TestCasesPanel({
                     maxLength={30000}
                     rows={3}
                     className={formStyles.input}
-                    placeholder="A correct answer, expected translation, or correction"
+                    placeholder={t("studioSetup.testCases.referencePlaceholder")}
                   />
                 </Field>
                 {evaluation.methods.includes("script") && (
                   <Field
-                    label="Reference format"
+                    label={t("studioSetup.testCases.referenceFormat")}
                     htmlFor="case-reference-format"
                   >
                     <select
@@ -271,8 +269,8 @@ export default function TestCasesPanel({
                       }
                       className={formStyles.input}
                     >
-                      <option value="text">Plain text</option>
-                      <option value="json">Structured JSON</option>
+                      <option value="text">{t("studioSetup.testCases.plainText")}</option>
+                      <option value="json">{t("studioSetup.testCases.structuredJson")}</option>
                     </select>
                   </Field>
                 )}
@@ -280,7 +278,7 @@ export default function TestCasesPanel({
             ) : (
               <div>
                 <label htmlFor="case-file" className={formStyles.label}>
-                  {label} file
+                  {t("studioSetup.cases.file", { context: kind })}
                 </label>
                 {file && (
                   <div className="mb-3">
@@ -316,7 +314,7 @@ export default function TestCasesPanel({
                     }
                     const selected = event.target.files?.[0] || null;
                     if (selected && selected.size > 2 * 1024 * 1024) {
-                      setError("Use a file of at most 2 MB.");
+                      setError(t("studioSetup.testCases.errors.fileTooLarge"));
                       event.target.value = "";
                       setFile(null);
                     } else setFile(selected);
@@ -324,18 +322,15 @@ export default function TestCasesPanel({
                   className={`${formStyles.input} file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1 file:text-sm dark:file:bg-neutral-700 dark:file:text-neutral-100`}
                 />
                 <p className={formStyles.hint}>
-                  JSONL, a JSON array, or CSV with <code>id</code>,{" "}
-                  <code>input</code>, and{" "}
-                  {needsReference ? "required" : "optional"}{" "}
-                  <code>reference</code>. {segmentation
-                    ? <>Each text file is one passage; a line of <code>---</code> divides it into several.</>
-                    : "A text file adds one input per line."}{" "}
-                  Up to 1,000 items and 2 MB.
+                  <Trans
+                    i18nKey={`studioSetup.testCases.fileHint.${needsReference ? "required" : "optional"}${segmentation ? "Passages" : "Lines"}`}
+                    components={{ code: <code /> }}
+                  />
                 </p>
                 {passages.length > 0 && <div className="mt-3"><PassageList passages={passages} /></div>}
               </div>
             )}
-            <Field label="Why does this case matter?" htmlFor="case-note">
+            <Field label={t("studioSetup.testCases.note")} htmlFor="case-note">
               <textarea
                 id="case-note"
                 value={note}
@@ -343,25 +338,25 @@ export default function TestCasesPanel({
                 maxLength={3000}
                 rows={2}
                 className={formStyles.input}
-                placeholder="Explain the difficulty, source, or gap in the current tests."
+                placeholder={t("studioSetup.testCases.notePlaceholder")}
               />
             </Field>
             <FormFeedback
               error={error || submitMutation.error}
               success={
                 submitMutation.isSuccess
-                  ? "Your contribution has been submitted for review."
+                  ? t("studioSetup.testCases.submitted")
                   : undefined
               }
             />
             <SubmitButton pending={submitMutation.isPending}>
               <Upload className="size-4" aria-hidden />
-              Submit for review
+              {t("studioSetup.testCases.submit")}
             </SubmitButton>
           </form>
         ) : (
           <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm leading-6 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-            Contributions are limited to this evaluation’s team.
+            {t("studioSetup.testCases.teamOnly")}
           </p>
         )}
         <div className="mt-3">
@@ -377,8 +372,8 @@ export default function TestCasesPanel({
           className="mb-4 text-lg font-semibold"
         >
           {evaluation.can_manage
-            ? "Contributions to review"
-            : "Your contributions"}
+            ? t("studioSetup.testCases.toReview")
+            : t("studioSetup.testCases.yours")}
         </h2>
         <QueryState
           loading={contributions.isLoading}
@@ -387,8 +382,8 @@ export default function TestCasesPanel({
         >
           {contributions.data?.length === 0 ? (
             <EmptyState
-              title="No contributions yet"
-              description="Your submissions will appear here with their review status."
+              title={t("studioSetup.testCases.emptyTitle")}
+              description={t("studioSetup.testCases.emptyDescription")}
               icon={<FileUp className="size-6" aria-hidden />}
             />
           ) : (
@@ -404,13 +399,15 @@ export default function TestCasesPanel({
                         {contribution.filename ||
                           contribution.file_name ||
                           (contribution.case_count === 1
-                            ? label.slice(0, -1)
-                            : `${contribution.case_count ?? "New"} ${label.toLowerCase()}`)}
+                            ? t("studioSetup.cases.single", { context: kind })
+                            : contribution.case_count == null
+                              ? t("studioSetup.cases.new", { context: kind })
+                              : t("studioSetup.cases.count", { context: kind, count: contribution.case_count }))}
                       </h3>
                       <p className="mt-1 text-xs text-neutral-500">
                         {formatDate(contribution.created_at)}
                         {contribution.dataset_version != null
-                          ? ` · Added to version ${contribution.dataset_version}`
+                          ? ` · ${t("studioSetup.testCases.addedToVersion", { version: contribution.dataset_version })}`
                           : ""}
                       </p>
                     </div>
@@ -418,10 +415,10 @@ export default function TestCasesPanel({
                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${contribution.status === "accepted" ? "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"}`}
                     >
                       {contribution.status === "pending"
-                        ? "Awaiting review"
+                        ? t("studioSetup.testCases.status.pending")
                         : contribution.status === "accepted"
-                          ? "Accepted"
-                          : "Not accepted"}
+                          ? t("studioSetup.testCases.status.accepted")
+                          : t("studioSetup.testCases.status.rejected")}
                     </span>
                   </div>
                   {contribution.note && (
@@ -432,8 +429,7 @@ export default function TestCasesPanel({
                   {contribution.cases && contribution.cases.length > 0 && (
                     <details className="mt-3">
                       <summary className="cursor-pointer text-sm font-medium text-primary-700 dark:text-primary-300">
-                        View {contribution.cases.length}{" "}
-                        {contribution.cases.length === 1 ? label.slice(0, -1).toLowerCase() : label.toLowerCase()}
+                        {t("studioSetup.cases.view", { context: kind, count: contribution.cases.length })}
                       </summary>
                       <ol className="mt-3 max-h-96 space-y-3 overflow-y-auto">
                         {contribution.cases.map((testCase) => (
@@ -447,7 +443,7 @@ export default function TestCasesPanel({
                             {testCase.reference != null && (
                               <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                                 <p className="mb-1 text-xs font-semibold text-neutral-500">
-                                  Private reference answer
+                                  {t("studioSetup.testCases.privateReference")}
                                 </p>
                                 <p className="whitespace-pre-wrap break-words text-sm leading-6">
                                   {typeof testCase.reference === "string"
@@ -467,14 +463,14 @@ export default function TestCasesPanel({
                   )}
                   {contribution.review_note && (
                     <p className="mt-3 text-sm leading-6 text-neutral-500">
-                      Review: {contribution.review_note}
+                      {t("studioSetup.testCases.reviewNote", { note: contribution.review_note })}
                     </p>
                   )}
                   {evaluation.can_manage &&
                     contribution.status === "pending" && (
                       <div className="mt-4 space-y-3">
                         <Field
-                          label="Review note (optional)"
+                          label={t("studioSetup.testCases.reviewNoteLabel")}
                           htmlFor={`case-review-${contribution.id}`}
                         >
                           <input
@@ -503,7 +499,7 @@ export default function TestCasesPanel({
                             className={formStyles.primary}
                           >
                             <Check className="size-4" aria-hidden />
-                            Accept into a new version
+                            {t("studioSetup.testCases.accept")}
                           </button>
                           <button
                             type="button"
@@ -516,7 +512,7 @@ export default function TestCasesPanel({
                             }
                             className={formStyles.secondary}
                           >
-                            Decline contribution
+                            {t("studioSetup.testCases.decline")}
                           </button>
                         </div>
                       </div>
@@ -531,7 +527,7 @@ export default function TestCasesPanel({
             error={reviewMutation.error}
             success={
               reviewMutation.isSuccess
-                ? "Review saved. Existing results keep the test-set version they were measured on."
+                ? t("studioSetup.testCases.reviewSaved")
                 : undefined
             }
           />
@@ -539,7 +535,7 @@ export default function TestCasesPanel({
       </section>
       {evaluation.can_manage && (
         <section className={formStyles.card}>
-          <h2 className="mb-4 text-lg font-semibold">Test-set versions</h2>
+          <h2 className="mb-4 text-lg font-semibold">{t("studioSetup.testCases.versions")}</h2>
           <QueryState
             loading={versions.isLoading}
             error={versions.error}
@@ -554,7 +550,8 @@ export default function TestCasesPanel({
                   >
                     <div>
                       <p className="text-sm font-medium">
-                        Version {version.version} · {version.case_count} {label.toLowerCase()}
+                        {t("studioSetup.testCases.version", { version: version.version })} ·{" "}
+                        {t("studioSetup.cases.count", { context: kind, count: version.case_count })}
                       </p>
                       <p className="mt-1 text-xs text-neutral-500">
                         {formatDate(version.created_at)}
@@ -567,31 +564,28 @@ export default function TestCasesPanel({
                       onClick={() => downloadMutation.mutate(version.version)}
                     >
                       <Download className="size-4" aria-hidden />
-                      Download inputs
+                      {t("studioSetup.testCases.download")}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="text-sm leading-6 text-neutral-500">
-                Accept a contribution to create the first test-set version.
+                {t("studioSetup.testCases.noVersions")}
               </p>
             )}
           </QueryState>
           {(evaluation.dataset_version || 0) > 0 && (
             <div className="mt-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
               <h3 className="text-base font-semibold">
-                Create the next evaluation version
+                {t("studioSetup.testCases.nextTitle")}
               </h3>
               <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Use the reviewed inputs in a new evaluation with fresh results.
-                The current evaluation and its scores stay available.
+                {t("studioSetup.testCases.nextIntro")}
               </p>
               {evaluation.methods.includes("script") && (
                 <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                  The scorer and reference answers are carried into a new
-                  benchmark. Publish the new draft to score future submissions
-                  against the updated inputs.
+                  {t("studioSetup.testCases.nextScript")}
                 </p>
               )}
               <button
@@ -602,8 +596,8 @@ export default function TestCasesPanel({
               >
                 <Plus className="size-4" aria-hidden />
                 {nextVersion.isPending
-                  ? "Creating version…"
-                  : "Create next version"}
+                  ? t("studioSetup.testCases.creatingVersion")
+                  : t("studioSetup.testCases.createVersion")}
               </button>
               <div className="mt-3">
                 <FormFeedback error={nextVersion.error} />

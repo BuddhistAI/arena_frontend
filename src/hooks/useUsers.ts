@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi } from "../api/user";
+import i18n from "i18next";
 import { useAuth } from "../auth/use-auth-hook";
 import type { UserUpdateRequest, User } from "../types/user";
 
@@ -18,7 +19,7 @@ export const useCurrentUser = () => {
   return useQuery({
     queryKey: [...userKeys.current(), currentUser?.id ?? "public"],
     queryFn: async () => {
-      if (!await getToken()) throw new Error("Your session has expired. Please sign in again.");
+      if (!await getToken()) throw new Error(i18n.t("pages.errors.sessionExpired"));
       return userApi.getCurrentUser();
     },
     enabled: !isLoading && isAuthenticated && Boolean(currentUser?.id),

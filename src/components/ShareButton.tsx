@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Share2, Copy, Check, ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface ShareButtonProps {
   challengeId: string;
@@ -16,6 +17,7 @@ const ShareButton = ({
   autoOpen = false,
   onClose,
 }: ShareButtonProps) => {
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(autoOpen);
   const [copied, setCopied] = useState(false);
 
@@ -71,7 +73,7 @@ const ShareButton = ({
           className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-white bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 rounded-lg transition-colors duration-200"
         >
           <Share2 className="w-4 h-4 mr-1.5" />
-          Share
+          {t("share.share")}
         </button>
       )}
 
@@ -82,7 +84,7 @@ const ShareButton = ({
           <button
             className="fixed inset-0 bg-black/50 dark:bg-black/70 border-0 p-0"
             onClick={closeModal}
-            aria-label="Close modal"
+            aria-label={t("ui.closeModal")}
           ></button>
 
           {/* YouTube-Style Modal */}
@@ -90,7 +92,7 @@ const ShareButton = ({
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-700">
               <h3 className="text-lg font-medium text-neutral-600 dark:text-neutral-100">
-                Share
+                {t("share.share")}
               </h3>
               <button
                 onClick={closeModal}
@@ -136,7 +138,7 @@ const ShareButton = ({
                     </svg>
                   </div>
                   <span className="text-sm text-neutral-700 dark:text-neutral-300 font-medium">
-                    Embed
+                    {t("share.embed")}
                   </span>
                 </button>
 
@@ -148,7 +150,7 @@ const ShareButton = ({
                     <Copy className="w-6 h-6 text-primary-600 dark:text-primary-300" />
                   </div>
                   <span className="text-sm text-neutral-700 dark:text-neutral-300 font-medium">
-                    Copy link
+                    {t("share.copyLink")}
                   </span>
                 </button>
 
@@ -160,7 +162,7 @@ const ShareButton = ({
                     <ExternalLink className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                   </div>
                   <span className="text-sm text-neutral-700 dark:text-neutral-300 font-medium">
-                    Open
+                    {t("share.open")}
                   </span>
                 </button>
               </div>
@@ -180,12 +182,12 @@ const ShareButton = ({
                   {copied ? (
                     <>
                       <Check className="w-4 h-4" />
-                      <span>Copied!</span>
+                      <span>{t("share.copied")}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      <span>Copy</span>
+                      <span>{t("share.copy")}</span>
                     </>
                   )}
                 </button>
@@ -193,7 +195,7 @@ const ShareButton = ({
 
               {/* Additional Info */}
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-3 text-center">
-                Click "Embed" to copy iframe code for websites
+                {t("share.embedInfo")}
               </p>
             </div>
           </div>

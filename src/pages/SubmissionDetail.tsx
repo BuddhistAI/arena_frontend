@@ -102,7 +102,7 @@ const Centered = ({ children }: { children: ReactNode }) => (
 
 // Rank, type, name, submitter and date.
 const Header = ({ submission }: { submission: SubmissionDetailView }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <header className="flex items-start gap-4">
       {submission.rank != null && (
@@ -126,7 +126,7 @@ const Header = ({ submission }: { submission: SubmissionDetailView }) => {
           {t("submissionDetail.submittedBy", { submitter: submission.submitter })}
           {" · "}
           {t("submissionDetail.submittedOn", {
-            date: new Date(submission.created_at).toLocaleDateString(),
+            date: new Date(submission.created_at).toLocaleDateString(i18n.language),
           })}
         </p>
       </div>

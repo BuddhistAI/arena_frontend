@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { scorerExplanations } from "../../content/docs/scorerExplanations";
 import { useScorers } from "../../hooks/useChallenges";
 import type { ScorerParameter } from "../../types/challenge";
@@ -20,6 +21,7 @@ function ParameterInput({
   onChange: (value: unknown) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const shown = String(value ?? spec.default ?? "");
   const options = spec.type === "boolean" ? [true, false] : spec.enum;
   if (options)
@@ -33,10 +35,10 @@ function ParameterInput({
         }
         className={formStyles.input}
       >
-        {spec.type !== "boolean" && <option value="">Use default</option>}
+        {spec.type !== "boolean" && <option value="">{t("studioSetup.scorer.useDefault")}</option>}
         {options.map((option) => (
           <option key={String(option)} value={String(option)}>
-            {option === true ? "Yes" : option === false ? "No" : String(option)}
+            {option === true ? t("studioSetup.scorer.yes") : option === false ? t("studioSetup.scorer.no") : String(option)}
           </option>
         ))}
       </select>
@@ -74,6 +76,7 @@ export default function ScorerPicker({
   disabled?: boolean;
 }) {
   const scorers = useScorers();
+  const { t } = useTranslation();
   const scorer = scorers.data?.find((item) => item.name === value?.name);
   return (
     <QueryState
@@ -83,13 +86,9 @@ export default function ScorerPicker({
     >
       <div className="space-y-5">
         <Field
-          label="Scoring method"
+          label={t("studioSetup.scorer.label")}
           htmlFor="evaluation-scorer"
-          hint={
-            disabled
-              ? "Fixed, because the attached files were checked against this method."
-              : "How each submission is compared with the reference answers. You can change it until you attach the files."
-          }
+          hint={disabled ? t("studioSetup.scorer.fixedHint") : t("studioSetup.scorer.hint")}
         >
           <select
             id="evaluation-scorer"
@@ -104,7 +103,7 @@ export default function ScorerPicker({
             }
             className={formStyles.input}
           >
-            <option value="">Choose a scoring method</option>
+            <option value="">{t("studioSetup.scorer.choose")}</option>
             {scorers.data?.map((item) => (
               <option key={item.name} value={item.name}>
                 {item.label}
@@ -117,8 +116,8 @@ export default function ScorerPicker({
             <p className="rounded-lg bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
               <span className="font-medium">
                 {scorer.direction === "lower_is_better"
-                  ? "Lower scores rank higher."
-                  : "Higher scores rank higher."}
+                  ? t("studioSetup.scorer.lowerIsBetter")
+                  : t("studioSetup.scorer.higherIsBetter")}
               </span>{" "}
               {scorerExplanations[scorer.name]?.replace(/`/g, "")}
             </p>

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
@@ -62,6 +63,7 @@ function ResourceRow({
   expanded?: boolean;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const url = safeExternalUrl(resource.url);
   const contactUrl = safeExternalUrl(resource.contact);
   return (
@@ -85,7 +87,7 @@ function ResourceRow({
               {resource.name}
               <ExternalLink
                 className="size-3.5 shrink-0"
-                aria-label="opens in a new tab"
+                aria-label={t("resources.row.opensInNewTab")}
               />
             </a>
           ) : (
@@ -109,7 +111,11 @@ function ResourceRow({
               {tag}
             </span>
           ))}
-          {resource.license && <span>License: {resource.license}</span>}
+          {resource.license && (
+            <span>
+              {t("resources.row.license", { license: resource.license })}
+            </span>
+          )}
         </div>
         {resource.workflow && (
           <WorkflowDetails resource={resource} shareable expanded={expanded} />
@@ -124,7 +130,7 @@ function ResourceRow({
             rel="noopener noreferrer"
             className="hover:underline"
           >
-            Visit resource
+            {t("resources.row.visit")}
           </a>
         )}
         {resource.links?.map(
@@ -148,7 +154,7 @@ function ResourceRow({
             rel="noopener noreferrer"
             className="hover:underline"
           >
-            Contact
+            {t("resources.row.contact")}
           </a>
         )}
       </div>
@@ -157,11 +163,14 @@ function ResourceRow({
 }
 
 function LastEdited({ resource }: { resource: ManagedResource }) {
+  const { t } = useTranslation();
   if (!resource.updated_at) return null;
+  const date = formatDate(resource.updated_at);
   return (
     <span className="text-xs text-neutral-500 dark:text-neutral-400">
-      Last edited{resource.updated_by ? ` by ${resource.updated_by}` : ""} ·{" "}
-      {formatDate(resource.updated_at)}
+      {resource.updated_by
+        ? t("resources.row.lastEditedBy", { name: resource.updated_by, date })
+        : t("resources.row.lastEdited", { date })}
     </span>
   );
 }
@@ -175,6 +184,7 @@ function ArchivedList({
   pending: boolean;
   onRestore: (resource: ManagedResource) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section
       aria-labelledby="archived-resources-title"
@@ -184,12 +194,11 @@ function ArchivedList({
         id="archived-resources-title"
         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        Archived resources
+        {t("resources.archived.title")}
       </h2>
       {entries.length === 0 ? (
         <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
-          Nothing is archived. Archiving hides a resource from visitors, and you
-          can restore it here.
+          {t("resources.archived.empty")}
         </p>
       ) : (
         <ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-700">
@@ -213,11 +222,13 @@ function ArchivedList({
                 type="button"
                 disabled={pending}
                 className={formStyles.secondary}
-                aria-label={`Restore ${item.name}`}
+                aria-label={t("resources.archived.restoreLabel", {
+                  name: item.name,
+                })}
                 onClick={() => onRestore(item)}
               >
                 <ArchiveRestore className="size-4" aria-hidden />
-                Restore
+                {t("resources.archived.restore")}
               </button>
             </li>
           ))}
@@ -232,6 +243,7 @@ function SuggestResourceForm({
 }: {
   initialCategory?: ResourceCategory;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<ResourceCategory>(initialCategory);
   const isWorkflow = category === "workflows";
@@ -252,20 +264,22 @@ function SuggestResourceForm({
         id="suggest-resource-title"
         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        {isWorkflow ? "Share a workflow" : "Suggest a resource"}
+        {isWorkflow
+          ? t("resources.suggest.workflowTitle")
+          : t("resources.suggest.resourceTitle")}
       </h2>
       <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
         {isWorkflow
-          ? "Help others reproduce a useful AI setup. You can share the whole workflow here without a website. A maintainer reviews it before publication."
-          : "Share a project, tool, dataset, or useful guide. A maintainer reviews suggestions before they appear here."}
+          ? t("resources.suggest.workflowIntro")
+          : t("resources.suggest.resourceIntro")}
       </p>
       {mutation.isSuccess ? (
         <div className="mt-5 space-y-3">
           <FormFeedback
             success={
               isWorkflow
-                ? "Your workflow has been submitted for review. It will be listed after a maintainer accepts it."
-                : "Your resource suggestion has been submitted for review."
+                ? t("resources.suggest.workflowSuccess")
+                : t("resources.suggest.resourceSuccess")
             }
           />
           <button
@@ -274,7 +288,9 @@ function SuggestResourceForm({
             onClick={() => mutation.reset()}
           >
             <Plus className="size-4" aria-hidden />
-            {isWorkflow ? "Share another workflow" : "Suggest another resource"}
+            {isWorkflow
+              ? t("resources.suggest.anotherWorkflow")
+              : t("resources.suggest.anotherResource")}
           </button>
         </div>
       ) : (
@@ -283,7 +299,7 @@ function SuggestResourceForm({
           onCategoryChange={setCategory}
           pending={mutation.isPending}
           error={mutation.error}
-          submitLabel="Submit for review"
+          submitLabel={t("resources.suggest.submit")}
           onSubmit={(request) => mutation.mutate(request)}
         />
       )}
@@ -304,6 +320,7 @@ function SuggestionList({
   onEdit?: (id: string | null) => void;
   onSaved?: (saved: ManagedResource) => void;
 }) {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -341,13 +358,13 @@ function SuggestionList({
     ? suggestions.data?.filter((item) => item.status === "pending")
     : suggestions.data;
   const statusLabel = (item: ResourceSuggestion) =>
-    item.status === "accepted"
-      ? "Accepted"
-      : item.status === "rejected"
-        ? "Not accepted"
-        : item.status === "archived"
-          ? "No longer listed"
-          : "Awaiting review";
+    t(
+      item.status === "accepted" ||
+        item.status === "rejected" ||
+        item.status === "archived"
+        ? `resources.suggestions.status.${item.status}`
+        : "resources.suggestions.status.pending",
+    );
   return (
     <section
       aria-labelledby="resource-suggestions-title"
@@ -357,7 +374,9 @@ function SuggestionList({
         id="resource-suggestions-title"
         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        {review ? "Resources awaiting review" : "Your suggestions"}
+        {review
+          ? t("resources.suggestions.reviewTitle")
+          : t("resources.suggestions.mineTitle")}
       </h2>
       <QueryState
         loading={suggestions.isLoading}
@@ -367,8 +386,8 @@ function SuggestionList({
         {entries?.length === 0 ? (
           <p className="mt-4 text-sm text-neutral-500">
             {review
-              ? "There are no resource suggestions waiting for review."
-              : "Your submitted resources will appear here."}
+              ? t("resources.suggestions.reviewEmpty")
+              : t("resources.suggestions.mineEmpty")}
           </p>
         ) : (
           <ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-700">
@@ -421,13 +440,15 @@ function SuggestionList({
                 {item.workflow && <WorkflowDetails resource={item} />}
                 {item.review_note && (
                   <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    Review: {item.review_note}
+                    {t("resources.suggestions.reviewNote", {
+                      note: item.review_note,
+                    })}
                   </p>
                 )}
                 {review && (
                   <div className="space-y-3">
                     <Field
-                      label="Review note"
+                      label={t("resources.suggestions.reviewNoteLabel")}
                       htmlFor={`resource-note-${item.id}`}
                     >
                       <input
@@ -453,17 +474,19 @@ function SuggestionList({
                         }
                       >
                         <Check className="size-4" aria-hidden />
-                        Accept resource
+                        {t("resources.suggestions.accept")}
                       </button>
                       <button
                         type="button"
                         disabled={mutation.isPending}
                         className={formStyles.secondary}
-                        aria-label={`Edit ${item.name}`}
+                        aria-label={t("resources.row.editLabel", {
+                          name: item.name,
+                        })}
                         onClick={() => onEdit?.(item.id)}
                       >
                         <Pencil className="size-4" aria-hidden />
-                        Edit
+                        {t("resources.row.edit")}
                       </button>
                       <button
                         type="button"
@@ -473,7 +496,7 @@ function SuggestionList({
                           mutation.mutate({ id: item.id, decision: "rejected" })
                         }
                       >
-                        Decline suggestion
+                        {t("resources.suggestions.decline")}
                       </button>
                     </div>
                   </div>
@@ -485,13 +508,16 @@ function SuggestionList({
       </QueryState>
       <FormFeedback
         error={mutation.error}
-        success={mutation.isSuccess ? "Review saved." : undefined}
+        success={
+          mutation.isSuccess ? t("resources.suggestions.saved") : undefined
+        }
       />
     </section>
   );
 }
 
 export default function Resources() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { isAuthenticated, currentUser } = useAuth();
   const user = useCurrentUser();
@@ -532,8 +558,11 @@ export default function Resources() {
     onSuccess: (saved, { status }) => {
       setNotice(
         status === "archived"
-          ? { text: `“${saved.name}” is archived.`, undo: saved }
-          : { text: `“${saved.name}” is listed again.` },
+          ? {
+              text: t("resources.notice.archived", { name: saved.name }),
+              undo: saved,
+            }
+          : { text: t("resources.notice.listedAgain", { name: saved.name }) },
       );
       refresh();
     },
@@ -542,8 +571,8 @@ export default function Resources() {
     setNotice({
       text:
         editing === "new"
-          ? `“${saved.name}” is now listed.`
-          : `Changes to “${saved.name}” are saved.`,
+          ? t("resources.notice.added", { name: saved.name })
+          : t("resources.notice.saved", { name: saved.name }),
     });
     setEditing(null);
     refresh();
@@ -610,7 +639,7 @@ export default function Resources() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Resources"
+        title={t("resources.title")}
         action={
           <div className="flex flex-wrap gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_svg]:hidden">
             {isAdmin ? (
@@ -621,7 +650,7 @@ export default function Resources() {
                   className={formStyles.primary}
                 >
                   <Plus className="size-4" aria-hidden />
-                  Add a resource
+                  {t("resources.page.addResource")}
                 </button>
               )
             ) : (
@@ -641,7 +670,7 @@ export default function Resources() {
                     className={formStyles.primary}
                   >
                     <Plus className="size-4" aria-hidden />
-                    Share a workflow
+                    {t("resources.page.shareWorkflow")}
                   </button>
                 )}
                 <button
@@ -661,7 +690,9 @@ export default function Resources() {
                   ) : (
                     <Plus className="size-4" aria-hidden />
                   )}
-                  {showSuggestions ? "Close suggestion form" : "Suggest a resource"}
+                  {showSuggestions
+                    ? t("resources.page.closeSuggest")
+                    : t("resources.page.suggest")}
                 </button>
               </>
             )}
@@ -677,7 +708,7 @@ export default function Resources() {
               updateParams({ resource: undefined, type: undefined, q: undefined })
             }
           >
-            Browse all resources
+            {t("resources.page.browseAll")}
           </button>
         </div>
       )}
@@ -701,7 +732,7 @@ export default function Resources() {
                         })
                       }
                     >
-                      Undo
+                      {t("resources.page.undo")}
                     </button>
                   )}
                 </>
@@ -735,7 +766,9 @@ export default function Resources() {
             ) : (
               <SignInNotice
                 action={
-                  shareWorkflow ? "share a workflow" : "suggest a resource"
+                  shareWorkflow
+                    ? t("resources.suggest.signInWorkflow")
+                    : t("resources.suggest.signInResource")
                 }
               />
             ))}
@@ -773,8 +806,8 @@ export default function Resources() {
               resource: undefined,
             })
           }
-          placeholder="Search resources"
-          aria-label="Search resources"
+          placeholder={t("resources.page.searchPlaceholder")}
+          aria-label={t("resources.page.searchPlaceholder")}
           className={`${formStyles.input} pl-11`}
         />
       </div>
@@ -782,9 +815,9 @@ export default function Resources() {
         <div
           className="flex min-w-0 gap-2 overflow-x-auto pb-1 sm:flex-wrap"
           role="group"
-          aria-label="Resource categories"
+          aria-label={t("resources.page.categoriesLabel")}
         >
-          {[{ id: "all", title: "All" }, ...CATEGORIES].map((item) => (
+          {[{ id: "all", titleKey: "resources.categories.all" }, ...CATEGORIES].map((item) => (
             <button
               type="button"
               key={item.id}
@@ -797,7 +830,7 @@ export default function Resources() {
               }
               className={`min-h-11 shrink-0 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${category === item.id ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"}`}
             >
-              {item.title}
+              {t(item.titleKey)}
             </button>
           ))}
         </div>
@@ -809,15 +842,15 @@ export default function Resources() {
             }
             className={formStyles.quiet}
           >
-            Clear filters
+            {t("resources.page.clearFilters")}
           </button>
         )}
       </div>
       <div className="my-5 flex flex-wrap items-center justify-between gap-2 text-sm text-neutral-500 dark:text-neutral-400">
         <span aria-live="polite">
           {!resources.isLoading && !resources.error
-            ? `${matches.length} ${matches.length === 1 ? "resource" : "resources"}`
-            : "Curated resources"}
+            ? t("resources.page.count", { count: matches.length })
+            : t("resources.page.curated")}
         </span>
         {isAdmin ? (
           <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -833,7 +866,9 @@ export default function Resources() {
               className="inline-flex items-center gap-1.5 text-primary-700 hover:underline dark:text-primary-300"
             >
               <ShieldCheck className="size-4" aria-hidden />
-              {showReview ? "Close review" : "Review suggestions"}
+              {showReview
+                ? t("resources.page.closeReview")
+                : t("resources.page.reviewSuggestions")}
             </button>
             <button
               type="button"
@@ -847,7 +882,9 @@ export default function Resources() {
               className="inline-flex items-center gap-1.5 text-primary-700 hover:underline dark:text-primary-300"
             >
               <Archive className="size-4" aria-hidden />
-              {showArchived ? "Close archived" : "View archived"}
+              {showArchived
+                ? t("resources.page.closeArchived")
+                : t("resources.page.viewArchived")}
             </button>
           </div>
         ) : null}
@@ -861,17 +898,17 @@ export default function Resources() {
           <EmptyState
             title={
               resourceId
-                ? "This resource is not available"
+                ? t("resources.empty.unavailableTitle")
                 : category === "workflows" && !query
-                ? "No workflows shared yet"
-                : "No matching resources"
+                ? t("resources.empty.noWorkflowsTitle")
+                : t("resources.empty.noMatchesTitle")
             }
             description={
               resourceId
-                ? "It may have been removed or the link may be incorrect. Browse the other resources to find a useful setup."
+                ? t("resources.empty.unavailableDescription")
                 : category === "workflows" && !query
-                ? "Share a useful AI setup so others can learn from your process and try it themselves."
-                : "Try a project name, language, task, or topic."
+                ? t("resources.empty.noWorkflowsDescription")
+                : t("resources.empty.noMatchesDescription")
             }
             icon={<BookOpen className="size-6" aria-hidden />}
             action={
@@ -890,7 +927,7 @@ export default function Resources() {
                           })
                     }
                   >
-                    Share the first workflow
+                    {t("resources.page.shareFirstWorkflow")}
                   </button>
                 )}
                 <button
@@ -900,7 +937,7 @@ export default function Resources() {
                     updateParams({ q: undefined, type: undefined, resource: undefined })
                   }
                 >
-                  Clear filters
+                  {t("resources.page.clearFilters")}
                 </button>
               </div>
             }
@@ -922,7 +959,7 @@ export default function Resources() {
                         id={`resources-${group.id}`}
                         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
                       >
-                        {group.title}
+                        {t(group.titleKey)}
                       </h2>
                       <span className="text-sm text-neutral-500 dark:text-neutral-400">
                         {entries.length}
@@ -955,17 +992,21 @@ export default function Resources() {
                                 <button
                                   type="button"
                                   className={formStyles.quiet}
-                                  aria-label={`Edit ${entry.name}`}
+                                  aria-label={t("resources.row.editLabel", {
+                                    name: entry.name,
+                                  })}
                                   onClick={() => openEditor(entry.id)}
                                 >
                                   <Pencil className="size-4" aria-hidden />
-                                  Edit
+                                  {t("resources.row.edit")}
                                 </button>
                                 <button
                                   type="button"
                                   disabled={setStatus.isPending}
                                   className={formStyles.quiet}
-                                  aria-label={`Archive ${entry.name}`}
+                                  aria-label={t("resources.row.archiveLabel", {
+                                    name: entry.name,
+                                  })}
                                   onClick={() =>
                                     setStatus.mutate({
                                       resource: own,
@@ -974,7 +1015,7 @@ export default function Resources() {
                                   }
                                 >
                                   <Archive className="size-4" aria-hidden />
-                                  Archive
+                                  {t("resources.row.archive")}
                                 </button>
                                 <LastEdited resource={own} />
                               </div>
@@ -991,7 +1032,7 @@ export default function Resources() {
         )}
       </QueryState>
       <p className="mt-8 border-t border-neutral-200 pt-5 text-sm leading-6 text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
-        Check each provider’s terms before reusing a resource.
+        {t("resources.page.terms")}
       </p>
     </PlatformPage>
   );

@@ -1,0 +1,36 @@
+{
+  "title": "文件",
+  "jumpToSection": "跳至章節",
+  "sectionsNav": "文件章節",
+  "sections": {
+    "overview": "概覽",
+    "platform": "在工作室中貢獻",
+    "challenges": "挑戰",
+    "submitting": "提交",
+    "scorers": "評分器",
+    "creatingAChallenge": "建立挑戰",
+    "arena": "競技場",
+    "api": "API"
+  },
+  "scorers": {
+    "loading": "正在載入評分器...",
+    "loadError": "無法載入評分器清單。下方說明仍然適用。",
+    "lowerIsBetter": "越低越好",
+    "higherIsBetter": "越高越好",
+    "parameters": "參數",
+    "none": "無。",
+    "name": "名稱",
+    "default": "預設值",
+    "meaning": "含義",
+    "publicSummary": "公開摘要",
+    "valueShapes": "值的結構",
+    "input": "輸入",
+    "reference": "參考",
+    "prediction": "預測",
+    "notRead": "不讀取",
+    "list": "清單",
+    "listOf": "{{item}} 清單",
+    "objects": "物件",
+    "optional": "，選填"
+  }
+}

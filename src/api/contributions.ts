@@ -1,5 +1,6 @@
 import { API_BASE_URL, ArenaRequestError, arenaRequest } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
+import i18n from "i18next";
 import type { OpenRouterList } from "../types/arenaModel";
 import type {
   AiEvaluationRun,
@@ -52,9 +53,7 @@ const upload = async <T>(path: string, data: FormData): Promise<T> => {
       body: data,
     });
   } catch {
-    throw new Error(
-      "Could not reach the server. Your file has not been submitted.",
-    );
+    throw new Error(i18n.t("pages.errors.uploadUnreachable"));
   }
   if (!response.ok) {
     let body: Record<string, unknown> = {};
@@ -72,7 +71,7 @@ const upload = async <T>(path: string, data: FormData): Promise<T> => {
               .map((entry: { msg?: string }) => entry.msg)
               .filter(Boolean)
               .join("; ")
-          : `Upload failed (status ${response.status}).`;
+          : i18n.t("pages.errors.uploadStatus", { status: response.status });
     if (detail && typeof detail === "object" && !Array.isArray(detail)) {
       const problem = detail as {
         message?: string;
@@ -81,9 +80,12 @@ const upload = async <T>(path: string, data: FormData): Promise<T> => {
       const issues = Array.isArray(problem.errors)
         ? problem.errors
             .slice(0, 10)
-            .map(
-              (issue) =>
-                `${issue.field || "File"}${issue.line ? `, line ${issue.line}` : ""}: ${issue.message || "Invalid data"}`,
+            .map((issue) =>
+              i18n.t(issue.line ? "pages.errors.uploadIssueLine" : "pages.errors.uploadIssue", {
+                field: issue.field || i18n.t("pages.errors.uploadIssueFile"),
+                line: issue.line,
+                message: issue.message || i18n.t("pages.errors.uploadIssueInvalid"),
+              }),
             )
             .join("; ")
         : "";
@@ -119,7 +121,7 @@ export const contributionsApi = {
   downloadPackage: async (id: string) => {
     const headers = await getAuthHeaders("none");
     const response = await fetch(`${API_BASE_URL}/platform/packages/${id}/download`, { headers });
-    if (!response.ok) throw new Error("Package download failed.");
+    if (!response.ok) throw new Error(i18n.t("pages.errors.packageDownload"));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(await response.blob());
     link.download = `${id}.zip`;
@@ -262,13 +264,11 @@ export const contributionsApi = {
         { headers },
       );
     } catch {
-      throw new Error(
-        "Could not reach the server. Please try the download again.",
-      );
+      throw new Error(i18n.t("pages.errors.datasetUnreachable"));
     }
     if (!response.ok)
       throw new Error(
-        `The dataset could not be downloaded (status ${response.status}).`,
+        i18n.t("pages.errors.datasetStatus", { status: response.status }),
       );
     return response.blob();
   },

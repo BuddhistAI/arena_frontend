@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Code2, Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useCategories, useScorers } from "../../hooks/useChallenges";
@@ -64,6 +65,7 @@ export default function BenchmarkSetup({
   onSaved: (evaluation: ManagedEvaluation) => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const categories = useCategories();
   const scorers = useScorers();
   const [categoryId, setCategoryId] = useState("");
@@ -91,25 +93,25 @@ export default function BenchmarkSetup({
           />
           <div>
             <h2 className="text-lg font-semibold">
-              Scoring benchmark attached
+              {t("studioSetup.benchmark.attachedTitle")}
             </h2>
             <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
               {scorerLabel
-                ? `Submissions are scored with ${scorerLabel}.`
-                : "The scoring method and reference data are connected to this evaluation."}
+                ? t("studioSetup.benchmark.scoredWith", { scorer: scorerLabel })
+                : t("studioSetup.benchmark.connected")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 to={`/submit/${evaluation.benchmark_id}`}
                 className={formStyles.secondary}
               >
-                Submit a model or skill
+                {t("studioSetup.benchmark.submit")}
               </Link>
               <Link
                 to={`/leaderboard/${evaluation.benchmark_id}`}
                 className={formStyles.quiet}
               >
-                Benchmark details
+                {t("studioSetup.benchmark.details")}
               </Link>
             </div>
           </div>
@@ -121,9 +123,7 @@ export default function BenchmarkSetup({
     setError(null);
     if (!evaluation.scorer || setupDirty) return;
     if (!categoryId || !inputs || !references) {
-      setError(
-        "Choose a category, and attach both the inputs and reference-answer files.",
-      );
+      setError(t("studioSetup.benchmark.missingFiles"));
       return;
     }
     const data = new FormData();
@@ -146,11 +146,11 @@ export default function BenchmarkSetup({
           aria-hidden
         />
         <h2 id="benchmark-setup-title" className="text-lg font-semibold">
-          Attach scoring files
+          {t("studioSetup.benchmark.title")}
         </h2>
       </div>
       <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Attach the test inputs and private reference answers before publishing.
+        {t("studioSetup.benchmark.intro")}
       </p>
       <div className="mt-5">
         <QueryState
@@ -164,12 +164,12 @@ export default function BenchmarkSetup({
               className="rounded-lg bg-neutral-50 p-3 text-sm leading-6 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
             >
               {setupDirty
-                ? "Save your setup changes before attaching files."
+                ? t("studioSetup.benchmark.saveFirst")
                 : scorerLabel
-                  ? `Scoring method: ${scorerLabel}. It is fixed once the files are attached.`
-                  : "Choose a scoring method in the setup above and save it first."}
+                  ? t("studioSetup.benchmark.method", { scorer: scorerLabel })
+                  : t("studioSetup.benchmark.chooseMethod")}
             </p>
-            <Field label="Benchmark category" htmlFor="benchmark-category">
+            <Field label={t("studioSetup.benchmark.category")} htmlFor="benchmark-category">
               <select
                 id="benchmark-category"
                 value={categoryId}
@@ -177,7 +177,7 @@ export default function BenchmarkSetup({
                 required
                 className={formStyles.input}
               >
-                <option value="">Choose a category</option>
+                <option value="">{t("studioSetup.benchmark.chooseCategory")}</option>
                 {categories.data?.data.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -187,31 +187,27 @@ export default function BenchmarkSetup({
             </Field>
             <DatasetFile
               name="benchmark-inputs"
-              title="Test inputs (JSONL)"
+              title={t("studioSetup.benchmark.inputs")}
               file={inputs}
               onChange={setInputs}
               accept=".jsonl,application/jsonl,application/x-ndjson"
-              hint={
-                'One {"id", "input"} object per line. Media inputs can also contain a "media" path inside the media archive.'
-              }
+              hint={t("studioSetup.benchmark.inputsHint")}
             />
             <DatasetFile
               name="benchmark-references"
-              title="Reference answers (JSONL)"
+              title={t("studioSetup.benchmark.references")}
               file={references}
               onChange={setReferences}
               accept=".jsonl,application/jsonl,application/x-ndjson"
-              hint={
-                'Private. One {"id", "reference"} object per line, with the same IDs as the test inputs. The reference format depends on the scorer.'
-              }
+              hint={t("studioSetup.benchmark.referencesHint")}
             />
             <DatasetFile
               name="benchmark-media"
-              title="Media archive (ZIP, optional)"
+              title={t("studioSetup.benchmark.media")}
               file={media}
               onChange={setMedia}
               accept=".zip,application/zip"
-              hint="Images or audio referenced by the test inputs, for OCR and transcription tasks."
+              hint={t("studioSetup.benchmark.mediaHint")}
             />
             <FormFeedback error={error || mutation.error} />
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -220,10 +216,10 @@ export default function BenchmarkSetup({
                 disabled={!evaluation.scorer || setupDirty}
               >
                 <Upload className="size-4" aria-hidden />
-                Attach scoring benchmark
+                {t("studioSetup.benchmark.attach")}
               </SubmitButton>
               <Link to="/docs" className={formStyles.quiet}>
-                File formats and scorers
+                {t("studioSetup.benchmark.docs")}
               </Link>
             </div>
           </form>

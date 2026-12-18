@@ -16,7 +16,7 @@ import { useChallenges, usePrefetchLeaderboard } from "../hooks/useChallenges";
 import { useCurrentUser } from "../hooks/useUsers";
 
 const Home = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: challengesResponse, isLoading, error } = useChallenges();
   const { data: currentUserData } = useCurrentUser();
   const prefetchLeaderboard = usePrefetchLeaderboard();
@@ -44,11 +44,11 @@ const Home = () => {
   const getStatusText = (status: string) => {
     switch (status) {
       case "active":
-        return "Active";
+        return t("pages.challengeStatus.active");
       case "upcoming":
-        return "Upcoming";
+        return t("pages.challengeStatus.upcoming");
       case "completed":
-        return "Completed";
+        return t("pages.challengeStatus.completed");
       default:
         return status;
     }
@@ -61,7 +61,7 @@ const Home = () => {
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-primary-400 mx-auto"></div>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-              Loading challenges...
+              {t("pages.home.loading")}
             </p>
           </div>
         </div>
@@ -76,10 +76,10 @@ const Home = () => {
           <div className="text-center">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                Error Loading Challenges
+                {t("pages.home.loadErrorTitle")}
               </h2>
               <p className="text-red-600 dark:text-red-400">
-                Failed to load challenges. Please try again later.
+                {t("pages.home.loadError")}
               </p>
             </div>
           </div>
@@ -146,7 +146,7 @@ const Home = () => {
                       </span>
                     </span>
                     <span className="inline-flex items-center px-2 py-1 text-xs font-medium rounded-md backdrop-blur-sm bg-black/60 text-white border border-white/20 shadow-lg text-shadow-strong">
-                      {challenge.category?.name || "General"}
+                      {challenge.category?.name || t("pages.home.generalCategory")}
                     </span>
                   </div>
                 </div>
@@ -165,8 +165,9 @@ const Home = () => {
                   <div className="flex items-center text-xs text-neutral-500 dark:text-neutral-400 mb-4">
                     <Calendar className="w-3 h-3 mr-1" />
                     <span>
-                      Created{" "}
-                      {new Date(challenge.created_at).toLocaleDateString()}
+                      {t("pages.home.created", {
+                        date: new Date(challenge.created_at).toLocaleDateString(i18n.language),
+                      })}
                     </span>
                   </div>
 
@@ -178,7 +179,7 @@ const Home = () => {
                         className="flex-1 flex items-center justify-center px-3 py-2 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 transition-colors duration-200"
                       >
                         <Trophy className="w-3 h-3 mr-1" />
-                        Board
+                        {t("pages.home.board")}
                       </Link>
 
                       {challenge.status === "active" ? (
@@ -187,7 +188,7 @@ const Home = () => {
                           className="flex-1 flex items-center justify-center px-3 py-2 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-500 transition-colors duration-200"
                         >
                           <Upload className="w-3 h-3 mr-1" />
-                          Submit
+                          {t("common.submit")}
                         </Link>
                       ) : (
                         <button
@@ -195,7 +196,7 @@ const Home = () => {
                           className="flex-1 flex items-center justify-center px-3 py-2 bg-neutral-400 dark:bg-neutral-600 text-white text-sm rounded-lg cursor-not-allowed"
                         >
                           <Upload className="w-3 h-3 mr-1" />
-                          {challenge.status === "upcoming" ? "Soon" : "Closed"}
+                          {challenge.status === "upcoming" ? t("pages.home.soon") : t("pages.home.closed")}
                         </button>
                       )}
                     </div>
@@ -207,7 +208,7 @@ const Home = () => {
                         className="w-full flex items-center justify-center px-3 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 text-sm rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors duration-200"
                       >
                         <Edit className="w-3 h-3 mr-1" />
-                        Edit
+                        {t("common.edit")}
                       </Link>
                     )}
                     
@@ -235,7 +236,7 @@ const Home = () => {
                     >
                       <Github className="w-3 h-3 mr-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors" />
                       <span className="group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                        Challenge Repo
+                        {t("pages.home.challengeRepo")}
                       </span>
                       <ExternalLink className="w-3 h-3 ml-2 opacity-60 group-hover:opacity-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-all" />
                     </a>

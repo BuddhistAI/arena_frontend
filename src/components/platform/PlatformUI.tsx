@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   AlertCircle,
   Check,
@@ -114,6 +115,7 @@ export function QueryState({
   onRetry?: () => void;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   if (loading)
     return (
       <div
@@ -121,7 +123,7 @@ export function QueryState({
         className={`${s.card} flex min-h-40 items-center justify-center gap-3 p-8 text-sm text-neutral-600 dark:text-neutral-400`}
       >
         <LoaderCircle className="animate-spin" size={20} aria-hidden="true" />
-        Loading…
+        {t("platform.state.loading")}
       </div>
     );
   if (error)
@@ -135,14 +137,14 @@ export function QueryState({
           aria-hidden="true"
         />
         <div className="flex-1">
-          <h2 className="font-semibold">We couldn’t load this information</h2>
+          <h2 className="font-semibold">{t("platform.state.loadFailed")}</h2>
           <p className={`${s.muted} mt-1`}>
-            {error instanceof Error ? error.message : "Please try again."}
+            {error instanceof Error ? error.message : t("platform.state.pleaseTryAgain")}
           </p>
         </div>
         {onRetry && (
           <button type="button" className={s.secondaryButton} onClick={onRetry}>
-            Try again
+            {t("platform.state.tryAgain")}
           </button>
         )}
       </div>
@@ -176,6 +178,7 @@ type MethodTabsProps =
     };
 
 export function MethodTabs(props: MethodTabsProps) {
+  const { t } = useTranslation();
   const { value } = props;
   const methods: EvaluationMethodFilter[] = props.includeAll
     ? ["all", "human", "ai", "script"]
@@ -190,7 +193,7 @@ export function MethodTabs(props: MethodTabsProps) {
     <div
       className={`mb-3 grid gap-1 sm:mb-5 ${props.includeAll ? "grid-cols-[auto_1fr_1fr_1fr] sm:grid-cols-4" : "grid-cols-3"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
       role="group"
-      aria-label="Evaluation method"
+      aria-label={t("platform.methods.tabsLabel")}
     >
       {methods.map((method) => {
         const count = method === "all"
@@ -207,7 +210,7 @@ export function MethodTabs(props: MethodTabsProps) {
           <span className="hidden sm:inline-flex">{method === "all"
             ? <LayoutGrid size={17} aria-hidden="true" />
             : <MethodIcon method={method} />}</span>
-          {method === "all" ? "All" : methodLabel(method)}
+          {method === "all" ? t("platform.methods.all") : methodLabel(method)}
           {count !== undefined && (
             <span className="rounded-full bg-neutral-100 px-1.5 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
               {count}
@@ -225,7 +228,7 @@ export function ContextTagPicker({
   options,
   onChange,
   allowCustom = false,
-  label = "Context",
+  label,
   disabled = false,
 }: {
   value: string[];
@@ -235,6 +238,7 @@ export function ContextTagPicker({
   label?: string;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -294,7 +298,7 @@ export function ContextTagPicker({
   return (
     <div ref={root} className="relative min-w-0">
       <label className={s.label} htmlFor={`${id}-trigger`}>
-        {label}
+        {label ?? t("platform.filters.context")}
       </label>
       <button
         ref={trigger}
@@ -315,8 +319,8 @@ export function ContextTagPicker({
           className={`flex-1 truncate ${value.length ? "" : "text-neutral-500"}`}
         >
           {value.length
-            ? `${value.length} tag${value.length === 1 ? "" : "s"}`
-            : <>Add tags<span className="sr-only"> for tradition, topic or text</span></>}
+            ? t("platform.filters.tagCount", { count: value.length })
+            : <Trans i18nKey="platform.filters.addTags" components={{ sr: <span className="sr-only" /> }} />}
         </span>
         <ChevronDown
           size={17}
@@ -338,7 +342,7 @@ export function ContextTagPicker({
             <input
               ref={search}
               type="search"
-              aria-label="Search context tags"
+              aria-label={t("platform.filters.searchTags")}
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -348,14 +352,14 @@ export function ContextTagPicker({
                   addTag();
                 }
               }}
-              placeholder="Search tags, e.g. Madhyamaka"
+              placeholder={t("platform.filters.searchTagsPlaceholder")}
               className={`${s.input} pl-9 text-sm`}
             />
           </div>
           <div
             className="mt-3 flex max-h-64 flex-wrap content-start gap-2 overflow-y-auto py-1"
             role="group"
-            aria-label="Select context tags"
+            aria-label={t("platform.filters.selectTags")}
           >
             {visible.map((tag) => {
               const selected = value.includes(tag);
@@ -375,8 +379,8 @@ export function ContextTagPicker({
             {!visible.length && !canAdd && (
               <p className={`${s.muted} px-1 py-2`}>
                 {query
-                  ? "No matching tags."
-                  : "No context tags have been published yet."}
+                  ? t("platform.filters.noMatchingTags")
+                  : t("platform.filters.noTags")}
               </p>
             )}
             {canAdd && (
@@ -385,7 +389,7 @@ export function ContextTagPicker({
                 onClick={addTag}
                 className={`${s.textButton} !px-2 !py-1.5`}
               >
-                Add “{proposedTag}”
+                {t("platform.filters.addTag", { tag: proposedTag })}
               </button>
             )}
           </div>
@@ -396,7 +400,7 @@ export function ContextTagPicker({
               onClick={() => onChange([])}
               className={`${s.textButton} !px-2 !py-1`}
             >
-              Clear tags
+              {t("platform.filters.clearTags")}
             </button>
             <button
               type="button"
@@ -406,7 +410,7 @@ export function ContextTagPicker({
               }}
               className={`${s.secondaryButton} !px-3 !py-1.5`}
             >
-              Done
+              {t("platform.filters.done")}
             </button>
           </div>
         </div>
@@ -414,7 +418,7 @@ export function ContextTagPicker({
       {value.length > 0 && (
         <div
           className="mt-2 flex flex-wrap gap-1.5"
-          aria-label="Selected context tags"
+          aria-label={t("platform.filters.selectedTags")}
         >
           {value.map((tag) => (
             <button
@@ -422,7 +426,7 @@ export function ContextTagPicker({
               key={tag}
               disabled={disabled}
               onClick={() => toggle(tag)}
-              aria-label={`Remove ${tag}`}
+              aria-label={t("platform.filters.removeTag", { tag })}
               className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-primary-900/50 dark:text-primary-300"
             >
               <span className="truncate">{tag}</span>
@@ -445,13 +449,14 @@ export function ResultsFilters({
   query?: string;
   method?: string;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const active = [
-    query && `“${query}”`, task, method,
+    query && t("platform.filters.quoted", { query }), task, method,
     scope.input_language && platformLanguageName(scope.input_language),
-    scope.output_language && (scope.output_language === "same" ? "Same as input" : platformLanguageName(scope.output_language)),
+    scope.output_language && (scope.output_language === "same" ? t("platform.languages.sameAsInput") : platformLanguageName(scope.output_language)),
     ...scope.tags,
   ].filter(Boolean);
   function done() {
@@ -464,7 +469,7 @@ export function ResultsFilters({
         onClick={() => setOpen(!open)}
         className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left text-sm dark:border-neutral-700 dark:bg-neutral-900 sm:hidden">
         <SlidersHorizontal size={16} aria-hidden="true" />
-        <span className="shrink-0 font-medium">{query === undefined ? "Filters" : "Search & filters"}</span>
+        <span className="shrink-0 font-medium">{query === undefined ? t("platform.filters.filters") : t("platform.filters.searchAndFilters")}</span>
         <span className="ml-auto min-w-0 truncate text-primary-700 dark:text-primary-300">
           {active.join(" · ")}
         </span>
@@ -472,7 +477,7 @@ export function ResultsFilters({
       </button>
       <div id={id} className={open ? "mt-3 sm:mt-0" : "hidden sm:block"}>
         {children}
-        <button type="button" className={`${s.primaryButton} w-full sm:hidden`} onClick={done}>Show results</button>
+        <button type="button" className={`${s.primaryButton} w-full sm:hidden`} onClick={done}>{t("platform.filters.showResults")}</button>
       </div>
     </div>
   );
@@ -489,6 +494,7 @@ export function ScopeFilters({
   onChange: (scope: ScopeSelection) => void;
   leadingFilter?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const languages = languageChoices(options?.languages, [
     value.input_language,
@@ -497,13 +503,13 @@ export function ScopeFilters({
   return (
     <section
       className={`${s.card} mb-4 p-3 sm:p-4`}
-      aria-label="Languages and context"
+      aria-label={t("platform.filters.scopeLabel")}
     >
       <div className={`grid items-start gap-3 sm:gap-4 ${leadingFilter ? "min-[430px]:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {leadingFilter}
         <div>
           <label htmlFor={`${id}-input`} className={s.label}>
-            Input language
+            {t("platform.languages.input")}
           </label>
           <select
             id={`${id}-input`}
@@ -520,7 +526,7 @@ export function ScopeFilters({
               })
             }
           >
-            <option value="">All languages</option>
+            <option value="">{t("platform.languages.all")}</option>
             {languages.map(({ code, label }) => (
               <option key={code} value={code}>
                 {label}
@@ -530,7 +536,7 @@ export function ScopeFilters({
         </div>
         <div>
           <label htmlFor={`${id}-output`} className={s.label}>
-            Output language
+            {t("platform.languages.output")}
           </label>
           <select
             id={`${id}-output`}
@@ -540,9 +546,9 @@ export function ScopeFilters({
               onChange({ ...value, output_language: event.target.value })
             }
           >
-            <option value="">All languages</option>
+            <option value="">{t("platform.languages.all")}</option>
             <option value="same" disabled={!value.input_language}>
-              Same as input
+              {t("platform.languages.sameAsInput")}
             </option>
             {languages.map(({ code, label }) => (
               <option key={code} value={code}>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Trans, useTranslation } from "react-i18next";
 import { arenaRequest } from "../../api/arenaRequest";
 import { contributionsApi } from "../../api/contributions";
 import { useFunding } from "./useFunding";
@@ -39,14 +40,15 @@ interface Plan {
   remaining: number;
   credits_usd: number;
 }
+// Translation keys of the limits' labels.
 const fields = {
-  allowance: "Free battles per new account",
-  daily: "Daily sponsored battles per creator",
-  monthly_usd: "Platform per month ($)",
-  user_usd: "Creator per month ($)",
-  evaluation_usd: "Free credits per evaluation ($)",
-  input_price: "Input ceiling ($ per million tokens)",
-  output_price: "Output ceiling ($ per million tokens)",
+  allowance: "studio.funding.limits.allowance",
+  daily: "studio.funding.limits.daily",
+  monthly_usd: "studio.funding.limits.monthlyUsd",
+  user_usd: "studio.funding.limits.userUsd",
+  evaluation_usd: "studio.funding.limits.evaluationUsd",
+  input_price: "studio.funding.limits.inputPrice",
+  output_price: "studio.funding.limits.outputPrice",
 };
 interface Policy {
   teams: Team[];
@@ -68,6 +70,8 @@ function KeyEditor({
   staff?: boolean;
   provider?: Provider;
 }) {
+  const { t } = useTranslation();
+  const providerName = provider?.name ?? "OpenRouter";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const cache = useQueryClient();
@@ -87,17 +91,17 @@ function KeyEditor({
       );
       setMessage(
         action === "revoke"
-          ? "Key revoked."
+          ? t("studio.keys.revoked")
           : action === "test"
-            ? "Key verified."
+            ? t("studio.keys.verified")
             : provider
-              ? "Key saved. The provider will verify it on first use."
-              : "Key verified and saved.",
+              ? t("studio.keys.savedUnverified")
+              : t("studio.keys.verifiedSaved"),
       );
       await cache.invalidateQueries();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Could not verify key.",
+        error instanceof Error ? error.message : t("studio.keys.verifyFailed"),
       );
     } finally {
       setBusy(false);
@@ -106,8 +110,10 @@ function KeyEditor({
   return (
     <details className={s.card}>
       <summary className="cursor-pointer break-words font-semibold">
-        {staff ? "Platform" : "Personal"} {provider?.name ?? "OpenRouter"} key
-        <span className={s.hint + " ml-2 font-normal"}>{mask || "Add key"}</span>
+        {staff
+          ? t("studio.keys.platformKey", { provider: providerName })
+          : t("studio.keys.personalKey", { provider: providerName })}
+        <span className={s.hint + " ml-2 font-normal"}>{mask || t("studio.keys.addKey")}</span>
       </summary>
       <form
         className="mt-3 space-y-3"
@@ -121,27 +127,27 @@ function KeyEditor({
         }}
       >
         {provider && <p className={s.hint + " break-words"}>
-          Linked to {provider.models.join(", ")} at {provider.endpoint}.
+          {t("studio.keys.linkedTo", { models: provider.models.join(", "), endpoint: provider.endpoint })}
         </p>}
         {mask && <p className={s.hint}>
-          Replacing or revoking stops queued calls. Active calls may still incur charges.
+          {t("studio.keys.replaceWarning")}
         </p>}
         <input
           className={s.input}
           name="secret"
-          aria-label={(provider?.name ?? "OpenRouter") + " API key"}
+          aria-label={t("studio.keys.apiKeyLabel", { provider: providerName })}
           type="password"
           autoComplete="off"
           required
-          placeholder={"Paste a key for " + (provider?.name ?? "OpenRouter")}
+          placeholder={t("studio.keys.pastePlaceholder", { provider: providerName })}
         />
         <div className="flex flex-wrap gap-2">
           <button disabled={busy} className={s.primary}>
             {mask
-              ? "Replace key"
+              ? t("studio.keys.replace")
               : provider
-                ? "Save provider key"
-                : "Verify and save"}
+                ? t("studio.keys.saveProvider")
+                : t("studio.keys.verifyAndSave")}
           </button>
           {mask && (
             <>
@@ -152,7 +158,7 @@ function KeyEditor({
                   className={s.secondary}
                   onClick={() => update("test")}
                 >
-                  Test key
+                  {t("studio.keys.test")}
                 </button>
               )}
               <button
@@ -161,7 +167,7 @@ function KeyEditor({
                 className={s.quiet}
                 onClick={() => update("revoke")}
               >
-                Revoke
+                {t("studio.keys.revoke")}
               </button>
             </>
           )}
@@ -175,6 +181,7 @@ function KeyEditor({
 }
 
 export function Wallet() {
+  const { t } = useTranslation();
   const { data, save, feedback } = useFunding<WalletData>("");
   const [search, setSearch] = useState("");
   const models = useQuery({
@@ -199,20 +206,20 @@ export function Wallet() {
       <section className={s.card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">
-            {data.remaining} free battles remaining
+            {t("studio.wallet.freeBattles", { count: data.remaining })}
           </h2>
           <button
             disabled={save.isPending || data.requested}
             className={s.secondary}
             onClick={() => save.mutate({ route: "/request" })}
           >
-            {data.requested ? "Credits requested" : "Request more credits"}
+            {data.requested ? t("studio.wallet.requested") : t("studio.wallet.request")}
           </button>
         </div>
         <p className={s.hint}>
           {data.active
-            ? "Creators fund new responses. Voting is free."
-            : "Sponsorship is inactive. Link your keys below and choose personal funding on your evaluation."}
+            ? t("studio.wallet.active")
+            : t("studio.wallet.inactive")}
         </p>
         {Object.keys(data.usage).length > 0 && <>
         <div className="my-4 grid gap-3 sm:grid-cols-3">
@@ -227,7 +234,7 @@ export function Wallet() {
           ))}
         </div>
         <p className={s.hint}>
-          Lifetime usage includes pending and unconfirmed charges.
+          {t("studio.wallet.usageHint")}
         </p>
         </>}
         {feedback}
@@ -237,15 +244,15 @@ export function Wallet() {
         <KeyEditor key={p.name} provider={p} mask={p.key} />
       ))}
       <section className={s.card}>
-        <h2 className="font-semibold">My models and sponsored models</h2>
+        <h2 className="font-semibold">{t("studio.wallet.modelsTitle")}</h2>
         <p className={s.hint}>
-          Linked keys work for both participants and judges.
+          {t("studio.wallet.modelsHint")}
         </p>
         <input
           type="search"
-          aria-label="Search models"
+          aria-label={t("studio.wallet.searchModels")}
           className={s.input + " my-3"}
-          placeholder="Search by name, provider or ID"
+          placeholder={t("studio.wallet.searchPlaceholder")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -261,7 +268,7 @@ export function Wallet() {
                 {m.name}{" "}
                 {data.models.includes(m.id) && (
                   <strong className="text-xs text-primary-600">
-                    Sponsored
+                    {t("studio.wallet.sponsored")}
                   </strong>
                 )}
                 <p className={s.hint}>
@@ -281,14 +288,14 @@ export function Wallet() {
                   })
                 }
               >
-                {saved ? "Remove" : "Save"}
+                {saved ? t("studio.wallet.remove") : t("common.save")}
               </button>
             </div>
           );
         })}
         {found?.length === 0 && (
           <p className={s.hint}>
-            {search.trim() ? "No matching models. Try a different name or ID." : "Search for a model to add it to your favorites."}
+            {search.trim() ? t("studio.wallet.noMatches") : t("studio.wallet.searchHint")}
           </p>
         )}
       </section>
@@ -297,6 +304,7 @@ export function Wallet() {
 }
 
 export function EvaluationFunding({ id }: { id: string }) {
+  const { t } = useTranslation();
   const route = "/evaluation/" + encodeURIComponent(id);
   const { data, save, feedback } = useFunding<Plan>(route);
   const wallet = useFunding<WalletData>("");
@@ -308,9 +316,9 @@ export function EvaluationFunding({ id }: { id: string }) {
     source || (!wallet.data.active && linked ? "personal" : data.source);
   return (
     <>
-      {data.teams?.map((t) => (
+      {data.teams?.map((team) => (
         <form
-          key={t.name}
+          key={team.name}
           className={s.card + " space-y-3"}
           onSubmit={(e) => {
             e.preventDefault();
@@ -318,7 +326,7 @@ export function EvaluationFunding({ id }: { id: string }) {
             save.mutate({
               route: route + "/transfer",
               body: {
-                team: t.name,
+                team: team.name,
                 credits: Number(form.get("credits")),
                 usd: Number(form.get("usd")),
               },
@@ -326,39 +334,38 @@ export function EvaluationFunding({ id }: { id: string }) {
           }}
         >
           <h2 className="font-semibold">
-            {t.name} · {t.credits} battles · {money(t.usd)}
+            {t("studio.funding.teamBalance", { name: team.name, count: team.credits, usd: money(team.usd) })}
           </h2>
           <p className={s.hint}>
-            Move part of the team balance to this evaluation, then choose
-            dedicated sponsorship.
+            {t("studio.funding.transferHint")}
           </p>
           <label className={s.label}>
-            Battles to transfer
+            {t("studio.funding.battlesToTransfer")}
             <input
               name="credits"
               type="number"
               min={0}
-              max={t.credits}
+              max={team.credits}
               defaultValue={0}
               required
               className={s.input}
             />
           </label>
           <label className={s.label}>
-            USD to transfer
+            {t("studio.funding.usdToTransfer")}
             <input
               name="usd"
               type="number"
               min={0}
               step="0.01"
-              max={t.usd}
+              max={team.usd}
               defaultValue={0}
               required
               className={s.input}
             />
           </label>
           <button disabled={save.isPending} className={s.secondary}>
-            Transfer to evaluation
+            {t("studio.funding.transfer")}
           </button>
         </form>
       ))}
@@ -376,47 +383,44 @@ export function EvaluationFunding({ id }: { id: string }) {
           });
         }}
       >
-        <h2 className="font-semibold">Evaluation funding</h2>
-        <Link className={s.quiet} to="/studio?action=wallet">Link provider keys</Link>
+        <h2 className="font-semibold">{t("studio.funding.title")}</h2>
+        <Link className={s.quiet} to="/studio?action=wallet">{t("studio.funding.linkKeys")}</Link>
         <p className={s.hint}>
-          Current funding ·{" "}
-          {data.source === "personal"
-            ? "Personal provider keys"
-            : data.source === "sponsored"
-              ? "Evaluation sponsorship"
-              : wallet.data.active
-                ? "Credits"
-                : "No sponsored allocation"}
-          . This source covers generation for every participant. In-flight calls
-          may be billed. Unconfirmed charges hold the maximum estimate.
+          {t("studio.funding.current", {
+            source:
+              data.source === "personal"
+                ? t("studio.funding.sources.personal")
+                : data.source === "sponsored"
+                  ? t("studio.funding.sources.sponsored")
+                  : wallet.data.active
+                    ? t("studio.funding.sources.credits")
+                    : t("studio.funding.sources.none"),
+          })}
         </p>
         <label className={s.label}>
-          Funding source
+          {t("studio.funding.source")}
           <select
             className={s.input}
             value={selection}
             onChange={(e) => setSource(e.target.value)}
           >
             <option disabled={!wallet.data.active} value="credits">
-              My free credits · {wallet.data.remaining} battles ·{" "}
-              {money(data.credits_usd)} evaluation balance
+              {t("studio.funding.options.credits", { count: wallet.data.remaining, usd: money(data.credits_usd) })}
             </option>
             <option
               value="sponsored"
               disabled={data.remaining <= 0 && data.sponsored_usd <= 0}
             >
-              Dedicated sponsorship · {data.remaining} battles ·{" "}
-              {money(data.sponsored_usd)}
+              {t("studio.funding.options.sponsored", { count: data.remaining, usd: money(data.sponsored_usd) })}
             </option>
             <option value="personal" disabled={!linked}>
-              My provider keys ·{" "}
-              {linked ? "Use each model’s linked key" : "Add a key in Studio"}
+              {linked ? t("studio.funding.options.personal") : t("studio.funding.options.personalMissing")}
             </option>
           </select>
         </label>
         {selection === "personal" && (
           <label className={s.label}>
-            Lifetime limit in USD · {money(data.personal_spent)} used
+            {t("studio.funding.lifetimeLimit", { used: money(data.personal_spent) })}
             <input
               className={s.input}
               name="budget"
@@ -429,7 +433,7 @@ export function EvaluationFunding({ id }: { id: string }) {
           </label>
         )}
         <button className={s.secondary} disabled={save.isPending}>
-          Save funding source
+          {t("studio.funding.save")}
         </button>
         {feedback}
       </form>
@@ -438,6 +442,7 @@ export function EvaluationFunding({ id }: { id: string }) {
 }
 
 export function FundingAdmin() {
+  const { t } = useTranslation();
   const { data, save, feedback } = useFunding<Policy>("/admin");
   const [target, setTarget] = useState("user");
   const grant = useFunding<Policy>("/admin");
@@ -468,16 +473,14 @@ export function FundingAdmin() {
           });
         }}
       >
-        <h2 className="font-semibold">Inference limits</h2>
+        <h2 className="font-semibold">{t("studio.funding.admin.limitsTitle")}</h2>
         <p className={s.hint}>
-          {money(data.usage)} lifetime sponsored usage including reservations.
-          Saving activates metering for all Studio voting evaluations. A zero
-          budget blocks new sponsored generation.
+          {t("studio.funding.admin.limitsHint", { amount: money(data.usage) })}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
             <label key={k} className={s.label}>
-              {fields[k]}
+              {t(fields[k])}
               <input
                 required
                 className={s.input}
@@ -493,7 +496,7 @@ export function FundingAdmin() {
           ))}
         </div>
         <label className={s.label}>
-          Sponsored model IDs, one per line
+          {t("studio.funding.admin.sponsoredModels")}
           <textarea
             name="models"
             rows={4}
@@ -502,7 +505,7 @@ export function FundingAdmin() {
           />
         </label>
         <button className={s.primary} disabled={save.isPending}>
-          Save limits and activate
+          {t("studio.funding.admin.saveLimits")}
         </button>
         {feedback}
       </form>
@@ -525,38 +528,38 @@ export function FundingAdmin() {
           });
         }}
       >
-        <h2 className="font-semibold">Credit requests and grants</h2>
+        <h2 className="font-semibold">{t("studio.funding.admin.grantsTitle")}</h2>
         <p className={s.hint}>
-          Pending requests · {data.requests.join(", ") || "None"}
+          {t("studio.funding.admin.pending", { requests: data.requests.join(", ") || t("studio.funding.admin.none") })}
         </p>
-        <select className={s.input} name="target" aria-label="Grant type" value={target} onChange={e => setTarget(e.target.value)}>
-          <option value="user">User</option>
-          <option value="evaluation">Public or assigned evaluation</option>
-          <option value="in-house">In-house budget</option>
-          <option value="team">Other team</option>
+        <select className={s.input} name="target" aria-label={t("studio.funding.admin.grantType")} value={target} onChange={e => setTarget(e.target.value)}>
+          <option value="user">{t("studio.funding.admin.targets.user")}</option>
+          <option value="evaluation">{t("studio.funding.admin.targets.evaluation")}</option>
+          <option value="in-house">{t("studio.funding.admin.targets.inHouse")}</option>
+          <option value="team">{t("studio.funding.admin.targets.team")}</option>
         </select>
         {target === "in-house" ? (
-          <p className={s.hint}>This adds to the shared balance. Manage membership in <Link className="underline" to="/studio?action=users">Users and access</Link>.</p>
+          <p className={s.hint}><Trans i18nKey="studio.funding.admin.inHouseHint" components={{ link: <Link className="underline" to="/studio?action=users" /> }} /></p>
         ) : <input
           key={target}
           name="identifier"
           className={s.input}
           required
-          aria-label="Recipient ID"
-          placeholder="User ID, evaluation ID or team name"
+          aria-label={t("studio.funding.admin.recipient")}
+          placeholder={t("studio.funding.admin.recipientPlaceholder")}
         />}
         {target === "team" && <label className={s.label}>
-          Team member IDs (team grants only, replaces the full list)
+          {t("studio.funding.admin.members")}
           <textarea className={s.input} name="members" rows={2} />
         </label>}
-        {data.teams?.map((t) => (
-          <p key={t.name} className={s.hint}>
-            {t.name} · {t.credits} battles · {money(t.usd)} ·{" "}
-            {t.members?.join(", ")}
+        {data.teams?.map((team) => (
+          <p key={team.name} className={s.hint}>
+            {t("studio.funding.teamBalance", { name: team.name, count: team.credits, usd: money(team.usd) })} ·{" "}
+            {team.members?.join(", ")}
           </p>
         ))}
         <label className={s.label}>
-          Additional battles
+          {t("studio.funding.admin.additionalBattles")}
           <input
             name="credits"
             className={s.input}
@@ -566,7 +569,7 @@ export function FundingAdmin() {
           />
         </label>
         <label className={s.label}>
-          Additional USD (evaluation or team)
+          {t("studio.funding.admin.additionalUsd")}
           <input
             name="usd"
             className={s.input}
@@ -576,16 +579,15 @@ export function FundingAdmin() {
           />
         </label>
         <button disabled={grant.save.isPending} className={s.secondary}>
-          Apply grant
+          {t("studio.funding.admin.applyGrant")}
         </button>
         {grant.feedback}
       </form>
       {(data.uncertain.length > 0 || !!data.predictions?.length) && (
         <section className={s.card}>
-          <h2 className="font-semibold">Billing review</h2>
+          <h2 className="font-semibold">{t("studio.funding.admin.billingTitle")}</h2>
           <p className={s.hint}>
-            Verify the total with the provider. Zero releases the battle credit.
-            This decision is final.
+            {t("studio.funding.admin.billingHint")}
           </p>
           {[...data.uncertain, ...(data.predictions ?? [])].map((id) => (
             <form
@@ -606,7 +608,7 @@ export function FundingAdmin() {
               }}
             >
               <label className={s.label}>
-                Confirmed USD for {id}
+                {t("studio.funding.admin.confirmedUsd", { id })}
                 <input
                   className={s.input}
                   type="number"
@@ -617,7 +619,7 @@ export function FundingAdmin() {
                 />
               </label>
               <button className={s.secondary} disabled={review.save.isPending}>
-                Settle charge
+                {t("studio.funding.admin.settle")}
               </button>
             </form>
           ))}

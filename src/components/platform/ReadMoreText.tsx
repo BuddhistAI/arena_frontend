@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 // A card's description, cut to two lines so long ones do not make the card
 // taller. "Read more" appears only when there is more text to show.
 export function ReadMoreText({ text, className = "" }: { text: string; className?: string }) {
+  const { t } = useTranslation();
   const id = useId();
   const paragraph = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -38,7 +40,7 @@ export function ReadMoreText({ text, className = "" }: { text: string; className
           onClick={() => setExpanded(!expanded)}
           className="mt-1 rounded text-sm font-medium text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
         >
-          {expanded ? "Read less" : "Read more"}
+          {expanded ? t("platform.readMore.less") : t("platform.readMore.more")}
         </button>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { hashKey, useQuery } from "@tanstack/react-query";
 import { useAuth } from "../auth/use-auth-hook";
+import i18n from "i18next";
 import { platformApi } from "../api/platform";
 import type {
   Evaluation,
@@ -17,7 +18,7 @@ function useViewer() {
     ready: !isLoading && (!isAuthenticated || Boolean(currentUser?.id)),
     prepare: async () => {
       if (isAuthenticated && !(await getToken()))
-        throw new Error("Your session has expired. Please sign in again.");
+        throw new Error(i18n.t("platform.state.sessionExpired"));
     },
   };
 }

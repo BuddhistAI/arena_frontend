@@ -98,15 +98,15 @@ const TextBlock = ({
 };
 
 const UsageLine = ({ usage }: { usage: ArenaUsage | null }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (usage === null) {
     return <p className="text-xs text-neutral-500">{t("arenaBattles.noUsage")}</p>;
   }
   return (
     <p className="text-xs text-neutral-500 dark:text-neutral-400">
       {t("arenaBattles.usage", {
-        prompt: usage.prompt_tokens.toLocaleString(),
-        completion: usage.completion_tokens.toLocaleString(),
+        prompt: usage.prompt_tokens.toLocaleString(i18n.language),
+        completion: usage.completion_tokens.toLocaleString(i18n.language),
         cost: Number(usage.cost_usd).toFixed(4),
       })}
       <br />

@@ -1,3 +1,4 @@
+import "../i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { render, screen, waitFor, within } from "@testing-library/react";

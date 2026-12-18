@@ -111,7 +111,7 @@ export const PromptFields = ({
   return (
     <div>
       <label htmlFor="promptText" className={labelClass}>
-        Optional prompt
+        {t("ui.submissionFields.optionalPrompt")}
       </label>
       <textarea
         id="promptText"
@@ -199,10 +199,10 @@ export const PreferredModelAndLicenseFields = ({
     <>
       {showRecommendation && <div>
         <label htmlFor="preferredModel" className={labelClass}>
-          Preferred model (optional)
+          {t("ui.submissionFields.preferredModel")}
         </label>
         <ModelCombobox id="preferredModel" models={suggestions} value={preferredModel} onChange={onPreferredModelChange}/>
-        <p className={hintClass}>Recommend a model for future use. This does not change the execution model.</p>
+        <p className={hintClass}>{t("ui.submissionFields.preferredModelHint")}</p>
         <FieldErrors errors={errorsFor("preferred_model")} />
       </div>}
 

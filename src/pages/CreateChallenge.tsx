@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Plus, Upload, X, Check, AlertCircle } from "lucide-react";
 import { useCurrentUser } from "../hooks/useUsers";
 import {
@@ -30,20 +32,33 @@ const labelClass =
   "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 const hintClass = "text-xs text-neutral-500 dark:text-neutral-400 mt-1";
 
-const FIELD_LABELS: Record<string, string> = {
-  title: "Title",
-  category_id: "Category",
-  scorer_name: "Scorer",
-  scorer_params: "Scorer parameters",
-  inputs_file: "Inputs",
-  ground_truth_file: "Ground Truth",
-  media_archive_file: "Media Archive",
+// i18n keys of the fields the backend names in its errors.
+const FIELD_LABEL_KEYS: Record<string, string> = {
+  title: "pages.createChallenge.fields.title",
+  category_id: "pages.createChallenge.fields.category",
+  scorer_name: "pages.createChallenge.fields.scorer",
+  scorer_params: "pages.createChallenge.fields.scorerParams",
+  inputs_file: "pages.createChallenge.fields.inputs",
+  ground_truth_file: "pages.createChallenge.fields.groundTruth",
+  media_archive_file: "pages.createChallenge.fields.mediaArchive",
 };
 
-const directionLabel = (scorer: Scorer) =>
+const directionLabel = (scorer: Scorer, t: TFunction) =>
   scorer.direction === "lower_is_better"
-    ? "lower is better"
-    : "higher is better";
+    ? t("submission.lowerIsBetter")
+    : t("submission.higherIsBetter");
+
+// One problem in the uploaded data: its field, line and id, then the message.
+const dataErrorText = (err: ChallengeDataError, t: TFunction) => {
+  const location = [
+    FIELD_LABEL_KEYS[err.field] ? t(FIELD_LABEL_KEYS[err.field]) : err.field,
+    err.line != null ? t("submission.line", { line: err.line }) : null,
+    err.id != null ? t("submission.inputId", { id: err.id }) : null,
+  ]
+    .filter(Boolean)
+    .join(t("pages.createChallenge.listSeparator"));
+  return t("pages.createChallenge.dataError", { location, message: err.message });
+};
 
 const parameterEntries = (scorer?: Scorer) =>
   Object.entries(scorer?.parameter_schema.properties ?? {});
@@ -96,7 +111,9 @@ interface FileFieldProps {
   onChange: (file: File | undefined) => void;
 }
 
-const FileField = ({ id, label, hint, accept, file, onChange }: FileFieldProps) => (
+const FileField = ({ id, label, hint, accept, file, onChange }: FileFieldProps) => {
+  const { t } = useTranslation();
+  return (
   <div>
     <label htmlFor={id} className={labelClass}>
       {label}
@@ -110,14 +127,14 @@ const FileField = ({ id, label, hint, accept, file, onChange }: FileFieldProps) 
               {file.name}
             </p>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              {(file.size / 1024 / 1024).toFixed(2)} MB
+              {t("pages.createChallenge.fileSizeMb", { size: (file.size / 1024 / 1024).toFixed(2) })}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onChange(undefined)}
-          aria-label={`Remove ${label}`}
+          aria-label={t("pages.createChallenge.removeFile", { label })}
           className="p-1 text-red-600 hover:text-red-700 transition-colors"
         >
           <X className="w-4 h-4" />
@@ -135,16 +152,18 @@ const FileField = ({ id, label, hint, accept, file, onChange }: FileFieldProps) 
         <label htmlFor={id} className="cursor-pointer flex flex-col items-center">
           <Upload className="w-7 h-7 text-neutral-400 mb-2" />
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Click to upload
+            {t("pages.createChallenge.clickToUpload")}
           </p>
         </label>
       </div>
     )}
     <p className={hintClass}>{hint}</p>
   </div>
-);
+  );
+};
 
 const CreateChallenge = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: currentUserData } = useCurrentUser();
   const { data: categoriesData, isLoading: categoriesLoading } =
@@ -188,16 +207,16 @@ const CreateChallenge = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
           <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            Access Denied
+            {t("arena.accessDenied")}
           </h1>
           <p className="text-red-700 dark:text-red-300">
-            You need admin privileges to create challenges.
+            {t("pages.createChallenge.accessDeniedDesc")}
           </p>
           <button
             onClick={() => navigate("/")}
             className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
-            Go Back to Home
+            {t("pages.createChallenge.goHome")}
           </button>
         </div>
       </div>
@@ -252,7 +271,7 @@ const CreateChallenge = () => {
       setCategoryError(
         error instanceof Error
           ? error.message
-          : "Failed to create category. Please try again."
+          : t("pages.createChallenge.categoryFailed")
       );
       console.error("Failed to create category:", error);
     }
@@ -269,9 +288,7 @@ const CreateChallenge = () => {
       !inputsFile ||
       !groundTruthFile
     ) {
-      setChallengeError(
-        "Please fill in all required fields: title, category, description, scorer, Inputs and Ground Truth."
-      );
+      setChallengeError(t("pages.createChallenge.requiredFields"));
       return;
     }
 
@@ -295,7 +312,7 @@ const CreateChallenge = () => {
         setChallengeError(
           error instanceof Error
             ? error.message
-            : "Failed to create challenge. Please try again."
+            : t("pages.createChallenge.createFailed")
         );
       }
       console.error("Failed to create challenge:", error);
@@ -322,12 +339,10 @@ const CreateChallenge = () => {
       <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-            Create New Challenge
+            {t("challenges.createNew")}
           </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
-            Upload the Inputs participants run inference on and the private
-            Ground Truth, and pick the Scorer that ranks every submission. A
-            public GitHub repo is created for the challenge.
+            {t("pages.createChallenge.subtitle")}
           </p>
         </div>
 
@@ -335,7 +350,7 @@ const CreateChallenge = () => {
           {/* Title */}
           <div>
             <label htmlFor="title" className={labelClass}>
-              Challenge Title *
+              {t("pages.createChallenge.titleLabel")} *
             </label>
             <input
               type="text"
@@ -344,19 +359,18 @@ const CreateChallenge = () => {
               value={details.title}
               onChange={handleDetailChange}
               className={inputClass}
-              placeholder="Enter challenge title"
+              placeholder={t("pages.createChallenge.titlePlaceholder")}
               required
             />
             <p className={hintClass}>
-              Also names the challenge's GitHub repo, which keeps its name if
-              the title changes later.
+              {t("pages.createChallenge.titleHint")}
             </p>
           </div>
 
           {/* Category */}
           <div>
             <label htmlFor="category_id" className={labelClass}>
-              Category *
+              {t("pages.createChallenge.fields.category")} *
             </label>
             <div className="flex space-x-2">
               <select
@@ -367,7 +381,7 @@ const CreateChallenge = () => {
                 className={`flex-1 ${inputClass}`}
                 required
               >
-                <option value="">Select a category</option>
+                <option value="">{t("pages.createChallenge.selectCategory")}</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -377,7 +391,7 @@ const CreateChallenge = () => {
               <button
                 type="button"
                 onClick={() => setShowNewCategoryForm(!showNewCategoryForm)}
-                aria-label="Add a category"
+                aria-label={t("pages.createChallenge.addCategory")}
                 className="px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-500 transition-colors flex items-center"
               >
                 <Plus className="w-4 h-4" />
@@ -394,7 +408,7 @@ const CreateChallenge = () => {
                       setNewCategoryName(e.target.value);
                       if (categoryError) setCategoryError("");
                     }}
-                    placeholder="New category name"
+                    placeholder={t("pages.createChallenge.newCategoryPlaceholder")}
                     className="flex-1 px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <button
@@ -404,6 +418,7 @@ const CreateChallenge = () => {
                       createCategoryMutation.isPending ||
                       !newCategoryName.trim()
                     }
+                    aria-label={t("pages.createChallenge.saveCategory")}
                     className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-neutral-400 transition-colors flex items-center"
                   >
                     {createCategoryMutation.isPending ? (
@@ -418,6 +433,7 @@ const CreateChallenge = () => {
                       setShowNewCategoryForm(false);
                       setNewCategoryName("");
                     }}
+                    aria-label={t("common.cancel")}
                     className="px-3 py-2 bg-neutral-600 text-white rounded-lg hover:bg-neutral-700 transition-colors flex items-center"
                   >
                     <X className="w-4 h-4" />
@@ -438,7 +454,7 @@ const CreateChallenge = () => {
           {/* Image URI */}
           <div>
             <label htmlFor="image_uri" className={labelClass}>
-              Challenge Image URL
+              {t("pages.createChallenge.imageUrl")}
             </label>
             <input
               type="url"
@@ -454,7 +470,7 @@ const CreateChallenge = () => {
           {/* Description */}
           <div>
             <label htmlFor="description" className={labelClass}>
-              Description *
+              {t("challenges.description")} *
             </label>
             <textarea
               id="description"
@@ -463,7 +479,7 @@ const CreateChallenge = () => {
               onChange={handleDetailChange}
               rows={4}
               className={inputClass}
-              placeholder="Describe the challenge objectives and rules"
+              placeholder={t("pages.createChallenge.descriptionPlaceholder")}
               required
             />
           </div>
@@ -471,7 +487,7 @@ const CreateChallenge = () => {
           {/* Status */}
           <div>
             <label htmlFor="status" className={labelClass}>
-              Status *
+              {t("challenges.status")} *
             </label>
             <select
               id="status"
@@ -481,27 +497,29 @@ const CreateChallenge = () => {
               className={inputClass}
               required
             >
-              <option value="active">Active</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="completed">Completed</option>
+              <option value="active">{t("pages.challengeStatus.active")}</option>
+              <option value="upcoming">{t("pages.challengeStatus.upcoming")}</option>
+              <option value="completed">{t("pages.challengeStatus.completed")}</option>
             </select>
           </div>
 
           {/* Scorer */}
           <fieldset className="space-y-4 pt-6 border-t border-neutral-200 dark:border-neutral-700">
             <legend className="text-lg font-semibold text-neutral-700 dark:text-neutral-100">
-              Scoring
+              {t("pages.createChallenge.scoring")}
             </legend>
             <div>
               <label htmlFor="scorer_name" className={labelClass}>
-                Scorer *
+                {t("pages.createChallenge.fields.scorer")} *
               </label>
               {scorersError ? (
                 <p className="text-sm text-red-700 dark:text-red-400">
-                  Could not load scorers:{" "}
-                  {scorersError instanceof Error
-                    ? scorersError.message
-                    : "unknown error"}
+                  {t("pages.createChallenge.scorersFailed", {
+                    error:
+                      scorersError instanceof Error
+                        ? scorersError.message
+                        : t("pages.createChallenge.unknownError"),
+                  })}
                 </p>
               ) : (
                 <select
@@ -511,17 +529,16 @@ const CreateChallenge = () => {
                   className={inputClass}
                   required
                 >
-                  <option value="">Select a scorer</option>
+                  <option value="">{t("pages.createChallenge.selectScorer")}</option>
                   {scorers.map((s) => (
                     <option key={s.name} value={s.name}>
-                      {s.label} ({directionLabel(s)})
+                      {t("pages.createChallenge.scorerOption", { label: s.label, direction: directionLabel(s, t) })}
                     </option>
                   ))}
                 </select>
               )}
               <p className={hintClass}>
-                Locked once the first submission arrives. Until then you can
-                change it.
+                {t("pages.createChallenge.scorerHint")}
               </p>
             </div>
 
@@ -577,7 +594,7 @@ const CreateChallenge = () => {
                   <p className={hintClass}>
                     {param.description}
                     {param.default !== undefined &&
-                      ` Default: ${String(param.default)}.`}
+                      ` ${t("pages.createChallenge.paramDefault", { value: String(param.default) })}`}
                   </p>
                 )}
               </div>
@@ -587,28 +604,28 @@ const CreateChallenge = () => {
           {/* Data */}
           <fieldset className="space-y-4 pt-6 border-t border-neutral-200 dark:border-neutral-700">
             <legend className="text-lg font-semibold text-neutral-700 dark:text-neutral-100">
-              Data
+              {t("pages.createChallenge.data")}
             </legend>
             <FileField
               id="inputs_file"
-              label="Inputs (JSONL) *"
-              hint={`Public. One {"id", "input"} object per line. For images or audio, add "media" with the file's path inside the Media Archive.`}
+              label={`${t("pages.createChallenge.inputsLabel")} *`}
+              hint={t("pages.createChallenge.inputsHint")}
               accept=".jsonl,application/jsonl,application/x-ndjson"
               file={inputsFile}
               onChange={withClear(setInputsFile)}
             />
             <FileField
               id="ground_truth_file"
-              label="Ground Truth (JSONL) *"
-              hint='Private, never published. One {"id", "reference"} object per line, with exactly the same ids as the Inputs. The reference shape depends on the scorer (text for CER and WER, a list of spans for span F1).'
+              label={`${t("pages.createChallenge.groundTruthLabel")} *`}
+              hint={t("pages.createChallenge.groundTruthHint")}
               accept=".jsonl,application/jsonl,application/x-ndjson"
               file={groundTruthFile}
               onChange={withClear(setGroundTruthFile)}
             />
             <FileField
               id="media_archive_file"
-              label="Media Archive (zip, optional)"
-              hint="Public. Images or audio the Inputs point to, for OCR and speech challenges. Up to 2 GB."
+              label={t("pages.createChallenge.mediaArchiveLabel")}
+              hint={t("pages.createChallenge.mediaArchiveHint")}
               accept=".zip,application/zip"
               file={mediaArchiveFile}
               onChange={withClear(setMediaArchiveFile)}
@@ -630,13 +647,7 @@ const CreateChallenge = () => {
               {dataErrors.length > 0 && (
                 <ul className="mt-3 ml-7 space-y-1 list-disc text-sm text-red-800 dark:text-red-400">
                   {dataErrors.map((err, index) => (
-                    <li key={index}>
-                      <span className="font-medium">
-                        {FIELD_LABELS[err.field] ?? err.field}
-                      </span>
-                      {err.line != null && `, line ${err.line}`}
-                      {err.id != null && `, id "${err.id}"`}: {err.message}
-                    </li>
+                    <li key={index}>{dataErrorText(err, t)}</li>
                   ))}
                 </ul>
               )}
@@ -650,7 +661,7 @@ const CreateChallenge = () => {
               onClick={() => navigate("/")}
               className="px-6 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
@@ -662,8 +673,8 @@ const CreateChallenge = () => {
               )}
               <span>
                 {createChallengeMutation.isPending
-                  ? "Creating..."
-                  : "Create Challenge"}
+                  ? t("pages.createChallenge.creating")
+                  : t("navigation.createChallenge")}
               </span>
             </button>
           </div>

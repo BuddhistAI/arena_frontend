@@ -101,6 +101,7 @@ const UsernameField = ({ current }: { current: string }) => {
 };
 
 const Settings = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuth0();
   const { data: currentUserResponse } = useCurrentUser();
   const username = currentUserResponse?.data?.username;
@@ -124,10 +125,10 @@ const Settings = () => {
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100 mb-2 flex items-center">
               <SettingsIcon className="w-8 h-8 mr-3" />
-              Settings
+              {t("settings.title")}
             </h1>
             <p className="text-neutral-600 dark:text-neutral-400">
-              Manage your account preferences and settings.
+              {t("pages.settings.subtitle")}
             </p>
           </div>
 
@@ -137,7 +138,7 @@ const Settings = () => {
               <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-600">
                 <h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 flex items-center">
                   <User className="w-5 h-5 mr-2" />
-                  Profile Settings
+                  {t("pages.settings.profileSection")}
                 </h2>
               </div>
               <div className="p-6 space-y-6">
@@ -150,7 +151,7 @@ const Settings = () => {
                       htmlFor="displayName"
                       className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
                     >
-                      Display Name
+                      {t("pages.settings.displayName")}
                     </label>
                     <input
                     disabled
@@ -158,7 +159,7 @@ const Settings = () => {
                       type="text"
                       defaultValue={user?.name || ""}
                       className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 bg-neutral-50 dark:bg-neutral-700 text-neutral-500 dark:text-neutral-400 cursor-not-allowed rounded-md focus:outline-none focus:ring-0 focus:border-transparent"
-                      placeholder="Your display name"
+                      placeholder={t("pages.settings.displayNamePlaceholder")}
                     />
                   </div>
 
@@ -167,7 +168,7 @@ const Settings = () => {
                       htmlFor="emailAddress"
                       className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
                     >
-                      Email Address
+                      {t("pages.settings.emailAddress")}
                     </label>
                     <input
                       id="emailAddress"
@@ -188,7 +189,7 @@ const Settings = () => {
               <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-600">
                 <h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 flex items-center">
                   <Bell className="w-5 h-5 mr-2" />
-                  Notification Preferences (Coming soon)
+                  {t("pages.settings.notificationsSection")}
                 </h2>
               </div>
               <div className="p-6 space-y-4">
@@ -198,10 +199,10 @@ const Settings = () => {
                       htmlFor="emailNotifications"
                       className="text-sm font-medium text-neutral-700 dark:text-neutral-100 "
                     >
-                      Email Notifications 
+                      {t("pages.settings.emailNotifications")}
                     </label>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      Receive notifications about your submissions and rankings
+                      {t("pages.settings.emailNotificationsHint")}
                     </p>
                   </div>
                   <input
@@ -220,11 +221,10 @@ const Settings = () => {
                       htmlFor="weeklyDigest"
                       className="text-sm font-medium text-neutral-700 dark:text-neutral-100"
                     >
-                      Weekly Digest
+                      {t("pages.settings.weeklyDigest")}
                     </label>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      Get a weekly summary of new challenges and leaderboard
-                      updates
+                      {t("pages.settings.weeklyDigestHint")}
                     </p>
                   </div>
                   <input
@@ -243,10 +243,10 @@ const Settings = () => {
                       htmlFor="newChallengeAlerts"
                       className="text-sm font-medium text-neutral-700 dark:text-neutral-100"
                     >
-                      New Challenge Alerts
+                      {t("pages.settings.newChallengeAlerts")}
                     </label>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      Be notified when new challenges are published
+                      {t("pages.settings.newChallengeAlertsHint")}
                     </p>
                   </div>
                   <input
@@ -266,7 +266,7 @@ const Settings = () => {
               <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-600">
                 <h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 flex items-center">
                   <Shield className="w-5 h-5 mr-2" />
-                  Account Security
+                  {t("pages.settings.securitySection")}
                 </h2>
               </div>
               <div className="p-6 space-y-4">
@@ -275,10 +275,10 @@ const Settings = () => {
                 <div className="flex items-center justify-between p-4  rounded-lg " >
                   <div>
                     <p className="text-sm font-medium text-red-900 dark:text-red-400">
-                      Sign Out
+                      {t("auth.signOut")}
                     </p>
                     <p className="text-xs text-red-600 dark:text-red-400">
-                      Sign out of your account on this device
+                      {t("pages.settings.signOutHint")}
                     </p>
                   </div>
                   <button
@@ -286,7 +286,7 @@ const Settings = () => {
                     className="flex items-center px-4 py-2 text-sm text-red-600 dark:text-red-400 border border-red-600 dark:border-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 dark:bg-red-900/20 transition-colors duration-200"
                   >
                     <LogOut className="w-4 h-4 mr-2" />
-                    Sign Out
+                    {t("auth.signOut")}
                   </button>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 // API Base URL
 import { API_BASE_URL } from "./base";
+import i18n from "i18next";
 
 // Types for tools API
 export interface Tool {
@@ -33,7 +34,7 @@ export async function getTools(): Promise<ToolsResponse> {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
     }
 
     const data: ToolsResponse = await response.json();
@@ -41,7 +42,7 @@ export async function getTools(): Promise<ToolsResponse> {
   } catch (error) {
     console.error("Error fetching tools:", error);
     throw new Error(
-      error instanceof Error ? error.message : "Failed to fetch tools"
+      error instanceof Error ? error.message : i18n.t("pages.errors.fetchTools")
     );
   }
 }

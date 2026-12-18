@@ -44,15 +44,13 @@ const ChallengeLeaderboardCard = ({
   const { success } = useToast();
   const { data: leaderboard, isLoading, error } = useLeaderboard(challenge.id);
 
-  const title = challenge.title || challenge.name || "Challenge";
+  const title = challenge.title || challenge.name || t("pages.leaderboard.challengeFallback");
   const scorer = leaderboard?.scorer;
   const rows = (leaderboard?.rows || []).slice(0, PREVIEW_ROWS);
 
   const handleDeleteSubmission = async (submissionId: string) => {
     if (
-      window.confirm(
-        "Are you sure you want to delete this submission? This action cannot be undone."
-      )
+      window.confirm(t("leaderboards.confirmDelete"))
     ) {
       try {
         await deleteSubmissionMutation.mutateAsync({
@@ -60,13 +58,13 @@ const ChallengeLeaderboardCard = ({
           challengeId: challenge.id,
         });
         success(
-          "Submission deleted successfully! ✅",
-          "The submission has been removed from the leaderboard.",
+          t("leaderboards.submissionDeleted"),
+          t("leaderboards.submissionDeletedDesc"),
           4000
         );
       } catch (error) {
         console.error("Failed to delete submission:", error);
-        alert("Failed to delete submission. Please try again.");
+        alert(t("leaderboards.failedToDelete"));
       }
     }
   };
@@ -98,7 +96,7 @@ const ChallengeLeaderboardCard = ({
                       ? "bg-white dark:bg-neutral-700 dark:text-neutral-100 shadow-sm"
                       : "dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                   }`}
-                  title="Table view"
+                  title={t("leaderboards.tableView")}
                 >
                   <Table className="w-3 h-3" />
                 </button>
@@ -109,7 +107,7 @@ const ChallengeLeaderboardCard = ({
                       ? "bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 shadow-sm"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                   }`}
-                  title="Chart view"
+                  title={t("leaderboards.chartView")}
                 >
                   <BarChart3 className="w-3 h-3" />
                 </button>
@@ -133,7 +131,7 @@ const ChallengeLeaderboardCard = ({
 
       {!isLoading && (error || !scorer) && (
         <p className="text-center py-8 text-xs text-red-600 dark:text-red-400">
-          Failed to load leaderboard data.
+          {t("pages.leaderboard.loadFailedShort")}
         </p>
       )}
 
@@ -141,16 +139,16 @@ const ChallengeLeaderboardCard = ({
         <div className="text-center py-8">
           <Trophy className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto mb-2" />
           <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-100 mb-1">
-            No submissions yet
+            {t("leaderboards.noSubmissionsYet")}
           </h3>
           <p className="text-xs text-neutral-600 dark:text-neutral-400 mb-3">
-            Be the first to submit!
+            {t("leaderboards.beFirstToSubmit")}
           </p>
           <Link
             to={`/submit/${challenge.id}`}
             className="inline-flex items-center px-3 py-1.5 bg-primary-600 text-white text-xs rounded hover:bg-primary-700 transition-colors duration-200"
           >
-            Submit Results
+            {t("leaderboards.submitResults")}
           </Link>
         </div>
       )}
@@ -164,13 +162,13 @@ const ChallengeLeaderboardCard = ({
                   #
                 </th>
                 <th className="px-3 py-2 text-left text-xs font-medium dark:text-neutral-400 uppercase tracking-wider">
-                  Type
+                  {t("pages.leaderboard.columns.type")}
                 </th>
                 <th className="px-3 py-2 text-left text-xs font-medium dark:text-neutral-400 uppercase tracking-wider">
-                  Name
+                  {t("pages.leaderboard.columns.name")}
                 </th>
                 <th className="px-3 py-2 text-left text-xs font-medium dark:text-neutral-400 uppercase tracking-wider">
-                  Submitter
+                  {t("pages.leaderboard.columns.submitter")}
                 </th>
                 <th className="px-3 py-2 text-left text-xs font-medium dark:text-neutral-400 uppercase tracking-wider">
                   {scorer.label}
@@ -195,7 +193,7 @@ const ChallengeLeaderboardCard = ({
                         onClick={() => handleDeleteSubmission(row.submission_id)}
                         disabled={deleteSubmissionMutation.isPending}
                         className="inline-flex items-center px-1 py-1 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                        title="Delete submission"
+                        title={t("leaderboards.deleteSubmission")}
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -216,7 +214,7 @@ const ChallengeLeaderboardCard = ({
         to={`/leaderboard/${challenge.id}`}
         className="w-full flex items-center bottom-0 absolute justify-center bg-neutral-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 dark:bg-neutral-700 p-3 text-center text-neutral-500 dark:text-neutral-200"
       >
-        View all
+        {t("leaderboards.viewAll")}
       </Link>
     </div>
   );
@@ -246,7 +244,7 @@ const Leaderboards = () => {
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-              Loading leaderboards...
+              {t("leaderboards.loadingLeaderboards")}
             </p>
           </div>
         </div>
@@ -261,10 +259,10 @@ const Leaderboards = () => {
           <div className="text-center">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                Error Loading Leaderboards
+                {t("leaderboards.errorLoadingLeaderboards")}
               </h2>
               <p className="text-red-600 dark:text-red-400">
-                Failed to load leaderboard data. Please try again later.
+                {t("leaderboards.failedToLoadLeaderboards")}
               </p>
             </div>
           </div>
@@ -295,8 +293,8 @@ const Leaderboards = () => {
                 onChange={(e) => setLeaderboardType(e.target.value as "arena" | "challenges")}
                 className="px-4 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-medium text-neutral-900 dark:text-neutral-100  focus:border-transparent transition-colors duration-200"
               >
-                <option value="arena">Arena</option>
-                <option value="challenges">Challenges</option>
+                <option value="arena">{t("leaderboards.arena")}</option>
+                <option value="challenges">{t("pages.leaderboard.challengesOption")}</option>
               </select>
             </div>
           </div>
@@ -335,10 +333,10 @@ const Leaderboards = () => {
           <div className="text-center py-12">
             <Trophy className="w-16 h-16 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-neutral-700 dark:text-neutral-100 mb-2">
-              No leaderboards available
+              {t("leaderboards.noLeaderboardsAvailable")}
             </h3>
             <p className="text-neutral-600 dark:text-neutral-400">
-              Check back later when challenges have submissions.
+              {t("leaderboards.checkBackLater")}
             </p>
           </div>
         )}
@@ -354,7 +352,7 @@ const Leaderboards = () => {
               setActiveShareModal(null);
             }
           }}
-          aria-label="Close share modal"
+          aria-label={t("pages.leaderboard.closeShare")}
         >
           <div 
             onClick={(e) => e.stopPropagation()}
@@ -363,7 +361,7 @@ const Leaderboards = () => {
             <ShareButton
               challengeId={activeShareModal}
               challengeTitle={
-                challenges.find((c) => c.id === activeShareModal)?.title || "Challenge"
+                challenges.find((c) => c.id === activeShareModal)?.title || t("pages.leaderboard.challengeFallback")
               }
               autoOpen={true}
               onClose={() => setActiveShareModal(null)}

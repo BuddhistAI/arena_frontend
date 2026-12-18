@@ -3,6 +3,7 @@ import {
   Menu,
   Share2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface LeaderboardActionsMenuProps {
   challengeId: string;
@@ -13,6 +14,7 @@ interface LeaderboardActionsMenuProps {
 const LeaderboardActionsMenu: React.FC<LeaderboardActionsMenuProps> = ({
   onShare,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +38,7 @@ const LeaderboardActionsMenu: React.FC<LeaderboardActionsMenuProps> = ({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="p-1.5 text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-md transition-colors duration-200"
-        title="Actions menu"
+        title={t("ui.leaderboardMenu.actions")}
       >
         <Menu className="w-4 h-4" />
       </button>
@@ -54,7 +56,7 @@ const LeaderboardActionsMenu: React.FC<LeaderboardActionsMenuProps> = ({
               className="w-full px-4 py-2 text-left text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700 flex items-center transition-colors duration-200"
             >
               <Share2 className="w-4 h-4 mr-3" />
-              Share Leaderboard
+              {t("ui.leaderboardMenu.share")}
             </button>
 
       

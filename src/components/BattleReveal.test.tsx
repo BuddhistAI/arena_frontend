@@ -1,9 +1,9 @@
+import "../i18n";
 import {render, screen} from "@testing-library/react";
-import {expect, it, vi} from "vitest";
+import {expect, it} from "vitest";
 import BattleReveal from "./BattleReveal";
 import type {Battle} from "../types/battle";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (s:string) => s }) }));
 
 it("withholds configuration metadata until the vote, even with populated sides", () => {
   const battle = { status: "ready", model_a: {id:"cfg-a",display_name:"A",

@@ -1,0 +1,68 @@
+{
+  "title": "支援評估",
+  "offerSupport": "提供推論支援",
+  "closeForm": "關閉表單",
+  "signInAction": "提供支援",
+  "form": {
+    "title": "提供推論支援",
+    "intro": "告訴我們你想貢獻什麼。這只會記錄你的意向和聯絡資料，不會收取任何款項。",
+    "successMonthly": "已記錄每月 {{amount}} 的支援意向。未收取任何款項。你的聯絡資料已儲存，以便後續聯繫。",
+    "successOnce": "已記錄一次性 {{amount}} 的支援意向。未收取任何款項。你的聯絡資料已儲存，以便後續聯繫。",
+    "reference": "參考編號：{{id}}",
+    "amount": "金額（美元）",
+    "frequency": "頻率",
+    "monthly": "每月",
+    "once": "一次性",
+    "focus": "你想支援哪方面？",
+    "focusOptions": {
+      "general": "一般評估基金",
+      "translation": "翻譯評估",
+      "buddhistKnowledge": "佛學知識評估",
+      "ocr": "OCR 與轉寫評估",
+      "specific": "特定的評估或語言"
+    },
+    "contact": "聯絡電子郵件",
+    "contactHint": "平台管理員可見，不會公開。",
+    "note": "機構或其他詳細資料（選填）",
+    "notePlaceholder": "你的機構、偏好的語言，或你想支援的評估",
+    "submit": "記錄貢獻意向"
+  },
+  "budgetForm": {
+    "summary": "更新回報的預算",
+    "intro": "記錄來自資助帳戶或經核實對帳單的餘額。贊助承諾和貢獻意向不應計為可用資金。",
+    "remaining": "剩餘額度（美元）",
+    "spent": "本期已用（美元，選填）",
+    "reset": "下次重設（選填）",
+    "source": "回報來源",
+    "sourceHint": "公開的參考資料，或對經核實對帳單的簡短說明。請勿包含憑證或私人帳戶資料。",
+    "sourcePlaceholder": "帳戶對帳單核對於…",
+    "saved": "回報的預算已更新。",
+    "submit": "儲存回報的餘額"
+  },
+  "budget": {
+    "title": "回報的推論預算",
+    "updated": "更新於 {{date}}",
+    "available": "可用餘額",
+    "notReported": "未回報",
+    "spent": "本期已用",
+    "previousReset": "上次額度重設",
+    "nextReset": "下次額度重設",
+    "expired": "上一份回報已過期。",
+    "excludesPledges": "不包括認捐和待處理的貢獻。",
+    "source": "來源：{{source}}",
+    "sourceLink": "來源：<link>檢視回報來源</link>",
+    "fundingPartner": "透過我們的資助夥伴貢獻"
+  },
+  "partners": {
+    "title": "我們的合作夥伴",
+    "intro": "每月承諾與可用餘額分開計算。",
+    "perMonth": "每月 {{amount}}",
+    "noAmount": "尚未指定推論金額。"
+  },
+  "expertise": {
+    "title": "貢獻你的專業知識",
+    "intro": "分享一個問題、測試一項技能或比較回答。",
+    "openStudio": "開啟工作室",
+    "vote": "參與投票"
+  }
+}

@@ -1,4 +1,4 @@
-import type { TFunction } from "i18next";
+import i18n, { type TFunction } from "i18next";
 import type { ArenaChallenge, ArenaWording, PromptSource, SkillPreview } from "../types/arenaChallenge";
 import { getLanguageName } from "./const";
 
@@ -24,11 +24,11 @@ export const arenaChallengeSummary = (
   return `${t("arena.questionAnswer", { context: wording })} · ${languages}`;
 };
 
-// A backend time in the user's locale. The backend sends UTC times without
+// A backend time in the UI language. The backend sends UTC times without
 // a zone suffix; pass `{ ..., timeZone: "UTC" }` to show the UTC date.
 export const formatUtc = (utc: string, options?: Intl.DateTimeFormatOptions) =>
   new Date(/[zZ]|[+-]\d\d:\d\d$/.test(utc) ? utc : `${utc}Z`).toLocaleString(
-    undefined,
+    i18n.language || undefined,
     options
   );
 

@@ -7,6 +7,7 @@ import {
   LogIn,
   X,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/use-auth-hook";
 import { formStyles } from "./formUtils";
@@ -84,15 +85,31 @@ export function SubmitButton({
   );
 }
 
-export function SignInNotice({ action = "contribute" }: { action?: string }) {
+// The actions callers name, as keys of studioSetup.signIn.
+const SIGN_IN_ACTIONS: Record<string, string> = {
+  contribute: "contribute",
+  "offer support": "offerSupport",
+  "create an evaluation": "createEvaluation",
+  "compare your Claude": "comparePersonal",
+  "share a workflow": "shareWorkflow",
+  "suggest a resource": "suggestResource",
+};
+
+/** `action` is a phrase already translated into the UI language, put into
+ *  "Sign in to {{action}}" (studioSetup.signIn.other); the English phrases of
+ *  SIGN_IN_ACTIONS get a whole translated heading instead. `title`, if
+ *  given, is the whole heading, already translated. */
+export function SignInNotice({ action = "contribute", title }: { action?: string; title?: string }) {
   const { login } = useAuth();
+  const { t } = useTranslation();
+  const known = Object.hasOwn(SIGN_IN_ACTIONS, action) ? SIGN_IN_ACTIONS[action] : null;
   return (
     <div
       className={`${formStyles.card} flex flex-wrap items-center justify-between gap-4`}
     >
       <div>
         <h2 className="font-semibold text-neutral-900 dark:text-neutral-100">
-          Sign in to {action}
+          {title ?? (known ? t(`studioSetup.signIn.${known}`) : t("studioSetup.signIn.other", { action }))}
         </h2>
       </div>
       <button
@@ -101,7 +118,7 @@ export function SignInNotice({ action = "contribute" }: { action?: string }) {
         className={formStyles.primary}
       >
         <LogIn className="size-4" aria-hidden />
-        Sign in
+        {t("studioSetup.signIn.button")}
       </button>
     </div>
   );
@@ -114,6 +131,7 @@ export function SelectedFile({
   file: File;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 dark:border-neutral-700 dark:bg-neutral-800">
       <FileText className="size-5 shrink-0 text-neutral-500" aria-hidden />
@@ -123,14 +141,14 @@ export function SelectedFile({
         </p>
         <p className="text-xs text-neutral-500">
           {file.size < 1048576
-            ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-            : `${(file.size / 1048576).toFixed(1)} MB`}
+            ? t("studioSetup.file.kilobytes", { size: Math.max(1, Math.round(file.size / 1024)) })
+            : t("studioSetup.file.megabytes", { size: (file.size / 1048576).toFixed(1) })}
         </p>
       </div>
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${file.name}`}
+        aria-label={t("studioSetup.file.remove", { name: file.name })}
         className="rounded-md p-2 text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700"
       >
         <X className="size-4" />
@@ -140,9 +158,10 @@ export function SelectedFile({
 }
 
 export function BackToStudio() {
+  const { t } = useTranslation();
   return (
     <Link to="/studio" className={`${formStyles.quiet} -ml-3`}>
-      All my evaluations
+      {t("studioSetup.backToStudio")}
     </Link>
   );
 }

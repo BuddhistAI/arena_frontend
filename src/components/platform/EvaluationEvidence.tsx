@@ -1,6 +1,8 @@
 import { BenchmarkDatasetDownload } from "./BenchmarkDatasetDownload";
-import { caseLabel, isSegmentation } from "./platformUtils";
+import { caseKind, caseLabel, isSegmentation } from "./platformUtils";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
@@ -44,7 +46,7 @@ function useEvidence<T>(id: string, method: EvaluationMethod, runId: string | nu
   return useQuery({
     queryKey: ["platform", viewer, "evidence", id, method, runId ?? null, extra],
     queryFn: async ({signal}) => {
-      if (auth.isAuthenticated && !(await auth.getToken())) throw new Error("Please sign in again.");
+      if (auth.isAuthenticated && !(await auth.getToken())) throw new Error(i18n.t("platform.state.signInAgain"));
       const params = new URLSearchParams({method, ...(runId ? {run_id:runId} : {}), ...extra});
       return arenaRequest<T>(`/platform/evaluations/${encodeURIComponent(id)}/evidence?${params}`, {signal, cache:"no-store"}, {signedIn:auth.isAuthenticated});
     },
@@ -56,7 +58,7 @@ function useEvidence<T>(id: string, method: EvaluationMethod, runId: string | nu
 }
 function exampleText(input: unknown): string {
   if (typeof input === "string") return input;
-  if (input == null) return "No text preview available.";
+  if (input == null) return i18n.t("platform.evidence.noPreviewText");
   if (Array.isArray(input)) return input.map(exampleText).join("\n");
   if (typeof input !== "object") return String(input);
   const fields = Object.entries(input);
@@ -65,30 +67,32 @@ function exampleText(input: unknown): string {
     key !== "subset" || typeof value !== "string" || typeof domain !== "string" ||
     value.replace(/_/g, " ").toLowerCase() !== domain.toLowerCase()
   ).map(([key, value]) => {
-    if (key === "audio_len" && typeof value === "number") return `Audio length · ${value} s`;
+    if (key === "audio_len" && typeof value === "number") return i18n.t("platform.evidence.audioLength", { seconds: value });
     const label = key.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
     return `${label} · ${exampleText(value)}`;
   }).join("\n");
 }
 
 function AnswerComparison({ answers }: { answers: Detail["answers"] }) {
+  const { t } = useTranslation();
   const [left, setLeft] = useState(0);
   const [right, setRight] = useState(1);
   return <details className="mt-4">
-    <summary className="cursor-pointer font-medium">{answers.length === 1 ? "Model answer" : `Compare answers (${answers.length})`}</summary>
+    <summary className="cursor-pointer font-medium">{answers.length === 1 ? t("platform.evidence.modelAnswer") : t("platform.evidence.compareAnswers", { count: answers.length })}</summary>
     <div className="mt-3 grid gap-3 md:grid-cols-2">
       {[left, right].map((index, side) => answers[index] && <section key={side} className="min-w-0 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-        {answers.length > 2 ? <select className={s.input} aria-label={`Model ${side + 1}`} value={index}
+        {answers.length > 2 ? <select className={s.input} aria-label={t("platform.evidence.modelNumber", { number: side + 1 })} value={index}
           onChange={event => (side ? setRight : setLeft)(Number(event.target.value))}>
           {answers.map((answer, i) => <option key={i} value={i} disabled={i === (side ? left : right)}>{answer.model_id}</option>)}
         </select> : <h4 className="break-all text-sm font-medium">{answers[index].model_id}</h4>}
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{answers[index].output || "No visible answer recorded."}</p>
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{answers[index].output || t("platform.shared.noVisibleAnswer")}</p>
       </section>)}
     </div>
   </details>;
 }
 
 function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Evaluation; method:EvaluationMethod; runId?:string|null}) {
+  const { t } = useTranslation();
   // Its owner and admins see the answers of human voting at once.
   const answersVisible = method === "human" && evaluation.can_manage;
   const [expanded,setExpanded] = useState(answersVisible);
@@ -103,16 +107,18 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
       {long && !showAll ? text.split("\n").slice(0,6).join("\n").slice(0,320) + "…" : text}
     </p>
     {long && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-      {showAll ? "Show less" : "Read full input"}
+      {showAll ? t("platform.evidence.showLess") : t("platform.evidence.readFullInput")}
     </button>}
     <TranslationStatus translation={item.translation} error={detail.data?.translation_error} />
     </>}
     <div className="flex flex-wrap items-center justify-between gap-2">
       {(method === "ai" || answersVisible || item.source_title) && <button type="button" className={`${s.textButton} !px-0`} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-        {expanded ? answersVisible ? "Hide answers" : "Hide details" : method === "ai" ? "Answers and judging" : answersVisible ? "Answers" : "View source"}
+        {expanded
+          ? t(answersVisible ? "platform.evidence.hideAnswers" : "platform.evidence.hideDetails")
+          : t(method === "ai" ? "platform.evidence.answersAndJudging" : answersVisible ? "platform.evidence.answers" : "platform.evidence.viewSource")}
       </button>}
       <details className="mt-2 min-w-0 text-xs text-neutral-600 dark:text-neutral-300">
-        <summary className="cursor-pointer">Input ID</summary>
+        <summary className="cursor-pointer">{t("platform.evidence.inputId")}</summary>
         <code className="break-all">{item.id}</code>
       </details>
     </div>
@@ -120,18 +126,24 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
       <QueryState loading={detail.isLoading} error={detail.error} onRetry={()=>void detail.refetch()}>
         {detail.data && <>
           {detail.data.reference && <section className="rounded-lg bg-neutral-100 p-4 dark:bg-neutral-800">
-            <h3 className="font-semibold">Reference answer</h3>
+            <h3 className="font-semibold">{t("platform.evidence.referenceAnswer")}</h3>
             <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{detail.data.reference}</p>
-            {detail.data.translation_reviewed===false && <p className="mt-2 text-xs text-neutral-500">AI-assisted translation; specialist review pending.</p>}
+            {detail.data.translation_reviewed===false && <p className="mt-2 text-xs text-neutral-500">{t("platform.evidence.aiAssisted")}</p>}
           </section>}
-          {detail.data.source_title && <p className="mt-3 break-words text-xs text-neutral-500">Source: {detail.data.source_title}{detail.data.source_page_start != null && ` · PDF page ${detail.data.source_page_start}${detail.data.source_page_end && detail.data.source_page_end!==detail.data.source_page_start ? "–"+detail.data.source_page_end : ""}`}</p>}
+          {detail.data.source_title && <p className="mt-3 break-words text-xs text-neutral-500">{
+            detail.data.source_page_start == null
+              ? t("platform.evidence.source", { title: detail.data.source_title })
+              : detail.data.source_page_end && detail.data.source_page_end !== detail.data.source_page_start
+                ? t("platform.evidence.sourcePages", { title: detail.data.source_title, start: detail.data.source_page_start, end: detail.data.source_page_end })
+                : t("platform.evidence.sourcePage", { title: detail.data.source_title, page: detail.data.source_page_start })
+          }</p>}
           {detail.data.battles && <div className="mt-3"><VotedAnswers battles={detail.data.battles} count={detail.data.battle_count ?? 0} segmented={isSegmentation(evaluation.task)} /></div>}
           {detail.data.answers.length > 0 && <AnswerComparison answers={detail.data.answers} />}
           {detail.data.comparisons.length>0 && <details className="mt-4">
-            <summary className="cursor-pointer font-medium">AI judgments ({detail.data.comparisons.length})</summary>
+            <summary className="cursor-pointer font-medium">{t("platform.evidence.aiJudgments", { count: detail.data.comparisons.length })}</summary>
             <div className="mt-3 space-y-3">{detail.data.comparisons.map(c=><section key={c.id} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-              <p className="break-words text-sm font-semibold">{c.model_a} vs {c.model_b}</p>
-              <p className="mt-1 text-sm">Result: {c.result==="a" ? c.model_a : c.result==="b" ? c.model_b : c.result==="draw" ? "Tie" : c.result==="both_worst" ? "Both poor" : "Not recorded"}</p>
+              <p className="break-words text-sm font-semibold">{t("platform.shared.vs", { a: c.model_a, b: c.model_b })}</p>
+              <p className="mt-1 text-sm">{t("platform.shared.result", { outcome: c.result==="a" ? c.model_a : c.result==="b" ? c.model_b : c.result==="draw" ? t("platform.shared.tie") : c.result==="both_worst" ? t("platform.shared.bothPoor") : t("platform.shared.notRecorded") })}</p>
               {c.judgements.map((j,i)=><div key={i} className="mt-2 text-sm"><p className="break-all text-xs text-neutral-500">{j.judge_model_id}</p><p className="whitespace-pre-wrap break-words leading-6">{j.reason}</p></div>)}
             </section>)}</div>
           </details>}
@@ -148,8 +160,8 @@ function ExampleReader({ evaluation, method, runId, initial }: {
   runId?: string | null;
   initial: Evidence;
 }) {
-  const label = caseLabel(evaluation).toLowerCase();
-  const singular = label.slice(0, -1);
+  const { t } = useTranslation();
+  const kind = caseKind(evaluation);
   const [index, setIndex] = useState(0);
   const [q, setQ] = useState("");
   const [topic, setTopic] = useState("");
@@ -163,7 +175,7 @@ function ExampleReader({ evaluation, method, runId, initial }: {
   const total = data?.total ?? 0;
   return <>
     {initial.total > batchSize && <details className="text-sm">
-      <summary className="cursor-pointer py-1 font-medium">Search {label}{filtered && " · Filtered"}</summary>
+      <summary className="cursor-pointer py-1 font-medium">{t("platform.evidence.search", { context: kind })}{filtered && ` · ${t("platform.evidence.filtered")}`}</summary>
       <form className="mt-2 flex flex-wrap gap-2" onSubmit={event => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
@@ -171,21 +183,21 @@ function ExampleReader({ evaluation, method, runId, initial }: {
         setTopic(String(fields.get("topic") ?? ""));
         setIndex(0);
       }} onReset={() => { setQ(""); setTopic(""); setIndex(0); }}>
-        <input name="q" type="search" maxLength={300} aria-label={`Search ${label}`} className={`${s.input} flex-1 basis-48`} placeholder={`Search ${label}`} />
-        {initial.topics.length > 0 && <select name="topic" className={`${s.input} !w-auto max-w-full`} aria-label="Topic">
-          <option value="">All topics</option>{initial.topics.map(t => <option key={t}>{t}</option>)}
+        <input name="q" type="search" maxLength={300} aria-label={t("platform.evidence.search", { context: kind })} className={`${s.input} flex-1 basis-48`} placeholder={t("platform.evidence.search", { context: kind })} />
+        {initial.topics.length > 0 && <select name="topic" className={`${s.input} !w-auto max-w-full`} aria-label={t("platform.evidence.topic")}>
+          <option value="">{t("platform.evidence.allTopics")}</option>{initial.topics.map(topic => <option key={topic}>{topic}</option>)}
         </select>}
-        <button className={s.primaryButton}>Search</button>
-        {filtered && <button type="reset" className={s.textButton}>Clear</button>}
+        <button className={s.primaryButton}>{t("platform.shared.search")}</button>
+        {filtered && <button type="reset" className={s.textButton}>{t("platform.shared.clear")}</button>}
       </form>
     </details>}
     <div className="flex items-center justify-between gap-1">
       <span role="status" className="text-sm font-medium">
-        {item ? `${singular === "example" ? "Example" : "Question"} ${(index+1).toLocaleString()} of ${total.toLocaleString()}` : data ? "No matches" : ""}
+        {item ? t("platform.evidence.position", { context: kind, index: index + 1, total }) : data ? t("platform.evidence.noMatches") : ""}
       </span>
       {initial.total > 1 && <div className="flex gap-1">
-        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={`Previous ${singular}`} disabled={!index || query.isLoading} onClick={() => setIndex(index-1)}><ChevronLeft size={18}/></button>
-        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={`Next ${singular}`} disabled={index+1 >= total} onClick={() => setIndex(index+1)}><ChevronRight size={18}/></button>
+        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={t("platform.evidence.previous", { context: kind })} disabled={!index || query.isLoading} onClick={() => setIndex(index-1)}><ChevronLeft size={18}/></button>
+        <button type="button" className={`${s.secondaryButton} size-11 !p-0`} aria-label={t("platform.evidence.next", { context: kind })} disabled={index+1 >= total} onClick={() => setIndex(index+1)}><ChevronRight size={18}/></button>
       </div>}
     </div>
     <QueryState loading={!useInitial && query.isLoading} error={useInitial ? null : query.error} onRetry={() => void query.refetch()}>
@@ -196,8 +208,8 @@ function ExampleReader({ evaluation, method, runId, initial }: {
         setIndex(position - 1);
         event.currentTarget.reset();
       }}>
-        <label>Jump to {singular} <input name="position" className={`${s.input} !w-24`} type="number" required min={1} max={total}/></label>
-        <button className={s.secondaryButton}>Go</button>
+        <label>{t("platform.evidence.jumpTo", { context: kind })} <input name="position" className={`${s.input} !w-24`} type="number" required min={1} max={total}/></label>
+        <button className={s.secondaryButton}>{t("platform.shared.go")}</button>
       </form>}
     </QueryState>
   </>;
@@ -206,6 +218,7 @@ function ExampleReader({ evaluation, method, runId, initial }: {
 /** For the owner of a challenge with questions in one language only: an older
  *  one, or one whose translation failed. */
 function TranslateQuestions({ evaluation, count }: { evaluation: Evaluation; count: number }) {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const translate = useMutation({
     mutationFn: () => arenaRequest<{ translating: number }>(
@@ -214,18 +227,19 @@ function TranslateQuestions({ evaluation, count }: { evaluation: Evaluation; cou
       predicate: ({ queryKey }) => queryKey[0] === "platform" && queryKey[2] === "evidence" && queryKey[3] === evaluation.id }),
   });
   return <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">
-    <p>{count.toLocaleString()} {count === 1 ? "question is" : "questions are"} not in both Tibetan and English yet.
-      Once translated, models answer the English version and each answer is also kept in Tibetan. Earlier answers stay as they are.</p>
+    <p>{t("platform.evidence.untranslated", { count })}</p>
     <button type="button" className={`${s.secondaryButton} mt-2`} disabled={translate.isPending} onClick={() => translate.mutate()}>
-      {translate.isPending ? "Starting…" : `Translate ${count === 1 ? "the question" : `${count.toLocaleString()} questions`}`}
+      {translate.isPending ? t("platform.evidence.starting") : t("platform.evidence.translate", { count })}
     </button>
     {translate.isError && <p role="alert" className="mt-2 text-red-700 dark:text-red-300">{translate.error.message}</p>}
   </div>;
 }
 
 export default function EvaluationEvidence({evaluation,method,runId,tab}: {evaluation:Evaluation;method:EvaluationMethod;runId?:string|null;tab:"questions"|"methodology"}) {
+  const { t, i18n: { language } } = useTranslation();
   const auth=useAuth();
   const label=caseLabel(evaluation);
+  const kind=caseKind(evaluation);
   const query=useEvidence<Evidence>(evaluation.id,method,runId,{limit:String(batchSize),offset:"0"});
   const data=query.data;
   const download = method === "script" && evaluation.benchmark_id && evaluation.participant_access === "public"
@@ -233,7 +247,7 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
   if (tab === "questions" && data && !data.case_count) {
     return <section className="space-y-3">
       <h2 className="text-xl font-semibold">{label}</h2>
-      <p className={s.muted}>No {label.toLowerCase()} are available to preview here.</p>
+      <p className={s.muted}>{t("platform.evidence.noneToPreview", { context: kind })}</p>
       {download}
     </section>;
   }
@@ -244,38 +258,38 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
         <TranslateQuestions evaluation={evaluation} count={data.untranslated_count!} />}
       {data.items.length > 0 ? <ExampleReader key={`${evaluation.id}:${method}:${data.run_id}:${auth.currentUser?.id}`}
         evaluation={evaluation} method={method} runId={data.run_id ?? runId} initial={data} />
-        : <p className={s.muted}>No public preview is available for this evaluation.</p>}
+        : <p className={s.muted}>{t("platform.evidence.noPublicPreview")}</p>}
       {!data.full_access && data.case_count > data.sample_count && <div className="text-sm">
-        {data.sample_count > 0 && <p>Showing {data.sample_count} public {data.sample_count === 1 ? "sample" : "samples"} of {data.case_count.toLocaleString()}.</p>}
+        {data.sample_count > 0 && <p>{t("platform.evidence.publicSamples", { count: data.sample_count, total: data.case_count })}</p>}
         {!auth.isAuthenticated && evaluation.status === "published" && evaluation.participant_access === "public"
-          ? <button type="button" className={`${s.primaryButton} mt-2`} onClick={()=>auth.login()}><LockKeyhole size={16}/>Sign in to view all {data.case_count.toLocaleString()} {label.toLowerCase()}</button>
-          : <p>Full access is restricted.</p>}
+          ? <button type="button" className={`${s.primaryButton} mt-2`} onClick={()=>auth.login()}><LockKeyhole size={16}/>{t("platform.evidence.signInToViewAll", { context: kind, total: data.case_count })}</button>
+          : <p>{t("platform.evidence.fullAccessRestricted")}</p>}
       </div>}
       {download}
-      {evaluation.status === "published" && <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>Suggest a correction or add an example</Link>}
+      {evaluation.status === "published" && <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>{t("platform.evidence.suggestCorrection")}</Link>}
     </section> : <section className={`${s.card} space-y-4 p-5`}>
-      <h2 className="text-xl font-semibold">Methodology</h2>
+      <h2 className="text-xl font-semibold">{t("platform.evidence.methodology")}</h2>
       <p className="text-sm">{evaluation.description}</p>
       <dl className="grid gap-4 text-sm sm:grid-cols-2">
-        <div><dt className={s.muted}>Dataset version</dt><dd>{data.dataset_version ?? "Not recorded"}</dd></div>
+        <div><dt className={s.muted}>{t("platform.shared.datasetVersion")}</dt><dd>{data.dataset_version ?? t("platform.shared.notRecorded")}</dd></div>
         <div><dt className={s.muted}>{label}</dt><dd>{data.case_count}</dd></div>
         {data.methodology && <>
-          <div><dt className={s.muted}>Completed</dt><dd>{data.methodology.completed_at ? new Date(data.methodology.completed_at.endsWith("Z") ? data.methodology.completed_at : data.methodology.completed_at+"Z").toLocaleString() : "Not recorded"}</dd></div>
-          <div><dt className={s.muted}>Comparisons</dt><dd>{data.methodology.completed_pairs}/{data.methodology.total_pairs}</dd></div>
-          <div><dt className={s.muted}>Reference mode</dt><dd>{data.reference_mode==="reference" ? "With reference answers" : "Blind judging"}</dd></div>
-          <div><dt className={s.muted}>AI judges</dt><dd className="break-all">{data.methodology.judge_model_ids.join(", ")}</dd></div>
-          <div className="sm:col-span-2"><dt className={s.muted}>Candidate models</dt><dd className="break-words">{data.methodology.model_ids.join(", ")}</dd></div>
-          <div><dt className={s.muted}>Pairing protocol</dt><dd className="break-all">{data.methodology.pairing_protocol}</dd></div>
-          <div><dt className={s.muted}>Judging protocol</dt><dd className="break-all">{data.methodology.judging_protocol}</dd></div>
+          <div><dt className={s.muted}>{t("platform.evidence.completed")}</dt><dd>{data.methodology.completed_at ? new Date(data.methodology.completed_at.endsWith("Z") ? data.methodology.completed_at : data.methodology.completed_at+"Z").toLocaleString(language) : t("platform.shared.notRecorded")}</dd></div>
+          <div><dt className={s.muted}>{t("platform.evidence.comparisons")}</dt><dd>{data.methodology.completed_pairs}/{data.methodology.total_pairs}</dd></div>
+          <div><dt className={s.muted}>{t("platform.evidence.referenceMode")}</dt><dd>{data.reference_mode==="reference" ? t("platform.evidence.withReferences") : t("platform.evidence.blindJudging")}</dd></div>
+          <div><dt className={s.muted}>{t("platform.shared.aiJudges")}</dt><dd className="break-all">{data.methodology.judge_model_ids.join(", ")}</dd></div>
+          <div className="sm:col-span-2"><dt className={s.muted}>{t("platform.evidence.candidateModels")}</dt><dd className="break-words">{data.methodology.model_ids.join(", ")}</dd></div>
+          <div><dt className={s.muted}>{t("platform.evidence.pairingProtocol")}</dt><dd className="break-all">{data.methodology.pairing_protocol}</dd></div>
+          <div><dt className={s.muted}>{t("platform.evidence.judgingProtocol")}</dt><dd className="break-all">{data.methodology.judging_protocol}</dd></div>
         </>}
       </dl>
-      {data.methodology && [["Candidate prompt",data.methodology.prompt],["Judging criteria",data.methodology.rubric],["Judge instructions",data.methodology.judge_instructions],["Generation settings",JSON.stringify(data.methodology.generation_settings,null,2)]].map(([name,value])=><details key={name} className="border-t border-neutral-200 pt-3 dark:border-neutral-700"><summary className="cursor-pointer font-medium">{name}</summary><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{value}</p></details>)}
+      {data.methodology && [[t("platform.evidence.candidatePrompt"),data.methodology.prompt],[t("platform.evidence.judgingCriteria"),data.methodology.rubric],[t("platform.evidence.judgeInstructions"),data.methodology.judge_instructions],[t("platform.evidence.generationSettings"),JSON.stringify(data.methodology.generation_settings,null,2)]].map(([name,value])=><details key={name} className="border-t border-neutral-200 pt-3 dark:border-neutral-700"><summary className="cursor-pointer font-medium">{name}</summary><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{value}</p></details>)}
       {!data.methodology && <p className={s.muted}>{method === "script"
-        ? "A scorer compares submissions with reference answers."
-        : method === "human" ? "People compare two anonymous responses at a time." : "Detailed AI run settings are unavailable."}</p>}
+        ? t("platform.evidence.scriptMethod")
+        : method === "human" ? t("platform.evidence.humanMethod") : t("platform.evidence.aiUnavailable")}</p>}
       <details className="text-sm">
-        <summary className="cursor-pointer font-medium">Benchmark integrity</summary>
-        Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.
+        <summary className="cursor-pointer font-medium">{t("platform.evidence.integrity")}</summary>
+        {t("platform.evidence.integrityText")}
       </details>
     </section>)}</QueryErrorBoundary>
   </QueryState>;

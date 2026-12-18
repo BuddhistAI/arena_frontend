@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Download, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { ResourceEntry } from "../../types/contributions";
 import { platformLanguageName, taskLabel } from "../platform/platformUtils";
@@ -20,6 +21,7 @@ export default function WorkflowDetails({
   shareable?: boolean;
   expanded?: boolean;
 }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState<"setup" | "link" | null>(null);
   const [copying, setCopying] = useState<"setup" | "link" | null>(null);
   const [copyError, setCopyError] = useState<{
@@ -56,8 +58,8 @@ export default function WorkflowDetails({
         kind,
         message:
           kind === "link"
-            ? "Copying is unavailable in this browser. Open the workflow link below, then copy its address."
-            : "Copying is unavailable in this browser. Use Download .md to keep the complete workflow.",
+            ? t("resources.workflow.copyLinkUnavailable")
+            : t("resources.workflow.copySetupUnavailable"),
       });
     } finally {
       window.clearTimeout(timeout);
@@ -82,7 +84,9 @@ export default function WorkflowDetails({
     <div className="mt-3 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-neutral-600 dark:text-neutral-300">
         <span className="rounded-full bg-neutral-100 px-2.5 py-1 dark:bg-neutral-800">
-          {isStarter ? "Starter workflow" : "Community workflow"}
+          {isStarter
+            ? t("resources.workflow.starter")
+            : t("resources.workflow.community")}
         </span>
         <span>{taskLabel(workflow.task)}</span>
         <span>
@@ -97,24 +101,24 @@ export default function WorkflowDetails({
         className="rounded-lg border border-neutral-200 p-3.5 dark:border-neutral-700"
       >
         <summary className="cursor-pointer text-sm font-semibold text-primary-700 dark:text-primary-300">
-          View workflow
+          {t("resources.workflow.view")}
         </summary>
         <div className="mt-4 space-y-5 text-sm leading-6">
           <p className="text-neutral-600 dark:text-neutral-400">
             {isStarter
-              ? "BuddhistAI starter template; not evaluated. Adapt these instructions and have a knowledgeable person review the results."
-              : "Shared by a contributor; this setup has not been independently verified."}
+              ? t("resources.workflow.starterNote")
+              : t("resources.workflow.communityNote")}
           </p>
           <div>
-            <h4 className="font-semibold">Models</h4>
+            <h4 className="font-semibold">{t("resources.workflow.models")}</h4>
             <p className="mt-1 break-words text-neutral-600 dark:text-neutral-300">
               {workflow.model_ids.length
                 ? workflow.model_ids.join(" · ")
-                : "Model-independent or not specified"}
+                : t("resources.workflow.noModels")}
             </p>
           </div>
           <div>
-            <h4 className="font-semibold">Steps</h4>
+            <h4 className="font-semibold">{t("resources.workflow.steps")}</h4>
             <ol className="mt-2 list-decimal space-y-3 pl-5">
               {workflow.steps.map((step, index) => (
                 <li
@@ -128,7 +132,7 @@ export default function WorkflowDetails({
           </div>
           {workflow.prompt && (
             <div>
-              <h4 className="font-semibold">Prompt</h4>
+              <h4 className="font-semibold">{t("resources.workflow.prompt")}</h4>
               <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-neutral-50 p-3 font-mono text-xs leading-6 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                 {workflow.prompt}
               </pre>
@@ -136,7 +140,7 @@ export default function WorkflowDetails({
           )}
           {workflow.skill_urls.some((url) => safeExternalUrl(url)) && (
             <div>
-              <h4 className="font-semibold">Skills</h4>
+              <h4 className="font-semibold">{t("resources.workflow.skills")}</h4>
               <ul className="mt-1 space-y-2">
                 {workflow.skill_urls.map(
                   (url) =>
@@ -151,7 +155,7 @@ export default function WorkflowDetails({
                           {url}
                           <ExternalLink
                             className="size-3.5 shrink-0"
-                            aria-label="opens in a new tab"
+                            aria-label={t("resources.row.opensInNewTab")}
                           />
                         </a>
                       </li>
@@ -162,7 +166,7 @@ export default function WorkflowDetails({
           )}
           {workflow.notes && (
             <div>
-              <h4 className="font-semibold">Limitations and notes</h4>
+              <h4 className="font-semibold">{t("resources.workflow.notes")}</h4>
               <p className="mt-1 whitespace-pre-wrap break-words text-neutral-600 dark:text-neutral-300">
                 {workflow.notes}
               </p>
@@ -174,14 +178,15 @@ export default function WorkflowDetails({
                 to={`/${resource.evidence.has_results ? "leaderboards" : "evaluate"}?evaluation=${encodeURIComponent(resource.evidence.evaluation_id)}`}
                 className="font-medium text-primary-700 hover:underline dark:text-primary-300"
               >
-                {resource.evidence.has_results
-                  ? "View available results"
-                  : "Evaluation details"}
-                : {resource.evidence.name}
+                {t(
+                  resource.evidence.has_results
+                    ? "resources.workflow.viewResults"
+                    : "resources.workflow.evaluationDetails",
+                  { name: resource.evidence.name },
+                )}
               </Link>
               <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-                The author supplied this link. Check that the evaluation uses
-                the same setup before applying its results here.
+                {t("resources.workflow.evidenceNote")}
               </p>
             </div>
           )}
@@ -194,7 +199,9 @@ export default function WorkflowDetails({
               className={formStyles.secondary}
             >
               <Copy className="size-4" aria-hidden />
-              {copying === "setup" ? "Copying…" : "Copy setup"}
+              {copying === "setup"
+                ? t("resources.workflow.copying")
+                : t("resources.workflow.copySetup")}
             </button>
             <button
               type="button"
@@ -202,7 +209,7 @@ export default function WorkflowDetails({
               className={formStyles.secondary}
             >
               <Download className="size-4" aria-hidden />
-              Download .md
+              {t("resources.workflow.download")}
             </button>
             {shareable && (
               <button
@@ -213,7 +220,9 @@ export default function WorkflowDetails({
                 className={formStyles.secondary}
               >
                 <LinkIcon className="size-4" aria-hidden />
-                {copying === "link" ? "Copying…" : "Copy link"}
+                {copying === "link"
+                  ? t("resources.workflow.copying")
+                  : t("resources.workflow.copyLink")}
               </button>
             )}
           </div>
@@ -223,24 +232,24 @@ export default function WorkflowDetails({
               className="text-sm text-neutral-600 dark:text-neutral-400"
             >
               {copying === "link"
-                ? "Copying workflow link…"
-                : "Copying complete workflow…"}
+                ? t("resources.workflow.copyingLink")
+                : t("resources.workflow.copyingSetup")}
             </p>
           )}
           <FormFeedback
             error={copyError?.message}
             success={
               copied === "link"
-                ? "Workflow link copied."
+                ? t("resources.workflow.linkCopied")
                 : copied === "setup"
-                  ? "Complete workflow copied."
+                  ? t("resources.workflow.setupCopied")
                   : undefined
             }
           />
           {shareable && copyError?.kind === "link" && (
             <div className="space-y-2">
               <label className="block text-sm font-medium">
-                Workflow link
+                {t("resources.workflow.linkField")}
                 <input
                   type="url"
                   readOnly
@@ -253,7 +262,7 @@ export default function WorkflowDetails({
                 to={workflowPath(resource.id)}
                 className="text-primary-700 hover:underline dark:text-primary-300"
               >
-                Open this workflow
+                {t("resources.workflow.open")}
               </Link>
             </div>
           )}

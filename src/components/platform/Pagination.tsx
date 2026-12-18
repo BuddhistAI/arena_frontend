@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { platformStyles as s } from "./platformStyles";
 
 // The first, last, current and neighbouring pages; null stands for a gap.
@@ -28,6 +29,7 @@ export function Pagination({
   total: number;
   onChange: (page: number) => void;
 }) {
+  const { t } = useTranslation();
   const pageCount = Math.ceil(total / pageSize);
   if (pageCount <= 1) return null;
   const first = (page - 1) * pageSize + 1;
@@ -38,7 +40,7 @@ export function Pagination({
       className="mt-6 flex flex-wrap items-center justify-between gap-3"
     >
       <p className={s.muted}>
-        Showing {first}–{last} of {total}
+        {t("platform.pagination.showing", { first, last, total })}
       </p>
       <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
         <button
@@ -46,10 +48,10 @@ export function Pagination({
           className={`${s.textButton} !px-1.5 sm:!px-2.5`}
           disabled={page === 1}
           onClick={() => onChange(page - 1)}
-          aria-label="Previous page"
+          aria-label={t("platform.pagination.previousPage")}
         >
           <ChevronLeft size={16} aria-hidden="true" />
-          <span className="hidden sm:inline">Previous</span>
+          <span className="hidden sm:inline">{t("platform.pagination.previous")}</span>
         </button>
         {pageButtons(page, pageCount).map((number, index) =>
           number === null ? (
@@ -65,7 +67,7 @@ export function Pagination({
               key={number}
               type="button"
               className={`${number === page ? s.primaryButton : s.textButton} min-w-9 !px-2 sm:min-w-10`}
-              aria-label={`Page ${number}`}
+              aria-label={t("platform.pagination.page", { number })}
               aria-current={number === page ? "page" : undefined}
               onClick={() => onChange(number)}
             >
@@ -78,9 +80,9 @@ export function Pagination({
           className={`${s.textButton} !px-1.5 sm:!px-2.5`}
           disabled={page === pageCount}
           onClick={() => onChange(page + 1)}
-          aria-label="Next page"
+          aria-label={t("platform.pagination.nextPage")}
         >
-          <span className="hidden sm:inline">Next</span>
+          <span className="hidden sm:inline">{t("platform.pagination.next")}</span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>

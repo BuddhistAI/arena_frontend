@@ -128,7 +128,7 @@ const ToolsGrid: React.FC<ToolsGridProps> = ({ isOpen, onClose }) => {
       <button
         className="absolute inset-0 w-full h-full"
         onClick={onClose}
-        aria-label="Close modal"
+        aria-label={t("ui.closeModal")}
       />
       <div 
         className="bg-white dark:bg-neutral-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl relative z-10"

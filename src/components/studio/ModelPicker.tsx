@@ -1,5 +1,6 @@
 import ModelSelection from "./ModelSelection";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import ModelCombobox from "../ModelCombobox";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import { formStyles } from "./formUtils";
@@ -29,6 +30,7 @@ export default function ModelPicker({
   max = 20,
   hint,
 }: ModelPickerProps) {
+  const { t } = useTranslation();
   const add = (modelId: string) => {
     const clean = modelId.trim();
     if (
@@ -47,7 +49,7 @@ export default function ModelPicker({
       {value.length > 0 && (
         <ul
           className="mb-3 flex flex-wrap gap-2"
-          aria-label={`Selected ${label.toLowerCase()}`}
+          aria-label={t("studioSetup.models.selected", { label: label.toLowerCase() })}
         >
           {value.map((modelId) => (
             <li
@@ -64,7 +66,7 @@ export default function ModelPicker({
                   onClick={() =>
                     onChange(value.filter((item) => item !== modelId))
                   }
-                  aria-label={`Remove ${modelId}`}
+                  aria-label={t("studioSetup.models.remove", { model: modelId })}
                 >
                   <X className="size-3.5" />
                 </button>
@@ -87,14 +89,14 @@ export default function ModelPicker({
             />
           ) : (
             <p role="status" className={formStyles.hint}>
-              {loading ? "Loading models…" : error ? "Could not load available models. Refresh to retry." : "No eligible models are available."}
+              {loading ? t("studioSetup.models.loading") : error ? t("studioSetup.models.loadFailed") : t("studioSetup.models.noneEligible")}
             </p>
           )}
         </>
       )}
       {hint && <p className={formStyles.hint}>{hint}</p>}
       {value.length >= max && !disabled && (
-        <p className={formStyles.hint}>Up to {max} models can be selected.</p>
+        <p className={formStyles.hint}>{t("studioSetup.models.max", { count: max })}</p>
       )}
     </div>
   );

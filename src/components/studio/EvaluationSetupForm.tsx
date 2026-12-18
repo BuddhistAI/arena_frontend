@@ -1,13 +1,14 @@
 import CreationInputs, { type InitialInputs } from "./CreationInputs";
 import PassageInputs from "./PassageInputs";
 import PlanEstimate from "./PlanEstimate";
-import { caseLabel, isSegmentation, languageChoices } from "../platform/platformUtils";
+import { isSegmentation, languageChoices } from "../platform/platformUtils";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -21,30 +22,16 @@ import type {
 import { ContextTagPicker } from "../platform/PlatformUI";
 import DictationField from "./DictationField";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
-import { formStyles } from "./formUtils";
+import { caseKind, formStyles } from "./formUtils";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
 
+// Labels: studioSetup.setup.methods.<id>.
 const METHODS = [
-  {
-    id: "human",
-    label: "Human voting",
-    description: "People compare two responses.",
-    icon: Users,
-  },
-  {
-    id: "ai",
-    label: "AI voting",
-    description: "AI judges apply your criteria.",
-    icon: Cpu,
-  },
-  {
-    id: "script",
-    label: "Script scoring",
-    description: "A scorer checks reference answers.",
-    icon: Code2,
-  },
+  { id: "human", icon: Users },
+  { id: "ai", icon: Cpu },
+  { id: "script", icon: Code2 },
 ] as const;
 
 interface SetupProps {
@@ -75,6 +62,7 @@ export default function EvaluationSetupForm({
   onSavingChange,
 }: SetupProps) {
   const { currentUser } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
   const [name, setName] = useState(evaluation?.name || "");
@@ -137,14 +125,14 @@ export default function EvaluationSetupForm({
   const script = methods.includes("script");
   const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media ||
     inputs.busy || inputs.error);
-  const inputLabel = caseLabel({task});
+  const kind = caseKind(task);
   // Passages and one-line examples are read differently, so inputs added for
   // one kind of task are not carried over to the other.
   const taskChanges = (next: string) => {
     if (isSegmentation(next)) setOutputLanguage("same");
     if (script || !hasInputs || isSegmentation(next) === isSegmentation(task)) return;
     setInputs({});
-    setLocalError("The inputs were cleared because this task reads them differently. Add them again.");
+    setLocalError(t("studioSetup.setup.errors.inputsCleared"));
   };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
@@ -235,30 +223,30 @@ export default function EvaluationSetupForm({
     if (mutation.isPending) return;
     setLocalError(null);
     if (!locked && !task) {
-      setLocalError("Choose a task or enter a new task name.");
+      setLocalError(t("studioSetup.setup.errors.noTask"));
       return;
     }
     if (!locked && methods.length !== 1) {
-      setLocalError("Choose one evaluation method.");
+      setLocalError(t("studioSetup.setup.errors.noMethod"));
       return;
     }
     if (!evaluation && hasInputs) {
       if (inputs.busy || inputs.error) {
-        setLocalError(inputs.error || "Wait for file validation.");
+        setLocalError(inputs.error || t("studioSetup.setup.errors.validating"));
         return;
       }
       if (script && (!inputs.category || !scorer || !inputs.file || !inputs.references)) {
-        setLocalError("Choose a scoring method and category, and add both JSONL files.");
+        setLocalError(t("studioSetup.setup.errors.scoringInputs"));
         return;
       }
       if (!script && referenceMode === "reference" && methods.includes("ai") &&
           inputs.preview?.references !== inputs.preview?.count) {
-        setLocalError("Include a reference answer for every question.");
+        setLocalError(t("studioSetup.setup.errors.references"));
         return;
       }
     }
     if (tags.length > 30) {
-      setLocalError("Choose no more than 30 context tags.");
+      setLocalError(t("studioSetup.setup.errors.tooManyTags", { max: 30 }));
       return;
     }
     if (
@@ -266,19 +254,17 @@ export default function EvaluationSetupForm({
       methods.includes("ai") &&
       judges.some((judge) => models.includes(judge))
     ) {
-      setLocalError(
-        "Choose AI judges that are different from the models being compared.",
-      );
+      setLocalError(t("studioSetup.judging.distinctJudges"));
       return;
     }
     if (configured && !locked) {
       const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.prompt?.trim() || '', c.max_tokens, c.temperature]));
       if (selected.length === 1) {
-        setLocalError("Add a second participant or remove the model to save an empty draft.");
+        setLocalError(t("studioSetup.setup.errors.oneParticipant"));
         return;
       }
       if (new Set(identities).size !== selected.length) {
-        setLocalError("Each participant needs a different model or skill.");
+        setLocalError(t("studioSetup.setup.errors.duplicateParticipants"));
         return;
       }
     }
@@ -296,11 +282,11 @@ export default function EvaluationSetupForm({
           id="evaluation-details-title"
           className="mb-5 text-lg font-semibold"
         >
-          Evaluation details
+          {t("studioSetup.setup.details")}
         </h2>
         <div className="space-y-4">
           <div className="grid items-start gap-3 sm:grid-cols-2">
-            <DictationField label="Evaluation name" htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
+            <DictationField label={t("studioSetup.setup.name")} htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
               <input
                 id="evaluation-name"
                 value={name}
@@ -308,12 +294,12 @@ export default function EvaluationSetupForm({
                 required
                 maxLength={180}
                 className={formStyles.input}
-                placeholder="For example, Madhyamaka translation"
+                placeholder={t("studioSetup.setup.namePlaceholder")}
               />
             </DictationField>
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="text-sm font-medium" htmlFor="evaluation-task">Task</label>
+                <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
                 {!locked && (
                   <button
                     type="button"
@@ -323,7 +309,7 @@ export default function EvaluationSetupForm({
                       taskChanges(customTask === null ? "" : existingTask);
                     }}
                   >
-                    {customTask === null ? "+ New task" : "Choose existing"}
+                    {customTask === null ? t("studioSetup.setup.newTask") : t("studioSetup.setup.existingTask")}
                   </button>
                 )}
               </div>
@@ -339,12 +325,12 @@ export default function EvaluationSetupForm({
                     }}
                     required
                     maxLength={80}
-                    placeholder="e.g. Align parallel passages"
+                    placeholder={t("studioSetup.setup.taskPlaceholder")}
                     className={formStyles.input}
                     aria-describedby="task-help"
                   />
                   <p id="task-help" className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-                    {match ? `Using the existing task “${match.label}”.` : "Save this evaluation to reuse the task."}
+                    {match ? t("studioSetup.setup.usingTask", { task: match.label }) : t("studioSetup.setup.saveToReuse")}
                   </p>
                 </>
               ) : (
@@ -361,7 +347,7 @@ export default function EvaluationSetupForm({
                   }}
                   className={formStyles.input}
                 >
-                  {!existingTask && <option value="" disabled>{tasks.length ? "Choose a task" : "Create a new task above"}</option>}
+                  {!existingTask && <option value="" disabled>{tasks.length ? t("studioSetup.setup.chooseTask") : t("studioSetup.setup.createTaskAbove")}</option>}
                   {tasks.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
@@ -372,7 +358,7 @@ export default function EvaluationSetupForm({
             </div>
           </div>
           <div className="grid gap-3 min-[365px]:grid-cols-2">
-            <Field label="Input language" htmlFor="evaluation-input-language">
+            <Field label={t("studioSetup.setup.inputLanguage")} htmlFor="evaluation-input-language">
               <select
                 id="evaluation-input-language"
                 value={inputLanguage}
@@ -387,7 +373,7 @@ export default function EvaluationSetupForm({
                 ))}
               </select>
             </Field>
-            <Field label="Output language" htmlFor="evaluation-output-language">
+            <Field label={t("studioSetup.setup.outputLanguage")} htmlFor="evaluation-output-language">
               <select
                 id="evaluation-output-language"
                 value={outputLanguage}
@@ -395,7 +381,7 @@ export default function EvaluationSetupForm({
                 onChange={(event) => setOutputLanguage(event.target.value)}
                 className={formStyles.input}
               >
-                <option value="same">Same as input</option>
+                <option value="same">{t("studioSetup.setup.sameAsInput")}</option>
                 {languages.map((language) => (
                   <option key={language.code} value={language.code}>
                     {language.label}
@@ -406,13 +392,13 @@ export default function EvaluationSetupForm({
           </div>
           {options.isError && !options.data && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              Could not load the language list.
+              {t("studioSetup.setup.languagesFailed")}
             </p>
           )}
           <details className="group" open={evaluation?.description || evaluation?.tags.length || preset?.getAll("tag").length ? true : undefined}>
-            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">Description and context (optional)</summary>
+            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">{t("studioSetup.setup.descriptionAndContext")}</summary>
             <div className="mt-3 space-y-3">
-              <DictationField label="Short description" htmlFor="evaluation-description" onChange={setDescription} maxLength={5000} disabled={mutation.isPending}>
+              <DictationField label={t("studioSetup.setup.description")} htmlFor="evaluation-description" onChange={setDescription} maxLength={5000} disabled={mutation.isPending}>
                 <textarea
                   id="evaluation-description"
                   value={description}
@@ -420,11 +406,11 @@ export default function EvaluationSetupForm({
                   maxLength={5000}
                   rows={3}
                   className={formStyles.input}
-                  placeholder="What are you testing, and what does a good result look like?"
+                  placeholder={t("studioSetup.setup.descriptionPlaceholder")}
                 />
               </DictationField>
                 <ContextTagPicker
-                  label="Context"
+                  label={t("studioSetup.setup.context")}
                   value={tags}
                   options={options.data?.tags || []}
                   onChange={setTags}
@@ -434,7 +420,7 @@ export default function EvaluationSetupForm({
           </details>
           {locked && (
             <p className={formStyles.hint}>
-              Publishing locks the task, languages, method and models.
+              {t("studioSetup.setup.lockedHint")}
             </p>
           )}
         </div>
@@ -445,12 +431,12 @@ export default function EvaluationSetupForm({
         aria-labelledby="evaluation-methods-title"
       >
         <h2 id="evaluation-methods-title" className="text-lg font-semibold">
-          Evaluation method
+          {t("studioSetup.setup.method")}
         </h2>
         <div
           className="mt-3 grid gap-2 sm:grid-cols-3"
           role={locked ? "group" : "radiogroup"}
-          aria-label="Evaluation methods"
+          aria-label={t("studioSetup.setup.methodsLabel")}
         >
           {METHODS.map((method) => (
             <label
@@ -467,23 +453,23 @@ export default function EvaluationSetupForm({
                   onChange={() => {
                     setLocalError(null);
                     if (script !== (method.id === "script")) {
-                      if (hasInputs && !window.confirm("Switching scoring formats will clear the selected inputs. Continue?")) return;
+                      if (hasInputs && !window.confirm(t("studioSetup.setup.confirmSwitch"))) return;
                       setInputs({});
                     }
                     setMethods([method.id]);
                   }}
                 />
               )}
-              {locked && methods.includes(method.id) && <span className="sr-only">Selected</span>}
+              {locked && methods.includes(method.id) && <span className="sr-only">{t("studioSetup.setup.selected")}</span>}
               <method.icon
                 className={`row-span-2 size-5 sm:mb-3 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden
               />
               <span className="block text-sm font-semibold">
-                {method.label}
+                {t(`studioSetup.setup.methods.${method.id}.label`)}
               </span>
               <span className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
-                {method.description}
+                {t(`studioSetup.setup.methods.${method.id}.description`)}
               </span>
             </label>
           ))}
@@ -492,31 +478,31 @@ export default function EvaluationSetupForm({
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
             {configured ? <>
               <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} loading={modelCatalog.isLoading} />
-              {modelCatalog.isError && <p role="alert">Model catalogue unavailable. Refresh to retry.</p>}
+              {modelCatalog.isError && <p role="alert">{t("studioSetup.setup.catalogueUnavailable")}</p>}
             </> : <ModelPicker
               id="evaluation-models"
-              label="Models to compare"
+              label={t("studioSetup.setup.models")}
               value={models}
               onChange={setModels}
               models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models}
               loading={modelCatalog.isLoading}
               error={modelCatalog.error}
               disabled={locked}
-              hint="Select at least two models to publish."
+              hint={t("studioSetup.setup.modelsHint")}
             />}
             <fieldset>
               <legend className={formStyles.label}>
-                Instructions for the models
+                {t("studioSetup.setup.instructions")}
               </legend>
               {!configured && <div
                 className="mb-4 flex flex-wrap gap-2"
                 role="group"
-                aria-label="Instructions source"
+                aria-label={t("studioSetup.setup.instructionsSource")}
               >
                 {(
                   [
-                    ["prompt", "Write instructions"],
-                    ["skill", "Import a skill"],
+                    ["prompt", t("studioSetup.setup.writeInstructions")],
+                    ["skill", t("studioSetup.setup.importSkill")],
                   ] as const
                 ).map(([value, label]) => (
                   <button
@@ -537,7 +523,7 @@ export default function EvaluationSetupForm({
               </div>}
               {configured || source === "prompt" ? (
                 <DictationField
-                  label="Prompt"
+                  label={t("studioSetup.setup.prompt")}
                   htmlFor="evaluation-prompt"
                   onChange={setPrompt}
                   maxLength={16000}
@@ -551,14 +537,14 @@ export default function EvaluationSetupForm({
                     maxLength={16000}
                     rows={6}
                     className={formStyles.input}
-                    placeholder="Describe the task, expected response, and any important conventions."
+                    placeholder={t("studioSetup.setup.promptPlaceholder")}
                   />
                 </DictationField>
               ) : (
                 <Field
-                  label="Skill folder on GitHub"
+                  label={t("studioSetup.setup.skillFolder")}
                   htmlFor="evaluation-skill"
-                  hint="A folder containing SKILL.md. Publication saves the exact skill version used by this evaluation."
+                  hint={t("studioSetup.setup.skillFolderHint")}
                 >
                   <input
                     id="evaluation-skill"
@@ -584,7 +570,7 @@ export default function EvaluationSetupForm({
             />
             <ModelPicker
               id="evaluation-judges"
-              label="Judge models for AI voting"
+              label={t("studioSetup.judging.models")}
               value={judges}
               onChange={setJudges}
               models={modelCatalog.data?.models.filter(
@@ -594,9 +580,9 @@ export default function EvaluationSetupForm({
               error={modelCatalog.error}
               max={3}
               disabled={locked}
-              hint="Choose up to three judges from OpenRouter or your linked providers. Participants are excluded."
+              hint={t("studioSetup.setup.judgesHint")}
             />
-            <Field label="Judging criteria" htmlFor="evaluation-rubric">
+            <Field label={t("studioSetup.judging.criteria")} htmlFor="evaluation-rubric">
               <textarea
                 id="evaluation-rubric"
                 value={rubric}
@@ -605,7 +591,7 @@ export default function EvaluationSetupForm({
                 maxLength={8000}
                 rows={5}
                 className={formStyles.input}
-                placeholder="For example, accuracy of Buddhist terminology, fidelity to the source, and clarity. Explain how to resolve a tie."
+                placeholder={t("studioSetup.setup.criteriaPlaceholder")}
               />
             </Field>
           </div>
@@ -619,8 +605,7 @@ export default function EvaluationSetupForm({
             />
             {evaluation && !evaluation.benchmark_id && (
               <p className={formStyles.hint}>
-                After saving, attach the test inputs and private reference
-                answers. Submissions are then scored with this method.
+                {t("studioSetup.setup.scriptHint")}
               </p>
             )}
           </div>
@@ -631,10 +616,10 @@ export default function EvaluationSetupForm({
         {!evaluation && (isSegmentation(task) && !script
           ? <PassageInputs reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
-          : <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
+          : <CreationInputs key={script ? "script" : "voting"} kind={kind} script={script}
               reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />)}
-        {!script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} label={inputLabel}
+        {!script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} kind={kind}
           models={modelCatalog.data?.models ?? []} count={evaluation?.question_preview?.count ?? inputs.preview?.count ?? 0} />}
       </section>}
 
@@ -643,11 +628,11 @@ export default function EvaluationSetupForm({
         aria-labelledby="evaluation-access-title"
       >
         <h2 id="evaluation-access-title" className="text-lg font-semibold">
-          {methods.includes("human") ? "Who can vote?" : "Who can contribute?"}
+          {methods.includes("human") ? t("studioSetup.setup.access.whoVotes") : t("studioSetup.setup.access.whoContributes")}
         </h2>
         <div className="mt-5 max-w-xl">
           <Field
-            label={methods.includes("human") ? "Voting access" : "Participation"}
+            label={methods.includes("human") ? t("studioSetup.setup.access.voting") : t("studioSetup.setup.access.participation")}
             htmlFor="evaluation-participant-access"
           >
             <select
@@ -658,28 +643,28 @@ export default function EvaluationSetupForm({
               }
               className={formStyles.input}
             >
-              <option value="public">{methods.includes("human") ? "Open voting — anyone signed in" : "Open participation — anyone signed in"}</option>
-              <option value="team">Assigned reviewers only</option>
+              <option value="public">{methods.includes("human") ? t("studioSetup.setup.access.openVoting") : t("studioSetup.setup.access.openParticipation")}</option>
+              <option value="team">{t("studioSetup.setup.access.team")}</option>
             </select>
           </Field>
         </div>
         <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-          Once published, everyone can see this evaluation, its progress, and its results.
+          {t("studioSetup.setup.access.public")}
         </p>
         {participantAccess === "team" && (
-          <p className={formStyles.hint}>After saving, add people by username or email in Reviewers.</p>
+          <p className={formStyles.hint}>{t("studioSetup.setup.access.teamHint")}</p>
         )}
-        {methods.includes("ai") && <p className={formStyles.hint}>Only you and administrators can start AI voting runs and approve inference spending.</p>}
+        {methods.includes("ai") && <p className={formStyles.hint}>{t("studioSetup.setup.access.aiHint")}</p>}
       </section>
       <FormFeedback
         error={localError || mutation.error}
-        success={mutation.isSuccess ? "Evaluation saved." : undefined}
+        success={mutation.isSuccess ? t("studioSetup.setup.saved") : undefined}
       />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           <SubmitButton pending={mutation.isPending}>
             <Save className="size-4" aria-hidden />
-            {evaluation ? "Save changes" : "Save draft"}
+            {evaluation ? t("studioSetup.setup.saveChanges") : t("studioSetup.setup.saveDraft")}
           </SubmitButton>
           {onCancel && (!evaluation || draftKey !== savedDraftKey) && (
             <button
@@ -687,18 +672,18 @@ export default function EvaluationSetupForm({
               className={formStyles.secondary}
               disabled={mutation.isPending}
               onClick={() => {
-                if ((draftKey === savedDraftKey && !hasInputs) || window.confirm("Discard unsaved evaluation changes?")) {
+                if ((draftKey === savedDraftKey && !hasInputs) || window.confirm(t("studioSetup.setup.confirmDiscard"))) {
                   onCancel();
                 }
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           )}
         </div>
         <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
           <BookOpen className="size-4" aria-hidden />
-          Improve a prompt or skill with GEPA
+          {t("studioSetup.setup.gepa")}
           <ExternalLink className="size-3.5" aria-hidden />
         </Link>
       </div>

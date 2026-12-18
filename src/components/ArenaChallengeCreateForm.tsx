@@ -272,7 +272,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
       </fieldset>
 
       <Configurations cards={cards} setCards={setCards} models={models.data?.models} loading={models.isLoading} locked={false} />
-      {models.isError && <p role="alert">Could not load the model catalogue.</p>}
+      {models.isError && <p role="alert">{t("ui.arenaForm.catalogueFailed")}</p>}
 
       {createMutation.isError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

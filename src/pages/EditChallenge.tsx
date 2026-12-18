@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Save,
@@ -18,6 +19,7 @@ import {
 import type { ChallengeUpdateRequest } from "../types/challenge";
 
 const EditChallenge = () => {
+  const { t } = useTranslation();
   const { challengeId } = useParams<{ challengeId: string }>();
   const navigate = useNavigate();
   const { data: currentUserData } = useCurrentUser();
@@ -80,7 +82,7 @@ const EditChallenge = () => {
     if (file.type === "application/json") {
       setSelectedFile(file);
     } else {
-      alert("Please select a valid JSON file for ground truth data");
+      alert(t("pages.editChallenge.invalidFile"));
     }
   };
 
@@ -117,10 +119,10 @@ const EditChallenge = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
           <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            Invalid Challenge
+            {t("pages.editChallenge.invalidTitle")}
           </h1>
           <p className="text-red-700 dark:text-red-300">
-            No challenge ID provided.
+            {t("pages.editChallenge.noId")}
           </p>
         </div>
       </div>
@@ -132,16 +134,16 @@ const EditChallenge = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
           <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            Access Denied
+            {t("arena.accessDenied")}
           </h1>
           <p className="text-red-700 dark:text-red-300">
-            You need admin privileges to edit challenges.
+            {t("pages.editChallenge.accessDeniedDesc")}
           </p>
           <button
             onClick={() => navigate("/")}
             className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
-            Go Back to Home
+            {t("pages.createChallenge.goHome")}
           </button>
         </div>
       </div>
@@ -161,7 +163,7 @@ const EditChallenge = () => {
     e.preventDefault();
 
     if (!formData.title || !formData.category_id || !formData.description) {
-      alert("Please fill in all required fields");
+      alert(t("pages.editChallenge.requiredFields"));
       return;
     }
 
@@ -210,16 +212,16 @@ const EditChallenge = () => {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
           <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
-            Challenge Not Found
+            {t("pages.editChallenge.notFoundTitle")}
           </h1>
           <p className="text-red-700 dark:text-red-300">
-            The challenge you're trying to edit doesn't exist.
+            {t("pages.editChallenge.notFound")}
           </p>
           <button
             onClick={() => navigate("/")}
             className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
-            Go Back to Home
+            {t("pages.createChallenge.goHome")}
           </button>
         </div>
       </div>
@@ -235,18 +237,17 @@ const EditChallenge = () => {
           className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Challenge
+          {t("pages.editChallenge.back")}
         </Link>
       </div>
 
       <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-            Edit Challenge
+            {t("pages.editChallenge.title")}
           </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
-            Update challenge information and optionally replace the ground truth
-            file
+            {t("pages.editChallenge.subtitle")}
           </p>
         </div>
 
@@ -257,7 +258,7 @@ const EditChallenge = () => {
               htmlFor="title"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Challenge Title *
+              {t("pages.createChallenge.titleLabel")} *
             </label>
             <input
               type="text"
@@ -266,7 +267,7 @@ const EditChallenge = () => {
               value={formData.title}
               onChange={handleInputChange}
               className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Enter challenge title"
+              placeholder={t("pages.createChallenge.titlePlaceholder")}
               required
             />
           </div>
@@ -277,7 +278,7 @@ const EditChallenge = () => {
               htmlFor="category_id"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Category *
+              {t("pages.createChallenge.fields.category")} *
             </label>
             <select
               id="category_id"
@@ -287,7 +288,7 @@ const EditChallenge = () => {
               className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
             >
-              <option value="">Select a category</option>
+              <option value="">{t("pages.createChallenge.selectCategory")}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -302,7 +303,7 @@ const EditChallenge = () => {
               htmlFor="image_uri"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Challenge Image URL
+              {t("pages.createChallenge.imageUrl")}
             </label>
             <input
               type="url"
@@ -321,7 +322,7 @@ const EditChallenge = () => {
               htmlFor="description"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Description *
+              {t("challenges.description")} *
             </label>
             <textarea
               id="description"
@@ -330,7 +331,7 @@ const EditChallenge = () => {
               onChange={handleInputChange}
               rows={4}
               className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Describe the challenge objectives, rules, and evaluation criteria"
+              placeholder={t("pages.editChallenge.descriptionPlaceholder")}
               required
             />
           </div>
@@ -341,7 +342,7 @@ const EditChallenge = () => {
               htmlFor="status"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Status *
+              {t("challenges.status")} *
             </label>
             <select
               id="status"
@@ -351,9 +352,9 @@ const EditChallenge = () => {
               className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
             >
-              <option value="upcoming">Upcoming</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
+              <option value="upcoming">{t("pages.challengeStatus.upcoming")}</option>
+              <option value="active">{t("pages.challengeStatus.active")}</option>
+              <option value="completed">{t("pages.challengeStatus.completed")}</option>
             </select>
           </div>
 
@@ -363,7 +364,7 @@ const EditChallenge = () => {
               htmlFor="groundTruthFile"
               className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
             >
-              Update Ground Truth File (Optional)
+              {t("pages.editChallenge.groundTruthLabel")}
             </label>
 
             <div
@@ -395,25 +396,24 @@ const EditChallenge = () => {
                       {selectedFile.name}
                     </p>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {(selectedFile.size / 1024).toFixed(1)} KB
+                      {t("pages.submission.fileSizeKb", { size: (selectedFile.size / 1024).toFixed(1) })}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSelectedFile(null)}
                       className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                     >
-                      Remove file
+                      {t("forms.removeFile")}
                     </button>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
                     <Upload className="w-12 h-12 text-neutral-400 mb-2" />
                     <p className="text-sm font-medium text-neutral-700 dark:text-neutral-100">
-                      Drop your ground truth JSON file here, or click to browse
+                      {t("pages.editChallenge.dropFile")}
                     </p>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                      Only JSON files are accepted. This will replace the
-                      existing ground truth file.
+                      {t("pages.editChallenge.dropFileHint")}
                     </p>
                   </div>
                 )}
@@ -422,9 +422,10 @@ const EditChallenge = () => {
 
             <div className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
               <p>
-                <strong>Note:</strong> Uploading a new ground truth file will
-                replace the existing one and may affect existing submissions and
-                evaluations.
+                <Trans
+                  i18nKey="pages.editChallenge.replaceNote"
+                  components={{ strong: <strong /> }}
+                />
               </p>
             </div>
           </div>
@@ -438,7 +439,7 @@ const EditChallenge = () => {
               className="inline-flex items-center px-4 py-2 border border-red-600 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-200"
             >
               <Trash2 className="w-4 h-4 mr-2" />
-              Delete Challenge
+              {t("pages.editChallenge.delete")}
             </button>
 
             {/* Save Buttons */}
@@ -447,7 +448,7 @@ const EditChallenge = () => {
                 to={`/leaderboard/${challengeId}`}
                 className="px-6 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
               >
-                Cancel
+                {t("common.cancel")}
               </Link>
               <button
                 type="submit"
@@ -460,8 +461,8 @@ const EditChallenge = () => {
                 <Save className="w-4 h-4" />
                 <span>
                   {updateChallengeMutation.isPending
-                    ? "Saving..."
-                    : "Save Changes"}
+                    ? t("pages.editChallenge.saving")
+                    : t("pages.editChallenge.saveChanges")}
                 </span>
               </button>
             </div>
@@ -472,7 +473,7 @@ const EditChallenge = () => {
         {updateChallengeMutation.isSuccess && (
           <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
             <p className="text-green-800 dark:text-green-400">
-              Challenge updated successfully!
+              {t("pages.editChallenge.updated")}
             </p>
           </div>
         )}
@@ -482,7 +483,7 @@ const EditChallenge = () => {
             <p className="text-red-800 dark:text-red-400">
               {updateChallengeMutation.error instanceof Error
                 ? updateChallengeMutation.error.message
-                : "Failed to update challenge. Please try again."}
+                : t("pages.editChallenge.updateFailed")}
             </p>
           </div>
         )}
@@ -495,19 +496,18 @@ const EditChallenge = () => {
             <div className="flex items-center mb-4">
               <AlertTriangle className="w-6 h-6 text-red-600 mr-3" />
               <h3 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100">
-                Delete Challenge
+                {t("pages.editChallenge.delete")}
               </h3>
             </div>
             <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              Are you sure you want to delete this challenge? This action cannot
-              be undone and will remove all associated submissions and results.
+              {t("pages.editChallenge.deleteConfirm")}
             </p>
             <div className="flex justify-end space-x-4">
               <button
                 onClick={() => setShowDeleteModal(false)}
                 className="px-4 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button
                 onClick={handleDelete}
@@ -518,7 +518,7 @@ const EditChallenge = () => {
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 )}
                 <span>
-                  {deleteChallengeMutation.isPending ? "Deleting..." : "Delete"}
+                  {deleteChallengeMutation.isPending ? t("submission.deleting") : t("common.delete")}
                 </span>
               </button>
             </div>
