@@ -2,9 +2,13 @@ import { useAuth0 } from "../hooks/useAuth0";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { User, Mail, Calendar, Shield, Trophy, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import ProfilePhoto from "../components/ProfilePhoto";
+import { useCurrentUser } from "../hooks/useUsers";
 
 const Profile = () => {
   const { user, isLoading } = useAuth0();
+  const { data: currentUserData } = useCurrentUser();
+  const me = currentUserData?.data;
   const { t, i18n } = useTranslation();
 
   if (isLoading) {
@@ -28,17 +32,7 @@ const Profile = () => {
             {/* Header */}
             <div className="bg-gradient-to-r from-primary-600 to-primary-700 dark:from-primary-500 dark:to-primary-600 px-6 py-8">
               <div className="flex items-center space-x-6">
-                {user?.picture ? (
-                  <img
-                    className="w-20 h-20 rounded-full object-cover border-4 border-white dark:border-neutral-700 shadow-lg"
-                    src={user.picture}
-                    alt={user.name || t("pages.profile.avatarAlt")}
-                  />
-                ) : (
-                  <div className="w-20 h-20 bg-white dark:bg-neutral-800 rounded-full flex items-center justify-center border-4 border-white dark:border-neutral-700 shadow-lg">
-                    <User className="w-10 h-10 text-neutral-400 dark:text-neutral-500" />
-                  </div>
-                )}
+                <ProfilePhoto photoUrl={me?.photo_url} name={user?.name} />
                 <div className="text-white">
                   <h1 className="text-3xl font-bold">{user?.name || t("pages.profile.defaultName")}</h1>
                   <p className="text-primary-100 dark:text-primary-200 mt-1">

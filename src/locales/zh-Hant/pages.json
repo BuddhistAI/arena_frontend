@@ -47,7 +47,15 @@
     "unverified": "未驗證",
     "activitySummary": "活動概覽",
     "bestRanking": "最佳排名",
-    "challengesParticipated": "參與的挑戰"
+    "challengesParticipated": "參與的挑戰",
+    "photo": {
+      "add": "新增照片",
+      "change": "更換照片",
+      "remove": "移除照片",
+      "uploading": "正在上傳…",
+      "wrongType": "請使用 JPEG、PNG 或 WebP 圖片。",
+      "tooLarge": "請使用不超過 5 MB 的圖片。"
+    }
   },
   "settings": {
     "subtitle": "管理你的帳號偏好和設定。",

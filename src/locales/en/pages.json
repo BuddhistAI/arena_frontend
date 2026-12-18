@@ -47,7 +47,15 @@
     "unverified": "Unverified",
     "activitySummary": "Activity Summary",
     "bestRanking": "Best Ranking",
-    "challengesParticipated": "Challenges Participated"
+    "challengesParticipated": "Challenges Participated",
+    "photo": {
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "uploading": "Uploading…",
+      "wrongType": "Use a JPEG, PNG or WebP image.",
+      "tooLarge": "Use an image of at most 5 MB."
+    }
   },
   "settings": {
     "subtitle": "Manage your account preferences and settings.",

@@ -38,6 +38,27 @@ const userUpdateError = async (response: Response): Promise<UserUpdateError> => 
 
 // API functions
 export const userApi = {
+  // Set the signed-in user's own photo; answers its public URL.
+  uploadMyPhoto: async (photo: File): Promise<{ photo_url: string }> => {
+    const body = new FormData();
+    body.append("file", photo);
+    const response = await fetch(`${API_BASE_URL}/users/me/photo`, {
+      method: "POST",
+      headers: await getAuthHeaders("multipart"),
+      body,
+    });
+    if (!response.ok) throw await userUpdateError(response);
+    return response.json();
+  },
+
+  removeMyPhoto: async (): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/users/me/photo`, {
+      method: "DELETE",
+      headers: await getAuthHeaders("none"),
+    });
+    if (!response.ok) throw await userUpdateError(response);
+  },
+
   // Get current user profile
   getCurrentUser: async (): Promise<ApiResponse<User | null>> => {
     try {

@@ -137,3 +137,17 @@ export const usePrefetchUser = () => {
     });
   };
 };
+
+// Set or remove the signed-in user's own photo. Reviewer lists show the same
+// photo, so they are refreshed too.
+export const useMyPhoto = () => {
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: userKeys.current() });
+    void queryClient.invalidateQueries({ queryKey: ["platform", "members"] });
+  };
+  return {
+    upload: useMutation({ mutationFn: (photo: File) => userApi.uploadMyPhoto(photo), onSuccess: refresh }),
+    remove: useMutation({ mutationFn: () => userApi.removeMyPhoto(), onSuccess: refresh }),
+  };
+};
