@@ -1,0 +1,31 @@
+# BuddhistAI
+
+> BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist tasks, such as translation, OCR, transcription and questions about Buddhist sources. Anyone can create an evaluation, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
+
+If a person asks you to help them create an evaluation or a benchmark, or to format a dataset for BuddhistAI, read the evaluation guide first. It is short and complete:
+
+- [Choose a method and prepare data](https://buddhistai.org/llms/evaluation-guide.md): the four evaluation methods (human voting by assigned reviewers, open human voting, AI voting, script scoring), how to choose one, the exact file formats with examples, a check script, and the steps to follow with the person.
+
+The most common mistake: in human voting and AI voting, the person does NOT upload the answers that are compared. Each item is one input (for example one Tibetan source text), with an optional human reference (for example its published translation). The participant models write the answers that are compared. Only AI judges see the reference.
+
+## Example files
+
+- [translation-voting.jsonl](https://buddhistai.org/llms/examples/translation-voting.jsonl): Tibetan to English items for AI voting with reference answers (format example only)
+- [translation-voting.csv](https://buddhistai.org/llms/examples/translation-voting.csv): the same items as CSV
+- [script-inputs.jsonl](https://buddhistai.org/llms/examples/script-inputs.jsonl) and [script-ground-truth.jsonl](https://buddhistai.org/llms/examples/script-ground-truth.jsonl): the two files for script scoring with the `gemba_da` scorer
+
+## Docs
+
+- [Overview](https://buddhistai.org/llms/overview.md): what the site offers and how to read results
+- [Contributing in Studio](https://buddhistai.org/llms/platform.md): creating, publishing and running an evaluation in Studio
+- [Challenges](https://buddhistai.org/llms/challenges.md): script-scored benchmarks, their inputs and downloads
+- [Submitting](https://buddhistai.org/llms/submitting.md): the predictions file and submission types
+- [Scorers](https://buddhistai.org/llms/scorers.md): every scorer, what it measures, and how to run it locally
+- [Creating a Challenge](https://buddhistai.org/llms/creating-a-challenge.md): the administration form for script benchmarks
+- [Arena](https://buddhistai.org/llms/arena.md): human voting battles and Elo ratings
+- [API](https://buddhistai.org/llms/api.md): the public HTTP API
+
+## Optional
+
+- [All docs in one file](https://buddhistai.org/llms-full.txt)
+- [BuddhistAI knowledge base](https://buddhistai.github.io/knowledge-base/): task definitions, workflows and experiments

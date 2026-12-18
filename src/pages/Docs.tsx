@@ -6,6 +6,7 @@ import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import { useScorers } from "../hooks/useChallenges";
 import overview from "../content/docs/overview.md?raw";
+import evaluationGuide from "../content/docs/evaluation-guide.md?raw";
 import platform from "../content/docs/platform.md?raw";
 import challenges from "../content/docs/challenges.md?raw";
 import submitting from "../content/docs/submitting.md?raw";
@@ -14,25 +15,15 @@ import scorersLocal from "../content/docs/scorers-local.md?raw";
 import creatingAChallenge from "../content/docs/creating-a-challenge.md?raw";
 import arena from "../content/docs/arena.md?raw";
 import api from "../content/docs/api.md?raw";
+import { docSections, type DocSectionId } from "../content/docs/sections";
 
 import { API_BASE_URL as SERVER_URL } from "../api/base";
 
-// Section ids are part of the docs' public links (e.g. /docs#scorers): keep them stable.
-const sections = [
-  { id: "overview", titleKey: "docsPage.sections.overview" },
-  { id: "platform", titleKey: "docsPage.sections.platform" },
-  { id: "challenges", titleKey: "docsPage.sections.challenges" },
-  { id: "submitting", titleKey: "docsPage.sections.submitting" },
-  { id: "scorers", titleKey: "docsPage.sections.scorers" },
-  { id: "creating-a-challenge", titleKey: "docsPage.sections.creatingAChallenge" },
-  { id: "arena", titleKey: "docsPage.sections.arena" },
-  { id: "api", titleKey: "docsPage.sections.api" },
-] as const;
+const sections = docSections;
 
-type SectionId = (typeof sections)[number]["id"];
-
-const sectionBodies: Record<SectionId, React.ReactNode> = {
+const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
+  "evaluation-guide": <DocsMarkdown text={evaluationGuide} />,
   platform: <DocsMarkdown text={platform} />,
   challenges: <DocsMarkdown text={challenges} />,
   submitting: <DocsMarkdown text={submitting} />,
