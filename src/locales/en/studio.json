@@ -342,7 +342,19 @@
     "remove": "Remove",
     "emptyTitle": "No reviewers assigned yet",
     "emptyHint": "Add registered users here. Open voting also allows anyone signed in to participate.",
-    "removed": "Reviewer removed."
+    "removed": "Reviewer removed.",
+    "photo": {
+      "missing": "No photo yet. Add one so people can recognize this reviewer.",
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "uploading": "Uploading…",
+      "addLabel": "Add a photo for {{name}}",
+      "changeLabel": "Change the photo of {{name}}",
+      "removeLabel": "Remove the photo of {{name}}",
+      "wrongType": "Use a JPEG, PNG or WebP image.",
+      "tooLarge": "Use an image of at most 5 MB."
+    }
   },
   "skills": {
     "title": "Saved skills",

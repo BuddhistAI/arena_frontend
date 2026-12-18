@@ -70,6 +70,10 @@ export interface EvaluationMember {
   email?: string;
   role?: string;
   created_at?: string;
+  /** An uploaded reviewer photo; never the Auth0 picture. */
+  photo_url?: string | null;
+  /** Whether the signed-in manager may add, replace or remove the photo. */
+  can_change_photo?: boolean;
 }
 
 export interface TestCaseContribution {

@@ -1,13 +1,16 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LockKeyhole, UserPlus, Users } from "lucide-react";
+import { Camera, LockKeyhole, UserPlus, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/use-auth-hook";
 import { contributionsApi } from "../../api/contributions";
-import type { ManagedEvaluation } from "../../types/contributions";
+import type { EvaluationMember, ManagedEvaluation } from "../../types/contributions";
 import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { formStyles } from "./formUtils";
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export default function TeamPanel({
   evaluation,
@@ -18,6 +21,8 @@ export default function TeamPanel({
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
   const [identity, setIdentity] = useState("");
+  // Reviewers assigned in this visit, so a missing photo can be pointed out.
+  const [justAdded, setJustAdded] = useState<string[]>([]);
   const members = useQuery({
     queryKey: ["platform", "members", currentUser?.id, evaluation.id],
     queryFn: () => contributionsApi.members(evaluation.id),
@@ -31,7 +36,12 @@ export default function TeamPanel({
   const add = useMutation({
     mutationFn: () =>
       contributionsApi.addMember(evaluation.id, identity.trim()),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      const before = new Set((members.data ?? []).map((m) => m.user_id));
+      setJustAdded((ids) => [
+        ...ids,
+        ...response.items.map((m) => m.user_id).filter((id) => !before.has(id)),
+      ]);
       setIdentity("");
       invalidate();
     },
@@ -117,9 +127,7 @@ export default function TeamPanel({
                   className="flex items-center justify-between gap-3 py-4"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 dark:bg-neutral-800">
-                      <Users className="size-4" aria-hidden />
-                    </span>
+                    <ReviewerAvatar member={member} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
                         {member.name ||
@@ -132,8 +140,23 @@ export default function TeamPanel({
                           {member.email}
                         </p>
                       )}
+                      {!member.photo_url &&
+                        member.can_change_photo &&
+                        justAdded.includes(member.user_id) && (
+                          <p className="text-xs text-amber-700 dark:text-amber-400">
+                            {t("studio.team.photo.missing")}
+                          </p>
+                        )}
                     </div>
                   </div>
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                  {member.can_change_photo && (
+                    <PhotoControls
+                      evaluationId={evaluation.id}
+                      member={member}
+                      onChanged={invalidate}
+                    />
+                  )}
                   {member.role === "owner" ? (
                     <span className="text-xs text-neutral-500">{t("studio.team.owner")}</span>
                   ) : (
@@ -147,6 +170,7 @@ export default function TeamPanel({
                       {t("studio.team.remove")}
                     </button>
                   )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -164,5 +188,117 @@ export default function TeamPanel({
         success={remove.isSuccess ? t("studio.team.removed") : undefined}
       />
     </section>
+  );
+}
+
+const reviewerName = (member: EvaluationMember) =>
+  member.name || member.username || member.email || "";
+
+function ReviewerAvatar({ member }: { member: EvaluationMember }) {
+  if (member.photo_url)
+    return (
+      <img
+        src={member.photo_url}
+        alt=""
+        className="size-9 shrink-0 rounded-full object-cover"
+      />
+    );
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 dark:bg-neutral-800">
+      <Users className="size-4" aria-hidden />
+    </span>
+  );
+}
+
+function PhotoControls({
+  evaluationId,
+  member,
+  onChanged,
+}: {
+  evaluationId: string;
+  member: EvaluationMember;
+  onChanged: () => void;
+}) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const name = reviewerName(member) || t("studio.team.reviewerLower");
+  const upload = useMutation({
+    mutationFn: (photo: File) =>
+      contributionsApi.uploadMemberPhoto(evaluationId, member.user_id, photo),
+    onSuccess: onChanged,
+  });
+  const remove = useMutation({
+    mutationFn: () =>
+      contributionsApi.removeMemberPhoto(evaluationId, member.user_id),
+    onSuccess: onChanged,
+  });
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    const photo = event.target.files?.[0];
+    event.target.value = "";
+    if (!photo) return;
+    if (!PHOTO_TYPES.includes(photo.type)) {
+      setProblem(t("studio.team.photo.wrongType"));
+      return;
+    }
+    if (photo.size > MAX_PHOTO_BYTES) {
+      setProblem(t("studio.team.photo.tooLarge"));
+      return;
+    }
+    setProblem(null);
+    remove.reset();
+    upload.mutate(photo);
+  };
+  const busy = upload.isPending || remove.isPending;
+  const error = problem ?? upload.error ?? remove.error;
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept={PHOTO_TYPES.join(",")}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={choose}
+      />
+      <button
+        type="button"
+        className={formStyles.quiet}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+        aria-label={t(
+          member.photo_url ? "studio.team.photo.changeLabel" : "studio.team.photo.addLabel",
+          { name },
+        )}
+      >
+        <Camera className="size-4" aria-hidden />
+        {upload.isPending
+          ? t("studio.team.photo.uploading")
+          : member.photo_url
+            ? t("studio.team.photo.change")
+            : t("studio.team.photo.add")}
+      </button>
+      {member.photo_url && (
+        <button
+          type="button"
+          className={formStyles.quiet}
+          disabled={busy}
+          onClick={() => {
+            setProblem(null);
+            upload.reset();
+            remove.mutate();
+          }}
+          aria-label={t("studio.team.photo.removeLabel", { name })}
+        >
+          {t("studio.team.photo.remove")}
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="w-full text-right text-xs text-red-600 dark:text-red-400">
+          {error instanceof Error ? error.message : String(error)}
+        </p>
+      )}
+    </>
   );
 }
