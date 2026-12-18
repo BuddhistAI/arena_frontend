@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { FileUp, Languages, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import {
@@ -29,7 +30,7 @@ const splitQuestions = (text: string, mode: SplitMode): string[] =>
 
 // A .jsonl file: one JSON object per line, the question under "text",
 // "question" or "input".
-const jsonlQuestions = (content: string): string[] =>
+const jsonlQuestions = (content: string, t: TFunction): string[] =>
   content
     .split(/\r?\n/)
     .filter((line) => line.trim() !== "")
@@ -37,7 +38,7 @@ const jsonlQuestions = (content: string): string[] =>
       const row = JSON.parse(line) as Record<string, unknown>;
       const text = row.text ?? row.question ?? row.input;
       if (typeof text !== "string") {
-        throw new Error(`Line ${index + 1} has no "text" field.`);
+        throw new Error(t("ui.questions.lineMissingText", { line: index + 1 }));
       }
       return text.trim();
     });
@@ -61,7 +62,7 @@ function AddQuestions({ arenaChallengeId }: { arenaChallengeId: string }) {
     try {
       const content = await file.text();
       if (file.name.toLowerCase().endsWith(".jsonl")) {
-        setText(jsonlQuestions(content).join("\n\n"));
+        setText(jsonlQuestions(content, t).join("\n\n"));
         setMode("paragraphs");
       } else {
         setText(content);
@@ -225,7 +226,7 @@ function QuestionText({
         <div className="flex items-start gap-1.5 text-xs">
           {question.text_en !== null ? (
             <p className="text-neutral-600 dark:text-neutral-300 line-clamp-2" title={question.text_en}>
-              <span className="font-semibold text-neutral-500">EN </span>
+              <span className="font-semibold text-neutral-500">{t("ui.questions.englishTag")} </span>
               {question.text_en}
             </p>
           ) : question.text_bo ? (

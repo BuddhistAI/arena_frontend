@@ -1,0 +1,45 @@
+{
+  "closeModal": "སྒེའུ་ཁུང་སྒོ་རྒྱག",
+  "sidebar": {
+    "close": "ཟུར་ཁང་སྒོ་རྒྱག",
+    "open": "ཟུར་ཁང་ཁ་ཕྱེ།",
+    "appNavigation": "ཉེར་སྤྱོད་ཀྱི་འགྲོ་སྟངས།",
+    "mainNavigation": "འགྲོ་སྟངས་གཙོ་བོ།",
+    "helpAndSupport": "རོགས་རམ་དང་རྒྱབ་སྐྱོར།",
+    "home": "BuddhistAI ཤོག་ངོས་དང་པོ།",
+    "themeButton": "གཞི་ཚོན། {{theme}}། གཞི་ཚོན་བརྗེ།",
+    "themeTitle": "གཞི་ཚོན། {{theme}}"
+  },
+  "protectedRoute": {
+    "title": "མུ་མཐུད་པར་ནང་འཛུལ།",
+    "signIn": "ནང་འཛུལ།",
+    "newHere": "གསར་དུ་ཡོང་བ་ཡིན་ནམ། ནང་འཛུལ་སྐབས་ཐོ་ཁོངས་གསར་བཟོ་བྱེད་ཐུབ།"
+  },
+  "errorBoundary": {
+    "title": "ནོར་འཁྲུལ་ཞིག་བྱུང་།",
+    "unexpected": "རེ་སྒུག་མེད་པའི་ནོར་འཁྲུལ་ཞིག་བྱུང་།",
+    "tryAgain": "སླར་ཞུ།"
+  },
+  "leaderboardMenu": {
+    "actions": "བྱ་བའི་ཐོ་གཞུང་།",
+    "share": "གྲངས་ཐོ་བགོ་སྤྲོད།"
+  },
+  "configuration": {
+    "baseline": "གཞི་ཚད།",
+    "scriptCalls": "ལས་རིམ་ཐེངས་ {{times}} བཀོལ།",
+    "noScriptCalls": "ལས་རིམ་གང་ཡང་བཀོལ་མེད།",
+    "averages": "{{latency}} ms · ཚིག་རྟགས་ {{tokens}} (ཆ་སྙོམས།)"
+  },
+  "arenaForm": {
+    "catalogueFailed": "གཞི་རིམ་གྱི་དཀར་ཆག་ཁ་ཕྱེ་མ་ཐུབ།"
+  },
+  "questions": {
+    "englishTag": "དབྱིན།",
+    "lineMissingText": "ཕྲེང་ {{line}} པར་ \"text\" ཞེས་པའི་ཁོངས་མེད།"
+  },
+  "submissionFields": {
+    "optionalPrompt": "འདྲི་ཚིག (འདེམས་རུང་།)",
+    "preferredModel": "འདེམས་པའི་གཞི་རིམ། (འདེམས་རུང་།)",
+    "preferredModelHint": "མ་འོངས་པར་བེད་སྤྱོད་བྱ་རྒྱུའི་གཞི་རིམ་ཞིག་འོས་སྦྱོར་བྱེད། འདིས་ལག་བསྟར་བྱེད་པའི་གཞི་རིམ་ལ་འགྱུར་བ་མི་གཏོང་།"
+  }
+}

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { SharedWorkflow } from "../../types/contributions";
 import { platformLanguageName } from "../platform/platformUtils";
 import { Field } from "../studio/FormUI";
@@ -12,6 +13,7 @@ export default function WorkflowFormFields({
   initial?: SharedWorkflow | null;
   reviewed?: boolean;
 }) {
+  const { t } = useTranslation();
   const initialSteps = initial?.steps.length ? initial.steps : [""];
   const nextStep = useRef(initialSteps.length + 1);
   const [steps, setSteps] = useState(() =>
@@ -26,7 +28,7 @@ export default function WorkflowFormFields({
   return (
     <div className="space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Task" htmlFor="workflow-task">
+        <Field label={t("resources.workflowForm.task")} htmlFor="workflow-task">
           <input
             id="workflow-task"
             name="workflow-task"
@@ -34,13 +36,13 @@ export default function WorkflowFormFields({
             required
             maxLength={80}
             className={formStyles.input}
-            placeholder="For example, translate a commentary"
+            placeholder={t("resources.workflowForm.taskPlaceholder")}
           />
         </Field>
         <Field
-          label="Models (optional)"
+          label={t("resources.workflowForm.models")}
           htmlFor="workflow-models"
-          hint="Separate model names or IDs with commas. Leave blank if it works with any model."
+          hint={t("resources.workflowForm.modelsHint")}
         >
           <input
             id="workflow-models"
@@ -48,10 +50,13 @@ export default function WorkflowFormFields({
             defaultValue={initial?.model_ids.join(", ")}
             maxLength={4000}
             className={formStyles.input}
-            placeholder="Provider/model name and version"
+            placeholder={t("resources.workflowForm.modelsPlaceholder")}
           />
         </Field>
-        <Field label="Input language" htmlFor="workflow-input-language">
+        <Field
+          label={t("resources.workflowForm.inputLanguage")}
+          htmlFor="workflow-input-language"
+        >
           <input
             id="workflow-input-language"
             name="workflow-input-language"
@@ -61,13 +66,13 @@ export default function WorkflowFormFields({
             required
             maxLength={40}
             className={formStyles.input}
-            placeholder="For example, Tibetan"
+            placeholder={t("resources.workflowForm.inputLanguagePlaceholder")}
           />
         </Field>
         <Field
-          label="Output language"
+          label={t("resources.workflowForm.outputLanguage")}
           htmlFor="workflow-output-language"
-          hint="For a single-language task, use the same language in both fields."
+          hint={t("resources.workflowForm.outputLanguageHint")}
         >
           <input
             id="workflow-output-language"
@@ -78,23 +83,22 @@ export default function WorkflowFormFields({
             required
             maxLength={40}
             className={formStyles.input}
-            placeholder="For example, English"
+            placeholder={t("resources.workflowForm.outputLanguagePlaceholder")}
           />
         </Field>
       </div>
       <fieldset className="space-y-4">
         <legend className="mb-1 text-base font-semibold">
-          How to use this workflow
+          {t("resources.workflowForm.howToUse")}
         </legend>
         <p className={formStyles.hint}>
-          Describe what someone needs to do, in order. Include setup and how you
-          check the result.
+          {t("resources.workflowForm.howToUseHint")}
         </p>
         {steps.map((id, index) => (
           <div key={id} className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <Field
-                label={`Step ${index + 1}`}
+                label={t("resources.workflowForm.step", { number: index + 1 })}
                 htmlFor={`workflow-step-${id}`}
               >
                 <textarea
@@ -112,7 +116,9 @@ export default function WorkflowFormFields({
               <button
                 type="button"
                 className={`${formStyles.quiet} mt-7 shrink-0 px-2`}
-                aria-label={`Remove step ${index + 1}`}
+                aria-label={t("resources.workflowForm.removeStep", {
+                  number: index + 1,
+                })}
                 onClick={() =>
                   setSteps((current) => current.filter((step) => step !== id))
                 }
@@ -132,20 +138,20 @@ export default function WorkflowFormFields({
           }}
         >
           <Plus className="size-4" aria-hidden />
-          Add a step
+          {t("resources.workflowForm.addStep")}
         </button>
       </fieldset>
       <details
         open={hasDetails}
         className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
         <summary className="cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-200">
-          Prompt, skills & evaluation evidence (optional)
+          {t("resources.workflowForm.details")}
         </summary>
         <div className="mt-4 space-y-4">
           <Field
-            label="Reusable prompt"
+            label={t("resources.workflowForm.prompt")}
             htmlFor="workflow-prompt"
-            hint="Use placeholders for text or files someone needs to supply."
+            hint={t("resources.workflowForm.promptHint")}
           >
             <textarea
               id="workflow-prompt"
@@ -154,13 +160,13 @@ export default function WorkflowFormFields({
               maxLength={16000}
               rows={6}
               className={formStyles.input}
-              placeholder="Paste the instructions that make this setup useful."
+              placeholder={t("resources.workflowForm.promptPlaceholder")}
             />
           </Field>
           <Field
-            label="Skill links"
+            label={t("resources.workflowForm.skills")}
             htmlFor="workflow-skills"
-            hint="One public GitHub or other skill link per line, up to 10."
+            hint={t("resources.workflowForm.skillsHint")}
           >
             <textarea
               id="workflow-skills"
@@ -173,9 +179,9 @@ export default function WorkflowFormFields({
             />
           </Field>
           <Field
-            label="Evaluation link"
+            label={t("resources.workflowForm.evaluation")}
             htmlFor="workflow-evaluation"
-            hint="Optional public evaluation or leaderboard link. A link does not independently verify this setup."
+            hint={t("resources.workflowForm.evaluationHint")}
           >
             <input
               id="workflow-evaluation"
@@ -183,10 +189,10 @@ export default function WorkflowFormFields({
               defaultValue={initial?.evaluation_id || ""}
               maxLength={2000}
               className={formStyles.input}
-              placeholder="Paste a BuddhistAI evaluation link or ID"
+              placeholder={t("resources.workflowForm.evaluationPlaceholder")}
             />
           </Field>
-          <Field label="Limitations and notes" htmlFor="workflow-notes">
+          <Field label={t("resources.workflowForm.notes")} htmlFor="workflow-notes">
             <textarea
               id="workflow-notes"
               name="workflow-notes"
@@ -194,18 +200,15 @@ export default function WorkflowFormFields({
               maxLength={3000}
               rows={3}
               className={formStyles.input}
-              placeholder="Where does it work well? What still needs a human check?"
+              placeholder={t("resources.workflowForm.notesPlaceholder")}
             />
           </Field>
         </div>
       </details>
       <p className={formStyles.hint}>
         {reviewed
-          ? "This setup will be public after review."
-          : "This setup is public once it is listed."}{" "}
-        Share material you have
-        permission to publish, and leave out API keys, passwords, and private
-        data.
+          ? t("resources.workflowForm.publicAfterReview")
+          : t("resources.workflowForm.publicOnceListed")}
       </p>
     </div>
   );

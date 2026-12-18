@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { apiUrl } from "../../api/challenge";
 import { useChallenges } from "../../hooks/useChallenges";
 import type { Evaluation } from "../../types/platform";
@@ -17,6 +18,7 @@ export function BenchmarkDatasetDownload({
 }: {
   evaluation: Pick<Evaluation, "name" | "benchmark_id" | "participant_access">;
 }) {
+  const { t } = useTranslation();
   const benchmarks = useChallenges();
   const path = benchmarks.data?.data.find(
     (benchmark) => benchmark.id === evaluation.benchmark_id,
@@ -27,11 +29,11 @@ export function BenchmarkDatasetDownload({
     <a
       className={`${s.textButton} !px-3`}
       href={apiUrl(path)}
-      title="Test inputs, a sample submission, a README and any images or audio (zip)"
-      aria-label={`Download dataset for ${evaluation.name}`}
+      title={t("platform.download.datasetTitle")}
+      aria-label={t("platform.download.datasetFor", { name: evaluation.name })}
     >
       <Download size={16} aria-hidden="true" />
-      Download dataset
+      {t("platform.download.dataset")}
     </a>
   );
 }

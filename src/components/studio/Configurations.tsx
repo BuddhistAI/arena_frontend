@@ -1,6 +1,7 @@
 import ModelSelection from "./ModelSelection";
 import SkillLibrary from "./SkillLibrary";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { baseline, participantName } from "./baseline";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { contributionsApi as api } from "../../api/contributions";
@@ -24,6 +25,7 @@ const harnessFor = (current: string, skill?: PackageVersion) =>
   [DIRECT, SCRIPTS].includes(current) ? (skill && hasScripts(skill) ? SCRIPTS : DIRECT) : current;
 
 export default function Configurations({ cards, setCards, models = [], locked, loading }: Props) {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const versions = useQuery({ queryKey: ["packages", currentUser?.id], queryFn: api.packages, retry: false });
   const harnesses = useQuery({ queryKey: ["harnesses", currentUser?.id], queryFn: api.harnesses, retry: false });
@@ -38,29 +40,29 @@ export default function Configurations({ cards, setCards, models = [], locked, l
   }
 
   return (
-    <section aria-label="Models to compare" className="space-y-4">
+    <section aria-label={t("studio.configurations.title")} className="space-y-4">
       <div>
         <h3 className="flex items-center justify-between gap-2 font-semibold">
-          Models to compare
+          {t("studio.configurations.title")}
           <span className="text-sm font-normal text-neutral-600 dark:text-neutral-300">
             {cards.length} / 20
           </span>
         </h3>
         {!locked && (
           <p className={styles.hint}>
-            Choose at least two. Add a model twice to test it with and without a skill.
+            {t("studio.configurations.hint")}
           </p>
         )}
       </div>
       {!locked && cards.length < 20 && (
         <div>
-          <label className={styles.label} htmlFor="battle-model">Add a model</label>
-          {loading ? <p role="status">Loading models…</p> :
+          <label className={styles.label} htmlFor="battle-model">{t("studio.configurations.add")}</label>
+          {loading ? <p role="status">{t("studio.configurations.loading")}</p> :
             <ModelSelection id="battle-model" models={models} selected={cards.map(c => c.model_id)} add={add} limit={20} />}
         </div>
       )}
-      {!locked && <p role="status" className="sr-only">{cards.length} participants selected</p>}
-      {versions.isError && <p role="alert">Could not load your saved skills.</p>}
+      {!locked && <p role="status" className="sr-only">{t("studio.configurations.selected", { count: cards.length })}</p>}
+      {versions.isError && <p role="alert">{t("studio.configurations.skillsFailed")}</p>}
       <FormFeedback error={download.error} />
       <div className="grid gap-3 sm:grid-cols-2">
         {cards.map((card, index) => {
@@ -91,7 +93,7 @@ export default function Configurations({ cards, setCards, models = [], locked, l
                   </p>
                 </div>
                 {!locked && (
-                  <button type="button" aria-label={`Remove ${title}`}
+                  <button type="button" aria-label={t("studio.configurations.remove", { name: title })}
                     className="shrink-0 rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     onClick={() => setCards(cards.filter((_, i) => i !== index))}>
                     <X size={18} aria-hidden />
@@ -99,14 +101,14 @@ export default function Configurations({ cards, setCards, models = [], locked, l
                 )}
               </div>
               <label className="mt-3 block text-sm font-medium">
-                Skill
+                {t("studio.configurations.skill")}
                 <select className={styles.input + " mt-1.5 min-w-0 !text-sm"}
                   disabled={locked} value={card.package_id ?? ""} onChange={e => chooseSkill(e.target.value)}>
-                  <option value="">Raw model · no skill</option>
-                  {card.package_id && !pkg && <option value={card.package_id}>Pinned version {card.package_id.slice(0,8)}</option>}
+                  <option value="">{t("studio.configurations.noSkill")}</option>
+                  {card.package_id && !pkg && <option value={card.package_id}>{t("studio.configurations.pinned", { id: card.package_id.slice(0,8) })}</option>}
                   {packages.map(p => {
                     const unsupported = [DIRECT, SCRIPTS].includes(card.harness) && (skillProblem(p, canRunScripts) ||
-                      (hasScripts(p) && model?.supports_tools === false && "this model can’t run scripts"));
+                      (hasScripts(p) && model?.supports_tools === false && t("studio.skills.problems.modelNoTools")));
                     return (
                       <option key={p.id} value={p.id} disabled={!!unsupported}>
                         {p.name} · {p.digest.slice(0,8)}{unsupported ? ` · ${unsupported}` : ""}
@@ -117,19 +119,19 @@ export default function Configurations({ cards, setCards, models = [], locked, l
               </label>
               {card.harness === SCRIPTS && (
                 <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-                  This model can run the skill’s scripts in a sandbox, up to 5 times per answer. Each run adds a model call, so answers cost more and take longer.
+                  {t("studio.configurations.scriptsHint")}
                 </p>
               )}
               {duplicate && !locked && (
                 <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
-                  This participant is already selected. Choose a different skill or remove this card.
+                  {t("studio.configurations.duplicate")}
                 </p>
               )}
             {pkg && <details className="mt-2 break-words text-sm">
-              <summary className="cursor-pointer">Skill details · {pkg.manifest.length} files</summary>
-              {pkg.provenance.commit_sha && <p>Commit {pkg.provenance.commit_sha}</p>}
-              <ul>{pkg.manifest.map(f => <li key={f.path}>{f.path} · {f.role} · {f.size} bytes</li>)}</ul>
-              <button type="button" className={styles.quiet} onClick={() => download.mutate(pkg.id)}>Download this version</button>
+              <summary className="cursor-pointer">{t("studio.configurations.details", { count: pkg.manifest.length })}</summary>
+              {pkg.provenance.commit_sha && <p>{t("studio.configurations.commit", { sha: pkg.provenance.commit_sha })}</p>}
+              <ul>{pkg.manifest.map(f => <li key={f.path}>{f.path} · {f.role} · {t("studio.configurations.bytes", { count: f.size })}</li>)}</ul>
+              <button type="button" className={styles.quiet} onClick={() => download.mutate(pkg.id)}>{t("studio.configurations.download")}</button>
             </details>}
 
             </article>

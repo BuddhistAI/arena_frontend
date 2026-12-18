@@ -5,19 +5,23 @@ import type {
   ResourceWriteRequest,
   SharedWorkflow,
 } from "../../types/contributions";
+import i18n from "i18next";
 import { platformLanguageName } from "../platform/platformUtils";
 import { listValues, safeExternalUrl } from "../studio/formUtils";
 import { workflowFromForm } from "./workflowUtils";
 
-export const CATEGORIES: { id: ResourceCategory; title: string }[] = [
-  { id: "projects", title: "Projects" },
-  { id: "tools", title: "Tools & skills" },
-  { id: "datasets", title: "Texts & datasets" },
-  { id: "workflows", title: "Workflows" },
-  { id: "guides", title: "Guides" },
+export const CATEGORIES: { id: ResourceCategory; titleKey: string }[] = [
+  { id: "projects", titleKey: "resources.categories.projects" },
+  { id: "tools", titleKey: "resources.categories.tools" },
+  { id: "datasets", titleKey: "resources.categories.datasets" },
+  { id: "workflows", titleKey: "resources.categories.workflows" },
+  { id: "guides", titleKey: "resources.categories.guides" },
 ];
 export const categoryName = (value: string) =>
-  CATEGORIES.find((category) => category.id === value)?.title || "Resource";
+  i18n.t(
+    CATEGORIES.find((category) => category.id === value)?.titleKey ||
+      "resources.categories.fallback",
+  );
 
 // Two links to one page often differ only in these details.
 const comparableUrl = (value?: string | null) => {
@@ -63,9 +67,7 @@ function linksFromForm(data: FormData) {
     .map((value, index) => ({ label: String(value).trim(), url: urls[index] }))
     .filter((link) => link.label || link.url);
   if (links.some((link) => !link.label || !safeExternalUrl(link.url)))
-    throw new Error(
-      "Give each extra link a label and a public http or https address, or remove it.",
-    );
+    throw new Error(i18n.t("resources.errors.extraLinks"));
   return links;
 }
 
@@ -84,13 +86,11 @@ export function resourceFromForm(
   const description = value("description");
   const tags = listValues(value("tags"));
   if (!name || description.length < 10)
-    throw new Error("Add a name and a description of at least 10 characters.");
+    throw new Error(i18n.t("resources.errors.nameAndDescription"));
   if (tags.length > 30 || tags.some((tag) => tag.length > 80))
-    throw new Error("Use up to 30 tags, with no more than 80 characters each.");
+    throw new Error(i18n.t("resources.errors.tags"));
   if ((!isWorkflow && !url) || (url && !safeExternalUrl(url)))
-    throw new Error(
-      "Use a public http or https website or repository link without a password.",
-    );
+    throw new Error(i18n.t("resources.errors.url"));
   const sameLanguages =
     workflow &&
     workflow.input_language === initial?.workflow?.input_language &&

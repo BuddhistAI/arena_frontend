@@ -1,0 +1,36 @@
+{
+  "title": "Docs",
+  "jumpToSection": "Jump to section",
+  "sectionsNav": "Docs sections",
+  "sections": {
+    "overview": "Overview",
+    "platform": "Contributing in Studio",
+    "challenges": "Challenges",
+    "submitting": "Submitting",
+    "scorers": "Scorers",
+    "creatingAChallenge": "Creating a Challenge",
+    "arena": "Arena",
+    "api": "API"
+  },
+  "scorers": {
+    "loading": "Loading the Scorers...",
+    "loadError": "Could not load the list of Scorers. The instructions below still apply.",
+    "lowerIsBetter": "lower is better",
+    "higherIsBetter": "higher is better",
+    "parameters": "Parameters",
+    "none": "None.",
+    "name": "Name",
+    "default": "Default",
+    "meaning": "Meaning",
+    "publicSummary": "Public Summary",
+    "valueShapes": "Value shapes",
+    "input": "Input",
+    "reference": "Reference",
+    "prediction": "Prediction",
+    "notRead": "not read",
+    "list": "list",
+    "listOf": "list of {{item}}",
+    "objects": "objects",
+    "optional": ", optional"
+  }
+}

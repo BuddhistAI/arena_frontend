@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "@/lib/auth";
+import i18n from "@/i18n";
 
 
 import { API_BASE_URL as server_url } from "../base";
@@ -19,7 +20,7 @@ export const fetchTools = async () => {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch tools: ${response.statusText}`);
+      throw new Error(i18n.t("pages.errors.fetchToolsReason", { reason: response.statusText }));
     }
     const data=await response.json()
 

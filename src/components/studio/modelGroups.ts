@@ -12,6 +12,12 @@ const origins: Record<string, string> = {
   "rekaai": "United States", "liquid": "United States", "tiiuae": "United Arab Emirates",
 };
 
+/** Each country above, as a key of studioSetup.countries. */
+export const countryKeys: Record<string, string> = {
+  "United States": "us", China: "cn", France: "fr", Canada: "ca", Israel: "il",
+  "South Korea": "kr", India: "in", "United Arab Emirates": "ae",
+};
+
 // Exact releases only. Do not infer a license from a vendor or model family.
 // Model cards: huggingface.co/{openai/gpt-oss-*,Qwen/Qwen3-*,mistralai/*,
 // deepseek-ai/DeepSeek-R1,meta-llama/Llama-*,google/gemma-*}.

@@ -1,0 +1,45 @@
+{
+  "closeModal": "關閉對話框",
+  "sidebar": {
+    "close": "關閉側邊欄",
+    "open": "開啟側邊欄",
+    "appNavigation": "應用程式導覽",
+    "mainNavigation": "主要導覽",
+    "helpAndSupport": "說明與支援",
+    "home": "BuddhistAI 首頁",
+    "themeButton": "主題：{{theme}}。切換主題。",
+    "themeTitle": "主題：{{theme}}"
+  },
+  "protectedRoute": {
+    "title": "登入以繼續",
+    "signIn": "登入",
+    "newHere": "第一次來嗎？登入時即可建立帳號。"
+  },
+  "errorBoundary": {
+    "title": "發生了一些問題",
+    "unexpected": "發生未預期的錯誤",
+    "tryAgain": "再試一次"
+  },
+  "leaderboardMenu": {
+    "actions": "操作選單",
+    "share": "分享排行榜"
+  },
+  "configuration": {
+    "baseline": "基準線",
+    "scriptCalls": "執行腳本 {{times}} 次",
+    "noScriptCalls": "未執行腳本",
+    "averages": "{{latency}} 毫秒 · {{tokens}} 個 token（平均）"
+  },
+  "arenaForm": {
+    "catalogueFailed": "無法載入模型目錄。"
+  },
+  "questions": {
+    "englishTag": "英文",
+    "lineMissingText": "第 {{line}} 行沒有「text」欄位。"
+  },
+  "submissionFields": {
+    "optionalPrompt": "提示詞（選填）",
+    "preferredModel": "偏好模型（選填）",
+    "preferredModelHint": "推薦一個供日後使用的模型。這不會改變實際執行的模型。"
+  }
+}

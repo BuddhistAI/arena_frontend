@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, UserPlus, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/use-auth-hook";
 import { contributionsApi } from "../../api/contributions";
 import type { ManagedEvaluation } from "../../types/contributions";
@@ -13,6 +14,7 @@ export default function TeamPanel({
 }: {
   evaluation: ManagedEvaluation;
 }) {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
   const [identity, setIdentity] = useState("");
@@ -54,30 +56,27 @@ export default function TeamPanel({
           aria-hidden
         />
         <h2 id="evaluation-team-title" className="text-lg font-semibold">
-          Assign reviewers
+          {t("studio.team.title")}
         </h2>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        Choose who can {evaluation.methods.includes("human") ? "vote and contribute" : "contribute test cases and outputs"}. Enter the username or email of someone
-        who has already signed in to Buddhist AI. Reviewers do not gain access to
-        your evaluation settings or spending controls.
+        {evaluation.methods.includes("human") ? t("studio.team.introVoting") : t("studio.team.intro")}
       </p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm text-neutral-600 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1.5">
           <LockKeyhole className="size-4" aria-hidden />
-          Participation:{" "}
           {evaluation.participant_access === "team"
-            ? "assigned reviewers only"
-            : "open to anyone signed in"}
+            ? t("studio.team.participationTeam")
+            : t("studio.team.participationOpen")}
         </span>
         <span>
-          {evaluation.status === "draft" ? "Evaluation and results: public after publication" : evaluation.result_visibility === "public" ? "Evaluation and results: public" : "Results are not yet public — save the setup to publish results"}
+          {evaluation.status === "draft" ? t("studio.team.visibilityDraft") : evaluation.result_visibility === "public" ? t("studio.team.visibilityPublic") : t("studio.team.visibilityPrivate")}
         </span>
       </div>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
-            <Field label="Username or email" htmlFor="team-member">
+            <Field label={t("studio.team.identity")} htmlFor="team-member">
               <input
                 id="team-member"
                 value={identity}
@@ -86,20 +85,20 @@ export default function TeamPanel({
                 maxLength={320}
                 autoComplete="off"
                 className={formStyles.input}
-                placeholder="Registered username or email"
+                placeholder={t("studio.team.identityPlaceholder")}
               />
             </Field>
           </div>
           <SubmitButton pending={add.isPending} disabled={!identity.trim()}>
             <UserPlus className="size-4" aria-hidden />
-            Assign reviewer
+            {t("studio.team.assign")}
           </SubmitButton>
         </div>
         <FormFeedback
           error={add.error}
           success={
             add.isSuccess
-              ? "Reviewer assigned. Share the evaluation link with them."
+              ? t("studio.team.assigned")
               : undefined
           }
         />
@@ -126,7 +125,7 @@ export default function TeamPanel({
                         {member.name ||
                           member.username ||
                           member.email ||
-                          "Reviewer"}
+                          t("studio.team.reviewer")}
                       </p>
                       {member.email && member.email !== member.name && (
                         <p className="truncate text-xs text-neutral-500">
@@ -136,16 +135,16 @@ export default function TeamPanel({
                     </div>
                   </div>
                   {member.role === "owner" ? (
-                    <span className="text-xs text-neutral-500">Owner</span>
+                    <span className="text-xs text-neutral-500">{t("studio.team.owner")}</span>
                   ) : (
                     <button
                       type="button"
                       className={formStyles.quiet}
                       disabled={remove.isPending}
                       onClick={() => remove.mutate(member.user_id)}
-                      aria-label={`Remove ${member.username || member.name || "reviewer"}`}
+                      aria-label={t("studio.team.removeLabel", { name: member.username || member.name || t("studio.team.reviewerLower") })}
                     >
-                      Remove
+                      {t("studio.team.remove")}
                     </button>
                   )}
                 </li>
@@ -153,8 +152,8 @@ export default function TeamPanel({
             </ul>
           ) : (
             <EmptyState
-              title="No reviewers assigned yet"
-              description="Add registered users here. Open voting also allows anyone signed in to participate."
+              title={t("studio.team.emptyTitle")}
+              description={t("studio.team.emptyHint")}
               icon={<Users className="size-6" aria-hidden />}
             />
           )}
@@ -162,7 +161,7 @@ export default function TeamPanel({
       </div>
       <FormFeedback
         error={remove.error}
-        success={remove.isSuccess ? "Reviewer removed." : undefined}
+        success={remove.isSuccess ? t("studio.team.removed") : undefined}
       />
     </section>
   );

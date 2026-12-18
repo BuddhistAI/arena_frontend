@@ -1,5 +1,6 @@
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   BarChart3,
   ExternalLink,
@@ -52,32 +53,36 @@ function PickDetails({ pick, evaluation, value, hideCost }: {
   value?: boolean;
   hideCost?: boolean;
 }) {
+  const { t } = useTranslation();
   const source = platformDownloadUrl(pick.setup_url);
-  const label = value ? "Best value" : "Top performing";
+  const label = value ? t("platform.ranking.bestValue") : t("platform.ranking.topPerforming");
   const votes = pick.sample_count;
   return (
-    <section aria-label={`${label} in ${evaluation.name}`}
+    <section aria-label={value
+      ? t("platform.ranking.bestValueIn", { name: evaluation.name })
+      : t("platform.ranking.topPerformingIn", { name: evaluation.name })}
       className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600 dark:text-neutral-300">
       <span className={value ? "font-medium text-saffron-800 dark:text-saffron-300" : "font-medium text-primary-700 dark:text-primary-300"}>{label}</span>
       {pick.method !== "script" && <>
-        <span>{votes == null ? "Vote count not reported" : `Based on ${votes.toLocaleString()} ${votes === 1 ? "vote" : "votes"}`}</span>
+        <span>{votes == null ? t("platform.ranking.voteCountMissing") : t("platform.ranking.basedOnVotes", { count: votes })}</span>
         {votes != null && votes < 10 && <>
-          <strong>Early result</strong>
-          <span>Few votes so far. The ranking may change.</span>
+          <strong>{t("platform.ranking.earlyResult")}</strong>
+          <span>{t("platform.ranking.fewVotes")}</span>
         </>}
       </>}
-      {!hideCost && pick.avg_cost_usd != null && <span>{formatCost(pick.avg_cost_usd)} per response</span>}
-      {!pick.skill_name && (pick.skill_download_available || source) && <span>with an imported skill</span>}
+      {!hideCost && pick.avg_cost_usd != null && <span>{t("platform.cost.perResponse", { cost: formatCost(pick.avg_cost_usd) })}</span>}
+      {!pick.skill_name && (pick.skill_download_available || source) && <span>{t("platform.ranking.importedSkill")}</span>}
       <EvaluationDownload evaluationId={evaluation.id} record={pick}
-        label={pick.skill_name || pick.skill_download_available ? "Get skill" : "Get setup"} className="!px-2 !py-1.5" />
+        label={pick.skill_name || pick.skill_download_available ? t("platform.ranking.getSkill") : t("platform.ranking.getSetup")} className="!px-2 !py-1.5" />
       {source && <a className={`${s.textButton} !px-2 !py-1.5 !text-xs`} href={source} target="_blank" rel="noopener noreferrer">
-        Skill source <ExternalLink size={13} aria-hidden="true" />
+        {t("platform.ranking.skillSource")} <ExternalLink size={13} aria-hidden="true" />
       </a>}
     </section>
   );
 }
 
 function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
+  const { t, i18n } = useTranslation();
   const method =
     evaluation.top_performing?.method ?? evaluation.methods[0] ?? "human";
   const recommendation = evaluation.top_performing;
@@ -116,7 +121,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             <span>{languageSummary(evaluation)}</span>
           )}
           {evaluation.result_visibility === "team" && evaluation.can_view_results && (
-            <span className={s.pill}>Team results</span>
+            <span className={s.pill}>{t("platform.shared.teamResults")}</span>
           )}
         </div>
         <EvaluationResultStatus task={evaluation.task}
@@ -134,32 +139,30 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             {index === valueIndex && bestValue && <PickDetails pick={bestValue} evaluation={evaluation} value />}
           </>} />
           {bestValue && valueIndex < 0 && <div className="border-t border-neutral-200 py-3 text-sm dark:border-neutral-700">
-            <strong>{bestValue.name}</strong>{bestValue.skill_name && <span> with {bestValue.skill_name}</span>}
+            <strong>{bestValue.name}</strong>{bestValue.skill_name && <span> {t("platform.ranking.withSkill", { skill: bestValue.skill_name })}</span>}
             <span className="float-right tabular-nums">{formatScore(bestValue.score, bestValue.metric_label)}</span>
             <PickDetails pick={bestValue} evaluation={evaluation} value />
           </div>}
         </>}
         {preview && recommendation && /character error rate|^cer$/i.test(preview.metric_label) && (
-          <p className={`${s.muted} mt-2`}>The leading score corresponds to about {(recommendation.score * 100).toLocaleString(undefined, {maximumFractionDigits: 1})} edits per 100 reference characters.</p>
+          <p className={`${s.muted} mt-2`}>{t("platform.ranking.cerNote", { edits: (recommendation.score * 100).toLocaleString(i18n.language, {maximumFractionDigits: 1}) })}</p>
         )}
         {costNote && (
           <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
-            Costs and best value are unavailable while billing is pending.
+            {t("platform.cost.billingPending")}
           </p>
         )}
         <footer className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
             {evaluation.publisher && (
-              <span className="break-words">Published by @{evaluation.publisher}</span>
+              <span className="break-words">{t("platform.ranking.publishedBy", { publisher: evaluation.publisher })}</span>
             )}
             {method === "script" &&
               recommendation?.sample_count !== evaluation.result_summary?.case_count &&
               recommendation?.sample_count !== null &&
               recommendation?.sample_count !== undefined && (
                 <span>
-                  {recommendation.sample_count.toLocaleString()}{" "}
-                  {recommendation.sample_count === 1 ? "scored example" : "scored examples"}{" "}
-                  for the top model
+                  {t("platform.ranking.scoredExamplesTop", { count: recommendation.sample_count })}
                 </span>
               )}
           </div>
@@ -168,20 +171,20 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
             to={evaluationLink("/leaderboards", evaluation.id, { method, ...(preview?.run_id ? { run_id: preview.run_id } : {}) })}
           >
             <BarChart3 size={16} aria-hidden="true" />
-            View leaderboard
+            {t("platform.shared.viewLeaderboard")}
           </Link>
         </footer>
         {(recommendationNote || evaluation.tags.length > 0) && (
           <details className="mt-1 border-t border-neutral-100 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
             <summary className="cursor-pointer rounded py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-              Evaluation details
+              {t("platform.ranking.evaluationDetails")}
             </summary>
             {evaluation.tags.length > 0 && (
-              <p className="mt-2 break-words">Context · {evaluation.tags.join(" · ")}</p>
+              <p className="mt-2 break-words">{t("platform.ranking.contextTags", { tags: evaluation.tags.join(" · ") })}</p>
             )}
             {recommendationNote && <p className="mt-2 max-w-3xl leading-relaxed">
               {method === "script"
-                ? "Top performing is the highest-ranked submission under this evaluation’s scoring rule. A best-value pick needs comparable measured costs, which uploaded predictions do not yet provide."
+                ? t("platform.ranking.scriptRecommendation")
                 : recommendationNote}
             </p>}
           </details>
@@ -192,6 +195,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
 }
 
 export default function FindAI() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const scope = discoveryScopeFromParams(params);
   const task = params.get("task") ?? "";
@@ -234,7 +238,7 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="BuddhistAI — Find the best AI for your task"
+        title={t("platform.find.title")}
       />
       <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query} method={method ? methodLabel(methodFrom(method)) : undefined}>
         <ScopeFilters
@@ -243,9 +247,9 @@ export default function FindAI() {
           leadingFilter={
             <div>
               <div className="flex flex-wrap justify-between gap-x-2">
-                <label htmlFor="find-task" className={s.label}>Task</label>
+                <label htmlFor="find-task" className={s.label}>{t("platform.tasks.label")}</label>
                 <Link className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
-                  to={createEvaluationLink(scope) + "&new_task=1"}>+ New task</Link>
+                  to={createEvaluationLink(scope) + "&new_task=1"}>{t("platform.tasks.newTask")}</Link>
               </div>
               <select
                 id="find-task"
@@ -253,7 +257,7 @@ export default function FindAI() {
                 value={task}
                 onChange={(event) => updateParam("task", event.target.value)}
               >
-                <option value="">All tasks</option>
+                <option value="">{t("platform.tasks.all")}</option>
                 {options.data?.tasks.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
@@ -283,22 +287,22 @@ export default function FindAI() {
             <input
               type="search"
               className={`${s.input} pl-10`}
-              aria-label="Search ranked tasks"
-              placeholder="Search rankings"
+              aria-label={t("platform.find.searchLabel")}
+              placeholder={t("platform.find.searchPlaceholder")}
               value={query}
               onChange={(event) => updateParam("q", event.target.value)}
             />
           </div>
           <select
             className={`${s.input} !w-auto max-w-full !text-sm !pr-1`}
-            aria-label="Filter by evaluation method"
+            aria-label={t("platform.methods.filterLabel")}
             value={method ?? ""}
             onChange={(event) => updateParam("method", event.target.value)}
           >
-            <option value="">All methods</option>
-            <option value="human">Human voting</option>
-            <option value="ai">AI voting</option>
-            <option value="script">Script scoring</option>
+            <option value="">{t("platform.methods.allMethods")}</option>
+            <option value="human">{methodLabel("human")}</option>
+            <option value="ai">{methodLabel("ai")}</option>
+            <option value="script">{methodLabel("script")}</option>
           </select>
           {hasFilters && (
             <button
@@ -306,7 +310,7 @@ export default function FindAI() {
               className={s.textButton}
               onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
             >
-              Clear filters
+              {t("platform.filters.clear")}
             </button>
           )}
         </div>
@@ -314,14 +318,14 @@ export default function FindAI() {
       <div ref={rankings.top} className="mb-3 flex scroll-mt-20 flex-wrap items-center justify-between gap-2 text-sm text-neutral-600 dark:text-neutral-400 lg:scroll-mt-6">
         <p role="status" aria-live="polite">
           {rankings.loading || rankings.isFetching
-            ? "Updating…"
-            : `${total} ranked evaluation${total === 1 ? "" : "s"}`}
+            ? t("platform.state.updating")
+            : t("platform.find.rankedCount", { count: total })}
         </p>
-        <Link className="text-primary-700 hover:underline dark:text-primary-300" to="/docs#overview">Task guide</Link>
+        <Link className="text-primary-700 hover:underline dark:text-primary-300" to="/docs#overview">{t("platform.find.taskGuide")}</Link>
         {items.some(item => item.top_performing?.avg_cost_usd != null || item.best_value?.avg_cost_usd != null) && (
           <details className="text-sm">
-            <summary className="cursor-pointer text-primary-700 dark:text-primary-300">How costs are calculated</summary>
-            <p className="mt-2 max-w-md">{responseCostNote}</p>
+            <summary className="cursor-pointer text-primary-700 dark:text-primary-300">{t("platform.cost.howCalculated")}</summary>
+            <p className="mt-2 max-w-md">{responseCostNote()}</p>
           </details>
         )}
       </div>
@@ -345,32 +349,32 @@ export default function FindAI() {
                 </QueryErrorBoundary>
               ))}
             </div>
-            <Pagination label="Ranked task pages" {...rankings.pagination} />
+            <Pagination label={t("platform.find.pagesLabel")} {...rankings.pagination} />
           </>
         ) : (
           <EmptyState
-            title="No ranked tasks match this selection"
+            title={t("platform.find.emptyTitle")}
             description={task || query.trim()
-              ? `No ranking matches “${task ? taskLabel(task) : query.trim()}” with these filters. Explore ongoing evaluations or start one with your own material.`
-              : "Try fewer filters or explore evaluations still collecting results."}
+              ? t("platform.find.emptyNoMatch", { term: task ? taskLabel(task) : query.trim() })
+              : t("platform.find.emptyFewerFilters")}
             action={
               <>
-                {reviewTask && <Link className={s.primaryButton} to="/studio?action=personal">Compare my Claude</Link>}
+                {reviewTask && <Link className={s.primaryButton} to="/studio?action=personal">{t("platform.find.compareClaude")}</Link>}
                 {reviewTask && <Link className={s.secondaryButton} to="/resources?type=workflows&q=glossary">
-                  Review a translation with a glossary
+                  {t("platform.find.reviewWithGlossary")}
                 </Link>}
                 <Link
                   className={s.primaryButton}
                   to={`/evaluate?${evaluationParams}`}
                 >
-                  Explore evaluations
+                  {t("platform.find.exploreEvaluations")}
                 </Link>
                 <Link
                   className={s.textButton}
                   to={createEvaluationLink(scope, task || reviewTask)}
                 >
                   <Plus size={17} aria-hidden="true" />
-                  Create an evaluation
+                  {t("platform.shared.createEvaluation")}
                 </Link>
               </>
             }
@@ -383,10 +387,10 @@ export default function FindAI() {
             className={`${s.textButton} !px-0`}
             to={createEvaluationLink(scope, task)}
           >
-            Create an evaluation
+            {t("platform.shared.createEvaluation")}
           </Link>
           <Link className={`${s.textButton} !px-0`} to="/resources?type=guides">
-            Browse task guides
+            {t("platform.find.browseGuides")}
           </Link>
         </div>
       )}

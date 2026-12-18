@@ -63,9 +63,9 @@ const ArenaLeaderboard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }
                   <td className={`${cellClass} text-neutral-500`}>{index + 1}</td>
                   <td className={cellClass}>{entry.display_name}
                     {entry.configuration && <div className="text-xs">
-                      {entry.configuration.model_id} · {entry.configuration.skill_name ?? "Baseline"} {entry.configuration.package_hash?.slice(0,12)} · {entry.configuration.harness}
+                      {entry.configuration.model_id} · {entry.configuration.skill_name ?? t("ui.configuration.baseline")} {entry.configuration.package_hash?.slice(0,12)} · {entry.configuration.harness}
                       <br />{entry.configuration.avg_cost_usd != null && `$${entry.configuration.avg_cost_usd.toFixed(5)} · `}
-                      {entry.configuration.avg_latency_ms?.toFixed()} ms · {entry.configuration.avg_tokens?.toFixed()} tokens (avg)
+                      {t("ui.configuration.averages", { latency: entry.configuration.avg_latency_ms?.toFixed() ?? "", tokens: entry.configuration.avg_tokens?.toFixed() ?? "" })}
                     </div>}
                   </td>
                   <td className={`${cellClass} text-right font-mono`}>

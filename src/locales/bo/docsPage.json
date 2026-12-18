@@ -1,0 +1,36 @@
+{
+  "title": "དཔེ་ཆ།",
+  "jumpToSection": "ལེའུར་མཆོང་།",
+  "sectionsNav": "དཔེ་ཆའི་ལེའུ།",
+  "sections": {
+    "overview": "སྤྱི་བཤད།",
+    "platform": "བཟོ་ཁང་དུ་ཞལ་འདེབས།",
+    "challenges": "དཀའ་ངལ།",
+    "submitting": "འབུལ་བ།",
+    "scorers": "སྐར་མ་རྩིས་ཆས།",
+    "creatingAChallenge": "དཀའ་ངལ་གསར་བཟོ།",
+    "arena": "འགྲན་ར།",
+    "api": "API"
+  },
+  "scorers": {
+    "loading": "སྐར་མ་རྩིས་ཆས་ཁ་ཕྱེ་བཞིན་པ...",
+    "loadError": "སྐར་མ་རྩིས་ཆས་ཀྱི་ཐོ་ཁ་ཕྱེ་མ་ཐུབ། འོག་གི་ལམ་སྟོན་ད་དུང་འཚམ།",
+    "lowerIsBetter": "དམའ་ན་ལེགས།",
+    "higherIsBetter": "མཐོ་ན་ལེགས།",
+    "parameters": "ཚད་གཞི།",
+    "none": "མེད།",
+    "name": "མིང་།",
+    "default": "སྔོན་སྒྲིག",
+    "meaning": "དོན།",
+    "publicSummary": "སྤྱི་སྤྱོད་མདོར་བསྡུས།",
+    "valueShapes": "གྲངས་ཐང་གི་དབྱིབས།",
+    "input": "ནང་འཇུག",
+    "reference": "དཔྱད་གཞི།",
+    "prediction": "སྔོན་དཔག",
+    "notRead": "མི་ཀློག",
+    "list": "ཐོ།",
+    "listOf": "{{item}} ཡི་ཐོ།",
+    "objects": "object",
+    "optional": " (གདམ་ཀ)"
+  }
+}

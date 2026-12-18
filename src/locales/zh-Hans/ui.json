@@ -1,0 +1,45 @@
+{
+  "closeModal": "关闭对话框",
+  "sidebar": {
+    "close": "关闭侧边栏",
+    "open": "打开侧边栏",
+    "appNavigation": "应用导航",
+    "mainNavigation": "主导航",
+    "helpAndSupport": "帮助与支持",
+    "home": "BuddhistAI 首页",
+    "themeButton": "主题：{{theme}}。切换主题。",
+    "themeTitle": "主题：{{theme}}"
+  },
+  "protectedRoute": {
+    "title": "登录以继续",
+    "signIn": "登录",
+    "newHere": "第一次来？登录时即可创建账号。"
+  },
+  "errorBoundary": {
+    "title": "出了点问题",
+    "unexpected": "发生意外错误",
+    "tryAgain": "重试"
+  },
+  "leaderboardMenu": {
+    "actions": "操作菜单",
+    "share": "分享排行榜"
+  },
+  "configuration": {
+    "baseline": "基线",
+    "scriptCalls": "运行脚本 {{times}} 次",
+    "noScriptCalls": "未运行脚本",
+    "averages": "{{latency}} 毫秒 · {{tokens}} 个 token（平均）"
+  },
+  "arenaForm": {
+    "catalogueFailed": "无法加载模型目录。"
+  },
+  "questions": {
+    "englishTag": "英文",
+    "lineMissingText": "第 {{line}} 行没有“text”字段。"
+  },
+  "submissionFields": {
+    "optionalPrompt": "提示词（可选）",
+    "preferredModel": "首选模型（可选）",
+    "preferredModelHint": "推荐一个供今后使用的模型。这不会改变实际运行的模型。"
+  }
+}

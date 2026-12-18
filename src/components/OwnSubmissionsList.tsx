@@ -17,7 +17,7 @@ const OwnSubmissionsList = ({
   repoUrl?: string;
   scorerName?: string;
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <section className="mt-8 mb-8">
       <h2 className="text-xl font-semibold text-neutral-700 dark:text-neutral-100 mb-4">
@@ -43,7 +43,7 @@ const OwnSubmissionsList = ({
                 </span>
                 <SubmissionStatusBadge status={submission.status} />
                 <span className="ml-auto text-xs text-neutral-500 dark:text-neutral-400">
-                  {new Date(submission.created_at).toLocaleString()}
+                  {new Date(submission.created_at).toLocaleString(i18n.language)}
                 </span>
               </div>
               <SubmissionScore submission={submission} scorerName={scorerName} />

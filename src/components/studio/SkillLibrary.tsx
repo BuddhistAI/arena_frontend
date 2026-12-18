@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { contributionsApi as api } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import type { PackageVersion } from "../../types/contributions";
@@ -16,6 +17,7 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
   onDeleted?: (id: string) => void;
   canRunScripts?: boolean;
 }) {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const cache = useQueryClient();
   const key = ["packages", currentUser?.id];
@@ -50,8 +52,8 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
   }
 
   function confirmDelete(item: PackageVersion) {
-    const shared = item.shared ? " Other people will no longer be able to use it." : "";
-    if (!window.confirm(`Delete ${item.name}?${shared} This can’t be undone.`)) return;
+    const question = item.shared ? "studio.skills.deleteSharedConfirm" : "studio.skills.deleteConfirm";
+    if (!window.confirm(t(question, { name: item.name }))) return;
     setSaved(undefined);
     remove.mutate(item);
   }
@@ -60,17 +62,17 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
     <section aria-labelledby={heading} className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-56">
-          <h3 id={heading} className="font-semibold">Saved skills</h3>
+          <h3 id={heading} className="font-semibold">{t("studio.skills.title")}</h3>
           <p className={s.hint}>
             {skills.length
-              ? "Every version is kept, so you can compare them. You don’t need to delete the old one first."
-              : "Add a skill, then choose it for a model."}
+              ? t("studio.skills.hint")
+              : t("studio.skills.emptyHint")}
           </p>
         </div>
         {!adding && (
           <button ref={addButton} type="button" className={s.secondary} onClick={() => open("new")}>
             <Plus className="size-4" aria-hidden />
-            Add a skill
+            {t("studio.skills.add")}
           </button>
         )}
       </div>
@@ -78,14 +80,14 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
       {saved && (
         <div ref={status} tabIndex={-1} className="mt-4 outline-none">
           <FormFeedback success={skillProblem(saved, canRunScripts)
-            ? `Saved ${saved.name}, but it can’t be used here: ${skillProblem(saved, canRunScripts)}.`
-            : `Saved ${saved.name}. You can now choose it as a skill.`} />
+            ? t("studio.skills.savedUnusable", { name: saved.name, problem: skillProblem(saved, canRunScripts) })
+            : t("studio.skills.saved", { name: saved.name })} />
         </div>
       )}
 
       {remove.isSuccess && (
         <div ref={status} tabIndex={-1} className="mt-4 outline-none">
-          <FormFeedback success={`Deleted ${remove.variables.name}.`} />
+          <FormFeedback success={t("studio.skills.deleted", { name: remove.variables.name })} />
         </div>
       )}
       {remove.isError && <div className="mt-4"><FormFeedback error={remove.error} /></div>}
@@ -118,23 +120,23 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
                 <p className="text-sm font-medium [overflow-wrap:anywhere]">{item.name}</p>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400">
                   {[
-                    item.created_at && `Saved ${formatDate(item.created_at)}`,
-                    `${item.manifest.length} ${item.manifest.length === 1 ? "file" : "files"}`,
-                    item.shared && "Shared",
+                    item.created_at && t("studio.skills.savedOn", { date: formatDate(item.created_at) }),
+                    t("studio.skills.files", { count: item.manifest.length }),
+                    item.shared && t("studio.skills.shared"),
                   ].filter(Boolean).join(" · ")}
                   {skillProblem(item, canRunScripts)
-                    ? <span className="text-amber-800 dark:text-amber-300"> · Can’t be used: {skillProblem(item, canRunScripts)}</span>
-                    : hasScripts(item) && " · Runs scripts"}
+                    ? <span className="text-amber-800 dark:text-amber-300"> · {t("studio.skills.unusable", { problem: skillProblem(item, canRunScripts) })}</span>
+                    : hasScripts(item) && ` · ${t("studio.skills.runsScripts")}`}
                 </p>
               </div>
               <div className="flex items-center gap-1">
                 <button type="button" className={s.quiet} disabled={!!adding || remove.isPending}
-                  aria-label={`Add a new version of ${item.name}`} onClick={() => open(item)}>
-                  New version
+                  aria-label={t("studio.skills.newVersionLabel", { name: item.name })} onClick={() => open(item)}>
+                  {t("studio.skills.newVersion")}
                 </button>
                 {item.owned && (
                   <button type="button" disabled={!!adding || remove.isPending}
-                    aria-label={`Delete ${item.name}`} title="Delete"
+                    aria-label={t("studio.skills.deleteLabel", { name: item.name })} title={t("common.delete")}
                     className="rounded-lg p-2 text-neutral-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:hover:bg-red-950 dark:hover:text-red-300"
                     onClick={() => confirmDelete(item)}>
                     {remove.isPending && remove.variables.id === item.id
@@ -149,7 +151,7 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
       )}
       {skills.length > SHOWN && (
         <button type="button" className={s.quiet} aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${skills.length} skills`}
+          {all ? t("studio.skills.showFewer") : t("studio.skills.showAll", { count: skills.length })}
         </button>
       )}
     </section>
@@ -163,6 +165,7 @@ function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
   onCancel: () => void;
   onSaved: (item: PackageVersion) => void;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const title = useRef<HTMLHeadingElement>(null);
   const [source, setSource] = useState<"zip" | "github">("zip");
@@ -204,13 +207,13 @@ function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
     >
       <div>
         <h4 id={`${id}-title`} ref={title} tabIndex={-1} className="font-semibold outline-none [overflow-wrap:anywhere]">
-          {previous ? `New version of ${previous.name}` : "Add a skill"}
+          {previous ? t("studio.skills.newVersionOf", { name: previous.name }) : t("studio.skills.add")}
         </h4>
-        {previous && <p className={s.hint}>{previous.name} stays saved.</p>}
+        {previous && <p className={s.hint}>{t("studio.skills.staysSaved", { name: previous.name })}</p>}
       </div>
       <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
-        <div role="group" aria-label="Skill source" className="flex flex-wrap gap-2">
-          {([["zip", "ZIP file"], ["github", "GitHub folder"]] as const).map(([value, label]) => (
+        <div role="group" aria-label={t("studio.skills.source")} className="flex flex-wrap gap-2">
+          {([["zip", t("studio.skills.zipFile")], ["github", t("studio.skills.githubFolder")]] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={source === value}
               className={source === value ? s.primary : s.secondary}
               onClick={() => { setSource(value); save.reset(); }}>
@@ -219,8 +222,8 @@ function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
           ))}
         </div>
         {source === "github" ? (
-          <Field label="Public GitHub folder" htmlFor={`${id}-github`}
-            hint="The folder that contains SKILL.md. Later changes on GitHub won’t affect this version.">
+          <Field label={t("studio.skills.githubLabel")} htmlFor={`${id}-github`}
+            hint={t("studio.skills.githubHint")}>
             <input id={`${id}-github`} type="url" className={s.input} value={github}
               placeholder="https://github.com/organization/repository/tree/main/skills/your-skill"
               onChange={event => setGithub(event.target.value)} />
@@ -228,39 +231,39 @@ function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
         ) : file ? (
           <SelectedFile file={file} onRemove={() => { setFile(undefined); save.reset(); }} />
         ) : (
-          <Field label="ZIP file" htmlFor={`${id}-file`} hint="Include SKILL.md and any reference files.">
+          <Field label={t("studio.skills.zipFile")} htmlFor={`${id}-file`} hint={t("studio.skills.zipHint")}>
             <input id={`${id}-file`} type="file" accept=".zip" className={s.input}
               onChange={event => setFile(event.target.files?.[0])} />
           </Field>
         )}
-        <Field label="Skill name" htmlFor={`${id}-name`}
-          hint={duplicate ? undefined : "Shown in the results, so people can tell versions apart."}>
+        <Field label={t("studio.skills.name")} htmlFor={`${id}-name`}
+          hint={duplicate ? undefined : t("studio.skills.nameHint")}>
           <input id={`${id}-name`} type="text" className={s.input} value={name} maxLength={100}
             aria-invalid={duplicate || undefined} aria-describedby={duplicate ? `${id}-duplicate` : undefined}
             onChange={event => setTyped(event.target.value)} />
         </Field>
         {duplicate && (
           <p id={`${id}-duplicate`} role="alert" className="text-sm text-amber-800 dark:text-amber-300">
-            A saved skill already has this name.{" "}
+            {t("studio.skills.duplicate")}{" "}
             <button type="button" className="font-medium underline" onClick={() => setTyped(nextVersionName(name, taken))}>
-              Use {nextVersionName(name, taken)}
+              {t("studio.skills.useName", { name: nextVersionName(name, taken) })}
             </button>
           </p>
         )}
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={share} onChange={event => setShare(event.target.checked)} />
-          <span>Let all signed-in users download and reuse this version. This can’t be undone.</span>
+          <span>{t("studio.skills.share")}</span>
         </label>
         <details className="text-sm">
-          <summary className="cursor-pointer font-medium">File rules and privacy</summary>
+          <summary className="cursor-pointer font-medium">{t("studio.skills.rules.title")}</summary>
           <ul className={`${s.hint} list-inside list-disc`}>
-            <li>Use Markdown, text, JSON, YAML or CSV files: up to 100 files and 2 MiB in total.</li>
-            <li>A ZIP’s main file can be SKILL.md, CLAUDE.md, AGENTS.md or INSTRUCTIONS.md. A GitHub folder needs SKILL.md.</li>
+            <li>{t("studio.skills.rules.formats")}</li>
+            <li>{t("studio.skills.rules.mainFile")}</li>
             <li>{canRunScripts
-              ? "Scripts (.py, .sh, .js) run in a sandbox without internet. They read text from standard input, print their result and must finish in 10 seconds. Only Python’s and Node’s built-in modules are available."
-              : "Skills with scripts can be saved, but your account can’t run them here."}</li>
-            <li>Remove secrets and personal data. Check copyright, and that you may send the text to model providers.</li>
-            <li>Names and version hashes appear in results, and models may quote the skill’s text in their answers.</li>
+              ? t("studio.skills.rules.scripts")
+              : t("studio.skills.rules.noScripts")}</li>
+            <li>{t("studio.skills.rules.privacy")}</li>
+            <li>{t("studio.skills.rules.public")}</li>
           </ul>
         </details>
       </fieldset>
@@ -268,9 +271,9 @@ function SkillForm({ previous, taken, canRunScripts, onCancel, onSaved }: {
       <div className="flex flex-wrap gap-2">
         <button type="button" className={s.primary} disabled={!ready || save.isPending} onClick={() => save.mutate()}>
           {save.isPending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-          {save.isPending ? "Checking and saving…" : previous ? "Save new version" : "Save skill"}
+          {save.isPending ? t("studio.skills.saving") : previous ? t("studio.skills.saveVersion") : t("studio.skills.save")}
         </button>
-        <button type="button" className={s.secondary} disabled={save.isPending} onClick={onCancel}>Cancel</button>
+        <button type="button" className={s.secondary} disabled={save.isPending} onClick={onCancel}>{t("common.cancel")}</button>
       </div>
     </div>
   );

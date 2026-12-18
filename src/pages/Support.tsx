@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Heart, X } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
 import { contributionsApi } from "../api/contributions";
@@ -24,7 +25,16 @@ import {
   safeExternalUrl,
 } from "../components/studio/formUtils";
 
+const FOCUS_OPTIONS = [
+  ["General evaluation fund", "support.form.focusOptions.general"],
+  ["Translation evaluations", "support.form.focusOptions.translation"],
+  ["Buddhist knowledge evaluations", "support.form.focusOptions.buddhistKnowledge"],
+  ["OCR and transcription evaluations", "support.form.focusOptions.ocr"],
+  ["A specific evaluation or language", "support.form.focusOptions.specific"],
+] as const;
+
 function FundingForm() {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const [frequency, setFrequency] = useState<"once" | "monthly">("monthly");
   const mutation = useMutation({ mutationFn: contributionsApi.pledge });
@@ -45,34 +55,29 @@ function FundingForm() {
         id="funding-form-title"
         className="text-xl font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        Offer inference support
+        {t("support.form.title")}
       </h2>
       <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-        Tell us what you would like to contribute. This records your interest
-        and contact details; it does not collect a payment.
+        {t("support.form.intro")}
       </p>
       {mutation.isSuccess ? (
         <div className="mt-5 space-y-4">
           <FormFeedback
-            success={
-              <>
-                {money(mutation.data.amount_usd)}{" "}
-                {mutation.data.frequency === "monthly"
-                  ? "per month"
-                  : "one-time"}{" "}
-                in support has been recorded. No payment has been taken. Your
-                contact details are saved for follow-up.
-              </>
-            }
+            success={t(
+              mutation.data.frequency === "monthly"
+                ? "support.form.successMonthly"
+                : "support.form.successOnce",
+              { amount: money(mutation.data.amount_usd) },
+            )}
           />
           <p className="text-xs text-neutral-500">
-            Reference: {mutation.data.id}
+            {t("support.form.reference", { id: mutation.data.id })}
           </p>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-5 space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Amount (USD)" htmlFor="support-amount">
+            <Field label={t("support.form.amount")} htmlFor="support-amount">
               <input
                 type="number"
                 id="support-amount"
@@ -86,12 +91,14 @@ function FundingForm() {
               />
             </Field>
             <fieldset>
-              <legend className={formStyles.label}>Frequency</legend>
+              <legend className={formStyles.label}>
+                {t("support.form.frequency")}
+              </legend>
               <div className="flex gap-2">
                 {(
                   [
-                    ["monthly", "Monthly"],
-                    ["once", "One-time"],
+                    ["monthly", t("support.form.monthly")],
+                    ["once", t("support.form.once")],
                   ] as const
                 ).map(([value, label]) => (
                   <button
@@ -109,7 +116,7 @@ function FundingForm() {
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="What would you like to support?"
+              label={t("support.form.focus")}
               htmlFor="support-focus"
             >
               <select
@@ -117,27 +124,17 @@ function FundingForm() {
                 name="focus"
                 className={formStyles.input}
               >
-                <option value="General evaluation fund">
-                  General evaluation fund
-                </option>
-                <option value="Translation evaluations">
-                  Translation evaluations
-                </option>
-                <option value="Buddhist knowledge evaluations">
-                  Buddhist knowledge evaluations
-                </option>
-                <option value="OCR and transcription evaluations">
-                  OCR and transcription evaluations
-                </option>
-                <option value="A specific evaluation or language">
-                  A specific evaluation or language
-                </option>
+                {FOCUS_OPTIONS.map(([value, labelKey]) => (
+                  <option key={value} value={value}>
+                    {t(labelKey)}
+                  </option>
+                ))}
               </select>
             </Field>
             <Field
-              label="Contact email"
+              label={t("support.form.contact")}
               htmlFor="support-contact"
-              hint="Visible to platform administrators, not published."
+              hint={t("support.form.contactHint")}
             >
               <input
                 id="support-contact"
@@ -152,7 +149,7 @@ function FundingForm() {
             </Field>
           </div>
           <Field
-            label="Organization or additional details (optional)"
+            label={t("support.form.note")}
             htmlFor="support-note"
           >
             <textarea
@@ -161,12 +158,12 @@ function FundingForm() {
               rows={3}
               maxLength={3000}
               className={formStyles.input}
-              placeholder="Your organization, preferred language, or an evaluation you would like to support"
+              placeholder={t("support.form.notePlaceholder")}
             />
           </Field>
           <FormFeedback error={mutation.error} />
           <SubmitButton pending={mutation.isPending}>
-            Record contribution interest
+            {t("support.form.submit")}
           </SubmitButton>
         </form>
       )}
@@ -175,6 +172,7 @@ function FundingForm() {
 }
 
 function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: contributionsApi.updateBudget,
@@ -196,16 +194,17 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
   return (
     <details className={`${formStyles.card} mt-6`}>
       <summary className="cursor-pointer text-sm font-semibold">
-        Update the reported budget
+        {t("support.budgetForm.summary")}
       </summary>
       <p className="mt-3 text-sm leading-6 text-neutral-500">
-        Record a balance from the funding account or a verified statement.
-        Sponsor promises and contribution interest should not be counted as
-        available funds.
+        {t("support.budgetForm.intro")}
       </p>
       <form onSubmit={submit} className="mt-4 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Remaining allowance (USD)" htmlFor="budget-remaining">
+          <Field
+            label={t("support.budgetForm.remaining")}
+            htmlFor="budget-remaining"
+          >
             <input
               id="budget-remaining"
               name="remaining"
@@ -219,7 +218,7 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
             />
           </Field>
           <Field
-            label="Spent this period (USD, optional)"
+            label={t("support.budgetForm.spent")}
             htmlFor="budget-spent"
           >
             <input
@@ -234,7 +233,7 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
             />
           </Field>
         </div>
-        <Field label="Next reset (optional)" htmlFor="budget-reset">
+        <Field label={t("support.budgetForm.reset")} htmlFor="budget-reset">
           <input
             id="budget-reset"
             name="reset"
@@ -243,9 +242,9 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
           />
         </Field>
         <Field
-          label="Reporting source"
+          label={t("support.budgetForm.source")}
           htmlFor="budget-source"
-          hint="A public reference or a short description of the verified statement. Do not include credentials or private account details."
+          hint={t("support.budgetForm.sourceHint")}
         >
           <input
             id="budget-source"
@@ -255,15 +254,17 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
             required
             defaultValue={budget.source || ""}
             className={formStyles.input}
-            placeholder="Account statement checked on…"
+            placeholder={t("support.budgetForm.sourcePlaceholder")}
           />
         </Field>
         <FormFeedback
           error={mutation.error}
-          success={mutation.isSuccess ? "Reported budget updated." : undefined}
+          success={
+            mutation.isSuccess ? t("support.budgetForm.saved") : undefined
+          }
         />
         <SubmitButton pending={mutation.isPending}>
-          Save reported balance
+          {t("support.budgetForm.submit")}
         </SubmitButton>
       </form>
     </details>
@@ -271,6 +272,7 @@ function BudgetReportForm({ budget }: { budget: FundingSummary["budget"] }) {
 }
 
 export default function Support() {
+  const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const user = useCurrentUser();
   const [params, setParams] = useSearchParams();
@@ -296,7 +298,7 @@ export default function Support() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Support evaluations"
+        title={t("support.title")}
         action={
           <button
             type="button"
@@ -308,7 +310,7 @@ export default function Support() {
             ) : (
               <Heart className="size-4" aria-hidden />
             )}
-            {showForm ? "Close form" : "Offer inference support"}
+            {showForm ? t("support.closeForm") : t("support.offerSupport")}
           </button>
         }
       />
@@ -317,7 +319,7 @@ export default function Support() {
           {isAuthenticated ? (
             <FundingForm />
           ) : (
-            <SignInNotice action="offer support" />
+            <SignInNotice action={t("support.signInAction")} />
           )}
         </div>
       )}
@@ -336,60 +338,66 @@ export default function Support() {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="budget-title" className="text-lg font-semibold">
-                      Reported inference budget
+                      {t("support.budget.title")}
                     </h2>
                     {budget?.updated_at && (
                       <span className="text-xs text-neutral-500">
-                        Updated {formatDate(budget.updated_at)}
+                        {t("support.budget.updated", {
+                          date: formatDate(budget.updated_at),
+                        })}
                       </span>
                     )}
                   </div>
                   <p className="mt-5 text-sm text-neutral-600 dark:text-neutral-400">
-                    Available balance
+                    {t("support.budget.available")}
                   </p>
                   <p className={budget?.remaining_usd == null ? "text-base font-medium" : "mt-2 text-3xl font-semibold tracking-tight"}>
                     {budget?.remaining_usd == null
-                      ? "Not reported"
+                      ? t("support.budget.notReported")
                       : money(budget.remaining_usd)}
                   </p>
                   {(budget?.spent_usd != null || budget?.reset_at) && <dl className="mt-6 divide-y divide-neutral-200 text-sm dark:divide-neutral-700">
                     <div className="flex items-center justify-between gap-4 py-3">
                       <dt className="text-neutral-500 dark:text-neutral-400">
-                        Spent this period
+                        {t("support.budget.spent")}
                       </dt>
                       <dd className="font-medium">
                         {budget?.spent_usd == null
-                          ? "Not reported"
+                          ? t("support.budget.notReported")
                           : money(budget.spent_usd)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4 py-3">
                       <dt className="text-neutral-500 dark:text-neutral-400">
                         {budget?.status === "expired"
-                          ? "Previous allowance reset"
-                          : "Next allowance reset"}
+                          ? t("support.budget.previousReset")
+                          : t("support.budget.nextReset")}
                       </dt>
                       <dd className="font-medium">
                         {formatDate(budget?.reset_at)}
                       </dd>
                     </div>
                   </dl>}
-                  {budget?.status === "expired" && <p className={formStyles.hint}>The previous report has expired.</p>}
-                  {budget?.remaining_usd != null && <p className={formStyles.hint}>Excludes pledges and pending contributions.</p>}
+                  {budget?.status === "expired" && <p className={formStyles.hint}>{t("support.budget.expired")}</p>}
+                  {budget?.remaining_usd != null && <p className={formStyles.hint}>{t("support.budget.excludesPledges")}</p>}
                   {budget?.source && (
                     <p className="mt-2 break-words text-xs leading-5 text-neutral-500">
-                      Source:{" "}
                       {safeExternalUrl(budget.source) ? (
-                        <a
-                          href={safeExternalUrl(budget.source)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary-700 underline dark:text-primary-300"
-                        >
-                          View reporting source
-                        </a>
+                        <Trans
+                          i18nKey="support.budget.sourceLink"
+                          components={{
+                            link: (
+                              <a
+                                href={safeExternalUrl(budget.source)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary-700 underline dark:text-primary-300"
+                              />
+                            ),
+                          }}
+                        />
                       ) : (
-                        budget.source
+                        t("support.budget.source", { source: budget.source })
                       )}
                     </p>
                   )}
@@ -400,7 +408,7 @@ export default function Support() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Contribute through our funding partner
+                      {t("support.budget.fundingPartner")}
                       <ExternalLink className="size-4" aria-hidden />
                     </a>
                   )}
@@ -410,10 +418,10 @@ export default function Support() {
                   aria-labelledby="partners-title"
                 >
                   <h2 id="partners-title" className="text-lg font-semibold">
-                    Our partners
+                    {t("support.partners.title")}
                   </h2>
                   <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-                    Monthly commitments are separate from the available balance.
+                    {t("support.partners.intro")}
                   </p>
                   <ul className="mt-5 divide-y divide-neutral-200 dark:divide-neutral-700">
                     {support.data.partners.map((partner) => (
@@ -444,7 +452,9 @@ export default function Support() {
                           </p>
                           {partner.monthly_commitment_usd != null && (
                             <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                              {money(partner.monthly_commitment_usd)} per month
+                              {t("support.partners.perMonth", {
+                                amount: money(partner.monthly_commitment_usd),
+                              })}
                             </p>
                           )}
                           {partner.description && (
@@ -455,7 +465,7 @@ export default function Support() {
                           {partner.monthly_commitment_usd == null &&
                             !partner.description && (
                               <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                                An inference amount has not been specified.
+                                {t("support.partners.noAmount")}
                               </p>
                             )}
                         </div>
@@ -473,17 +483,17 @@ export default function Support() {
         <aside className="space-y-6">
           <section className="rounded-2xl border border-primary-200 bg-primary-50 p-5 sm:p-6 dark:border-primary-900 dark:bg-primary-950/30">
             <h2 className="text-base font-semibold">
-              Contribute your expertise
+              {t("support.expertise.title")}
             </h2>
             <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              Share a question, test a skill or compare responses.
+              {t("support.expertise.intro")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/studio" className={formStyles.secondary}>
-                Open Studio
+                {t("support.expertise.openStudio")}
               </Link>
               <Link to="/evaluate" className={formStyles.quiet}>
-                Take part in voting
+                {t("support.expertise.vote")}
               </Link>
             </div>
           </section>

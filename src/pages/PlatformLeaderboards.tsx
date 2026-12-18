@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   BarChart3,
@@ -163,7 +164,8 @@ function downloadResults(
     row.sample_count,
     row.avg_cost_usd,
     row.cost_sample_count,
-    leaderboard.method === "script" ? null : responseCostNote,
+    // The export is data: its notes stay in English, like its column names.
+    leaderboard.method === "script" ? null : responseCostNote({ lng: "en" }),
     leaderboard.candidate_cost_complete?.toString(),
     leaderboard.cost_note,
     leaderboard.dataset_version,
@@ -209,10 +211,11 @@ function ResultsTable({
   order: SortOrder;
   onSort: (key: SortKey) => void;
 }) {
+  const { t, i18n } = useTranslation();
   const costUnavailable =
     leaderboard.method === "ai" &&
     (leaderboard.candidate_cost_complete === false || Boolean(leaderboard.cost_note));
-  const costNote = costUnavailable ? leaderboard.cost_note || incompleteCostNote : null;
+  const costNote = costUnavailable ? leaderboard.cost_note || incompleteCostNote() : null;
   const quality =
     evaluation.top_performing?.method === leaderboard.method
       ? evaluation.top_performing
@@ -222,10 +225,10 @@ function ResultsTable({
       ? evaluation.best_value
       : null;
   const direction = leaderboard.higher_is_better
-    ? "Higher is better"
-    : "Lower is better";
+    ? t("platform.ranking.higherIsBetter")
+    : t("platform.ranking.lowerIsBetter");
   const sampleLabel =
-    leaderboard.method === "script" ? "Scored examples" : "Votes";
+    leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.votes");
 
   function heading(key: SortKey, title: string, note?: string, right = false) {
     const active = sort === key;
@@ -266,7 +269,7 @@ function ResultsTable({
   return (
     <section
       className={`${s.card} overflow-hidden`}
-      aria-label={`${evaluation.name} leaderboard`}
+      aria-label={t("platform.leaderboards.tableLabel", { name: evaluation.name })}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
@@ -282,26 +285,28 @@ function ResultsTable({
           />
         </div>
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
-          {rows.length} of {leaderboard.rows.length} ranked models
+          {t("platform.leaderboards.rankedModels", { shown: rows.length, total: leaderboard.rows.length })}
         </span>
       </div>
       {leaderboard.method !== "script" && (
         <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-          {costNote || responseCostNote}
+          {costNote || responseCostNote()}
         </p>
       )}
       <div
         className="overflow-x-auto"
         tabIndex={0}
         role="region"
-        aria-label="Rankings table; scroll horizontally on small screens"
+        aria-label={t("platform.leaderboards.tableRegion")}
       >
         <table className="w-full min-w-[730px] text-sm max-sm:table-fixed max-sm:[&_th]:px-2 max-sm:[&_td]:p-2.5 max-sm:[&_td]:[overflow-wrap:anywhere]">
           <caption className="sr-only">
-            {evaluation.name}, {methodLabel(leaderboard.method)}.{" "}
-            {leaderboard.metric_label}: {direction.toLowerCase()}. Each ranking
-            is for this evaluation only. Sorting the table does not change the
-            score rank.
+            {t("platform.leaderboards.caption", {
+              context: leaderboard.higher_is_better ? "higher" : "lower",
+              name: evaluation.name,
+              method: methodLabel(leaderboard.method),
+              metric: leaderboard.metric_label,
+            })}
           </caption>
           <colgroup className="sm:hidden">
             <col className="w-10" />
@@ -312,20 +317,20 @@ function ResultsTable({
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs dark:border-neutral-700 dark:bg-neutral-800/70">
             <tr>
               {heading("rank", "#")}
-              {heading("name", "Model + skill")}
+              {heading("name", t("platform.ranking.modelAndSkill"))}
               {heading("score", leaderboard.metric_label, direction, true)}
               {heading("count", sampleLabel, undefined, true)}
               {heading(
                 "cost",
-                "Average cost",
-                leaderboard.method === "script" ? "USD / response" : "USD / recorded response",
+                t("platform.cost.average"),
+                leaderboard.method === "script" ? t("platform.cost.usdPerResponse") : t("platform.cost.usdPerRecordedResponse"),
                 true,
               )}
               <th
                 scope="col"
                 className="px-4 py-3 text-right font-medium text-neutral-700 dark:text-neutral-300"
               >
-                Setup
+                {t("platform.shared.setup")}
               </th>
             </tr>
           </thead>
@@ -350,25 +355,25 @@ function ResultsTable({
                         (quality.submission_id ?? null) ===
                           row.submission_id && (
                           <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
-                            Top performing
+                            {t("platform.ranking.topPerforming")}
                           </span>
                         )}
                       {value &&
                         (row.configuration_id ?? row.model_id) === (value.configuration_id ?? value.model_id) &&
                         (value.submission_id ?? null) === row.submission_id && (
                           <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[10px] font-medium text-saffron-700 dark:bg-saffron-950 dark:text-saffron-300">
-                            Best value
+                            {t("platform.ranking.bestValue")}
                           </span>
                         )}
                     </div>
-                    {row.harness && <div className="text-xs">{row.harness} · {row.package_hash?.slice(0,12) ?? "Baseline"}</div>}
+                    {row.harness && <div className="text-xs">{row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}</div>}
                     {row.skill_name ? (
                       <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                        with {row.skill_name}
+                        {t("platform.ranking.withSkill", { skill: row.skill_name })}
                       </p>
                     ) : row.skill_download_available ? (
                       <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                        with an imported skill
+                        {t("platform.ranking.importedSkill")}
                       </p>
                     ) : null}
                     {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
@@ -382,22 +387,21 @@ function ResultsTable({
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
                     {row.sample_count === null ? (
-                      <span aria-label="Item count not recorded">—</span>
+                      <span aria-label={t("platform.leaderboards.itemCountMissing")}>—</span>
                     ) : (
-                      row.sample_count.toLocaleString()
+                      row.sample_count.toLocaleString(i18n.language)
                     )}
                   </td>
                   <td
                     className={`whitespace-nowrap px-4 py-5 text-right align-top tabular-nums ${row.avg_cost_usd === null ? "text-xs text-neutral-500 dark:text-neutral-400" : "font-mono text-neutral-700 dark:text-neutral-300"}`}
                   >
-                    {costUnavailable ? "Unavailable" : formatCost(row.avg_cost_usd)}
-                    {row.avg_latency_ms != null && <div className="text-xs">{Math.round(row.avg_latency_ms)} ms avg</div>}
-                    {row.avg_tokens != null && <div className="text-xs">{Math.round(row.avg_tokens)} tokens avg</div>}
+                    {costUnavailable ? t("platform.cost.unavailable") : formatCost(row.avg_cost_usd)}
+                    {row.avg_latency_ms != null && <div className="text-xs">{t("platform.cost.latency", { ms: Math.round(row.avg_latency_ms) })}</div>}
+                    {row.avg_tokens != null && <div className="text-xs">{t("platform.cost.tokens", { tokens: Math.round(row.avg_tokens) })}</div>}
                     {!costUnavailable && row.avg_cost_usd !== null &&
                       row.cost_sample_count !== undefined && (
                         <span className="mt-1 block font-sans text-[10px] text-neutral-500 dark:text-neutral-400">
-                          {row.cost_sample_count.toLocaleString()} measured
-                          responses
+                          {t("platform.cost.measuredResponses", { count: row.cost_sample_count })}
                         </span>
                       )}
                   </td>
@@ -408,8 +412,8 @@ function ResultsTable({
                         record={row}
                         label={
                           row.skill_name || row.skill_download_available
-                            ? "Skill"
-                            : "Download"
+                            ? t("platform.shared.skill")
+                            : t("platform.shared.download")
                         }
                         className="whitespace-nowrap !px-2.5 !py-1.5 !text-xs"
                       />
@@ -421,7 +425,7 @@ function ResultsTable({
                             row.submission_id,
                           )}
                         >
-                          Details
+                          {t("platform.shared.details")}
                           <ExternalLink size={12} aria-hidden="true" />
                         </Link>
                       )}
@@ -432,7 +436,7 @@ function ResultsTable({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Source
+                          {t("platform.shared.source")}
                           <ExternalLink size={12} aria-hidden="true" />
                         </a>
                       )}
@@ -442,7 +446,7 @@ function ResultsTable({
                         !(row.submission_id && evaluation.benchmark_id) && (
                           <span
                             className="text-neutral-400"
-                            aria-label="No downloadable setup"
+                            aria-label={t("platform.leaderboards.noSetup")}
                           >
                             —
                           </span>
@@ -458,7 +462,7 @@ function ResultsTable({
                   colSpan={6}
                   className="px-5 py-10 text-center text-neutral-500 dark:text-neutral-400"
                 >
-                  No models or skills match your search.
+                  {t("platform.leaderboards.noMatches")}
                 </td>
               </tr>
             )}
@@ -467,7 +471,7 @@ function ResultsTable({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-5 py-3 dark:border-neutral-700 dark:bg-neutral-800/30">
         <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          Score rank stays the same when you sort by another column.
+          {t("platform.leaderboards.rankNote")}
         </p>
         <button
           type="button"
@@ -476,7 +480,7 @@ function ResultsTable({
           disabled={!rows.length}
         >
           <Download size={14} aria-hidden="true" />
-          Download CSV
+          {t("platform.leaderboards.downloadCsv")}
         </button>
       </div>
     </section>
@@ -484,6 +488,7 @@ function ResultsTable({
 }
 
 export default function PlatformLeaderboards() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const scope = discoveryScopeFromParams(params);
   const task = params.get("task") ?? "";
@@ -585,7 +590,7 @@ export default function PlatformLeaderboards() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Leaderboards"
+        title={t("platform.leaderboards.title")}
         action={
           <Link
             className={`${s.secondaryButton} max-sm:!px-2 max-[370px]:!text-xs`}
@@ -596,7 +601,7 @@ export default function PlatformLeaderboards() {
             }
           >
             <Users size={17} className="max-[370px]:hidden" aria-hidden="true" />
-            Evaluate AIs
+            {t("platform.shared.evaluateAIs")}
           </Link>
         }
       />
@@ -608,7 +613,7 @@ export default function PlatformLeaderboards() {
           leadingFilter={
             <div>
               <label htmlFor="leaderboard-task" className={s.label}>
-                Task
+                {t("platform.tasks.label")}
               </label>
               <select
                 id="leaderboard-task"
@@ -621,7 +626,7 @@ export default function PlatformLeaderboards() {
                   )
                 }
               >
-                <option value="">All tasks</option>
+                <option value="">{t("platform.tasks.all")}</option>
                 {options.data?.tasks.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
@@ -655,7 +660,7 @@ export default function PlatformLeaderboards() {
               setParams(updated, { replace: true });
             }}
           >
-            {task ? "Clear filters" : "Clear language and context filters"}
+            {task ? t("platform.filters.clear") : t("platform.filters.clearScope")}
           </button>
         )}
       </ResultsFilters>
@@ -667,7 +672,7 @@ export default function PlatformLeaderboards() {
           onClick={() => updateParams({ evaluation: null, run_id: null, method, tab: null }, true)}
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          All evaluations
+          {t("platform.shared.allEvaluations")}
         </button>
       )}
       <MethodTabs
@@ -682,7 +687,7 @@ export default function PlatformLeaderboards() {
       />
       {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
         <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
-        <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label="Evaluation details">
+        <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
           <DetailTabs tab={tab} label={caseLabel(selected)}
             count={leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count}
             onSelect={choice => updateParams({ tab: choice === "leaderboard" ? null : choice }, true)} />
@@ -705,13 +710,13 @@ export default function PlatformLeaderboards() {
           <EmptyState
             title={
               requestedId
-                ? "This evaluation is not available with these filters"
-                : "No evaluations match this selection"
+                ? t("platform.leaderboards.unavailableTitle")
+                : t("platform.leaderboards.noMatchTitle")
             }
             description={
               requestedId
-                ? "It may be private, or use different languages and context. Choose another evaluation or clear the filters."
-                : "Published evaluations will appear here as contributors add tasks and results."
+                ? t("platform.leaderboards.unavailableDescription")
+                : t("platform.leaderboards.noMatchDescription")
             }
             action={
               <>
@@ -720,26 +725,26 @@ export default function PlatformLeaderboards() {
                   className={s.secondaryButton}
                   onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}
                 >
-                  Clear filters
+                  {t("platform.filters.clear")}
                 </button>
                 <Link
                   className={s.primaryButton}
                   to={createEvaluationLink(scope, task)}
                 >
                   <Plus size={17} aria-hidden="true" />
-                  Create an evaluation
+                  {t("platform.shared.createEvaluation")}
                 </Link>
               </>
             }
           />
         ) : !selected.can_view_results ? (
           <EmptyState
-            title="These results are shared with the team"
-            description="Sign in with a team account to view this evaluation’s leaderboard."
+            title={t("platform.leaderboards.teamTitle")}
+            description={t("platform.leaderboards.teamDescription")}
             icon={<Users size={23} aria-hidden="true" />}
             action={
               <Link className={s.secondaryButton} to="/login">
-                Sign in
+                {t("platform.shared.signIn")}
               </Link>
             }
           />
@@ -749,8 +754,8 @@ export default function PlatformLeaderboards() {
           <EvaluationMethodsOverview evaluation={selected} />
         ) : !methodAvailable ? (
           <EmptyState
-            title={`No ${methodLabel(method).toLowerCase()} for this evaluation`}
-            description="Methods use separate results. Choose a method that this evaluation uses, or create a new evaluation."
+            title={t("platform.leaderboards.noMethod", { context: method })}
+            description={t("platform.leaderboards.noMethodDescription")}
             icon={<BarChart3 size={23} aria-hidden="true" />}
             action={
               <>
@@ -773,7 +778,7 @@ export default function PlatformLeaderboards() {
                       action: "manage",
                     })}
                   >
-                    Manage evaluation
+                    {t("platform.shared.manageEvaluation")}
                   </Link>
                 )}
               </>
@@ -799,8 +804,8 @@ export default function PlatformLeaderboards() {
                     <input
                       className={`${s.input} pl-9 !text-sm`}
                       type="search"
-                      aria-label="Search models and skills"
-                      placeholder="Search models and skills"
+                      aria-label={t("platform.leaderboards.searchModels")}
+                      placeholder={t("platform.leaderboards.searchModels")}
                       value={search}
                       onChange={(event) =>
                         updateParams({ search: event.target.value })
@@ -830,12 +835,12 @@ export default function PlatformLeaderboards() {
                     <div>
                       <p>
                         {runId
-                          ? "Results from the selected AI judging run."
-                          : "Results from the latest available AI judging run."}
+                          ? t("platform.leaderboards.selectedRun")
+                          : t("platform.leaderboards.latestRun")}
                       </p>
                       {leaderboard.data.run_status === "budget_exhausted" && (
                         <p className="mt-1 font-medium text-saffron-700 dark:text-saffron-300">
-                          Budget limit reached · partial results
+                          {t("platform.leaderboards.budgetReached")}
                         </p>
                       )}
                       {leaderboard.data.completed_pairs !== undefined &&
@@ -843,9 +848,10 @@ export default function PlatformLeaderboards() {
                         leaderboard.data.total_pairs !== undefined &&
                         leaderboard.data.total_pairs !== null && (
                           <p className="mt-1">
-                            {leaderboard.data.completed_pairs.toLocaleString()}{" "}
-                            of {leaderboard.data.total_pairs.toLocaleString()}{" "}
-                            comparisons completed
+                            {t("platform.shared.comparisonsCompleted", {
+                              completed: leaderboard.data.completed_pairs,
+                              total: leaderboard.data.total_pairs,
+                            })}
                           </p>
                         )}
                     </div>
@@ -856,7 +862,7 @@ export default function PlatformLeaderboards() {
                           className={`${s.textButton} !px-2 !py-1 !text-xs`}
                           onClick={() => updateParams({ run_id: null }, true)}
                         >
-                          Show latest results
+                          {t("platform.leaderboards.showLatest")}
                         </button>
                       )}
                       <Link
@@ -868,7 +874,7 @@ export default function PlatformLeaderboards() {
                             : {}),
                         })}
                       >
-                        View AI judging runs
+                        {t("platform.shared.viewAiRuns")}
                       </Link>
                     </div>
                   </div>
@@ -876,7 +882,7 @@ export default function PlatformLeaderboards() {
                 <details className="mt-5 rounded-lg border border-neutral-200 p-4 text-sm dark:border-neutral-700">
                   <summary className="flex cursor-pointer items-center gap-2 rounded font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <Info size={16} aria-hidden="true" />
-                    How to read these results
+                    {t("platform.leaderboards.howToRead")}
                   </summary>
                   <div className="mt-3 max-w-3xl space-y-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
                     {leaderboard.data.method === "ai" &&
@@ -885,25 +891,25 @@ export default function PlatformLeaderboards() {
                           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                             <div>
                               <dt className="font-medium text-neutral-700 dark:text-neutral-300">
-                                AI judges
+                                {t("platform.shared.aiJudges")}
                               </dt>
                               <dd className="mt-1 break-words text-neutral-500 dark:text-neutral-400">
                                 {leaderboard.data.judge_model_ids?.join(", ") ||
-                                  "Not recorded"}
+                                  t("platform.shared.notRecorded")}
                               </dd>
                             </div>
                             <div>
                               <dt className="font-medium text-neutral-700 dark:text-neutral-300">
-                                Dataset version
+                                {t("platform.shared.datasetVersion")}
                               </dt>
                               <dd className="mt-1 text-neutral-500 dark:text-neutral-400">
                                 {leaderboard.data.dataset_version ??
-                                  "Not recorded"}
+                                  t("platform.shared.notRecorded")}
                               </dd>
                             </div>
                             <div>
                               <dt className="font-medium text-neutral-700 dark:text-neutral-300">
-                                Run
+                                {t("platform.leaderboards.run")}
                               </dt>
                               <dd className="mt-1 break-all font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
                                 {leaderboard.data.run_id}
@@ -911,11 +917,11 @@ export default function PlatformLeaderboards() {
                             </div>
                             <div>
                               <dt className="font-medium text-neutral-700 dark:text-neutral-300">
-                                Rubric version
+                                {t("platform.leaderboards.rubricVersion")}
                               </dt>
                               <dd className="mt-1 break-all font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
                                 {leaderboard.data.rubric_version ||
-                                  "Not recorded"}
+                                  t("platform.shared.notRecorded")}
                               </dd>
                             </div>
                           </dl>
@@ -924,15 +930,11 @@ export default function PlatformLeaderboards() {
                     <p>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
                     <p>
                       {leaderboard.data.method === "script"
-                        ? "Scores use the stated scorer on this evaluation’s test material. Lower or higher is better as marked in the table."
-                        : "Elo rating summarizes pairwise votes. Higher is better. It is a relative rating, not a percentage or an accuracy score."}{" "}
-                      Results from different evaluations or voting methods are
-                      kept separate.
+                        ? t("platform.leaderboards.readScript")
+                        : t("platform.leaderboards.readElo")}
                     </p>
                     <p>
-                      “Unavailable” means billing is not confirmed complete.
-                      “Not measured” means no comparable cost evidence is
-                      available. Neither means a model is free.
+                      {t("platform.leaderboards.costTerms")}
                     </p>
                     {selected.recommendation_note &&
                       leaderboard.data.method !== "script" && (
@@ -945,7 +947,7 @@ export default function PlatformLeaderboards() {
                       })}
                     >
                       <FilePlus2 size={15} aria-hidden="true" />
-                      Contribute an example
+                      {t("platform.shared.contributeExample")}
                     </Link>
                   </div>
                 </details>
@@ -959,15 +961,15 @@ export default function PlatformLeaderboards() {
                   className="mb-4"
                 />
                 <EmptyState
-                  title="No ranked results yet"
-                  description={`No ${methodLabel(method).toLowerCase()} results have been published yet.`}
+                  title={t("platform.ranking.noRankedResults")}
+                  description={t("platform.leaderboards.noResults", { context: method })}
                   icon={<BarChart3 size={23} aria-hidden="true" />}
                   action={
                     <Link
                       className={s.primaryButton}
                       to={evaluationLink("/evaluate", selected.id, { method })}
                     >
-                      Open evaluation
+                      {t("platform.shared.openEvaluation")}
                     </Link>
                   }
                 />

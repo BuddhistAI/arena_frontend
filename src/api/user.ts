@@ -1,6 +1,7 @@
 import type { User, UserProfile, UserUpdateRequest } from "../types/user";
 import type { ApiResponse } from "../types/challenge";
 import { getAuthHeaders, setAuthTokenGetter } from "../lib/auth";
+import i18n from "i18next";
 
 // Export the centralized auth token setter for backward compatibility
 export { setAuthTokenGetter };
@@ -26,7 +27,7 @@ export class UserUpdateError extends Error {
 const userUpdateError = async (response: Response): Promise<UserUpdateError> => {
   const body = (await response.json().catch(() => ({}))) as { detail?: unknown };
   const { detail } = body;
-  let message = `HTTP error! status: ${response.status}`;
+  let message = i18n.t("pages.errors.httpStatus", { status: response.status });
   if (typeof detail === "string") {
     message = detail;
   } else if (Array.isArray(detail) && typeof detail[0]?.msg === "string") {
@@ -55,7 +56,7 @@ export const userApi = {
             success: false,
           };
         }
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const user: User = await response.json();
@@ -68,7 +69,7 @@ export const userApi = {
     } catch (error) {
       console.error("Error fetching current user:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to fetch user profile"
+        error instanceof Error ? error.message : i18n.t("pages.errors.fetchProfile")
       );
     }
   },
@@ -93,7 +94,7 @@ export const userApi = {
             success: false,
           };
         }
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const userProfile: UserProfile = await response.json();
@@ -151,7 +152,7 @@ export const userApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const newUser: User = await response.json();
@@ -164,7 +165,7 @@ export const userApi = {
     } catch (error) {
       console.error("Error creating user:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to create user"
+        error instanceof Error ? error.message : i18n.t("pages.errors.createUser")
       );
     }
   },
@@ -180,7 +181,7 @@ export const userApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const users: User[] = await response.json();
@@ -193,7 +194,7 @@ export const userApi = {
     } catch (error) {
       console.error("Error fetching users:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to fetch users"
+        error instanceof Error ? error.message : i18n.t("pages.errors.fetchUsers")
       );
     }
   },
@@ -209,7 +210,7 @@ export const userApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       return {
@@ -220,7 +221,7 @@ export const userApi = {
     } catch (error) {
       console.error("Error deleting user account:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to delete account"
+        error instanceof Error ? error.message : i18n.t("pages.errors.deleteAccount")
       );
     }
   },

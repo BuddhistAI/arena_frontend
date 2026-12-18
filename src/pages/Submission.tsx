@@ -59,7 +59,7 @@ const INLINE_FIELDS = [
 ];
 
 const Submission = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const { challengeId } = useParams<{ challengeId: string }>();
   const { isAuthenticated, login } = useAuth();
@@ -229,7 +229,7 @@ const Submission = () => {
         setFieldErrors(error.errors);
       } else {
         setSubmissionError(
-          error instanceof Error ? error.message : "Submission failed."
+          error instanceof Error ? error.message : t("pages.submission.failed")
         );
       }
     }
@@ -254,7 +254,7 @@ const Submission = () => {
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 dark:border-neutral-300 mx-auto"></div>
             <p className="mt-4 text-neutral-600 dark:text-neutral-400">
-              Loading challenge details...
+              {t("pages.submission.loading")}
             </p>
           </div>
         </div>
@@ -272,18 +272,18 @@ const Submission = () => {
               className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Challenges
+              {t("pages.submission.back")}
             </Link>
           </div>
           <div className="text-center">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                Error Loading Challenge
+                {t("pages.submission.loadErrorTitle")}
               </h2>
               <p className="text-red-600 dark:text-red-400 mb-4">
                 {!challenge
-                  ? "Challenge not found."
-                  : "Failed to load challenge details. Please try again later."}
+                  ? t("pages.leaderboard.challengeNotFound")
+                  : t("pages.submission.loadError")}
               </p>
             </div>
           </div>
@@ -302,32 +302,36 @@ const Submission = () => {
               className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Challenges
+              {t("pages.submission.back")}
             </Link>
           </div>
           <div className="text-center">
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-yellow-800 mb-2">
-                Submissions Not Available
+                {t("pages.submission.notAvailableTitle")}
               </h2>
               <p className="text-yellow-700">
-                This challenge is currently {challenge.status}.
+                {t("pages.submission.notActive", {
+                  status: ["upcoming", "completed"].includes(challenge.status)
+                    ? t(`pages.submission.statusInSentence.${challenge.status}`)
+                    : challenge.status,
+                })}
                 {challenge.status === "upcoming" &&
                   challenge.startDate &&
-                  ` Submissions will open on ${new Date(
-                    challenge.startDate
-                  ).toLocaleDateString()}.`}
+                  ` ${t("pages.submission.opensOn", {
+                    date: new Date(challenge.startDate).toLocaleDateString(i18n.language),
+                  })}`}
                 {challenge.status === "completed" &&
                   challenge.endDate &&
-                  ` Submissions closed on ${new Date(
-                    challenge.endDate
-                  ).toLocaleDateString()}.`}
+                  ` ${t("pages.submission.closedOn", {
+                    date: new Date(challenge.endDate).toLocaleDateString(i18n.language),
+                  })}`}
               </p>
               <Link
                 to={`/leaderboard/${challengeId}`}
                 className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
               >
-                View Leaderboard
+                {t("pages.shared.viewLeaderboard")}
               </Link>
             </div>
           </div>
@@ -345,7 +349,7 @@ const Submission = () => {
             className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors duration-200"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Challenges
+            {t("pages.submission.back")}
           </Link>
         </div>
 
@@ -412,21 +416,21 @@ const Submission = () => {
                         className="sr-only"
                       />
                       <span className="block font-medium text-neutral-700 dark:text-neutral-100">
-                        {type === "model" ? "Models" : "Skills"}
+                        {type === "model" ? t("pages.submission.types.model") : t("pages.submission.types.skill")}
                       </span>
                       <span className="block text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                        {type === "model" ? "A model with optional instructions" : "A skill package run on a model"}
+                        {type === "model" ? t("pages.submission.types.modelHint") : t("pages.submission.types.skillHint")}
                       </span>
                     </label>
                   );
                 })}
               </div>
               <FieldErrors errors={errorsFor("type")} />
-              <label className={labelClass} htmlFor="execution-model">Execution model *</label>
+              <label className={labelClass} htmlFor="execution-model">{t("pages.submission.executionModel")} *</label>
               <ModelCombobox id="execution-model" models={catalog.data?.models ?? []} value={execution} onChange={setExecution}/>
-              <p className={hintClass}>Choose the model that generated this predictions file. Scoring runs the benchmark script without calling the model.</p>
-              {catalog.isError && <button type="button" onClick={() => catalog.refetch()}>Retry loading models</button>}
-              {execution && catalog.data && !catalog.data.models.some(m => m.id === execution.trim()) && <p role="alert">Select a model from the catalogue.</p>}
+              <p className={hintClass}>{t("pages.submission.executionModelHint")}</p>
+              {catalog.isError && <button type="button" onClick={() => catalog.refetch()}>{t("pages.submission.retryModels")}</button>}
+              {execution && catalog.data && !catalog.data.models.some(m => m.id === execution.trim()) && <p role="alert">{t("pages.submission.selectFromCatalogue")}</p>}
             </fieldset>
 
             <div>
@@ -569,7 +573,7 @@ const Submission = () => {
                         {predictionsFile.name}
                       </p>
                       <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                        {(predictionsFile.size / 1024).toFixed(1)} KB
+                        {t("pages.submission.fileSizeKb", { size: (predictionsFile.size / 1024).toFixed(1) })}
                       </p>
                     </div>
                   ) : (
@@ -634,7 +638,7 @@ const Submission = () => {
                 to={`/leaderboard/${challengeId}`}
                 className="px-6 py-2 text-neutral-700 dark:text-neutral-300 bg-neutral-200 dark:bg-neutral-700 rounded-lg hover:bg-neutral-300 transition-colors duration-200"
               >
-                View Leaderboard
+                {t("pages.shared.viewLeaderboard")}
               </Link>
 
               <button

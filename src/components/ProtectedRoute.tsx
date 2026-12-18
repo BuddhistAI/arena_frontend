@@ -37,7 +37,7 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
             </div>
 
             <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
-              Sign in to continue
+              {t("ui.protectedRoute.title")}
             </h2>
 
 
@@ -46,11 +46,11 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
               className="w-full flex items-center justify-center px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 transition-colors duration-200 font-medium"
             >
               <LogIn className="w-5 h-5 mr-2" />
-              Sign in
+              {t("ui.protectedRoute.signIn")}
             </button>
 
             <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
-              New here? You can create an account when you sign in.
+              {t("ui.protectedRoute.newHere")}
             </p>
           </div>
         </div>

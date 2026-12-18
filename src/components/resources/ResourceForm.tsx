@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Plus, TriangleAlert, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type {
   ManagedResource,
   ResourceCategory,
@@ -25,6 +26,7 @@ export function SameLinkWarning({
   existing: ManagedResource[];
   ownId?: string;
 }) {
+  const { t } = useTranslation();
   const match = sameLinkResource(url, existing, ownId);
   return (
     <div role="status">
@@ -32,8 +34,12 @@ export function SameLinkWarning({
         <p className="mt-1.5 flex items-start gap-2 text-sm leading-6 text-amber-800 dark:text-amber-300">
           <TriangleAlert className="mt-1 size-4 shrink-0" aria-hidden />
           <span>
-            “{match.name}” already uses this link
-            {match.status === "archived" ? " and is archived" : ""}.
+            {t(
+              match.status === "archived"
+                ? "resources.form.sameLinkArchived"
+                : "resources.form.sameLink",
+              { name: match.name },
+            )}
           </span>
         </p>
       )}
@@ -42,29 +48,32 @@ export function SameLinkWarning({
 }
 
 function LinkFields({ initial }: { initial: { label: string; url: string }[] }) {
+  const { t } = useTranslation();
   const next = useRef(initial.length);
   const [rows, setRows] = useState(() =>
     initial.map((link, id) => ({ id, ...link })),
   );
   return (
     <fieldset className="space-y-3">
-      <legend className={formStyles.label}>Extra links (optional)</legend>
+      <legend className={formStyles.label}>
+        {t("resources.form.extraLinks")}
+      </legend>
       <input type="hidden" name="links-shown" value="1" />
       {rows.map((row, index) => (
         <div key={row.id} className="flex items-end gap-2">
           <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[1fr_2fr]">
             <input
               name="link-label"
-              aria-label={`Link ${index + 1} label`}
+              aria-label={t("resources.form.linkLabel", { number: index + 1 })}
               defaultValue={row.label}
               maxLength={80}
-              placeholder="For example, Guide"
+              placeholder={t("resources.form.linkLabelPlaceholder")}
               className={formStyles.input}
             />
             <input
               name="link-url"
               type="url"
-              aria-label={`Link ${index + 1} address`}
+              aria-label={t("resources.form.linkAddress", { number: index + 1 })}
               defaultValue={row.url}
               maxLength={2000}
               placeholder="https://"
@@ -74,7 +83,7 @@ function LinkFields({ initial }: { initial: { label: string; url: string }[] }) 
           <button
             type="button"
             className={`${formStyles.quiet} shrink-0 px-2`}
-            aria-label={`Remove link ${index + 1}`}
+            aria-label={t("resources.form.removeLink", { number: index + 1 })}
             onClick={() =>
               setRows((current) => current.filter((item) => item.id !== row.id))
             }
@@ -93,7 +102,7 @@ function LinkFields({ initial }: { initial: { label: string; url: string }[] }) 
         }}
       >
         <Plus className="size-4" aria-hidden />
-        Add a link
+        {t("resources.form.addLink")}
       </button>
     </fieldset>
   );
@@ -125,6 +134,7 @@ export default function ResourceForm({
   onSubmit: (request: ResourceWriteRequest) => void;
   onCancel?: () => void;
 }) {
+  const { t } = useTranslation();
   const [validationError, setValidationError] = useState<string | null>(null);
   const [url, setUrl] = useState(initial?.url || "");
   const isWorkflow = chosenCategory === "workflows";
@@ -144,14 +154,14 @@ export default function ResourceForm({
       setValidationError(
         reason instanceof Error
           ? reason.message
-          : "Check the workflow details and try again.",
+          : t("resources.form.checkWorkflow"),
       );
     }
   };
   return (
     <form onSubmit={submit} className="mt-5 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" htmlFor="resource-name">
+        <Field label={t("resources.form.name")} htmlFor="resource-name">
           <input
             id="resource-name"
             name="name"
@@ -162,8 +172,8 @@ export default function ResourceForm({
             className={formStyles.input}
             placeholder={
               isWorkflow
-                ? "Give your workflow a useful name"
-                : "Project or resource name"
+                ? t("resources.form.workflowNamePlaceholder")
+                : t("resources.form.resourceNamePlaceholder")
             }
           />
         </Field>
@@ -171,8 +181,8 @@ export default function ResourceForm({
           <Field
             label={
               isWorkflow
-                ? "Website or repository (optional)"
-                : "Website or repository"
+                ? t("resources.form.websiteOptional")
+                : t("resources.form.website")
             }
             htmlFor="resource-url"
           >
@@ -192,7 +202,7 @@ export default function ResourceForm({
             <SameLinkWarning url={url} existing={existing} ownId={initial?.id} />
           )}
         </div>
-        <Field label="Category" htmlFor="resource-category">
+        <Field label={t("resources.form.category")} htmlFor="resource-category">
           <select
             id="resource-category"
             name="category"
@@ -204,16 +214,16 @@ export default function ResourceForm({
           >
             {CATEGORIES.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.title}
+                {t(item.titleKey)}
               </option>
             ))}
           </select>
         </Field>
         {!isWorkflow && (
           <Field
-            label="Languages"
+            label={t("resources.form.languages")}
             htmlFor="resource-languages"
-            hint="Separate languages with commas."
+            hint={t("resources.form.languagesHint")}
           >
             <input
               id="resource-languages"
@@ -223,13 +233,13 @@ export default function ResourceForm({
                 .map(platformLanguageName)
                 .join(", ")}
               className={formStyles.input}
-              placeholder="Tibetan, English"
+              placeholder={t("resources.form.languagesPlaceholder")}
             />
           </Field>
         )}
       </div>
       <Field
-        label="What does it help people do?"
+        label={t("resources.form.description")}
         htmlFor="resource-description"
       >
         <textarea
@@ -250,9 +260,9 @@ export default function ResourceForm({
         />
       )}
       <Field
-        label="Tags"
+        label={t("resources.form.tags")}
         htmlFor="resource-tags"
-        hint="Traditions, topics, or tasks, separated by commas."
+        hint={t("resources.form.tagsHint")}
       >
         <input
           id="resource-tags"
@@ -260,7 +270,7 @@ export default function ResourceForm({
           maxLength={500}
           defaultValue={initial?.tags.join(", ")}
           className={formStyles.input}
-          placeholder="Madhyamaka, translation"
+          placeholder={t("resources.form.tagsPlaceholder")}
         />
       </Field>
       {showLinks && <LinkFields initial={initial?.links || []} />}
@@ -269,10 +279,10 @@ export default function ResourceForm({
         className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700"
       >
         <summary className="cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-200">
-          Contact and reuse information (optional)
+          {t("resources.form.contactAndReuse")}
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Public contact page" htmlFor="resource-contact">
+          <Field label={t("resources.form.contactPage")} htmlFor="resource-contact">
             <input
               id="resource-contact"
               name="contact"
@@ -283,14 +293,14 @@ export default function ResourceForm({
               placeholder="https://"
             />
           </Field>
-          <Field label="License or reuse terms" htmlFor="resource-license">
+          <Field label={t("resources.form.license")} htmlFor="resource-license">
             <input
               id="resource-license"
               name="license"
               maxLength={200}
               defaultValue={initial?.license || ""}
               className={formStyles.input}
-              placeholder="For example, CC BY 4.0"
+              placeholder={t("resources.form.licensePlaceholder")}
             />
           </Field>
         </div>
@@ -304,7 +314,7 @@ export default function ResourceForm({
             className={formStyles.secondary}
             onClick={onCancel}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         )}
       </div>

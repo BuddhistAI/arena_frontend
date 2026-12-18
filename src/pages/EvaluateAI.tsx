@@ -1,6 +1,7 @@
-import { caseLabel } from "../components/platform/platformUtils";
+import { caseCount } from "../components/platform/platformUtils";
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   BarChart3,
   ChevronDown,
@@ -39,7 +40,6 @@ import {
   hasScopeFilters,
   languageSummary,
   methodFrom,
-  methodLabel,
   scopeApiFilters,
   discoveryScopeFromParams,
   rememberLanguageChange,
@@ -56,19 +56,20 @@ function ParticipationAction({
   evaluation: Evaluation;
   method: EvaluationMethod;
 }) {
+  const { t } = useTranslation();
   const { isAuthenticated, login } = useAuth();
   if (evaluation.status === "archived")
-    return <span className={s.pill}>Evaluation closed</span>;
+    return <span className={s.pill}>{t("platform.evaluate.closed")}</span>;
   if (evaluation.status === "draft")
     return evaluation.can_manage ? (
       <Link
         className={s.primaryButton}
         to={evaluationLink("/studio", evaluation.id, { action: "manage" })}
       >
-        Finish setup
+        {t("platform.evaluate.finishSetup")}
       </Link>
     ) : (
-      <span className={s.pill}>Preparing evaluation</span>
+      <span className={s.pill}>{t("platform.evaluate.preparing")}</span>
     );
   if (!isAuthenticated && evaluation.participant_access === "public")
     return (
@@ -77,14 +78,14 @@ function ParticipationAction({
         className={s.primaryButton}
         onClick={() => login(false)}
       >
-        Sign in to {method === "human" ? "vote" : "contribute"}
+        {method === "human" ? t("platform.evaluate.signInToVote") : t("platform.evaluate.signInToContribute")}
       </button>
     );
   if (!evaluation.can_participate && !evaluation.can_manage)
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
         <LockKeyhole size={15} aria-hidden="true" />
-        Assigned reviewers only
+        {t("platform.evaluate.assignedOnly")}
       </span>
     );
   if (method === "human" && evaluation.arena_id)
@@ -94,7 +95,7 @@ function ParticipationAction({
         to={`/arena?${new URLSearchParams({ arena: evaluation.arena_id })}`}
       >
         <Swords size={16} aria-hidden="true" />
-        Compare & vote
+        {t("platform.evaluate.compareAndVote")}
       </Link>
     );
   if (method === "ai")
@@ -103,7 +104,7 @@ function ParticipationAction({
         className={s.primaryButton}
         to={evaluationLink("/studio", evaluation.id, { action: "contribute" })}
       >
-        Contribute an example
+        {t("platform.shared.contributeExample")}
       </Link>
     );
   if (method === "script" && evaluation.benchmark_id)
@@ -112,7 +113,7 @@ function ParticipationAction({
         className={s.primaryButton}
         to={`/submit/${encodeURIComponent(evaluation.benchmark_id)}`}
       >
-        Submit outputs
+        {t("platform.evaluate.submitOutputs")}
       </Link>
     );
   return (
@@ -122,7 +123,7 @@ function ParticipationAction({
         action: evaluation.can_manage ? "manage" : "contribute",
       })}
     >
-      {evaluation.can_manage ? "Set up evaluation" : "Contribute an example"}
+      {evaluation.can_manage ? t("platform.evaluate.setUp") : t("platform.shared.contributeExample")}
     </Link>
   );
 }
@@ -138,6 +139,7 @@ function EvaluationCard({
   // from the others listed below it.
   selected?: boolean;
 }) {
+  const { t } = useTranslation();
   const team = evaluation.participant_access === "team";
   const AccessIcon = team ? LockKeyhole : Globe2;
   return (
@@ -151,7 +153,7 @@ function EvaluationCard({
         {evaluation.status === "published" && (
           <span className={s.pill}>
             <AccessIcon size={12} aria-hidden="true" />
-            {team ? "Assigned reviewers" : "Public"}
+            {team ? t("platform.shared.assignedReviewers") : t("platform.shared.public")}
           </span>
         )}
       </div>
@@ -177,8 +179,8 @@ function EvaluationCard({
       {evaluation.result_summary?.case_count == null && (
         <p className={`${s.muted} mt-3`}>
           {evaluation.dataset_case_count || evaluation.question_count
-            ? `${(evaluation.dataset_case_count || evaluation.question_count).toLocaleString()} ${caseLabel(evaluation).toLowerCase()}`
-            : method === "human" ? "Bring your own question" : method === "script" ? "Reference dataset" : "No examples yet"}
+            ? caseCount(evaluation.task, evaluation.dataset_case_count || evaluation.question_count)
+            : method === "human" ? t("platform.evaluate.bringQuestion") : method === "script" ? t("platform.evaluate.referenceDataset") : t("platform.evaluate.noExamples")}
         </p>
       )}
       <div className="mt-auto pt-4">
@@ -193,17 +195,17 @@ function EvaluationCard({
             to={evaluationLink("/leaderboards", evaluation.id, { method })}
           >
             <BarChart3 size={16} aria-hidden="true" />
-            Leaderboard
+            {t("platform.shared.leaderboard")}
           </Link>
         )}
         {evaluation.can_manage && (
           <Link
             className={`${s.textButton} !px-3`}
             to={evaluationLink("/studio", evaluation.id, { action: "manage" })}
-            aria-label={`Manage ${evaluation.name}`}
+            aria-label={t("platform.shared.manageName", { name: evaluation.name })}
           >
             <Settings2 size={16} aria-hidden="true" />
-            <span className="sm:sr-only">Manage</span>
+            <span className="sm:sr-only">{t("platform.shared.manage")}</span>
           </Link>
         )}
         </div>
@@ -219,7 +221,7 @@ function EvaluationCard({
             })}
           >
             <FilePlus2 size={13} aria-hidden="true" />
-            Suggest an example
+            {t("platform.evaluate.suggestExample")}
           </Link>
         )}
       {method === "ai" && evaluation.can_view_results && (
@@ -227,7 +229,7 @@ function EvaluationCard({
           className="mt-4 inline-flex w-fit items-center gap-1.5 rounded text-xs text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
           to={evaluationLink("/studio", evaluation.id, { action: "run" })}
         >
-          View AI judging runs
+          {t("platform.shared.viewAiRuns")}
         </Link>
       )}
     </article>
@@ -235,6 +237,7 @@ function EvaluationCard({
 }
 
 export default function EvaluateAI() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const scope = discoveryScopeFromParams(params);
   const focusedId = params.get("evaluation");
@@ -283,15 +286,15 @@ export default function EvaluateAI() {
   return (
     <PlatformPage>
       <PageHeading
-        title="Evaluate AIs"
+        title={t("platform.shared.evaluateAIs")}
         action={
           <Link
             className={s.secondaryButton}
             to={createEvaluationLink(scope, task)}
-            aria-label="Create an evaluation"
+            aria-label={t("platform.shared.createEvaluation")}
           >
             <Plus size={17} aria-hidden="true" />
-            <span className="sm:hidden">Create</span><span className="hidden sm:inline">Create an evaluation</span>
+            <span className="sm:hidden">{t("platform.shared.create")}</span><span className="hidden sm:inline">{t("platform.shared.createEvaluation")}</span>
           </Link>
         }
       />
@@ -310,19 +313,19 @@ export default function EvaluateAI() {
             <input
               className={`${s.input} pl-10`}
               type="search"
-              aria-label="Search evaluations"
-              placeholder="Search evaluations"
+              aria-label={t("platform.evaluate.searchLabel")}
+              placeholder={t("platform.evaluate.searchLabel")}
               value={query}
               onChange={(event) => updateParam("q", event.target.value)}
             />
           </div>
           <select
             className={`${s.input} sm:!w-auto max-w-full !text-sm`}
-            aria-label="Filter evaluations by task"
+            aria-label={t("platform.evaluate.taskFilter")}
             value={task}
             onChange={(event) => updateParam("task", event.target.value)}
           >
-            <option value="">All tasks</option>
+            <option value="">{t("platform.tasks.all")}</option>
             {options.data?.tasks.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
@@ -331,13 +334,13 @@ export default function EvaluateAI() {
           </select>
           {hasFilters && (
             <button type="button" className={s.textButton} onClick={clearFilters}>
-              Clear filters
+              {t("platform.filters.clear")}
             </button>
           )}
         </div>
         <details className="mb-4" open={hasScopeFilters(scope) || undefined}>
           <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
-            Languages & context
+            {t("platform.filters.languagesAndContext")}
             <ChevronDown size={15} aria-hidden="true" />
           </summary>
           <ScopeFilters
@@ -356,7 +359,7 @@ export default function EvaluateAI() {
       {focusedId && (
         <section aria-labelledby="selected-evaluation" className="mb-10">
           <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
-            Selected evaluation
+            {t("platform.evaluate.selected")}
           </h2>
           <QueryState
             loading={focused.isLoading}
@@ -372,8 +375,7 @@ export default function EvaluateAI() {
                 />
               ) : (
                 <p className={`${s.card} ${s.muted} p-5`}>
-                  {focused.data.name} does not use this method. Choose another
-                  method above, or an evaluation below.
+                  {t("platform.evaluate.methodUnavailable", { name: focused.data.name })}
                 </p>
               ))}
           </QueryState>
@@ -381,7 +383,7 @@ export default function EvaluateAI() {
       )}
       <div ref={evaluations.top} className="scroll-mt-20 lg:scroll-mt-6" />
       {focusedId && (
-        <h2 className="mb-3 text-lg font-semibold">Other evaluations</h2>
+        <h2 className="mb-3 text-lg font-semibold">{t("platform.shared.otherEvaluations")}</h2>
       )}
       <QueryState
         loading={evaluations.loading}
@@ -405,14 +407,14 @@ export default function EvaluateAI() {
                 />
               ))}
             </div>
-            <Pagination label="Evaluation pages" {...evaluations.pagination} />
+            <Pagination label={t("platform.evaluate.pagesLabel")} {...evaluations.pagination} />
           </>
         ) : focusedId && !hasFilters ? (
-          <p className={s.muted}>No other evaluations use this method yet.</p>
+          <p className={s.muted}>{t("platform.evaluate.noOthers")}</p>
         ) : (
           <EmptyState
-            title={`No ${methodLabel(method).toLowerCase()} evaluations match`}
-            description="Try a different task or language."
+            title={t("platform.evaluate.emptyTitle", { context: method })}
+            description={t("platform.evaluate.emptyDescription")}
             action={
               <>
                 {hasFilters && (
@@ -421,7 +423,7 @@ export default function EvaluateAI() {
                     className={s.secondaryButton}
                     onClick={clearFilters}
                   >
-                    All evaluations
+                    {t("platform.shared.allEvaluations")}
                   </button>
                 )}
                 <Link
@@ -429,7 +431,7 @@ export default function EvaluateAI() {
                   to={createEvaluationLink(scope, task)}
                 >
                   <Plus size={17} aria-hidden="true" />
-                  Create an evaluation
+                  {t("platform.shared.createEvaluation")}
                 </Link>
               </>
             }

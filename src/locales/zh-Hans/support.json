@@ -1,0 +1,68 @@
+{
+  "title": "支持评估",
+  "offerSupport": "提供推理支持",
+  "closeForm": "关闭表单",
+  "signInAction": "提供支持",
+  "form": {
+    "title": "提供推理支持",
+    "intro": "告诉我们你想贡献什么。这只会记录你的意向和联系方式，不会收取任何款项。",
+    "successMonthly": "已记录每月 {{amount}} 的支持意向。未收取任何款项。你的联系方式已保存，以便后续联系。",
+    "successOnce": "已记录一次性 {{amount}} 的支持意向。未收取任何款项。你的联系方式已保存，以便后续联系。",
+    "reference": "参考编号：{{id}}",
+    "amount": "金额（美元）",
+    "frequency": "频率",
+    "monthly": "每月",
+    "once": "一次性",
+    "focus": "你想支持哪方面？",
+    "focusOptions": {
+      "general": "通用评估基金",
+      "translation": "翻译评估",
+      "buddhistKnowledge": "佛学知识评估",
+      "ocr": "OCR 与转写评估",
+      "specific": "特定的评估或语言"
+    },
+    "contact": "联系邮箱",
+    "contactHint": "平台管理员可见，不会公开。",
+    "note": "机构或其他详情（可选）",
+    "notePlaceholder": "你的机构、偏好的语言，或你想支持的评估",
+    "submit": "记录贡献意向"
+  },
+  "budgetForm": {
+    "summary": "更新报告的预算",
+    "intro": "记录来自资助账户或经核实对账单的余额。赞助承诺和贡献意向不应计为可用资金。",
+    "remaining": "剩余额度（美元）",
+    "spent": "本期已用（美元，可选）",
+    "reset": "下次重置（可选）",
+    "source": "报告来源",
+    "sourceHint": "公开的参考资料，或对经核实对账单的简短说明。请勿包含凭据或私人账户信息。",
+    "sourcePlaceholder": "账户对账单核对于…",
+    "saved": "报告的预算已更新。",
+    "submit": "保存报告的余额"
+  },
+  "budget": {
+    "title": "报告的推理预算",
+    "updated": "更新于 {{date}}",
+    "available": "可用余额",
+    "notReported": "未报告",
+    "spent": "本期已用",
+    "previousReset": "上次额度重置",
+    "nextReset": "下次额度重置",
+    "expired": "上一份报告已过期。",
+    "excludesPledges": "不包括认捐和待处理的贡献。",
+    "source": "来源：{{source}}",
+    "sourceLink": "来源：<link>查看报告来源</link>",
+    "fundingPartner": "通过我们的资助伙伴贡献"
+  },
+  "partners": {
+    "title": "我们的合作伙伴",
+    "intro": "每月承诺与可用余额分开计算。",
+    "perMonth": "每月 {{amount}}",
+    "noAmount": "尚未指定推理金额。"
+  },
+  "expertise": {
+    "title": "贡献你的专业知识",
+    "intro": "分享一个问题、测试一项技能或比较回答。",
+    "openStudio": "打开工作室",
+    "vote": "参与投票"
+  }
+}

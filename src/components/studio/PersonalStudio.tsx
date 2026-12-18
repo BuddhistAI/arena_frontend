@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Copy, Download, LockKeyhole } from "lucide-react";
 import { arenaRequest } from "../../api/arenaRequest";
 import { contributionsApi } from "../../api/contributions";
@@ -19,6 +20,7 @@ import {
 } from "./personalInputs";
 
 const root = "/platform/personal";
+// Sent to the model as is, so it stays in English whatever the UI language.
 const defaultPrompt =
   "Translate the following Tibetan into English. Preserve the meaning, register and Buddhist terminology. Return only the translation.";
 type Library = { profiles: Profile[]; studies: Comparison[] };
@@ -34,7 +36,8 @@ function ProfileEditor({
   saved: (profile: Profile) => void;
   cancel?: () => void;
 }) {
-  const [name, setName] = useState(profile?.name ?? "My Claude");
+  const { t } = useTranslation();
+  const [name, setName] = useState(profile?.name ?? t("studio.personal.defaultProfileName"));
   const [base, setBase] = useState(profile?.base_model ?? "");
   const [notes, setNotes] = useState(profile?.notes ?? "");
   const save = useMutation({
@@ -53,10 +56,10 @@ function ProfileEditor({
   return (
     <section className={s.card + " space-y-4"}>
       <h2 className="text-lg font-semibold">
-        {profile ? "Edit private profile" : "Name your personalized AI"}
+        {profile ? t("studio.personal.editProfile") : t("studio.personal.nameProfile")}
       </h2>
       <label className="block">
-        <span className={s.label}>Profile name</span>
+        <span className={s.label}>{t("studio.personal.profileName")}</span>
         <input
           className={s.input}
           value={name}
@@ -66,7 +69,7 @@ function ProfileEditor({
       </label>
       <div>
         <label className={s.label} htmlFor="profile-model">
-          Which model do you use? (optional)
+          {t("studio.personal.whichModel")}
         </label>
         <ModelCombobox
           id="profile-model"
@@ -75,27 +78,25 @@ function ProfileEditor({
           onChange={setBase}
         />
         <p className={s.hint}>
-          Choose the version shown in Claude to compare it with the same model
-          without your preferences.
+          {t("studio.personal.whichModelHint")}
         </p>
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-medium">
-          Private notes
+          {t("studio.personal.privateNotes")}
         </summary>
         <textarea
-          aria-label="Private notes"
+          aria-label={t("studio.personal.privateNotes")}
           className={s.input + " mt-2"}
           rows={3}
           value={notes}
           maxLength={2000}
-          placeholder="Glossary version, skills or project name. Never paste API keys."
+          placeholder={t("studio.personal.notesPlaceholder")}
           onChange={(e) => setNotes(e.target.value)}
         />
       </details>
       <p className={s.hint}>
-        This profile labels answers you bring from your own chat. It cannot
-        access Claude’s memory or conversations.
+        {t("studio.personal.profileHint")}
       </p>
       <FormFeedback error={save.error} />
       <button
@@ -103,11 +104,11 @@ function ProfileEditor({
         disabled={!name.trim() || save.isPending}
         onClick={() => save.mutate()}
       >
-        Save profile
+        {t("studio.personal.saveProfile")}
       </button>
       {cancel && (
         <button className={s.quiet} disabled={save.isPending} onClick={cancel}>
-          Cancel
+          {t("common.cancel")}
         </button>
       )}
     </section>
@@ -127,6 +128,7 @@ function PasteBox({
   placeholder: string;
   accept: string;
 }) {
+  const { t } = useTranslation();
   const [error, setError] = useState("");
   return (
     <div>
@@ -146,23 +148,23 @@ function PasteBox({
           s.quiet + " relative cursor-pointer !px-0 focus-within:ring-2"
         }
       >
-        Upload {accept.includes("json") ? "TXT or JSON" : "TXT"}
+        {accept.includes("json") ? t("studio.personal.uploadTxtJson") : t("studio.personal.uploadTxt")}
         <input
           type="file"
           className="sr-only"
-          aria-label={`Upload ${label}`}
+          aria-label={t("studio.personal.uploadLabel", { label })}
           accept={accept}
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (!file) return;
             if (file.size > 2000000)
-              return setError("Choose a file smaller than 2 MB.");
+              return setError(t("studio.personal.fileTooLarge"));
             try {
               update(await file.text());
               setError("");
             } catch {
-              setError("Could not read the file. Try pasting the text.");
+              setError(t("studio.personal.fileUnreadable"));
             }
           }}
         />
@@ -183,6 +185,7 @@ function Setup({
   previous?: Comparison;
   open: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const [prompt, setPrompt] = useState(previous?.prompt ?? defaultPrompt);
   const [source, setSource] = useState(
     previous?.results?.map((p) => p.source).join("\n") ?? "",
@@ -218,10 +221,10 @@ function Setup({
   const create = useMutation({
     mutationFn: () => {
       if (inputs.length < 1 || inputs.length > 100)
-        throw new Error("Add between 1 and 100 passages.");
+        throw new Error(t("studio.personal.passageRange"));
       const personal = parseAnswers(answers, inputs.length, profile.name);
       const raw = manual
-        ? parseAnswers(baseline, inputs.length, "The baseline")
+        ? parseAnswers(baseline, inputs.length, t("studio.personal.theBaseline"))
         : undefined;
       return arenaRequest<Comparison>(root + "/comparisons", {
         method: "POST",
@@ -250,13 +253,13 @@ function Setup({
     <div className="space-y-4">
       {previous && (
         <p role="status">
-          Your passages and answers are ready. Choose another baseline below.
+          {t("studio.personal.ready")}
         </p>
       )}
       <section className={s.card + " space-y-3"}>
-        <h2 className="text-lg font-semibold">1. Prepare the translation</h2>
+        <h2 className="text-lg font-semibold">{t("studio.personal.step1")}</h2>
         <label className="block">
-          <span className={s.label}>Shared instruction</span>
+          <span className={s.label}>{t("studio.personal.sharedInstruction")}</span>
           <textarea
             className={s.input}
             rows={3}
@@ -270,16 +273,15 @@ function Setup({
           />
         </label>
         <PasteBox
-          label="Source passages"
+          label={t("studio.personal.sourcePassages")}
           value={source}
           update={changeInputs}
           accept=".txt"
-          placeholder="Paste one passage per line. Start with a single sentence."
+          placeholder={t("studio.personal.sourcePlaceholder")}
         />
         {inputs.length > 0 && (
           <p className={s.hint}>
-            {inputs.length} {inputs.length === 1 ? "passage" : "passages"} ·
-            Maximum 100
+            {t("studio.personal.passageCount", { count: inputs.length })}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
@@ -289,16 +291,14 @@ function Setup({
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(packet);
-                setCopyStatus("Copied. Paste into your usual chat.");
+                setCopyStatus(t("studio.personal.copied"));
               } catch {
-                setCopyStatus(
-                  "Clipboard unavailable. Download the prompt instead.",
-                );
+                setCopyStatus(t("studio.personal.clipboardUnavailable"));
               }
             }}
           >
             <Copy size={16} />
-            Copy prompt for {profile.name}
+            {t("studio.personal.copyPrompt", { name: profile.name })}
           </button>
           <button
             className={s.quiet}
@@ -306,7 +306,7 @@ function Setup({
             onClick={() => downloadText("translation-task.txt", packet)}
           >
             <Download size={16} />
-            Download prompt
+            {t("studio.personal.downloadPrompt")}
           </button>
         </div>
         <p role="status" className={s.hint}>
@@ -314,30 +314,29 @@ function Setup({
         </p>
       </section>
       <section className={s.card + " space-y-3"}>
-        <h2 className="text-lg font-semibold">2. Bring back the answers</h2>
+        <h2 className="text-lg font-semibold">{t("studio.personal.step2")}</h2>
         <p className={s.hint}>
-          Paste the prompt into your usual Claude project or chat. Copy the
-          reply back unchanged.
+          {t("studio.personal.step2Hint")}
         </p>
         <PasteBox
-          label={`Response from ${profile.name}`}
+          label={t("studio.personal.responseFrom", { name: profile.name })}
           value={answers}
           update={changeAnswers}
           accept=".txt,.json"
           placeholder={
             inputs.length > 1
-              ? "Paste the JSON reply or one translation per line in source order."
-              : "Paste the translation here"
+              ? t("studio.personal.answersPlaceholderMany")
+              : t("studio.personal.answersPlaceholderOne")
           }
         />
         {!!(answers || baseline) && !ack && (
           <p className={s.hint}>
-            If you change the instructions or source, update the answers too.
+            {t("studio.personal.updateAnswers")}
           </p>
         )}
       </section>
       <section className={s.card + " space-y-4"}>
-        <h2 className="text-lg font-semibold">3. Choose the baseline</h2>
+        <h2 className="text-lg font-semibold">{t("studio.personal.step3")}</h2>
         <div className="flex flex-wrap gap-2">
           <button
             aria-pressed={!manual}
@@ -347,7 +346,7 @@ function Setup({
               setAck(false);
             }}
           >
-            Use my API key
+            {t("studio.personal.useApiKey")}
           </button>
           <button
             aria-pressed={manual}
@@ -357,38 +356,37 @@ function Setup({
               setAck(false);
             }}
           >
-            Paste responses
+            {t("studio.personal.pasteResponses")}
           </button>
         </div>
         {manual ? (
           <>
             <p className={s.hint}>
-              Use the same prompt in a clean session with personalization,
-              memory and project instructions turned off. No API key required.
+              {t("studio.personal.manualHint")}
             </p>
             <label className="block">
-              <span className={s.label}>Baseline model name</span>
+              <span className={s.label}>{t("studio.personal.baselineName")}</span>
               <input
                 className={s.input}
                 value={manualName}
                 maxLength={180}
-                placeholder="Claude, default settings"
+                placeholder={t("studio.personal.baselineNamePlaceholder")}
                 onChange={(e) => setManualName(e.target.value)}
               />
             </label>
             <PasteBox
-              label="Baseline responses"
+              label={t("studio.personal.baselineResponses")}
               value={baseline}
               update={changeBaseline}
               accept=".txt,.json"
-              placeholder="Paste in the same order as the source passages"
+              placeholder={t("studio.personal.baselinePlaceholder")}
             />
           </>
         ) : (
           <>
             <div>
               <label className={s.label} htmlFor="raw-model">
-                Raw model
+                {t("studio.personal.rawModel")}
               </label>
               <ModelCombobox
                 id="raw-model"
@@ -401,21 +399,21 @@ function Setup({
                   className={s.quiet}
                   onClick={() => setModel(profile.base_model)}
                 >
-                  Use {profile.base_model}
+                  {t("studio.personal.useModel", { model: profile.base_model })}
                 </button>
               )}
             </div>
             <p className={s.hint}>
-              You approve each paid translation separately. Only the shared
-              instruction and source passage go to{" "}
-              {selected?.provider || "the provider"}.{" "}
+              {selected?.provider
+                ? t("studio.personal.paidHint", { provider: selected.provider })
+                : t("studio.personal.paidHintNoProvider")}{" "}
               <Link
                 className="underline"
                 target="_blank"
                 rel="noopener"
                 to="/studio?action=wallet"
               >
-                Manage keys
+                {t("studio.personal.manageKeys")}
               </Link>
             </p>
           </>
@@ -427,8 +425,7 @@ function Setup({
             checked={ack}
             onChange={(e) => setAck(e.target.checked)}
           />
-          My pasted answers match the current instruction and passages, in
-          order.
+          {t("studio.personal.ack")}
         </label>
         <FormFeedback error={create.error} />
         <button
@@ -443,7 +440,7 @@ function Setup({
           }
           onClick={() => create.mutate()}
         >
-          Start private comparison
+          {t("studio.personal.start")}
         </button>
       </section>
     </div>
@@ -451,6 +448,7 @@ function Setup({
 }
 
 export default function PersonalStudio({ owner }: { owner: string }) {
+  const { t, i18n } = useTranslation();
   const cache = useQueryClient();
   const key = ["personal", owner, "library"];
   const library = useQuery({
@@ -476,7 +474,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
   function canLeaveSetup() {
     return (
       !dirty.current ||
-      window.confirm("Discard your unsaved passages and responses?")
+      window.confirm(t("studio.personal.discardConfirm"))
     );
   }
   const profiles = library.data?.profiles ?? [];
@@ -512,9 +510,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
         }}
         repeat={(result) => {
           if (!profiles.some((p) => p.id === result.profile_id)) {
-            window.alert(
-              "This profile was deleted. Download your results to keep the original responses.",
-            );
+            window.alert(t("studio.personal.profileDeleted"));
             return;
           }
           start(result.profile_id, result);
@@ -523,20 +519,19 @@ export default function PersonalStudio({ owner }: { owner: string }) {
     );
   if (!library.data)
     return library.isLoading ? (
-      <p role="status">Loading private profiles…</p>
+      <p role="status">{t("studio.personal.loading")}</p>
     ) : (
       <FormFeedback error={library.error} />
     );
   return (
     <div className="mx-auto max-w-3xl space-y-5 [overflow-wrap:anywhere]">
       <p className={s.hint}>
-        <LockKeyhole className="inline" size={15} /> Only you can see these
-        profiles, passages and results. Nothing appears on public leaderboards.
+        <LockKeyhole className="inline" size={15} /> {t("studio.personal.privacy")}
       </p>
       {library.data.studies.length > 0 && (
         <details className={s.card}>
           <summary className="cursor-pointer font-semibold">
-            My comparisons ({library.data.studies.length})
+            {t("studio.personal.myComparisonsCount", { number: library.data.studies.length })}
           </summary>
           {library.data.studies.map((item) => (
             <div
@@ -545,11 +540,14 @@ export default function PersonalStudio({ owner }: { owner: string }) {
             >
               <div>
                 <strong>
-                  {item.name} vs {item.model}
+                  {t("studio.versus", { a: item.name, b: item.model })}
                 </strong>
                 <p className={s.hint}>
-                  {new Date(item.created_at + "Z").toLocaleDateString()} ·{" "}
-                  {item.reviewed}/{item.total} reviewed
+                  {t("studio.personal.studyMeta", {
+                    date: new Date(item.created_at + "Z").toLocaleDateString(i18n.language),
+                    reviewed: item.reviewed,
+                    total: item.total,
+                  })}
                 </p>
               </div>
               <div>
@@ -559,20 +557,18 @@ export default function PersonalStudio({ owner }: { owner: string }) {
                     if (canLeaveSetup()) setStudy(item.id);
                   }}
                 >
-                  {item.reviewed === item.total ? "Results" : "Resume"}
+                  {item.reviewed === item.total ? t("studio.personal.results") : t("studio.personal.resume")}
                 </button>
                 <button
                   className={s.quiet}
                   onClick={() => {
                     if (
-                      window.confirm(
-                        "Delete this comparison, its passages, responses and votes?",
-                      )
+                      window.confirm(t("studio.personal.deleteComparisonConfirm"))
                     )
                       remove.mutate("/comparisons/" + item.id);
                   }}
                 >
-                  Delete
+                  {t("common.delete")}
                 </button>
               </div>
             </div>
@@ -582,7 +578,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
       <FormFeedback error={remove.error} />
       {catalogue.isError && (
         <p className={s.hint}>
-          The model catalogue is unavailable. You can still paste both answers.
+          {t("studio.personal.catalogueUnavailable")}
         </p>
       )}
       {editing || !profile ? (
@@ -610,7 +606,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
         <>
           <section className={s.card}>
             <label className={s.label} htmlFor="my-ai">
-              My AI
+              {t("studio.personal.myAi")}
             </label>
             <select
               className={s.input}
@@ -639,7 +635,7 @@ export default function PersonalStudio({ owner }: { owner: string }) {
                   }
                 }}
               >
-                New profile
+                {t("studio.personal.newProfile")}
               </button>
               <button
                 className={s.quiet}
@@ -650,20 +646,18 @@ export default function PersonalStudio({ owner }: { owner: string }) {
                   }
                 }}
               >
-                Edit
+                {t("common.edit")}
               </button>
               <button
                 className={s.quiet}
                 onClick={() => {
                   if (
-                    window.confirm(
-                      "Delete this profile, notes and unsaved responses? Saved comparisons retain their original labels and answers.",
-                    )
+                    window.confirm(t("studio.personal.deleteProfileConfirm"))
                   )
                     remove.mutate("/profiles/" + profile.id);
                 }}
               >
-                Delete profile
+                {t("studio.personal.deleteProfile")}
               </button>
             </div>
           </section>

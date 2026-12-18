@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { contributionsApi } from "../../api/contributions";
 import type {
   ManagedResource,
@@ -23,6 +24,7 @@ export default function ResourceEditor({
   onSaved: (saved: ManagedResource) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [category, setCategory] = useState<ResourceCategory>(
     resource?.category || initialCategory,
   );
@@ -39,11 +41,13 @@ export default function ResourceEditor({
         id="resource-editor-title"
         className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
       >
-        {resource ? `Edit “${resource.name}”` : "Add a resource"}
+        {resource
+          ? t("resources.editor.editTitle", { name: resource.name })
+          : t("resources.editor.addTitle")}
       </h2>
       {!resource && (
         <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-          It is listed as soon as you save it.
+          {t("resources.editor.addIntro")}
         </p>
       )}
       <ResourceForm
@@ -55,7 +59,9 @@ export default function ResourceEditor({
         autoFocus
         pending={mutation.isPending}
         error={mutation.error}
-        submitLabel={resource ? "Save changes" : "Add resource"}
+        submitLabel={
+          resource ? t("resources.editor.save") : t("resources.editor.add")
+        }
         onSubmit={(request) => mutation.mutate(request)}
         onCancel={onClose}
       />

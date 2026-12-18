@@ -1,4 +1,5 @@
 import type { ResourceEntry, SharedWorkflow } from "../../types/contributions";
+import i18n from "i18next";
 import { platformLanguageName } from "../platform/platformUtils";
 import { listValues, safeExternalUrl } from "../studio/formUtils";
 
@@ -32,9 +33,7 @@ export function workflowEvaluationId(value: string): string | undefined {
   } catch {
     /* Return a helpful validation error below. */
   }
-  throw new Error(
-    "Paste an evaluation or leaderboard link that includes an evaluation, or enter its evaluation ID.",
-  );
+  throw new Error(i18n.t("resources.errors.evaluationLink"));
 }
 
 export function workflowFromForm(data: FormData): SharedWorkflow {
@@ -43,38 +42,28 @@ export function workflowFromForm(data: FormData): SharedWorkflow {
   const output_language = valueOf(data, "workflow-output-language");
   const steps = data.getAll("workflow-step").map((step) => String(step).trim());
   if (!task || !input_language || !output_language)
-    throw new Error(
-      "Add the task, input language, and output language for this workflow.",
-    );
+    throw new Error(i18n.t("resources.errors.workflowRequired"));
   if (
     task.length > 80 ||
     input_language.length > 40 ||
     output_language.length > 40
   )
-    throw new Error(
-      "Keep the task within 80 characters and each language within 40 characters.",
-    );
+    throw new Error(i18n.t("resources.errors.workflowLengths"));
   if (
     steps.length === 0 ||
     steps.length > 20 ||
     steps.some((step) => !step || step.length > 3000)
   )
-    throw new Error(
-      "Add between 1 and 20 steps. Each step needs instructions of no more than 3,000 characters.",
-    );
+    throw new Error(i18n.t("resources.errors.workflowSteps"));
   const model_ids = listValues(valueOf(data, "workflow-models"));
   if (model_ids.length > 20 || model_ids.some((model) => model.length > 180))
-    throw new Error(
-      "Include up to 20 model names, with no more than 180 characters each.",
-    );
+    throw new Error(i18n.t("resources.errors.workflowModels"));
   const skill_urls = lines(valueOf(data, "workflow-skills"));
   if (
     skill_urls.length > 10 ||
     skill_urls.some((url) => url.length > 2000 || !safeExternalUrl(url))
   )
-    throw new Error(
-      "Use up to 10 public http or https skill links, one per line. Links must not contain passwords.",
-    );
+    throw new Error(i18n.t("resources.errors.workflowSkills"));
   return {
     task,
     input_language,
@@ -102,32 +91,47 @@ function codeBlock(value: string) {
 export function workflowMarkdown(resource: ResourceEntry): string {
   const workflow = resource.workflow;
   if (!workflow) return "";
+  const t = (key: string, options?: Record<string, unknown>) =>
+    i18n.t(`resources.markdown.${key}`, options);
   const parts = [
     `# ${headingText(resource.name)}`,
     resource.description,
     resource.source === "BuddhistAI starter template"
-      ? "BuddhistAI starter template; not evaluated. Adapt these instructions and have a knowledgeable person review the results."
-      : "Shared community workflow. Inclusion in Resources is not an independent evaluation of this setup.",
-    `- Task: ${headingText(workflow.task)}\n- Input language: ${platformLanguageName(workflow.input_language)}\n- Output language: ${platformLanguageName(workflow.output_language)}\n- Models: ${workflow.model_ids.length ? workflow.model_ids.join(", ") : "Not specified / model-independent"}`,
-    "## Steps",
-    ...workflow.steps.map((step, index) => `### Step ${index + 1}\n\n${step}`),
+      ? i18n.t("resources.workflow.starterNote")
+      : t("communityNote"),
+    [
+      t("task", { value: headingText(workflow.task) }),
+      t("inputLanguage", { value: platformLanguageName(workflow.input_language) }),
+      t("outputLanguage", { value: platformLanguageName(workflow.output_language) }),
+      t("models", {
+        value: workflow.model_ids.length
+          ? workflow.model_ids.join(", ")
+          : t("noModels"),
+      }),
+    ]
+      .map((line) => `- ${line}`)
+      .join("\n"),
+    `## ${t("steps")}`,
+    ...workflow.steps.map(
+      (step, index) => `### ${t("step", { number: index + 1 })}\n\n${step}`,
+    ),
   ];
-  if (workflow.prompt) parts.push("## Prompt", codeBlock(workflow.prompt));
+  if (workflow.prompt) parts.push(`## ${t("prompt")}`, codeBlock(workflow.prompt));
   const skills = workflow.skill_urls.filter((url) => safeExternalUrl(url));
   if (skills.length)
-    parts.push("## Skills", ...skills.map((url) => `- ${url}`));
-  if (workflow.notes) parts.push("## Notes", workflow.notes);
+    parts.push(`## ${t("skills")}`, ...skills.map((url) => `- ${url}`));
+  if (workflow.notes) parts.push(`## ${t("notes")}`, workflow.notes);
   if (safeExternalUrl(resource.url))
-    parts.push("## Original resource", resource.url!);
+    parts.push(`## ${t("originalResource")}`, resource.url!);
   if (resource.evidence)
     parts.push(
-      "## Author-linked evaluation",
+      `## ${t("evidence")}`,
       `${resource.evidence.name}\nhttps://buddhistai.org/${resource.evidence.has_results ? "leaderboards" : "evaluate"}?evaluation=${encodeURIComponent(resource.evidence.evaluation_id)}`,
-      "The author supplied this link. Check that the evaluation uses the same models, prompt, skills, and task before applying its results to this workflow.",
+      t("evidenceNote"),
     );
-  if (resource.license) parts.push(`## Reuse terms\n\n${resource.license}`);
+  if (resource.license) parts.push(`## ${t("reuseTerms")}\n\n${resource.license}`);
   if (safeExternalUrl(resource.contact))
-    parts.push(`## Contact\n\n${resource.contact}`);
+    parts.push(`## ${t("contact")}\n\n${resource.contact}`);
   return `${parts.join("\n\n")}\n`;
 }
 

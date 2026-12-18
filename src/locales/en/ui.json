@@ -1,0 +1,45 @@
+{
+  "closeModal": "Close modal",
+  "sidebar": {
+    "close": "Close sidebar",
+    "open": "Open sidebar",
+    "appNavigation": "Application navigation",
+    "mainNavigation": "Main navigation",
+    "helpAndSupport": "Help and support",
+    "home": "BuddhistAI home",
+    "themeButton": "Theme: {{theme}}. Switch theme.",
+    "themeTitle": "Theme: {{theme}}"
+  },
+  "protectedRoute": {
+    "title": "Sign in to continue",
+    "signIn": "Sign in",
+    "newHere": "New here? You can create an account when you sign in."
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "unexpected": "An unexpected error occurred",
+    "tryAgain": "Try again"
+  },
+  "leaderboardMenu": {
+    "actions": "Actions menu",
+    "share": "Share Leaderboard"
+  },
+  "configuration": {
+    "baseline": "Baseline",
+    "scriptCalls": "ran scripts {{times}}×",
+    "noScriptCalls": "ran no scripts",
+    "averages": "{{latency}} ms · {{tokens}} tokens (avg)"
+  },
+  "arenaForm": {
+    "catalogueFailed": "Could not load the model catalogue."
+  },
+  "questions": {
+    "englishTag": "EN",
+    "lineMissingText": "Line {{line}} has no \"text\" field."
+  },
+  "submissionFields": {
+    "optionalPrompt": "Optional prompt",
+    "preferredModel": "Preferred model (optional)",
+    "preferredModelHint": "Recommend a model for future use. This does not change the execution model."
+  }
+}

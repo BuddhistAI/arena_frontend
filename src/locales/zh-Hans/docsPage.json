@@ -1,0 +1,36 @@
+{
+  "title": "文档",
+  "jumpToSection": "跳转到章节",
+  "sectionsNav": "文档章节",
+  "sections": {
+    "overview": "概览",
+    "platform": "在工作室中贡献",
+    "challenges": "挑战",
+    "submitting": "提交",
+    "scorers": "评分器",
+    "creatingAChallenge": "创建挑战",
+    "arena": "竞技场",
+    "api": "API"
+  },
+  "scorers": {
+    "loading": "正在加载评分器...",
+    "loadError": "无法加载评分器列表。下方说明仍然适用。",
+    "lowerIsBetter": "越低越好",
+    "higherIsBetter": "越高越好",
+    "parameters": "参数",
+    "none": "无。",
+    "name": "名称",
+    "default": "默认值",
+    "meaning": "含义",
+    "publicSummary": "公开摘要",
+    "valueShapes": "值的结构",
+    "input": "输入",
+    "reference": "参考",
+    "prediction": "预测",
+    "notRead": "不读取",
+    "list": "列表",
+    "listOf": "{{item}} 列表",
+    "objects": "对象",
+    "optional": "，可选"
+  }
+}

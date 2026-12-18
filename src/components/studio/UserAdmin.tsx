@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFunding } from "./useFunding";
 import { formStyles as s, money } from "./formUtils";
 
@@ -19,35 +20,19 @@ interface Directory {
   items: Member[];
 }
 
+// Translation keys of each action's button and of its explanation.
 const actions = {
-  promote: [
-    "Make admin",
-    "This gives full staff access, including user management, provider keys and funding controls.",
-  ],
-  demote: [
-    "Remove admin",
-    "This removes staff permissions. Shared budget access stays unchanged.",
-  ],
-  block: [
-    "Block account",
-    "This stops signed-in access, removes admin rights and removes all team memberships.",
-  ],
-  unblock: [
-    "Unblock account",
-    "This restores regular user access. Staff rights and team memberships must be granted separately.",
-  ],
-  grant: [
-    "Grant budget access",
-    "This person can transfer funds from the shared In-house balance to their evaluations.",
-  ],
-  revoke: [
-    "Revoke budget access",
-    "This stops future transfers. Funds already allocated to evaluations stay in place.",
-  ],
+  promote: ["studio.users.actions.promote", "studio.users.actions.promoteHint"],
+  demote: ["studio.users.actions.demote", "studio.users.actions.demoteHint"],
+  block: ["studio.users.actions.block", "studio.users.actions.blockHint"],
+  unblock: ["studio.users.actions.unblock", "studio.users.actions.unblockHint"],
+  grant: ["studio.users.actions.grant", "studio.users.actions.grantHint"],
+  revoke: ["studio.users.actions.revoke", "studio.users.actions.revokeHint"],
 };
 type Action = keyof typeof actions;
 
 export function UserAdmin() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
   const [pending, setPending] = useState<{ person: Member; action: Action }>();
@@ -70,21 +55,21 @@ export function UserAdmin() {
           setPending({ person, action });
         }}
       >
-        {actions[action][0]}
+        {t(actions[action][0])}
       </button>
     );
   }
 
   return (
-    <section aria-label="Users and access" className={s.card}>
-      <h2 className="sr-only">Users and access</h2>
-      <p className={s.hint}>Admin rights and in-house budget access are separate.</p>
+    <section aria-label={t("studio.admin.users")} className={s.card}>
+      <h2 className="sr-only">{t("studio.admin.users")}</h2>
+      <p className={s.hint}>{t("studio.users.intro")}</p>
       {data && (
         <div className="my-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-xl bg-neutral-50 p-4 text-sm dark:bg-neutral-800">
-          <strong>In-house budget</strong>
-          <span>{money(data.usd)} available</span>
-          <span>{data.credits} battles</span>
-          <span>{data.member_count} with access</span>
+          <strong>{t("studio.users.inHouseBudget")}</strong>
+          <span>{t("studio.users.available", { amount: money(data.usd) })}</span>
+          <span>{t("studio.battles", { count: data.credits })}</span>
+          <span>{t("studio.users.withAccess", { count: data.member_count })}</span>
         </div>
       )}
       <form
@@ -100,41 +85,42 @@ export function UserAdmin() {
         }}
       >
         <label className="min-w-0 flex-1 text-sm font-medium">
-          Find a user
+          {t("studio.users.find")}
           <input
             className={s.input + " mt-2"}
             name="query"
             type="search"
             maxLength={150}
-            placeholder="Name, email or user ID"
+            placeholder={t("studio.users.findPlaceholder")}
           />
         </label>
         <button disabled={save.isPending} className={s.primary}>
-          Search
+          {t("common.search")}
         </button>
       </form>
-      {isLoading && <p role="status">Loading accounts…</p>}
+      {isLoading && <p role="status">{t("studio.users.loading")}</p>}
       {!pending && feedback}
       {data && (
         <>
-          {!data.total && <p role="status">No matching users.</p>}
+          {!data.total && <p role="status">{t("studio.users.noMatches")}</p>}
           <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
             {data.items.map((person) => (
               <li key={person.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 [overflow-wrap:anywhere]">
                     <h3 className="font-semibold">
-                      {person.username}
-                      {person.is_self && " (you)"}
+                      {person.is_self
+                        ? t("studio.users.self", { name: person.username })
+                        : person.username}
                     </h3>
                     <p className="text-sm">{person.email}</p>
                     <p className={s.hint}>
                       {person.role === "admin"
-                        ? "Admin"
+                        ? t("studio.users.roles.admin")
                         : person.role === "blocked"
-                          ? "Blocked"
-                          : "User"}
-                      {person.in_house && " · In-house budget access"}
+                          ? t("studio.users.roles.blocked")
+                          : t("studio.users.roles.user")}
+                      {person.in_house && ` · ${t("studio.users.inHouseAccess")}`}
                     </p>
                   </div>
                   <div className="flex flex-wrap">
@@ -156,13 +142,13 @@ export function UserAdmin() {
                 {pending?.person.id === person.id && (
                   <div
                     role="group"
-                    aria-label="Confirm access change"
+                    aria-label={t("studio.users.confirmChange")}
                     className="mt-3 rounded-xl border border-neutral-300 p-4 text-sm [overflow-wrap:anywhere]"
                   >
                     <strong>
-                      {actions[pending.action][0]} · {person.email}
+                      {t(actions[pending.action][0])} · {person.email}
                     </strong>
-                    <p className="my-2">{actions[pending.action][1]}</p>
+                    <p className="my-2">{t(actions[pending.action][1])}</p>
                     <button
                       disabled={save.isPending}
                       className={s.primary}
@@ -179,7 +165,7 @@ export function UserAdmin() {
                         )
                       }
                     >
-                      Confirm
+                      {t("studio.users.confirm")}
                     </button>
                     <button
                       disabled={save.isPending}
@@ -189,7 +175,7 @@ export function UserAdmin() {
                         setPending(undefined);
                       }}
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                     {feedback}
                   </div>
@@ -207,10 +193,10 @@ export function UserAdmin() {
                   setOffset(offset - 20);
                 }}
               >
-                Previous
+                {t("studio.users.previous")}
               </button>
               <span>
-                {offset + 1}–{offset + data.items.length} of {data.total}
+                {t("studio.users.range", { from: offset + 1, to: offset + data.items.length, total: data.total })}
               </span>
               <button
                 className={s.secondary}
@@ -220,7 +206,7 @@ export function UserAdmin() {
                   setOffset(offset + 20);
                 }}
               >
-                Next
+                {t("studio.users.next")}
               </button>
             </div>
           )}

@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import type { PackageVersion } from "../../types/contributions";
 
 /** One model call with the skill's text files. */
@@ -10,8 +11,8 @@ export const hasScripts = (item: PackageVersion) => item.manifest.some(file => f
 /** Why a skill can’t be chosen, or null. `canRunScripts`: whether this user and server may run scripts. */
 export function skillProblem(item: PackageVersion, canRunScripts: boolean) {
   if (!hasScripts(item)) return null;
-  if (!canRunScripts) return "contains scripts, which your account can’t run here";
+  if (!canRunScripts) return i18n.t("studio.skills.problems.noScripts");
   return item.manifest.some(file => file.role === "script" && /\.(py|sh|js)$/i.test(file.path))
     ? null
-    : "its scripts can’t run here; use .py, .sh or .js";
+    : i18n.t("studio.skills.problems.unsupportedScripts");
 }

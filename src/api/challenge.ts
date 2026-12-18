@@ -16,6 +16,7 @@ import type {
   ChallengeDataError,
 } from "../types/challenge";
 import { getAuthHeaders, setAuthTokenGetter } from "../lib/auth";
+import i18n from "i18next";
 
 // API Base URL
 import { API_BASE_URL } from "./base";
@@ -57,10 +58,10 @@ const READ_OUTCOMES: Partial<Record<number, SubmissionReadOutcome>> = {
   410: "deleted",
 };
 
-const READ_MESSAGES: Record<SubmissionReadOutcome, string> = {
-  notFound: "Submission not found",
-  deleted: "This Submission was deleted",
-  failed: "Failed to load the Submission",
+const READ_MESSAGE_KEYS: Record<SubmissionReadOutcome, string> = {
+  notFound: "submissionDetail.notFound",
+  deleted: "submissionDetail.deleted",
+  failed: "pages.errors.submissionLoadFailed",
 };
 
 // A Submission that could not be read, with what its status means.
@@ -70,7 +71,7 @@ export class SubmissionReadError extends Error {
 
   constructor(status: number) {
     const outcome = READ_OUTCOMES[status] ?? "failed";
-    super(`${READ_MESSAGES[outcome]} (status ${status})`);
+    super(i18n.t("pages.errors.withStatus", { message: i18n.t(READ_MESSAGE_KEYS[outcome]), status }));
     this.name = "SubmissionReadError";
     this.status = status;
     this.outcome = outcome;
@@ -99,7 +100,7 @@ const submissionLimitError = async (
   const message =
     typeof body.detail === "string"
       ? body.detail
-      : "Daily Submission limit reached";
+      : i18n.t("pages.errors.dailyLimit");
   return new SubmissionLimitError(message, new Date(String(body.reset_at)));
 };
 
@@ -132,10 +133,10 @@ const parseValidationFailure = async (
     const errors = (data.detail as { loc?: unknown[]; msg?: string }[]).map(
       (item) => ({
         field: String(item.loc?.[item.loc.length - 1] ?? "request"),
-        message: item.msg ?? "Invalid value",
+        message: item.msg ?? i18n.t("pages.errors.invalidValue"),
       })
     );
-    return { message: "Some fields are missing or invalid.", errors };
+    return { message: i18n.t("pages.errors.invalidFields"), errors };
   }
   if (typeof data.detail === "string") {
     return { message: data.detail, errors: [] };
@@ -148,7 +149,7 @@ const challengeCreateError = async (
 ): Promise<ChallengeCreateError> => {
   const { message, errors } = await parseValidationFailure(
     response,
-    `Failed to create challenge (status ${response.status})`
+    i18n.t("pages.errors.createChallengeStatus", { status: response.status })
   );
   return new ChallengeCreateError(message, errors);
 };
@@ -168,7 +169,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const data: Challenge[] = await response.json();
@@ -181,7 +182,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error fetching challenges:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to fetch challenges"
+        error instanceof Error ? error.message : i18n.t("pages.errors.fetchChallenges")
       );
     }
   },
@@ -200,7 +201,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const challenges: Challenge[] = await response.json();
@@ -232,7 +233,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const submissions: UserSubmission[] = await response.json();
@@ -247,7 +248,7 @@ export const challengeApi = {
       throw new Error(
         error instanceof Error
           ? error.message
-          : "Failed to fetch user submissions"
+          : i18n.t("pages.errors.fetchUserSubmissions")
       );
     }
   },
@@ -269,8 +270,8 @@ export const challengeApi = {
     if (!response.ok) {
       throw new Error(
         response.status === 404
-          ? "Challenge not found"
-          : `HTTP error! status: ${response.status}`
+          ? i18n.t("pages.errors.challengeNotFound")
+          : i18n.t("pages.errors.httpStatus", { status: response.status })
       );
     }
     return response.json();
@@ -318,7 +319,7 @@ export const challengeApi = {
       });
     } catch (error) {
       console.error("Error submitting to challenge:", error);
-      throw new Error("Could not reach the server to submit");
+      throw new Error(i18n.t("pages.errors.submitUnreachable"));
     }
 
     if (response.status === 429) {
@@ -327,7 +328,7 @@ export const challengeApi = {
     if (!response.ok) {
       const { message, errors } = await parseValidationFailure(
         response,
-        `Failed to submit (status ${response.status})`
+        i18n.t("pages.errors.submitStatus", { status: response.status })
       );
       throw new SubmissionCreateError(message, errors);
     }
@@ -351,7 +352,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const categories: Category[] = await response.json();
@@ -364,7 +365,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error fetching categories:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to fetch categories"
+        error instanceof Error ? error.message : i18n.t("pages.errors.fetchCategories")
       );
     }
   },
@@ -384,7 +385,7 @@ export const challengeApi = {
 
       if (!response.ok) {
         // Try to parse error response body for detailed error message
-        let errorMessage = `HTTP error! status: ${response.status}`;
+        let errorMessage = i18n.t("pages.errors.httpStatus", { status: response.status });
         try {
           const errorData = await response.json();
           if (errorData.detail && typeof errorData.detail === 'string') {
@@ -409,7 +410,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error creating category:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to create category"
+        error instanceof Error ? error.message : i18n.t("pages.errors.createCategory")
       );
     }
   },
@@ -419,7 +420,7 @@ export const challengeApi = {
     const headers = await getAuthHeaders();
     const response = await fetch(`${API_BASE_URL}/scorers`, { headers });
     if (!response.ok) {
-      throw new Error(`Failed to load scorers (status ${response.status})`);
+      throw new Error(i18n.t("pages.errors.scorersStatus", { status: response.status }));
     }
     return response.json();
   },
@@ -429,7 +430,7 @@ export const challengeApi = {
     const headers = await getAuthHeaders();
     const response = await fetch(`${API_BASE_URL}/submissions/preferred-models`, { headers });
     if (!response.ok) {
-      throw new Error(`Failed to load preferred models (status ${response.status})`);
+      throw new Error(i18n.t("pages.errors.preferredModelsStatus", { status: response.status }));
     }
     return response.json();
   },
@@ -464,7 +465,7 @@ export const challengeApi = {
       });
     } catch (error) {
       console.error("Error creating challenge:", error);
-      throw new Error("Could not reach the server to create the challenge");
+      throw new Error(i18n.t("pages.errors.createChallengeUnreachable"));
     }
 
     if (!response.ok) {
@@ -490,7 +491,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const submissions = await response.json();
@@ -503,7 +504,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error fetching submissions:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to fetch submissions"
+        error instanceof Error ? error.message : i18n.t("pages.errors.fetchSubmissions")
       );
     }
   },
@@ -519,7 +520,7 @@ export const challengeApi = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const submissions = await response.json();
@@ -534,7 +535,7 @@ export const challengeApi = {
       throw new Error(
         error instanceof Error
           ? error.message
-          : "Failed to fetch my submissions"
+          : i18n.t("pages.errors.fetchMySubmissions")
       );
     }
   },
@@ -570,7 +571,7 @@ export const challengeApi = {
       );
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       return {
@@ -581,7 +582,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error deleting submission:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to delete submission"
+        error instanceof Error ? error.message : i18n.t("pages.errors.deleteSubmission")
       );
     }
   },
@@ -596,7 +597,7 @@ export const challengeApi = {
       headers,
     });
     if (!response.ok) {
-      throw new Error(`Failed to fetch submissions (status ${response.status})`);
+      throw new Error(i18n.t("pages.errors.fetchSubmissionsStatus", { status: response.status }));
     }
     const submissions: UserSubmission[] = await response.json();
     return {
@@ -618,7 +619,7 @@ export const challengeApi = {
     if (!response.ok) {
       const { message } = await parseValidationFailure(
         response,
-        `Failed to resync submission (status ${response.status})`
+        i18n.t("pages.errors.resyncStatus", { status: response.status })
       );
       throw new Error(message);
     }
@@ -667,7 +668,7 @@ export const challengeApi = {
       );
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       const updatedChallenge: Challenge = await response.json();
@@ -680,7 +681,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error updating challenge:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to update challenge"
+        error instanceof Error ? error.message : i18n.t("pages.errors.updateChallenge")
       );
     }
   },
@@ -701,7 +702,7 @@ export const challengeApi = {
       );
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
       }
 
       return {
@@ -712,7 +713,7 @@ export const challengeApi = {
     } catch (error) {
       console.error("Error deleting challenge:", error);
       throw new Error(
-        error instanceof Error ? error.message : "Failed to delete challenge"
+        error instanceof Error ? error.message : i18n.t("pages.errors.deleteChallenge")
       );
     }
   },

@@ -2,6 +2,7 @@ import { supportsAiVoting } from "../../utils/openRouterModels";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cpu, LoaderCircle, Play } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -35,6 +36,7 @@ export default function AiRunLauncher({
   onQueued: (run: AiEvaluationRun) => void;
 }) {
   const { currentUser } = useAuth();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
   const limits = (options.data as OptionsWithLimits | undefined)?.ai_limits;
@@ -139,13 +141,11 @@ export default function AiRunLauncher({
     event.preventDefault();
     setError(null);
     if (!estimateReady) {
-      setError("Wait for the current cost estimate before starting this run.");
+      setError(t("studioSetup.aiRun.waitForEstimate"));
       return;
     }
     if (judges.some((judge) => evaluation.model_ids?.includes(judge))) {
-      setError(
-        "Choose AI judges that are different from the models being compared.",
-      );
+      setError(t("studioSetup.judging.distinctJudges"));
       return;
     }
     if (!requestIdentity.current || requestIdentity.current.key !== requestKey)
@@ -160,25 +160,23 @@ export default function AiRunLauncher({
           aria-hidden
         />
         <h2 id="ai-run-title" className="text-lg font-semibold">
-          Run AI voting
+          {t("studioSetup.aiRun.title")}
         </h2>
       </div>
       {!published ? (
         <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm leading-6 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-          Publish the evaluation and accept at least one question or example before
-          starting a run.
+          {t("studioSetup.aiRun.publishFirst")}
         </p>
       ) : caseCount === 0 ? (
         <div className="mt-4 space-y-3">
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            Add questions or examples first. At least one accepted question or input is
-            needed before AI voting can be estimated or started.
+            {t("studioSetup.aiRun.addCasesFirst")}
           </p>
           <Link
             to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=contribute`}
             className={formStyles.secondary}
           >
-            Add questions or examples
+            {t("studioSetup.aiRun.addCases")}
           </Link>
         </div>
       ) : (
@@ -189,7 +187,7 @@ export default function AiRunLauncher({
           />
           <ModelPicker
             id="run-judges"
-            label="Judge models for AI voting"
+            label={t("studioSetup.judging.models")}
             value={judges}
             onChange={setJudges}
             models={modelCatalog.data?.models.filter(
@@ -198,9 +196,9 @@ export default function AiRunLauncher({
             loading={modelCatalog.isLoading}
             error={modelCatalog.error}
             max={3}
-            hint="Choose up to three independent models from OpenRouter or your linked providers. Contestants are excluded."
+            hint={t("studioSetup.aiRun.judgesHint")}
           />
-          <Field label="Judging criteria" htmlFor="run-rubric">
+          <Field label={t("studioSetup.judging.criteria")} htmlFor="run-rubric">
             <textarea
               id="run-rubric"
               value={rubric}
@@ -224,17 +222,16 @@ export default function AiRunLauncher({
               />
               <span>
                 <span className="block text-sm font-medium">
-                  Reuse model answers from a previous run
+                  {t("studioSetup.aiRun.reuse")}
                 </span>
                 <span className="mt-1 block text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                  Compare blind judging with reference-based judging using
-                  exactly the same answers and comparison pairs.
+                  {t("studioSetup.aiRun.reuseHint")}
                 </span>
               </span>
             </label>
             {reuseAnswers && (
               <div className="ml-7">
-                <Field label="Compatible answer set" htmlFor="run-source">
+                <Field label={t("studioSetup.aiRun.answerSet")} htmlFor="run-source">
                   <select
                     id="run-source"
                     value={sourceRunId}
@@ -254,26 +251,26 @@ export default function AiRunLauncher({
                   >
                     <option value="">
                       {reusable.isLoading
-                        ? "Finding compatible runs…"
-                        : "Choose a saved answer set"}
+                        ? t("studioSetup.aiRun.findingRuns")
+                        : t("studioSetup.aiRun.chooseAnswerSet")}
                     </option>
                     {reusable.data?.map((run) => (
                       <option key={run.id} value={run.id}>
-                        {run.evaluation_name || "Previous evaluation"} ·{" "}
-                        {formatDate(run.created_at)} · {run.answer_count}{" "}
-                        answers ·{" "}
-                        {run.reference_mode === "reference"
-                          ? "with references"
-                          : "blind"}
+                        {[
+                          run.evaluation_name || t("studioSetup.aiRun.previousEvaluation"),
+                          formatDate(run.created_at),
+                          t("studioSetup.aiRun.answers", { count: run.answer_count }),
+                          run.reference_mode === "reference"
+                            ? t("studioSetup.aiRun.withReferences")
+                            : t("studioSetup.aiRun.blind"),
+                        ].join(" · ")}
                       </option>
                     ))}
                   </select>
                 </Field>
                 {reusable.data?.length === 0 && (
                   <p className={formStyles.hint}>
-                    No complete answer set has the same questions, model setup,
-                    and instructions yet. All requested responses must be saved
-                    before they can be reused.
+                    {t("studioSetup.aiRun.noAnswerSets")}
                   </p>
                 )}
                 <FormFeedback error={reusable.error} />
@@ -302,23 +299,21 @@ export default function AiRunLauncher({
               />
               <span>
                 <span className="block text-sm font-medium">
-                  Cover every question and model
+                  {t("studioSetup.aiRun.coverAll")}
                 </span>
                 <span className="mt-1 block text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                  Generate one answer from every model for every question, then
-                  use a balanced set of comparisons.
                   {fullAnswerCount > 0
-                    ? ` This evaluation has ${fullAnswerCount.toLocaleString()} question–model combinations.`
-                    : ""}
+                    ? t("studioSetup.aiRun.coverAllHintCount", { count: fullAnswerCount })
+                    : t("studioSetup.aiRun.coverAllHint")}
                 </span>
               </span>
             </label>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Maximum spend (USD)"
+              label={t("studioSetup.aiRun.maxSpend")}
               htmlFor="run-budget"
-              hint={`This cap covers new model answers and AI judging. The platform allows up to ${money(maxRunBudget)} per run.`}
+              hint={t("studioSetup.aiRun.maxSpendHint", { amount: money(maxRunBudget) })}
             >
               <input
                 id="run-budget"
@@ -333,14 +328,14 @@ export default function AiRunLauncher({
               />
             </Field>
             <Field
-              label="Maximum comparisons"
+              label={t("studioSetup.aiRun.maxComparisons")}
               htmlFor="run-pairs"
               hint={
                 reuseAnswers
-                  ? "Reused runs keep the original comparison pairs."
+                  ? t("studioSetup.aiRun.reusedPairs")
                   : generateAll
-                    ? `At least ${minimumComparisons.toLocaleString()} comparisons include every question and model.`
-                    : "A comparison is one pair of model responses evaluated by your judges."
+                    ? t("studioSetup.aiRun.minimumPairs", { count: minimumComparisons })
+                    : t("studioSetup.aiRun.comparisonHint")
               }
             >
               <input
@@ -366,7 +361,7 @@ export default function AiRunLauncher({
               (!estimateReady && !estimate.error) ? (
                 <p className="flex items-center gap-2 text-sm text-neutral-500">
                   <LoaderCircle className="size-4 animate-spin" aria-hidden />
-                  Preparing cost estimate…
+                  {t("studioSetup.aiRun.preparing")}
                 </p>
               ) : estimate.error ? (
                 <>
@@ -376,7 +371,7 @@ export default function AiRunLauncher({
                     onClick={() => void estimate.refetch()}
                     className={`${formStyles.quiet} mt-2`}
                   >
-                    Try the estimate again
+                    {t("studioSetup.aiRun.retryEstimate")}
                   </button>
                 </>
               ) : (
@@ -384,7 +379,7 @@ export default function AiRunLauncher({
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className="text-sm font-semibold">
-                        Estimated cost for this run
+                        {t("studioSetup.aiRun.estimateTitle")}
                       </h3>
                       <strong className="text-lg font-semibold">
                         {money(estimate.data.estimated_total_usd)}
@@ -392,39 +387,36 @@ export default function AiRunLauncher({
                     </div>
                     <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                       <div>
-                        <dt className="text-neutral-500">New model answers</dt>
+                        <dt className="text-neutral-500">{t("studioSetup.aiRun.newAnswers")}</dt>
                         <dd className="mt-1 font-medium">
                           {Math.max(
                             0,
                             estimate.data.unique_answers -
                               estimate.data.cached_answers,
-                          ).toLocaleString()}{" "}
+                          ).toLocaleString(i18n.language)}{" "}
                           · {money(estimate.data.estimated_candidate_cost_usd)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-neutral-500">Reused answers</dt>
+                        <dt className="text-neutral-500">{t("studioSetup.aiRun.reusedAnswers")}</dt>
                         <dd className="mt-1 font-medium">
-                          {estimate.data.cached_answers.toLocaleString()}
+                          {estimate.data.cached_answers.toLocaleString(i18n.language)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-neutral-500">Judged comparisons</dt>
+                        <dt className="text-neutral-500">{t("studioSetup.aiRun.judgedComparisons")}</dt>
                         <dd className="mt-1 font-medium">
-                          {estimate.data.total_pairs.toLocaleString()} ·{" "}
+                          {estimate.data.total_pairs.toLocaleString(i18n.language)} ·{" "}
                           {money(estimate.data.estimated_judge_cost_usd)}
                         </dd>
                       </div>
                     </dl>
                     <p className="mt-3 text-xs leading-5 text-neutral-500">
-                      Conservative estimate using the available model prices. No
-                      model inference is used to prepare this estimate; actual
-                      recorded cost appears with the run.
+                      {t("studioSetup.aiRun.estimateNote")}
                     </p>
                     {estimate.data.estimated_total_usd > Number(budget) && (
                       <p className="mt-3 text-sm leading-6 text-amber-700 dark:text-amber-300">
-                        The estimate is above your spending cap. The run may
-                        stop before completing all answers and comparisons.
+                        {t("studioSetup.aiRun.overCap")}
                       </p>
                     )}
                   </>
@@ -436,17 +428,16 @@ export default function AiRunLauncher({
             error={error || start.error}
             success={
               start.isSuccess
-                ? "AI voting has been queued. Progress and recorded decisions appear below."
+                ? t("studioSetup.aiRun.queued")
                 : undefined
             }
           />
           <SubmitButton pending={start.isPending} disabled={!estimateReady}>
             <Play className="size-4" aria-hidden />
-            Start AI voting
+            {t("studioSetup.aiRun.start")}
           </SubmitButton>
           <p className="text-xs leading-5 text-neutral-500">
-            Starting a run uses the configured inference budget. Decisions
-            remain separate from human votes.
+            {t("studioSetup.aiRun.startNote")}
           </p>
         </form>
       )}

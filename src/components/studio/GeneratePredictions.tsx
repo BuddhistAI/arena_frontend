@@ -1,6 +1,7 @@
 import SkillLibrary from "./SkillLibrary";
 import { useState, useRef } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { arenaRequest } from "../../api/arenaRequest";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -19,6 +20,9 @@ interface Job {
 }
 export default function GeneratePredictions({ id }: { id: string }) {
   const { currentUser } = useAuth();
+  const { t } = useTranslation();
+  const statusName = (status: string) =>
+    t(`studioSetup.runStatus.${status}`, { defaultValue: status.replace(/_/g, " ") });
   const [model, setModel] = useState("");
   const [skill, setSkill] = useState(false);
   const identity = useRef({ body: "", id: "" });
@@ -66,12 +70,8 @@ export default function GeneratePredictions({ id }: { id: string }) {
   });
   return (
     <section className={s.card}>
-      <h2 className="font-semibold">Generate and score predictions</h2>
-      <p className={s.hint}>
-        One direct API configuration per run. Only text inputs are sent to the
-        provider. Reference answers stay private. The evaluation funding source
-        pays for generation, including partial results.
-      </p>
+      <h2 className="font-semibold">{t("studioSetup.predictions.title")}</h2>
+      <p className={s.hint}>{t("studioSetup.predictions.intro")}</p>
       {skill && <div className="mt-4"><SkillLibrary /></div>}
       <form
         className="mt-4 space-y-4"
@@ -81,7 +81,7 @@ export default function GeneratePredictions({ id }: { id: string }) {
         }}
       >
         <div className="flex gap-2">
-          {["Models", "Skills"].map((name, i) => (
+          {["models", "skills"].map((name, i) => (
             <button
               type="button"
               key={name}
@@ -89,19 +89,19 @@ export default function GeneratePredictions({ id }: { id: string }) {
               className={skill === !!i ? s.primary : s.secondary}
               onClick={() => setSkill(!!i)}
             >
-              {name}
+              {t(`studioSetup.predictions.${name}`)}
             </button>
           ))}
         </div>
         <label className={s.label}>
-          Entry name
+          {t("studioSetup.predictions.entryName")}
           <input name="name" className={s.input} maxLength={120} required />
         </label>
         {skill ? (
           <label className={s.label}>
-            Skill version
+            {t("studioSetup.predictions.skillVersion")}
             <select className={s.input} name="package" required>
-              <option value="">Choose a text-only package</option>
+              <option value="">{t("studioSetup.predictions.choosePackage")}</option>
               {packages.data
                 ?.filter((p) => !p.manifest.some((f) => f.role === "script"))
                 .map((p) => (
@@ -113,12 +113,12 @@ export default function GeneratePredictions({ id }: { id: string }) {
           </label>
         ) : (
           <label className={s.label}>
-            Optional prompt
+            {t("studioSetup.predictions.prompt")}
             <textarea name="prompt" maxLength={4000} className={s.input} />
           </label>
         )}
         <label className={s.label} htmlFor="generate-model">
-          Execution model
+          {t("studioSetup.predictions.model")}
         </label>
         <ModelCombobox
           id="generate-model"
@@ -127,7 +127,7 @@ export default function GeneratePredictions({ id }: { id: string }) {
           onChange={setModel}
         />
         <label className={s.label}>
-          Maximum tokens per answer
+          {t("studioSetup.predictions.maxTokens")}
           <input
             className={s.input}
             name="tokens"
@@ -139,7 +139,7 @@ export default function GeneratePredictions({ id }: { id: string }) {
           />
         </label>
         <label className={s.label}>
-          Maximum spend for this run (USD)
+          {t("studioSetup.predictions.maxSpend")}
           <input
             name="budget"
             className={s.input}
@@ -151,21 +151,23 @@ export default function GeneratePredictions({ id }: { id: string }) {
           />
         </label>
         <button disabled={!model || generate.isPending} className={s.primary}>
-          Generate and score
+          {t("studioSetup.predictions.submit")}
         </button>
         <FormFeedback
           error={generate.error || jobs.error || models.error || packages.error}
           success={
             generate.isSuccess
-              ? "Run queued. Submitted files are scored by the benchmark worker."
+              ? t("studioSetup.predictions.queued")
               : undefined
           }
         />
       </form>
       {jobs.data?.map((job) => (
         <p className={s.hint} key={job.id}>
-          {job.name} · {job.model_id} · {job.status} · {job.completed} answers ·{" "}
-          {money(job.spent)} of {money(job.budget)}
+          {[job.name, job.model_id, statusName(job.status),
+            t("studioSetup.predictions.answers", { count: job.completed }),
+            t("studioSetup.predictions.spentOf", { spent: money(job.spent), budget: money(job.budget) }),
+          ].join(" · ")}
         </p>
       ))}
     </section>

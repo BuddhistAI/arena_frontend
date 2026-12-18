@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { contributionsApi, type QuestionPreview } from "../../api/contributions";
 import { useCategories } from "../../hooks/useChallenges";
-import { formStyles as s, errorText } from "./formUtils";
+import { formStyles as s, errorText, type CaseKind } from "./formUtils";
 import type { Passage } from "./passages";
 
 export interface InitialInputs {
@@ -21,38 +22,40 @@ function ScoringInputs({ value, change }: {
   value: InitialInputs; change: (v: InitialInputs) => void;
 }) {
   const categories = useCategories();
+  const { t } = useTranslation();
   return <>
-    <p className={s.hint}>Upload matching inputs and private reference answers together, or leave both blank to save a draft. Script scoring compares submissions with the references directly. It needs no battles or judges.</p>
-    <label className={s.label}>Benchmark category
+    <p className={s.hint}>{t("studioSetup.scoringInputs.intro")}</p>
+    <label className={s.label}>{t("studioSetup.benchmark.category")}
       <select className={s.input} value={value.category || ""} onChange={e => change({...value, category: e.target.value})}>
-        <option value="">Choose a category</option>
+        <option value="">{t("studioSetup.benchmark.chooseCategory")}</option>
         {categories.data?.data.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
     </label>
-    {categories.isError && <p role="alert">Could not load benchmark categories.</p>}
-    <label className={s.label}>Inputs (JSONL)
+    {categories.isError && <p role="alert">{t("studioSetup.scoringInputs.categoriesFailed")}</p>}
+    <label className={s.label}>{t("studioSetup.scoringInputs.inputs")}
       <input type="file" accept=".jsonl" className={s.input} onChange={e => change({...value, file: e.target.files?.[0]})} />
     </label>
-    <label className={s.label}>Reference answers (JSONL)
+    <label className={s.label}>{t("studioSetup.benchmark.references")}
       <input type="file" accept=".jsonl" className={s.input} onChange={e => change({...value, references: e.target.files?.[0]})} />
     </label>
-    <label className={s.label}>Media archive (optional ZIP)
+    <label className={s.label}>{t("studioSetup.scoringInputs.media")}
       <input type="file" accept=".zip" className={s.input} onChange={e => change({...value, media: e.target.files?.[0]})} />
     </label>
-    <p className={s.hint}>One object per line. Use matching IDs in both files. Inputs need id and input, answers need id and reference.</p>
+    <p className={s.hint}>{t("studioSetup.scoringInputs.format")}</p>
   </>;
 }
 
-export default function CreationInputs({ label, script, value, change, reference }: {
-  label: string; script: boolean; value: InitialInputs;
+export default function CreationInputs({ kind, script, value, change, reference }: {
+  kind: CaseKind; script: boolean; value: InitialInputs;
   change: (value: InitialInputs) => void; reference: boolean;
 }) {
+  const { t } = useTranslation();
   const [revision, reset] = useState(0);
   const request = useRef(0);
   async function preview(file?: File) {
     const current = ++request.current;
     if (!file) return change({});
-    if (file.size > 2 * 1024 * 1024) return change({file, error: "Choose a file under 2 MB."});
+    if (file.size > 2 * 1024 * 1024) return change({file, error: t("studioSetup.files.tooLarge")});
     change({ file, busy: true });
     try {
       const result = await contributionsApi.previewQuestions(file);
@@ -62,35 +65,38 @@ export default function CreationInputs({ label, script, value, change, reference
     }
   }
   return <div className="space-y-3" key={revision}>
-    <h3 className="text-lg font-semibold">{label}</h3>
+    <h3 className="text-lg font-semibold">{t("studioSetup.cases.title", { context: kind })}</h3>
     {script ? <ScoringInputs value={value} change={change} /> : <>
-      {!value.file && (!reference || !!value.text) && <label className={s.label}>Paste {label.toLowerCase()} · one per line
+      {!value.file && (!reference || !!value.text) && <label className={s.label}>{t("studioSetup.cases.paste", { context: kind })}
         <textarea className={s.input} rows={3} value={value.text || ""} onChange={e => {
           const text = e.target.value;
           const lines = text.split(/\r?\n/).filter(line => line.trim());
           change({text, preview: {count: lines.length, input_chars: lines.join("").length,
-            references: 0, reference_chars: 0}, error: lines.length > 1000 ? "Use up to 1,000 lines." : undefined});
+            references: 0, reference_chars: 0}, error: lines.length > 1000 ? t("studioSetup.creationInputs.tooManyLines") : undefined});
         }}/>
       </label>}
-      {!value.text?.trim() && <label className={s.label}>Upload {label.toLowerCase()}
+      {!value.text?.trim() && <label className={s.label}>{t("studioSetup.cases.upload", { context: kind })}
         <input type="file" className={s.input} accept=".txt,.md,.json,.jsonl,.csv"
           onChange={e => void preview(e.target.files?.[0])} />
       </label>}
-      <p className={s.hint}>Up to 1,000 items · 2 MB. {reference && "Include a reference for each input."} Files are validated on upload.</p>
+      <p className={s.hint}>{reference ? t("studioSetup.creationInputs.limitsWithReference") : t("studioSetup.creationInputs.limits")}</p>
       <details className="text-sm">
-        <summary className="cursor-pointer font-medium">File formats</summary>
-        <p className={s.hint}>Use one line per item in TXT or Markdown. In CSV, JSON or JSONL, use an <code>input</code> field{reference && <> and a <code>reference</code> field</>}.</p>
+        <summary className="cursor-pointer font-medium">{t("studioSetup.creationInputs.formats")}</summary>
+        <p className={s.hint}>
+          <Trans i18nKey={reference ? "studioSetup.creationInputs.formatsHintWithReference" : "studioSetup.creationInputs.formatsHint"}
+            components={{ code: <code /> }} />
+        </p>
       </details>
-      <p className="sr-only">Save the draft to keep your inputs.</p>
+      <p className="sr-only">{t("studioSetup.creationInputs.saveToKeep")}</p>
       {reference && value.preview && value.preview.references < value.preview.count &&
-        <p role="alert">Reference-based AI voting needs one reference per input. Clear these inputs and upload a file with references.</p>}
-      {value.busy && <p role="status">Checking file…</p>}
+        <p role="alert">{t("studioSetup.creationInputs.referencesMissing")}</p>}
+      {value.busy && <p role="status">{t("studioSetup.creationInputs.checking")}</p>}
       {value.error && <p role="alert">{value.error}</p>}
-      {value.file && value.error && <button type="button" className={s.secondary} onClick={() => void preview(value.file)}>Retry preview</button>}
+      {value.file && value.error && <button type="button" className={s.secondary} onClick={() => void preview(value.file)}>{t("studioSetup.creationInputs.retryPreview")}</button>}
     </>}
     {(value.file || value.text || value.references || value.media || value.category) &&
       <button type="button" className={s.quiet} onClick={() => {
         request.current++; change({}); reset(n => n+1);
-      }}>Clear inputs</button>}
+      }}>{t("studioSetup.creationInputs.clear")}</button>}
   </div>;
 }

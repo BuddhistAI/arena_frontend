@@ -1,9 +1,10 @@
 import PersonalStudio from "../components/studio/PersonalStudio";
-import { caseLabel } from "../components/platform/platformUtils";
+import { caseCount, caseLabel } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   useInfiniteQuery,
   useMutation,
@@ -55,6 +56,7 @@ import AiRunsPanel from "../components/studio/AiRunsPanel";
 import BenchmarkSetup from "../components/studio/BenchmarkSetup";
 
 function StudioOverview() {
+  const { t } = useTranslation();
   const { isAuthenticated, currentUser } = useAuth();
   const user = useCurrentUser();
   const [query, setQuery] = useState("");
@@ -75,39 +77,39 @@ function StudioOverview() {
   return (
     <>
       <PageHeading
-        title="Studio"
+        title={t("studio.title")}
         action={
           <Link to="/studio?action=create" className={formStyles.primary}>
             <Plus className="size-4" aria-hidden />
-            Create an evaluation
+            {t("studio.createEvaluation")}
           </Link>
         }
       />
-      <nav aria-label="Studio shortcuts" className="mb-6 flex flex-wrap gap-2">
+      <nav aria-label={t("studio.overview.shortcuts")} className="mb-6 flex flex-wrap gap-2">
         {isAuthenticated && (
           <Link to="/studio?action=wallet" className={formStyles.secondary}>
             <Cpu className="size-4" aria-hidden />
-            My models, API keys and credits
+            {t("studio.overview.wallet")}
           </Link>
         )}
         <Link to="/studio?action=personal" className={formStyles.secondary}>
           <LockKeyhole className="size-4" aria-hidden />
-          Compare my Claude
+          {t("studio.compareMyClaude")}
         </Link>
         <Link to="/studio?action=create&source=skill" className={formStyles.secondary}>
           <Sparkles className="size-4" aria-hidden />
-          Test a prompt or skill
+          {t("studio.overview.testSkill")}
         </Link>
         <Link to="/studio?action=contribute" className={formStyles.secondary}>
           <FileUp className="size-4" aria-hidden />
-          Contribute questions or examples
+          {t("studio.contribute.title")}
         </Link>
       </nav>
       {isAuthenticated && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">Your evaluations</h2>
+          <h2 className="text-xl font-semibold">{t("studio.overview.yourEvaluations")}</h2>
           <Link to="/my-submissions" className={formStyles.quiet}>
-            Your submissions
+            {t("studio.overview.yourSubmissions")}
           </Link>
         </div>
       )}
@@ -120,10 +122,10 @@ function StudioOverview() {
           <input
             type="search"
             maxLength={300}
-            aria-label="Search your evaluations"
+            aria-label={t("studio.overview.search")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search your evaluations"
+            placeholder={t("studio.overview.search")}
             className={`${formStyles.input} pl-10`}
           />
         </div>
@@ -140,13 +142,13 @@ function StudioOverview() {
             <EmptyState
               title={
                 query
-                  ? "No matching evaluations"
-                  : "Your first evaluation starts here"
+                  ? t("studio.noMatches")
+                  : t("studio.overview.emptyTitle")
               }
               description={
                 query
-                  ? "Try another task or evaluation name."
-                  : "Your drafts and published evaluations will appear here."
+                  ? t("studio.overview.noMatchesHint")
+                  : t("studio.overview.emptyHint")
               }
               icon={<FlaskConical className="size-6" aria-hidden />}
             />
@@ -174,10 +176,10 @@ function StudioOverview() {
                         className={`rounded-full px-2.5 py-1 text-xs ${evaluation.status === "published" ? "bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"}`}
                       >
                         {evaluation.status === "published"
-                          ? "Published"
+                          ? t("studio.status.published")
                           : evaluation.status === "archived"
-                            ? "Archived"
-                            : "Draft"}
+                            ? t("studio.status.archived")
+                            : t("studio.status.draft")}
                       </span>
                     </div>
                     <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
@@ -189,9 +191,7 @@ function StudioOverview() {
                         {evaluation.methods.map(methodLabel).join(" · ")}
                       </span>
                       <span>
-                        {evaluation.dataset_case_count ??
-                          evaluation.question_count}{" "}
-                        {caseLabel(evaluation).toLowerCase()}
+                        {caseCount(evaluation.task, evaluation.dataset_case_count ?? evaluation.question_count ?? 0)}
                       </span>
                     </div>
                     <EvaluationResultStatus task={evaluation.task} summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
@@ -201,8 +201,8 @@ function StudioOverview() {
                     className={`${formStyles.secondary} shrink-0`}
                   >
                     {evaluation.status === "draft"
-                      ? "Continue setup"
-                      : "Manage evaluation"}
+                      ? t("studio.overview.continueSetup")
+                      : t("studio.manageEvaluation")}
                   </Link>
                 </li>
               ))}
@@ -216,26 +216,26 @@ function StudioOverview() {
                 onClick={() => void mine.fetchNextPage()}
                 className={formStyles.secondary}
               >
-                {mine.isFetchingNextPage ? "Loading…" : "Load more evaluations"}
+                {mine.isFetchingNextPage ? t("studio.loading") : t("studio.loadMore")}
               </button>
             </div>
           )}
         </QueryState>
       )}
       <div className="mt-6 flex flex-wrap gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
-        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>Explore the guides</Link>
-        <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>Share a workflow</Link>
+        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
+        <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
       </div>
       {isAuthenticated && user.data?.data?.role === "admin" && (
         <div className="mt-6 flex flex-wrap gap-2 text-sm">
           <Link to="/admin/arena-challenges" className={formStyles.quiet}>
-            Manage existing arenas
+            {t("studio.overview.manageArenas")}
           </Link>
           <Link to="/admin/create-challenge" className={formStyles.quiet}>
-            Advanced benchmark creation
+            {t("studio.overview.advancedBenchmark")}
           </Link>
           <Link to="/admin/arena-battles" className={formStyles.quiet}>
-            Battle oversight
+            {t("studio.overview.battleOversight")}
           </Link>
         </div>
       )}
@@ -244,6 +244,7 @@ function StudioOverview() {
 }
 
 function ContributionChooser() {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const [query, setQuery] = useState("");
   const evaluations = useInfiniteQuery({
@@ -266,7 +267,7 @@ function ContributionChooser() {
     <>
       <BackToStudio />
       <PageHeading
-        title="Contribute questions or examples"
+        title={t("studio.contribute.title")}
       />
       <div className="relative mb-5">
         <Search
@@ -276,10 +277,10 @@ function ContributionChooser() {
         <input
           type="search"
           maxLength={300}
-          aria-label="Find an evaluation to contribute to"
+          aria-label={t("studio.contribute.searchLabel")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search by task, language, or topic"
+          placeholder={t("studio.contribute.searchPlaceholder")}
           className={`${formStyles.input} pl-10`}
         />
       </div>
@@ -307,19 +308,19 @@ function ContributionChooser() {
                   to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=contribute`}
                 >
                   <Plus className="size-4" aria-hidden />
-                  Add an example
+                  {t("studio.contribute.addExample")}
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
           <EmptyState
-            title="No matching evaluations"
-            description="Try a shorter search."
+            title={t("studio.noMatches")}
+            description={t("studio.contribute.noMatchesHint")}
             icon={<Layers className="size-6" aria-hidden />}
             action={
               <Link to="/studio?action=create" className={formStyles.secondary}>
-                Create an evaluation
+                {t("studio.createEvaluation")}
               </Link>
             }
           />
@@ -333,8 +334,8 @@ function ContributionChooser() {
               className={formStyles.secondary}
             >
               {evaluations.isFetchingNextPage
-                ? "Loading…"
-                : "Load more evaluations"}
+                ? t("studio.loading")
+                : t("studio.loadMore")}
             </button>
           </div>
         )}
@@ -344,6 +345,7 @@ function ContributionChooser() {
 }
 
 function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
+  const { t } = useTranslation();
   const { currentUser, isAuthenticated } = useAuth();
   const username = useCurrentUser().data?.data?.username;
   const [params, setParams] = useSearchParams();
@@ -391,19 +393,19 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
       : "contribute";
   const publicationNeeds = evaluation
     ? [
-        ...(evaluation.methods.length !== 1 ? ["Choose one evaluation method and save the setup."] : []),
+        ...(evaluation.methods.length !== 1 ? [t("studio.workspace.needs.oneMethod")] : []),
         ...((evaluation.methods.includes("human") ||
           evaluation.methods.includes("ai")) &&
         (((evaluation.methods.includes("ai") ? evaluation.model_ids : evaluation.configurations ?? evaluation.model_ids)?.length || 0) < 2 ||
           (!evaluation.prompt && !evaluation.skill_url))
-          ? ["Save instructions and choose at least two participants for human voting or two models for AI voting."]
+          ? [t("studio.workspace.needs.participants")]
           : []),
         ...(evaluation.methods.includes("ai") &&
         (!evaluation.judge_model_ids?.length || !evaluation.rubric)
-          ? ["Choose the AI judges and judging criteria."]
+          ? [t("studio.workspace.needs.judges")]
           : []),
         ...(evaluation.methods.includes("script") && !evaluation.benchmark_id
-          ? [evaluation.scorer ? "Attach the scoring files." : "Choose a scoring method, then attach the scoring files."]
+          ? [evaluation.scorer ? t("studio.workspace.needs.scoringFiles") : t("studio.workspace.needs.scorer")]
           : []),
       ]
     : [];
@@ -433,17 +435,17 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                       className={formStyles.primary}
                     >
                       <Save className="size-4" aria-hidden />
-                      {setupSaving ? "Saving setup…" : "Save setup changes"}
+                      {setupSaving ? t("studio.workspace.savingSetup") : t("studio.workspace.saveSetup")}
                     </button>
                     <button
                       type="button"
                       className={formStyles.secondary}
                       disabled={setupSaving}
                       onClick={() => {
-                        if (window.confirm("Discard unsaved evaluation changes?")) discardSetup();
+                        if (window.confirm(t("studio.workspace.discardConfirm"))) discardSetup();
                       }}
                     >
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                   </div>
                 ) : evaluation.can_manage && evaluation.status === "draft" ? (
@@ -463,14 +465,14 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                     ) : (
                       <Globe2 className="size-4" aria-hidden />
                     )}
-                    Publish evaluation
+                    {t("studio.workspace.publish")}
                   </button>
                 ) : evaluation.status === "published" ? (
                   <Link
                     to={`/evaluate?evaluation=${encodeURIComponent(evaluation.id)}&method=${evaluation.methods[0]}`}
                     className={formStyles.secondary}
                   >
-                    Open evaluation
+                    {t("studio.workspace.open")}
                   </Link>
                 ) : undefined
               }
@@ -478,10 +480,10 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             <div className="mb-5 flex flex-wrap gap-2 text-xs">
               <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                 {evaluation.status === "draft"
-                  ? "Draft"
+                  ? t("studio.status.draft")
                   : evaluation.status === "published"
-                    ? "Published"
-                    : "Archived"}
+                    ? t("studio.status.published")
+                    : t("studio.status.archived")}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                 {evaluation.participant_access === "team" ? (
@@ -490,23 +492,23 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   <Users className="size-3" aria-hidden />
                 )}
                 {evaluation.participant_access === "team"
-                  ? "Assigned reviewers"
-                  : evaluation.methods.includes("human") ? "Open voting" : "Open participation"}
+                  ? t("studio.workspace.access.team")
+                  : evaluation.methods.includes("human") ? t("studio.workspace.access.openVoting") : t("studio.workspace.access.open")}
               </span>
               <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {evaluation.status === "draft" ? "Public when published" : evaluation.result_visibility === "public" ? "Public results" : "Results not public"}
+                {evaluation.status === "draft" ? t("studio.workspace.visibility.whenPublished") : evaluation.result_visibility === "public" ? t("studio.workspace.visibility.public") : t("studio.workspace.visibility.private")}
               </span>
             </div>
             {params.get("created") === "1" && (
               <div className="mb-5">
-                <FormFeedback success="Draft saved. Review your setup and assign reviewers if needed before publishing." />
+                <FormFeedback success={t("studio.workspace.draftSaved")} />
               </div>
             )}
             {evaluation.can_manage &&
               evaluation.status === "draft" &&
               publicationNeeds.length > 0 && (
                 <div className="mb-5 rounded-xl border border-primary-200 bg-primary-50 p-4 text-sm leading-6 text-primary-800 dark:border-primary-900 dark:bg-primary-950/30 dark:text-primary-200">
-                  <p className="font-medium">Before publishing</p>
+                  <p className="font-medium">{t("studio.workspace.beforePublishing")}</p>
                   <ul className="mt-1 list-inside list-disc">
                     {publicationNeeds.map((need) => (
                       <li key={need}>{need}</li>
@@ -519,7 +521,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 error={publish.error}
                 success={
                   publish.isSuccess
-                    ? `Evaluation published.${evaluation.methods.includes("ai") ? " AI voting runs can be started separately from the AI runs tab." : " People with access can now participate."}`
+                    ? evaluation.methods.includes("ai") ? t("studio.workspace.publishedAi") : t("studio.workspace.published")
                     : undefined
                 }
               />
@@ -529,20 +531,20 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 role="status"
                 className="mb-4 text-sm text-neutral-600 dark:text-neutral-300"
               >
-                Save or cancel your changes before switching sections or publishing.
+                {t("studio.workspace.unsavedNotice")}
               </p>
             )}
             {evaluation.can_manage && (
               <nav
                 className="mb-6 flex flex-wrap gap-2 border-b border-neutral-200 pb-4 dark:border-neutral-700"
-                aria-label="Manage evaluation"
+                aria-label={t("studio.manageEvaluation")}
               >
                 {[
-                  { action: "manage", title: "Setup", icon: Settings2 },
+                  { action: "manage", title: t("studio.workspace.tabs.setup"), icon: Settings2 },
                   { action: "contribute", title: caseLabel(evaluation), icon: FileUp },
-                  { action: "team", title: "Reviewers", icon: Users },
+                  { action: "team", title: t("studio.workspace.tabs.reviewers"), icon: Users },
                   ...(evaluation.methods.includes("ai")
-                    ? [{ action: "run", title: "AI runs", icon: Cpu }]
+                    ? [{ action: "run", title: t("studio.workspace.tabs.aiRuns"), icon: Cpu }]
                     : []),
                 ].map((tab) => (
                   <button
@@ -586,14 +588,14 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                           to={`/arena?arena=${evaluation.arena_id}`}
                           className={formStyles.secondary}
                         >
-                          Open human battles
+                          {t("studio.workspace.openBattles")}
                         </Link>
                       )}
                     <Link
                       to={`/leaderboards?evaluation=${encodeURIComponent(evaluation.id)}&method=${evaluation.methods[0]}`}
                       className={formStyles.secondary}
                     >
-                      View leaderboard
+                      {t("studio.workspace.viewLeaderboard")}
                     </Link>
                   </div>
                 )}
@@ -611,8 +613,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 <AiRunsPanel evaluation={evaluation} />
               ) : (
                 <EmptyState
-                  title="AI voting is not enabled"
-                  description="This evaluation uses its other selected methods."
+                  title={t("studio.workspace.aiDisabledTitle")}
+                  description={t("studio.workspace.aiDisabledHint")}
                   icon={<Cpu className="size-6" aria-hidden />}
                 />
               ))}
@@ -624,6 +626,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
 }
 
 export default function Studio() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated, currentUser } = useAuth();
@@ -642,24 +645,24 @@ export default function Studio() {
         <>
           <BackToStudio />
           <PageHeading
-            title="Studio"
+            title={t("studio.title")}
           />
           <SignInNotice action={action === "personal" ? "compare your Claude" : "contribute"} />
         </>
       ) : action === "personal" ? (
         <>
           <BackToStudio />
-          <PageHeading title="Compare my Claude" />
+          <PageHeading title={t("studio.compareMyClaude")} />
           {currentUser?.id && <PersonalStudio key={currentUser.id} owner={currentUser.id}/>}
         </>
       ) : administration && viewer.data?.data?.role !== "admin" ? (
-        <><BackToStudio/><p role="status">{viewer.isLoading?"Checking staff access…":"Administration requires staff access."}</p></>
+        <><BackToStudio/><p role="status">{viewer.isLoading?t("studio.admin.checking"):t("studio.admin.required")}</p></>
       ) : action === "wallet" || administration ? (
-        <><BackToStudio/><PageHeading title={action === "wallet"?"Models and credits":"Administration"}/>
+        <><BackToStudio/><PageHeading title={action === "wallet"?t("studio.wallet.title"):t("studio.admin.title")}/>
         {administration && (
-          <nav aria-label="Admin sections" className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
-            <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Users and access</Link>
-            <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">Funding and keys</Link>
+          <nav aria-label={t("studio.admin.sections")} className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
+            <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.users")}</Link>
+            <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.funding")}</Link>
           </nav>
         )}
         {action === "users" ? <UserAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
@@ -675,8 +678,8 @@ export default function Studio() {
           <PageHeading
             title={
               params.get("source") === "skill"
-                ? "Test your skill"
-                : "Create an evaluation"
+                ? t("studio.testSkillTitle")
+                : t("studio.createEvaluation")
             }
           />
           <EvaluationSetupForm

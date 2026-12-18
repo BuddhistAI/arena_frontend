@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Trophy,
   BarChart3,
@@ -25,6 +26,7 @@ const getStatusColor = (status: string) => {
 // reads the same server ranking as the Leaderboard page, so the two never
 // disagree; each row opens its Submission's detail page on the main site.
 const LeaderboardEmbed = () => {
+  const { t } = useTranslation();
   const { challengeId = "" } = useParams<{ challengeId: string }>();
   const [viewMode, setViewMode] = useState<"table" | "chart">("table");
 
@@ -49,7 +51,7 @@ const LeaderboardEmbed = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-2 text-neutral-600 dark:text-neutral-400 text-sm">
-            Loading leaderboard...
+            {t("pages.leaderboard.loading")}
           </p>
         </div>
       </div>
@@ -62,12 +64,12 @@ const LeaderboardEmbed = () => {
         <div className="text-center">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
             <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-              Error Loading Leaderboard
+              {t("pages.leaderboard.loadErrorTitle")}
             </h2>
             <p className="text-red-600 dark:text-red-400 text-sm">
               {!challenge
-                ? "Challenge not found."
-                : "Failed to load leaderboard data."}
+                ? t("pages.leaderboard.challengeNotFound")
+                : t("pages.leaderboard.loadFailedShort")}
             </p>
           </div>
         </div>
@@ -96,7 +98,9 @@ const LeaderboardEmbed = () => {
                     challenge.status || "unknown"
                   )}`}
                 >
-                  {challenge.status || "unknown"}
+                  {challenge.status && ["active", "upcoming", "completed"].includes(challenge.status)
+                    ? t(`pages.challengeStatus.${challenge.status}`)
+                    : challenge.status || t("pages.challengeStatus.unknown")}
                 </span>
               </div>
               <div className="flex items-center space-x-2">
@@ -113,7 +117,7 @@ const LeaderboardEmbed = () => {
                           ? "bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 shadow-sm"
                           : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                       }`}
-                      title="Table view"
+                      title={t("leaderboards.tableView")}
                     >
                       <Table className="w-3 h-3" />
                     </button>
@@ -124,7 +128,7 @@ const LeaderboardEmbed = () => {
                           ? "bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 shadow-sm"
                           : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                       }`}
-                      title="Chart view"
+                      title={t("leaderboards.chartView")}
                     >
                       <BarChart3 className="w-3 h-3" />
                     </button>
@@ -138,10 +142,10 @@ const LeaderboardEmbed = () => {
             <div className="text-center py-8">
               <Trophy className="w-8 h-8 text-neutral-300 dark:text-neutral-600 mx-auto mb-2" />
               <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-100 mb-1">
-                No submissions yet
+                {t("leaderboards.noSubmissionsYet")}
               </h3>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 mb-3">
-                Be the first to submit!
+                {t("leaderboards.beFirstToSubmit")}
               </p>
             </div>
           )}
@@ -155,13 +159,13 @@ const LeaderboardEmbed = () => {
                       #
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Type
+                      {t("pages.leaderboard.columns.type")}
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Name
+                      {t("pages.leaderboard.columns.name")}
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Submitter
+                      {t("pages.leaderboard.columns.submitter")}
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                       {scorer.label}

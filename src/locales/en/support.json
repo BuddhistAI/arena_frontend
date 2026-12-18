@@ -1,0 +1,68 @@
+{
+  "title": "Support evaluations",
+  "offerSupport": "Offer inference support",
+  "closeForm": "Close form",
+  "signInAction": "offer support",
+  "form": {
+    "title": "Offer inference support",
+    "intro": "Tell us what you would like to contribute. This records your interest and contact details; it does not collect a payment.",
+    "successMonthly": "{{amount}} per month in support has been recorded. No payment has been taken. Your contact details are saved for follow-up.",
+    "successOnce": "{{amount}} one-time in support has been recorded. No payment has been taken. Your contact details are saved for follow-up.",
+    "reference": "Reference: {{id}}",
+    "amount": "Amount (USD)",
+    "frequency": "Frequency",
+    "monthly": "Monthly",
+    "once": "One-time",
+    "focus": "What would you like to support?",
+    "focusOptions": {
+      "general": "General evaluation fund",
+      "translation": "Translation evaluations",
+      "buddhistKnowledge": "Buddhist knowledge evaluations",
+      "ocr": "OCR and transcription evaluations",
+      "specific": "A specific evaluation or language"
+    },
+    "contact": "Contact email",
+    "contactHint": "Visible to platform administrators, not published.",
+    "note": "Organization or additional details (optional)",
+    "notePlaceholder": "Your organization, preferred language, or an evaluation you would like to support",
+    "submit": "Record contribution interest"
+  },
+  "budgetForm": {
+    "summary": "Update the reported budget",
+    "intro": "Record a balance from the funding account or a verified statement. Sponsor promises and contribution interest should not be counted as available funds.",
+    "remaining": "Remaining allowance (USD)",
+    "spent": "Spent this period (USD, optional)",
+    "reset": "Next reset (optional)",
+    "source": "Reporting source",
+    "sourceHint": "A public reference or a short description of the verified statement. Do not include credentials or private account details.",
+    "sourcePlaceholder": "Account statement checked on…",
+    "saved": "Reported budget updated.",
+    "submit": "Save reported balance"
+  },
+  "budget": {
+    "title": "Reported inference budget",
+    "updated": "Updated {{date}}",
+    "available": "Available balance",
+    "notReported": "Not reported",
+    "spent": "Spent this period",
+    "previousReset": "Previous allowance reset",
+    "nextReset": "Next allowance reset",
+    "expired": "The previous report has expired.",
+    "excludesPledges": "Excludes pledges and pending contributions.",
+    "source": "Source: {{source}}",
+    "sourceLink": "Source: <link>View reporting source</link>",
+    "fundingPartner": "Contribute through our funding partner"
+  },
+  "partners": {
+    "title": "Our partners",
+    "intro": "Monthly commitments are separate from the available balance.",
+    "perMonth": "{{amount}} per month",
+    "noAmount": "An inference amount has not been specified."
+  },
+  "expertise": {
+    "title": "Contribute your expertise",
+    "intro": "Share a question, test a skill or compare responses.",
+    "openStudio": "Open Studio",
+    "vote": "Take part in voting"
+  }
+}

@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { getLanguageName } from "../../utils/const";
 import type {
   Evaluation,
@@ -38,10 +39,10 @@ export function compareEvaluationResults(a: ResultSortable, b: ResultSortable): 
     a.id.localeCompare(b.id);
 }
 
-export const responseCostNote =
-  "Averages use recorded model responses; failed requests and judging are excluded.";
-export const incompleteCostNote =
-  "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
+export const responseCostNote = (options?: { lng?: string }): string =>
+  i18n.t("platform.cost.responseNote", options);
+export const incompleteCostNote = (): string =>
+  i18n.t("platform.cost.incompleteNote");
 
 export function withoutCostNote(
   text: string | null | undefined,
@@ -51,9 +52,7 @@ export function withoutCostNote(
 }
 
 export function methodLabel(method: EvaluationMethod): string {
-  return { human: "Human voting", ai: "AI voting", script: "Script scoring" }[
-    method
-  ];
+  return i18n.t(`platform.methods.${method}`);
 }
 
 export function methodFrom(
@@ -94,7 +93,7 @@ export function languageSummary(
 ): string {
   const input = platformLanguageName(evaluation.input_language);
   const output = platformLanguageName(evaluation.output_language);
-  if (!input && !output) return "Languages not specified";
+  if (!input && !output) return i18n.t("platform.languages.notSpecified");
   if (!output || input === output) return input || output;
   return input ? `${input} → ${output}` : output;
 }
@@ -239,17 +238,17 @@ export function createEvaluationLink(
 
 export function formatScore(value: number, metric = ""): string {
   if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(i18n.language, {
     maximumFractionDigits: /elo/i.test(metric) ? 1 : 4,
   }).format(value);
 }
 
 export function formatCost(value: number | null | undefined): string {
   if (value === undefined || value === null || !Number.isFinite(value))
-    return "Not measured";
+    return i18n.t("platform.cost.notMeasured");
   if (value === 0) return "$0.00";
   if (value < 0.0001) return "<$0.0001";
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(i18n.language, {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
@@ -259,16 +258,17 @@ export function formatCost(value: number | null | undefined): string {
 
 export function taskLabel(task: string): string {
   const names: Record<string, string> = {
-    translation: "Translation",
-    question_answer: "Questions & answers",
-    qa: "Questions & answers",
-    research: "Questions & research",
-    ocr: "Text recognition",
-    transcription: "Transcription",
-    other: "Other tasks",
+    translation: "translation",
+    question_answer: "questionAnswer",
+    qa: "questionAnswer",
+    research: "research",
+    ocr: "ocr",
+    transcription: "transcription",
+    other: "other",
   };
+  // An unknown task id is shown as it is, only made readable.
   return (
-    names[task] ??
+    (names[task] ? i18n.t(`platform.tasks.${names[task]}`) : undefined) ??
     task.replace(/[_-]/g, " ").replace(/^\w/, (first) => first.toUpperCase())
   );
 }
@@ -284,9 +284,22 @@ export function csvCell(value: string | number | null | undefined): string {
 /** Whether the task divides a text into segments, however it was named. */
 export const isSegmentation = (task: string) => /segment/i.test(task);
 
-export function caseLabel(evaluation: { task: string }) {
-  if (isSegmentation(evaluation.task)) return "Passages";
-  return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Examples";
+/** What one input of the task is called: a passage, a question or an example. */
+export type CaseKind = "passage" | "question" | "example";
+
+export function caseKind(evaluation: { task: string }): CaseKind {
+  if (isSegmentation(evaluation.task)) return "passage";
+  return ["question_answer","qa","research"].includes(evaluation.task) ? "question" : "example";
+}
+
+/** The task's inputs, as a heading: "Passages", "Questions" or "Examples". */
+export function caseLabel(evaluation: { task: string }): string {
+  return i18n.t("platform.cases.label", { context: caseKind(evaluation) });
+}
+
+/** "12 questions"; "items" when the task is not known. */
+export function caseCount(task: string | undefined, count: number): string {
+  return i18n.t("platform.cases.count", { context: task ? caseKind({ task }) : "item", count });
 }
 
 /** The URL parameters that keep one card open. */

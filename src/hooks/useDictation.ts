@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 // The parts of the Web Speech API used here; TypeScript's DOM types leave the
 // recognizer out because browsers still differ in their support for it.
@@ -18,13 +19,14 @@ type RecognizerWindow = Window & {
   webkitSpeechRecognition?: new () => Recognizer;
 };
 
+// The translation key of the message for each recognizer error.
 const ERRORS: Record<string, string> = {
-  "not-allowed": "Microphone access is blocked. Allow it in your browser's site settings.",
-  "service-not-allowed": "Speech recognition is turned off in this browser.",
-  "audio-capture": "No microphone was found.",
-  "no-speech": "No speech was heard. Try again.",
-  "language-not-supported": "This browser cannot recognize speech in your language.",
-  network: "This browser could not reach its speech service.",
+  "not-allowed": "studio.dictation.errors.notAllowed",
+  "service-not-allowed": "studio.dictation.errors.serviceNotAllowed",
+  "audio-capture": "studio.dictation.errors.audioCapture",
+  "no-speech": "studio.dictation.errors.noSpeech",
+  "language-not-supported": "studio.dictation.errors.languageNotSupported",
+  network: "studio.dictation.errors.network",
 };
 
 // Browsers run one recognizer at a time, so starting one field stops the other.
@@ -35,8 +37,10 @@ let active: Recognizer | null = null;
  * finished phrase; `interim` is the phrase still being recognized.
  */
 export function useDictation(onText: (text: string) => void) {
+  const { t } = useTranslation();
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
+  // A translation key, so the message follows a change of UI language.
   const [error, setError] = useState<string | null>(null);
   const recognizer = useRef<Recognizer | null>(null);
   const deliver = useRef(onText);
@@ -67,7 +71,7 @@ export function useDictation(onText: (text: string) => void) {
     };
     current.onerror = ({ error }) => {
       if (error !== "aborted")
-        setError(ERRORS[error] ?? "Speech recognition stopped. Try again.");
+        setError(ERRORS[error] ?? "studio.dictation.errors.stopped");
     };
     current.onend = () => {
       // Keep words the browser heard but never marked as final.
@@ -81,7 +85,7 @@ export function useDictation(onText: (text: string) => void) {
     try {
       current.start();
     } catch {
-      setError("Speech recognition could not start. Try again.");
+      setError("studio.dictation.errors.couldNotStart");
       return;
     }
     active = recognizer.current = current;
@@ -101,5 +105,5 @@ export function useDictation(onText: (text: string) => void) {
     [],
   );
 
-  return { supported: Boolean(Recognition), listening, interim, error, start, stop };
+  return { supported: Boolean(Recognition), listening, interim, error: error && t(error), start, stop };
 }

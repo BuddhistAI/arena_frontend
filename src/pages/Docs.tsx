@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import { useScorers } from "../hooks/useChallenges";
@@ -18,14 +19,14 @@ import { API_BASE_URL as SERVER_URL } from "../api/base";
 
 // Section ids are part of the docs' public links (e.g. /docs#scorers): keep them stable.
 const sections = [
-  { id: "overview", title: "Overview" },
-  { id: "platform", title: "Contributing in Studio" },
-  { id: "challenges", title: "Challenges" },
-  { id: "submitting", title: "Submitting" },
-  { id: "scorers", title: "Scorers" },
-  { id: "creating-a-challenge", title: "Creating a Challenge" },
-  { id: "arena", title: "Arena" },
-  { id: "api", title: "API" },
+  { id: "overview", titleKey: "docsPage.sections.overview" },
+  { id: "platform", titleKey: "docsPage.sections.platform" },
+  { id: "challenges", titleKey: "docsPage.sections.challenges" },
+  { id: "submitting", titleKey: "docsPage.sections.submitting" },
+  { id: "scorers", titleKey: "docsPage.sections.scorers" },
+  { id: "creating-a-challenge", titleKey: "docsPage.sections.creatingAChallenge" },
+  { id: "arena", titleKey: "docsPage.sections.arena" },
+  { id: "api", titleKey: "docsPage.sections.api" },
 ] as const;
 
 type SectionId = (typeof sections)[number]["id"];
@@ -51,6 +52,7 @@ const sectionBodies: Record<SectionId, React.ReactNode> = {
 
 // How BuddhistAI Arena works: public, one page, one anchor per section.
 const Docs = () => {
+  const { t } = useTranslation();
   const { hash } = useLocation();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>(hash.slice(1) || sections[0].id);
@@ -84,16 +86,16 @@ const Docs = () => {
     <div className="max-w-6xl mx-auto px-4 py-3 sm:p-6">
       <div className="flex items-center gap-3 mb-2">
         <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400" />
-        <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">Docs</h1>
+        <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">{t("docsPage.title")}</h1>
       </div>
       <select className="my-4 w-full rounded-lg border border-neutral-300 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900 lg:hidden"
-        aria-label="Jump to section" value={activeId}
+        aria-label={t("docsPage.jumpToSection")} value={activeId}
         onChange={event => navigate({ hash: event.target.value })}>
-        {sections.map(section => <option value={section.id} key={section.id}>{section.title}</option>)}
+        {sections.map(section => <option value={section.id} key={section.id}>{t(section.titleKey)}</option>)}
       </select>
 
       <div className="lg:grid lg:grid-cols-[12rem_1fr] lg:gap-10">
-        <nav aria-label="Docs sections" className="hidden lg:block">
+        <nav aria-label={t("docsPage.sectionsNav")} className="hidden lg:block">
           <ul className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5">
             {sections.map((section) => (
               <li key={section.id}>
@@ -105,7 +107,7 @@ const Docs = () => {
                       : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200"
                   }`}
                 >
-                  {section.title}
+                  {t(section.titleKey)}
                 </Link>
               </li>
             ))}
@@ -116,7 +118,7 @@ const Docs = () => {
           {sections.map((section) => (
             <section key={section.id} id={section.id} className="scroll-mt-6">
               <h2 className="mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
-                {section.title}
+                {t(section.titleKey)}
               </h2>
               {sectionBodies[section.id]}
             </section>

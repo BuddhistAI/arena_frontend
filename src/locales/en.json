@@ -19,7 +19,8 @@
     "next": "Next",
     "previous": "Previous",
     "close": "Close",
-    "clear": "Clear"
+    "clear": "Clear",
+    "language": "Language"
   },
   "navigation": {
     "home": "Home",
@@ -178,7 +179,20 @@
     "expandSidebar": "Expand sidebar",
     "currentTheme": "Current theme: {{theme}} (click to cycle)",
     "signOut": "Sign out",
-    "pechaTools": "AI Tools"
+    "pechaTools": "AI Tools",
+    "find": "Find the best AI",
+    "evaluate": "Evaluate AIs",
+    "leaderboards": "Leaderboards",
+    "studio": "Studio",
+    "resources": "Resources",
+    "support": "Support",
+    "docs": "Docs",
+    "administration": "Administration",
+    "usersAndAccess": "Users and access",
+    "fundingAndKeys": "Funding and provider keys",
+    "account": "Account",
+    "yourAccount": "Your account",
+    "signIn": "Sign in to contribute"
   },
   "share": {
     "share": "Share",

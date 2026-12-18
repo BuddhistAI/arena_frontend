@@ -1,3 +1,6 @@
+import i18n from "i18next";
+import { caseKind as platformCaseKind } from "../platform/platformUtils";
+
 export const formStyles = {
   card: "rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 dark:border-neutral-700 dark:bg-neutral-900",
   input:
@@ -16,7 +19,7 @@ export const formStyles = {
 export const errorText = (error: unknown) =>
   error instanceof Error
     ? error.message
-    : "Something went wrong. Please try again.";
+    : i18n.t("studioSetup.errors.generic");
 export const listValues = (value: string) => [
   ...new Set(
     value
@@ -26,21 +29,21 @@ export const listValues = (value: string) => [
   ),
 ];
 export const money = (value: number) =>
-  new Intl.NumberFormat("en-US", {
+  new Intl.NumberFormat(i18n.language, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: value < 0.1 ? 4 : 2,
   }).format(value);
 export const formatDate = (value?: string | null) => {
-  if (!value) return "Not reported";
+  if (!value) return i18n.t("studioSetup.notReported");
   const date = new Date(
     /^\d{4}-\d{2}-\d{2}T/.test(value) && !/(?:Z|[+-]\d{2}:?\d{2})$/.test(value)
       ? `${value}Z`
       : value,
   );
   return Number.isNaN(date.getTime())
-    ? "Not reported"
-    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+    ? i18n.t("studioSetup.notReported")
+    : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(date);
 };
 export const safeExternalUrl = (value?: string | null) => {
   if (!value) return undefined;
@@ -55,3 +58,8 @@ export const safeExternalUrl = (value?: string | null) => {
     return undefined;
   }
 };
+
+/** What an evaluation's inputs are called, as in caseLabel (platformUtils):
+ *  the context of the translated strings that name them. */
+export type CaseKind = "questions" | "examples" | "passages";
+export const caseKind = (task: string): CaseKind => `${platformCaseKind({ task })}s`;

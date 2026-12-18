@@ -1,4 +1,6 @@
 // Centralized auth token management
+import i18n from "i18next";
+
 let getAccessTokenSilently: (() => Promise<string>) | null = null;
 
 /**
@@ -37,7 +39,7 @@ export const getAuthHeaders = async (
       } catch {
         localStorage.removeItem("access_token");
         localStorage.removeItem("auth_token");
-        throw new Error("Your session has expired. Please sign in again.");
+        throw new Error(i18n.t("pages.errors.sessionExpired"));
       }
     }
     if (token) headers.Authorization = `Bearer ${token}`;

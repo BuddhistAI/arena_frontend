@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, ChevronDown, Cpu, Square, Timer } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
+import i18n from "i18next";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
 import type {
@@ -15,16 +17,8 @@ import AiRunLauncher from "./AiRunLauncher";
 const running = (run: AiEvaluationRun) =>
   ["queued", "running", "processing", "cancelling"].includes(run.status);
 const statusLabel = (status: string) =>
-  ({
-    queued: "Queued",
-    running: "Running",
-    processing: "Running",
-    completed: "Completed",
-    failed: "Failed",
-    cancelled: "Cancelled",
-    cancelling: "Cancelling",
-    budget_exhausted: "Budget limit reached",
-  })[status] || status.replace(/_/g, " ");
+  i18n.t(`studioSetup.runStatus.${status}`, { defaultValue: status.replace(/_/g, " ") });
+const VERDICTS = ["a", "b", "draw", "both_worst"];
 
 function RunDetail({
   runId,
@@ -34,6 +28,7 @@ function RunDetail({
   evaluationId: string;
 }) {
   const { currentUser, isAuthenticated } = useAuth();
+  const { t } = useTranslation();
   const detail = useQuery({
     queryKey: ["platform", "runDetail", currentUser?.id, runId],
     queryFn: () => contributionsApi.run(runId, isAuthenticated),
@@ -51,37 +46,36 @@ function RunDetail({
         <div className="mt-4 space-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-700">
           <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-neutral-500">Test-set version</dt>
-              <dd>{detail.data.dataset_version ?? "Not reported"}</dd>
+              <dt className="text-neutral-500">{t("studioSetup.runs.testSetVersion")}</dt>
+              <dd>{detail.data.dataset_version ?? t("studioSetup.notReported")}</dd>
             </div>
             <div>
-              <dt className="text-neutral-500">Criteria version</dt>
+              <dt className="text-neutral-500">{t("studioSetup.runs.criteriaVersion")}</dt>
               <dd className="break-all">
-                {detail.data.rubric_version ?? "Not reported"}
+                {detail.data.rubric_version ?? t("studioSetup.notReported")}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-neutral-500">AI judges</dt>
+              <dt className="text-neutral-500">{t("studioSetup.runs.judges")}</dt>
               <dd className="mt-1 break-words">
-                {detail.data.judge_model_ids?.join(" · ") || "Not reported"}
+                {detail.data.judge_model_ids?.join(" · ") || t("studioSetup.notReported")}
               </dd>
             </div>
           </dl>
           {detail.data.rubric && (
             <details>
               <summary className="cursor-pointer text-sm font-medium text-primary-700 dark:text-primary-300">
-                Judging criteria
+                {t("studioSetup.judging.criteria")}
               </summary>
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
                 {detail.data.rubric}
               </p>
             </details>
           )}
-          <h4 className="text-sm font-semibold">Recorded comparisons</h4>
+          <h4 className="text-sm font-semibold">{t("studioSetup.runs.recorded")}</h4>
           {detail.data.details_withheld ? (
             <p className="rounded-lg bg-neutral-50 p-3 text-sm leading-6 text-neutral-500 dark:bg-neutral-800">
-              Detailed comparisons are shared with this evaluation’s team. Its
-              ranking and run totals are public.
+              {t("studioSetup.runs.withheld")}
             </p>
           ) : detail.data.comparisons?.length ? (
             <ol className="space-y-3">
@@ -93,7 +87,7 @@ function RunDetail({
                   <details>
                     <summary className="cursor-pointer text-sm leading-6">
                       <span className="font-medium">
-                        Comparison {comparisonIndex + 1}
+                        {t("studioSetup.runs.comparison", { number: comparisonIndex + 1 })}
                       </span>
                       <span className="ml-2 text-neutral-500">
                         {statusLabel(comparison.status)}
@@ -102,7 +96,7 @@ function RunDetail({
                     <div className="mt-4 space-y-4">
                       <div>
                         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                          Input
+                          {t("studioSetup.runs.input")}
                         </p>
                         <p className="whitespace-pre-wrap break-words text-sm leading-6">
                           {comparison.input_text}
@@ -120,17 +114,17 @@ function RunDetail({
                             className="min-w-0 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800"
                           >
                             <h5 className="break-all text-xs font-semibold text-neutral-500">
-                              Response {label} · {model}
+                              {t("studioSetup.runs.response", { side: label })} · {model}
                             </h5>
                             {usage?.outcome === "no_visible_answer" && (
                               <div role="note" className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                                <p>No visible answer produced</p>
-                                {usage.finish_reason === "length" && <p>Token limit reached</p>}
+                                <p>{t("studioSetup.runs.noVisibleAnswer")}</p>
+                                {usage.finish_reason === "length" && <p>{t("studioSetup.runs.tokenLimit")}</p>}
                               </div>
                             )}
                             {(output || usage?.outcome !== "no_visible_answer") && (
                               <p className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6">
-                                {output || "No response recorded."}
+                                {output || t("studioSetup.runs.noResponse")}
                               </p>
                             )}
                           </div>
@@ -143,21 +137,14 @@ function RunDetail({
                         >
                           <p className="break-words text-sm font-medium">
                             {judgement.judge_model_id}:{" "}
-                            {judgement.verdict === "a"
-                              ? "Response A"
-                              : judgement.verdict === "b"
-                                ? "Response B"
-                                : judgement.verdict === "draw"
-                                  ? "Tie"
-                                  : judgement.verdict === "both_worst"
-                                    ? "Both poor"
-                                    : "No valid verdict"}
+                            {t(`studioSetup.runs.verdict.${VERDICTS.includes(judgement.verdict ?? "") ? judgement.verdict : "none"}`)}
                           </p>
                           <p className="mt-1 text-xs text-neutral-500">
-                            Presentation order:{" "}
-                            {judgement.order
-                              .map((side) => side.toUpperCase())
-                              .join(" then ")}
+                            {t("studioSetup.runs.order", {
+                              order: judgement.order
+                                .map((side) => side.toUpperCase())
+                                .join(t("studioSetup.runs.orderThen")),
+                            })}
                           </p>
                           <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
                             {judgement.reason}
@@ -174,14 +161,14 @@ function RunDetail({
             </ol>
           ) : (
             <p className="text-sm leading-6 text-neutral-500">
-              Comparisons will appear as the run progresses.
+              {t("studioSetup.runs.comparisonsPending")}
             </p>
           )}
           <Link
             to={`/leaderboards?evaluation=${encodeURIComponent(evaluationId)}&method=ai&run_id=${encodeURIComponent(runId)}`}
             className={formStyles.quiet}
           >
-            View this run’s leaderboard
+            {t("studioSetup.runs.leaderboard")}
           </Link>
         </div>
       )}
@@ -195,6 +182,7 @@ export default function AiRunsPanel({
   evaluation: ManagedEvaluation;
 }) {
   const { currentUser, isAuthenticated } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const selectedRun = params.get("run");
@@ -235,7 +223,7 @@ export default function AiRunsPanel({
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="ai-run-history-title" className="text-lg font-semibold">
-            AI voting runs
+            {t("studioSetup.runs.title")}
           </h2>
           <button
             type="button"
@@ -243,7 +231,7 @@ export default function AiRunsPanel({
             disabled={runs.isFetching}
             className={formStyles.quiet}
           >
-            Refresh
+            {t("common.refresh")}
           </button>
         </div>
         <QueryState
@@ -282,41 +270,46 @@ export default function AiRunsPanel({
                         </h3>
                       </div>
                       <p className="mt-1.5 text-xs leading-5 text-neutral-500">
-                        {formatDate(run.created_at)} ·{" "}
-                        {run.completed_pairs ?? 0} of{" "}
-                        {run.total_pairs ?? run.max_pairs ?? 0} comparisons
-                        {run.failed_pairs
-                          ? ` · ${run.failed_pairs} failed`
-                          : ""}
+                        {[
+                          formatDate(run.created_at),
+                          t("studioSetup.runs.progress", {
+                            done: run.completed_pairs ?? 0,
+                            count: run.total_pairs ?? run.max_pairs ?? 0,
+                          }),
+                          ...(run.failed_pairs ? [t("studioSetup.runs.failed", { count: run.failed_pairs })] : []),
+                        ].join(" · ")}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-neutral-500">
-                        {run.reference_mode === "reference"
-                          ? "With reference answers"
-                          : "Blind comparison"}
-                        {run.expected_answers != null
-                          ? ` · ${run.answer_count ?? 0} of ${run.expected_answers} model responses`
-                          : ""}
-                        {run.no_visible_answer_count
-                          ? ` · ${run.no_visible_answer_count} with no visible answer`
-                          : ""}
-                        {run.source_run_id ? " · Reused answer set" : ""}
+                        {[
+                          run.reference_mode === "reference"
+                            ? t("studioSetup.referenceMode.reference.title")
+                            : t("studioSetup.referenceMode.blind.title"),
+                          ...(run.expected_answers != null
+                            ? [t("studioSetup.runs.responses", { done: run.answer_count ?? 0, count: run.expected_answers })]
+                            : []),
+                          ...(run.no_visible_answer_count
+                            ? [t("studioSetup.runs.noVisibleCount", { count: run.no_visible_answer_count })]
+                            : []),
+                          ...(run.source_run_id ? [t("studioSetup.runs.reused")] : []),
+                        ].join(" · ")}
                       </p>
                     </div>
                     <div className="text-right text-sm">
                       <p className="font-medium">
                         {run.spent_usd == null
-                          ? "Spend not reported"
-                          : `${money(run.spent_usd)} ${run.cost_complete === false ? "recorded" : "spent"}`}
+                          ? t("studioSetup.runs.spendUnknown")
+                          : run.cost_complete === false
+                            ? t("studioSetup.runs.recordedSpend", { amount: money(run.spent_usd) })
+                            : t("studioSetup.runs.spent", { amount: money(run.spent_usd) })}
                       </p>
                       <p className="mt-1 text-xs text-neutral-500">
-                        Budget limit {money(run.budget_usd)}
+                        {t("studioSetup.runs.budgetLimit", { amount: money(run.budget_usd) })}
                       </p>
                     </div>
                   </div>
                   {run.cost_complete === false && (
                     <p className="mt-3 text-xs leading-5 text-neutral-500">
-                      Some provider calls did not return cost information. The
-                      recorded amount may be less than the final bill.
+                      {t("studioSetup.runs.costIncomplete")}
                     </p>
                   )}
                   {run.error && (
@@ -334,8 +327,8 @@ export default function AiRunsPanel({
                       className={formStyles.quiet}
                     >
                       {selectedRun === run.id
-                        ? "Hide decisions"
-                        : "View decisions"}
+                        ? t("studioSetup.runs.hideDecisions")
+                        : t("studioSetup.runs.viewDecisions")}
                       <ChevronDown
                         className={`size-4 transition-transform ${selectedRun === run.id ? "rotate-180" : ""}`}
                         aria-hidden
@@ -349,7 +342,7 @@ export default function AiRunsPanel({
                         className={formStyles.secondary}
                       >
                         <Square className="size-3.5" aria-hidden />
-                        Cancel run
+                        {t("studioSetup.runs.cancel")}
                       </button>
                     )}
                   </div>
@@ -361,8 +354,8 @@ export default function AiRunsPanel({
             </ul>
           ) : (
             <EmptyState
-              title="No AI voting runs yet"
-              description="Completed runs will show the judges, criteria, decisions, and recorded cost."
+              title={t("studioSetup.runs.emptyTitle")}
+              description={t("studioSetup.runs.emptyDescription")}
               icon={<Cpu className="size-6" aria-hidden />}
             />
           )}
@@ -377,7 +370,7 @@ export default function AiRunsPanel({
             error={cancel.error}
             success={
               cancel.isSuccess
-                ? "Cancellation requested. Check the run status for the outcome."
+                ? t("studioSetup.runs.cancelRequested")
                 : undefined
             }
           />
