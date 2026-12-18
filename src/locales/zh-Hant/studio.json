@@ -342,7 +342,19 @@
     "remove": "移除",
     "emptyTitle": "尚未指定評審員",
     "emptyHint": "在此新增已註冊的使用者。公開投票也允許所有已登入使用者參與。",
-    "removed": "已移除評審員。"
+    "removed": "已移除評審員。",
+    "photo": {
+      "missing": "尚無照片。新增一張，方便大家認出這位評審員。",
+      "add": "新增照片",
+      "change": "更換照片",
+      "remove": "移除照片",
+      "uploading": "正在上傳…",
+      "addLabel": "為 {{name}} 新增照片",
+      "changeLabel": "更換 {{name}} 的照片",
+      "removeLabel": "移除 {{name}} 的照片",
+      "wrongType": "請使用 JPEG、PNG 或 WebP 圖片。",
+      "tooLarge": "請使用不超過 5 MB 的圖片。"
+    }
   },
   "skills": {
     "title": "已儲存的技能",

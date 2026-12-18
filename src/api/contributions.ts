@@ -192,6 +192,19 @@ export const contributionsApi = {
       `/evaluations/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`,
       "DELETE",
     ),
+  uploadMemberPhoto: (id: string, userId: string, photo: File) => {
+    const body = new FormData();
+    body.append("file", photo);
+    return upload<{ photo_url: string }>(
+      `/evaluations/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/photo`,
+      body,
+    );
+  },
+  removeMemberPhoto: (id: string, userId: string) =>
+    json<void>(
+      `/evaluations/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/photo`,
+      "DELETE",
+    ),
   contributions: async (id: string) =>
     items(
       await json<ItemsResponse<TestCaseContribution> | TestCaseContribution[]>(

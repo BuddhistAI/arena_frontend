@@ -342,7 +342,19 @@
     "remove": "移除",
     "emptyTitle": "尚未指定评审员",
     "emptyHint": "在此添加已注册用户。公开投票也允许所有已登录用户参与。",
-    "removed": "已移除评审员。"
+    "removed": "已移除评审员。",
+    "photo": {
+      "missing": "尚无照片。添加一张，方便大家认出这位评审员。",
+      "add": "添加照片",
+      "change": "更换照片",
+      "remove": "移除照片",
+      "uploading": "正在上传…",
+      "addLabel": "为 {{name}} 添加照片",
+      "changeLabel": "更换 {{name}} 的照片",
+      "removeLabel": "移除 {{name}} 的照片",
+      "wrongType": "请使用 JPEG、PNG 或 WebP 图片。",
+      "tooLarge": "请使用不超过 5 MB 的图片。"
+    }
   },
   "skills": {
     "title": "已保存的技能",
