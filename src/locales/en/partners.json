@@ -1,0 +1,64 @@
+{
+  "title": "Partners",
+  "heading": "The institutions that set the standard",
+  "intro": "Monastic universities, examination offices, monasteries, temples, shedras and Buddhist universities take part in BuddhistAI as partners. They share their exam papers, choose the examiners, or both. AI is then tested with the same exams, the same standards and the same examiners as their own students. This is what makes the results trustworthy.",
+  "become": "Become a partner",
+  "about": "About BuddhistAI",
+  "what": {
+    "eyebrow": "What partners do",
+    "papersTitle": "Share exam papers",
+    "papersBody": "Give access to exam papers and model answers. They become tests for AI. The correct answers stay private, and the partner decides what may be used.",
+    "examinersTitle": "Choose the examiners",
+    "examinersBody": "Propose qualified scholars to judge AI answers. Each examiner has a public profile, listed on every evaluation they judge.",
+    "other": "Partners can also give data or tools, or funding or compute. Each partner card shows its roles."
+  },
+  "roles": {
+    "papers": "Exam papers",
+    "examiners": "Examiners",
+    "data": "Data or tools",
+    "funding": "Funding or compute",
+    "running": "Runs the project"
+  },
+  "kinds": {
+    "exam-board": "Examination office",
+    "monastery": "Monastery",
+    "nunnery": "Nunnery",
+    "monastic-college": "Monastic college",
+    "university": "University",
+    "temple": "Temple",
+    "school": "School",
+    "foundation": "Foundation",
+    "project": "Project",
+    "other": "Organization"
+  },
+  "list": {
+    "eyebrow": "Our partners",
+    "website": "Website",
+    "logoAlt": "{{name}} logo",
+    "examTitle": "Exam partners",
+    "examEmpty": "No exam partner is listed yet. We list an institution only after it agrees in writing. Conversations with examination offices and monastic colleges have started.",
+    "source": "This list comes from the BuddhistAI knowledge base, where anyone can see its history."
+  },
+  "join": {
+    "eyebrow": "Become a partner",
+    "title": "Start with what your institution already does",
+    "step1": {
+      "title": "1 · Talk with us",
+      "body": "We agree what you share, what stays private and how you are credited."
+    },
+    "step2": {
+      "title": "2 · Choose a subject",
+      "body": "An exam or a subject that you already teach."
+    },
+    "step3": {
+      "title": "3 · Name examiners",
+      "body": "Your scholars judge AI answers by your own standard."
+    },
+    "step4": {
+      "title": "4 · See the results",
+      "body": "Your partner card and the rankings show your work."
+    },
+    "note": "A partner form is planned. Until then, write to us in our community discussions on GitHub.",
+    "button": "Write to us"
+  }
+}

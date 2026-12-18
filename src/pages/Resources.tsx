@@ -47,6 +47,7 @@ import ResourceForm, {
 import { CATEGORIES, categoryName } from "../components/resources/resourceUtils";
 import { workflowPath } from "../components/resources/workflowUtils";
 import { platformLanguageName } from "../components/platform/platformUtils";
+import { EXAM_PAPERS, TEST_SETS } from "../data/testSets";
 
 const fold = (value: string) =>
   value
@@ -791,6 +792,27 @@ export default function Resources() {
             />
           )}
         </div>
+      )}
+      {!resourceId && (
+        <Link
+          to="/resources/test-sets"
+          className="group mb-6 flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50 p-5 transition-colors hover:border-primary-400 sm:flex-row sm:items-center sm:justify-between dark:border-primary-800 dark:bg-primary-950/40 dark:hover:border-primary-600"
+        >
+          <span className="flex items-start gap-3">
+            <BookOpen className="mt-0.5 size-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden />
+            <span>
+              <span className="block font-semibold text-neutral-900 dark:text-neutral-100">
+                {t("testSets.cardTitle")}
+              </span>
+              <span className="mt-1 block text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                {t("testSets.cardBody", { sets: TEST_SETS.length, papers: EXAM_PAPERS.length })}
+              </span>
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-primary-700 group-hover:underline dark:text-primary-300">
+            {t("testSets.cardLink")} →
+          </span>
+        </Link>
       )}
       <div className="relative">
         <Search

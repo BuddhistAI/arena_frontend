@@ -59,6 +59,9 @@ const PlatformLeaderboards = lazy(() => import("./pages/PlatformLeaderboards"));
 const Studio = lazy(() => import("./pages/Studio"));
 const Resources = lazy(() => import("./pages/Resources"));
 const Support = lazy(() => import("./pages/Support"));
+const About = lazy(() => import("./pages/About"));
+const Partners = lazy(() => import("./pages/Partners"));
+const TestSets = lazy(() => import("./pages/TestSets"));
 
 const Login = lazy(() => import("./pages/Login"));
 const Callback = lazy(() => import("./pages/Callback"));
@@ -212,6 +215,9 @@ const App = () => {
                       <Route path="/studio" element={<Studio />} />
                       <Route path="/resources" element={<Resources />} />
                       <Route path="/support" element={<Support />} />
+                      <Route path="/resources/test-sets" element={<TestSets />} />
+                      <Route path="/about" element={<About />} />
+                      <Route path="/partners" element={<Partners />} />
                       <Route path="/directory" element={<Navigate to={`/resources${location.search}`} replace />} />
                       <Route path="/benchmarks" element={<Navigate to={`/evaluate${location.search}`} replace />} />
                       <Route

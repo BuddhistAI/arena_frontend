@@ -1,0 +1,129 @@
+{
+  "title": "Test sets and exam papers",
+  "eyebrow": "Resources",
+  "intro": "Every test set we know that can test AI on Buddhist tasks, and the monastic exam papers we hold. Partners can see what exists, what we use and what is still missing.",
+  "back": "All resources",
+  "cardTitle": "Test sets and exam papers",
+  "cardBody": "{{sets}} test sets and {{papers}} monastic exam papers: what exists, what we use, and what is missing.",
+  "cardLink": "Open the catalog",
+  "stats": {
+    "sets": "Test sets",
+    "papers": "Exam papers we hold",
+    "lineages": "Tibetan lineages",
+    "partners": "Partners"
+  },
+  "bench": {
+    "eyebrow": "BuddhistBench",
+    "title": "One benchmark of Buddhist knowledge, built from parts of other sets",
+    "partsTitle": "Parts",
+    "state": {
+      "included": "Included",
+      "planned": "Planned",
+      "candidate": "Candidate"
+    }
+  },
+  "sets": {
+    "eyebrow": "All test sets",
+    "title": "What exists today",
+    "search": "Search test sets",
+    "filterLabel": "Kind of test set",
+    "all": "All",
+    "count_one": "{{count}} test set",
+    "count_other": "{{count}} test sets",
+    "empty": "No test set matches your search.",
+    "clear": "Clear",
+    "traditions": "Tradition",
+    "languages": "Languages",
+    "size": "Size",
+    "format": "Format",
+    "level": "Level",
+    "madeBy": "Made by",
+    "license": "License",
+    "missing": "What is missing",
+    "open": "Open",
+    "checked": "Checked {{date}}"
+  },
+  "kinds": {
+    "combined": "Combined benchmarks",
+    "exam-papers": "Exam papers",
+    "expert-questions": "Expert question sets",
+    "task-benchmark": "Task benchmarks"
+  },
+  "access": {
+    "open": "Open",
+    "open-nc": "Open, non-commercial",
+    "free": "Free to read",
+    "gated": "Ask the makers",
+    "private": "Private",
+    "none-yet": "No data yet"
+  },
+  "accessHint": {
+    "open": "Open license: you may reuse it.",
+    "open-nc": "Open license, non-commercial use only.",
+    "free": "You can read or download it, but no license is stated. Ask before reuse.",
+    "gated": "You must ask the makers or sign in.",
+    "private": "Not public.",
+    "none-yet": "No data yet."
+  },
+  "use": {
+    "leaderboard": "On our leaderboard",
+    "external-leaderboard": "Has its own leaderboard",
+    "imported": "In BuddhistBench",
+    "pilot": "Used in a pilot",
+    "building": "We are building it",
+    "collected": "Collected, permission not asked yet",
+    "planned": "Planned",
+    "listed": "Not used yet"
+  },
+  "traditionNames": {
+    "Theravada": "Theravāda",
+    "Tibetan": "Tibetan",
+    "East Asian": "East Asian",
+    "Indian": "Indian",
+    "Several": "Several traditions",
+    "None": "No tradition (language test)"
+  },
+  "papers": {
+    "eyebrow": "Monastic exam papers",
+    "title": "Exam papers we hold, by lineage",
+    "body": "We hold copies of these papers. They are not public, and we have not yet asked for permission to use them. With permission, answer keys and examiners, they become exam tracks of BuddhistBench.",
+    "lineageLabel": "Lineage",
+    "all": "All lineages",
+    "count_one": "{{count}} paper",
+    "count_other": "{{count}} papers",
+    "col": {
+      "id": "ID",
+      "title": "Title on the paper",
+      "subject": "Subject",
+      "institution": "Monastery or college",
+      "year": "Year of study",
+      "examYear": "Exam year",
+      "format": "Format"
+    },
+    "noTitle": "No title yet",
+    "notKnown": "Not known yet",
+    "showAll": "Show all {{count}} papers",
+    "showFewer": "Show fewer",
+    "formats": {
+      "Scan (PDF)": "Scan (PDF)",
+      "Typed text": "Typed text",
+      "Photos": "Photos",
+      "Book (EPUB)": "Book (EPUB)"
+    },
+    "lineages": {
+      "Kagyu": "Kagyu",
+      "Geluk": "Geluk",
+      "Nyingma": "Nyingma",
+      "Sakya": "Sakya",
+      "Jonang": "Jonang",
+      "Rimé": "Rimé"
+    }
+  },
+  "partners": {
+    "title": "Partners give papers and examiners",
+    "body": "Examination offices, monasteries and colleges that share papers or name examiners are listed on the Partners page.",
+    "link": "See the partners"
+  },
+  "source": "Data from the BuddhistAI knowledge base (test-sets). Names, sizes and licenses are written as the sources give them.",
+  "sourceLink": "See or correct the data"
+}
