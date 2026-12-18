@@ -8,7 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "https://arena.test/find" } },
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "vite-plugin-llms.test.ts"],
     clearMocks: true,
     restoreMocks: true,
     unstubGlobals: true,

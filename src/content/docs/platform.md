@@ -11,7 +11,7 @@ Only you can see these studies in Studio. You can resume or delete them there. D
 
 In [Studio](/studio?action=create), name your evaluation and choose an existing task or **+ New task**. Set both languages. Add context when the tradition, topic or text affects the answer.
 
-Choose **one** method. For human or AI voting, pick at least two participants. Leave a model as it is or attach a skill. For AI voting, choose a separate judge and write the criteria. For script scoring, select a scorer and supply the inputs and matching private references together.
+Choose **one** method. For human or AI voting, pick at least two participants. Leave a model as it is or attach a skill. For AI voting, choose one to three judges that are not participants, and write the criteria. For script scoring, select a scorer and supply the inputs and matching private references together. The exact file formats, with examples, are in [Choose a method and prepare data](/docs#evaluation-guide).
 
 Save a draft to finish later. Check your task, languages, method and models before publishing.
 
