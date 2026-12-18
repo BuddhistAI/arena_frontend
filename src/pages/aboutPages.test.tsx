@@ -15,7 +15,7 @@ const page = (children: ReactNode, route = "/") =>
 describe("About page", () => {
   it("leads with the mission and links to the two doors", () => {
     page(<About />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/best and most reliable AI/);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Make AI more reliable for Buddhists/);
     expect(screen.getAllByRole("link", { name: "Find the best AI" })[0]).toHaveAttribute("href", "/find");
     expect(screen.getByRole("link", { name: "For monasteries and scholars" })).toHaveAttribute("href", "#examiners");
   });
