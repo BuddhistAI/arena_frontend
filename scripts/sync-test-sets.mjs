@@ -16,5 +16,5 @@ for (const name of files) {
   const data = await response.json();
   const target = new URL(`../src/data/testSets/${name}`, import.meta.url);
   await writeFile(target, `${JSON.stringify(data, null, 2)}\n`);
-  console.log(`${name}: copied from knowledge-base@${ref}`);
+  process.stdout.write(`${name}: copied from knowledge-base@${ref}\n`);
 }
