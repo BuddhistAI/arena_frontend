@@ -8,9 +8,7 @@ import type { EvaluationMember, ManagedEvaluation } from "../../types/contributi
 import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { formStyles } from "./formUtils";
-
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+import { PHOTO_TYPES, photoProblem } from "../../lib/photos";
 
 export default function TeamPanel({
   evaluation,
@@ -237,12 +235,9 @@ function PhotoControls({
     const photo = event.target.files?.[0];
     event.target.value = "";
     if (!photo) return;
-    if (!PHOTO_TYPES.includes(photo.type)) {
-      setProblem(t("studio.team.photo.wrongType"));
-      return;
-    }
-    if (photo.size > MAX_PHOTO_BYTES) {
-      setProblem(t("studio.team.photo.tooLarge"));
+    const refused = photoProblem(photo);
+    if (refused) {
+      setProblem(t(`studio.team.photo.${refused}`));
       return;
     }
     setProblem(null);

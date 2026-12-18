@@ -47,7 +47,15 @@
     "unverified": "未验证",
     "activitySummary": "活动概览",
     "bestRanking": "最佳排名",
-    "challengesParticipated": "参与的挑战"
+    "challengesParticipated": "参与的挑战",
+    "photo": {
+      "add": "添加照片",
+      "change": "更换照片",
+      "remove": "移除照片",
+      "uploading": "正在上传…",
+      "wrongType": "请使用 JPEG、PNG 或 WebP 图片。",
+      "tooLarge": "请使用不超过 5 MB 的图片。"
+    }
   },
   "settings": {
     "subtitle": "管理你的账号偏好和设置。",

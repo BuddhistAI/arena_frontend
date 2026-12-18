@@ -134,7 +134,7 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
           </div>
           {isAuthenticated ? <details className="group">
             <summary className={`flex cursor-pointer list-none items-center gap-2 rounded-xl p-2 text-sm text-neutral-800 hover:bg-neutral-50 dark:text-neutral-100 dark:hover:bg-neutral-800 ${expanded ? "" : "justify-center"}`} title={expanded ? undefined : t("sidebar.account")}>
-              {user?.picture ? <img src={user.picture} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600"><User size={17} /></span>}
+              {currentUserData?.data?.photo_url ? <img src={currentUserData.data.photo_url} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600"><User size={17} /></span>}
               {expanded && <span className="truncate font-medium">{user?.name || user?.email || t("sidebar.yourAccount")}</span>}
             </summary>
             <div className="mt-2 space-y-1">

@@ -6,6 +6,8 @@ export interface User {
   name: string;
   username?: string;
   picture?: string;
+  /** The photo the person or an evaluation manager uploaded; never the Auth0 picture. */
+  photo_url?: string | null;
   bio?: string;
   location?: string;
   website?: string;
