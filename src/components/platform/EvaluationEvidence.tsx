@@ -1,5 +1,5 @@
 import { BenchmarkDatasetDownload } from "./BenchmarkDatasetDownload";
-import { caseLabel } from "./platformUtils";
+import { caseLabel, isSegmentation } from "./platformUtils";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -125,7 +125,7 @@ function CaseCard({item, evaluation, method, runId}: {item:Case; evaluation:Eval
             {detail.data.translation_reviewed===false && <p className="mt-2 text-xs text-neutral-500">AI-assisted translation; specialist review pending.</p>}
           </section>}
           {detail.data.source_title && <p className="mt-3 break-words text-xs text-neutral-500">Source: {detail.data.source_title}{detail.data.source_page_start != null && ` · PDF page ${detail.data.source_page_start}${detail.data.source_page_end && detail.data.source_page_end!==detail.data.source_page_start ? "–"+detail.data.source_page_end : ""}`}</p>}
-          {detail.data.battles && <div className="mt-3"><VotedAnswers battles={detail.data.battles} count={detail.data.battle_count ?? 0} /></div>}
+          {detail.data.battles && <div className="mt-3"><VotedAnswers battles={detail.data.battles} count={detail.data.battle_count ?? 0} segmented={isSegmentation(evaluation.task)} /></div>}
           {detail.data.answers.length > 0 && <AnswerComparison answers={detail.data.answers} />}
           {detail.data.comparisons.length>0 && <details className="mt-4">
             <summary className="cursor-pointer font-medium">AI judgments ({detail.data.comparisons.length})</summary>

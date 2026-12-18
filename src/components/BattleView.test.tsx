@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import BattleView from "./BattleView";
 import { battlesApi } from "../api/battles";
 import i18n from "../i18n";
+import type { ArenaWording } from "../types/arenaChallenge";
 import type { Battle } from "../types/battle";
 
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true, currentUser: { id: "test-voter" } }) }));
@@ -19,13 +20,13 @@ const ready: Battle = {
   created_at: "2026-12-15T00:00:00Z", voted_at: null,
 };
 
-function page(battle: Battle) {
+function page(battle: Battle, wording: ArenaWording = "question_answer") {
   vi.spyOn(battlesApi, "get").mockResolvedValue(battle);
   // Keep the vote pending so the test checks the submitted decision before reveal.
   vi.spyOn(battlesApi, "vote").mockImplementation(() => new Promise<Battle>(() => {}));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter>
-    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording="question_answer" presetQuestions={false} onStarted={vi.fn()} />
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording={wording} presetQuestions={false} onStarted={vi.fn()} />
   </MemoryRouter></QueryClientProvider>);
 }
 
@@ -108,4 +109,29 @@ it("shows a question uploaded in English, and its answers, in English first", as
   expect(screen.getByText("སྙིང་རྗེ་ཅི་ཡིན།")).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Tibetan" }));
   expect(screen.getByText("བོད་ཡིག་གི་ལན།")).toBeVisible();
+});
+
+it("shows each segment with its line breaks, and says whether the text was kept", async () => {
+  page({ ...ready, question_number: 1, input_text: "ཀ་ཁ། །ག་ང་། །ཅ་ཆ།",
+    output_a: "ཀ་ཁ། །\nག་ང་། །\n\n<small>ཅ་ཆ།</small>", output_b: "ཀ་ཁ། །\n\nག་ང་། །" }, "segmentation");
+  const first = within(await screen.findByRole("region", { name: "Response A" }));
+  const second = within(screen.getByRole("region", { name: "Response B" }));
+  expect(screen.getByText("Passage 01")).toBeVisible();
+  expect(first.getAllByRole("group")).toHaveLength(2);
+  expect(first.getByRole("group", { name: "Segment 1" }).lastElementChild!.textContent).toBe("ཀ་ཁ། །\nག་ང་། །");
+  expect(first.getByText("ཅ་ཆ།").closest("small")).not.toBeNull();
+  expect(first.getByText("All the Tibetan text was kept")).toBeVisible();
+  expect(second.getByText("The Tibetan text was changed")).toBeVisible();
+  expect(screen.getByText("stanzas and mantras stay whole")).toBeVisible();
+  // Notes are kept by where their words stand in the answer as written.
+  expect(first.getByText("ཅ་ཆ།")).toHaveAttribute("data-offset", String("ཀ་ཁ། །\nག་ང་། །\n\n<small>".length));
+  await userEvent.setup().click(screen.getByRole("button", { name: /^A is better/ }));
+  await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "a", undefined));
+});
+
+it("leaves other answers as markdown, with no text check", async () => {
+  page({ ...ready, output_a: "One\n\nTwo" });
+  expect(await screen.findByText("One")).toBeVisible();
+  expect(screen.queryByRole("group", { name: "Segment 1" })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Tibetan text was/)).not.toBeInTheDocument();
 });

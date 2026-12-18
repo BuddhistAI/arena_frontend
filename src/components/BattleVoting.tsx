@@ -108,6 +108,17 @@ const BattleVoting = ({
         </div>
       </div>
 
+      {wording === "segmentation" && (
+        <div className="text-sm text-neutral-700 dark:text-neutral-300">
+          <p>{t("arena.segmentationGuide.intro")}</p>
+          <ul className="mt-1 ml-5 list-disc space-y-0.5">
+            {(["complete", "stanzas", "phrases", "separate"] as const).map((point) => (
+              <li key={point}>{t(`arena.segmentationGuide.${point}`)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {note && (
         <p className="text-sm text-neutral-600 dark:text-neutral-300 border-l-2 border-blue-500 pl-3 whitespace-pre-wrap line-clamp-3">
           {note}

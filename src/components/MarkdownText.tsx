@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components, type Options } from "react-markdown";
+import { showSegments } from "../utils/segments";
 
 // Tailwind styles for the markdown elements a model's answer uses. Raw HTML
 // in the text is not rendered (react-markdown's default), so a model's
@@ -42,10 +43,19 @@ const components: Components = {
   ),
 };
 
-// A model's output, rendered as markdown.
-const MarkdownText = ({ text, rehypePlugins }: { text: string; rehypePlugins?: Options["rehypePlugins"] }) => (
+// A model's output, rendered as markdown, or as numbered segments with their
+// line breaks where it is a segmentation.
+const MarkdownText = ({
+  text,
+  segmented = false,
+  rehypePlugins,
+}: {
+  text: string;
+  segmented?: boolean;
+  rehypePlugins?: Options["rehypePlugins"];
+}) => (
   <div className="text-neutral-800 dark:text-neutral-100 break-words">
-    <ReactMarkdown components={components} rehypePlugins={rehypePlugins}>{text}</ReactMarkdown>
+    <ReactMarkdown components={components} rehypePlugins={segmented ? [[showSegments, { source: text }], ...(rehypePlugins ?? [])] : rehypePlugins}>{text}</ReactMarkdown>
   </div>
 );
 

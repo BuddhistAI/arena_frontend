@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Loader2, Maximize2, SkipForward } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Maximize2, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBattle } from "../hooks/useBattles";
+import { checkText } from "../utils/segments";
 import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import ExpandedResponse, { TIBETAN } from "./ExpandedResponse";
@@ -20,6 +21,36 @@ const Placeholder = () => (
   </div>
 );
 
+// Whether a segmentation kept its passage's text, and where it first did not.
+const KeptText = ({ passage, output }: { passage: string; output: string }) => {
+  const { t } = useTranslation();
+  const check = checkText(passage, output);
+  if (!check) return null;
+  if (check.kept)
+    return (
+      <p className="flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
+        <CheckCircle2 aria-hidden className="w-4 h-4 shrink-0" />
+        {t("arena.battlePage.textKept")}
+      </p>
+    );
+  return (
+    <details className="text-sm text-amber-800 dark:text-amber-300">
+      <summary className="cursor-pointer font-medium">
+        <AlertTriangle aria-hidden className="mr-1.5 inline w-4 h-4 align-text-bottom" />
+        {t("arena.battlePage.textChanged")}
+      </summary>
+      <dl className="mt-1 space-y-1 text-neutral-700 dark:text-neutral-200">
+        {([["inPassage", check.expected], ["inResponse", check.found]] as const).map(([label, text]) => (
+          <div key={label}>
+            <dt className="text-xs">{t(`arena.battlePage.${label}`)}</dt>
+            <dd lang="bo" className="font-bo leading-loose [overflow-wrap:anywhere]">{text ? `…${text}…` : "—"}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+};
+
 // One side's response, with an expand button and notes once it is there.
 const ResponseCard = ({
   label,
@@ -29,6 +60,7 @@ const ResponseCard = ({
   notes,
   writing,
   waiting,
+  passage,
 }: {
   label: string;
   output: string | null;
@@ -38,11 +70,13 @@ const ResponseCard = ({
   writing: NoteWriting;
   // Shown with the placeholder while the output is on its way.
   waiting?: string;
+  // The text to segment, where the response is a segmentation of it.
+  passage?: string;
 }) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const hasVisibleOutput = output !== null && output.trim().length > 0;
-  const noted = { label, side, version, notes, writing };
+  const noted = { label, side, version, notes, writing, segmented: passage !== undefined };
   const script = output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : "";
   return (
     <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
@@ -80,13 +114,20 @@ const ResponseCard = ({
           </div>
         </div>
       ) : (
-        <NotedResponse
-          key={version}
-          {...noted}
-          text={output}
-          className={`px-5 pb-5 max-h-[28rem] overflow-y-auto ${script}`}
-          listClassName="border-t border-neutral-200 dark:border-neutral-700 px-5 py-3"
-        />
+        <>
+          {passage !== undefined && (
+            <div className="px-5 pb-2">
+              <KeptText passage={passage} output={output} />
+            </div>
+          )}
+          <NotedResponse
+            key={version}
+            {...noted}
+            text={output}
+            className={`px-5 pb-5 max-h-[28rem] overflow-y-auto ${script}`}
+            listClassName="border-t border-neutral-200 dark:border-neutral-700 px-5 py-3"
+          />
+        </>
       )}
       {expanded && hasVisibleOutput && output !== null && (
         <ExpandedResponse label={label} output={output} onClose={() => !writing.unsaved && setExpanded(false)}>
@@ -172,6 +213,7 @@ const BattleView = ({
       : original;
   };
   const noted = {
+    passage: wording === "segmentation" ? data.input_text : undefined,
     version: inTibetan ? ("translated" as const) : ("original" as const),
     notes: data.response_notes ?? [],
     writing: { battleId, open: data.status === "ready", unsaved: unsavedNote, onUnsaved: setUnsavedNote },
@@ -186,7 +228,7 @@ const BattleView = ({
           style={{ color: tint.accent }}
         >
           {data.question_number !== null
-            ? t("arena.battlePage.questionEyebrow", { number: String(data.question_number).padStart(2, "0") })
+            ? t("arena.battlePage.questionEyebrow", { number: String(data.question_number).padStart(2, "0"), context: wording })
             : t("arena.battlePage.yourText", { context: wording })}
         </p>
         <p

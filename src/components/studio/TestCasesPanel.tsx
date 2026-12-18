@@ -1,4 +1,4 @@
-import { caseLabel } from "../platform/platformUtils";
+import { caseLabel, isSegmentation } from "../platform/platformUtils";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, FileUp, Plus, Upload } from "lucide-react";
@@ -9,6 +9,8 @@ import type { ManagedEvaluation } from "../../types/contributions";
 import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SelectedFile, SubmitButton } from "./FormUI";
 import { formStyles, formatDate } from "./formUtils";
+import { PassageList } from "./PassageInputs";
+import { readPassages, type Passage } from "./passages";
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -39,6 +41,10 @@ export default function TestCasesPanel({
   );
   const [note, setNote] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  // Segmentation: what the chosen text files hold, one passage each.
+  const segmentation = isSegmentation(evaluation.task);
+  const [passages, setPassages] = useState<Passage[]>([]);
+  const reading = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const singleCaseId = useRef(crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +80,7 @@ export default function TestCasesPanel({
       setReference("");
       setNote("");
       setFile(null);
+      setPassages([]);
       singleCaseId.current = crypto.randomUUID();
       if (fileInput.current) fileInput.current.value = "";
       invalidate();
@@ -197,7 +204,7 @@ export default function TestCasesPanel({
                 }
               >
                 <Plus className="size-4" aria-hidden />
-                {label === "Questions" ? "Add a question" : "Add an example"}
+                {label === "Questions" ? "Add a question" : segmentation ? "Add a passage" : "Add an example"}
               </button>
               <button
                 type="button"
@@ -214,7 +221,7 @@ export default function TestCasesPanel({
             {mode === "text" ? (
               <>
                 <Field
-                  label="Input or question"
+                  label={segmentation ? "Raw text to segment" : "Input or question"}
                   htmlFor="case-input"
                   hint={`${input.length.toLocaleString()} / ${maxInputLength.toLocaleString()} characters`}
                 >
@@ -281,6 +288,7 @@ export default function TestCasesPanel({
                       file={file}
                       onRemove={() => {
                         setFile(null);
+                        setPassages([]);
                         if (fileInput.current) fileInput.current.value = "";
                       }}
                     />
@@ -290,9 +298,22 @@ export default function TestCasesPanel({
                   ref={fileInput}
                   id="case-file"
                   type="file"
-                  accept=".jsonl,.json,.csv,.txt,application/x-ndjson,text/csv,text/plain"
-                  onChange={(event) => {
+                  multiple={segmentation}
+                  accept=".jsonl,.json,.csv,.txt,.md,application/x-ndjson,text/csv,text/plain,text/markdown"
+                  onChange={async (event) => {
                     setError(null);
+                    if (segmentation) {
+                      const current = ++reading.current;
+                      setFile(null);
+                      setPassages([]);
+                      const chosen = [...(event.target.files ?? [])];
+                      const read = chosen.length ? await readPassages(chosen) : {};
+                      if (current !== reading.current) return;
+                      setFile(read.file ?? null);
+                      setPassages(read.passages ?? []);
+                      setError(read.error ?? null);
+                      return;
+                    }
                     const selected = event.target.files?.[0] || null;
                     if (selected && selected.size > 2 * 1024 * 1024) {
                       setError("Use a file of at most 2 MB.");
@@ -306,9 +327,12 @@ export default function TestCasesPanel({
                   JSONL, a JSON array, or CSV with <code>id</code>,{" "}
                   <code>input</code>, and{" "}
                   {needsReference ? "required" : "optional"}{" "}
-                  <code>reference</code>. A text file adds one input per line.
+                  <code>reference</code>. {segmentation
+                    ? <>Each text file is one passage; a line of <code>---</code> divides it into several.</>
+                    : "A text file adds one input per line."}{" "}
                   Up to 1,000 items and 2 MB.
                 </p>
+                {passages.length > 0 && <div className="mt-3"><PassageList passages={passages} /></div>}
               </div>
             )}
             <Field label="Why does this case matter?" htmlFor="case-note">

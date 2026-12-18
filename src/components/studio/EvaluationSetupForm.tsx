@@ -1,6 +1,7 @@
 import CreationInputs, { type InitialInputs } from "./CreationInputs";
+import PassageInputs from "./PassageInputs";
 import PlanEstimate from "./PlanEstimate";
-import { caseLabel, languageChoices } from "../platform/platformUtils";
+import { caseLabel, isSegmentation, languageChoices } from "../platform/platformUtils";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
@@ -100,7 +101,7 @@ export default function EvaluationSetupForm({
   const [outputLanguage, setOutputLanguage] = useState(
     evaluation?.output_language ||
       preset?.get("output_language") ||
-      (task === "question_answer" ? "same" : "en"),
+      (task === "question_answer" || isSegmentation(task) ? "same" : "en"),
   );
   const [tags, setTags] = useState(
     evaluation?.tags || preset?.getAll("tag") || [],
@@ -134,8 +135,17 @@ export default function EvaluationSetupForm({
   const [localError, setLocalError] = useState<string | null>(null);
   const [inputs, setInputs] = useState<InitialInputs>({});
   const script = methods.includes("script");
-  const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media);
+  const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media ||
+    inputs.busy || inputs.error);
   const inputLabel = caseLabel({task});
+  // Passages and one-line examples are read differently, so inputs added for
+  // one kind of task are not carried over to the other.
+  const taskChanges = (next: string) => {
+    if (isSegmentation(next)) setOutputLanguage("same");
+    if (script || !hasInputs || isSegmentation(next) === isSegmentation(task)) return;
+    setInputs({});
+    setLocalError("The inputs were cleared because this task reads them differently. Add them again.");
+  };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
@@ -308,7 +318,10 @@ export default function EvaluationSetupForm({
                   <button
                     type="button"
                     className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
-                    onClick={() => setCustomTask(customTask === null ? "" : null)}
+                    onClick={() => {
+                      setCustomTask(customTask === null ? "" : null);
+                      taskChanges(customTask === null ? "" : existingTask);
+                    }}
                   >
                     {customTask === null ? "+ New task" : "Choose existing"}
                   </button>
@@ -320,7 +333,10 @@ export default function EvaluationSetupForm({
                     id="evaluation-task"
                     autoFocus
                     value={customTask}
-                    onChange={(event) => setCustomTask(event.target.value)}
+                    onChange={(event) => {
+                      setCustomTask(event.target.value);
+                      taskChanges(event.target.value);
+                    }}
                     required
                     maxLength={80}
                     placeholder="e.g. Align parallel passages"
@@ -339,6 +355,7 @@ export default function EvaluationSetupForm({
                   required
                   onChange={(event) => {
                     setSelectedTask(event.target.value);
+                    taskChanges(event.target.value);
                     if (event.target.value === "question_answer")
                       setOutputLanguage("same");
                   }}
@@ -611,9 +628,12 @@ export default function EvaluationSetupForm({
       </section>
 
       {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}>
-        {!evaluation && <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
-          reference={methods.includes("ai") && referenceMode === "reference"}
-          value={inputs} change={next => { setLocalError(null); setInputs(next); }} />}
+        {!evaluation && (isSegmentation(task) && !script
+          ? <PassageInputs reference={methods.includes("ai") && referenceMode === "reference"}
+              value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
+          : <CreationInputs key={script ? "script" : "voting"} label={inputLabel} script={script}
+              reference={methods.includes("ai") && referenceMode === "reference"}
+              value={inputs} change={next => { setLocalError(null); setInputs(next); }} />)}
         {!script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} label={inputLabel}
           models={modelCatalog.data?.models ?? []} count={evaluation?.question_preview?.count ?? inputs.preview?.count ?? 0} />}
       </section>}

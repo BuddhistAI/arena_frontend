@@ -522,6 +522,32 @@ it("plans a file upload and saves the questions and participants together", asyn
   expect(create.mock.calls[0][1].get("inputs_file")).toBe(file);
 });
 
+it("saves each uploaded file of a segmentation evaluation as one passage", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  const create = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
+  page(<EvaluationSetupForm preset={new URLSearchParams("task=segmentation")} onSaved={vi.fn()} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "Segmentation study");
+  expect(screen.getByLabelText("Output language")).toHaveValue("same");
+  const verse = "ཀ་ཁ། །\nག་ང་། །\n\nཅ་ཆ།";
+  await user.upload(screen.getByLabelText("Upload passages"), [
+    new File([verse], "verse.md"), new File([""], "empty.txt"),
+  ]);
+  expect(await screen.findByText("empty.txt is empty.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  expect(create).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Clear passages" }));
+  await user.upload(screen.getByLabelText("Upload passages"), [
+    new File([verse], "verse.md"), new File(["ཇ་ཉ།"], "prose.txt"),
+  ]);
+  expect(await screen.findByText("2 passages")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(create).toHaveBeenCalledOnce());
+  const sent = create.mock.calls[0][1].get("inputs_file") as File;
+  expect(sent.name).toBe("passages.jsonl");
+  expect((await sent.text()).trim().split("\n").map(line => JSON.parse(line))).toEqual([{ input: verse }, { input: "ཇ་ཉ།" }]);
+});
+
 it("adds the most used matching models without selecting hidden or unclassified models", async () => {
   auth.isAuthenticated = true;
   vi.mocked(contributionsApi.availableModels).mockResolvedValue({models:

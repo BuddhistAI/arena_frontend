@@ -42,7 +42,7 @@ export function TranslationStatus({ translation, error }: { translation?: Transl
   return null;
 }
 
-function Answer({ answer, language, chosen }: { answer: VotedAnswer; language: Language; chosen: boolean }) {
+function Answer({ answer, language, chosen, segmented }: { answer: VotedAnswer; language: Language; chosen: boolean; segmented?: boolean }) {
   const empty = !(answer.en ?? answer.bo ?? "").trim();
   return <section aria-label={answer.name}
     className={`min-w-0 rounded-lg border p-3 ${chosen ? "border-green-500 dark:border-green-600" : "border-neutral-200 dark:border-neutral-700"}`}>
@@ -57,7 +57,7 @@ function Answer({ answer, language, chosen }: { answer: VotedAnswer; language: L
           <h5 className={languageLabel}>{label}</h5>
           {text === null ? <p className={`${s.muted} mt-1 italic`}>Not available in {label}.</p>
             : <div lang={code} className={`mt-1 max-h-96 overflow-y-auto py-3 ${TIBETAN.test(text) && code === "bo" ? "font-bo text-base leading-loose" : "text-sm"}`}>
-              <MarkdownText text={text} />
+              <MarkdownText text={text} segmented={segmented} />
             </div>}
         </div>;
       })}
@@ -65,7 +65,7 @@ function Answer({ answer, language, chosen }: { answer: VotedAnswer; language: L
 }
 
 /** The answers people voted on for one question, one vote at a time. */
-export function VotedAnswers({ battles, count }: { battles: VotedBattle[]; count: number }) {
+export function VotedAnswers({ battles, count, segmented }: { battles: VotedBattle[]; count: number; segmented?: boolean }) {
   const [index, setIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("both");
   const battle = battles[index];
@@ -89,8 +89,8 @@ export function VotedAnswers({ battles, count }: { battles: VotedBattle[]; count
     {outcome && <p className="text-sm font-medium">Result: {outcome}</p>}
     {battle.translation_failed && <p className="text-sm text-amber-700 dark:text-amber-300">These answers could not be translated into Tibetan.</p>}
     <div key={battle.id} className="grid gap-3 md:grid-cols-2">
-      <Answer answer={battle.a} language={language} chosen={battle.result === "a"} />
-      <Answer answer={battle.b} language={language} chosen={battle.result === "b"} />
+      <Answer answer={battle.a} segmented={segmented} language={language} chosen={battle.result === "a"} />
+      <Answer answer={battle.b} segmented={segmented} language={language} chosen={battle.result === "b"} />
     </div>
   </div>;
 }

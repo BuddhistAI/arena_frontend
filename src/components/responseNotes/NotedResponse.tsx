@@ -46,6 +46,8 @@ interface NotedResponseProps {
   text: string;
   side: "a" | "b";
   version: ResponseVersion;
+  // Whether it is a segmentation, shown segment by segment.
+  segmented?: boolean;
   // Every note on the Battle.
   notes: ResponseNote[];
   writing?: NoteWriting;
@@ -59,7 +61,7 @@ type OpenBox = { anchor: DOMRect } & ({ range: TextRange } | { noteId: string })
 // One version of a response, with the evaluator's notes on it highlighted.
 // Selecting words opens a box to write a note on them; a click on a
 // highlight, or on a note in the list, opens that note.
-const NotedResponse = ({ label, text, side, version, notes, writing, className, listClassName }: NotedResponseProps) => {
+const NotedResponse = ({ label, text, side, version, segmented, notes, writing, className, listClassName }: NotedResponseProps) => {
   const { t } = useTranslation();
   const textRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<OpenBox | null>(null);
@@ -82,10 +84,11 @@ const NotedResponse = ({ label, text, side, version, notes, writing, className, 
     () => (
       <MarkdownText
         text={text}
+        segmented={segmented}
         rehypePlugins={[[anchorResponseText, { source: text, highlights: JSON.parse(highlightsKey) }]]}
       />
     ),
-    [text, highlightsKey]
+    [text, segmented, highlightsKey]
   );
 
   const unsaved = writing?.unsaved ?? false;

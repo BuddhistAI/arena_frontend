@@ -8,6 +8,8 @@ import { useArenaChallengeBattles } from "../hooks/useBattleOversight";
 import ArenaAccessDenied from "../components/ArenaAccessDenied";
 import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import ArenaStatusBadge from "../components/ArenaStatusBadge";
+import { usePlatformEvaluation } from "../hooks/usePlatform";
+import { isSegmentation } from "../components/platform/platformUtils";
 import BattleDetail from "../components/adminBattles/BattleDetail";
 import BattleListItem from "../components/adminBattles/BattleListItem";
 import { questionOf, totalCost, verdictOf } from "../components/adminBattles/verdict";
@@ -118,6 +120,7 @@ const ChallengeBattles = ({
     error,
     refetch,
   } = useArenaChallengeBattles(arenaChallenge.id, true);
+  const evaluation = usePlatformEvaluation(`arena:${arenaChallenge.id}`);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const detailRef = useRef<HTMLDivElement>(null);
@@ -325,6 +328,7 @@ const ChallengeBattles = ({
               {detail ? (
                 <BattleDetail
                   battle={detail}
+                  segmented={isSegmentation(evaluation.data?.task ?? "")}
                   evaluator={evaluatorOf(detail)}
                   position={detailIndex + 1}
                   count={shown.length}

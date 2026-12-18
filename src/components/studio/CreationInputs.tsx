@@ -2,11 +2,14 @@ import { useRef, useState } from "react";
 import { contributionsApi, type QuestionPreview } from "../../api/contributions";
 import { useCategories } from "../../hooks/useChallenges";
 import { formStyles as s, errorText } from "./formUtils";
+import type { Passage } from "./passages";
 
 export interface InitialInputs {
   file?: File;
   text?: string;
   preview?: QuestionPreview;
+  // The raw texts of a segmentation evaluation, already in `file`.
+  passages?: Passage[];
   category?: string;
   references?: File;
   media?: File;

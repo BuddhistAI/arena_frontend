@@ -53,6 +53,7 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
         placeholder="Optional" onChange={e => set(e.target.value)} />
     </label>
   );
+  const item = label.toLowerCase().replace(/s$/, "");
   return <section aria-label="Estimated workload" className="space-y-4 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-800 dark:bg-primary-950/30">
     <div>
       <h3 className="text-lg font-semibold">Estimated workload</h3>
@@ -60,11 +61,11 @@ export default function PlanEstimate({ draft, preview, models, count, label }: {
     </div>
     {ready && <label className={s.label}>Comparison plan
       <select className={s.input} value={full ? "full" : "coverage"} onChange={e => setFull(e.target.value === "full")}>
-        <option value="full">Every pair on every {label === "Questions" ? "question" : "example"}</option>
+        <option value="full">Every pair on every {item}</option>
         <option value="coverage">Each participant at least once per item</option>
       </select>
     </label>}
-    {!ready ? <p role="status">Add at least two participants and one {label === "Questions" ? "question" : "example"} for an estimate.</p> :
+    {!ready ? <p role="status">Add at least two participants and one {item} for an estimate.</p> :
       <div aria-live="polite" className="grid grid-cols-3 gap-2">
         {[[ai ? "Comparisons" : "Battles", battles.toLocaleString()],
           [ai ? "Judge calls" : "Reviewer hours", ai ? calls.toLocaleString() : review.toLocaleString(undefined, {maximumFractionDigits: 2})],

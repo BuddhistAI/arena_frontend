@@ -8,6 +8,7 @@ import BattleComposer, { type ComposerLock } from "../components/BattleComposer"
 import BattleView from "../components/BattleView";
 import OpenBattleElsewhere from "../components/OpenBattleElsewhere";
 import { useAuth } from "../auth/use-auth-hook";
+import { isSegmentation } from "../components/platform/platformUtils";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import { useBattle, useOpenBattle } from "../hooks/useBattles";
 import { usePlatformEvaluation } from "../hooks/usePlatform";
@@ -154,7 +155,7 @@ const Arena = () => {
     selected?.type === "question_answer" ? `arena:${selected.id}` : null
   );
   const context: ArenaWording | undefined =
-    selected?.type === "question_answer" && evaluation.data?.task === "segmentation"
+    selected?.type === "question_answer" && isSegmentation(evaluation.data?.task ?? "")
       ? "segmentation"
       : selected?.type;
 

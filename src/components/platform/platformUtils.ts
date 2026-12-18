@@ -281,7 +281,11 @@ export function csvCell(value: string | number | null | undefined): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+/** Whether the task divides a text into segments, however it was named. */
+export const isSegmentation = (task: string) => /segment/i.test(task);
+
 export function caseLabel(evaluation: { task: string }) {
+  if (isSegmentation(evaluation.task)) return "Passages";
   return ["question_answer","qa","research"].includes(evaluation.task) ? "Questions" : "Examples";
 }
 

@@ -372,6 +372,13 @@
     "votePrompt": "Which translation is better?",
     "votePrompt_question_answer": "Which response is better?",
     "votePrompt_segmentation": "Which segmentation is better?",
+    "segmentationGuide": {
+      "intro": "Judge where the text is divided. In a good segmentation:",
+      "complete": "each segment is a complete thought",
+      "stanzas": "stanzas and mantras stay whole",
+      "phrases": "no segment ends in the middle of a word or phrase",
+      "separate": "instructions and colophons are separate from the text to chant"
+    },
     "vote": {
       "a": "A is better",
       "b": "B is better",
@@ -464,9 +471,14 @@
     },
     "battlePage": {
       "questionEyebrow": "Question {{number}}",
+      "questionEyebrow_segmentation": "Passage {{number}}",
       "yourText": "Your text",
       "yourText_question_answer": "Your question",
       "yourText_segmentation": "Your text",
+      "textKept": "All the Tibetan text was kept",
+      "textChanged": "The Tibetan text was changed",
+      "inPassage": "First difference, in the passage",
+      "inResponse": "In this response",
       "responseA": "Response A",
       "responseB": "Response B",
       "noVisibleAnswer": "No visible answer",

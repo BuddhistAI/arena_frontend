@@ -54,6 +54,7 @@ const TextBlock = ({
   text: string;
   side: Side;
   version: ResponseVersion;
+  segmented: boolean;
   notes: ResponseNote[];
 }) => {
   const { t } = useTranslation();
@@ -151,10 +152,12 @@ const ResponsePanel = ({
   battle,
   side,
   language,
+  segmented,
 }: {
   battle: BattleAdminView;
   side: Side;
   language: Language;
+  segmented: boolean;
 }) => {
   const { t } = useTranslation();
   const model = side === "a" ? battle.model_a : battle.model_b;
@@ -169,7 +172,7 @@ const ResponsePanel = ({
   const winner = winnerOf(battle);
   const verdict = verdictOf(battle);
   const translated = battle.source_text !== null;
-  const noted = { side, notes: battle.response_notes ?? [] };
+  const noted = { side, segmented, notes: battle.response_notes ?? [] };
 
   let frame = "border-neutral-200 dark:border-neutral-700";
   let badge: ReactNode = null;
@@ -279,6 +282,7 @@ const ResponsePanel = ({
 // onBack (narrow screens) returns to it.
 const BattleDetail = ({
   battle,
+  segmented = false,
   evaluator,
   position,
   count,
@@ -287,6 +291,8 @@ const BattleDetail = ({
   onBack,
 }: {
   battle: BattleAdminView;
+  // Whether its responses are segmentations, shown segment by segment.
+  segmented?: boolean;
   evaluator: string;
   position: number;
   count: number;
@@ -463,8 +469,8 @@ const BattleDetail = ({
           )}
         </div>
         <div className="grid gap-4 2xl:grid-cols-2">
-          <ResponsePanel battle={battle} side="a" language={shownLanguage} />
-          <ResponsePanel battle={battle} side="b" language={shownLanguage} />
+          <ResponsePanel battle={battle} side="a" language={shownLanguage} segmented={segmented} />
+          <ResponsePanel battle={battle} side="b" language={shownLanguage} segmented={segmented} />
         </div>
       </div>
 
