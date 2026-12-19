@@ -52,7 +52,6 @@ const AdminArenaChallenges = lazy(() => import("./pages/AdminArenaChallenges"));
 const AdminArenaChallengeNew = lazy(() => import("./pages/AdminArenaChallengeNew"));
 const AdminArenaTryPrompt = lazy(() => import("./pages/AdminArenaTryPrompt"));
 const AdminArenaChallengeSection = lazy(() => import("./pages/AdminArenaChallengeSection"));
-const AdminArenaBattles = lazy(() => import("./pages/AdminArenaBattles"));
 const Docs = lazy(() => import("./pages/Docs"));
 const EvaluateAI = lazy(() => import("./pages/EvaluateAI"));
 const PlatformLeaderboards = lazy(() => import("./pages/PlatformLeaderboards"));
@@ -351,14 +350,6 @@ const App = () => {
                         element={
                           <div className="p-4 lg:p-6">
                             <AdminArenaChallengeSection section="evaluators" />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-battles"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaBattles />
                           </div>
                         }
                       />
