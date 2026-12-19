@@ -167,7 +167,7 @@ const Arena = () => {
 
   if (!inArena) {
     return (
-      <div className="max-w-5xl mx-auto px-4 lg:px-6 py-3 lg:py-8">
+      <div className="page-frame max-w-5xl mx-auto px-4 lg:px-6 py-3 lg:py-8">
         <h1 className="mb-4 text-2xl font-semibold sm:text-3xl text-neutral-900 dark:text-neutral-100">
           {t("arena.cards.title")}
         </h1>

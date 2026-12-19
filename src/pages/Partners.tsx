@@ -105,7 +105,7 @@ export default function Partners() {
       </header>
 
       <Section eyebrow={t("partners.what.eyebrow")}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="sharp-grid md:grid-cols-2">
           <div className={`${card} p-6`}>
             <Badge tone="lapis">{t("partners.roles.papers")}</Badge>
             <h3 className={`${h3} text-xl`}>{t("partners.what.papersTitle")}</h3>
@@ -121,14 +121,14 @@ export default function Partners() {
       </Section>
 
       <Section id="list" eyebrow={t("partners.list.eyebrow")}>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
           {others.map((partner) => (
             <PartnerCard key={partner.name} partner={partner} />
           ))}
         </ul>
         <h3 className={`${h3} mt-4 text-xl`}>{t("partners.list.examTitle")}</h3>
         {exam.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
             {exam.map((partner) => (
               <PartnerCard key={partner.name} partner={partner} />
             ))}
@@ -145,7 +145,7 @@ export default function Partners() {
       </Section>
 
       <Section id="join" eyebrow={t("partners.join.eyebrow")} title={t("partners.join.title")}>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="sharp-grid sm:grid-cols-2 lg:grid-cols-4">
           {(["step1", "step2", "step3", "step4"] as const).map((step) => (
             <li key={step} className={`${card} p-4`}>
               <span className="font-display text-lg font-extrabold text-primary-700 dark:text-primary-300">

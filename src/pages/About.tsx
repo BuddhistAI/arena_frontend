@@ -92,7 +92,7 @@ export default function About() {
 
       <Section eyebrow={t("about.why.eyebrow")} title={t("about.why.title")}>
         <p className={body}>{t("about.why.body")}</p>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="sharp-grid md:grid-cols-2">
           <div className={`${card} border-red-300 p-6 dark:border-red-800`}>
             <Eyebrow tone="risk">{t("about.why.riskLabel")}</Eyebrow>
             <h3 className={`${h3} text-xl`}>{t("about.why.riskTitle")}</h3>
@@ -109,7 +109,7 @@ export default function About() {
 
       <Section eyebrow={t("about.how.eyebrow")} title={t("about.how.title")}>
         <p className={body}>{t("about.how.body")}</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
           {AGENCY.map((key) => (
             <div key={key} className={card}>
               <Eyebrow tone="neutral">{t(`about.how.${key}.label`)}</Eyebrow>
