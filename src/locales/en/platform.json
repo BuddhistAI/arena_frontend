@@ -26,15 +26,15 @@
     "comparisonsCompleted": "{{completed, number}} of {{total, number}} comparisons completed",
     "search": "Search",
     "clear": "Clear",
-    "go": "Go",
     "download": "Download",
-    "details": "Details",
     "source": "Source",
     "skill": "Skill",
     "setup": "Setup",
     "public": "Public",
     "assignedReviewers": "Assigned reviewers",
-    "teamResults": "Team results"
+    "teamResults": "Team results",
+    "details": "Details",
+    "go": "Go"
   },
   "methods": {
     "human": "Human voting",
@@ -155,13 +155,9 @@
     "scored": "Scored",
     "evaluated": "Evaluated",
     "dateNotRecorded": "Evaluation date not recorded",
-    "notEvaluatedYet": "Not evaluated yet",
     "noCompletedResults": "No completed results yet",
     "votingClosed": "Voting closed.",
-    "votingRequirement": "Voting requirement.",
     "provisional": "Results are provisional.",
-    "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}.",
-    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
     "models_one": "{{count, number}} model",
     "models_other": "{{count, number}} models",
     "submissions_one": "{{count, number}} submission",
@@ -170,7 +166,11 @@
     "votes_other": "{{count, number}} votes",
     "comparisons_one": "{{count, number}} comparison",
     "comparisons_other": "{{count, number}} comparisons",
-    "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons"
+    "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons",
+    "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}.",
+    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
+    "notEvaluatedYet": "Not evaluated yet",
+    "votingRequirement": "Voting requirement."
   },
   "ranking": {
     "topPerforming": "Top performing",
@@ -245,7 +245,6 @@
     "bringQuestion": "Bring your own question",
     "referenceDataset": "Reference dataset",
     "noExamples": "No examples yet",
-    "suggestExample": "Suggest an example",
     "searchLabel": "Search evaluations",
     "taskFilter": "Filter evaluations by task",
     "selected": "Selected evaluation",
@@ -255,7 +254,8 @@
     "emptyTitle_human": "No human voting evaluations match",
     "emptyTitle_ai": "No AI voting evaluations match",
     "emptyTitle_script": "No script scoring evaluations match",
-    "emptyDescription": "Try a different task or language."
+    "emptyDescription": "Try a different task or language.",
+    "suggestExample": "Suggest an example"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -402,5 +402,13 @@
     "aiUnavailable": "Detailed AI run settings are unavailable.",
     "integrity": "Benchmark integrity",
     "integrityText": "Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training."
+  },
+  "sourceDetails": {
+    "fields": {}
+  },
+  "questionDetails": {
+    "fields": {},
+    "types": {},
+    "difficulties": {}
   }
 }

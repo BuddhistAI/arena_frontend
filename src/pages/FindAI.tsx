@@ -46,6 +46,7 @@ import {
   withoutCostNote,
 } from "../components/platform/platformUtils";
 import type { Evaluation, Recommendation } from "../types/platform";
+import { scriptLang } from "../lib/script";
 
 function PickDetails({ pick, evaluation, value, hideCost }: {
   pick: Recommendation;
@@ -107,6 +108,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
       <header className="mb-4">
         <h2
           id={`evaluation-${evaluation.id}`}
+          lang={scriptLang(evaluation.name)}
           className="break-words text-xl font-semibold leading-snug tracking-tight text-neutral-950 sm:text-2xl dark:text-neutral-50"
         >
           {evaluation.name}

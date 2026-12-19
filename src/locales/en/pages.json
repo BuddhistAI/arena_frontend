@@ -46,8 +46,6 @@
     "verified": "Verified",
     "unverified": "Unverified",
     "activitySummary": "Activity Summary",
-    "bestRanking": "Best Ranking",
-    "challengesParticipated": "Challenges Participated",
     "photo": {
       "add": "Add photo",
       "change": "Change photo",
@@ -55,7 +53,10 @@
       "uploading": "Uploading…",
       "wrongType": "Use a JPEG, PNG or WebP image.",
       "tooLarge": "Use an image of at most 5 MB."
-    }
+    },
+    "activity": {},
+    "bestRanking": "Best Ranking",
+    "challengesParticipated": "Challenges Participated"
   },
   "settings": {
     "subtitle": "Manage your account preferences and settings.",
@@ -63,15 +64,15 @@
     "displayName": "Display Name",
     "displayNamePlaceholder": "Your display name",
     "emailAddress": "Email Address",
-    "notificationsSection": "Notification Preferences (Coming soon)",
-    "emailNotifications": "Email Notifications",
-    "emailNotificationsHint": "Receive notifications about your submissions and rankings",
-    "weeklyDigest": "Weekly Digest",
-    "weeklyDigestHint": "Get a weekly summary of new challenges and leaderboard updates",
-    "newChallengeAlerts": "New Challenge Alerts",
-    "newChallengeAlertsHint": "Be notified when new challenges are published",
     "securitySection": "Account Security",
-    "signOutHint": "Sign out of your account on this device"
+    "signOutHint": "Sign out of your account on this device",
+    "newChallengeAlertsHint": "Be notified when new challenges are published",
+    "weeklyDigest": "Weekly Digest",
+    "notificationsSection": "Notification Preferences (Coming soon)",
+    "newChallengeAlerts": "New Challenge Alerts",
+    "emailNotifications": "Email Notifications",
+    "weeklyDigestHint": "Get a weekly summary of new challenges and leaderboard updates",
+    "emailNotificationsHint": "Receive notifications about your submissions and rankings"
   },
   "mySubmissions": {
     "unknownChallenge": "Unknown Challenge",

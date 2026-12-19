@@ -23,6 +23,7 @@ import type {
   ScopeSelection,
 } from "../../types/platform";
 import { languageChoices, methodLabel, platformLanguageName } from "./platformUtils";
+import { scriptLang } from "../../lib/script";
 
 export function PlatformPage({
   children,
@@ -59,11 +60,11 @@ export function PageHeading({
             {eyebrow}
           </p>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">
+        <h1 lang={scriptLang(title)} className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <p lang={scriptLang(description)} className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
             {description}
           </p>
         )}

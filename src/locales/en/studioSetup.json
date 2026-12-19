@@ -137,7 +137,8 @@
       "tooManyTags": "Choose no more than {{max}} context tags.",
       "oneParticipant": "Add a second participant or remove the model to save an empty draft.",
       "duplicateParticipants": "Each participant needs a different model or skill."
-    }
+    },
+    "source": {}
   },
   "judging": {
     "models": "Judge models for AI voting",
@@ -520,6 +521,8 @@
       "noReference": "This evaluation needs a reference answer for each item.",
       "invalidJson": "The reference answer is not valid JSON. Correct it or choose plain text.",
       "fileTooLarge": "Use a file of at most 2 MB."
-    }
-  }
+    },
+    "details": {}
+  },
+  "terms": {}
 }

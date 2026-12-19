@@ -47,6 +47,7 @@ import {
   taskLabel,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
+import { scriptLang } from "../lib/script";
 
 
 function ParticipationAction({
@@ -146,7 +147,7 @@ function EvaluationCard({
     <article
       className={`${s.card} flex flex-col p-5 sm:p-6 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
     >
-      <h2 className="break-words text-xl font-semibold leading-snug">{evaluation.name}</h2>
+      <h2 lang={scriptLang(evaluation.name)} className="break-words text-xl font-semibold leading-snug">{evaluation.name}</h2>
       <div className={`${s.muted} mt-2 flex flex-wrap items-center gap-x-3 gap-y-1`}>
         <span>{taskLabel(evaluation.task)}</span>
         {(evaluation.input_language || evaluation.output_language) && <span>{languageSummary(evaluation)}</span>}

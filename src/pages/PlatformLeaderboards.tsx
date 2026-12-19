@@ -66,6 +66,7 @@ import type {
   LeaderboardEntry,
   PlatformLeaderboard,
 } from "../types/platform";
+import { scriptLang } from "../lib/script";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -927,7 +928,7 @@ export default function PlatformLeaderboards() {
                           </dl>
                         </div>
                       )}
-                    <p>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
+                    <p lang={scriptLang(leaderboard.data.description)}>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
                     <p>
                       {leaderboard.data.method === "script"
                         ? t("platform.leaderboards.readScript")

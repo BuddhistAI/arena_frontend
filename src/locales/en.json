@@ -14,13 +14,13 @@
     "delete": "Delete",
     "edit": "Edit",
     "create": "Create",
-    "submit": "Submit",
     "back": "Back",
     "next": "Next",
     "previous": "Previous",
     "close": "Close",
     "clear": "Clear",
-    "language": "Language"
+    "language": "Language",
+    "submit": "Submit"
   },
   "navigation": {
     "home": "Home",
@@ -200,10 +200,10 @@
     "share": "Share",
     "embed": "Embed",
     "copyLink": "Copy link",
-    "open": "Open",
     "copied": "Copied!",
     "copy": "Copy",
-    "embedInfo": "Click \"Embed\" to copy iframe code for websites"
+    "embedInfo": "Click \"Embed\" to copy iframe code for websites",
+    "open": "Open"
   },
   "protected": {
     "checkingAuth": "Checking authentication...",

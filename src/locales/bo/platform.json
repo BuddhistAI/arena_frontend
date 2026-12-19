@@ -26,15 +26,15 @@
     "comparisonsCompleted": "བསྡུར་ཞིབ་ {{total, number}} ལས་ {{completed, number}} ལེགས་གྲུབ།",
     "search": "འཚོལ་ཞིབ།",
     "clear": "གཙང་བཟོ།",
-    "go": "འགྲོ།",
     "download": "ཕབ་ལེན།",
-    "details": "ཞིབ་ཕྲ།",
     "source": "ཁུངས།",
     "skill": "ནུས་པ།",
     "setup": "སྒྲིག་འགོད།",
     "public": "སྤྱི་སྟོན།",
     "assignedReviewers": "བགོས་པའི་ཞིབ་དཔྱད་པ།",
-    "teamResults": "རུ་ཁག་གི་མཇུག་འབྲས།"
+    "teamResults": "རུ་ཁག་གི་མཇུག་འབྲས།",
+    "details": "ཞིབ་ཕྲ།",
+    "go": "འགྲོ།"
   },
   "methods": {
     "human": "མིའི་འདེམས་ཞུ།",
@@ -155,13 +155,9 @@
     "scored": "སྐར་མ་རྩིས་ཚེས།",
     "evaluated": "དཔྱད་ཞིབ་ཚེས།",
     "dateNotRecorded": "དཔྱད་ཞིབ་ཀྱི་ཚེས་གྲངས་ཐོ་འགོད་མེད།",
-    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
     "noCompletedResults": "ད་དུང་ལེགས་གྲུབ་ཀྱི་མཇུག་འབྲས་མེད།",
     "votingClosed": "འདེམས་ཞུ་སྒོ་བརྒྱབ་ཟིན།",
-    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
     "provisional": "མཇུག་འབྲས་གནས་སྐབས་ཙམ་ཡིན།",
-    "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
-    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
     "models_one": "གཞི་རིམ་ {{count, number}}",
     "models_other": "གཞི་རིམ་ {{count, number}}",
     "submissions_one": "ཕུལ་བ་ {{count, number}}",
@@ -170,7 +166,11 @@
     "votes_other": "འདེམས་ཞུ་ {{count, number}}",
     "comparisons_one": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisons_other": "བསྡུར་ཞིབ་ {{count, number}}",
-    "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}"
+    "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}",
+    "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
+    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
+    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
+    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།"
   },
   "ranking": {
     "topPerforming": "འགྲུབ་འབྲས་ལེགས་ཤོས།",
@@ -245,7 +245,6 @@
     "bringQuestion": "རང་གི་དྲི་བ་ཁྱེར་ཤོག",
     "referenceDataset": "དཔྱད་གཞིའི་གཞི་གྲངས་ཚོགས།",
     "noExamples": "ད་དུང་དཔེ་མཚོན་མེད།",
-    "suggestExample": "དཔེ་མཚོན་ཞིག་གྲོས་འདེབས།",
     "searchLabel": "དཔྱད་ཞིབ་འཚོལ།",
     "taskFilter": "ལས་འགན་ལྟར་དཔྱད་ཞིབ་འཚག",
     "selected": "བདམས་པའི་དཔྱད་ཞིབ།",
@@ -255,7 +254,8 @@
     "emptyTitle_human": "མཐུན་པའི་མིའི་འདེམས་ཞུའི་དཔྱད་ཞིབ་མེད།",
     "emptyTitle_ai": "མཐུན་པའི་རིག་ནུས་ཀྱི་འདེམས་ཞུའི་དཔྱད་ཞིབ་མེད།",
     "emptyTitle_script": "མཐུན་པའི་ལས་རིམ་གྱི་སྐར་རྩིས་དཔྱད་ཞིབ་མེད།",
-    "emptyDescription": "ལས་འགན་ནམ་སྐད་ཡིག་གཞན་ཞིག་ཚོད་ལྟ་གནང་།"
+    "emptyDescription": "ལས་འགན་ནམ་སྐད་ཡིག་གཞན་ཞིག་ཚོད་ལྟ་གནང་།",
+    "suggestExample": "དཔེ་མཚོན་ཞིག་གྲོས་འདེབས།"
   },
   "leaderboards": {
     "title": "གྲངས་ཐོ།",
@@ -402,5 +402,13 @@
     "aiUnavailable": "རིག་ནུས་བཀོལ་ཐེངས་ཀྱི་སྒྲིག་འགོད་ཞིབ་ཕྲ་མེད།",
     "integrity": "ཚད་གཞིའི་ཡང་དག་རང་བཞིན།",
     "integrityText": "ལྟ་ཆོག་ཚོད་འཛིན་གྱིས་ཕྱོགས་བསྡུས་ཆེ་ཁག་ལ་བཀག་སྡོམ་བྱེད་ཀྱང་། ནང་འཇུག་འདི་དག་རིག་ནུས་སྦྱོང་བརྡར་ལ་བེད་སྤྱོད་པ་ཡོངས་སུ་འགོག་མི་ཐུབ།"
+  },
+  "sourceDetails": {
+    "fields": {}
+  },
+  "questionDetails": {
+    "fields": {},
+    "types": {},
+    "difficulties": {}
   }
 }

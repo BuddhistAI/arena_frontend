@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { scriptLang } from "../../lib/script";
 
 // A card's description, cut to two lines so long ones do not make the card
 // taller. "Read more" appears only when there is more text to show.
@@ -28,6 +29,7 @@ export function ReadMoreText({ text, className = "" }: { text: string; className
       <p
         ref={paragraph}
         id={id}
+        lang={scriptLang(text)}
         className={`break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 ${expanded ? "" : "line-clamp-2"}`}
       >
         {text}

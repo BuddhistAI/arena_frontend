@@ -317,10 +317,10 @@
     },
     "inHouseAccess": "In-house budget access",
     "confirmChange": "Confirm access change",
-    "confirm": "Confirm",
     "previous": "Previous",
     "next": "Next",
-    "range": "{{from}}–{{to}} of {{total}}"
+    "range": "{{from}}–{{to}} of {{total}}",
+    "confirm": "Confirm"
   },
   "team": {
     "title": "Assign reviewers",
@@ -447,5 +447,6 @@
       "stopped": "Speech recognition stopped. Try again.",
       "couldNotStart": "Speech recognition could not start. Try again."
     }
-  }
+  },
+  "terms": {}
 }

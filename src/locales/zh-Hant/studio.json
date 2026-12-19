@@ -317,10 +317,10 @@
     },
     "inHouseAccess": "內部預算權限",
     "confirmChange": "確認權限變更",
-    "confirm": "確認",
     "previous": "上一頁",
     "next": "下一頁",
-    "range": "第 {{from}}–{{to}} 個，共 {{total}} 個"
+    "range": "第 {{from}}–{{to}} 個，共 {{total}} 個",
+    "confirm": "確認"
   },
   "team": {
     "title": "指定評審員",
@@ -447,5 +447,6 @@
       "stopped": "語音辨識已停止。請再試一次。",
       "couldNotStart": "無法啟動語音辨識。請再試一次。"
     }
-  }
+  },
+  "terms": {}
 }

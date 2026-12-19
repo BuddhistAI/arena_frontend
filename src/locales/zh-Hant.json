@@ -14,13 +14,13 @@
     "delete": "刪除",
     "edit": "編輯",
     "create": "建立",
-    "submit": "提交",
     "back": "返回",
     "next": "下一步",
     "previous": "上一步",
     "close": "關閉",
     "clear": "清除",
-    "language": "語言"
+    "language": "語言",
+    "submit": "提交"
   },
   "navigation": {
     "home": "首頁",
@@ -200,10 +200,10 @@
     "share": "分享",
     "embed": "嵌入",
     "copyLink": "複製連結",
-    "open": "開啟",
     "copied": "已複製！",
     "copy": "複製",
-    "embedInfo": "點擊「嵌入」以複製用於網站的 iframe 程式碼"
+    "embedInfo": "點擊「嵌入」以複製用於網站的 iframe 程式碼",
+    "open": "開啟"
   },
   "protected": {
     "checkingAuth": "正在檢查身分驗證...",

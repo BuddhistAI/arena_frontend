@@ -46,8 +46,6 @@
     "verified": "ར་སྤྲོད་ཟིན།",
     "unverified": "ར་སྤྲོད་མ་བྱས།",
     "activitySummary": "བྱ་འགུལ་གནད་བསྡུས།",
-    "bestRanking": "གོ་རིམ་ལེགས་ཤོས།",
-    "challengesParticipated": "ཞུགས་པའི་དཀའ་ངལ།",
     "photo": {
       "add": "པར་སྣོན།",
       "change": "པར་བརྗེ།",
@@ -55,7 +53,10 @@
       "uploading": "ཡར་འཇུག་བྱེད་བཞིན་པ།…",
       "wrongType": "JPEG དང་ PNG ཡང་ན་ WebP ཡི་པར་རིས་ཤིག་བེད་སྤྱོད་གནང་།",
       "tooLarge": "5 MB ལས་མི་ཆེ་བའི་པར་རིས་ཤིག་བེད་སྤྱོད་གནང་།"
-    }
+    },
+    "activity": {},
+    "bestRanking": "གོ་རིམ་ལེགས་ཤོས།",
+    "challengesParticipated": "ཞུགས་པའི་དཀའ་ངལ།"
   },
   "settings": {
     "subtitle": "ཁྱེད་ཀྱི་ཐོ་ཁོངས་ཀྱི་འདོད་པ་དང་སྒྲིག་བཀོད་དོ་དམ་བྱེད།",
@@ -63,15 +64,15 @@
     "displayName": "སྟོན་མིང་།",
     "displayNamePlaceholder": "ཁྱེད་ཀྱི་སྟོན་མིང་།",
     "emailAddress": "གློག་འཕྲིན་ཁ་བྱང་།",
-    "notificationsSection": "བརྡ་ཐོའི་འདོད་པ། (མྱུར་དུ་ཡོང་།)",
-    "emailNotifications": "གློག་འཕྲིན་བརྡ་ཐོ།",
-    "emailNotificationsHint": "ཁྱེད་ཀྱི་ཕུལ་བ་དང་གོ་རིམ་སྐོར་གྱི་བརྡ་ཐོ་ལེན།",
-    "weeklyDigest": "གཟའ་འཁོར་རེའི་གནད་བསྡུས།",
-    "weeklyDigestHint": "དཀའ་ངལ་གསར་པ་དང་གྲངས་ཐོའི་གསར་བསྒྱུར་གྱི་གནད་བསྡུས་གཟའ་འཁོར་རེར་ལེན།",
-    "newChallengeAlerts": "དཀའ་ངལ་གསར་པའི་བརྡ་ཐོ།",
-    "newChallengeAlertsHint": "དཀའ་ངལ་གསར་པ་འགྲེམས་སྤེལ་བྱུང་དུས་བརྡ་ཐོ་ལེན།",
     "securitySection": "ཐོ་ཁོངས་ཀྱི་བདེ་འཇགས།",
-    "signOutHint": "སྒྲིག་ཆས་འདིའི་ཐོག་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནས་ཕྱིར་ཐོན།"
+    "signOutHint": "སྒྲིག་ཆས་འདིའི་ཐོག་ཁྱེད་ཀྱི་ཐོ་ཁོངས་ནས་ཕྱིར་ཐོན།",
+    "newChallengeAlertsHint": "དཀའ་ངལ་གསར་པ་འགྲེམས་སྤེལ་བྱུང་དུས་བརྡ་ཐོ་ལེན།",
+    "weeklyDigest": "གཟའ་འཁོར་རེའི་གནད་བསྡུས།",
+    "notificationsSection": "བརྡ་ཐོའི་འདོད་པ། (མྱུར་དུ་ཡོང་།)",
+    "newChallengeAlerts": "དཀའ་ངལ་གསར་པའི་བརྡ་ཐོ།",
+    "emailNotifications": "གློག་འཕྲིན་བརྡ་ཐོ།",
+    "weeklyDigestHint": "དཀའ་ངལ་གསར་པ་དང་གྲངས་ཐོའི་གསར་བསྒྱུར་གྱི་གནད་བསྡུས་གཟའ་འཁོར་རེར་ལེན།",
+    "emailNotificationsHint": "ཁྱེད་ཀྱི་ཕུལ་བ་དང་གོ་རིམ་སྐོར་གྱི་བརྡ་ཐོ་ལེན།"
   },
   "mySubmissions": {
     "unknownChallenge": "ངོ་མི་ཤེས་པའི་དཀའ་ངལ།",

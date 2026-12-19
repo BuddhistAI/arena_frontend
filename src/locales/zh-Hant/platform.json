@@ -26,15 +26,15 @@
     "comparisonsCompleted": "已完成 {{completed, number}} / {{total, number}} 次比較",
     "search": "搜尋",
     "clear": "清除",
-    "go": "前往",
     "download": "下載",
-    "details": "詳細資料",
     "source": "來源",
     "skill": "技能",
     "setup": "設定",
     "public": "公開",
     "assignedReviewers": "指定評審員",
-    "teamResults": "團隊結果"
+    "teamResults": "團隊結果",
+    "details": "詳細資料",
+    "go": "前往"
   },
   "methods": {
     "human": "人工投票",
@@ -155,13 +155,9 @@
     "scored": "評分於",
     "evaluated": "評估於",
     "dateNotRecorded": "未記錄評估日期",
-    "notEvaluatedYet": "尚未評估",
     "noCompletedResults": "尚無已完成的結果",
     "votingClosed": "投票已結束。",
-    "votingRequirement": "投票要求：",
     "provisional": "結果為暫定。",
-    "votesNeeded_one": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
-    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
     "models_one": "{{count, number}} 個模型",
     "models_other": "{{count, number}} 個模型",
     "submissions_one": "{{count, number}} 個提交",
@@ -170,7 +166,11 @@
     "votes_other": "{{count, number}} 票",
     "comparisons_one": "{{count, number}} 次比較",
     "comparisons_other": "{{count, number}} 次比較",
-    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比較"
+    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比較",
+    "votesNeeded_one": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
+    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
+    "notEvaluatedYet": "尚未評估",
+    "votingRequirement": "投票要求："
   },
   "ranking": {
     "topPerforming": "表現最佳",
@@ -245,7 +245,6 @@
     "bringQuestion": "自備問題",
     "referenceDataset": "參考資料集",
     "noExamples": "尚無範例",
-    "suggestExample": "建議一個範例",
     "searchLabel": "搜尋評估",
     "taskFilter": "依任務篩選評估",
     "selected": "所選評估",
@@ -255,7 +254,8 @@
     "emptyTitle_human": "沒有相符的人工投票評估",
     "emptyTitle_ai": "沒有相符的 AI 投票評估",
     "emptyTitle_script": "沒有相符的腳本評分評估",
-    "emptyDescription": "請嘗試其他任務或語言。"
+    "emptyDescription": "請嘗試其他任務或語言。",
+    "suggestExample": "建議一個範例"
   },
   "leaderboards": {
     "title": "排行榜",
@@ -402,5 +402,13 @@
     "aiUnavailable": "無法提供 AI 執行的詳細設定。",
     "integrity": "基準完整性",
     "integrityText": "存取控制可以抑制大量蒐集，但無法完全阻止這些輸入被用於 AI 訓練。"
+  },
+  "sourceDetails": {
+    "fields": {}
+  },
+  "questionDetails": {
+    "fields": {},
+    "types": {},
+    "difficulties": {}
   }
 }

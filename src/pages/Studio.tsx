@@ -54,6 +54,7 @@ import TestCasesPanel from "../components/studio/TestCasesPanel";
 import TeamPanel from "../components/studio/TeamPanel";
 import AiRunsPanel from "../components/studio/AiRunsPanel";
 import BenchmarkSetup from "../components/studio/BenchmarkSetup";
+import { scriptLang } from "../lib/script";
 
 function StudioOverview() {
   const { t } = useTranslation();
@@ -165,6 +166,7 @@ function StudioOverview() {
                         <Link
                           to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}`}
                           className="hover:text-primary-700 hover:underline dark:hover:text-primary-300"
+                          lang={scriptLang(evaluation.name)}
                         >
                           {evaluation.name}
                           {(evaluation.revision || 1) > 1
@@ -297,7 +299,7 @@ function ContributionChooser() {
                 className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <h2 className="font-semibold">{evaluation.name}</h2>
+                  <h2 lang={scriptLang(evaluation.name)} className="font-semibold">{evaluation.name}</h2>
                   <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
                     {languageSummary(evaluation)} ·{" "}
                     {evaluation.methods.map(methodLabel).join(" · ")}

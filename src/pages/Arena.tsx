@@ -14,6 +14,7 @@ import { useBattle, useOpenBattle } from "../hooks/useBattles";
 import { usePlatformEvaluation } from "../hooks/usePlatform";
 import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
+import { scriptLang } from "../lib/script";
 
 // Human Eval at /arena. It opens on "My evaluations": a card for every Arena
 // Challenge the user may battle in. "Start evaluation" opens that Arena
@@ -193,7 +194,7 @@ const Arena = () => {
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="font-serif text-xl text-neutral-900 dark:text-neutral-100 truncate">
+              <h1 lang={scriptLang(selected?.name)} className="font-serif text-xl text-neutral-900 dark:text-neutral-100 truncate">
                 {selected?.name ?? t("arena.cards.title")}
               </h1>
               {selected && <ArenaAccessBadge access={selected.access} />}
@@ -236,7 +237,7 @@ const Arena = () => {
               <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
                 {t("arena.emptyTitle", { context })}
               </h2>
-              <p className="max-w-md text-neutral-600 dark:text-neutral-400">
+              <p lang={scriptLang(selected?.description)} className="max-w-md text-neutral-600 dark:text-neutral-400">
                 {selected?.description || t("arena.subtitle", { context })}
               </p>
             </div>

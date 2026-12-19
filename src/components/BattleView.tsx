@@ -77,7 +77,7 @@ const ResponseCard = ({
   const [expanded, setExpanded] = useState(false);
   const hasVisibleOutput = output !== null && output.trim().length > 0;
   const noted = { label, side, version, notes, writing, segmented: passage !== undefined };
-  const script = output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : "";
+  const script = output && TIBETAN.test(output) ? "font-bo leading-loose" : "";
   return (
     <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
       <div className="flex items-center justify-between px-5 pt-4 pb-2">

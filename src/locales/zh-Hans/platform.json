@@ -26,15 +26,15 @@
     "comparisonsCompleted": "已完成 {{completed, number}} / {{total, number}} 次比较",
     "search": "搜索",
     "clear": "清除",
-    "go": "前往",
     "download": "下载",
-    "details": "详情",
     "source": "来源",
     "skill": "技能",
     "setup": "配置",
     "public": "公开",
     "assignedReviewers": "指定评审员",
-    "teamResults": "团队结果"
+    "teamResults": "团队结果",
+    "details": "详情",
+    "go": "前往"
   },
   "methods": {
     "human": "人工投票",
@@ -155,13 +155,9 @@
     "scored": "评分于",
     "evaluated": "评估于",
     "dateNotRecorded": "未记录评估日期",
-    "notEvaluatedYet": "尚未评估",
     "noCompletedResults": "尚无已完成的结果",
     "votingClosed": "投票已结束。",
-    "votingRequirement": "投票要求：",
     "provisional": "结果为暂定。",
-    "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
-    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
     "models_one": "{{count, number}} 个模型",
     "models_other": "{{count, number}} 个模型",
     "submissions_one": "{{count, number}} 个提交",
@@ -170,7 +166,11 @@
     "votes_other": "{{count, number}} 票",
     "comparisons_one": "{{count, number}} 次比较",
     "comparisons_other": "{{count, number}} 次比较",
-    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较"
+    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较",
+    "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "notEvaluatedYet": "尚未评估",
+    "votingRequirement": "投票要求："
   },
   "ranking": {
     "topPerforming": "表现最佳",
@@ -245,7 +245,6 @@
     "bringQuestion": "自带问题",
     "referenceDataset": "参考数据集",
     "noExamples": "暂无示例",
-    "suggestExample": "建议一个示例",
     "searchLabel": "搜索评估",
     "taskFilter": "按任务筛选评估",
     "selected": "所选评估",
@@ -255,7 +254,8 @@
     "emptyTitle_human": "没有匹配的人工投票评估",
     "emptyTitle_ai": "没有匹配的 AI 投票评估",
     "emptyTitle_script": "没有匹配的脚本评分评估",
-    "emptyDescription": "请尝试其他任务或语言。"
+    "emptyDescription": "请尝试其他任务或语言。",
+    "suggestExample": "建议一个示例"
   },
   "leaderboards": {
     "title": "排行榜",
@@ -402,5 +402,13 @@
     "aiUnavailable": "无法提供 AI 运行的详细设置。",
     "integrity": "基准完整性",
     "integrityText": "访问控制可以抑制批量采集，但无法完全阻止这些输入被用于 AI 训练。"
+  },
+  "sourceDetails": {
+    "fields": {}
+  },
+  "questionDetails": {
+    "fields": {},
+    "types": {},
+    "difficulties": {}
   }
 }

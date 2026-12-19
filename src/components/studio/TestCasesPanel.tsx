@@ -12,6 +12,7 @@ import { Field, FormFeedback, SelectedFile, SubmitButton } from "./FormUI";
 import { caseKind, formStyles, formatDate } from "./formUtils";
 import { PassageList } from "./PassageInputs";
 import { readPassages, type Passage } from "./passages";
+import { scriptLang } from "../../lib/script";
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -437,7 +438,7 @@ export default function TestCasesPanel({
                             key={testCase.id}
                             className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800"
                           >
-                            <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                            <p lang={scriptLang(testCase.input)} className="whitespace-pre-wrap break-words text-sm leading-6">
                               {testCase.input}
                             </p>
                             {testCase.reference != null && (

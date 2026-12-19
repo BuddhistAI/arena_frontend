@@ -29,7 +29,7 @@ export function BilingualQuestion({ uploaded, english, tibetan }: { uploaded: st
   return <dl className="space-y-3">
     {versions.map(({ code, label, text }) => <div key={code}>
       <dt className={languageLabel}>{label}</dt>
-      <dd lang={code} className={`mt-1 whitespace-pre-wrap font-medium [overflow-wrap:anywhere] ${code === "bo" ? "font-bo text-lg leading-loose" : ""}`}>{text}</dd>
+      <dd lang={code} className={`mt-1 whitespace-pre-wrap font-medium [overflow-wrap:anywhere] ${code === "bo" ? "font-bo leading-loose" : ""}`}>{text}</dd>
     </div>)}
   </dl>;
 }

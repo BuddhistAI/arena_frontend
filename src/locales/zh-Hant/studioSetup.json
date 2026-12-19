@@ -137,7 +137,8 @@
       "tooManyTags": "背景標籤最多選擇 {{max}} 個。",
       "oneParticipant": "請再新增一個參賽者，或移除該模型以儲存空白草稿。",
       "duplicateParticipants": "每個參賽者需要使用不同的模型或技能。"
-    }
+    },
+    "source": {}
   },
   "judging": {
     "models": "AI 投票的評審模型",
@@ -520,6 +521,8 @@
       "noReference": "此評估要求每一項都有參考答案。",
       "invalidJson": "參考答案不是有效的 JSON。請更正，或改選純文字。",
       "fileTooLarge": "請使用不超過 2 MB 的檔案。"
-    }
-  }
+    },
+    "details": {}
+  },
+  "terms": {}
 }

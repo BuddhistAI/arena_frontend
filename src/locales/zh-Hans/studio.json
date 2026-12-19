@@ -317,10 +317,10 @@
     },
     "inHouseAccess": "内部预算权限",
     "confirmChange": "确认权限更改",
-    "confirm": "确认",
     "previous": "上一页",
     "next": "下一页",
-    "range": "第 {{from}}–{{to}} 个，共 {{total}} 个"
+    "range": "第 {{from}}–{{to}} 个，共 {{total}} 个",
+    "confirm": "确认"
   },
   "team": {
     "title": "指定评审员",
@@ -447,5 +447,6 @@
       "stopped": "语音识别已停止。请重试。",
       "couldNotStart": "无法启动语音识别。请重试。"
     }
-  }
+  },
+  "terms": {}
 }

@@ -105,6 +105,20 @@
   --color-stone-50: var(--color-neutral-50); --color-stone-100: var(--color-neutral-100); --color-stone-200: var(--color-neutral-200); --color-stone-300: var(--color-neutral-300); --color-stone-400: var(--color-neutral-400); --color-stone-500: var(--color-neutral-500); --color-stone-600: var(--color-neutral-600); --color-stone-700: var(--color-neutral-700); --color-stone-800: var(--color-neutral-800); --color-stone-900: var(--color-neutral-900); --color-stone-950: var(--color-neutral-950);
 }
 
+/* Tibetan characters in any text, the UI's own strings and challenge
+   content alike, in Noto Serif Tibetan scaled up: at the same font size a
+   Tibetan glyph reads much smaller than a Latin one. Only Tibetan code points
+   use this face, so it can sit in every font stack. Self-hosted (OFL). */
+@font-face {
+  font-family: "BuddhistAI Tibetan";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/noto-serif-tibetan/files/noto-serif-tibetan-tibetan-400-normal.woff2") format("woff2");
+  unicode-range: U+0F00-0FFF, U+25CC;
+  size-adjust: 125%;
+}
+
 @font-face {
   font-family: monlam-2;
   src: url('/font/MonlamUniOuChan2.ttf') format('truetype');
@@ -187,12 +201,13 @@
 
   /* Fonts: Bricolage Grotesque for headings and big numbers, Inter for text,
      JetBrains Mono for commands and IDs, Noto Serif Tibetan for Tibetan.
-     Loaded from Google Fonts in index.html. */
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+     Loaded from Google Fonts in index.html, but for Tibetan: see
+     "BuddhistAI Tibetan" above. */
+  --font-display: "Bricolage Grotesque", "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
+  --font-sans: Inter, "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --font-bo: "Noto Serif Tibetan", "Microsoft Himalaya", serif;
+  --font-bo: "BuddhistAI Tibetan", Inter, "Microsoft Himalaya", sans-serif;
   --font-monlam: monlam, sans-serif;
   --font-monlam-2: monlam-2, sans-serif;
   --radius: 10px;
@@ -332,6 +347,9 @@ body {
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .font-display { font-family: var(--font-display); }
 [lang="bo"], .font-bo { font-family: var(--font-bo); }
+/* Typed Tibetan content (lib/script.ts): room for stacked letters. Not the
+   page itself in the Tibetan UI, whose short labels keep their spacing. */
+[lang="bo"]:not(html) { line-height: 1.9; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--lapis); outline-offset: 2px;
 }

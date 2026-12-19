@@ -14,6 +14,7 @@ import { BilingualQuestion, TranslationStatus, VotedAnswers, type Translation, t
 import { QueryErrorBoundary } from "../QueryErrorBoundary";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink } from "./platformUtils";
+import { scriptLang } from "../../lib/script";
 
 type Case = {
   id: string; input: unknown; topic?: string | null; source_title?: string | null;
@@ -269,7 +270,7 @@ export default function EvaluationEvidence({evaluation,method,runId,tab}: {evalu
       {evaluation.status === "published" && <Link className={s.textButton} to={evaluationLink("/studio",evaluation.id,{action:"contribute"})}>{t("platform.evidence.suggestCorrection")}</Link>}
     </section> : <section className={`${s.card} space-y-4 p-5`}>
       <h2 className="text-xl font-semibold">{t("platform.evidence.methodology")}</h2>
-      <p className="text-sm">{evaluation.description}</p>
+      <p lang={scriptLang(evaluation.description)} className="text-sm">{evaluation.description}</p>
       <dl className="grid gap-4 text-sm sm:grid-cols-2">
         <div><dt className={s.muted}>{t("platform.shared.datasetVersion")}</dt><dd>{data.dataset_version ?? t("platform.shared.notRecorded")}</dd></div>
         <div><dt className={s.muted}>{label}</dt><dd>{data.case_count}</dd></div>
