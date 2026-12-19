@@ -406,7 +406,7 @@ function ExamPapers() {
 export default function TestSets() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
+    <div className="page-frame mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
       <SmartLink to="/resources" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">
         <ArrowLeft className="size-4" aria-hidden />
         {t("testSets.back")}
@@ -415,7 +415,7 @@ export default function TestSets() {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">{t("testSets.title")}</h1>
         <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("testSets.intro")}</p>
       </header>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="sharp-grid grid-cols-2 lg:grid-cols-4">
         <Stat value={TEST_SETS.length} label={t("testSets.stats.sets")} />
         <Stat value={EXAM_PAPERS.length} label={t("testSets.stats.papers")} />
         <Stat value={LINEAGES.length} label={t("testSets.stats.lineages")} />

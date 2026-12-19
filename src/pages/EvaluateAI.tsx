@@ -154,12 +154,9 @@ function EvaluationCard({
     !(method === "ai" && !evaluation.can_manage);
   return (
     <article
-      className={`flex flex-col rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
+      className={`flex flex-col p-5 ${selected ? "ring-2 ring-inset ring-primary-500 dark:ring-primary-400" : ""}`}
     >
-      <h2 lang={scriptLang(evaluation.name)} className="line-clamp-2 break-words text-base font-semibold leading-snug text-neutral-950 dark:text-neutral-50">
-        {evaluation.name}
-      </h2>
-      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+      <p className="sharp-label mb-2 flex flex-wrap items-center gap-x-1.5 text-neutral-500 dark:text-neutral-400">
         <span>{taskLabel(evaluation.task, evaluation.task_names)}</span>
         {(evaluation.input_language || evaluation.output_language) && <span>· {languageSummary(evaluation)}</span>}
         {team && evaluation.status === "published" && (
@@ -169,6 +166,9 @@ function EvaluationCard({
           </span>
         )}
       </p>
+      <h2 lang={scriptLang(evaluation.name)} className="line-clamp-2 break-words text-base font-semibold leading-snug text-neutral-950 dark:text-neutral-50">
+        {evaluation.name}
+      </h2>
       {evaluation.description && (
         <p lang={scriptLang(evaluation.description)} title={evaluation.description}
           className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -237,7 +237,7 @@ function ContinueVoting() {
       <h2 id="continue-voting" className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
         {t("platform.evaluate.continueVoting")}
       </h2>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="sharp-grid sm:grid-cols-2">
         {items.map((evaluation) => (
           <li key={evaluation.id}
             className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50/60 px-4 py-3 dark:border-primary-900 dark:bg-primary-950/30">
@@ -455,7 +455,7 @@ export default function EvaluateAI() {
         {evaluations.items.length ? (
           <>
             <div
-              className={`grid gap-3 transition-opacity sm:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
+              className={`sharp-grid transition-opacity sm:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
               aria-busy={evaluations.changing}
             >
               {evaluations.items.map((evaluation) => (

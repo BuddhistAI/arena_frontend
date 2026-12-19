@@ -61,7 +61,7 @@ const ArenaChallengeGrid = ({ arenaChallenges, onStart, renderAction }: ArenaCha
   const { t } = useTranslation();
 
   return (
-    <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <ul className="sharp-grid grid-cols-1 md:grid-cols-2">
       {arenaChallenges.map((arenaChallenge, index) => {
         const tint = TINTS[index % TINTS.length];
         const live = arenaChallenge.status === "live";

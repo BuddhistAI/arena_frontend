@@ -104,12 +104,16 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
           {onToggle && <SidebarToggle open={expanded} logo={!expanded} toggle={onToggle} className="hidden lg:block" />}
         </div>
         {(expanded || !onToggle) && (
-          <Link to="/find" onClick={onCloseMobileMenu} className="block w-full px-4 py-2" aria-label={t("ui.sidebar.home")}>
-            <img src="/logo.png" alt="" width="400" height="400" className="h-auto max-h-[26dvh] w-full object-contain dark:invert" />
+          <Link to="/find" onClick={onCloseMobileMenu} className="mx-auto block w-fit px-4 pt-3 pb-2" aria-label={t("ui.sidebar.home")}>
+            <img src="/logo.png" alt="" width="400" height="400" className="h-auto max-h-[14dvh] w-28 object-contain dark:invert" />
           </Link>
         )}
       </div>
-      <div className={`flex-1 overflow-y-auto ${expanded ? "px-4" : "px-1"}`}>
+      {/* Everything under the logo scrolls as one, so on a short screen or with
+          the account menu open no part is squeezed into a scroll area of its
+          own. The logo row stays outside: its tooltip reaches past the panel. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div className={`flex-1 ${expanded ? "px-4" : "px-1"}`}>
         <nav aria-label={t("ui.sidebar.mainNavigation")} className="space-y-1">
           {primaryNavigation.map(({ label, path, icon: Icon, matches }) => (
             <Link key={path} to={path} onClick={onCloseMobileMenu} className={linkClass(matches(pathname))} aria-current={matches(pathname) ? "page" : undefined} title={expanded ? undefined : t(label)}>
@@ -146,6 +150,7 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
             </div>
           </details> : <button type="button" disabled={isLoading} onClick={() => loginWithRedirect({ appState: { returnTo: `${window.location.pathname}${window.location.search}` } })} className={`flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60 ${expanded ? "px-4 py-2.5 text-sm font-medium" : "p-3"}`} aria-label={t("sidebar.signIn")}><User size={17} />{expanded && (isLoading ? t("common.loading") : t("sidebar.signIn"))}</button>}
         </div>
+      </div>
       </div>
     </aside>
   );

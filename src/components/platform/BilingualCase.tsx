@@ -80,7 +80,7 @@ export function VotedAnswers({ battles, count, segmented }: { battles: VotedBatt
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       {battles.length > 1 ? <label className="flex items-center gap-2 text-sm">{t("platform.bilingual.vote")}
-        <select className={`${s.input} !w-auto !py-1.5 !text-sm`} value={index} onChange={event => setIndex(Number(event.target.value))}>
+        <select className={`${s.input} !w-auto !min-h-9 !text-sm`} value={index} onChange={event => setIndex(Number(event.target.value))}>
           {battles.map((item, i) => <option key={item.id} value={i}>{t("platform.bilingual.voteOption", { index: i + 1, total: battles.length, a: item.a.name, b: item.b.name })}</option>)}
         </select>
       </label> : <p className="text-sm font-medium">{t("platform.bilingual.oneVote")}</p>}

@@ -209,7 +209,7 @@ export function AllEvaluationsOverview({
       ) : ranked.length > 0 ? (
         <div>
           <div
-            className={`grid items-start gap-4 transition-opacity md:grid-cols-2 ${rankings.changing ? "opacity-50" : ""}`}
+            className={`sharp-grid transition-opacity md:grid-cols-2 ${rankings.changing ? "opacity-50" : ""}`}
             aria-busy={rankings.changing}
           >
             {ranked.map((evaluation) => evaluation.top_performing && (
@@ -382,7 +382,7 @@ export function EvaluationMethodsOverview({ evaluation }: { evaluation: Evaluati
   return (
     <div className="space-y-4">
       <p className={s.muted}>{t("platform.leaderboards.separateMethods")}</p>
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="sharp-grid md:grid-cols-2">
         {entries.map(({ method, query }) => (
           <MethodPreview key={method} evaluation={evaluation} method={method} query={query} />
         ))}

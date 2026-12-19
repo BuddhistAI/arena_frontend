@@ -109,7 +109,7 @@ export function SmartLink({
 
 export function HeroPage({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 text-neutral-900 sm:px-6 lg:px-8 lg:pt-10 dark:text-neutral-100">
+    <div className="page-frame mx-auto w-full max-w-5xl px-4 pb-16 pt-6 text-neutral-900 sm:px-6 lg:px-8 lg:pt-10 dark:text-neutral-100">
       {children}
     </div>
   );

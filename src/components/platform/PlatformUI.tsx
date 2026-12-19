@@ -36,7 +36,7 @@ export function PlatformPage({
 }) {
   return (
     <div
-      className={`mx-auto w-full max-w-6xl px-4 pt-3 pb-8 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100 ${className}`}
+      className={`page-frame mx-auto w-full max-w-6xl px-4 pt-3 pb-8 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100 ${className}`}
     >
       {children}
     </div>

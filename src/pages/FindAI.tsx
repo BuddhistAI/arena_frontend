@@ -59,8 +59,12 @@ function EvaluationCard({ evaluation }: { evaluation: Evaluation }) {
   return (
     <article
       aria-labelledby={titleId}
-      className="group relative flex flex-col rounded-xl border border-neutral-200 bg-white p-4 shadow-sm transition-colors focus-within:ring-2 focus-within:ring-primary-500 hover:border-primary-400 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-primary-500"
+      className="group relative flex flex-col p-5 transition-colors focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary-500 hover:bg-neutral-50 dark:hover:bg-neutral-800"
     >
+      <p className="sharp-label mb-2 text-neutral-500 dark:text-neutral-400">
+        {taskLabel(evaluation.task, evaluation.task_names)}
+        {(evaluation.input_language || evaluation.output_language) && <> · {languageSummary(evaluation)}</>}
+      </p>
       <h2 id={titleId} lang={scriptLang(evaluation.name)}
         className="line-clamp-2 break-words text-base font-semibold leading-snug text-neutral-950 dark:text-neutral-50">
         {/* The link covers the card, so the whole card opens the ranking. */}
@@ -68,10 +72,6 @@ function EvaluationCard({ evaluation }: { evaluation: Evaluation }) {
           {evaluation.name}
         </Link>
       </h2>
-      <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-        {taskLabel(evaluation.task, evaluation.task_names)}
-        {(evaluation.input_language || evaluation.output_language) && <> · {languageSummary(evaluation)}</>}
-      </p>
       {best && score ? (
         <div className="mt-3">
           <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-neutral-900 dark:text-neutral-100">
@@ -262,7 +262,7 @@ export default function FindAI() {
         {items.length ? (
           <>
             <div
-              className={`grid gap-3 sm:grid-cols-2 xl:grid-cols-3 transition-opacity ${rankings.changing ? "opacity-50" : ""}`}
+              className={`sharp-grid sm:grid-cols-2 xl:grid-cols-3 transition-opacity ${rankings.changing ? "opacity-50" : ""}`}
               aria-busy={rankings.changing}
             >
               {items.map((evaluation) => (
