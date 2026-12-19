@@ -171,9 +171,9 @@
     "comparisons_one": "{{count, number}} 次比较",
     "comparisons_other": "{{count, number}} 次比较",
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较",
-    "votingRequirement": "投票要求：",
-    "notEvaluatedYet": "尚未评估",
     "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "notEvaluatedYet": "尚未评估",
+    "votingRequirement": "投票要求：",
     "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。"
   },
   "ranking": {

@@ -171,9 +171,9 @@
     "comparisons_one": "{{count, number}} comparison",
     "comparisons_other": "{{count, number}} comparisons",
     "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons",
-    "votingRequirement": "Voting requirement.",
-    "notEvaluatedYet": "Not evaluated yet",
     "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
+    "notEvaluatedYet": "Not evaluated yet",
+    "votingRequirement": "Voting requirement.",
     "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}."
   },
   "ranking": {

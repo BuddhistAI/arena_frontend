@@ -9,7 +9,6 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import {
   Settings as SettingsIcon,
   User,
-  Bell,
   Shield,
   Save,
   LogOut,
@@ -105,9 +104,6 @@ const Settings = () => {
   const { user, logout } = useAuth0();
   const { data: currentUserResponse } = useCurrentUser();
   const username = currentUserResponse?.data?.username;
-  const [emailNotifications, setEmailNotifications] = useState(false);
-  const [weeklyDigest, setWeeklyDigest] = useState(false);
-  const [newChallengeAlerts, setNewChallengeAlerts] = useState(false);
 
   const handleLogout = () => {
     logout({
@@ -181,83 +177,6 @@ const Settings = () => {
                   </div>
                 </div>
 
-              </div>
-            </div>
-
-            {/* Notification Settings */}
-            <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-sm border border-neutral-200 dark:border-neutral-600">
-              <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-600">
-                <h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 flex items-center">
-                  <Bell className="w-5 h-5 mr-2" />
-                  {t("pages.settings.notificationsSection")}
-                </h2>
-              </div>
-              <div className="p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label
-                      htmlFor="emailNotifications"
-                      className="text-sm font-medium text-neutral-700 dark:text-neutral-100 "
-                    >
-                      {t("pages.settings.emailNotifications")}
-                    </label>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {t("pages.settings.emailNotificationsHint")}
-                    </p>
-                  </div>
-                  <input
-                    id="emailNotifications"
-                    type="checkbox"
-                    disabled
-                    checked={emailNotifications}
-                    onChange={(e) => setEmailNotifications(e.target.checked)}
-                    className="h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 border-neutral-300 dark:border-neutral-600 rounded"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label
-                      htmlFor="weeklyDigest"
-                      className="text-sm font-medium text-neutral-700 dark:text-neutral-100"
-                    >
-                      {t("pages.settings.weeklyDigest")}
-                    </label>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {t("pages.settings.weeklyDigestHint")}
-                    </p>
-                  </div>
-                  <input
-                    id="weeklyDigest"
-                    disabled
-                    type="checkbox"
-                    checked={weeklyDigest}
-                    onChange={(e) => setWeeklyDigest(e.target.checked)}
-                    className="h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 border-neutral-300 dark:border-neutral-600 rounded"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label
-                      htmlFor="newChallengeAlerts"
-                      className="text-sm font-medium text-neutral-700 dark:text-neutral-100"
-                    >
-                      {t("pages.settings.newChallengeAlerts")}
-                    </label>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {t("pages.settings.newChallengeAlertsHint")}
-                    </p>
-                  </div>
-                  <input
-                    id="newChallengeAlerts"
-                    type="checkbox"
-                    disabled
-                    checked={newChallengeAlerts}
-                    onChange={(e) => setNewChallengeAlerts(e.target.checked)}
-                    className="h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 border-neutral-300 dark:border-neutral-600 rounded"
-                  />
-                </div>
               </div>
             </div>
 

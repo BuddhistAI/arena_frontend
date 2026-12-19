@@ -45,7 +45,7 @@
     "accountStatus": "账号状态",
     "verified": "已验证",
     "unverified": "未验证",
-    "activitySummary": "活动概览",
+    "activitySummary": "你的活动",
     "photo": {
       "add": "添加照片",
       "change": "更换照片",
@@ -54,9 +54,15 @@
       "wrongType": "请使用 JPEG、PNG 或 WebP 图片。",
       "tooLarge": "请使用不超过 5 MB 的图片。"
     },
-    "activity": {},
-    "challengesParticipated": "参与的挑战",
-    "bestRanking": "最佳排名"
+    "activity": {
+      "loading": "正在加载你的活动…",
+      "failed": "无法加载你的活动。",
+      "retry": "重试",
+      "votes": "已投票数",
+      "challengesVotedIn": "参与投票的挑战",
+      "questionsAccepted": "被采纳的问题",
+      "evaluationsCreated": "你创建的评测"
+    }
   },
   "settings": {
     "subtitle": "管理你的账号偏好和设置。",
@@ -65,14 +71,7 @@
     "displayNamePlaceholder": "你的显示名称",
     "emailAddress": "电子邮箱地址",
     "securitySection": "账号安全",
-    "signOutHint": "在此设备上退出你的账号",
-    "notificationsSection": "通知偏好（即将推出）",
-    "weeklyDigestHint": "每周接收新挑战和排行榜更新的摘要",
-    "newChallengeAlertsHint": "有新挑战发布时通知我",
-    "emailNotifications": "邮件通知",
-    "weeklyDigest": "每周摘要",
-    "newChallengeAlerts": "新挑战提醒",
-    "emailNotificationsHint": "接收有关你的提交和排名的通知"
+    "signOutHint": "在此设备上退出你的账号"
   },
   "mySubmissions": {
     "unknownChallenge": "未知挑战",

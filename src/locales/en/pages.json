@@ -38,14 +38,14 @@
     "avatarAlt": "User avatar",
     "defaultName": "User",
     "joinedOn": "Joined {{date}}",
-    "joinedRecently": "Joined Recently",
+    "joinedRecently": "Joined recently",
     "basicInfo": "Basic Information",
     "fullName": "Full Name",
     "notProvided": "Not provided",
     "accountStatus": "Account Status",
     "verified": "Verified",
     "unverified": "Unverified",
-    "activitySummary": "Activity Summary",
+    "activitySummary": "Your activity",
     "photo": {
       "add": "Add photo",
       "change": "Change photo",
@@ -54,9 +54,15 @@
       "wrongType": "Use a JPEG, PNG or WebP image.",
       "tooLarge": "Use an image of at most 5 MB."
     },
-    "activity": {},
-    "challengesParticipated": "Challenges Participated",
-    "bestRanking": "Best Ranking"
+    "activity": {
+      "loading": "Loading your activity…",
+      "failed": "Your activity could not be loaded.",
+      "retry": "Try again",
+      "votes": "Votes cast",
+      "challengesVotedIn": "Challenges you voted in",
+      "questionsAccepted": "Your questions accepted",
+      "evaluationsCreated": "Evaluations you set up"
+    }
   },
   "settings": {
     "subtitle": "Manage your account preferences and settings.",
@@ -65,14 +71,7 @@
     "displayNamePlaceholder": "Your display name",
     "emailAddress": "Email Address",
     "securitySection": "Account Security",
-    "signOutHint": "Sign out of your account on this device",
-    "notificationsSection": "Notification Preferences (Coming soon)",
-    "weeklyDigestHint": "Get a weekly summary of new challenges and leaderboard updates",
-    "newChallengeAlertsHint": "Be notified when new challenges are published",
-    "emailNotifications": "Email Notifications",
-    "weeklyDigest": "Weekly Digest",
-    "newChallengeAlerts": "New Challenge Alerts",
-    "emailNotificationsHint": "Receive notifications about your submissions and rankings"
+    "signOutHint": "Sign out of your account on this device"
   },
   "mySubmissions": {
     "unknownChallenge": "Unknown Challenge",

@@ -12,6 +12,7 @@ export const userKeys = {
   current: () => [...userKeys.all, "current"] as const,
   detail: (id: string) => [...userKeys.all, "detail", id] as const,
   background: (id: string) => [...userKeys.all, "background", id] as const,
+  activity: (id: string) => [...userKeys.all, "activity", id] as const,
 };
 
 // The signed-in user's profile; no data while signed out, so nothing a
@@ -172,5 +173,15 @@ export const useSaveMyBackground = () => {
     onSuccess: (saved) => {
       queryClient.setQueryData(userKeys.background(currentUser?.id ?? "public"), saved);
     },
+  });
+};
+
+// Counts of the signed-in user's own activity.
+export const useMyActivity = () => {
+  const { isAuthenticated, currentUser, isLoading } = useAuth();
+  return useQuery({
+    queryKey: userKeys.activity(currentUser?.id ?? "public"),
+    queryFn: () => userApi.getMyActivity(),
+    enabled: !isLoading && isAuthenticated && Boolean(currentUser?.id),
   });
 };

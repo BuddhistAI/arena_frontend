@@ -171,9 +171,9 @@
     "comparisons_one": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisons_other": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}",
-    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
-    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
     "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
+    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
+    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
     "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།"
   },
   "ranking": {

@@ -12,6 +12,8 @@ export interface User {
   location?: string;
   website?: string;
   joinedDate: string;
+  /** When the account was created on this site, from the server. */
+  created_at?: string;
   lastLoginDate?: string;
   isActive: boolean;
   emailVerified: boolean;
@@ -144,5 +146,11 @@ export interface UserNotification {
   actionUrl?: string;
 }
 
-// Removed UserActivity interface as it's not currently used in the API
-// Can be added back when activity tracking is implemented
+/** Counts of the signed-in user's own activity, for their profile. */
+export interface UserActivity {
+  votes: number;
+  challenges_voted_in: number;
+  /** Their questions accepted into other people's evaluations. */
+  questions_accepted: number;
+  evaluations_created: number;
+}
