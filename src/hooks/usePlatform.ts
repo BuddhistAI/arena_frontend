@@ -136,3 +136,18 @@ export function usePlatformLeaderboard(
     staleTime: 30_000,
   });
 }
+
+/** Open evaluations the signed-in person has voted in, to pick up again. */
+export function useVotedEvaluations(enabled = true) {
+  const viewer = useViewer();
+  return useQuery({
+    queryKey: [...platformKeys.all, viewer.key, "voted"],
+    queryFn: async ({ signal }) => {
+      await viewer.prepare();
+      const page = await platformApi.evaluations({ method: "human", voted: true, limit: 12 }, signal, true);
+      return page.items.filter((evaluation) => evaluation.status === "published" && evaluation.arena_id);
+    },
+    enabled: enabled && viewer.ready && viewer.signedIn,
+    staleTime: 60_000,
+  });
+}

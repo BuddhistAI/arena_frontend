@@ -16,16 +16,12 @@ import {
   Cpu,
   FileUp,
   FlaskConical,
-  Globe2,
   Layers,
-  LoaderCircle,
   LockKeyhole,
   Plus,
   Search,
   Save,
-  Settings2,
   Sparkles,
-  Users,
 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
@@ -49,12 +45,15 @@ import {
   SignInNotice,
 } from "../components/studio/FormUI";
 import { formStyles } from "../components/studio/formUtils";
-import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import TeamPanel from "../components/studio/TeamPanel";
 import AiRunsPanel from "../components/studio/AiRunsPanel";
 import BenchmarkSetup from "../components/studio/BenchmarkSetup";
+import { NextStepPanel } from "../components/studio/NextStepPanel";
+import { EvaluationOverview } from "../components/studio/EvaluationOverview";
+import { nextStep, nextStepLink, nextStepSummary } from "../components/studio/nextStep";
+import { ReadMoreText } from "../components/platform/ReadMoreText";
 import { scriptLang } from "../lib/script";
 
 function StudioOverview() {
@@ -87,26 +86,6 @@ function StudioOverview() {
           </Link>
         }
       />
-      <nav aria-label={t("studio.overview.shortcuts")} className="mb-6 flex flex-wrap gap-2">
-        {isAuthenticated && (
-          <Link to="/studio?action=wallet" className={formStyles.secondary}>
-            <Cpu className="size-4" aria-hidden />
-            {t("studio.overview.wallet")}
-          </Link>
-        )}
-        <Link to="/studio?action=personal" className={formStyles.secondary}>
-          <LockKeyhole className="size-4" aria-hidden />
-          {t("studio.compareMyClaude")}
-        </Link>
-        <Link to="/studio?action=create&source=skill" className={formStyles.secondary}>
-          <Sparkles className="size-4" aria-hidden />
-          {t("studio.overview.testSkill")}
-        </Link>
-        <Link to="/studio?action=contribute" className={formStyles.secondary}>
-          <FileUp className="size-4" aria-hidden />
-          {t("studio.contribute.title")}
-        </Link>
-      </nav>
       {isAuthenticated && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-semibold">{t("studio.overview.yourEvaluations")}</h2>
@@ -156,7 +135,10 @@ function StudioOverview() {
             />
           ) : (
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-900">
-              {items.map((evaluation) => (
+              {items.map((evaluation) => {
+                const step = nextStep(evaluation);
+                const link = nextStepLink(evaluation, step);
+                return (
                 <li
                   key={evaluation.id}
                   className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
@@ -185,30 +167,28 @@ function StudioOverview() {
                             : t("studio.status.draft")}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                      {taskLabel(evaluation.task, evaluation.task_names)} ·{" "}
-                      {languageSummary(evaluation)}
+                    <p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+                      {[
+                        taskLabel(evaluation.task, evaluation.task_names),
+                        languageSummary(evaluation),
+                        evaluation.methods.map(methodLabel).join(" · "),
+                        caseCount(evaluation.task, evaluation.dataset_case_count ?? evaluation.question_count ?? 0),
+                      ].join(" · ")}
                     </p>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-                      <span>
-                        {evaluation.methods.map(methodLabel).join(" · ")}
-                      </span>
-                      <span>
-                        {caseCount(evaluation.task, evaluation.dataset_case_count ?? evaluation.question_count ?? 0)}
-                      </span>
-                    </div>
-                    <EvaluationResultStatus task={evaluation.task} summary={evaluation.result_summary} canViewResults={evaluation.can_view_results} className="mt-3" />
+                    {/* What it needs next, so the list doubles as a to-do list. */}
+                    <p className="mt-2 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+                      {nextStepSummary(step)}
+                    </p>
                   </div>
                   <Link
-                    to={`/studio?evaluation=${encodeURIComponent(evaluation.id)}`}
+                    to={link.to}
                     className={`${formStyles.secondary} shrink-0`}
                   >
-                    {evaluation.status === "draft"
-                      ? t("studio.overview.continueSetup")
-                      : t("studio.manageEvaluation")}
+                    {link.label}
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
           {mine.hasNextPage && (
@@ -225,10 +205,32 @@ function StudioOverview() {
           )}
         </QueryState>
       )}
-      <div className="mt-6 flex flex-wrap gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
-        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
-        <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
-      </div>
+      {/* Creating comes first; everything else Studio does sits down here. */}
+      <nav aria-label={t("studio.overview.shortcuts")} className="mt-8 border-t border-neutral-200 pt-4 dark:border-neutral-700">
+        <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("studio.overview.moreTools")}</h2>
+        <div className="-ml-3 flex flex-wrap gap-x-1 gap-y-1">
+          {isAuthenticated && (
+            <Link to="/studio?action=wallet" className={formStyles.quiet}>
+              <Cpu className="size-4" aria-hidden />
+              {t("studio.overview.wallet")}
+            </Link>
+          )}
+          <Link to="/studio?action=personal" className={formStyles.quiet}>
+            <LockKeyhole className="size-4" aria-hidden />
+            {t("studio.compareMyClaude")}
+          </Link>
+          <Link to="/studio?action=create&source=skill" className={formStyles.quiet}>
+            <Sparkles className="size-4" aria-hidden />
+            {t("studio.overview.testSkill")}
+          </Link>
+          <Link to="/studio?action=contribute" className={formStyles.quiet}>
+            <FileUp className="size-4" aria-hidden />
+            {t("studio.contribute.title")}
+          </Link>
+          <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
+          <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
+        </div>
+      </nav>
       {isAuthenticated && user.data?.data?.role === "admin" && (
         <div className="mt-6 flex flex-wrap gap-2 text-sm">
           <Link to="/admin/arena-challenges" className={formStyles.quiet}>
@@ -380,38 +382,25 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
   const setAction = (nextAction: string) =>
     setParams((current) => {
       const next = new URLSearchParams(current);
-      next.set("action", nextAction);
+      if (nextAction === "overview") next.delete("action");
+      else next.set("action", nextAction);
       next.delete("created");
       return next;
     });
   const evaluation = evaluationQuery.data;
   // Admins manage every evaluation, but only its owner may fund it.
   const owns = Boolean(username) && evaluation?.publisher === username;
+  // A manager lands on the Overview, which says what to do next; the long
+  // setup form waits under Settings.
   const selected = evaluation?.can_manage
-    ? ["contribute", "team", "run"].includes(action)
+    ? ["manage", "contribute", "team", "run"].includes(action)
       ? action
-      : "manage"
+      : "overview"
     : action === "run" && evaluation?.can_view_results
       ? "run"
       : "contribute";
-  const publicationNeeds = evaluation
-    ? [
-        ...(evaluation.methods.length !== 1 ? [t("studio.workspace.needs.oneMethod")] : []),
-        ...((evaluation.methods.includes("human") ||
-          evaluation.methods.includes("ai")) &&
-        (((evaluation.methods.includes("ai") ? evaluation.model_ids : evaluation.configurations ?? evaluation.model_ids)?.length || 0) < 2 ||
-          (!evaluation.prompt && !evaluation.skill_url))
-          ? [t("studio.workspace.needs.participants")]
-          : []),
-        ...(evaluation.methods.includes("ai") &&
-        (!evaluation.judge_model_ids?.length || !evaluation.rubric)
-          ? [t("studio.workspace.needs.judges")]
-          : []),
-        ...(evaluation.methods.includes("script") && !evaluation.benchmark_id
-          ? [evaluation.scorer ? t("studio.workspace.needs.scoringFiles") : t("studio.workspace.needs.scorer")]
-          : []),
-      ]
-    : [];
+  const step = evaluation ? nextStep(evaluation) : null;
+  const caseTotal = evaluation ? evaluation.dataset_case_count ?? evaluation.question_count : null;
   return (
     <>
       <BackToStudio />
@@ -424,10 +413,6 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
           <>
             <PageHeading
               title={`${evaluation.name}${(evaluation.revision || 1) > 1 ? ` · v${evaluation.revision}` : ""}`}
-              description={
-                evaluation.description ||
-                `${taskLabel(evaluation.task, evaluation.task_names)} · ${languageSummary(evaluation)}`
-              }
               action={
                 evaluation.can_manage && setupDirty ? (
                   <div className="flex flex-wrap gap-2">
@@ -451,26 +436,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                       {t("common.cancel")}
                     </button>
                   </div>
-                ) : evaluation.can_manage && evaluation.status === "draft" ? (
-                  <button
-                    type="button"
-                    onClick={() => publish.mutate()}
-                    disabled={publish.isPending || publicationNeeds.length > 0}
-                    className={formStyles.primary}
-                  >
-                    {publish.isPending ? (
-                      <LoaderCircle
-                        className="size-4 animate-spin"
-                        aria-hidden
-                      />
-                    ) : evaluation.participant_access === "team" ? (
-                      <LockKeyhole className="size-4" aria-hidden />
-                    ) : (
-                      <Globe2 className="size-4" aria-hidden />
-                    )}
-                    {t("studio.workspace.publish")}
-                  </button>
-                ) : evaluation.status === "published" ? (
+                ) : !evaluation.can_manage && evaluation.status === "published" ? (
                   <Link
                     to={`/evaluate?evaluation=${encodeURIComponent(evaluation.id)}&method=${evaluation.methods[0]}`}
                     className={formStyles.secondary}
@@ -480,46 +446,33 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 ) : undefined
               }
             />
-            <div className="mb-5 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {evaluation.status === "draft"
+            {/* One quiet line instead of a row of badges. */}
+            <p className="-mt-3 mb-2 text-sm text-neutral-500 dark:text-neutral-400">
+              {[
+                evaluation.status === "draft"
                   ? t("studio.status.draft")
                   : evaluation.status === "published"
                     ? t("studio.status.published")
-                    : t("studio.status.archived")}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {evaluation.participant_access === "team" ? (
-                  <LockKeyhole className="size-3" aria-hidden />
-                ) : (
-                  <Users className="size-3" aria-hidden />
-                )}
-                {evaluation.participant_access === "team"
+                    : t("studio.status.archived"),
+                evaluation.participant_access === "team"
                   ? t("studio.workspace.access.team")
-                  : evaluation.methods.includes("human") ? t("studio.workspace.access.openVoting") : t("studio.workspace.access.open")}
-              </span>
-              <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {evaluation.status === "draft" ? t("studio.workspace.visibility.whenPublished") : evaluation.result_visibility === "public" ? t("studio.workspace.visibility.public") : t("studio.workspace.visibility.private")}
-              </span>
-            </div>
+                  : evaluation.methods.includes("human") ? t("studio.workspace.access.openVoting") : t("studio.workspace.access.open"),
+                evaluation.status === "draft"
+                  ? t("studio.workspace.visibility.whenPublished")
+                  : evaluation.result_visibility === "public" ? t("studio.workspace.visibility.public") : t("studio.workspace.visibility.private"),
+                `${taskLabel(evaluation.task, evaluation.task_names)} · ${languageSummary(evaluation)}`,
+              ].join(" · ")}
+            </p>
+            {/* Two lines are enough to recognise it; the rest is under Overview. */}
+            {evaluation.description && (
+              <ReadMoreText text={evaluation.description} className="mb-5 max-w-3xl" />
+            )}
             {params.get("created") === "1" && (
               <div className="mb-5">
                 <FormFeedback success={t("studio.workspace.draftSaved")} />
               </div>
             )}
-            {evaluation.can_manage &&
-              evaluation.status === "draft" &&
-              publicationNeeds.length > 0 && (
-                <div className="mb-5 rounded-xl border border-primary-200 bg-primary-50 p-4 text-sm leading-6 text-primary-800 dark:border-primary-900 dark:bg-primary-950/30 dark:text-primary-200">
-                  <p className="font-medium">{t("studio.workspace.beforePublishing")}</p>
-                  <ul className="mt-1 list-inside list-disc">
-                    {publicationNeeds.map((need) => (
-                      <li key={need}>{need}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            <div className="mb-5">
+            <div className="mb-5 empty:hidden">
               <FormFeedback
                 error={publish.error}
                 success={
@@ -529,6 +482,16 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 }
               />
             </div>
+            {evaluation.can_manage && step && (
+              <NextStepPanel
+                evaluation={evaluation}
+                step={step}
+                onTab={setAction}
+                onPublish={() => publish.mutate()}
+                publishing={publish.isPending}
+                disabled={setupDirty}
+              />
+            )}
             {setupDirty && (
               <p
                 role="status"
@@ -539,16 +502,20 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
             )}
             {evaluation.can_manage && (
               <nav
-                className="mb-6 flex flex-wrap gap-2 border-b border-neutral-200 pb-4 dark:border-neutral-700"
+                className="mb-6 flex gap-1 overflow-x-auto border-b border-neutral-200 dark:border-neutral-700"
                 aria-label={t("studio.manageEvaluation")}
               >
                 {[
-                  { action: "manage", title: t("studio.workspace.tabs.setup"), icon: Settings2 },
-                  { action: "contribute", title: caseLabel(evaluation), icon: FileUp },
-                  { action: "team", title: t("studio.workspace.tabs.reviewers"), icon: Users },
+                  { action: "overview", title: t("studio.workspace.tabs.overview") },
+                  {
+                    action: "contribute",
+                    title: caseTotal ? `${caseLabel(evaluation)} (${caseTotal})` : caseLabel(evaluation),
+                  },
+                  { action: "team", title: t("studio.workspace.tabs.reviewers") },
                   ...(evaluation.methods.includes("ai")
-                    ? [{ action: "run", title: t("studio.workspace.tabs.aiRuns"), icon: Cpu }]
+                    ? [{ action: "run", title: t("studio.workspace.tabs.aiRuns") }]
                     : []),
+                  { action: "manage", title: t("studio.workspace.tabs.settings") },
                 ].map((tab) => (
                   <button
                     key={tab.action}
@@ -556,21 +523,22 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                     aria-current={selected === tab.action ? "page" : undefined}
                     onClick={() => setAction(tab.action)}
                     disabled={setupDirty && selected !== tab.action}
-                    className={
+                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-50 ${
                       selected === tab.action
-                        ? formStyles.primary
-                        : formStyles.secondary
-                    }
+                        ? "border-primary-600 font-semibold text-neutral-950 dark:border-primary-400 dark:text-neutral-50"
+                        : "border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                    }`}
                   >
-                    <tab.icon className="size-4" aria-hidden />
                     {tab.title}
                   </button>
                 ))}
               </nav>
             )}
+            {selected === "overview" && evaluation.can_manage && (
+              <EvaluationOverview evaluation={evaluation} />
+            )}
             {selected === "manage" && evaluation.can_manage && (
               <div className="space-y-6">
-                {owns && <EvaluationFunding id={evaluation.id}/>}
                 <EvaluationSetupForm
                   key={`${evaluation.id}-${setupRevision}`}
                   evaluation={evaluation}
@@ -583,25 +551,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   <><BenchmarkSetup evaluation={evaluation} setupDirty={setupDirty} onSaved={save} />
                   {evaluation.status==="published" && evaluation.benchmark_id && <GeneratePredictions id={evaluation.id}/>}</>
                 )}
-                {evaluation.status === "published" && (
-                  <div className="flex flex-wrap gap-3">
-                    {evaluation.arena_id &&
-                      evaluation.methods.includes("human") && (
-                        <Link
-                          to={`/arena?arena=${evaluation.arena_id}`}
-                          className={formStyles.secondary}
-                        >
-                          {t("studio.workspace.openBattles")}
-                        </Link>
-                      )}
-                    <Link
-                      to={`/leaderboards?evaluation=${encodeURIComponent(evaluation.id)}&method=${evaluation.methods[0]}`}
-                      className={formStyles.secondary}
-                    >
-                      {t("studio.workspace.viewLeaderboard")}
-                    </Link>
-                  </div>
-                )}
+                {/* Rarely changed: under the setup, not in the way of it. */}
+                {owns && <EvaluationFunding id={evaluation.id}/>}
               </div>
             )}
             {selected === "contribute" && (

@@ -196,6 +196,8 @@ export interface EvaluationFilters {
   task?: string;
   method?: EvaluationMethod;
   mine?: boolean;
+  /** Only evaluations the signed-in person has voted in. */
+  voted?: boolean;
   ranked_only?: boolean;
   /** Only evaluations without a ranking the viewer may see. */
   unranked_only?: boolean;

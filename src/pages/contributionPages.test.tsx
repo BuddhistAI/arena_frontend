@@ -187,9 +187,9 @@ describe("Studio", () => {
     await user.click(screen.getByRole("button", { name: "Save draft" }));
 
     expect(await screen.findByText(/Draft saved. Review your setup/)).toBeVisible();
-    await user.click(await screen.findByRole("button", { name: "Questions" }));
+    await user.click(await screen.findByRole("button", { name: /^Questions/ }));
     expect(await screen.findByRole("heading", { name: "Questions" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Questions" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: /^Questions/ })).toHaveAttribute("aria-current", "page");
 
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
       name: "Shared Buddhist questions", input_language: "en", output_language: "en", tags: ["Madhyamaka"],
@@ -210,7 +210,7 @@ describe("Studio", () => {
     expect(await screen.findByText("Your contribution has been submitted for review.")).toBeVisible();
     expect(publish).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Setup" }));
+    await user.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByLabelText("Evaluation name")).toHaveValue("Shared Buddhist questions");
     expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
     expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(expect.arrayContaining(["test/alpha", "test/beta"]));
@@ -275,7 +275,7 @@ describe("Studio", () => {
     const update = vi.spyOn(contributionsApi, "updateEvaluation").mockImplementation(async (_id, draft) => (saved = { ...saved, ...draft } as ManagedEvaluation));
     const attach = vi.spyOn(contributionsApi, "attachBenchmark").mockImplementation(async () => (saved = { ...saved, benchmark_id: "benchmark" }));
     const user = userEvent.setup();
-    page(<Studio />, `/studio?evaluation=${managed.id}`);
+    page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
 
     const method = await screen.findByRole("combobox", { name: "Scoring method" });
     const attachButton = await screen.findByRole("button", { name: "Attach scoring benchmark" });
@@ -311,7 +311,7 @@ describe("Studio", () => {
     auth.isAuthenticated = true;
     vi.mocked(contributionsApi.evaluationPage).mockResolvedValue({ items: [{ ...managed, task: "question_answer", input_language: "en", output_language: "en", question_count: 0, dataset_case_count: 50 }], total: 1 });
     page(<Studio />, "/studio");
-    expect(await screen.findByText("50 questions")).toBeInTheDocument();
+    expect(await screen.findByText(/· 50 questions$/)).toBeInTheDocument();
     expect(screen.queryByText(/English → English/)).not.toBeInTheDocument();
   });
   it("submits a multiline question and its private reference as one JSONL case", async () => {
@@ -475,6 +475,51 @@ it("cancels creation without saving and lets the user decline discard", async ()
   confirm.mockRestore();
 });
 
+it("opens an unfinished draft on its next step, with the setup one click away", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  vi.spyOn(contributionsApi, "evaluation").mockResolvedValue({ ...managed, model_ids: ["test/alpha"], configurations: undefined });
+  page(<Studio />, `/studio?evaluation=${managed.id}`);
+  expect(await screen.findByRole("heading", { name: "Finish setup to publish" })).toBeVisible();
+  expect(screen.getByText(/at least two participants/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByLabelText("Evaluation name")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Continue setup" }));
+  expect(await screen.findByLabelText("Evaluation name")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute("aria-current", "page");
+});
+
+it("puts sharing the voting link first while people vote", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  vi.spyOn(contributionsApi, "evaluation").mockResolvedValue({
+    ...managed, status: "published", arena_id: "test-arena", participant_access: "public",
+    result_summary: { method: "human", status: "in_progress", evaluated_at: null, date_kind: "last_vote", has_results: true,
+      entry_count: 15, case_count: 10, comparison_count: 3, completed_count: null, total_count: null, least_votes: 0, minimum_votes_per_model: 10 },
+  });
+  page(<Studio />, `/studio?evaluation=${managed.id}`);
+  expect(await screen.findByRole("heading", { name: "3 votes so far" })).toBeVisible();
+  expect(screen.getByRole("progressbar", { name: "The least-voted AI has 0 of the 10 votes needed" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Copy voting link" }));
+  expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/arena?arena=test-arena`);
+  expect(await screen.findByRole("button", { name: "Link copied" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "View results" })).toHaveAttribute("href", `/leaderboards?evaluation=${managed.id}&method=human`);
+});
+
+it("names each of my evaluations' next step in Studio", async () => {
+  auth.isAuthenticated = true;
+  vi.mocked(contributionsApi.evaluationPage).mockResolvedValue({ items: [
+    { ...managed, id: "draft-one", name: "Draft study", model_ids: ["test/alpha"], configurations: undefined },
+    { ...managed, id: "ready-one", name: "Ready study" },
+  ], total: 2 });
+  page(<Studio />, "/studio");
+  expect(await screen.findByText("Next: finish setup")).toBeVisible();
+  expect(screen.getByText("Ready to publish")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Continue setup" })).toHaveAttribute("href", "/studio?evaluation=draft-one&action=manage");
+  expect(screen.getByRole("link", { name: "Review and publish" })).toHaveAttribute("href", "/studio?evaluation=ready-one");
+  expect(screen.getByRole("navigation", { name: "Studio shortcuts" })).toBeVisible();
+});
+
 it("restores the saved evaluation on cancel and re-enables tabs", async () => {
   auth.isAuthenticated = true;
   const user = userEvent.setup();
@@ -483,10 +528,10 @@ it("restores the saved evaluation on cancel and re-enables tabs", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
   await user.type(await screen.findByLabelText("Evaluation name"), " edited");
-  expect(screen.getByRole("button", { name: "Examples" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /^Examples/ })).toBeDisabled();
   await user.click(screen.getAllByRole("button", { name: "Cancel" })[0]);
   expect(screen.getByLabelText("Evaluation name")).toHaveValue(managed.name);
-  expect(screen.getByRole("button", { name: "Examples" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: /^Examples/ })).toBeEnabled();
   expect(update).not.toHaveBeenCalled();
   confirm.mockRestore();
 });
