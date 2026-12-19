@@ -241,6 +241,19 @@ describe("Studio", () => {
       expect(request.mock.calls.some(([url]) => String(url).includes("/funding/evaluation/"))).toBe(false);
     }
   });
+  it("tells the description once, under Overview, with the details below it", async () => {
+    auth.isAuthenticated = true;
+    const description = "Exam questions from Gomang College, checked by its teachers.";
+    vi.spyOn(contributionsApi, "evaluation").mockResolvedValue({ ...managed, status: "published", description });
+    page(<Studio />, `/studio?evaluation=${managed.id}`);
+    const about = await screen.findByRole("region", { name: "About this evaluation" });
+    expect(within(about).getByText(description)).toBeVisible();
+    expect(screen.getAllByText(description)).toHaveLength(1);
+    const details = screen.getByRole("region", { name: "Details" });
+    expect(about.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(details).getByText("How AIs are compared")).toBeVisible();
+    expect(within(details).getByText("Human voting")).toBeVisible();
+  });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;
     let current = managed;

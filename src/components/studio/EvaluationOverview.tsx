@@ -6,12 +6,11 @@ import {
   methodLabel,
   taskLabel,
 } from "../platform/platformUtils";
-import { EvaluationResultStatus } from "../platform/EvaluationResultStatus";
-import { scriptLang } from "../../lib/script";
+import { ReadMoreText } from "../platform/ReadMoreText";
 
 /**
- * The Overview tab: what the evaluation is, in a few facts, and the full
- * description that the page's header only starts.
+ * The Overview tab: the description, told only here, then the evaluation's
+ * facts. Votes and progress are in the panel above the tabs, so not here.
  */
 export function EvaluationOverview({ evaluation }: { evaluation: ManagedEvaluation }) {
   const { t } = useTranslation();
@@ -41,37 +40,28 @@ export function EvaluationOverview({ evaluation }: { evaluation: ManagedEvaluati
     ],
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-4">
-        {evaluation.status !== "draft" && (
-          <EvaluationResultStatus
-            task={evaluation.task}
-            summary={evaluation.result_summary}
-            canViewResults={evaluation.can_view_results}
-          />
-        )}
+    <div className="space-y-6">
+      <section aria-labelledby="evaluation-about">
+        <h2 id="evaluation-about" className="mb-1.5 text-base font-semibold">{t("studio.nextStep.about")}</h2>
         {evaluation.description ? (
-          <div>
-            <h2 className="mb-1.5 text-sm font-semibold">{t("studio.nextStep.about")}</h2>
-            <p
-              lang={scriptLang(evaluation.description)}
-              className="whitespace-pre-line break-words text-sm leading-relaxed text-neutral-700 dark:text-neutral-300"
-            >
-              {evaluation.description}
-            </p>
-          </div>
+          <ReadMoreText text={evaluation.description} lines={5} prose className="max-w-3xl" />
         ) : (
           <p className="text-sm text-neutral-500 dark:text-neutral-400">{t("studio.nextStep.noDescription")}</p>
         )}
-      </div>
-      <dl className="h-fit space-y-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm dark:border-neutral-700 dark:bg-neutral-900">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs text-neutral-500 dark:text-neutral-400">{label}</dt>
-            <dd className="break-words text-neutral-900 dark:text-neutral-100">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      </section>
+      {/* Below the description, across the page: a narrow column beside it
+          made the facts easy to miss and the description narrow. */}
+      <section aria-labelledby="evaluation-details">
+        <h2 id="evaluation-details" className="mb-2 text-base font-semibold">{t("studio.nextStep.details")}</h2>
+        <dl className="grid gap-2 text-sm min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          {facts.map(([label, value]) => (
+            <div key={label} className="min-w-0 rounded-lg border border-neutral-200 bg-white px-3 py-2.5 dark:border-neutral-700 dark:bg-neutral-900">
+              <dt className="text-xs text-neutral-500 dark:text-neutral-400">{label}</dt>
+              <dd className="mt-0.5 break-words text-neutral-900 dark:text-neutral-100">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 }
