@@ -523,6 +523,7 @@
       "questions": "测试集",
       "whoTakesPart": "参与者",
       "whoSeesResults": "结果"
-    }
+    },
+    "details": "详情"
   }
 }

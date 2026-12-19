@@ -2,9 +2,18 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { scriptLang } from "../../lib/script";
 
-// A card's description, cut to two lines so long ones do not make the card
-// taller. "Read more" appears only when there is more text to show.
-export function ReadMoreText({ text, className = "" }: { text: string; className?: string }) {
+// Class names written out whole, so the stylesheet keeps them.
+const CLAMP = { 2: "line-clamp-2", 5: "line-clamp-5" } as const;
+
+// A description cut to a few lines (two on a card) so long ones do not push
+// the page down. "Read more" appears only when there is more text to show.
+export function ReadMoreText({ text, className = "", lines = 2, prose = false }: {
+  text: string;
+  className?: string;
+  lines?: keyof typeof CLAMP;
+  /** Body text with its line breaks kept, rather than a card's muted summary. */
+  prose?: boolean;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const paragraph = useRef<HTMLParagraphElement>(null);
@@ -30,7 +39,9 @@ export function ReadMoreText({ text, className = "" }: { text: string; className
         ref={paragraph}
         id={id}
         lang={scriptLang(text)}
-        className={`break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 ${expanded ? "" : "line-clamp-2"}`}
+        className={`break-words text-sm leading-relaxed ${prose
+          ? "whitespace-pre-line text-neutral-700 dark:text-neutral-300"
+          : "text-neutral-600 dark:text-neutral-400"} ${expanded ? "" : CLAMP[lines]}`}
       >
         {text}
       </p>

@@ -523,6 +523,7 @@
       "questions": "Test set",
       "whoTakesPart": "Who takes part",
       "whoSeesResults": "Results"
-    }
+    },
+    "details": "Details"
   }
 }

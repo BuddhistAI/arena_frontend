@@ -53,7 +53,6 @@ import BenchmarkSetup from "../components/studio/BenchmarkSetup";
 import { NextStepPanel } from "../components/studio/NextStepPanel";
 import { EvaluationOverview } from "../components/studio/EvaluationOverview";
 import { nextStep, nextStepLink, nextStepSummary } from "../components/studio/nextStep";
-import { ReadMoreText } from "../components/platform/ReadMoreText";
 import { scriptLang } from "../lib/script";
 
 function StudioOverview() {
@@ -447,7 +446,8 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               }
             />
             {/* One quiet line instead of a row of badges. */}
-            <p className="-mt-3 mb-2 text-sm text-neutral-500 dark:text-neutral-400">
+            {/* The description is told once, under Overview. */}
+            <p className="-mt-3 mb-5 text-sm text-neutral-500 dark:text-neutral-400">
               {[
                 evaluation.status === "draft"
                   ? t("studio.status.draft")
@@ -463,10 +463,6 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                 `${taskLabel(evaluation.task, evaluation.task_names)} · ${languageSummary(evaluation)}`,
               ].join(" · ")}
             </p>
-            {/* Two lines are enough to recognise it; the rest is under Overview. */}
-            {evaluation.description && (
-              <ReadMoreText text={evaluation.description} className="mb-5 max-w-3xl" />
-            )}
             {params.get("created") === "1" && (
               <div className="mb-5">
                 <FormFeedback success={t("studio.workspace.draftSaved")} />
