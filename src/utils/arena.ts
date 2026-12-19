@@ -1,5 +1,5 @@
-import i18n, { type TFunction } from "i18next";
-import type { ArenaChallenge, ArenaWording, PromptSource, SkillPreview } from "../types/arenaChallenge";
+import type { TFunction } from "i18next";
+import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { getLanguageName } from "./const";
 
 // A language code's name, or the code itself when it has no known name.
@@ -26,15 +26,4 @@ export const arenaChallengeSummary = (
 
 // A backend time in the UI language. The backend sends UTC times without
 // a zone suffix; pass `{ ..., timeZone: "UTC" }` to show the UTC date.
-export const formatUtc = (utc: string, options?: Intl.DateTimeFormatOptions) =>
-  new Date(/[zZ]|[+-]\d\d:\d\d$/.test(utc) ? utc : `${utc}Z`).toLocaleString(
-    i18n.language || undefined,
-    options
-  );
 
-// The Arena Prompt a source gives: the written text, or the imported skill's.
-export const promptOf = (
-  source: PromptSource,
-  written: string,
-  skill: Pick<SkillPreview, "prompt"> | null
-) => (source === "skill" ? (skill?.prompt ?? "") : written);

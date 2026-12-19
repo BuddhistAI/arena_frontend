@@ -30,13 +30,6 @@
     "noScriptCalls": "ran no scripts",
     "averages": "{{latency}} ms · {{tokens}} tokens (avg)"
   },
-  "arenaForm": {
-    "catalogueFailed": "Could not load the model catalogue."
-  },
-  "questions": {
-    "englishTag": "EN",
-    "lineMissingText": "Line {{line}} has no \"text\" field."
-  },
   "submissionFields": {
     "optionalPrompt": "Optional prompt",
     "preferredModel": "Preferred model (optional)",

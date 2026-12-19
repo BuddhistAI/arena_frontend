@@ -7,24 +7,19 @@ import {
   Clock,
   CheckCircle,
   Calendar,
-  Edit,
   Github,
   ExternalLink,
   Download,
 } from "lucide-react";
 import { apiUrl } from "../api/challenge";
 import { useChallenges, usePrefetchLeaderboard } from "../hooks/useChallenges";
-import { useCurrentUser } from "../hooks/useUsers";
 import { ui } from "../components/ui/styles";
 
 const Home = () => {
   const { t, i18n } = useTranslation();
   const { data: challengesResponse, isLoading, error, refetch } = useChallenges();
-  const { data: currentUserData } = useCurrentUser();
   const prefetchLeaderboard = usePrefetchLeaderboard();
   const challenges = challengesResponse?.data || [];
-  const user = currentUserData?.data;
-  const isAdmin = user?.role === "admin";
   const handleMouseEnter = (challengeId: string) => {
     // Prefetch leaderboard data on hover for better UX
     prefetchLeaderboard(challengeId);
@@ -191,16 +186,6 @@ const Home = () => {
                       )}
                     </div>
 
-                    {/* Admin Controls */}
-                    {isAdmin && (
-                      <Link
-                        to={`/admin/edit-challenge/${challenge.id}`}
-                        className={`${ui.secondary} w-full`}
-                      >
-                        <Edit className="w-3 h-3 mr-1" />
-                        {t("common.edit")}
-                      </Link>
-                    )}
                     
                     {/* Dataset download: everything needed to run inference
                         and submit (Inputs, sample submission, README, any media).

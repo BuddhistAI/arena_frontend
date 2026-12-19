@@ -149,19 +149,6 @@ export interface SubmissionCreatedResponse {
   message: string;
 }
 
-export interface ChallengeCreateRequest {
-  title: string;
-  category_id: string;
-  image_uri: string;
-  description: string;
-  status: "active" | "completed" | "upcoming";
-  scorer_name: string;
-  scorer_params: Record<string, unknown>;
-  inputs_file: File;
-  ground_truth_file: File;
-  media_archive_file?: File;
-}
-
 // A Scorer from buddhist-eval, as listed by GET /scorers.
 export type ScorerDirection = "lower_is_better" | "higher_is_better";
 
@@ -272,19 +259,6 @@ export interface ChallengeDataError {
   message: string;
   line?: number | null;
   id?: string | null;
-}
-
-export interface ChallengeUpdateRequest {
-  title?: string;
-  category_id?: string;
-  image_uri?: string;
-  description?: string;
-  status?: "active" | "completed" | "upcoming";
-  ground_truth_file?: File;
-}
-
-export interface CategoryCreateRequest {
-  name: string;
 }
 
 export interface SubmissionResponse {

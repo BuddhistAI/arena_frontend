@@ -30,13 +30,6 @@
     "noScriptCalls": "ལས་རིམ་གང་ཡང་བཀོལ་མེད།",
     "averages": "{{latency}} ms · ཚིག་རྟགས་ {{tokens}} (ཆ་སྙོམས།)"
   },
-  "arenaForm": {
-    "catalogueFailed": "གཞི་རིམ་གྱི་དཀར་ཆག་ཁ་ཕྱེ་མ་ཐུབ།"
-  },
-  "questions": {
-    "englishTag": "དབྱིན།",
-    "lineMissingText": "ཕྲེང་ {{line}} པར་ \"text\" ཞེས་པའི་ཁོངས་མེད།"
-  },
   "submissionFields": {
     "optionalPrompt": "འདྲི་ཚིག (འདེམས་རུང་།)",
     "preferredModel": "འདེམས་པའི་གཞི་རིམ། (འདེམས་རུང་།)",

@@ -9,9 +9,6 @@ import type {
   ApiResponse,
   SubmissionRequest,
   UserSubmission,
-  ChallengeCreateRequest,
-  ChallengeUpdateRequest,
-  CategoryCreateRequest,
   LeaderboardFilter,
 } from "../types/challenge";
 
@@ -235,46 +232,6 @@ export const usePreferredModels = ({ enabled = true } = {}) => {
   });
 };
 
-// Admin challenge creation hooks
-export const useCreateChallenge = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (challengeData: ChallengeCreateRequest) =>
-      challengeApi.createChallenge(challengeData),
-    // A rejected create (422/409) won't pass on retry, and retrying re-uploads
-    // every file, so never retry.
-    retry: false,
-    onSuccess: () => {
-      // Invalidate challenges list to show new challenge
-      queryClient.invalidateQueries({
-        queryKey: challengeKeys.lists(),
-      });
-    },
-    onError: (error) => {
-      console.error("Challenge creation failed:", error);
-    },
-  });
-};
-
-export const useCreateCategory = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (categoryData: CategoryCreateRequest) =>
-      challengeApi.createCategory(categoryData),
-    onSuccess: () => {
-      // Invalidate categories list to show new category
-      queryClient.invalidateQueries({
-        queryKey: categoryKeys.lists(),
-      });
-    },
-    onError: (error) => {
-      console.error("Category creation failed:", error);
-    },
-  });
-};
-
 // Submission hooks
 export const useAllSubmissions = () => {
   return useQuery({
@@ -337,52 +294,3 @@ export const useDeleteSubmission = () => {
   });
 };
 
-// Admin challenge management hooks
-export const useUpdateChallenge = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      challengeId,
-      updateData,
-    }: {
-      challengeId: string;
-      updateData: ChallengeUpdateRequest;
-    }) => challengeApi.updateChallenge(challengeId, updateData),
-    onSuccess: () => {
-      // Invalidate challenges list to show updated challenge
-      queryClient.invalidateQueries({
-        queryKey: challengeKeys.lists(),
-      });
-      // Also invalidate individual challenge queries
-      queryClient.invalidateQueries({
-        queryKey: challengeKeys.details(),
-      });
-    },
-    onError: (error) => {
-      console.error("Challenge update failed:", error);
-    },
-  });
-};
-
-export const useDeleteChallenge = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (challengeId: string) =>
-      challengeApi.deleteChallenge(challengeId),
-    onSuccess: () => {
-      // Invalidate challenges list to remove deleted challenge
-      queryClient.invalidateQueries({
-        queryKey: challengeKeys.lists(),
-      });
-      // Also invalidate leaderboards
-      queryClient.invalidateQueries({
-        queryKey: challengeKeys.leaderboards(),
-      });
-    },
-    onError: (error) => {
-      console.error("Challenge deletion failed:", error);
-    },
-  });
-};

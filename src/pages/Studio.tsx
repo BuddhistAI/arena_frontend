@@ -58,7 +58,6 @@ import { scriptLang } from "../lib/script";
 function StudioOverview() {
   const { t } = useTranslation();
   const { isAuthenticated, currentUser } = useAuth();
-  const user = useCurrentUser();
   const [query, setQuery] = useState("");
   const mine = useInfiniteQuery({
     queryKey: ["platform", "studioMine", currentUser?.id, query],
@@ -230,16 +229,6 @@ function StudioOverview() {
           <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
         </div>
       </nav>
-      {isAuthenticated && user.data?.data?.role === "admin" && (
-        <div className="mt-6 flex flex-wrap gap-2 text-sm">
-          <Link to="/admin/arena-challenges" className={formStyles.quiet}>
-            {t("studio.overview.manageArenas")}
-          </Link>
-          <Link to="/admin/create-challenge" className={formStyles.quiet}>
-            {t("studio.overview.advancedBenchmark")}
-          </Link>
-        </div>
-      )}
     </>
   );
 }

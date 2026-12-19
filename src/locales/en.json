@@ -33,7 +33,6 @@
     "logout": "Sign out",
     "documentation": "Documentation",
     "docs": "Docs",
-    "createChallenge": "Create challenge",
     "arenaChallenges": "Arena Challenges"
   },
   "leaderboards": {
@@ -66,11 +65,8 @@
     "noChallenges": "No challenges available at the moment.",
     "downloadDataset": "Download dataset",
     "downloadDatasetTitle": "Everything you need to run inference and submit: the Inputs, a sample submission, a README and any images or audio (zip)",
-    "createNew": "Create a challenge",
-    "description": "Description",
     "startDate": "Start date",
     "endDate": "End date",
-    "status": "Status",
     "participants": "Participants",
     "submissions": "Submissions",
     "metrics": "Metrics",
@@ -136,8 +132,7 @@
     "selectOption": "Please select an option",
     "uploadFile": "Upload file",
     "dragDropFile": "Drag and drop file here or click to browse",
-    "fileSelected": "File selected: {{filename}}",
-    "removeFile": "Remove file"
+    "fileSelected": "File selected: {{filename}}"
   },
   "messages": {
     "success": "Done.",
@@ -350,7 +345,6 @@
     "emptyTitle_question_answer": "Which model answers better?",
     "emptyTitle_segmentation": "Which model segments better?",
     "loadingArenaChallenges": "Loading Arena Challenges…",
-    "noArenaChallenges": "No Arena Challenges yet.",
     "noLiveArenaChallenges": "No Arena Challenge is open for Battles right now.",
     "arenaChallenge": "Arena Challenge",
     "questionAnswer": "Q&A",
@@ -384,7 +378,6 @@
     "tryAgain": "Try again",
     "modelA": "Model A",
     "modelB": "Model B",
-    "servedBy": "Served by {{model}} via {{provider}}",
     "votePrompt": "Which translation is better?",
     "votePrompt_question_answer": "Which response is better?",
     "votePrompt_segmentation": "Which segmentation is better?",
@@ -422,8 +415,6 @@
       "failed": "Failed",
       "skipped": "Skipped"
     },
-    "accessDenied": "Access denied",
-    "goHome": "Go to home",
     "assignedToYou": "Assigned to you",
     "openToEveryone": "Open to everyone",
     "presetHint": "This Arena Challenge uses preset questions. Press Next question to get one with two anonymous answers.",
@@ -511,118 +502,34 @@
     }
   },
   "arenaAdmin": {
-    "title": "Arena Challenges",
-    "subtitle": "Translation and question-answer tasks of the Zero-shot Arena, each in one language pair with one Arena Prompt.",
-    "accessDeniedDesc": "You need admin privileges to manage Arena Challenges.",
-    "createTitle": "Create an Arena Challenge",
-    "name": "Name",
-    "namePlaceholder": "e.g. Tibetan to English",
-    "type": "Type",
-    "types": {
-      "translation": "Translation",
-      "question_answer": "Question answering"
-    },
-    "typeHint": "Translation: users type a text and the models translate it. Question answering: users type a question and the models answer it.",
-    "sourceLanguage": "Source language",
-    "sourceLanguage_question_answer": "Question language",
-    "targetLanguage": "Target language",
-    "targetLanguage_question_answer": "Answer language",
-    "prompt": "Arena Prompt",
     "promptSources": {
       "write": "Write a prompt",
       "skill": "Import a skill from GitHub"
     },
-    "promptPlaceholder": "The instruction both models get as their system message, e.g. Translate the Tibetan text into English. Answer with the translation only.",
-    "promptPlaceholder_question_answer": "The instruction both models get as their system message, e.g. Answer the user's question about Tibetan Buddhism in Tibetan. Be accurate and concise.",
-    "promptHint": "The type, the prompt and the languages can never be changed after creation. To change them, Close this Arena Challenge and create a new one, or delete it while it has no Battles.",
     "startingModels": "Starting Arena Models",
     "startingModelsHint": "Pick at least {{count}} from the list. They become this Arena Challenge's Arena Model Pool, so Battles can start at once; you can add or remove Arena Models later.",
     "startingModelsChosen": "Chosen starting models",
     "selectModel": "Select",
     "selectedModel": "Selected",
     "unselectModel": "Unselect {{name}}",
-    "create": "Create (Live at once)",
-    "creating": "Creating...",
-    "listTitle": "All Arena Challenges",
-    "loadFailed": "Could not load the Arena Challenges.",
-    "languagesFailed": "Could not load the language list.",
-    "createdAt": "created {{time}}",
-    "closedAt": "closed {{time}}",
     "showPrompt": "Show prompt",
     "hidePrompt": "Hide prompt",
-    "showPool": "Arena Model Pool",
     "hidePool": "Hide Arena Model Pool",
     "showQuestions_one": "Questions ({{count}})",
     "showQuestions_other": "Questions ({{count}})",
     "hideQuestions": "Hide questions",
-    "rename": "Rename",
-    "saveName": "Save name",
-    "close": "Close",
-    "closeConfirm": "Close \"{{name}}\"? It will accept no new Battles, and this cannot be undone. Its Arena Leaderboard stays visible.",
-    "delete": "Delete",
-    "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone. Arena Challenges with Battles cannot be deleted; Close them instead.",
     "tryPrompt": {
-      "title": "Try prompt",
-      "hint": "Run the prompt above on any model with sample text before you create the Arena Challenge. Nothing is stored and no Rating moves, but the model's inference provider charges for the call.",
       "model": "Model",
       "searchModel": "Search models by name, id or provider",
-      "clearModel": "Clear the chosen model",
-      "loadingModels": "Loading the models...",
-      "text": "Sample text",
-      "textPlaceholder": "Text in the source language, as a user would enter it",
-      "run": "Try prompt",
-      "running": "Waiting for the model (up to 2 minutes)...",
-      "output": "Output",
-      "tokens": "{{prompt}} prompt + {{completion}} completion tokens",
-      "cost": "${{cost}}",
-      "promptChanged": "The prompt has changed since this run."
+      "clearModel": "Clear the chosen model"
     },
-    "uploadQuestions": "Upload questions",
-    "viewQuestions": "Questions",
-    "description": "Description (optional)",
-    "descriptionPlaceholder": "e.g. Emptiness, dependent origination and the two truths.",
-    "descriptionHint": "One short line shown on this arena's card in Human Eval. You can change it any time.",
-    "saveDescription": "Save description",
-    "editDescription": "Edit description",
-    "addDescription": "Add description",
     "skill": {
-      "link": "Link to the skill on GitHub",
-      "linkHint": "The skill's folder (…/tree/main/skills/my-skill) or its SKILL.md. Its SKILL.md and reference files become the Arena Prompt, read at the commit the branch points to now: later changes to the repo don't change this Arena Challenge.",
-      "import": "Import",
-      "importing": "Importing...",
-      "previewTitle": "Imported skill",
-      "pinned": "{{ref}} at commit {{sha}}",
-      "defaultBranch": "default branch",
-      "license": "License: {{license}}",
-      "files": "Files",
       "roles": {
         "instructions": "Prompt",
         "reference": "Added to prompt",
         "script": "Script",
         "skipped": "Skipped"
-      },
-      "scriptsNotRun_one": "This skill has {{count}} script. It's saved with the Arena Challenge but not run yet: the models get only the prompt.",
-      "scriptsNotRun_other": "This skill has {{count}} scripts. They're saved with the Arena Challenge but not run yet: the models get only the prompt.",
-      "showPrompt": "Show the prompt it makes ({{count}} characters)",
-      "hidePrompt": "Hide the prompt",
-      "importedFrom": "Imported from"
-    },
-    "pages": {
-      "list": "All Arena Challenges",
-      "new": "New Arena Challenge",
-      "tryPrompt": "Try prompt"
-    },
-    "newSubtitle": "It goes Live as soon as you create it. The type, the languages and the prompt can't be changed afterwards.",
-    "tryPromptSubtitle": "Write a prompt or import a skill, then run it on any model with sample text. Nothing is saved.",
-    "tryThisPrompt": "Try this prompt first",
-    "createWithThisPrompt": "Create an Arena Challenge with this prompt",
-    "promptToggle": "Prompt",
-    "card": {
-      "battles_one": "{{count}} Battle",
-      "battles_other": "{{count}} Battles",
-      "questions_one": "{{count}} preset question",
-      "questions_other": "{{count}} preset questions",
-      "typedInput": "Users type their own input"
+      }
     },
     "sections": {
       "questions": {
@@ -632,8 +539,7 @@
       "evaluators": {
         "title": "Arena Evaluators",
         "intro": "Choose who can start Battles in this Arena Challenge, and assign Arena Evaluators by username or email."
-      },
-      "notFound": "This Arena Challenge was not found. It may have been deleted."
+      }
     }
   },
   "submissionType": {
@@ -648,109 +554,24 @@
     "searchPlaceholder": "Search name, submitter or model"
   },
   "arenaModelPool": {
-    "title": "Arena Model Pool",
-    "subtitle": "The Arena Models new Battles in this Arena Challenge are drawn from.",
-    "closedHint": "This Arena Challenge is Closed, so its pool can no longer change.",
-    "tooFew": "Fewer than two models: no Battle can start here until you add more.",
-    "addModel": "Add model",
-    "addModelTitle": "Add an Arena Model",
-    "addModelHint": "The current text models of OpenRouter and the other configured inference providers, newest first. OpenRouter's free variants are not listed. Prefer a dated id where one is offered.",
-    "backToPool": "Back to the pool",
-    "searchPlaceholder": "Search by name, id or provider",
-    "loadingOpenRouter": "Loading the models...",
-    "loadingPool": "Loading the pool...",
-    "noMatches": "No model matches your search.",
-    "released": "Released {{date}}",
-    "price": "${{prompt}} in / ${{completion}} out per million tokens",
-    "priceVaries": "Price varies per request",
-    "inPool": "In pool",
-    "add": "Add",
-    "displayName": "Display name",
-    "openRouterId": "Arena Model id",
-    "added": "Added",
-    "actions": "Actions",
-    "rename": "Rename",
-    "renameHint": "The display name is shared by every Arena Challenge's pool and Arena Leaderboard.",
-    "saveName": "Save name",
-    "remove": "Remove",
-    "removeConfirm": "Remove \"{{name}}\" from this Arena Challenge's pool? New Battles here will no longer draw it. Its Rating stays on this Arena Leaderboard, and adding it back later keeps it.",
-    "noLongerOffered": "No longer offered",
-    "noLongerOfferedHint": "No configured inference provider offers this Arena Model any more, so Battles that draw it will fail. Remove it to take it out of new Battles here.",
-    "offeredCheckFailed": "Could not check which Arena Models are still offered: {{error}}"
+    "noMatches": "No model matches your search."
   },
   "arenaQuestions": {
     "title": "Preset questions",
-    "noneHint": "No preset questions: users type their own input text. Once you add questions, every new Battle here gets one of them instead, picked so that each user sees every question and each pair of models meets about equally often.",
-    "presetHint": "New Battles here are given one of these questions, in its English translation: the one the user has had least, then the one battled least, with the pair of models that has met least. The models answer in English, and their answers are translated back for the evaluators.",
-    "loading": "Loading the questions...",
-    "progress_one": "{{count}} question · {{votes}} votes in all · {{min}}–{{max}} votes per question",
-    "progress_other": "{{count}} questions · {{votes}} votes in all · {{min}}–{{max}} votes per question",
-    "question": "Question",
-    "battles": "Battles",
-    "votes": "Votes",
-    "actions": "Actions",
-    "delete": "Delete question {{number}}",
-    "deleteConfirm": "Delete question {{number}}? No Battle has been given it yet. The other questions keep their numbers.",
-    "addLabel": "Add questions",
-    "addPlaceholder": "Paste the questions here, or load a .txt or .jsonl file.",
-    "splitLegend": "How to split the text into questions",
     "split_lines": "One question per line",
-    "split_paragraphs": "Questions separated by a blank line",
-    "loadFile": "Load file",
-    "fileFailed": "Could not read the file: {{error}}",
-    "willAdd_one": "{{count}} question will be added after the last one.",
-    "willAdd_other": "{{count}} questions will be added after the last one.",
-    "add_one": "Add {{count}} question",
-    "add_other": "Add {{count}} questions",
-    "tooLong_one": "{{count}} question is longer than {{max}} characters.",
-    "tooLong_other": "{{count}} questions are longer than {{max}} characters.",
-    "tooMany": "Add at most {{max}} questions at a time.",
-    "closedHint": "This Arena Challenge is Closed, so its questions can no longer change.",
-    "translationStatus": "{{translated}} of {{count}} translated into English",
-    "translatingCount": "{{count}} translating",
-    "failedCount_one": "{{count}} not translated",
-    "failedCount_other": "{{count}} not translated",
-    "translateMissing_one": "Translate {{count}} missing",
-    "translateMissing_other": "Translate {{count}} missing",
-    "translating": "Translating into English...",
-    "translationFailed": "Not translated. Use Translate missing, or write the English yourself.",
-    "editEnglish": "Edit the English of question {{number}}",
-    "englishFor": "English of question {{number}}",
-    "saveEnglish": "Save English",
-    "cancel": "Cancel"
+    "split_paragraphs": "Questions separated by a blank line"
   },
   "arenaEvaluators": {
     "title": "Arena Evaluators",
     "show": "Arena Evaluators",
     "hide": "Hide Arena Evaluators",
-    "whoCanBattle": "Who can battle",
     "access": {
       "open": "Open to everyone",
-      "evaluators": "Evaluators only"
-    },
-    "choice": {
-      "open": "Everyone signed in",
       "evaluators": "Evaluators only"
     },
     "createHint": {
       "open": "Any signed-in user can start Battles, as before.",
       "evaluators": "Only the Arena Evaluators you add after creating it, and admins, can start Battles. Everyone can still see its Arena Leaderboard."
-    },
-    "openHint": "Anyone signed in can start Battles here. The list below is kept but not used until you switch to Evaluators only.",
-    "restrictedHint": "Only these users and admins can start Battles here; it is hidden from everyone else in the Arena. Its Arena Leaderboard stays public.",
-    "closedHint": "This Arena Challenge is Closed, so who can battle in it can no longer change.",
-    "addLabel": "Add an Arena Evaluator by username or email",
-    "addPlaceholder": "Username or email of a user who has signed in once",
-    "add": "Add evaluator",
-    "loading": "Loading the evaluators...",
-    "none": "No Arena Evaluators yet.",
-    "evaluator": "Evaluator",
-    "votes": "Votes here",
-    "added": "Added",
-    "actions": "Actions",
-    "remove": "Remove",
-    "removeConfirm": "Remove {{name}} from this Arena Challenge's evaluators? They will no longer be able to start Battles here while it is Evaluators only. Their Votes stay.",
-    "assign": "Assign evaluators",
-    "view": "Evaluators"
+    }
   }
 }

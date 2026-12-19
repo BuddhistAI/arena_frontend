@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trophy,
-  Edit,
   Eye,
   Trash2,
   BarChart3,
@@ -201,14 +200,6 @@ const Leaderboard = () => {
                   }
               
                 />
-                    {isAdmin && (
-                    <Link
-                      to={`/admin/edit-challenge/${challengeId}`}
-                      className="inline-flex items-center px-4 py-2 bg-neutral-500/20 text-neutral-700 dark:text-neutral-100 rounded-lg hover:bg-neutral-500/30 transition-colors duration-200"
-                    >
-                      <Edit className="w-4 h-4 mr-2" />
-                    </Link>
-                  )}
                   </div>
               </div>
           </div>

@@ -30,13 +30,6 @@
     "noScriptCalls": "未运行脚本",
     "averages": "{{latency}} 毫秒 · {{tokens}} 个 token（平均）"
   },
-  "arenaForm": {
-    "catalogueFailed": "无法加载模型目录。"
-  },
-  "questions": {
-    "englishTag": "英文",
-    "lineMissingText": "第 {{line}} 行没有“text”字段。"
-  },
   "submissionFields": {
     "optionalPrompt": "提示词（可选）",
     "preferredModel": "首选模型（可选）",
