@@ -135,3 +135,20 @@ it("leaves other answers as markdown, with no text check", async () => {
   expect(screen.queryByRole("group", { name: "Segment 1" })).not.toBeInTheDocument();
   expect(screen.queryByText(/Tibetan text was/)).not.toBeInTheDocument();
 });
+
+it("shows voters a preset question's text reference, topic and type, in the UI language", async () => {
+  page({
+    ...ready, question_id: "q1", question_number: 1,
+    question_details: { text_reference: "དབུ་མ་ལ་འཇུག་པ། ༦.༢༣", topic: "བདེན་པ་གཉིས།", question_type: "debate" },
+  });
+  const details = within(await screen.findByRole("list", { name: "About this question" }));
+  expect(details.getByText("དབུ་མ་ལ་འཇུག་པ། ༦.༢༣")).toBeVisible();
+  expect(details.getByText("བདེན་པ་གཉིས།")).toBeVisible();
+  expect(details.getByText("Debate")).toBeVisible();
+});
+
+it("shows no question details where the question has none", async () => {
+  page({ ...ready, question_id: "q1", question_number: 1, question_details: null });
+  await screen.findByRole("region", { name: "Response A" });
+  expect(screen.queryByRole("list", { name: "About this question" })).not.toBeInTheDocument();
+});

@@ -55,8 +55,8 @@
       "tooLarge": "Use an image of at most 5 MB."
     },
     "activity": {},
-    "bestRanking": "Best Ranking",
-    "challengesParticipated": "Challenges Participated"
+    "challengesParticipated": "Challenges Participated",
+    "bestRanking": "Best Ranking"
   },
   "settings": {
     "subtitle": "Manage your account preferences and settings.",
@@ -66,13 +66,13 @@
     "emailAddress": "Email Address",
     "securitySection": "Account Security",
     "signOutHint": "Sign out of your account on this device",
-    "newChallengeAlertsHint": "Be notified when new challenges are published",
-    "weeklyDigest": "Weekly Digest",
-    "notificationsSection": "Notification Preferences (Coming soon)",
+    "emailNotificationsHint": "Receive notifications about your submissions and rankings",
     "newChallengeAlerts": "New Challenge Alerts",
-    "emailNotifications": "Email Notifications",
+    "notificationsSection": "Notification Preferences (Coming soon)",
+    "weeklyDigest": "Weekly Digest",
     "weeklyDigestHint": "Get a weekly summary of new challenges and leaderboard updates",
-    "emailNotificationsHint": "Receive notifications about your submissions and rankings"
+    "newChallengeAlertsHint": "Be notified when new challenges are published",
+    "emailNotifications": "Email Notifications"
   },
   "mySubmissions": {
     "unknownChallenge": "Unknown Challenge",

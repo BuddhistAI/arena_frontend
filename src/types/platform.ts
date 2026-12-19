@@ -68,10 +68,42 @@ export interface RankingPreview {
   rows: (ConfigurationResult & Pick<LeaderboardEntry, "rank" | "model_id" | "name" | "score" | "skill_name">)[];
 }
 
+/** Where an evaluation's questions come from, in the evaluation's own
+ * language. Only filled-in fields are present. Voters see it; models never do. */
+export interface SourceDetails {
+  tradition?: string;
+  monastery?: string;
+  college?: string;
+  textbook_tradition?: string;
+  subject?: string;
+  class_level?: string;
+  texts_covered?: string;
+  exam_type?: string;
+  compiled_by?: string;
+  year?: string;
+  permission?: string;
+  voter_notes?: string;
+}
+
+export const QUESTION_TYPES = ["definition", "explanation", "debate", "quotation", "comparison", "other"] as const;
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+
+/** One question's details. Voters see text_reference, topic and
+ * question_type; difficulty and marks stay with the managers. */
+export interface QuestionDetails {
+  text_reference?: string;
+  topic?: string;
+  question_type?: (typeof QUESTION_TYPES)[number];
+  difficulty?: (typeof DIFFICULTIES)[number];
+  marks?: number;
+}
+
 export interface Evaluation {
   id: string;
   name: string;
   description: string | null;
+  /** Absent from older servers; null when none were given. */
+  source_details?: SourceDetails | null;
   /** The owner's public username; absent from older servers. */
   publisher?: string | null;
   task: string;

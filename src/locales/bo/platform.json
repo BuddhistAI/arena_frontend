@@ -168,9 +168,9 @@
     "comparisons_other": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}",
     "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
-    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
+    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
     "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
-    "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།"
+    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།"
   },
   "ranking": {
     "topPerforming": "འགྲུབ་འབྲས་ལེགས་ཤོས།",
@@ -404,11 +404,43 @@
     "integrityText": "ལྟ་ཆོག་ཚོད་འཛིན་གྱིས་ཕྱོགས་བསྡུས་ཆེ་ཁག་ལ་བཀག་སྡོམ་བྱེད་ཀྱང་། ནང་འཇུག་འདི་དག་རིག་ནུས་སྦྱོང་བརྡར་ལ་བེད་སྤྱོད་པ་ཡོངས་སུ་འགོག་མི་ཐུབ།"
   },
   "sourceDetails": {
-    "fields": {}
+    "title": "དྲི་བ་འདི་དག་གི་སྐོར།",
+    "fields": {
+      "tradition": "ཆོས་ལུགས།",
+      "monastery": "དགོན་པ།",
+      "college": "གྲྭ་ཚང་།",
+      "textbook_tradition": "ཡིག་ཆ།",
+      "subject": "སློབ་ཚན།",
+      "class_level": "འཛིན་གྲྭ།",
+      "texts_covered": "སློབ་སྦྱོང་བྱས་པའི་གཞུང་།",
+      "exam_type": "རྒྱུགས་ཀྱི་རིགས།",
+      "compiled_by": "བསྒྲིགས་མཁན།",
+      "year": "ལོ།",
+      "permission": "ཆོག་མཆན།",
+      "voter_notes": "འོས་འདེམས་པའི་ཆེད་དུ་མཆན།"
+    }
   },
   "questionDetails": {
-    "fields": {},
-    "types": {},
-    "difficulties": {}
+    "label": "དྲི་བ་འདིའི་སྐོར།",
+    "fields": {
+      "text_reference": "གཞུང་གི་ཁུངས།",
+      "topic": "བརྗོད་གཞི།",
+      "question_type": "དྲི་བའི་རིགས།",
+      "difficulty": "དཀའ་ཚད།",
+      "marks": "སྐར་མ།"
+    },
+    "types": {
+      "definition": "མཚན་ཉིད།",
+      "explanation": "འགྲེལ་བཤད།",
+      "debate": "རྩོད་པ།",
+      "quotation": "ལུང་འདྲེན།",
+      "comparison": "བསྡུར་ཞིབ།",
+      "other": "གཞན།"
+    },
+    "difficulties": {
+      "easy": "སླ་བོ།",
+      "medium": "འབྲིང་།",
+      "hard": "དཀའ་བོ།"
+    }
   }
 }

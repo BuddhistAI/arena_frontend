@@ -1,4 +1,4 @@
-import type { EvaluationResultSummary } from "./platform";
+import type { EvaluationResultSummary, QuestionDetails, SourceDetails } from "./platform";
 
 export type EvaluationMethod = "human" | "ai" | "script";
 export type ParticipantAccess = "public" | "team";
@@ -16,6 +16,8 @@ export interface EvaluationDraft {
   configurations?: HumanConfiguration[] | null;
   name: string;
   description: string;
+  /** Null clears them. */
+  source_details?: SourceDetails | null;
   task: string;
   input_language: string;
   output_language: string;
@@ -90,7 +92,7 @@ export interface TestCaseContribution {
   reviewed_at?: string;
   review_note?: string;
   dataset_version?: number;
-  cases?: { id: string; input: string; reference?: unknown }[];
+  cases?: { id: string; input: string; reference?: unknown; details?: QuestionDetails }[];
   download_url?: string;
 }
 

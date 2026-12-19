@@ -168,9 +168,9 @@
     "comparisons_other": "{{count, number}} 次比較",
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比較",
     "votesNeeded_one": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
-    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
+    "votingRequirement": "投票要求：",
     "notEvaluatedYet": "尚未評估",
-    "votingRequirement": "投票要求："
+    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。"
   },
   "ranking": {
     "topPerforming": "表現最佳",
@@ -404,11 +404,43 @@
     "integrityText": "存取控制可以抑制大量蒐集，但無法完全阻止這些輸入被用於 AI 訓練。"
   },
   "sourceDetails": {
-    "fields": {}
+    "title": "關於這些題目",
+    "fields": {
+      "tradition": "傳承",
+      "monastery": "寺院",
+      "college": "扎倉",
+      "textbook_tradition": "教材傳統",
+      "subject": "科目",
+      "class_level": "班級或年級",
+      "texts_covered": "涵蓋的典籍",
+      "exam_type": "考試類型",
+      "compiled_by": "編者",
+      "year": "年份",
+      "permission": "使用許可",
+      "voter_notes": "給投票者的說明"
+    }
   },
   "questionDetails": {
-    "fields": {},
-    "types": {},
-    "difficulties": {}
+    "label": "關於此題",
+    "fields": {
+      "text_reference": "典籍出處",
+      "topic": "主題",
+      "question_type": "題型",
+      "difficulty": "難度",
+      "marks": "分值"
+    },
+    "types": {
+      "definition": "定義",
+      "explanation": "解釋",
+      "debate": "辯經",
+      "quotation": "引文",
+      "comparison": "比較",
+      "other": "其他"
+    },
+    "difficulties": {
+      "easy": "容易",
+      "medium": "中等",
+      "hard": "困難"
+    }
   }
 }

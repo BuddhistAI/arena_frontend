@@ -26,6 +26,9 @@ import { caseKind, formStyles } from "./formUtils";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
+import SourceDetailsFields from "./SourceDetailsFields";
+import { compactSourceDetails } from "./questionSource";
+import type { SourceDetails } from "../../types/platform";
 
 // Labels: studioSetup.setup.methods.<id>.
 const METHODS = [
@@ -67,6 +70,7 @@ export default function EvaluationSetupForm({
   const options = usePlatformOptions();
   const [name, setName] = useState(evaluation?.name || "");
   const [description, setDescription] = useState(evaluation?.description || "");
+  const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
   const [selectedTask, setSelectedTask] = useState(
     evaluation?.task || preset?.get("task") || "",
   );
@@ -159,6 +163,7 @@ export default function EvaluationSetupForm({
   const draft: EvaluationDraft = {
     name: name.trim(),
     description: description.trim(),
+    source_details: compactSourceDetails(sourceDetails),
     task: task.trim(),
     input_language: inputLanguage.trim(),
     output_language:
@@ -200,6 +205,7 @@ export default function EvaluationSetupForm({
               ? {
                   name: draft.name,
                   description: draft.description,
+                  source_details: draft.source_details,
                   tags: draft.tags,
                   participant_access: draft.participant_access,
                   result_visibility: draft.result_visibility,
@@ -416,6 +422,12 @@ export default function EvaluationSetupForm({
                   onChange={setTags}
                   allowCustom
                 />
+            </div>
+          </details>
+          <details className="group" open={evaluation?.source_details ? true : undefined}>
+            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">{t("studioSetup.setup.source.title")}</summary>
+            <div className="mt-3">
+              <SourceDetailsFields value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
             </div>
           </details>
           {locked && (

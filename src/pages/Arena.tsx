@@ -7,6 +7,7 @@ import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
 import OpenBattleElsewhere from "../components/OpenBattleElsewhere";
+import { SourceDetailsSummary } from "../components/QuestionSource";
 import { useAuth } from "../auth/use-auth-hook";
 import { isSegmentation } from "../components/platform/platformUtils";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
@@ -151,10 +152,9 @@ const Arena = () => {
   const arenaChallengeOf = (arenaChallengeId: string | undefined) =>
     all.find((candidate) => candidate.id === arenaChallengeId);
   // The wording follows the selected Arena Challenge's type, and its
-  // evaluation's task where that says more.
-  const evaluation = usePlatformEvaluation(
-    selected?.type === "question_answer" ? `arena:${selected.id}` : null
-  );
+  // evaluation's task where that says more. The evaluation also says where
+  // its questions come from.
+  const evaluation = usePlatformEvaluation(selected ? `arena:${selected.id}` : null);
   const context: ArenaWording | undefined =
     selected?.type === "question_answer" && isSegmentation(evaluation.data?.task ?? "")
       ? "segmentation"
@@ -240,9 +240,21 @@ const Arena = () => {
               <p lang={scriptLang(selected?.description)} className="max-w-md text-neutral-600 dark:text-neutral-400">
                 {selected?.description || t("arena.subtitle", { context })}
               </p>
+              <SourceDetailsSummary details={evaluation.data?.source_details} />
             </div>
           ) : (
-            thread.map((id) => (
+            <>
+            {evaluation.data?.source_details && (
+              <details className="rounded-xl border border-neutral-200 px-4 py-2 dark:border-neutral-700">
+                <summary className="cursor-pointer text-sm font-medium text-primary-700 dark:text-primary-300">
+                  {t("platform.sourceDetails.title")}
+                </summary>
+                <div className="mt-2 [&>section]:max-w-none [&>section]:border-0 [&>section]:p-0 [&>section>h3]:hidden">
+                  <SourceDetailsSummary details={evaluation.data.source_details} />
+                </div>
+              </details>
+            )}
+            {thread.map((id) => (
               <ThreadBattle
                 key={id}
                 battleId={id}
@@ -251,7 +263,8 @@ const Arena = () => {
                 arenaChallengeOf={arenaChallengeOf}
                 onStarted={show}
               />
-            ))
+            ))}
+            </>
           )}
           <div ref={endRef} />
         </div>

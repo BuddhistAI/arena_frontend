@@ -138,7 +138,23 @@
       "oneParticipant": "請再新增一個參賽者，或移除該模型以儲存空白草稿。",
       "duplicateParticipants": "每個參賽者需要使用不同的模型或技能。"
     },
-    "source": {}
+    "source": {
+      "title": "來源與課程",
+      "hint": "可選。用本評測的語言說明題目的來源。投票者可以看到，模型永遠看不到。",
+      "voter_notesHint": "在題目上方展示給投票者。",
+      "traditionPlaceholder": "例如：格魯派",
+      "monasteryPlaceholder": "例如：哲蚌寺",
+      "collegePlaceholder": "例如：果芒扎倉",
+      "textbook_traditionPlaceholder": "例如：嘉木樣協巴的教材",
+      "subjectPlaceholder": "例如：中觀",
+      "class_levelPlaceholder": "例如：三年級",
+      "texts_coveredPlaceholder": "例如：《入中論》；宗喀巴《密意明釋》",
+      "exam_typePlaceholder": "例如：年度筆試",
+      "compiled_byPlaceholder": "例如：扎倉考試委員會",
+      "yearPlaceholder": "例如：2024",
+      "permissionPlaceholder": "誰授權使用，條件是什麼",
+      "voter_notesPlaceholder": "好的回答必須涵蓋什麼，例如遵循果芒教材"
+    }
   },
   "judging": {
     "models": "AI 投票的評審模型",
@@ -522,7 +538,14 @@
       "invalidJson": "參考答案不是有效的 JSON。請更正，或改選純文字。",
       "fileTooLarge": "請使用不超過 2 MB 的檔案。"
     },
-    "details": {}
+    "details": {
+      "title": "題目詳情（可選）",
+      "hint": "投票者可以看到典籍出處、主題和題型。難度和分值不公開。模型看不到這些資訊。",
+      "textReferencePlaceholder": "例如：《入中論》6.23",
+      "topicPlaceholder": "例如：二諦",
+      "notSet": "未設定",
+      "fileHint": "每題可選的欄或鍵：<code>text_reference</code>、<code>topic</code>、<code>question_type</code>、<code>difficulty</code>、<code>marks</code>。"
+    }
   },
   "terms": {}
 }

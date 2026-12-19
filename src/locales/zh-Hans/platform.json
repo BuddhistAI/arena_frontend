@@ -168,9 +168,9 @@
     "comparisons_other": "{{count, number}} 次比较",
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较",
     "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
-    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "votingRequirement": "投票要求：",
     "notEvaluatedYet": "尚未评估",
-    "votingRequirement": "投票要求："
+    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。"
   },
   "ranking": {
     "topPerforming": "表现最佳",
@@ -404,11 +404,43 @@
     "integrityText": "访问控制可以抑制批量采集，但无法完全阻止这些输入被用于 AI 训练。"
   },
   "sourceDetails": {
-    "fields": {}
+    "title": "关于这些题目",
+    "fields": {
+      "tradition": "传承",
+      "monastery": "寺院",
+      "college": "扎仓",
+      "textbook_tradition": "教材传统",
+      "subject": "科目",
+      "class_level": "班级或年级",
+      "texts_covered": "涵盖的典籍",
+      "exam_type": "考试类型",
+      "compiled_by": "编者",
+      "year": "年份",
+      "permission": "使用许可",
+      "voter_notes": "给投票者的说明"
+    }
   },
   "questionDetails": {
-    "fields": {},
-    "types": {},
-    "difficulties": {}
+    "label": "关于此题",
+    "fields": {
+      "text_reference": "典籍出处",
+      "topic": "主题",
+      "question_type": "题型",
+      "difficulty": "难度",
+      "marks": "分值"
+    },
+    "types": {
+      "definition": "定义",
+      "explanation": "解释",
+      "debate": "辩经",
+      "quotation": "引文",
+      "comparison": "比较",
+      "other": "其他"
+    },
+    "difficulties": {
+      "easy": "容易",
+      "medium": "中等",
+      "hard": "困难"
+    }
   }
 }

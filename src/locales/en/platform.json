@@ -168,9 +168,9 @@
     "comparisons_other": "{{count, number}} comparisons",
     "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons",
     "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}.",
-    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
+    "votingRequirement": "Voting requirement.",
     "notEvaluatedYet": "Not evaluated yet",
-    "votingRequirement": "Voting requirement."
+    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}."
   },
   "ranking": {
     "topPerforming": "Top performing",
@@ -404,11 +404,43 @@
     "integrityText": "Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training."
   },
   "sourceDetails": {
-    "fields": {}
+    "title": "About these questions",
+    "fields": {
+      "tradition": "Tradition",
+      "monastery": "Monastery",
+      "college": "College",
+      "textbook_tradition": "Textbook tradition",
+      "subject": "Subject",
+      "class_level": "Class or year",
+      "texts_covered": "Texts covered",
+      "exam_type": "Exam type",
+      "compiled_by": "Compiled by",
+      "year": "Year",
+      "permission": "Permission",
+      "voter_notes": "Notes for voters"
+    }
   },
   "questionDetails": {
-    "fields": {},
-    "types": {},
-    "difficulties": {}
+    "label": "About this question",
+    "fields": {
+      "text_reference": "Text reference",
+      "topic": "Topic",
+      "question_type": "Question type",
+      "difficulty": "Difficulty",
+      "marks": "Marks"
+    },
+    "types": {
+      "definition": "Definition",
+      "explanation": "Explanation",
+      "debate": "Debate",
+      "quotation": "Quotation",
+      "comparison": "Comparison",
+      "other": "Other"
+    },
+    "difficulties": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    }
   }
 }
