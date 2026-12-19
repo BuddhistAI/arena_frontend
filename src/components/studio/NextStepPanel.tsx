@@ -28,7 +28,7 @@ function CopyLinkButton({ url, label, primary }: { url: string; label: string; p
     return () => window.clearTimeout(timer);
   }, [state]);
   return (
-    <div className="flex flex-col gap-1">
+    <>
       <button
         type="button"
         className={primary ? formStyles.primary : formStyles.secondary}
@@ -48,10 +48,10 @@ function CopyLinkButton({ url, label, primary }: { url: string; label: string; p
           aria-label={label}
           value={url}
           onFocus={(event) => event.target.select()}
-          className={`${formStyles.input} !text-xs`}
+          className={`${formStyles.input} basis-full !text-xs`}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -235,7 +235,7 @@ export function NextStepPanel({
   return (
     <section
       aria-labelledby="next-step-title"
-      className="mb-6 flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between dark:border-neutral-700 dark:bg-neutral-900"
+      className="mb-6 flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm xl:flex-row xl:items-center xl:justify-between dark:border-neutral-700 dark:bg-neutral-900"
     >
       <div className="min-w-0">
         <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{eyebrow}</p>
@@ -243,7 +243,7 @@ export function NextStepPanel({
         {detail}
       </div>
       {!disabled && actions && (
-        <div className="flex shrink-0 flex-wrap gap-2 sm:max-w-xs sm:justify-end">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:justify-end">{actions}</div>
       )}
     </section>
   );
