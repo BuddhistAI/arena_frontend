@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
+import { ui } from "../components/ui/styles";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowLeft, Check, Copy, ExternalLink, RefreshCw } from "lucide-react";
@@ -26,7 +28,7 @@ const SubmissionDetail = () => {
     challengeId: string;
     submissionId: string;
   }>();
-  const { data: submission, isLoading, error } = useSubmissionDetail(submissionId);
+  const { data: submission, isLoading, error, refetch } = useSubmissionDetail(submissionId);
 
   if (isLoading) {
     return <Centered>{t("submissionDetail.loading")}</Centered>;
@@ -57,16 +59,7 @@ const SubmissionDetail = () => {
     return (
       <div className="max-w-4xl mx-auto px-4">
         <div className="mb-6">{backLink}</div>
-        <div className="text-center bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-6">
-          <h1 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 mb-2">
-            {notFound ? t("submissionDetail.notFound") : t("submissionDetail.loadFailed")}
-          </h1>
-          {notFound && (
-            <p className="text-neutral-500 dark:text-neutral-400">
-              {t("submissionDetail.notFoundDesc")}
-            </p>
-          )}
-        </div>
+        <ErrorNotice title={notFound ? t("submissionDetail.notFound") : t("submissionDetail.loadFailed")} message={notFound ? t("submissionDetail.notFoundDesc") : undefined} onRetry={notFound ? undefined : () => void refetch()} />
       </div>
     );
   }
@@ -118,7 +111,7 @@ const Header = ({ submission }: { submission: SubmissionDetailView }) => {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <SubmissionTypeBadge type={submission.type} />
-          <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 break-words">
+          <h1 className={`${ui.h1} break-words`}>
             {submission.name}
           </h1>
         </div>

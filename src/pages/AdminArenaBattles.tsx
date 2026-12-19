@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, RefreshCw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,7 @@ import BattleListItem from "../components/adminBattles/BattleListItem";
 import { questionOf, totalCost, verdictOf } from "../components/adminBattles/verdict";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import type { BattleAdminView } from "../types/battle";
+import { ui } from "../components/ui/styles";
 
 const outlineButton =
   "inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 disabled:opacity-50";
@@ -70,7 +72,7 @@ const AdminArenaBattles = () => {
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-1">
+        <h1 className={`${ui.h1} mb-1`}>
           {t("arenaBattles.title")}
         </h1>
         <p className="text-neutral-600 dark:text-neutral-400">{t("arenaBattles.chooseArena")}</p>
@@ -86,7 +88,7 @@ const AdminArenaBattles = () => {
             <button
               type="button"
               onClick={() => setSearchParams({ challenge: challenge.id })}
-              className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"
+              className={ui.primary}
             >
               {t("arenaBattles.viewBattles")}
             </button>
@@ -230,9 +232,7 @@ const ChallengeBattles = ({
       {isLoading ? (
         <p className="text-sm text-neutral-500">{t("arenaBattles.loading")}</p>
       ) : error ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {t("arenaBattles.loadFailed", { error: error.message })}
-        </p>
+        <ErrorNotice title={t("arenaBattles.loadFailed", { error: error.message })} onRetry={() => void refetch()} />
       ) : battles.length === 0 ? (
         <p className="text-sm text-neutral-500 bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
           {t("arenaBattles.empty")}

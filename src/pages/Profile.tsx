@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import ProfilePhoto from "../components/ProfilePhoto";
 import { useCurrentUser, useMyActivity } from "../hooks/useUsers";
 import ScholarBackgroundForm from "../components/profile/ScholarBackgroundForm";
+import { ui } from "../components/ui/styles";
 
 const Profile = () => {
   const { user, isLoading } = useAuth0();
@@ -30,17 +31,17 @@ const Profile = () => {
     <ProtectedRoute>
       <div className="py-0">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md overflow-hidden">
+          <div className={`${ui.card} overflow-hidden`}>
             {/* Header */}
-            <div className="bg-gradient-to-r from-primary-600 to-primary-700 dark:from-primary-500 dark:to-primary-600 px-6 py-8">
+            <div className="border-b border-neutral-200 px-6 py-8 dark:border-neutral-700">
               <div className="flex items-center space-x-6">
                 <ProfilePhoto photoUrl={me?.photo_url} name={user?.name} />
-                <div className="text-white">
-                  <h1 className="text-3xl font-bold">{user?.name || t("pages.profile.defaultName")}</h1>
-                  <p className="text-primary-100 dark:text-primary-200 mt-1">
+                <div>
+                  <h1 className={ui.h1}>{user?.name || t("pages.profile.defaultName")}</h1>
+                  <p className="mt-1 text-neutral-600 dark:text-neutral-400">
                     {user?.email}
                   </p>
-                  <div className="flex items-center mt-2 text-primary-100 dark:text-primary-200">
+                  <div className="flex items-center mt-2 text-neutral-500 dark:text-neutral-400">
                     <Calendar className="w-4 h-4 mr-2" />
                     <span className="text-sm">
                       {me?.created_at
@@ -144,7 +145,7 @@ function ActivitySummary() {
             <button
               type="button"
               onClick={() => void activity.refetch()}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-700"
+              className={ui.secondary}
             >
               {t("pages.profile.activity.retry")}
             </button>

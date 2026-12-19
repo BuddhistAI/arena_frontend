@@ -9,6 +9,7 @@ import type { PromptHandoff } from "../components/ArenaChallengeCreateForm";
 import type { PromptSource, SkillPreview } from "../types/arenaChallenge";
 import { promptOf } from "../utils/arena";
 import { cardClass } from "../components/arenaClasses";
+import { ui } from "../components/ui/styles";
 
 const labelClass = "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 
@@ -46,7 +47,7 @@ const AdminArenaTryPrompt = () => {
         <Link
           to="/admin/arena-challenges/new"
           state={{ source, prompt: written, skill } satisfies PromptHandoff}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+          className={ui.primary}
         >
           <Plus className="w-4 h-4" aria-hidden />
           {t("arenaAdmin.createWithThisPrompt")}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ui } from "./ui/styles";
 import { FlaskConical, List, Plus } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -59,7 +60,7 @@ const ArenaAdminLayout = ({ title, subtitle, children }: ArenaAdminLayoutProps) 
         ))}
       </nav>
       <div>
-        <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-1">{title}</h1>
+        <h1 className={`${ui.h1} mb-1`}>{title}</h1>
         {subtitle && <p className="text-neutral-600 dark:text-neutral-400">{subtitle}</p>}
       </div>
       {children}

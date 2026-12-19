@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router-dom";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,6 +28,7 @@ import { useToast } from "../components/use-toast";
 import SubmissionSyncPanel from "../components/SubmissionSyncPanel";
 import { submissionDetailPath } from "../utils/submissionPath";
 import type { LeaderboardFilter } from "../types/challenge";
+import { ui } from "../components/ui/styles";
 
 const Leaderboard = () => {
   const { t, i18n } = useTranslation();
@@ -46,12 +48,14 @@ const Leaderboard = () => {
     data: leaderboard,
     isLoading: leaderboardLoading,
     error: leaderboardError,
+    refetch: refetchLeaderboard,
   } = useLeaderboard(challengeId || "", page, filter);
 
   const {
     data: challengeResponse,
     isLoading: challengeLoading,
     error: challengeError,
+    refetch: refetchChallenge,
   } = useChallenge(challengeId || "");
 
   const challenge = challengeResponse?.data;
@@ -117,18 +121,7 @@ const Leaderboard = () => {
               {t("pages.leaderboard.back")}
             </Link>
           </div>
-          <div className="text-center">
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                {t("pages.leaderboard.loadErrorTitle")}
-              </h2>
-              <p className="text-red-600 dark:text-red-400">
-                {!challenge
-                  ? t("pages.leaderboard.challengeNotFound")
-                  : t("leaderboards.failedToLoadLeaderboards")}
-              </p>
-            </div>
-          </div>
+          <ErrorNotice title={t("pages.leaderboard.loadErrorTitle")} message={!challenge ? t("pages.leaderboard.challengeNotFound") : t("leaderboards.failedToLoadLeaderboards")} onRetry={() => { void refetchChallenge(); void refetchLeaderboard(); }} />
         </div>
       </div>
     );
@@ -150,11 +143,11 @@ const Leaderboard = () => {
         </div>
 
         {/* Challenge Info Header */}
-        <div className="bg-gradient-to-r  rounded-lg shadow-lg p-6 mb-8">
+        <div className={`${ui.card} p-6 mb-8`}>
           <div className="text-neutral-700 dark:text-neutral-100">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-neutral-700 dark:text-neutral-100 text-3xl font-bold mb-2">
+                <h1 className={`${ui.h1} mb-2`}>
                   {challenge.title || challenge.name}
                 </h1>
                 <p className="text-neutral-500 dark:text-neutral-400 mb-4">{challenge.description}</p>
@@ -222,7 +215,7 @@ const Leaderboard = () => {
         </div>
 
         {/* Leaderboard */}
-        <div className="bg-neutral-50 dark:bg-neutral-800 rounded-lg shadow-md overflow-hidden">
+        <div className={`${ui.card} overflow-hidden`}>
           
           {counts && counts.all > 0 && (
             <LeaderboardFilters counts={counts} filter={filter} onChange={changeFilter} />
@@ -245,7 +238,7 @@ const Leaderboard = () => {
               </p>
               <Link
                 to={`/submit/${challengeId}`}
-                className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-200"
+                className={ui.primary}
               >
                 {t("leaderboards.submitResults")}
               </Link>
@@ -344,7 +337,7 @@ const Leaderboard = () => {
               <button
                 onClick={() => setPage(page - 1)}
                 disabled={page === 1}
-                className="flex items-center px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={ui.secondary}
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 {t("common.previous")}
@@ -353,7 +346,7 @@ const Leaderboard = () => {
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={!hasNextPage}
-                className="flex items-center px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={ui.secondary}
               >
                 {t("common.next")}
                 <ChevronRight className="w-4 h-4 ml-1" />

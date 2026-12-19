@@ -1,4 +1,5 @@
 import ModelCombobox from "../components/ModelCombobox";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
 import { useQuery } from "@tanstack/react-query";
 import { contributionsApi } from "../api/contributions";
 import { useState } from "react";
@@ -41,6 +42,7 @@ import {
   type SubmissionRequest,
   type SubmissionType,
 } from "../types/challenge";
+import { ui } from "../components/ui/styles";
 
 const SUBMISSION_TYPES: SubmissionType[] = ["model", "skill"];
 const DEFAULT_LICENSE: SubmissionLicense = "CC-BY-4.0";
@@ -69,6 +71,7 @@ const Submission = () => {
     data: challengeResponse,
     isLoading: challengeLoading,
     error: challengeError,
+    refetch: refetchChallenge,
   } = useChallenge(challengeId || "");
 
   const submitMutation = useSubmitToChallenge();
@@ -275,18 +278,7 @@ const Submission = () => {
               {t("pages.submission.back")}
             </Link>
           </div>
-          <div className="text-center">
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                {t("pages.submission.loadErrorTitle")}
-              </h2>
-              <p className="text-red-600 dark:text-red-400 mb-4">
-                {!challenge
-                  ? t("pages.leaderboard.challengeNotFound")
-                  : t("pages.submission.loadError")}
-              </p>
-            </div>
-          </div>
+          <ErrorNotice title={t("pages.submission.loadErrorTitle")} message={!challenge ? t("pages.leaderboard.challengeNotFound") : t("pages.submission.loadError")} onRetry={() => void refetchChallenge()} />
         </div>
       </div>
     );
@@ -329,7 +321,7 @@ const Submission = () => {
               </p>
               <Link
                 to={`/leaderboard/${challengeId}`}
-                className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                className={`${ui.primary} mt-4`}
               >
                 {t("pages.shared.viewLeaderboard")}
               </Link>
@@ -353,14 +345,14 @@ const Submission = () => {
           </Link>
         </div>
 
-        <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md overflow-hidden">
-          <div className="bg-primary-600 text-white px-6 py-6">
-            <h1 className="text-2xl font-bold mb-2">
+        <div className={`${ui.card} overflow-hidden`}>
+          <div className="border-b border-neutral-200 px-6 py-6 dark:border-neutral-700">
+            <h1 className={`${ui.h1} mb-2`}>
               {t("submission.title", { title: challenge.title || challenge.name })}
             </h1>
-            <p className="text-neutral-300">{t("submission.subtitle")}</p>
+            <p className="text-neutral-600 dark:text-neutral-400">{t("submission.subtitle")}</p>
             {challenge.scorer_label && (
-              <p className="mt-3 text-sm text-neutral-300">
+              <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
                 {t("submission.scorer", { label: challenge.scorer_label })}
                 {challenge.direction &&
                   ` (${t(
@@ -644,7 +636,7 @@ const Submission = () => {
               <button
                 type="submit"
                 disabled={isAuthenticated && !canSubmit}
-                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-500 disabled:bg-neutral-400 dark:disabled:bg-neutral-600 disabled:cursor-not-allowed transition-colors duration-200 flex items-center"
+                className={ui.primary}
               >
                 {submitMutation.isPending ? (
                   <>

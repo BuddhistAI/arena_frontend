@@ -19,9 +19,9 @@ import {
 import { usePlatformOptions } from "../hooks/usePlatform";
 import type { LanguageOption } from "../types/platform";
 import { languageChoices } from "./platform/platformUtils";
+import { ui } from "./ui/styles";
 
-const inputClass =
-  "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const inputClass = ui.input;
 const labelClass =
   "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 const hintClass = "text-xs text-neutral-500 dark:text-neutral-400 mt-1";
@@ -283,7 +283,7 @@ const ArenaChallengeCreateForm = ({ initial, onCreated }: ArenaChallengeCreateFo
       <button
         type="submit"
         disabled={!canSubmit}
-        className="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        className={ui.primary}
       >
         <Plus className="w-4 h-4 mr-2" />
         {createMutation.isPending

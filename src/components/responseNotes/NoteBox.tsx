@@ -11,10 +11,10 @@ import {
 import { plainQuote } from "../../utils/responseText";
 import { TIBETAN } from "../ExpandedResponse";
 import { NoteComment } from "./NotesList";
+import { ui } from "../ui/styles";
 
 const MARGIN = 12;
 
-const buttonClass = "px-3 py-1.5 rounded-lg text-sm font-medium disabled:opacity-50";
 
 interface NoteFormProps {
   battleId: string;
@@ -88,7 +88,7 @@ const NoteForm = ({ battleId, note, selection, open, onUnsaved, onClose }: NoteF
             type="button"
             disabled={busy}
             onClick={() => remove.mutate(note.id, { onSuccess: onClose })}
-            className={`${buttonClass} mr-auto text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40`}
+            className={`${ui.quiet} mr-auto !text-red-700 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40`}
           >
             {t("arena.responseNote.delete")}
           </button>
@@ -96,14 +96,14 @@ const NoteForm = ({ battleId, note, selection, open, onUnsaved, onClose }: NoteF
         <button
           type="button"
           onClick={onClose}
-          className={`${buttonClass} text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700`}
+          className={ui.secondary}
         >
           {t("arena.responseNote.cancel")}
         </button>
         <button
           type="submit"
           disabled={busy || !comment.trim() || comment.trim() === saved}
-          className={`${buttonClass} bg-blue-600 text-white hover:bg-blue-700`}
+          className={ui.primary}
         >
           {t(note ? "arena.responseNote.update" : "arena.responseNote.save")}
         </button>

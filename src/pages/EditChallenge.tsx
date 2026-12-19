@@ -17,6 +17,7 @@ import {
   useDeleteChallenge,
 } from "../hooks/useChallenges";
 import type { ChallengeUpdateRequest } from "../types/challenge";
+import { ui } from "../components/ui/styles";
 
 const EditChallenge = () => {
   const { t } = useTranslation();
@@ -117,11 +118,11 @@ const EditChallenge = () => {
   if (!challengeId) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
+        <div className={`${ui.card} p-6 text-center`}>
+          <h1 className={`${ui.h1} mb-2`}>
             {t("pages.editChallenge.invalidTitle")}
           </h1>
-          <p className="text-red-700 dark:text-red-300">
+          <p className="text-neutral-600 dark:text-neutral-400">
             {t("pages.editChallenge.noId")}
           </p>
         </div>
@@ -132,16 +133,16 @@ const EditChallenge = () => {
   if (!isAdmin) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
+        <div className={`${ui.card} p-6 text-center`}>
+          <h1 className={`${ui.h1} mb-2`}>
             {t("arena.accessDenied")}
           </h1>
-          <p className="text-red-700 dark:text-red-300">
+          <p className="text-neutral-600 dark:text-neutral-400">
             {t("pages.editChallenge.accessDeniedDesc")}
           </p>
           <button
             onClick={() => navigate("/")}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            className={`${ui.secondary} mt-4`}
           >
             {t("pages.createChallenge.goHome")}
           </button>
@@ -210,16 +211,16 @@ const EditChallenge = () => {
   if (!challenge) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
+        <div className={`${ui.card} p-6 text-center`}>
+          <h1 className={`${ui.h1} mb-2`}>
             {t("pages.editChallenge.notFoundTitle")}
           </h1>
-          <p className="text-red-700 dark:text-red-300">
+          <p className="text-neutral-600 dark:text-neutral-400">
             {t("pages.editChallenge.notFound")}
           </p>
           <button
             onClick={() => navigate("/")}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            className={`${ui.secondary} mt-4`}
           >
             {t("pages.createChallenge.goHome")}
           </button>
@@ -241,9 +242,9 @@ const EditChallenge = () => {
         </Link>
       </div>
 
-      <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6">
+      <div className={`${ui.card} p-6`}>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
+          <h1 className={`${ui.h1} mb-2`}>
             {t("pages.editChallenge.title")}
           </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
@@ -266,7 +267,7 @@ const EditChallenge = () => {
               name="title"
               value={formData.title}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`${ui.input} w-full`}
               placeholder={t("pages.createChallenge.titlePlaceholder")}
               required
             />
@@ -285,7 +286,7 @@ const EditChallenge = () => {
               name="category_id"
               value={formData.category_id}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`${ui.input} w-full`}
               required
             >
               <option value="">{t("pages.createChallenge.selectCategory")}</option>
@@ -311,7 +312,7 @@ const EditChallenge = () => {
               name="image_uri"
               value={formData.image_uri}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`${ui.input} w-full`}
               placeholder="https://example.com/image.jpg"
             />
           </div>
@@ -330,7 +331,7 @@ const EditChallenge = () => {
               value={formData.description}
               onChange={handleInputChange}
               rows={4}
-              className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`${ui.input} w-full`}
               placeholder={t("pages.editChallenge.descriptionPlaceholder")}
               required
             />
@@ -349,7 +350,7 @@ const EditChallenge = () => {
               name="status"
               value={formData.status}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`${ui.input} w-full`}
               required
             >
               <option value="upcoming">{t("pages.challengeStatus.upcoming")}</option>
@@ -453,7 +454,7 @@ const EditChallenge = () => {
               <button
                 type="submit"
                 disabled={updateChallengeMutation.isPending || !hasChanges}
-                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-neutral-400 disabled:cursor-not-allowed transition-colors duration-200 flex items-center space-x-2"
+                className={ui.primary}
               >
                 {updateChallengeMutation.isPending && (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -505,7 +506,7 @@ const EditChallenge = () => {
             <div className="flex justify-end space-x-4">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
+                className={ui.secondary}
               >
                 {t("common.cancel")}
               </button>

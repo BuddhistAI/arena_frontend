@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,6 +22,7 @@ import { useToast } from "../components/use-toast";
 import ArenaLeaderboards from "../components/ArenaLeaderboards";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
 import type { Challenge } from "../types/challenge";
+import { ui } from "../components/ui/styles";
 
 // How many of a Challenge's top rows its overview card shows.
 const PREVIEW_ROWS = 5;
@@ -146,7 +148,7 @@ const ChallengeLeaderboardCard = ({
           </p>
           <Link
             to={`/submit/${challenge.id}`}
-            className="inline-flex items-center px-3 py-1.5 bg-primary-600 text-white text-xs rounded hover:bg-primary-700 transition-colors duration-200"
+            className={ui.primary}
           >
             {t("leaderboards.submitResults")}
           </Link>
@@ -231,6 +233,7 @@ const Leaderboards = () => {
     data: challengesResponse,
     isLoading,
     error,
+    refetch,
   } = useChallenges();
   const challenges = challengesResponse?.data || [];
   const arenaChallenges = useArenaChallenges();
@@ -256,16 +259,7 @@ const Leaderboards = () => {
     return (
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 py-8">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center">
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                {t("leaderboards.errorLoadingLeaderboards")}
-              </h2>
-              <p className="text-red-600 dark:text-red-400">
-                {t("leaderboards.failedToLoadLeaderboards")}
-              </p>
-            </div>
-          </div>
+          <ErrorNotice title={t("leaderboards.errorLoadingLeaderboards")} message={t("leaderboards.failedToLoadLeaderboards")} onRetry={() => void refetch()} />
         </div>
       </div>
     );
@@ -278,7 +272,7 @@ const Leaderboards = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
+              <h1 className={`${ui.h1} mb-2`}>
                 {t('leaderboards.title')}
               </h1>
               <p className="text-neutral-600 dark:text-neutral-400 text-sm">

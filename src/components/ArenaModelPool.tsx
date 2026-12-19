@@ -12,13 +12,12 @@ import type { ArenaChallenge } from "../types/arenaChallenge";
 import type { PoolMember } from "../types/arenaModel";
 import { formatUtc } from "../utils/arena";
 import OpenRouterModelList from "./OpenRouterModelList";
+import { ui } from "./ui/styles";
 
 const inputClass =
   "w-full px-3 py-1 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
-const buttonClass =
-  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
-const primaryButtonClass = `${buttonClass} bg-blue-600 text-white hover:bg-blue-700`;
-const secondaryButtonClass = `${buttonClass} border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`;
+const primaryButtonClass = ui.primary;
+const secondaryButtonClass = ui.secondary;
 const actionClass =
   "inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 const neutralActionClass = `${actionClass} border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`;

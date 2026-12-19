@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BATTLE_NOTE_MAX_CHARACTERS } from "../types/battle";
+import { ui } from "./ui/styles";
 
 interface BattleNoteDialogProps {
   note: string;
@@ -91,7 +92,7 @@ const BattleNoteDialog = ({ note, onSave, onClose }: BattleNoteDialogProps) => {
                 onSave(draft.trim());
                 onClose();
               }}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700"
+              className={ui.primary}
             >
               {t("arena.note.save")}
             </button>

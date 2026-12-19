@@ -70,7 +70,6 @@ export default function About() {
   return (
     <HeroPage>
       <header className="flex flex-col gap-5 pb-12 pt-4 sm:pt-8">
-        <Eyebrow>{t("about.eyebrow")}</Eyebrow>
         <h1 className="max-w-[24ch] font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
           {t("about.heading")}
         </h1>

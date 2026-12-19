@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ui } from "../components/ui/styles";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -77,7 +78,7 @@ const Docs = () => {
     <div className="max-w-6xl mx-auto px-4 py-3 sm:p-6">
       <div className="flex items-center gap-3 mb-2">
         <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400" />
-        <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100">{t("docsPage.title")}</h1>
+        <h1 className={`${ui.h1}`}>{t("docsPage.title")}</h1>
       </div>
       <select className="my-4 w-full rounded-lg border border-neutral-300 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900 lg:hidden"
         aria-label={t("docsPage.jumpToSection")} value={activeId}

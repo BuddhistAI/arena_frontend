@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
+import { ui } from "../components/ui/styles";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import ProtectedRoute from "../components/ProtectedRoute";
-import { FileText, Trophy, Calendar, Filter, AlertCircle } from "lucide-react";
+import { FileText, Trophy, Calendar, Filter } from "lucide-react";
 import { useUserSubmissions, useChallenges } from "../hooks/useChallenges";
 import {
   SubmissionRepoLink,
@@ -24,6 +26,7 @@ const MySubmissions = () => {
     data: submissionsResponse,
     isLoading: submissionsLoading,
     error: submissionsError,
+    refetch: refetchSubmissions,
   } = useUserSubmissions();
 
   // Fetch challenges to get challenge names
@@ -81,7 +84,7 @@ const MySubmissions = () => {
         <div className="max-w-6xl mx-auto px-4">
           {/* Header */}
           <div className="mb-4">
-            <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
+            <h1 className={`${ui.h1} mb-2`}>
               {t("navigation.mySubmissions")}
             </h1>
           </div>
@@ -148,19 +151,7 @@ const MySubmissions = () => {
 
           {/* Error State */}
           {submissionsError && !submissionsLoading && (
-            <div className="text-center py-12">
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 max-w-md mx-auto">
-                <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-red-800 dark:text-red-400 mb-2">
-                  {t("pages.mySubmissions.loadErrorTitle")}
-                </h3>
-                <p className="text-red-600 dark:text-red-400 text-sm">
-                  {submissionsError instanceof Error
-                    ? submissionsError.message
-                    : t("pages.mySubmissions.loadError")}
-                </p>
-              </div>
-            </div>
+            <ErrorNotice className="my-8" title={t("pages.mySubmissions.loadErrorTitle")} message={submissionsError instanceof Error ? submissionsError.message : t("pages.mySubmissions.loadError")} onRetry={() => void refetchSubmissions()} />
           )}
 
           {/* Submissions List */}

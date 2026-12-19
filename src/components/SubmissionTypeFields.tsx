@@ -9,6 +9,7 @@ import {
   type ChallengeDataError,
   type SubmissionLicense,
 } from "../types/challenge";
+import { ui } from "./ui/styles";
 
 type ErrorsFor = (field: string) => ChallengeDataError[];
 type FileChange = (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -37,7 +38,7 @@ const ArtifactFileInput = ({
     <>
       <label
         htmlFor={id}
-        className="inline-flex items-center px-3 py-1.5 text-sm border border-neutral-300 dark:border-neutral-600 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 cursor-pointer transition-colors duration-200"
+        className={ui.secondary}
       >
         <Upload className="w-4 h-4 mr-2" />
         {label}

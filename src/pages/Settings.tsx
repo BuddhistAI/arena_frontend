@@ -7,12 +7,12 @@ import { challengeKeys } from "../hooks/useChallenges";
 import { platformKeys } from "../hooks/usePlatform";
 import ProtectedRoute from "../components/ProtectedRoute";
 import {
-  Settings as SettingsIcon,
   User,
   Shield,
   Save,
   LogOut,
 } from "lucide-react";
+import { ui } from "../components/ui/styles";
 
 // The public username Submissions are published under. The server checks it
 // (unique, 3 to 30 of a-z, 0-9, - and _) and its refusal is shown inline.
@@ -67,7 +67,7 @@ const UsernameField = ({ current }: { current: string }) => {
             spellCheck={false}
             aria-invalid={!!error}
             aria-describedby="username-hint username-error"
-            className={`w-full pl-7 pr-3 py-2 border rounded-md bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+            className={`w-full pl-7 pr-3 py-2 border rounded-md bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${
               error
                 ? "border-red-500 dark:border-red-400"
                 : "border-neutral-300 dark:border-neutral-600"
@@ -77,7 +77,7 @@ const UsernameField = ({ current }: { current: string }) => {
         <button
           type="submit"
           disabled={draft.trim() === current || !draft.trim() || updateProfile.isPending}
-          className="flex items-center px-4 py-2 text-sm bg-primary-600 text-white rounded-md hover:bg-primary-500 disabled:bg-neutral-400 dark:disabled:bg-neutral-600 disabled:cursor-not-allowed transition-colors duration-200"
+          className={ui.primary}
         >
           <Save className="w-4 h-4 mr-2" />
           {updateProfile.isPending ? t("settings.savingUsername") : t("settings.saveUsername")}
@@ -119,8 +119,7 @@ const Settings = () => {
         <div className="max-w-4xl mx-auto px-4">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-neutral-700 dark:text-neutral-100 mb-2 flex items-center">
-              <SettingsIcon className="w-8 h-8 mr-3" />
+            <h1 className={`${ui.h1} mb-2`}>
               {t("settings.title")}
             </h1>
             <p className="text-neutral-600 dark:text-neutral-400">
@@ -191,20 +190,20 @@ const Settings = () => {
               <div className="p-6 space-y-4">
                
 
-                <div className="flex items-center justify-between p-4  rounded-lg " >
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-red-900 dark:text-red-400">
+                    <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                       {t("auth.signOut")}
                     </p>
-                    <p className="text-xs text-red-600 dark:text-red-400">
+                    <p className={ui.muted}>
                       {t("pages.settings.signOutHint")}
                     </p>
                   </div>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center px-4 py-2 text-sm text-red-600 dark:text-red-400 border border-red-600 dark:border-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 dark:bg-red-900/20 transition-colors duration-200"
+                    className={ui.secondary}
                   >
-                    <LogOut className="w-4 h-4 mr-2" />
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
                     {t("auth.signOut")}
                   </button>
                 </div>

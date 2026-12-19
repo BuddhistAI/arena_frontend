@@ -383,7 +383,7 @@ export const FullScreenLoading: React.FC<{ message?: string }> = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-16 flex items-center justify-center">
+    <div className="min-h-screen pt-16 flex items-center justify-center">
       <Loading size="lg" message={message ?? t("pages.app.loadingDashboard")} />
     </div>
   );

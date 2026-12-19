@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useOpenRouterModels } from "../hooks/useArenaModels";
 import { useTryArenaPrompt } from "../hooks/useArenaChallenges";
 import ModelCombobox from "./ModelCombobox";
+import { ui } from "./ui/styles";
 
-const inputClass =
-  "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const inputClass = ui.input;
 const labelClass =
   "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 const hintClass = "text-xs text-neutral-500 dark:text-neutral-400";

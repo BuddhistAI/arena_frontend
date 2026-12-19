@@ -4,9 +4,9 @@ import { Loader2, Search } from "lucide-react";
 import type { OpenRouterModel } from "../types/arenaModel";
 import { formatUtc } from "../utils/arena";
 import { matchesModelSearch, providerBadgeClass } from "../utils/openRouterModels";
+import { ui } from "./ui/styles";
 
-const inputClass =
-  "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const inputClass = ui.input;
 const errorClass =
   "p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300";
 
