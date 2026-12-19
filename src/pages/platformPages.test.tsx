@@ -175,16 +175,17 @@ describe("Find AI", () => {
     expect(Object.fromEntries(explore.searchParams)).toEqual({ input_language: "bo", output_language: "en", tag: "Madhyamaka", method: "ai", q: "translation" });
   });
 
-  it("filters by task with one tap and a second tap shows every task again", async () => {
+  it("filters by task from one dropdown beside the search and says how many rank", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
-    const tasks = within(screen.getByRole("group", { name: "Tasks" }));
-    expect(tasks.getByRole("button", { name: "All tasks" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(tasks.getByRole("button", { name: "Translation" }));
+    expect(screen.queryByRole("group", { name: "Tasks" })).not.toBeInTheDocument();
+    const task = screen.getByRole("combobox", { name: "Task" });
+    expect(task).toHaveValue("");
+    await user.selectOptions(task, "translation");
     await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ task: "translation" }), expect.any(AbortSignal), false));
-    expect(tasks.getByRole("button", { name: "Translation" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(tasks.getByRole("button", { name: "Translation" }));
+    expect(await screen.findByText(/^Showing \d+ rankings? for Translation$/)).toBeVisible();
+    await user.selectOptions(task, "");
     expect(screen.getByTestId("location")).not.toHaveTextContent("task=");
   });
 

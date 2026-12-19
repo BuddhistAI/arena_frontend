@@ -12,7 +12,6 @@ import {
   ScopeFilters,
 } from "../components/platform/PlatformUI";
 import { Pagination } from "../components/platform/Pagination";
-import { TaskChip } from "../components/platform/TaskChip";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { plainScore } from "../components/platform/plainScore";
@@ -163,8 +162,9 @@ export default function FindAI() {
     <PlatformPage>
       <PageHeading title={t("platform.find.title")} description={t("platform.find.subtitle")} />
       <div className="mb-5 space-y-3">
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
+        {/* One row: search, the task, more filters; as on Evaluate AIs. */}
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-0 basis-full sm:basis-0 sm:flex-1">
             <Search size={18} className="pointer-events-none absolute left-3 top-3.5 text-neutral-500" aria-hidden="true" />
             <input
               type="search"
@@ -175,6 +175,17 @@ export default function FindAI() {
               onChange={(event) => updateParam("q", event.target.value)}
             />
           </div>
+          <select
+            className={`${s.input} min-w-0 flex-1 sm:w-56 sm:flex-none`}
+            aria-label={t("platform.find.taskLabel")}
+            value={task}
+            onChange={(event) => updateParam("task", event.target.value)}
+          >
+            <option value="">{t("platform.tasks.all")}</option>
+            {tasks.map((option) => (
+              <option key={option.id} value={option.id}>{option.label}</option>
+            ))}
+          </select>
           <button type="button" className={`${s.secondaryButton} shrink-0`} aria-expanded={filtersOpen}
             aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}>
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -186,16 +197,6 @@ export default function FindAI() {
               </span>
             )}
           </button>
-        </div>
-        <div role="group" aria-label={t("platform.find.tasksLabel")}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          <TaskChip selected={!task} onClick={() => updateParam("task", "")}>{t("platform.tasks.all")}</TaskChip>
-          {tasks.map((option) => (
-            <TaskChip key={option.id} selected={task === option.id}
-              onClick={() => updateParam("task", task === option.id ? "" : option.id)}>
-              {option.label}
-            </TaskChip>
-          ))}
         </div>
         {filtersOpen && (
           <div id={filtersId}>
@@ -229,10 +230,18 @@ export default function FindAI() {
           </div>
         )}
         {hasFilters && (
-          <button type="button" className={`${s.textButton} !min-h-0 !px-0 !py-1`}
-            onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}>
-            {t("platform.filters.clear")}
-          </button>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-600 dark:text-neutral-400">
+            {task && !rankings.loading && total > 0 && (
+              <span>{t("platform.find.showingTask", {
+                count: total,
+                task: tasks.find((option) => option.id === task)?.label ?? taskLabel(task),
+              })}</span>
+            )}
+            <button type="button" className={`${s.textButton} !min-h-0 !px-0 !py-1`}
+              onClick={() => { clearRememberedLanguages(); setParams({}, { replace: true }); }}>
+              {t("platform.filters.clear")}
+            </button>
+          </p>
         )}
       </div>
       <div ref={rankings.top} className="scroll-mt-20 lg:scroll-mt-6">

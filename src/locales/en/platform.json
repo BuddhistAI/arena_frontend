@@ -235,7 +235,6 @@
     "noneTitle": "No rankings yet",
     "noneDescription": "An evaluation appears here once it has enough votes or scores to rank its models. Explore the evaluations still collecting results.",
     "subtitle": "Pick a task to see which AI does it best.",
-    "tasksLabel": "Tasks",
     "moreFilters": "More filters",
     "filtersOn_one": "{{count}} filter on",
     "filtersOn_other": "{{count}} filters on",
@@ -254,7 +253,10 @@
     },
     "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "{{count, number}} AI compared",
-    "compared_other": "{{count, number}} AIs compared"
+    "compared_other": "{{count, number}} AIs compared",
+    "taskLabel": "Task",
+    "showingTask_one": "Showing {{count, number}} ranking for {{task}}",
+    "showingTask_other": "Showing {{count, number}} rankings for {{task}}"
   },
   "evaluate": {
     "closed": "Evaluation closed",
