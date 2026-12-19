@@ -1,17 +1,15 @@
-import { tagLabel } from "../components/platform/termNames";
 import { caseCount } from "../components/platform/platformUtils";
-import { useDeferredValue } from "react";
+import { useDeferredValue, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
-  ChevronDown,
   FilePlus2,
-  Globe2,
   LockKeyhole,
   Plus,
   Search,
   Settings2,
+  SlidersHorizontal,
   Swords,
 } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
@@ -19,21 +17,20 @@ import { useEvaluationPages } from "../hooks/useEvaluationPages";
 import {
   usePlatformEvaluation,
   usePlatformOptions,
+  useVotedEvaluations,
 } from "../hooks/usePlatform";
 import {
   EmptyState,
-  MethodTabs,
   PageHeading,
   PlatformPage,
   QueryState,
   ScopeFilters,
-  ResultsFilters,
 } from "../components/platform/PlatformUI";
+import { TaskChip } from "../components/platform/TaskChip";
 import { platformStyles as s } from "../components/platform/platformStyles";
-import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatasetDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
+import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatasetDownload";
 import { Pagination } from "../components/platform/Pagination";
-import { ReadMoreText } from "../components/platform/ReadMoreText";
 import {
   applyScopeToParams,
   createEvaluationLink,
@@ -41,6 +38,7 @@ import {
   hasScopeFilters,
   languageSummary,
   methodFrom,
+  methodLabel,
   scopeApiFilters,
   discoveryScopeFromParams,
   rememberLanguageChange,
@@ -132,6 +130,11 @@ function ParticipationAction({
   );
 }
 
+/**
+ * One evaluation, small enough that a screen holds several: what it tests,
+ * how far voting has got, and one button to take part. Its description is
+ * cut to two lines; the rest is on its results page.
+ */
 function EvaluationCard({
   evaluation,
   method,
@@ -145,100 +148,116 @@ function EvaluationCard({
 }) {
   const { t } = useTranslation();
   const team = evaluation.participant_access === "team";
-  const AccessIcon = team ? LockKeyhole : Globe2;
+  const summary = evaluation.result_summary?.method === method ? evaluation.result_summary : null;
+  const iconLink = "inline-flex size-9 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-primary-300";
+  const canSuggest = evaluation.status === "published" &&
+    (evaluation.can_participate || evaluation.participant_access === "public") &&
+    !(method === "ai" && !evaluation.can_manage);
   return (
     <article
-      className={`${s.card} flex flex-col p-5 sm:p-6 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
+      className={`flex flex-col rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 ${selected ? "ring-2 ring-primary-500 dark:ring-primary-400" : ""}`}
     >
-      <h2 lang={scriptLang(evaluation.name)} className="break-words text-xl font-semibold leading-snug">{evaluation.name}</h2>
-      <div className={`${s.muted} mt-2 flex flex-wrap items-center gap-x-3 gap-y-1`}>
+      <h2 lang={scriptLang(evaluation.name)} className="line-clamp-2 break-words text-base font-semibold leading-snug text-neutral-950 dark:text-neutral-50">
+        {evaluation.name}
+      </h2>
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-neutral-600 dark:text-neutral-400">
         <span>{taskLabel(evaluation.task, evaluation.task_names)}</span>
-        {(evaluation.input_language || evaluation.output_language) && <span>{languageSummary(evaluation)}</span>}
-        {evaluation.status === "published" && (
-          <span className={s.pill}>
-            <AccessIcon size={12} aria-hidden="true" />
-            {team ? t("platform.shared.assignedReviewers") : t("platform.shared.public")}
+        {(evaluation.input_language || evaluation.output_language) && <span>· {languageSummary(evaluation)}</span>}
+        {team && evaluation.status === "published" && (
+          <span className="inline-flex items-center gap-1">
+            · <LockKeyhole size={11} aria-hidden="true" />
+            {t("platform.shared.assignedReviewers")}
           </span>
         )}
-      </div>
-      <EvaluationResultStatus task={evaluation.task}
+      </p>
+      {evaluation.description && (
+        <p lang={scriptLang(evaluation.description)} title={evaluation.description}
+          className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {evaluation.description}
+        </p>
+      )}
+      <EvaluationResultStatus
+        task={evaluation.task}
         summary={evaluation.result_summary}
         method={method}
         canViewResults={evaluation.can_view_results}
         className="mt-3"
         inlineEvidence
       />
-      {evaluation.description && (
-        <ReadMoreText text={evaluation.description} className="mt-3" />
-      )}
-      {evaluation.tags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {evaluation.tags.map((tag) => (
-            <span className={s.pill} key={tag}>
-              {tagLabel(tag, evaluation.tag_names?.[tag])}
-            </span>
-          ))}
-        </div>
-      )}
-      {evaluation.result_summary?.case_count == null && (
-        <p className={`${s.muted} mt-3`}>
+      {!summary?.case_count && (
+        <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
           {evaluation.dataset_case_count || evaluation.question_count
             ? caseCount(evaluation.task, evaluation.dataset_case_count || evaluation.question_count)
             : method === "human" ? t("platform.evaluate.bringQuestion") : method === "script" ? t("platform.evaluate.referenceDataset") : t("platform.evaluate.noExamples")}
         </p>
       )}
-      <div className="mt-auto pt-4">
-        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+      <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <ParticipationAction evaluation={evaluation} method={method} />
         {method === "script" && evaluation.benchmark_id && (
           <BenchmarkDatasetDownload evaluation={evaluation} />
         )}
-        {evaluation.can_view_results && (
-          <Link
-            className={`${s.textButton} !px-3`}
-            to={evaluationLink("/leaderboards", evaluation.id, { method })}
-          >
-            <BarChart3 size={16} aria-hidden="true" />
-            {t("platform.shared.leaderboard")}
-          </Link>
-        )}
-        {evaluation.can_manage && (
-          <Link
-            className={`${s.textButton} !px-3`}
-            to={evaluationLink("/studio", evaluation.id, { action: "manage" })}
-            aria-label={t("platform.shared.manageName", { name: evaluation.name })}
-          >
-            <Settings2 size={16} aria-hidden="true" />
-            <span className="sm:sr-only">{t("platform.shared.manage")}</span>
-          </Link>
-        )}
+        <div className="ml-auto flex items-center">
+          {canSuggest && (
+            <Link className={iconLink}
+              to={evaluationLink("/studio", evaluation.id, { action: "contribute" })}
+              aria-label={t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}
+              title={t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}>
+              <FilePlus2 size={16} aria-hidden="true" />
+            </Link>
+          )}
+          {evaluation.can_view_results && (
+            <Link className={iconLink}
+              to={method === "ai" ? evaluationLink("/studio", evaluation.id, { action: "run" }) : evaluationLink("/leaderboards", evaluation.id, { method })}
+              aria-label={method === "ai" ? t("platform.shared.viewAiRuns") : t("platform.shared.leaderboard")}
+              title={method === "ai" ? t("platform.shared.viewAiRuns") : t("platform.shared.leaderboard")}>
+              <BarChart3 size={16} aria-hidden="true" />
+            </Link>
+          )}
+          {evaluation.can_manage && (
+            <Link className={iconLink}
+              to={evaluationLink("/studio", evaluation.id)}
+              aria-label={t("platform.shared.manageName", { name: evaluation.name })}
+              title={t("platform.shared.manage")}>
+              <Settings2 size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
-      {evaluation.status === "published" &&
-        (evaluation.can_participate ||
-          evaluation.participant_access === "public") &&
-        !(method === "ai" && !evaluation.can_manage) && (
-          <Link
-            className="mt-4 inline-flex w-fit items-center gap-1.5 rounded text-xs text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
-            to={evaluationLink("/studio", evaluation.id, {
-              action: "contribute",
-            })}
-          >
-            <FilePlus2 size={13} aria-hidden="true" />
-            {t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}
-          </Link>
-        )}
-      {method === "ai" && evaluation.can_view_results && (
-        <Link
-          className="mt-4 inline-flex w-fit items-center gap-1.5 rounded text-xs text-primary-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300"
-          to={evaluationLink("/studio", evaluation.id, { action: "run" })}
-        >
-          {t("platform.shared.viewAiRuns")}
-        </Link>
-      )}
     </article>
   );
 }
+
+/** Evaluations this person has voted in and can vote in again. */
+function ContinueVoting() {
+  const { t } = useTranslation();
+  const voted = useVotedEvaluations();
+  const items = (voted.data ?? []).filter((evaluation) => evaluation.can_participate).slice(0, 3);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="continue-voting" className="mb-6">
+      <h2 id="continue-voting" className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+        {t("platform.evaluate.continueVoting")}
+      </h2>
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map((evaluation) => (
+          <li key={evaluation.id}
+            className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50/60 px-4 py-3 dark:border-primary-900 dark:bg-primary-950/30">
+            <span lang={scriptLang(evaluation.name)} className="min-w-0 flex-1 truncate text-sm font-medium">{evaluation.name}</span>
+            <Link className={`${s.primaryButton} !min-h-9 shrink-0 !px-3 !py-1.5`}
+              to={`/arena?${new URLSearchParams({ arena: evaluation.arena_id ?? "" })}`}
+              aria-label={t("platform.evaluate.voteIn", { name: evaluation.name })}>
+              <Swords size={15} aria-hidden="true" />
+              {t("platform.evaluate.vote")}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Enough cards to fill two or three columns evenly. */
+const CARDS_PER_PAGE = 12;
 
 export default function EvaluateAI() {
   const { t } = useTranslation();
@@ -265,8 +284,18 @@ export default function EvaluateAI() {
     task: task || undefined,
     method,
     exclude: focused.data?.id ?? focusedId ?? undefined,
-  });
-  const hasFilters = hasScopeFilters(scope) || Boolean(query || task);
+  }, { pageSize: CARDS_PER_PAGE });
+  const { isAuthenticated } = useAuth();
+  // Voting by people is what most visitors come for, so it is the default;
+  // AI voting and script scoring are one choice under "More filters".
+  const methodChosen = params.get("method") && method !== "human" ? 1 : 0;
+  const extraFilters = (scope.input_language ? 1 : 0) + (scope.output_language ? 1 : 0) +
+    scope.tags.length + methodChosen;
+  const [filtersOpen, setFiltersOpen] = useState(extraFilters > 0);
+  const filtersId = useId();
+  const hasFilters = hasScopeFilters(scope) || Boolean(query || task || methodChosen);
+  const tasks = taskChoices(options.data?.tasks, { inUseOnly: true }).map(({ id, label }) => ({ id, label }));
+  if (task && !tasks.some((option) => option.id === task)) tasks.push({ id: task, label: taskLabel(task) });
 
   function updateParam(key: string, value: string) {
     setParams(
@@ -284,13 +313,14 @@ export default function EvaluateAI() {
 
   function clearFilters() {
     clearRememberedLanguages();
-    setParams({ method }, { replace: true });
+    setParams({}, { replace: true });
   }
 
   return (
     <PlatformPage>
       <PageHeading
         title={t("platform.shared.evaluateAIs")}
+        description={t("platform.evaluate.subtitle")}
         action={
           <Link
             className={s.secondaryButton}
@@ -302,18 +332,11 @@ export default function EvaluateAI() {
           </Link>
         }
       />
-      <MethodTabs
-        value={method}
-        onChange={(next) => updateParam("method", next)}
-      />
-      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined} query={query}>
-        <div className="mb-4 flex flex-wrap gap-3">
-          <div className="relative min-w-0 basis-full sm:flex-1">
-            <Search
-              size={18}
-              className="pointer-events-none absolute left-3 top-3.5 text-neutral-500"
-              aria-hidden="true"
-            />
+      {isAuthenticated && method === "human" && !focusedId && !hasFilters && <ContinueVoting />}
+      <div className="mb-5 space-y-3">
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search size={18} className="pointer-events-none absolute left-3 top-3.5 text-neutral-500" aria-hidden="true" />
             <input
               className={`${s.input} pl-10`}
               type="search"
@@ -323,43 +346,65 @@ export default function EvaluateAI() {
               onChange={(event) => updateParam("q", event.target.value)}
             />
           </div>
-          <select
-            className={`${s.input} sm:!w-auto max-w-full !text-sm`}
-            aria-label={t("platform.evaluate.taskFilter")}
-            value={task}
-            onChange={(event) => updateParam("task", event.target.value)}
-          >
-            <option value="">{t("platform.tasks.all")}</option>
-            {taskChoices(options.data?.tasks, { inUseOnly: true }).map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button type="button" className={s.textButton} onClick={clearFilters}>
-              {t("platform.filters.clear")}
-            </button>
-          )}
+          <button type="button" className={`${s.secondaryButton} shrink-0`} aria-expanded={filtersOpen}
+            aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            {t("platform.find.moreFilters")}
+            {extraFilters > 0 && (
+              <span className="rounded-full bg-primary-600 px-1.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
+                <span aria-hidden="true">{extraFilters}</span>
+                <span className="sr-only">{t("platform.find.filtersOn", { count: extraFilters })}</span>
+              </span>
+            )}
+          </button>
         </div>
-        <details className="mb-4" open={hasScopeFilters(scope) || undefined}>
-          <summary className="mb-3 flex w-fit cursor-pointer items-center gap-2 rounded py-1 text-sm text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400">
-            {t("platform.filters.languagesAndContext")}
-            <ChevronDown size={15} aria-hidden="true" />
-          </summary>
-          <ScopeFilters
-            value={scope}
-            options={options.data}
-            onChange={(next) => {
-              rememberLanguageChange(scope, next);
-              const updated = applyScopeToParams(params, next);
-              updated.delete("evaluation");
-              updated.delete("page");
-              setParams(updated, { replace: true });
-            }}
-          />
-        </details>
-      </ResultsFilters>
+        <div role="group" aria-label={t("platform.find.tasksLabel")}
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <TaskChip selected={!task} onClick={() => updateParam("task", "")}>{t("platform.tasks.all")}</TaskChip>
+          {tasks.map((option) => (
+            <TaskChip key={option.id} selected={task === option.id}
+              onClick={() => updateParam("task", task === option.id ? "" : option.id)}>
+              {option.label}
+            </TaskChip>
+          ))}
+        </div>
+        {filtersOpen && (
+          <div id={filtersId}>
+            <ScopeFilters
+              value={scope}
+              options={options.data}
+              leadingFilter={
+                <div>
+                  <label htmlFor={`${filtersId}-method`} className={s.label}>{t("platform.methods.tabsLabel")}</label>
+                  <select
+                    id={`${filtersId}-method`}
+                    className={s.input}
+                    aria-label={t("platform.methods.filterLabel")}
+                    value={method}
+                    onChange={(event) => updateParam("method", event.target.value === "human" ? "" : event.target.value)}
+                  >
+                    <option value="human">{methodLabel("human")}</option>
+                    <option value="ai">{methodLabel("ai")}</option>
+                    <option value="script">{methodLabel("script")}</option>
+                  </select>
+                </div>
+              }
+              onChange={(next) => {
+                rememberLanguageChange(scope, next);
+                const updated = applyScopeToParams(params, next);
+                updated.delete("evaluation");
+                updated.delete("page");
+                setParams(updated, { replace: true });
+              }}
+            />
+          </div>
+        )}
+        {hasFilters && (
+          <button type="button" className={`${s.textButton} !min-h-0 !px-0 !py-1`} onClick={clearFilters}>
+            {t("platform.filters.clear")}
+          </button>
+        )}
+      </div>
       {focusedId && (
         <section aria-labelledby="selected-evaluation" className="mb-10">
           <h2 id="selected-evaluation" className="mb-3 text-lg font-semibold">
@@ -400,7 +445,7 @@ export default function EvaluateAI() {
         {evaluations.items.length ? (
           <>
             <div
-              className={`grid gap-5 transition-opacity md:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
+              className={`grid gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${evaluations.changing ? "opacity-50" : ""}`}
               aria-busy={evaluations.changing}
             >
               {evaluations.items.map((evaluation) => (

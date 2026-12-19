@@ -285,7 +285,11 @@
     "noneDescription": "创建一个评测，用你自己的问题比较 AI。",
     "suggestCase_question": "建议一个问题",
     "suggestCase_example": "建议一个示例",
-    "suggestCase_passage": "建议一个段落"
+    "suggestCase_passage": "建议一个段落",
+    "subtitle": "选择一个评估，比较 AI 的回答。",
+    "continueVoting": "继续投票",
+    "vote": "投票",
+    "voteIn": "在 {{name}} 中投票"
   },
   "leaderboards": {
     "title": "排行榜",

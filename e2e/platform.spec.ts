@@ -105,9 +105,8 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await expect(page.getByText("Voted best by people · 40 votes", { exact: true })).toBeVisible();
   await navigate(page, "Evaluate AIs");
   await expect(page.getByRole("heading", { name: "Evaluate AIs", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Human voting/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^AI voting/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Script scoring/ })).toBeVisible();
+  await page.getByRole("button", { name: /^More filters/ }).click();
+  await expect(page.getByRole("combobox", { name: "Filter by evaluation method" }).getByRole("option")).toHaveText(["Human voting", "AI voting", "Script scoring"]);
   expect(errors).toEqual([]);
 });
 

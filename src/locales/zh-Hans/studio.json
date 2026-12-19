@@ -31,7 +31,8 @@
     "shareWorkflow": "分享工作流",
     "manageArenas": "管理现有竞技场",
     "advancedBenchmark": "高级基准创建",
-    "battleOversight": "对战监督"
+    "battleOversight": "对战监督",
+    "moreTools": "更多工具"
   },
   "contribute": {
     "title": "贡献问题或示例",
@@ -69,9 +70,10 @@
     "publishedAi": "评估已发布。可在“AI 运行”标签页中另行启动 AI 投票运行。",
     "unsavedNotice": "切换版块或发布前，请先保存或取消你的更改。",
     "tabs": {
-      "setup": "设置",
       "reviewers": "评审员",
-      "aiRuns": "AI 运行"
+      "aiRuns": "AI 运行",
+      "overview": "概览",
+      "settings": "设置"
     },
     "openBattles": "打开人工对战",
     "viewLeaderboard": "查看排行榜",
@@ -464,5 +466,63 @@
     "missing": "缺少{{languages}}名称",
     "addNames": "补充名称",
     "editNames": "编辑名称"
+  },
+  "nextStep": {
+    "summary": {
+      "setup": "下一步：完成设置",
+      "publish": "可以发布",
+      "votesTarget": "等待投票：每个 AI 需 {{count, number}} 票，最少的已有 {{least, number}} 票",
+      "votes_one": "已有 {{count, number}} 票",
+      "votes_other": "已有 {{count, number}} 票",
+      "aiRun": "下一步：运行 AI 比较",
+      "submissions": "等待提交",
+      "results": "结果已出",
+      "closed": "已关闭"
+    },
+    "reviewAndPublish": "检查并发布",
+    "openAiRuns": "打开 AI 运行",
+    "viewResults": "查看结果",
+    "voteNow": "亲自投票",
+    "inviteReviewers": "邀请评审员",
+    "copyVotingLink": "复制投票链接",
+    "copySubmissionLink": "复制提交链接",
+    "copied": "链接已复制",
+    "setup": {
+      "title": "完成设置后即可发布"
+    },
+    "publish": {
+      "title": "可以发布",
+      "team": "只有你添加的评审员可以投票。",
+      "open": "发布后，任何已登录的人都可以参与。"
+    },
+    "votes": {
+      "title_one": "已有 {{count, number}} 票",
+      "title_other": "已有 {{count, number}} 票",
+      "progress": "票数最少的 AI 已获 {{least, number}} 票，共需 {{count, number}} 票"
+    },
+    "aiRun": {
+      "title": "运行 AI 比较"
+    },
+    "submissions": {
+      "title": "等待提交"
+    },
+    "results": {
+      "eyebrow": "结果已出",
+      "title": "看看哪个 AI 表现最好"
+    },
+    "closed": {
+      "title": "此评估已关闭"
+    },
+    "about": "关于此评估",
+    "noDescription": "还没有说明。可在“设置”中添加。",
+    "facts": {
+      "task": "任务",
+      "languages": "语言",
+      "method": "AI 比较方式",
+      "ais": "参与的 AI",
+      "questions": "测试集",
+      "whoTakesPart": "参与者",
+      "whoSeesResults": "结果"
+    }
   }
 }

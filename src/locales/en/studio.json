@@ -31,7 +31,8 @@
     "shareWorkflow": "Share a workflow",
     "manageArenas": "Manage existing arenas",
     "advancedBenchmark": "Advanced benchmark creation",
-    "battleOversight": "Battle oversight"
+    "battleOversight": "Battle oversight",
+    "moreTools": "More tools"
   },
   "contribute": {
     "title": "Contribute questions or examples",
@@ -69,9 +70,10 @@
     "publishedAi": "Evaluation published. AI voting runs can be started separately from the AI runs tab.",
     "unsavedNotice": "Save or cancel your changes before switching sections or publishing.",
     "tabs": {
-      "setup": "Setup",
       "reviewers": "Reviewers",
-      "aiRuns": "AI runs"
+      "aiRuns": "AI runs",
+      "overview": "Overview",
+      "settings": "Settings"
     },
     "openBattles": "Open human battles",
     "viewLeaderboard": "View leaderboard",
@@ -464,5 +466,63 @@
     "missing": "No name in {{languages}}",
     "addNames": "Add names",
     "editNames": "Edit names"
+  },
+  "nextStep": {
+    "summary": {
+      "setup": "Next: finish setup",
+      "publish": "Ready to publish",
+      "votesTarget": "Waiting for votes: {{least, number}} of {{count, number}} for every AI",
+      "votes_one": "{{count, number}} vote so far",
+      "votes_other": "{{count, number}} votes so far",
+      "aiRun": "Next: run the AI comparison",
+      "submissions": "Waiting for submissions",
+      "results": "Results ready",
+      "closed": "Closed"
+    },
+    "reviewAndPublish": "Review and publish",
+    "openAiRuns": "Open AI runs",
+    "viewResults": "View results",
+    "voteNow": "Vote yourself",
+    "inviteReviewers": "Invite reviewers",
+    "copyVotingLink": "Copy voting link",
+    "copySubmissionLink": "Copy submission link",
+    "copied": "Link copied",
+    "setup": {
+      "title": "Finish setup to publish"
+    },
+    "publish": {
+      "title": "Ready to publish",
+      "team": "Only the reviewers you add can vote.",
+      "open": "Once it is published, anyone signed in can take part."
+    },
+    "votes": {
+      "title_one": "{{count, number}} vote so far",
+      "title_other": "{{count, number}} votes so far",
+      "progress": "The least-voted AI has {{least, number}} of the {{count, number}} votes needed"
+    },
+    "aiRun": {
+      "title": "Run the AI comparison"
+    },
+    "submissions": {
+      "title": "Waiting for submissions"
+    },
+    "results": {
+      "eyebrow": "Results ready",
+      "title": "See which AI did best"
+    },
+    "closed": {
+      "title": "This evaluation is closed"
+    },
+    "about": "About this evaluation",
+    "noDescription": "No description yet. Add one under Settings.",
+    "facts": {
+      "task": "Task",
+      "languages": "Languages",
+      "method": "How AIs are compared",
+      "ais": "AIs taking part",
+      "questions": "Test set",
+      "whoTakesPart": "Who takes part",
+      "whoSeesResults": "Results"
+    }
   }
 }

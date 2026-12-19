@@ -285,7 +285,11 @@
     "noneDescription": "Create one to compare AIs on your own questions.",
     "suggestCase_question": "Suggest a question",
     "suggestCase_example": "Suggest an example",
-    "suggestCase_passage": "Suggest a passage"
+    "suggestCase_passage": "Suggest a passage",
+    "subtitle": "Pick an evaluation and compare AI answers.",
+    "continueVoting": "Continue voting",
+    "vote": "Vote",
+    "voteIn": "Vote in {{name}}"
   },
   "leaderboards": {
     "title": "Leaderboards",

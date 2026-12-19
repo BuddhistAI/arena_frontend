@@ -212,14 +212,37 @@ describe("Find AI", () => {
   });
 });
 
-it("keeps all three evaluation methods visible and changes the requested method", async () => {
+it("lists human voting first and offers the other methods under More filters", async () => {
   const user = userEvent.setup();
   page(<EvaluateAI />, "/evaluate");
   expect(await screen.findByText("Translation test evaluation")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /^Human voting/ })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /^AI voting/ })).toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: /^Script scoring/ }));
+  expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "human" }), expect.any(AbortSignal), false);
+  await user.click(screen.getByRole("button", { name: "More filters" }));
+  const method = screen.getByRole("combobox", { name: "Filter by evaluation method" });
+  expect(within(method).getAllByRole("option").map((option) => option.textContent)).toEqual(["Human voting", "AI voting", "Script scoring"]);
+  await user.selectOptions(method, "script");
   await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "script" }), expect.any(AbortSignal), false));
+  expect(screen.getByRole("button", { name: /^More filters\s*1 filter on$/ })).toBeVisible();
+});
+
+it("offers to continue voting in evaluations the signed-in person has voted in", async () => {
+  auth.isAuthenticated = true;
+  auth.currentUser = { id: "test-voter" };
+  auth.getToken.mockResolvedValue("token");
+  const voted = { ...evaluationFixture, id: "voted", name: "Voted study", arena_id: "voted-arena", status: "published" as const, can_participate: true };
+  vi.mocked(platformApi.evaluations).mockImplementation(async (filters = {}) =>
+    filters.voted ? { items: [voted], total: 1 } : { items: [evaluationFixture], total: 1 });
+  page(<EvaluateAI />, "/evaluate");
+  const section = await screen.findByRole("region", { name: "Continue voting" });
+  expect(within(section).getByRole("link", { name: "Vote in Voted study" })).toHaveAttribute("href", "/arena?arena=voted-arena");
+  expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ voted: true, method: "human" }), expect.any(AbortSignal), true);
+});
+
+it("shows no continue-voting row to people who are not signed in", async () => {
+  page(<EvaluateAI />, "/evaluate");
+  expect(await screen.findByText("Translation test evaluation")).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Continue voting" })).not.toBeInTheDocument();
+  expect(platformApi.evaluations).not.toHaveBeenCalledWith(expect.objectContaining({ voted: true }), expect.anything(), expect.anything());
 });
 
 describe("Evaluate AI dataset download", () => {
@@ -305,23 +328,23 @@ describe("Evaluate AI pages", () => {
     expect(platformApi.evaluations).not.toHaveBeenCalled();
   });
 
-  it("asks the server for one page of ten at a time", async () => {
+  it("asks the server for one page of twelve at a time", async () => {
     const user = userEvent.setup();
-    catalogue(23);
+    catalogue(30);
     page(<EvaluateAI />, "/evaluate");
-    expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
-    expect(names()).toEqual(numbered(1, 10));
+    expect(await screen.findByText("Showing 1–12 of 30")).toBeVisible();
+    expect(names()).toEqual(numbered(1, 12));
     expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
     expect(platformApi.evaluations).toHaveBeenCalledTimes(1);
-    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 0 }), expect.any(AbortSignal), false);
+    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 12, offset: 0 }), expect.any(AbortSignal), false);
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
-    await waitFor(() => expect(names()).toEqual(numbered(11, 20)));
-    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 10 }), expect.any(AbortSignal), false);
+    await waitFor(() => expect(names()).toEqual(numbered(13, 24)));
+    expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 12, offset: 12 }), expect.any(AbortSignal), false);
     expect(screen.getByTestId("location")).toHaveTextContent("page=2");
 
     await user.click(screen.getByRole("button", { name: "Page 3" }));
-    await waitFor(() => expect(names()).toEqual(numbered(21, 23)));
+    await waitFor(() => expect(names()).toEqual(numbered(25, 30)));
     expect(screen.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
   });
@@ -336,54 +359,56 @@ describe("Evaluate AI pages", () => {
   });
 
   it("shows no page buttons when everything fits on one page", async () => {
-    catalogue(10);
+    catalogue(12);
     page(<EvaluateAI />, "/evaluate");
-    expect(await screen.findByText("Evaluation 10")).toBeVisible();
+    expect(await screen.findByText("Evaluation 12")).toBeVisible();
     expect(screen.queryByRole("navigation", { name: "Evaluation pages" })).not.toBeInTheDocument();
   });
 
   it("opens the last page when the link asks for one that does not exist", async () => {
-    catalogue(12);
+    catalogue(14);
     page(<EvaluateAI />, "/evaluate?page=99");
-    expect(await screen.findByText("Showing 11–12 of 12")).toBeVisible();
-    expect(names()).toEqual(numbered(11, 12));
+    expect(await screen.findByText("Showing 13–14 of 14")).toBeVisible();
+    expect(names()).toEqual(numbered(13, 14));
     expect(screen.getByTestId("location")).toHaveTextContent("page=2");
   });
 
   it("returns to the first page when a filter changes", async () => {
     const user = userEvent.setup();
-    catalogue(23);
+    catalogue(30);
     page(<EvaluateAI />, "/evaluate?page=3");
-    expect(await screen.findByText("Showing 21–23 of 23")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: /^AI voting/ }));
+    expect(await screen.findByText("Showing 25–30 of 30")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "More filters" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Filter by evaluation method" }), "ai");
     expect(screen.getByTestId("location")).not.toHaveTextContent("page=");
     await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "ai", offset: 0 }), expect.any(AbortSignal), false));
   });
 
   it("keeps the old page while the next loads, but never another method's cards", async () => {
     const user = userEvent.setup();
-    const all = catalogue(23);
+    const all = catalogue(30);
     page(<EvaluateAI />, "/evaluate");
-    expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+    expect(await screen.findByText("Showing 1–12 of 30")).toBeVisible();
     let answer: (list: { items: Evaluation[]; total: number }) => void = () => {};
     vi.mocked(platformApi.evaluations).mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
-    expect(names()).toEqual(numbered(1, 10));
-    answer({ items: all.slice(10, 20), total: 23 });
-    await waitFor(() => expect(names()).toEqual(numbered(11, 20)));
+    expect(names()).toEqual(numbered(1, 12));
+    answer({ items: all.slice(12, 24), total: 30 });
+    await waitFor(() => expect(names()).toEqual(numbered(13, 24)));
 
-    await user.click(screen.getByRole("button", { name: /^AI voting/ }));
+    await user.click(screen.getByRole("button", { name: "More filters" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Filter by evaluation method" }), "ai");
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
     expect(screen.getByText("Loading…")).toBeVisible();
   });
 
-  it("keeps ten on each page below a selected evaluation", async () => {
-    const all = catalogue(21);
+  it("keeps twelve on each page below a selected evaluation", async () => {
+    const all = catalogue(25);
     vi.mocked(platformApi.evaluation).mockResolvedValue(all[4]);
     page(<EvaluateAI />, "/evaluate?evaluation=e-5&method=human");
-    expect(await screen.findByText("Showing 1–10 of 20")).toBeVisible();
-    await waitFor(() => expect(names()).toEqual(["Evaluation 5", ...numbered(1, 4), ...numbered(6, 11)]));
+    expect(await screen.findByText("Showing 1–12 of 24")).toBeVisible();
+    await waitFor(() => expect(names()).toEqual(["Evaluation 5", ...numbered(1, 4), ...numbered(6, 13)]));
     expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ exclude: "e-5" }), expect.any(AbortSignal), false);
   });
 });
