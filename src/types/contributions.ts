@@ -1,3 +1,4 @@
+import type { ScholarBackground } from "./scholar";
 import type { EvaluationResultSummary, QuestionDetails, SourceDetails, TermNames } from "./platform";
 
 export type EvaluationMethod = "human" | "ai" | "script";
@@ -80,6 +81,8 @@ export interface EvaluationMember {
   photo_url?: string | null;
   /** Whether the signed-in manager may add, replace or remove the photo. */
   can_change_photo?: boolean;
+  /** The scholarly background they chose to share, or null. */
+  background?: ScholarBackground | null;
 }
 
 export interface TestCaseContribution {

@@ -33,8 +33,8 @@
     "public": "སྤྱི་སྟོན།",
     "assignedReviewers": "བགོས་པའི་ཞིབ་དཔྱད་པ།",
     "teamResults": "རུ་ཁག་གི་མཇུག་འབྲས།",
-    "details": "ཞིབ་ཕྲ།",
-    "go": "འགྲོ།"
+    "go": "འགྲོ།",
+    "details": "ཞིབ་ཕྲ།"
   },
   "methods": {
     "human": "མིའི་འདེམས་ཞུ།",
@@ -171,10 +171,10 @@
     "comparisons_one": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisons_other": "བསྡུར་ཞིབ་ {{count, number}}",
     "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}",
-    "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
     "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
+    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
     "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
-    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།"
+    "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།"
   },
   "ranking": {
     "topPerforming": "འགྲུབ་འབྲས་ལེགས་ཤོས།",

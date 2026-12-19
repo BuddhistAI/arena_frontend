@@ -1,0 +1,98 @@
+{
+  "title": "学术背景",
+  "intro": "可选。帮助评测管理者为你所在领域的问题挑选评审。你的投票始终匿名。",
+  "loading": "正在加载你的背景…",
+  "loadFailed": "无法加载你的背景。",
+  "retry": "重试",
+  "notSet": "未设置",
+  "remove": "删除",
+  "backgroundLabel": "背景",
+  "backgrounds": {
+    "monastic": "出家人（僧人或尼师）",
+    "lay": "在家学者或修行者",
+    "academic": "大学学者",
+    "translator": "译者",
+    "student": "学生",
+    "other": "其他"
+  },
+  "titleLabel": "称号",
+  "titleHint": "例如格西、堪布、洛本、阿姜或博士。",
+  "education": {
+    "title": "教育经历",
+    "hint": "你学习过的每所学校。",
+    "add": "添加学校",
+    "school": "学校 {{number}}",
+    "removeLabel": "删除{{name}}",
+    "name": "名称",
+    "namePlaceholder": "例如哲蚌寺果芒扎仓",
+    "type": "机构类型",
+    "tradition": "传承",
+    "degree": "课程或学位",
+    "degreeHint": "例如拉然巴格西、阿阇黎或博士。",
+    "nameNeeded": "请填写每所学校的名称，或将其删除。"
+  },
+  "institutions": {
+    "monastic_college": "寺院或佛学院",
+    "nunnery": "尼寺",
+    "shedra": "讲修院",
+    "university": "大学",
+    "institute": "研究所",
+    "other": "其他"
+  },
+  "traditions": {
+    "geluk": "格鲁派",
+    "nyingma": "宁玛派",
+    "kagyu": "噶举派",
+    "sakya": "萨迦派",
+    "jonang": "觉囊派",
+    "bon": "苯教",
+    "theravada": "上座部",
+    "chan_zen": "禅宗",
+    "pure_land": "净土宗",
+    "rime": "利美（不分教派）",
+    "other": "其他"
+  },
+  "languages": {
+    "title": "语言",
+    "hint": "你能阅读或使用的语言。",
+    "add": "添加语言",
+    "language": "语言",
+    "levelOf": "{{language}}水平",
+    "removeLabel": "删除{{language}}"
+  },
+  "languageNames": {
+    "classical_tibetan": "古典藏文",
+    "modern_tibetan": "现代藏语",
+    "sanskrit": "梵文",
+    "pali": "巴利文",
+    "classical_chinese": "文言文",
+    "modern_chinese": "现代汉语",
+    "english": "英语",
+    "japanese": "日语",
+    "korean": "韩语",
+    "hindi": "印地语",
+    "nepali": "尼泊尔语"
+  },
+  "levels": {
+    "read": "能阅读",
+    "translate": "能翻译",
+    "native": "母语"
+  },
+  "expertise": {
+    "title": "专长",
+    "hint": "你能评判的主题。"
+  },
+  "share": {
+    "label": "向我所评审的评测的管理者展示我的背景",
+    "hint": "否则只有你自己能看到。"
+  },
+  "save": "保存背景",
+  "saving": "正在保存…",
+  "saved": "已保存。",
+  "failed": "无法保存：{{error}}",
+  "unsaved": "有未保存的更改",
+  "summary": {
+    "languages": "语言：{{languages}}",
+    "expertise": "专长：{{topics}}"
+  }
+}

@@ -55,8 +55,8 @@
       "tooLarge": "请使用不超过 5 MB 的图片。"
     },
     "activity": {},
-    "bestRanking": "最佳排名",
-    "challengesParticipated": "参与的挑战"
+    "challengesParticipated": "参与的挑战",
+    "bestRanking": "最佳排名"
   },
   "settings": {
     "subtitle": "管理你的账号偏好和设置。",
@@ -66,11 +66,11 @@
     "emailAddress": "电子邮箱地址",
     "securitySection": "账号安全",
     "signOutHint": "在此设备上退出你的账号",
-    "weeklyDigestHint": "每周接收新挑战和排行榜更新的摘要",
-    "emailNotifications": "邮件通知",
     "notificationsSection": "通知偏好（即将推出）",
-    "weeklyDigest": "每周摘要",
+    "weeklyDigestHint": "每周接收新挑战和排行榜更新的摘要",
     "newChallengeAlertsHint": "有新挑战发布时通知我",
+    "emailNotifications": "邮件通知",
+    "weeklyDigest": "每周摘要",
     "newChallengeAlerts": "新挑战提醒",
     "emailNotificationsHint": "接收有关你的提交和排名的通知"
   },

@@ -55,8 +55,8 @@
       "tooLarge": "請使用不超過 5 MB 的圖片。"
     },
     "activity": {},
-    "bestRanking": "最佳排名",
-    "challengesParticipated": "參與的挑戰"
+    "challengesParticipated": "參與的挑戰",
+    "bestRanking": "最佳排名"
   },
   "settings": {
     "subtitle": "管理你的帳號偏好和設定。",
@@ -66,11 +66,11 @@
     "emailAddress": "電子郵件地址",
     "securitySection": "帳號安全",
     "signOutHint": "在此裝置上登出你的帳號",
-    "weeklyDigestHint": "每週接收新挑戰和排行榜更新的摘要",
-    "emailNotifications": "電子郵件通知",
     "notificationsSection": "通知偏好（即將推出）",
-    "weeklyDigest": "每週摘要",
+    "weeklyDigestHint": "每週接收新挑戰和排行榜更新的摘要",
     "newChallengeAlertsHint": "有新挑戰發布時通知我",
+    "emailNotifications": "電子郵件通知",
+    "weeklyDigest": "每週摘要",
     "newChallengeAlerts": "新挑戰提醒",
     "emailNotificationsHint": "接收有關你的提交和排名的通知"
   },

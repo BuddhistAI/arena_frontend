@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, LockKeyhole, UserPlus, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { scholarSummary } from "../profile/scholarSummary";
 import { useAuth } from "../../auth/use-auth-hook";
 import { contributionsApi } from "../../api/contributions";
 import type { EvaluationMember, ManagedEvaluation } from "../../types/contributions";
@@ -137,6 +138,13 @@ export default function TeamPanel({
                         <p className="truncate text-xs text-neutral-500">
                           {member.email}
                         </p>
+                      )}
+                      {member.background && (
+                        <div className="mt-1 space-y-0.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+                          {scholarSummary(t, member.background).map((line) => (
+                            <p key={line} className="break-words">{line}</p>
+                          ))}
+                        </div>
                       )}
                       {!member.photo_url &&
                         member.can_change_photo &&

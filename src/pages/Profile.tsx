@@ -4,6 +4,7 @@ import { User, Mail, Calendar, Shield, Trophy, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ProfilePhoto from "../components/ProfilePhoto";
 import { useCurrentUser } from "../hooks/useUsers";
+import ScholarBackgroundForm from "../components/profile/ScholarBackgroundForm";
 
 const Profile = () => {
   const { user, isLoading } = useAuth0();
@@ -150,6 +151,9 @@ const Profile = () => {
                 </div>
               </div>
             </div>
+          </div>
+          <div className="mt-6">
+            <ScholarBackgroundForm />
           </div>
         </div>
       </div>

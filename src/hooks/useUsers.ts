@@ -3,6 +3,7 @@ import { userApi } from "../api/user";
 import i18n from "i18next";
 import { useAuth } from "../auth/use-auth-hook";
 import type { UserUpdateRequest, User } from "../types/user";
+import type { ScholarBackground } from "../types/scholar";
 
 // Query keys
 export const userKeys = {
@@ -10,6 +11,7 @@ export const userKeys = {
   lists: () => [...userKeys.all, "list"] as const,
   current: () => [...userKeys.all, "current"] as const,
   detail: (id: string) => [...userKeys.all, "detail", id] as const,
+  background: (id: string) => [...userKeys.all, "background", id] as const,
 };
 
 // The signed-in user's profile; no data while signed out, so nothing a
@@ -150,4 +152,25 @@ export const useMyPhoto = () => {
     upload: useMutation({ mutationFn: (photo: File) => userApi.uploadMyPhoto(photo), onSuccess: refresh }),
     remove: useMutation({ mutationFn: () => userApi.removeMyPhoto(), onSuccess: refresh }),
   };
+};
+
+// The signed-in user's scholarly background.
+export const useMyBackground = () => {
+  const { isAuthenticated, currentUser, isLoading } = useAuth();
+  return useQuery({
+    queryKey: userKeys.background(currentUser?.id ?? "public"),
+    queryFn: () => userApi.getMyBackground(),
+    enabled: !isLoading && isAuthenticated && Boolean(currentUser?.id),
+  });
+};
+
+export const useSaveMyBackground = () => {
+  const queryClient = useQueryClient();
+  const { currentUser } = useAuth();
+  return useMutation({
+    mutationFn: (background: ScholarBackground) => userApi.saveMyBackground(background),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(userKeys.background(currentUser?.id ?? "public"), saved);
+    },
+  });
 };
