@@ -157,7 +157,10 @@
       "groups": {
         "institution": "机构",
         "course": "课程",
-        "exam": "考试与许可"
+        "exam": "考试与许可",
+        "text": "文本",
+        "permission": "许可",
+        "curriculum": "学校与课程"
       }
     }
   },
@@ -581,13 +584,10 @@
     "judging": "评判方式",
     "ais": "AI 与指示",
     "scoring": "评分",
-    "questions_question": "题目",
-    "questions_example": "示例",
-    "questions_passage": "段落",
     "voting": "投票与检查",
     "access": "参与与检查",
     "basicsTitle": "你要测试什么？",
-    "basicsHint": "起个名字并选择任务。这些以后都可以修改。",
+    "basicsHint": "先选择任务，表单的其余部分会随之调整。",
     "judgingTitle": "如何评判这些 AI？",
     "judgingHint": "这决定了后面几步需要填写什么。",
     "aisTitle": "比较哪些 AI，让它们做什么？",
@@ -606,6 +606,104 @@
       "noQuestions_passage": "还没有段落。保存后可以添加。",
       "edit": "修改{{step}}",
       "change": "修改"
+    }
+  },
+  "taskGuide": {
+    "recommended": "推荐",
+    "notAvailable": "暂不可用",
+    "unavailable": {
+      "media": "投票者目前还不能查看图片或收听音频，因此此任务由脚本评分。",
+      "noScorer": "此任务目前还没有自动评分。"
+    },
+    "question_answer": {
+      "description": "AI 回答问题，投票者选出更好的回答。",
+      "items": "题目",
+      "inputLanguage": "题目语言",
+      "outputLanguage": "回答语言",
+      "sourceTitle": "这些题目来自哪里？",
+      "prompt": "用清楚的语言回答，尽量引用原文。",
+      "uploadHint": "粘贴题目，每行一题；如有参考答案，也可以上传文件。",
+      "scoreHint": "上传题目及其正确答案。"
+    },
+    "translation": {
+      "description": "AI 翻译句子，投票者选出更好的译文。",
+      "items": "句子",
+      "inputLanguage": "源语言",
+      "outputLanguage": "目标语言",
+      "sourceTitle": "这些文本来自哪里？",
+      "prompt": "翻译要清楚、忠实，梵文名称保持原样。",
+      "uploadHint": "粘贴句子，每行一句；如有参考译文，也可以上传文件。",
+      "scoreHint": "上传句子及其参考译文。"
+    },
+    "ocr": {
+      "description": "AI 识读页面图片，脚本将结果与正确文本比较。",
+      "items": "页面",
+      "inputLanguage": "页面上的语言",
+      "outputLanguage": "输出语言",
+      "sourceTitle": "这些页面来自哪里？",
+      "prompt": "逐字转写页面，保留换行。",
+      "uploadHint": "上传页面及每页的正确文本。",
+      "scoreHint": "上传页面图片 ZIP、页面列表和每页的正确文本。"
+    },
+    "transcription": {
+      "description": "AI 转写录音，脚本将结果与正确转写比较。",
+      "items": "录音",
+      "inputLanguage": "所说语言",
+      "outputLanguage": "书写为",
+      "sourceTitle": "这些录音来自哪里？",
+      "prompt": "按所说内容逐字写下。",
+      "uploadHint": "上传录音及每段的正确转写。",
+      "scoreHint": "上传音频 ZIP、音频列表和每段的正确转写。"
+    },
+    "text_correction": {
+      "description": "AI 修正文本错误，由脚本或投票者检查修改。",
+      "items": "文本",
+      "inputLanguage": "语言",
+      "outputLanguage": "输出语言",
+      "sourceTitle": "这些文本来自哪里？",
+      "prompt": "修正拼写和 OCR 错误，其他内容不要改动。",
+      "uploadHint": "粘贴有错误的文本，每行一段；如有修正版本，也可以上传文件。",
+      "scoreHint": "上传文本及其修正版本。"
+    },
+    "summarization": {
+      "description": "AI 为文档写摘要，投票者选出更好的摘要。",
+      "items": "文档",
+      "inputLanguage": "文档语言",
+      "outputLanguage": "摘要语言",
+      "sourceTitle": "这些文档来自哪里？",
+      "prompt": "用大约三句话概括。",
+      "uploadHint": "粘贴文档，或上传每行一篇文档的文件。",
+      "scoreHint": "上传文档及参考摘要。"
+    },
+    "search": {
+      "description": "AI 为查询找出段落，投票者选出更有用的结果。",
+      "items": "查询",
+      "inputLanguage": "查询语言",
+      "outputLanguage": "输出语言",
+      "sourceTitle": "在哪里搜索？",
+      "prompt": "返回最相关的五个段落。",
+      "uploadHint": "粘贴查询，每行一个，或上传文件。",
+      "scoreHint": "上传查询及正确结果。"
+    },
+    "segmentation": {
+      "description": "AI 将段落切分成片段，由投票者或脚本检查断点。",
+      "items": "段落",
+      "inputLanguage": "语言",
+      "outputLanguage": "输出语言",
+      "sourceTitle": "这些段落来自哪里？",
+      "prompt": "标出每个句子结束的位置。",
+      "uploadHint": "上传文本文件，每个文件一个段落，或粘贴段落。",
+      "scoreHint": "上传段落及正确断点。"
+    },
+    "other": {
+      "description": "AI 回应每条输入，投票者选出更好的回应。",
+      "items": "示例",
+      "inputLanguage": "输入语言",
+      "outputLanguage": "输出语言",
+      "sourceTitle": "这些示例来自哪里？",
+      "prompt": "描述任务、期望的回应及重要的惯例。",
+      "uploadHint": "粘贴示例，每行一个，或上传文件。",
+      "scoreHint": "上传示例及其正确答案。"
     }
   }
 }

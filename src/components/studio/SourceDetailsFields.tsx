@@ -8,28 +8,43 @@ import { formStyles } from "./formUtils";
 
 type Key = keyof SourceDetails;
 
-// Twelve fields at once read as a wall, so they come in three small groups.
-// Notes for voters, the institution and the course show first; the exam's
-// details wait behind "More source details" unless one is filled in.
-const GROUPS: { id: "institution" | "course" | "exam"; keys: Key[]; more?: boolean }[] = [
-  { id: "institution", keys: ["tradition", "monastery", "college"] },
-  { id: "course", keys: ["subject", "class_level", "textbook_tradition", "texts_covered"] },
-  { id: "exam", keys: ["exam_type", "compiled_by", "year", "permission"], more: true },
-];
+// Twelve fields at once read as a wall, so they come in small groups, chosen
+// by what the questions are: a course's exam questions, or texts and media.
+// Notes for voters and the first groups show; the rest wait behind "More
+// source details" unless one of them is filled in.
+type Group = { id: string; keys: Key[]; more?: boolean };
+const GROUPS: Record<"curriculum" | "text", Group[]> = {
+  // Exam questions: the school and course they come from.
+  curriculum: [
+    { id: "institution", keys: ["tradition", "monastery", "college"] },
+    { id: "course", keys: ["subject", "class_level", "textbook_tradition", "texts_covered"] },
+    { id: "exam", keys: ["exam_type", "compiled_by", "year", "permission"], more: true },
+  ],
+  // Texts, pages and recordings: what they are and who gathered them; the
+  // school fields are still there, behind More, for texts from a course.
+  text: [
+    { id: "text", keys: ["texts_covered", "tradition", "compiled_by", "year"] },
+    { id: "permission", keys: ["permission"], more: true },
+    { id: "curriculum", keys: ["monastery", "college", "subject", "class_level", "textbook_tradition", "exam_type"], more: true },
+  ],
+};
 
 /** Where the questions come from: shown to voters, never to the models. */
 export default function SourceDetailsFields({
   value,
   onChange,
   disabled = false,
+  variant = "curriculum",
 }: {
   value: SourceDetails;
   onChange: (value: SourceDetails) => void;
   disabled?: boolean;
+  variant?: "curriculum" | "text";
 }) {
+  const groups = GROUPS[variant];
   const { t } = useTranslation();
   const moreId = useId();
-  const hidden = GROUPS.filter((group) => group.more).flatMap((group) => group.keys);
+  const hidden = groups.filter((group) => group.more).flatMap((group) => group.keys);
   const [showMore, setShowMore] = useState(() => hidden.some((key) => value[key]));
   const field = (key: Key) => {
     const { max, long } = SOURCE_FIELDS.find((item) => item.key === key)!;
@@ -56,7 +71,7 @@ export default function SourceDetailsFields({
       </div>
     );
   };
-  const group = ({ id, keys }: (typeof GROUPS)[number]) => (
+  const group = ({ id, keys }: Group) => (
     <div key={id} role="group" aria-labelledby={`source-group-${id}`}
       className="min-w-0 border-t border-neutral-200 pt-4 dark:border-neutral-700">
       <h3 id={`source-group-${id}`} className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
@@ -68,7 +83,7 @@ export default function SourceDetailsFields({
   return (
     <div className="space-y-5">
       {field("voter_notes")}
-      {GROUPS.filter((item) => !item.more).map(group)}
+      {groups.filter((item) => !item.more).map(group)}
       <div>
         <button
           type="button"
@@ -81,7 +96,7 @@ export default function SourceDetailsFields({
           {t("studioSetup.setup.source.more")}
         </button>
         <div id={moreId} hidden={!showMore} className="mt-4 space-y-5">
-          {GROUPS.filter((item) => item.more).map(group)}
+          {groups.filter((item) => item.more).map(group)}
         </div>
       </div>
     </div>

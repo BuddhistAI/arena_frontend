@@ -478,6 +478,47 @@ it("asks one thing per step and opens the step a save problem is in", async () =
   expect(create).not.toHaveBeenCalled();
 });
 
+it("lets the task lead: its languages, judging method, inputs and source", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+  vi.spyOn(platformApi, "options").mockResolvedValue({ ...optionsFixture, tasks: ["translation", "summarization", "ocr", "question_answer"].map((id) => ({ id, label: id })) });
+  vi.spyOn(challengeApi, "getCategories").mockResolvedValue({ data: [] } as unknown as Awaited<ReturnType<typeof challengeApi.getCategories>>);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  const task = await screen.findByRole("combobox", { name: "Task" });
+  await waitFor(() => expect(task).toHaveValue("translation"));
+  expect(screen.getByText("AIs translate sentences; voters pick the better translation.")).toBeVisible();
+  expect(screen.getByLabelText("From")).toBeVisible();
+  expect(screen.getByLabelText("Into")).toBeVisible();
+  const method = () => screen.getByRole("radio", { checked: true, hidden: true });
+  expect(method()).toHaveAttribute("value", "human");
+  // A method the person picks stays when the task changes, while the task can use it.
+  await goToStep(user, 2);
+  await user.click(screen.getByText("AI voting"));
+  await goToStep(user, 1);
+  await user.selectOptions(task, "summarization");
+  expect(method()).toHaveAttribute("value", "ai");
+  // OCR is scored by a script: voters cannot see page images yet.
+  await user.selectOptions(task, "ocr");
+  expect(screen.getByLabelText("Language on the pages")).toBeVisible();
+  expect(screen.queryByLabelText("Into")).toBeNull();
+  expect(method()).toHaveAttribute("value", "script");
+  await goToStep(user, 2);
+  expect(screen.getByRole("radio", { name: /Human voting/ })).toBeDisabled();
+  expect(screen.getAllByText("Not available yet")).toHaveLength(2);
+  expect(screen.getByText("Recommended")).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Step 4 of 5.*Pages$/ })).toBeVisible();
+  await goToStep(user, 4);
+  expect(screen.getByRole("heading", { name: "Where do these pages come from?" })).toBeVisible();
+  // Exam questions keep the school and course fields up front.
+  await goToStep(user, 1);
+  await user.selectOptions(task, "question_answer");
+  expect(method()).toHaveAttribute("value", "human");
+  await goToStep(user, 4);
+  expect(screen.getByRole("heading", { name: "Where do these questions come from?" })).toBeVisible();
+  expect(screen.getByRole("group", { name: "Institution" })).toBeVisible();
+});
+
 it("keeps exactly one evaluation tile selected with pointer and keyboard input", async () => {
   auth.isAuthenticated = true;
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
@@ -616,7 +657,9 @@ it("saves each uploaded file of a segmentation evaluation as one passage", async
   const create = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
   page(<EvaluationSetupForm preset={new URLSearchParams("task=segmentation")} onSaved={vi.fn()} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Segmentation study");
-  expect(screen.getByLabelText("Output language")).toHaveValue("same");
+  // Segments stay in the passage's own language: no second language to pick.
+  expect(screen.getByLabelText("Language")).toHaveValue("bo");
+  expect(screen.queryByLabelText("Output language")).toBeNull();
   await goToStep(user, 4);
   const verse = "ཀ་ཁ། །\nག་ང་། །\n\nཅ་ཆ།";
   await user.upload(screen.getByLabelText("Upload passages"), [
@@ -806,7 +849,7 @@ describe("language pickers offer the backend's list", () => {
 
   it("in the evaluation form", async () => {
     vi.spyOn(platformApi, "options").mockResolvedValue({ ...optionsFixture, languages });
-    page(<EvaluationSetupForm onSaved={vi.fn()} />);
+    page(<EvaluationSetupForm preset={new URLSearchParams("task=other")} onSaved={vi.fn()} />);
     const input = screen.getByLabelText("Input language");
     await within(input).findByRole("option", { name: "Pāli" });
     expect(codes(input)).toEqual(["bo-classical", "en", "pi", "bo"]);

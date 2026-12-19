@@ -32,6 +32,7 @@ import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
+import { taskGuide } from "./taskGuide";
 import type { SourceDetails, TermNames } from "../../types/platform";
 
 // Labels: studioSetup.setup.methods.<id>.
@@ -109,7 +110,7 @@ export default function EvaluationSetupForm({
   const [outputLanguage, setOutputLanguage] = useState(
     evaluation?.output_language ||
       preset?.get("output_language") ||
-      (task === "question_answer" || isSegmentation(task) ? "same" : "en"),
+      (task === "question_answer" || !taskGuide(task).outputLanguage ? "same" : "en"),
   );
   const [tags, setTags] = useState(
     evaluation?.tags || preset?.getAll("tag") || [],
@@ -125,13 +126,14 @@ export default function EvaluationSetupForm({
     );
     setTags(next);
   };
+  const guide = taskGuide(task);
+  // A new evaluation starts on the method that suits its task, until the
+  // person picks one; a method the task cannot use yet is never kept.
+  const presetMethod = (["human", "ai", "script"] as const).find((id) => id === preset?.get("method"));
+  const [methodChosen, setMethodChosen] = useState(Boolean(presetMethod && !guide.unavailable.includes(presetMethod)));
   const [methods, setMethods] = useState<EvaluationMethod[]>(
     evaluation ? (evaluation.status === "draft" && evaluation.methods.length !== 1 ? [] : evaluation.methods) : [
-      preset?.get("method") === "ai"
-        ? "ai"
-        : preset?.get("method") === "script"
-          ? "script"
-          : "human",
+      presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
   const [participantAccess, setParticipantAccess] = useState(
@@ -168,10 +170,22 @@ export default function EvaluationSetupForm({
   // Passages and one-line examples are read differently, so inputs added for
   // one kind of task are not carried over to the other.
   const taskChanges = (next: string) => {
-    if (isSegmentation(next)) setOutputLanguage("same");
-    if (script || !hasInputs || isSegmentation(next) === isSegmentation(task)) return;
-    setInputs({});
-    setLocalError(t("studioSetup.setup.errors.inputsCleared"));
+    const nextGuide = taskGuide(next);
+    if (!nextGuide.outputLanguage) setOutputLanguage("same");
+    else if (outputLanguage === "same" && nextGuide.key !== "question_answer" && nextGuide.key !== guide.key)
+      setOutputLanguage(inputLanguage === "en" ? "bo" : "en");
+    let method = methods[0];
+    if (!evaluation && (!methodChosen || nextGuide.unavailable.includes(method))) {
+      method = nextGuide.recommended;
+      if (methodChosen) setMethodChosen(false);
+      if (methods[0] !== method) setMethods([method]);
+    }
+    const nextScript = method === "script";
+    if (!hasInputs) return;
+    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task))) {
+      setInputs({});
+      setLocalError(t("studioSetup.setup.errors.inputsCleared"));
+    }
   };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
@@ -349,7 +363,7 @@ export default function EvaluationSetupForm({
     t("studioSetup.steps.basics"),
     t("studioSetup.steps.judging"),
     needsModels ? t("studioSetup.steps.ais") : t("studioSetup.steps.scoring"),
-    t("studioSetup.steps.questions", { context: kind.replace(/s$/, "") }),
+    t(`studioSetup.taskGuide.${guide.key}.items`),
     methods.includes("human") ? t("studioSetup.steps.voting") : t("studioSetup.steps.access"),
   ];
   // A tick marks a step that is filled in, not merely one passed.
@@ -391,8 +405,8 @@ export default function EvaluationSetupForm({
   );
   const sourceSection = (
     <section className={formStyles.card} aria-labelledby="evaluation-source-title">
-      {heading("evaluation-source-title", t("studioSetup.setup.source.title"), t("studioSetup.setup.source.hint"))}
-      <SourceDetailsFields value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
+      {heading("evaluation-source-title", t(`studioSetup.taskGuide.${guide.key}.sourceTitle`), t("studioSetup.setup.source.hint"))}
+      <SourceDetailsFields key={guide.source} variant={guide.source} value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
     </section>
   );
 
@@ -447,7 +461,7 @@ export default function EvaluationSetupForm({
           guided ? t("studioSetup.steps.basicsTitle") : t("studioSetup.setup.details"),
           guided ? t("studioSetup.steps.basicsHint") : undefined)}
         <div className="space-y-4">
-          <div className="grid items-start gap-3 sm:grid-cols-2">
+          <div className={guided ? "grid gap-4" : "grid items-start gap-3 sm:grid-cols-2"}>
             <DictationField label={t("studioSetup.setup.name")} htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
               <input
                 id="evaluation-name"
@@ -459,7 +473,8 @@ export default function EvaluationSetupForm({
                 placeholder={t("studioSetup.setup.namePlaceholder")}
               />
             </DictationField>
-            <div className="min-w-0">
+            {/* In the steps the task comes first: the rest of the form follows it. */}
+            <div className={guided ? "order-first min-w-0" : "min-w-0"}>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 {customTask === null
                   ? <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
@@ -542,6 +557,9 @@ export default function EvaluationSetupForm({
                   ))}
                 </select>
               )}
+              {guided && customTask === null && existingTask && (
+                <p className={`${formStyles.hint} mt-1.5`}>{t(`studioSetup.taskGuide.${guide.key}.description`)}</p>
+              )}
               {customTask === null && taskOption?.can_edit && !isBuiltInTask(existingTask) && (
                 <div className="mt-1.5">
                   <button
@@ -564,7 +582,7 @@ export default function EvaluationSetupForm({
             </div>
           </div>
           <div className="grid gap-3 min-[365px]:grid-cols-2">
-            <Field label={t("studioSetup.setup.inputLanguage")} htmlFor="evaluation-input-language">
+            <Field label={t(`studioSetup.taskGuide.${guide.key}.inputLanguage`)} htmlFor="evaluation-input-language">
               <select
                 id="evaluation-input-language"
                 value={inputLanguage}
@@ -579,7 +597,7 @@ export default function EvaluationSetupForm({
                 ))}
               </select>
             </Field>
-            <Field label={t("studioSetup.setup.outputLanguage")} htmlFor="evaluation-output-language">
+            {(!guided || guide.outputLanguage) && <Field label={t(`studioSetup.taskGuide.${guide.key}.outputLanguage`)} htmlFor="evaluation-output-language">
               <select
                 id="evaluation-output-language"
                 value={outputLanguage}
@@ -594,7 +612,7 @@ export default function EvaluationSetupForm({
                   </option>
                 ))}
               </select>
-            </Field>
+            </Field>}
           </div>
           {options.isError && !options.data && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -676,10 +694,13 @@ export default function EvaluationSetupForm({
           role={locked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
-          {METHODS.map((method) => (
+          {METHODS.map((method) => {
+            // In the steps, a method this task cannot use yet stays in view, greyed, with the reason.
+            const unavailable = guided && guide.unavailable.includes(method.id);
+            return (
             <label
               key={method.id}
-              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked ? "" : "cursor-pointer"} ${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
+              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked || unavailable ? "" : "cursor-pointer"} ${unavailable ? "opacity-60 " : ""}${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
             >
               {!locked && (
                 <input
@@ -688,8 +709,11 @@ export default function EvaluationSetupForm({
                   name="evaluation-method"
                   value={method.id}
                   checked={methods.includes(method.id)}
+                  disabled={unavailable}
+                  aria-describedby={unavailable ? `method-${method.id}-why` : undefined}
                   onChange={() => {
                     setLocalError(null);
+                    setMethodChosen(true);
                     if (script !== (method.id === "script")) {
                       if (hasInputs && !window.confirm(t("studioSetup.setup.confirmSwitch"))) return;
                       setInputs({});
@@ -703,14 +727,27 @@ export default function EvaluationSetupForm({
                 className={`row-span-2 size-5 sm:mb-3 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden
               />
-              <span className="block text-sm font-semibold">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
                 {t(`studioSetup.setup.methods.${method.id}.label`)}
+                {guided && !unavailable && guide.recommended === method.id && (
+                  <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-900 dark:text-primary-100">
+                    {t("studioSetup.taskGuide.recommended")}
+                  </span>
+                )}
+                {unavailable && (
+                  <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                    {t("studioSetup.taskGuide.notAvailable")}
+                  </span>
+                )}
               </span>
-              <span className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
-                {t(`studioSetup.setup.methods.${method.id}.description`)}
+              <span id={`method-${method.id}-why`} className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
+                {unavailable
+                  ? t(`studioSetup.taskGuide.unavailable.${method.id === "script" ? "noScorer" : "media"}`)
+                  : t(`studioSetup.setup.methods.${method.id}.description`)}
               </span>
             </label>
-          ))}
+            );
+          })}
         </div>
       </section>
       </div>
@@ -781,7 +818,7 @@ export default function EvaluationSetupForm({
                     maxLength={16000}
                     rows={6}
                     className={formStyles.input}
-                    placeholder={t("studioSetup.setup.promptPlaceholder")}
+                    placeholder={t(`studioSetup.taskGuide.${guide.key}.prompt`)}
                   />
                 </DictationField>
               ) : (
@@ -865,11 +902,14 @@ export default function EvaluationSetupForm({
       </div>}
 
       <div data-step="4" hidden={hiddenUnless(4)} className="space-y-6">
-      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}>
+      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
+        aria-labelledby={guided ? "evaluation-inputs-title" : undefined}>
+        {guided && <div className="-mb-2">{heading("evaluation-inputs-title", t(`studioSetup.taskGuide.${guide.key}.items`),
+          t(`studioSetup.taskGuide.${guide.key}.${script ? "scoreHint" : "uploadHint"}`))}</div>}
         {!evaluation && (isSegmentation(task) && !script
-          ? <PassageInputs reference={methods.includes("ai") && referenceMode === "reference"}
+          ? <PassageInputs titled={!guided} reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
-          : <CreationInputs key={script ? "script" : "voting"} kind={kind} script={script}
+          : <CreationInputs titled={!guided} key={script ? "script" : "voting"} kind={kind} script={script}
               reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />)}
         {!guided && !script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} kind={kind}

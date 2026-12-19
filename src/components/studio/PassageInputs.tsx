@@ -29,8 +29,10 @@ export function PassageList({ passages }: { passages: Passage[] }) {
 }
 
 /** The raw texts of a segmentation evaluation, pasted or uploaded. */
-export default function PassageInputs({ value, change, reference }: {
+export default function PassageInputs({ value, change, reference, titled = true }: {
   value: InitialInputs; change: (value: InitialInputs) => void; reference: boolean;
+  /** False where the page already names the inputs above this box. */
+  titled?: boolean;
 }) {
   const { t } = useTranslation();
   const [revision, reset] = useState(0);
@@ -59,7 +61,7 @@ export default function PassageInputs({ value, change, reference }: {
   }
   const uploaded = value.text === undefined && Boolean(value.file || value.passages || value.busy || value.error);
   return <div className="space-y-3" key={revision}>
-    <h3 className="text-lg font-semibold">{t("studioSetup.passages.rawText")}</h3>
+    {titled && <h3 className="text-lg font-semibold">{t("studioSetup.passages.rawText")}</h3>}
     <p className={s.hint}>{t("studioSetup.passages.intro")}</p>
     {!uploaded && <label className={s.label}>{t("studioSetup.passages.paste")}
       <textarea className={`${s.input} font-bo`} rows={5} value={value.text ?? ""} onChange={event => {
