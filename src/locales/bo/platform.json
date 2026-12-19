@@ -289,7 +289,10 @@
     "subtitle": "དཔྱད་ཞིབ་ཅིག་འདེམས་ནས་རིག་ནུས་ཀྱི་ལན་བསྡུར།",
     "continueVoting": "མུ་མཐུད་འདེམས་ཞུ།",
     "vote": "འདེམས་ཞུ།",
-    "voteIn": "{{name}} ནང་འདེམས་ཞུ།"
+    "voteIn": "{{name}} ནང་འདེམས་ཞུ།",
+    "taskLabel": "ལས་འགན།",
+    "showingTask_one": "{{task}} ཡི་དཔྱད་ཞིབ་ {{count, number}} སྟོན།",
+    "showingTask_other": "{{task}} ཡི་དཔྱད་ཞིབ་ {{count, number}} སྟོན།"
   },
   "leaderboards": {
     "title": "གྲངས་ཐོ།",

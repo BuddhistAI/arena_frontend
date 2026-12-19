@@ -289,7 +289,10 @@
     "subtitle": "Pick an evaluation and compare AI answers.",
     "continueVoting": "Continue voting",
     "vote": "Vote",
-    "voteIn": "Vote in {{name}}"
+    "voteIn": "Vote in {{name}}",
+    "taskLabel": "Task",
+    "showingTask_one": "Showing {{count, number}} evaluation for {{task}}",
+    "showingTask_other": "Showing {{count, number}} evaluations for {{task}}"
   },
   "leaderboards": {
     "title": "Leaderboards",
