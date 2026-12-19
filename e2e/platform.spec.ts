@@ -38,7 +38,9 @@ test.beforeEach(async ({ page }) => {
 
 async function openFilters(page: Page) {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  const button = page.getByRole("button", { name: /^(Search & filters|Filters)/ });
+  // Find AI keeps its extra filters behind "More filters"; the other pages
+  // fold theirs on phones.
+  const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters)/ });
   if (await button.isVisible() && await button.getAttribute("aria-expanded") === "false") {
     await button.click();
   }
@@ -63,12 +65,13 @@ test("phone discovery keeps the first model in view and filters easy to reopen",
   await expect(sidebar).toBeFocused();
   await openFilters(page);
   await page.getByLabel("Input language", { exact: true }).selectOption("en");
-  await page.getByRole("button", { name: "Show results" }).click();
-  const filters = page.getByRole("button", { name: /Search & filters.*English/ });
-  await expect(filters).toBeFocused();
+  const filters = page.getByRole("button", { name: /^More filters\s*1 filter on$/ });
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
   await expect(first).toBeInViewport();
   await filters.click();
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("en");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
 test("a phone reader can browse public examples and return to rankings", async ({ page }) => {
@@ -79,16 +82,18 @@ test("a phone reader can browse public examples and return to rankings", async (
       total: 3, case_count: 1665, topics: [], full_access: false, sample_count: 3,
     },
   }));
-  await page.goto("/find");
-  await page.getByRole("button", {name: /^Examples/}).click();
-  await expect(page.getByText("First passage")).toBeVisible();
-  await expect(page.getByText("Second passage")).toHaveCount(0);
-  await page.getByRole("button", {name: "Next example"}).click();
-  await expect(page.getByText("Second passage")).toBeVisible();
-  await expect(page.getByText("First passage")).toHaveCount(0);
+  await page.goto("/leaderboards");
+  // The page leads with the chosen evaluation; read examples in that card.
+  const card = page.getByRole("region", { name: /^Translation test evaluation/ });
+  await card.getByRole("button", {name: /^Examples/}).click();
+  await expect(card.getByText("First passage")).toBeVisible();
+  await expect(card.getByText("Second passage")).toHaveCount(0);
+  await card.getByRole("button", {name: "Next example"}).click();
+  await expect(card.getByText("Second passage")).toBeVisible();
+  await expect(card.getByText("First passage")).toHaveCount(0);
   expect(await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.getByRole("button", {name: "Leaderboard", exact:true}).click();
-  await expect(page.getByText("Test model Alpha", {exact:true})).toBeVisible();
+  await card.getByRole("button", {name: "Leaderboard", exact:true}).click();
+  await expect(card.getByText("Test model Alpha", {exact:true}).first()).toBeVisible();
 });
 
 test("public discovery remains usable without authentication", async ({ page }) => {
@@ -97,8 +102,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Find the best AI for your task" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
-  await expect(page.getByText("Top performing", { exact: true })).toBeVisible();
-  await expect(page.getByText("Best value", { exact: true })).toBeVisible();
+  await expect(page.getByText("Voted best by people · 40 votes", { exact: true })).toBeVisible();
   await navigate(page, "Evaluate AIs");
   await expect(page.getByRole("heading", { name: "Evaluate AIs", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Human voting/ })).toBeVisible();
@@ -109,23 +113,22 @@ test("public discovery remains usable without authentication", async ({ page }) 
 
 test("Find the best AI filters ranked results by task and preserves the selection", async ({ page }) => {
   await page.goto("/find?input_language=en");
-  await openFilters(page);
-  const task = page.getByRole("combobox", { name: "Task", exact: true });
-  await expect(task).toHaveValue("");
+  const tasks = page.getByRole("group", { name: "Tasks" });
+  const task = tasks.getByRole("button", { name: "Translation", exact: true });
+  await expect(tasks.getByRole("button", { name: "All tasks" })).toHaveAttribute("aria-pressed", "true");
   const filtered = page.waitForRequest(request => {
     const url = new URL(request.url());
     return url.pathname.endsWith("/platform/discovery") &&
       url.searchParams.get("task") === "translation" &&
       url.searchParams.get("input_language") === "en";
   });
-  await task.selectOption("translation");
+  await task.click();
   await filtered;
   await page.reload();
-  await openFilters(page);
-  await expect(task).toHaveValue("translation");
+  await expect(task).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", /task=translation/);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(task).toHaveValue("");
+  await expect(task).toHaveAttribute("aria-pressed", "false");
   await expect(page).toHaveURL(/\/find$/);
 });
 
@@ -302,15 +305,11 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(0).getByRole("heading", { level: 2 })).toHaveText(referenceAiEvaluationFixture.name);
   await expect(cards.nth(1).getByRole("heading", { level: 2 })).toHaveText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 2 })).toHaveText(ongoingHumanEvaluationFixture.name);
-  await expect(cards.nth(1).getByText("Completed", { exact: true })).toBeVisible();
-  await expect(cards.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-  await expect(cards.nth(1).getByText("15 models · 50 questions · 400/400 comparisons")).toBeVisible();
-  await expect(cards.nth(2).getByText("Voting open", { exact: true })).toBeVisible();
-  await expect(cards.nth(1).getByRole("row")).toHaveCount(4);
-  await expect(cards.nth(1).getByText("Test model Gamma")).toBeVisible();
+  await expect(cards.nth(1).getByText("15 AIs compared", { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText(/^(Voting open|Early result)$/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
-  await cards.nth(1).getByRole("link", { name: "View leaderboard", exact: true }).click();
+  await cards.nth(1).getByRole("link", { name: blindAiEvaluationFixture.name, exact: true }).click();
   const full = page.getByRole("region", { name: `${blindAiEvaluationFixture.name} leaderboard`, exact: true });
   await expect(full.getByText("Completed", { exact: true })).toBeVisible();
   await expect(full.locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
@@ -381,6 +380,8 @@ test("language preferences persist across navigation and reload, but deep links 
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
   await navigate(page, "Find the best AI");
+  // Wait for Find AI itself, so the filter button found is its own.
+  await expect(page.getByRole("heading", { name: "Find the best AI for your task" })).toBeVisible();
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("");

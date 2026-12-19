@@ -233,7 +233,28 @@
     "exploreEvaluations": "浏览评估",
     "browseGuides": "浏览任务指南",
     "noneTitle": "暂无排名",
-    "noneDescription": "评测获得足够的投票或评分后，会在这里显示模型排名。去看看仍在收集结果的评测吧。"
+    "noneDescription": "评测获得足够的投票或评分后，会在这里显示模型排名。去看看仍在收集结果的评测吧。",
+    "subtitle": "选择一项任务，看看哪个 AI 做得最好。",
+    "tasksLabel": "任务",
+    "moreFilters": "更多筛选",
+    "filtersOn_one": "已启用 {{count}} 个筛选",
+    "filtersOn_other": "已启用 {{count}} 个筛选",
+    "bestAi": "最佳 AI",
+    "votedBest_one": "人工投票最佳 · {{count, number}} 票",
+    "votedBest_other": "人工投票最佳 · {{count, number}} 票",
+    "judgedBest_one": "AI 评审最佳 · {{count, number}} 票",
+    "judgedBest_other": "AI 评审最佳 · {{count, number}} 票",
+    "mistakesPer100": {
+      "characters_one": "每 100 个字符约 {{value}} 处错误",
+      "characters_other": "每 100 个字符约 {{value}} 处错误",
+      "words_one": "每 100 个词约 {{value}} 处错误",
+      "words_other": "每 100 个词约 {{value}} 处错误",
+      "syllables_one": "每 100 个音节约 {{value}} 处错误",
+      "syllables_other": "每 100 个音节约 {{value}} 处错误"
+    },
+    "scoreWithMetric": "{{metric}} {{score}}",
+    "compared_one": "已比较 {{count, number}} 个 AI",
+    "compared_other": "已比较 {{count, number}} 个 AI"
   },
   "evaluate": {
     "closed": "评估已关闭",

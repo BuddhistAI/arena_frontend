@@ -52,6 +52,7 @@ function RankingHeader({
   summary?: EvaluationResultSummary | null;
   showStatus?: boolean;
 }) {
+  const { t } = useTranslation();
   const context = rankingContext(evaluation);
   return (
     <header className="border-b border-neutral-200 px-4 py-4 sm:px-5 dark:border-neutral-700">
@@ -64,6 +65,9 @@ function RankingHeader({
           {methodLabel(method)}
         </span>
         {context && <span className="[overflow-wrap:anywhere]">{context}</span>}
+        {evaluation.publisher && (
+          <span className="break-words">{t("platform.ranking.publishedBy", { publisher: evaluation.publisher })}</span>
+        )}
       </div>
       {showStatus && <EvaluationResultStatus task={evaluation.task}
         summary={summary}
