@@ -289,7 +289,10 @@
     "subtitle": "选择一个评估，比较 AI 的回答。",
     "continueVoting": "继续投票",
     "vote": "投票",
-    "voteIn": "在 {{name}} 中投票"
+    "voteIn": "在 {{name}} 中投票",
+    "taskLabel": "任务",
+    "showingTask_one": "显示 {{task}} 的 {{count, number}} 个评估",
+    "showingTask_other": "显示 {{task}} 的 {{count, number}} 个评估"
   },
   "leaderboards": {
     "title": "排行榜",

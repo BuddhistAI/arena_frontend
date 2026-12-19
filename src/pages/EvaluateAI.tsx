@@ -26,7 +26,6 @@ import {
   QueryState,
   ScopeFilters,
 } from "../components/platform/PlatformUI";
-import { TaskChip } from "../components/platform/TaskChip";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatasetDownload";
@@ -238,7 +237,7 @@ function ContinueVoting() {
       <h2 id="continue-voting" className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
         {t("platform.evaluate.continueVoting")}
       </h2>
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-2 sm:grid-cols-2">
         {items.map((evaluation) => (
           <li key={evaluation.id}
             className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50/60 px-4 py-3 dark:border-primary-900 dark:bg-primary-950/30">
@@ -334,8 +333,10 @@ export default function EvaluateAI() {
       />
       {isAuthenticated && method === "human" && !focusedId && !hasFilters && <ContinueVoting />}
       <div className="mb-5 space-y-3">
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
+        {/* One row: search, the task, more filters. A dropdown, not a row of
+            buttons, so many tasks never push the evaluations down. */}
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-0 basis-full sm:basis-0 sm:flex-1">
             <Search size={18} className="pointer-events-none absolute left-3 top-3.5 text-neutral-500" aria-hidden="true" />
             <input
               className={`${s.input} pl-10`}
@@ -346,6 +347,17 @@ export default function EvaluateAI() {
               onChange={(event) => updateParam("q", event.target.value)}
             />
           </div>
+          <select
+            className={`${s.input} min-w-0 flex-1 sm:w-56 sm:flex-none`}
+            aria-label={t("platform.evaluate.taskLabel")}
+            value={task}
+            onChange={(event) => updateParam("task", event.target.value)}
+          >
+            <option value="">{t("platform.tasks.all")}</option>
+            {tasks.map((option) => (
+              <option key={option.id} value={option.id}>{option.label}</option>
+            ))}
+          </select>
           <button type="button" className={`${s.secondaryButton} shrink-0`} aria-expanded={filtersOpen}
             aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}>
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -357,16 +369,6 @@ export default function EvaluateAI() {
               </span>
             )}
           </button>
-        </div>
-        <div role="group" aria-label={t("platform.find.tasksLabel")}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          <TaskChip selected={!task} onClick={() => updateParam("task", "")}>{t("platform.tasks.all")}</TaskChip>
-          {tasks.map((option) => (
-            <TaskChip key={option.id} selected={task === option.id}
-              onClick={() => updateParam("task", task === option.id ? "" : option.id)}>
-              {option.label}
-            </TaskChip>
-          ))}
         </div>
         {filtersOpen && (
           <div id={filtersId}>
@@ -400,9 +402,17 @@ export default function EvaluateAI() {
           </div>
         )}
         {hasFilters && (
-          <button type="button" className={`${s.textButton} !min-h-0 !px-0 !py-1`} onClick={clearFilters}>
-            {t("platform.filters.clear")}
-          </button>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">
+            {task && !evaluations.loading && (
+              <span>{t("platform.evaluate.showingTask", {
+                count: evaluations.total,
+                task: tasks.find((option) => option.id === task)?.label ?? taskLabel(task),
+              })}</span>
+            )}
+            <button type="button" className={`${s.textButton} !min-h-0 !px-0 !py-1`} onClick={clearFilters}>
+              {t("platform.filters.clear")}
+            </button>
+          </p>
         )}
       </div>
       {focusedId && (
@@ -445,7 +455,7 @@ export default function EvaluateAI() {
         {evaluations.items.length ? (
           <>
             <div
-              className={`grid gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${evaluations.changing ? "opacity-50" : ""}`}
+              className={`grid gap-3 transition-opacity sm:grid-cols-2 ${evaluations.changing ? "opacity-50" : ""}`}
               aria-busy={evaluations.changing}
             >
               {evaluations.items.map((evaluation) => (

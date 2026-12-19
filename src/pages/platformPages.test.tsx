@@ -225,6 +225,22 @@ it("lists human voting first and offers the other methods under More filters", a
   expect(screen.getByRole("button", { name: /^More filters\s*1 filter on$/ })).toBeVisible();
 });
 
+it("filters by task from one dropdown beside the search and says how many match", async () => {
+  const user = userEvent.setup();
+  page(<EvaluateAI />, "/evaluate");
+  expect(await screen.findByText("Translation test evaluation")).toBeInTheDocument();
+  expect(screen.queryByRole("group", { name: "Tasks" })).not.toBeInTheDocument();
+  const task = screen.getByRole("combobox", { name: "Task" });
+  expect(task).toHaveValue("");
+  expect(within(task).getByRole("option", { name: "All tasks" })).toBeInTheDocument();
+  await user.selectOptions(task, "translation");
+  await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ task: "translation" }), expect.any(AbortSignal), false));
+  expect(await screen.findByText("Showing 1 evaluation for Translation")).toBeVisible();
+  expect(screen.getByTestId("location")).toHaveTextContent("task=translation");
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(task).toHaveValue("");
+});
+
 it("offers to continue voting in evaluations the signed-in person has voted in", async () => {
   auth.isAuthenticated = true;
   auth.currentUser = { id: "test-voter" };
