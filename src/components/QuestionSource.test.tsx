@@ -66,6 +66,9 @@ it("edits every source field by its label", async () => {
   await user.type(screen.getByLabelText("Monastery"), "Drepung");
   await user.type(screen.getByLabelText("Notes for voters"), "Follow Gomang.");
   expect(latest).toEqual({ monastery: "Drepung", voter_notes: "Follow Gomang." });
+  // The exam's details wait behind one button.
+  expect(screen.getByLabelText("Permission")).not.toBeVisible();
+  await user.click(screen.getByRole("button", { name: "More source details" }));
   for (const label of ["Tradition", "College", "Textbook tradition", "Subject", "Class or year", "Texts covered",
     "Exam type", "Compiled by", "Year", "Permission"]) {
     expect(screen.getByLabelText(label)).toBeVisible();

@@ -1,7 +1,7 @@
 import CreationInputs, { type InitialInputs } from "./CreationInputs";
 import PassageInputs from "./PassageInputs";
 import PlanEstimate from "./PlanEstimate";
-import { isBuiltInTask, isSegmentation, languageChoices, taskChoices, taskLabel } from "../platform/platformUtils";
+import { caseCount, isBuiltInTask, isSegmentation, languageChoices, methodLabel, taskChoices, taskLabel } from "../platform/platformUtils";
 import { filledNames, knownNames, matchTerms, tagLabel, termName, type TermCandidate } from "../platform/termNames";
 import { TermNamesEditor, TermNamesFields } from "./TermNamesFields";
 import { platformApi } from "../../api/platform";
@@ -11,7 +11,7 @@ import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, Cpu, ExternalLink, LoaderCircle, Pencil, Save, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
@@ -32,6 +32,7 @@ import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
+import { taskGuide } from "./taskGuide";
 import type { SourceDetails, TermNames } from "../../types/platform";
 
 // Labels: studioSetup.setup.methods.<id>.
@@ -109,7 +110,7 @@ export default function EvaluationSetupForm({
   const [outputLanguage, setOutputLanguage] = useState(
     evaluation?.output_language ||
       preset?.get("output_language") ||
-      (task === "question_answer" || isSegmentation(task) ? "same" : "en"),
+      (task === "question_answer" || !taskGuide(task).outputLanguage ? "same" : "en"),
   );
   const [tags, setTags] = useState(
     evaluation?.tags || preset?.getAll("tag") || [],
@@ -125,13 +126,14 @@ export default function EvaluationSetupForm({
     );
     setTags(next);
   };
+  const guide = taskGuide(task);
+  // A new evaluation starts on the method that suits its task, until the
+  // person picks one; a method the task cannot use yet is never kept.
+  const presetMethod = (["human", "ai", "script"] as const).find((id) => id === preset?.get("method"));
+  const [methodChosen, setMethodChosen] = useState(Boolean(presetMethod && !guide.unavailable.includes(presetMethod)));
   const [methods, setMethods] = useState<EvaluationMethod[]>(
     evaluation ? (evaluation.status === "draft" && evaluation.methods.length !== 1 ? [] : evaluation.methods) : [
-      preset?.get("method") === "ai"
-        ? "ai"
-        : preset?.get("method") === "script"
-          ? "script"
-          : "human",
+      presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
   const [participantAccess, setParticipantAccess] = useState(
@@ -153,6 +155,14 @@ export default function EvaluationSetupForm({
   const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [inputs, setInputs] = useState<InitialInputs>({});
+  // A new evaluation is made in five short steps, one question each; its
+  // Settings tab shows the same sections as one form. Every step stays
+  // mounted, so nothing typed is lost moving between them.
+  const guided = !evaluation;
+  const [step, setStep] = useState(1);
+  const [reached, setReached] = useState(1);
+  const formRef = useRef<HTMLFormElement>(null);
+  const hiddenUnless = (n: number) => guided && step !== n;
   const script = methods.includes("script");
   const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media ||
     inputs.busy || inputs.error);
@@ -160,10 +170,22 @@ export default function EvaluationSetupForm({
   // Passages and one-line examples are read differently, so inputs added for
   // one kind of task are not carried over to the other.
   const taskChanges = (next: string) => {
-    if (isSegmentation(next)) setOutputLanguage("same");
-    if (script || !hasInputs || isSegmentation(next) === isSegmentation(task)) return;
-    setInputs({});
-    setLocalError(t("studioSetup.setup.errors.inputsCleared"));
+    const nextGuide = taskGuide(next);
+    if (!nextGuide.outputLanguage) setOutputLanguage("same");
+    else if (outputLanguage === "same" && nextGuide.key !== "question_answer" && nextGuide.key !== guide.key)
+      setOutputLanguage(inputLanguage === "en" ? "bo" : "en");
+    let method = methods[0];
+    if (!evaluation && (!methodChosen || nextGuide.unavailable.includes(method))) {
+      method = nextGuide.recommended;
+      if (methodChosen) setMethodChosen(false);
+      if (methods[0] !== method) setMethods([method]);
+    }
+    const nextScript = method === "script";
+    if (!hasInputs) return;
+    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task))) {
+      setInputs({});
+      setLocalError(t("studioSetup.setup.errors.inputsCleared"));
+    }
   };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
   const needsModels = methods.includes("human") || methods.includes("ai");
@@ -277,74 +299,169 @@ export default function EvaluationSetupForm({
     onSavingChange?.(mutation.isPending);
     return () => onSavingChange?.(false);
   }, [mutation.isPending, onSavingChange]);
+  const goTo = (n: number) => {
+    setStep(n);
+    setReached((previous) => Math.max(previous, n));
+    formRef.current?.scrollIntoView?.({ block: "start" });
+  };
+  // Says what is wrong and, in the steps, opens the step where it is.
+  const fail = (message: string, n: number) => {
+    setLocalError(message);
+    if (guided) goTo(n);
+  };
+  /** The first field in these steps the browser finds invalid. */
+  const invalidField = (steps?: number[]) =>
+    Array.from(formRef.current?.querySelectorAll<HTMLElement>("[data-step]") ?? [])
+      .filter((panel) => !steps || steps.includes(Number(panel.dataset.step)))
+      .flatMap((panel) => Array.from(panel.querySelectorAll<HTMLInputElement>("input, select, textarea")))
+      .find((field) => !field.checkValidity());
+  const next = () => {
+    const bad = invalidField([step]);
+    if (bad) return void bad.reportValidity();
+    if (step === 1 && !task) return fail(t("studioSetup.setup.errors.noTask"), 1);
+    if (step === 2 && methods.length !== 1) return fail(t("studioSetup.setup.errors.noMethod"), 2);
+    setLocalError(null);
+    goTo(step + 1);
+  };
+  // Saving from any step: a required field in a hidden step is opened
+  // first, since the browser cannot point at a field it cannot show.
+  const save = () => {
+    const bad = invalidField();
+    if (bad) {
+      const n = Number(bad.closest<HTMLElement>("[data-step]")?.dataset.step);
+      if (n) setStep(n);
+      requestAnimationFrame(() => bad.reportValidity());
+      return;
+    }
+    formRef.current?.requestSubmit();
+  };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (mutation.isPending) return;
     setLocalError(null);
-    if (!locked && !task) {
-      setLocalError(t("studioSetup.setup.errors.noTask"));
-      return;
-    }
-    if (!locked && methods.length !== 1) {
-      setLocalError(t("studioSetup.setup.errors.noMethod"));
-      return;
-    }
+    if (!locked && !task) return fail(t("studioSetup.setup.errors.noTask"), 1);
+    if (!locked && methods.length !== 1) return fail(t("studioSetup.setup.errors.noMethod"), 2);
     if (!evaluation && hasInputs) {
-      if (inputs.busy || inputs.error) {
-        setLocalError(inputs.error || t("studioSetup.setup.errors.validating"));
-        return;
-      }
-      if (script && (!inputs.category || !scorer || !inputs.file || !inputs.references)) {
-        setLocalError(t("studioSetup.setup.errors.scoringInputs"));
-        return;
-      }
+      if (inputs.busy || inputs.error) return fail(inputs.error || t("studioSetup.setup.errors.validating"), 4);
+      if (script && (!inputs.category || !scorer || !inputs.file || !inputs.references))
+        return fail(t("studioSetup.setup.errors.scoringInputs"), 4);
       if (!script && referenceMode === "reference" && methods.includes("ai") &&
-          inputs.preview?.references !== inputs.preview?.count) {
-        setLocalError(t("studioSetup.setup.errors.references"));
-        return;
-      }
+          inputs.preview?.references !== inputs.preview?.count)
+        return fail(t("studioSetup.setup.errors.references"), 4);
     }
-    if (tags.length > 30) {
-      setLocalError(t("studioSetup.setup.errors.tooManyTags", { max: 30 }));
-      return;
-    }
-    if (
-      !locked &&
-      methods.includes("ai") &&
-      judges.some((judge) => models.includes(judge))
-    ) {
-      setLocalError(t("studioSetup.judging.distinctJudges"));
-      return;
-    }
+    if (tags.length > 30) return fail(t("studioSetup.setup.errors.tooManyTags", { max: 30 }), 1);
+    if (!locked && methods.includes("ai") && judges.some((judge) => models.includes(judge)))
+      return fail(t("studioSetup.judging.distinctJudges"), 3);
     if (configured && !locked) {
       const identities = selected.map(c => JSON.stringify([c.model_id, c.harness, c.package_id, c.prompt?.trim() || '', c.max_tokens, c.temperature]));
-      if (selected.length === 1) {
-        setLocalError(t("studioSetup.setup.errors.oneParticipant"));
-        return;
-      }
-      if (new Set(identities).size !== selected.length) {
-        setLocalError(t("studioSetup.setup.errors.duplicateParticipants"));
-        return;
-      }
+      if (selected.length === 1) return fail(t("studioSetup.setup.errors.oneParticipant"), 3);
+      if (new Set(identities).size !== selected.length) return fail(t("studioSetup.setup.errors.duplicateParticipants"), 3);
     }
     mutation.mutate(draft);
   };
+  const STEPS = [
+    t("studioSetup.steps.basics"),
+    t("studioSetup.steps.judging"),
+    needsModels ? t("studioSetup.steps.ais") : t("studioSetup.steps.scoring"),
+    t(`studioSetup.taskGuide.${guide.key}.items`),
+    methods.includes("human") ? t("studioSetup.steps.voting") : t("studioSetup.steps.access"),
+  ];
+  // A tick marks a step that is filled in, not merely one passed.
+  const complete: Record<number, boolean> = {
+    1: Boolean(name.trim() && task),
+    2: methods.length === 1,
+  };
+  const languageName = (code: string) =>
+    code === "same" ? t("studioSetup.setup.sameAsInput") : languages.find((item) => item.code === code)?.label ?? code;
+  const participants = configured ? selected.length : models.length;
+  const questionCount = inputs.preview?.count ?? 0;
+  const review: { step: number; text: string; done: boolean }[] = [
+    {
+      step: 1,
+      text: `${name.trim() || t("studioSetup.steps.review.noName")} · ${task ? taskLabel(task, customTask ?? undefined) : "—"} · ${languageName(inputLanguage)} → ${languageName(outputLanguage)}`,
+      done: complete[1],
+    },
+    {
+      step: 3,
+      text: methods.length === 1
+        ? `${methodLabel(methods[0])} · ${needsModels
+          ? t("studioSetup.steps.review.participants", { count: participants })
+          : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
+        : t("studioSetup.setup.errors.noMethod"),
+      done: methods.length === 1 && (needsModels ? participants >= 2 : Boolean(scorer)),
+    },
+    {
+      step: 4,
+      text: questionCount ? caseCount(task, questionCount) : t("studioSetup.steps.review.noQuestions", { context: kind.replace(/s$/, "") }),
+      done: questionCount > 0,
+    },
+  ];
+
+  const heading = (id: string, title: string, hint?: string) => (
+    <div className="mb-5">
+      <h2 id={id} className="text-lg font-semibold">{title}</h2>
+      {hint && <p className={`${formStyles.hint} mt-1`}>{hint}</p>}
+    </div>
+  );
+  const sourceSection = (
+    <section className={formStyles.card} aria-labelledby="evaluation-source-title">
+      {heading("evaluation-source-title", t(`studioSetup.taskGuide.${guide.key}.sourceTitle`), t("studioSetup.setup.source.hint"))}
+      <SourceDetailsFields key={guide.source} variant={guide.source} value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
+    </section>
+  );
 
   return (
-    <form id="evaluation-setup-form" onSubmit={submit} className="space-y-6">
+    <form ref={formRef} id="evaluation-setup-form" onSubmit={submit} className="scroll-mt-20 space-y-6 lg:scroll-mt-6">
+      {guided && (
+        <nav aria-label={t("studioSetup.steps.label")}>
+          {/* Phones: one line and a bar, so the step itself starts on screen. */}
+          <div className="sm:hidden">
+            <p className="text-sm">
+              <span className="text-neutral-500 dark:text-neutral-400">{t("studioSetup.steps.stepOf", { step, count: STEPS.length })} · </span>
+              <span className="font-semibold">{STEPS[step - 1]}</span>
+            </p>
+            <div aria-hidden className="mt-2 grid grid-cols-5 gap-1">
+              {STEPS.map((label, index) => (
+                <span key={label} className={`h-1.5 rounded-full ${index < step ? "bg-primary-600 dark:bg-primary-400" : "bg-neutral-200 dark:bg-neutral-700"}`} />
+              ))}
+            </div>
+          </div>
+          <ol className="hidden flex-wrap gap-2 sm:flex">
+            {STEPS.map((label, index) => {
+              const n = index + 1;
+              return (
+                <li key={n} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-current={step === n ? "step" : undefined}
+                    onClick={() => goTo(n)}
+                    className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${step === n
+                      ? "border-primary-600 bg-primary-600 font-medium text-white dark:border-primary-400 dark:bg-primary-400 dark:text-neutral-950"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-primary-400 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200"}`}
+                  >
+                    <span aria-hidden className={`inline-flex size-5 items-center justify-center rounded-full text-xs ${step === n ? "bg-white/20" : "bg-neutral-100 dark:bg-neutral-800"}`}>
+                      {step !== n && n <= reached && complete[n] ? <Check className="size-3.5" /> : n}
+                    </span>
+                    <span className="sr-only">{t("studioSetup.steps.stepOf", { step: n, count: STEPS.length })}: </span>
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
       <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6">
+      <div data-step="1" hidden={hiddenUnless(1)}>
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-details-title"
       >
-        <h2
-          id="evaluation-details-title"
-          className="mb-5 text-lg font-semibold"
-        >
-          {t("studioSetup.setup.details")}
-        </h2>
+        {heading("evaluation-details-title",
+          guided ? t("studioSetup.steps.basicsTitle") : t("studioSetup.setup.details"),
+          guided ? t("studioSetup.steps.basicsHint") : undefined)}
         <div className="space-y-4">
-          <div className="grid items-start gap-3 sm:grid-cols-2">
+          <div className={guided ? "grid gap-4" : "grid items-start gap-3 sm:grid-cols-2"}>
             <DictationField label={t("studioSetup.setup.name")} htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
               <input
                 id="evaluation-name"
@@ -356,7 +473,8 @@ export default function EvaluationSetupForm({
                 placeholder={t("studioSetup.setup.namePlaceholder")}
               />
             </DictationField>
-            <div className="min-w-0">
+            {/* In the steps the task comes first: the rest of the form follows it. */}
+            <div className={guided ? "order-first min-w-0" : "min-w-0"}>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 {customTask === null
                   ? <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
@@ -439,6 +557,9 @@ export default function EvaluationSetupForm({
                   ))}
                 </select>
               )}
+              {guided && customTask === null && existingTask && (
+                <p className={`${formStyles.hint} mt-1.5`}>{t(`studioSetup.taskGuide.${guide.key}.description`)}</p>
+              )}
               {customTask === null && taskOption?.can_edit && !isBuiltInTask(existingTask) && (
                 <div className="mt-1.5">
                   <button
@@ -461,7 +582,7 @@ export default function EvaluationSetupForm({
             </div>
           </div>
           <div className="grid gap-3 min-[365px]:grid-cols-2">
-            <Field label={t("studioSetup.setup.inputLanguage")} htmlFor="evaluation-input-language">
+            <Field label={t(`studioSetup.taskGuide.${guide.key}.inputLanguage`)} htmlFor="evaluation-input-language">
               <select
                 id="evaluation-input-language"
                 value={inputLanguage}
@@ -476,7 +597,7 @@ export default function EvaluationSetupForm({
                 ))}
               </select>
             </Field>
-            <Field label={t("studioSetup.setup.outputLanguage")} htmlFor="evaluation-output-language">
+            {(!guided || guide.outputLanguage) && <Field label={t(`studioSetup.taskGuide.${guide.key}.outputLanguage`)} htmlFor="evaluation-output-language">
               <select
                 id="evaluation-output-language"
                 value={outputLanguage}
@@ -491,75 +612,65 @@ export default function EvaluationSetupForm({
                   </option>
                 ))}
               </select>
-            </Field>
+            </Field>}
           </div>
           {options.isError && !options.data && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {t("studioSetup.setup.languagesFailed")}
             </p>
           )}
-          <details className="group" open={evaluation?.description || evaluation?.tags.length || preset?.getAll("tag").length ? true : undefined}>
-            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">{t("studioSetup.setup.descriptionAndContext")}</summary>
-            <div className="mt-3 space-y-3">
-              <DictationField label={t("studioSetup.setup.description")} htmlFor="evaluation-description" onChange={setDescription} maxLength={5000} disabled={mutation.isPending}>
-                <textarea
-                  id="evaluation-description"
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  maxLength={5000}
-                  rows={3}
-                  className={formStyles.input}
-                  placeholder={t("studioSetup.setup.descriptionPlaceholder")}
+          {/* Shown openly: a folded line was easy to miss. */}
+          <DictationField label={t("studioSetup.setup.description")} htmlFor="evaluation-description" onChange={setDescription} maxLength={5000} disabled={mutation.isPending}>
+            <textarea
+              id="evaluation-description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={5000}
+              rows={3}
+              className={formStyles.input}
+              placeholder={t("studioSetup.setup.descriptionPlaceholder")}
+            />
+          </DictationField>
+          <ContextTagPicker
+            label={t("studioSetup.setup.context")}
+            value={tags}
+            options={options.data?.tags || []}
+            onChange={changeTags}
+            allowCustom
+            names={newTags}
+          />
+          {Object.keys(newTags).length > 0 && (
+            <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+              <p className="text-sm font-medium">{t("studioSetup.terms.newTags")}</p>
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("studioSetup.terms.newTagsHint")}</p>
+              {Object.entries(newTags).map(([tag, names]) => (
+                <TermNamesFields
+                  key={tag}
+                  value={names}
+                  onChange={(next) => setNewTags((previous) => ({ ...previous, [tag]: next }))}
+                  primary={names[i18n.language] !== undefined ? i18n.language : Object.keys(names)[0] ?? i18n.language}
+                  label={t("studioSetup.terms.tagIn", { tag, language: findUiLanguage(i18n.language)?.nativeName })}
                 />
-              </DictationField>
-                <ContextTagPicker
-                  label={t("studioSetup.setup.context")}
-                  value={tags}
-                  options={options.data?.tags || []}
-                  onChange={changeTags}
-                  allowCustom
-                  names={newTags}
-                />
-                {Object.keys(newTags).length > 0 && (
-                  <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-                    <p className="text-sm font-medium">{t("studioSetup.terms.newTags")}</p>
-                    <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("studioSetup.terms.newTagsHint")}</p>
-                    {Object.entries(newTags).map(([tag, names]) => (
-                      <TermNamesFields
-                        key={tag}
-                        value={names}
-                        onChange={(next) => setNewTags((previous) => ({ ...previous, [tag]: next }))}
-                        primary={names[i18n.language] !== undefined ? i18n.language : Object.keys(names)[0] ?? i18n.language}
-                        label={t("studioSetup.terms.tagIn", { tag, language: findUiLanguage(i18n.language)?.nativeName })}
-                      />
-                    ))}
-                  </div>
-                )}
-                {tags.filter((tag) => tagTerms[tag]?.can_edit && !newTags[tag] && UI_LANGUAGE_CODES.some((code) => !tagTerms[tag].names[code])).map((tag) => (
-                  <div key={tag} className="text-xs">
-                    <button
-                      type="button"
-                      aria-expanded={editingTag === tag}
-                      onClick={() => setEditingTag(editingTag === tag ? null : tag)}
-                      className="font-medium text-primary-700 hover:underline dark:text-primary-300"
-                    >
-                      {t("studioSetup.terms.addTagNames", { tag: tagLabel(tag, tagTerms[tag].names) })}
-                    </button>
-                    {editingTag === tag && (
-                      <div className="mt-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-                        <TermNamesEditor kind="tag" termKey={tag} names={tagTerms[tag].names} onDone={() => setEditingTag(null)} />
-                      </div>
-                    )}
-                  </div>
-                ))}
+              ))}
             </div>
-          </details>
-          <details className="group" open={evaluation?.source_details ? true : undefined}>
-            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">{t("studioSetup.setup.source.title")}</summary>
-            <div className="mt-3">
-              <SourceDetailsFields value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
+          )}
+          {tags.filter((tag) => tagTerms[tag]?.can_edit && !newTags[tag] && UI_LANGUAGE_CODES.some((code) => !tagTerms[tag].names[code])).map((tag) => (
+            <div key={tag} className="text-xs">
+              <button
+                type="button"
+                aria-expanded={editingTag === tag}
+                onClick={() => setEditingTag(editingTag === tag ? null : tag)}
+                className="font-medium text-primary-700 hover:underline dark:text-primary-300"
+              >
+                {t("studioSetup.terms.addTagNames", { tag: tagLabel(tag, tagTerms[tag].names) })}
+              </button>
+              {editingTag === tag && (
+                <div className="mt-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                  <TermNamesEditor kind="tag" termKey={tag} names={tagTerms[tag].names} onDone={() => setEditingTag(null)} />
+                </div>
+              )}
             </div>
-          </details>
+          ))}
           {locked && (
             <p className={formStyles.hint}>
               {t("studioSetup.setup.lockedHint")}
@@ -567,23 +678,29 @@ export default function EvaluationSetupForm({
           )}
         </div>
       </section>
+      </div>
+      {!guided && sourceSection}
 
+      <div data-step="2" hidden={hiddenUnless(2)}>
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-methods-title"
       >
-        <h2 id="evaluation-methods-title" className="text-lg font-semibold">
-          {t("studioSetup.setup.method")}
-        </h2>
+        {heading("evaluation-methods-title",
+          guided ? t("studioSetup.steps.judgingTitle") : t("studioSetup.setup.method"),
+          guided ? t("studioSetup.steps.judgingHint") : undefined)}
         <div
-          className="mt-3 grid gap-2 sm:grid-cols-3"
+          className="mt-4 grid gap-2 sm:grid-cols-3"
           role={locked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
-          {METHODS.map((method) => (
+          {METHODS.map((method) => {
+            // In the steps, a method this task cannot use yet stays in view, greyed, with the reason.
+            const unavailable = guided && guide.unavailable.includes(method.id);
+            return (
             <label
               key={method.id}
-              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked ? "" : "cursor-pointer"} ${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
+              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked || unavailable ? "" : "cursor-pointer"} ${unavailable ? "opacity-60 " : ""}${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
             >
               {!locked && (
                 <input
@@ -592,8 +709,11 @@ export default function EvaluationSetupForm({
                   name="evaluation-method"
                   value={method.id}
                   checked={methods.includes(method.id)}
+                  disabled={unavailable}
+                  aria-describedby={unavailable ? `method-${method.id}-why` : undefined}
                   onChange={() => {
                     setLocalError(null);
+                    setMethodChosen(true);
                     if (script !== (method.id === "script")) {
                       if (hasInputs && !window.confirm(t("studioSetup.setup.confirmSwitch"))) return;
                       setInputs({});
@@ -607,17 +727,36 @@ export default function EvaluationSetupForm({
                 className={`row-span-2 size-5 sm:mb-3 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden
               />
-              <span className="block text-sm font-semibold">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
                 {t(`studioSetup.setup.methods.${method.id}.label`)}
+                {guided && !unavailable && guide.recommended === method.id && (
+                  <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-800 dark:bg-primary-900 dark:text-primary-100">
+                    {t("studioSetup.taskGuide.recommended")}
+                  </span>
+                )}
+                {unavailable && (
+                  <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                    {t("studioSetup.taskGuide.notAvailable")}
+                  </span>
+                )}
               </span>
-              <span className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
-                {t(`studioSetup.setup.methods.${method.id}.description`)}
+              <span id={`method-${method.id}-why`} className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
+                {unavailable
+                  ? t(`studioSetup.taskGuide.unavailable.${method.id === "script" ? "noScorer" : "media"}`)
+                  : t(`studioSetup.setup.methods.${method.id}.description`)}
               </span>
             </label>
-          ))}
+            );
+          })}
         </div>
+      </section>
+      </div>
+
+      {(needsModels || script) && <div data-step="3" hidden={hiddenUnless(3)}>
+      <section className={formStyles.card} aria-labelledby="evaluation-participants-title">
+        {heading("evaluation-participants-title", needsModels ? t("studioSetup.steps.aisTitle") : t("studioSetup.steps.scoringTitle"))}
         {needsModels && (
-          <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+          <div className="space-y-5">
             {configured ? <>
               <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} loading={modelCatalog.isLoading} />
               {modelCatalog.isError && <p role="alert">{t("studioSetup.setup.catalogueUnavailable")}</p>}
@@ -679,7 +818,7 @@ export default function EvaluationSetupForm({
                     maxLength={16000}
                     rows={6}
                     className={formStyles.input}
-                    placeholder={t("studioSetup.setup.promptPlaceholder")}
+                    placeholder={t(`studioSetup.taskGuide.${guide.key}.prompt`)}
                   />
                 </DictationField>
               ) : (
@@ -739,7 +878,7 @@ export default function EvaluationSetupForm({
           </div>
         )}
         {methods.includes("script") && (
-          <div className="mt-6 space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+          <div className="space-y-3">
             <ScorerPicker
               value={scorer}
               onChange={setScorer}
@@ -752,19 +891,35 @@ export default function EvaluationSetupForm({
             )}
           </div>
         )}
+        {guided && needsModels && (
+          <Link to="/resources?type=guides&q=GEPA" className={`${formStyles.quiet} -ml-3 mt-4`}>
+            <BookOpen className="size-4" aria-hidden />
+            {t("studioSetup.setup.gepa")}
+            <ExternalLink className="size-3.5" aria-hidden />
+          </Link>
+        )}
       </section>
+      </div>}
 
-      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}>
+      <div data-step="4" hidden={hiddenUnless(4)} className="space-y-6">
+      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
+        aria-labelledby={guided ? "evaluation-inputs-title" : undefined}>
+        {guided && <div className="-mb-2">{heading("evaluation-inputs-title", t(`studioSetup.taskGuide.${guide.key}.items`),
+          t(`studioSetup.taskGuide.${guide.key}.${script ? "scoreHint" : "uploadHint"}`))}</div>}
         {!evaluation && (isSegmentation(task) && !script
-          ? <PassageInputs reference={methods.includes("ai") && referenceMode === "reference"}
+          ? <PassageInputs titled={!guided} reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
-          : <CreationInputs key={script ? "script" : "voting"} kind={kind} script={script}
+          : <CreationInputs titled={!guided} key={script ? "script" : "voting"} kind={kind} script={script}
               reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />)}
-        {!script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} kind={kind}
+        {!guided && !script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} kind={kind}
           models={modelCatalog.data?.models ?? []} count={evaluation?.question_preview?.count ?? inputs.preview?.count ?? 0} />}
       </section>}
 
+      {guided && sourceSection}
+      </div>
+
+      <div data-step="5" hidden={hiddenUnless(5)} className="space-y-6">
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-access-title"
@@ -798,37 +953,97 @@ export default function EvaluationSetupForm({
         )}
         {methods.includes("ai") && <p className={formStyles.hint}>{t("studioSetup.setup.access.aiHint")}</p>}
       </section>
+      {guided && (
+        <section className={formStyles.card} aria-labelledby="evaluation-review-title">
+          {heading("evaluation-review-title", t("studioSetup.steps.review.title"), t("studioSetup.steps.review.hint"))}
+          <ul className="space-y-2">
+            {review.map((item) => (
+              <li key={item.step} className="flex items-start gap-3 text-sm">
+                {item.done
+                  ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                  : <span aria-hidden className="mt-1 size-3.5 shrink-0 rounded-full border-2 border-neutral-300 dark:border-neutral-600" />}
+                <span className="min-w-0 flex-1 break-words">{item.text}</span>
+                <button type="button" className="shrink-0 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
+                  onClick={() => goTo(item.step)} aria-label={t("studioSetup.steps.review.edit", { step: STEPS[item.step - 1] })}>
+                  <Pencil className="mr-1 inline size-3.5" aria-hidden />
+                  {t("studioSetup.steps.review.change")}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!script && <div className="mt-5"><PlanEstimate draft={draft} preview={inputs.preview} kind={kind}
+            models={modelCatalog.data?.models ?? []} count={inputs.preview?.count ?? 0} /></div>}
+        </section>
+      )}
+      </div>
       <FormFeedback
         error={localError || mutation.error}
         success={mutation.isSuccess ? t("studioSetup.setup.saved") : undefined}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          <SubmitButton pending={mutation.isPending}>
-            <Save className="size-4" aria-hidden />
-            {evaluation ? t("studioSetup.setup.saveChanges") : t("studioSetup.setup.saveDraft")}
-          </SubmitButton>
-          {onCancel && (!evaluation || draftKey !== savedDraftKey) && (
-            <button
-              type="button"
-              className={formStyles.secondary}
-              disabled={mutation.isPending}
-              onClick={() => {
-                if ((draftKey === savedDraftKey && !hasInputs) || window.confirm(t("studioSetup.setup.confirmDiscard"))) {
-                  onCancel();
-                }
-              }}
-            >
-              {t("common.cancel")}
+      {guided ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            {step > 1 && (
+              <button type="button" className={formStyles.secondary} onClick={() => goTo(step - 1)}>
+                <ArrowLeft className="size-4" aria-hidden />
+                {t("studioSetup.steps.back")}
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {onCancel && (
+              <button
+                type="button"
+                className={formStyles.quiet}
+                onClick={() => {
+                  if ((draftKey === savedDraftKey && !hasInputs) || window.confirm(t("studioSetup.setup.confirmDiscard"))) onCancel();
+                }}
+              >
+                {t("common.cancel")}
+              </button>
+            )}
+            <button type="button" onClick={save} disabled={mutation.isPending}
+              className={step === STEPS.length ? formStyles.primary : formStyles.secondary}>
+              {mutation.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+              {t("studioSetup.setup.saveDraft")}
             </button>
-          )}
+            {step < STEPS.length && (
+              <button type="button" className={formStyles.primary} onClick={next}>
+                {t("studioSetup.steps.next")}
+                <ArrowRight className="size-4" aria-hidden />
+              </button>
+            )}
+          </div>
         </div>
-        <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
-          <BookOpen className="size-4" aria-hidden />
-          {t("studioSetup.setup.gepa")}
-          <ExternalLink className="size-3.5" aria-hidden />
-        </Link>
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2">
+            <SubmitButton pending={mutation.isPending}>
+              <Save className="size-4" aria-hidden />
+              {evaluation ? t("studioSetup.setup.saveChanges") : t("studioSetup.setup.saveDraft")}
+            </SubmitButton>
+            {onCancel && (!evaluation || draftKey !== savedDraftKey) && (
+              <button
+                type="button"
+                className={formStyles.secondary}
+                disabled={mutation.isPending}
+                onClick={() => {
+                  if ((draftKey === savedDraftKey && !hasInputs) || window.confirm(t("studioSetup.setup.confirmDiscard"))) {
+                    onCancel();
+                  }
+                }}
+              >
+                {t("common.cancel")}
+              </button>
+            )}
+          </div>
+          <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
+            <BookOpen className="size-4" aria-hidden />
+            {t("studioSetup.setup.gepa")}
+            <ExternalLink className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+      )}
       </fieldset>
     </form>
   );

@@ -45,9 +45,11 @@ function ScoringInputs({ value, change }: {
   </>;
 }
 
-export default function CreationInputs({ kind, script, value, change, reference }: {
+export default function CreationInputs({ kind, script, value, change, reference, titled = true }: {
   kind: CaseKind; script: boolean; value: InitialInputs;
   change: (value: InitialInputs) => void; reference: boolean;
+  /** False where the page already names the inputs above this box. */
+  titled?: boolean;
 }) {
   const { t } = useTranslation();
   const [revision, reset] = useState(0);
@@ -65,7 +67,7 @@ export default function CreationInputs({ kind, script, value, change, reference 
     }
   }
   return <div className="space-y-3" key={revision}>
-    <h3 className="text-lg font-semibold">{t("studioSetup.cases.title", { context: kind })}</h3>
+    {titled && <h3 className="text-lg font-semibold">{t("studioSetup.cases.title", { context: kind })}</h3>}
     {script ? <ScoringInputs value={value} change={change} /> : <>
       {!value.file && (!reference || !!value.text) && <label className={s.label}>{t("studioSetup.cases.paste", { context: kind })}
         <textarea className={s.input} rows={3} value={value.text || ""} onChange={e => {

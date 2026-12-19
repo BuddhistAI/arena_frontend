@@ -73,10 +73,9 @@
     "outputLanguage": "Output language",
     "sameAsInput": "Same as input",
     "languagesFailed": "Could not load the language list.",
-    "descriptionAndContext": "Description and context (optional)",
-    "description": "Short description",
+    "description": "Short description (optional)",
     "descriptionPlaceholder": "What are you testing, and what does a good result look like?",
-    "context": "Context",
+    "context": "Tradition or topic (optional)",
     "lockedHint": "Publishing locks the task, languages, method and models.",
     "method": "Evaluation method",
     "methodsLabel": "Evaluation methods",
@@ -139,8 +138,8 @@
       "duplicateParticipants": "Each participant needs a different model or skill."
     },
     "source": {
-      "title": "Source and curriculum",
-      "hint": "Optional. Say where the questions come from, in the evaluation's own language. Voters see this; the models never do.",
+      "title": "Where do these questions come from?",
+      "hint": "Optional. Voters see this; the AIs never do. Write it in the evaluation's own language.",
       "voter_notesHint": "Shown to voters above the questions.",
       "traditionPlaceholder": "e.g. Geluk",
       "monasteryPlaceholder": "e.g. Drepung",
@@ -153,7 +152,16 @@
       "compiled_byPlaceholder": "e.g. The college's exam board",
       "yearPlaceholder": "e.g. 2024",
       "permissionPlaceholder": "Who allowed this use, and on what terms",
-      "voter_notesPlaceholder": "What a good answer must cover, e.g. follow Gomang's textbooks"
+      "voter_notesPlaceholder": "What a good answer must cover, e.g. follow Gomang's textbooks",
+      "more": "More source details",
+      "groups": {
+        "institution": "Institution",
+        "course": "Course",
+        "exam": "Exam and permission",
+        "text": "Text",
+        "permission": "Permission",
+        "curriculum": "School and course"
+      }
     }
   },
   "judging": {
@@ -568,5 +576,134 @@
     "saved": "Names saved.",
     "needOne": "Keep the name in at least one language.",
     "failed": "The names could not be saved. Try again."
+  },
+  "steps": {
+    "label": "Steps to create an evaluation",
+    "stepOf": "Step {{step}} of {{count}}",
+    "basics": "What you're testing",
+    "judging": "How it's judged",
+    "ais": "AIs and instructions",
+    "scoring": "Scoring",
+    "voting": "Voting and review",
+    "access": "Access and review",
+    "basicsTitle": "What are you testing?",
+    "basicsHint": "Choose the task first: the rest of the form follows it.",
+    "judgingTitle": "How should the AIs be judged?",
+    "judgingHint": "This decides what the next steps ask for.",
+    "aisTitle": "Which AIs, and what should they do?",
+    "scoringTitle": "How are answers scored?",
+    "back": "Back",
+    "next": "Next",
+    "review": {
+      "title": "Review",
+      "hint": "Check the summary, then save the draft. Nothing runs and nobody can vote until you publish.",
+      "noName": "No name yet",
+      "participants_one": "{{count, number}} AI",
+      "participants_other": "{{count, number}} AIs",
+      "noScorer": "no scoring method yet",
+      "noQuestions_question": "No questions yet. You can add them after saving.",
+      "noQuestions_example": "No examples yet. You can add them after saving.",
+      "noQuestions_passage": "No passages yet. You can add them after saving.",
+      "edit": "Change {{step}}",
+      "change": "Change"
+    }
+  },
+  "taskGuide": {
+    "recommended": "Recommended",
+    "notAvailable": "Not available yet",
+    "unavailable": {
+      "media": "Voters can't see images or hear audio yet, so this task is scored by a script.",
+      "noScorer": "There's no automatic score for this task yet."
+    },
+    "question_answer": {
+      "description": "AIs answer questions; voters pick the better answer.",
+      "items": "Questions",
+      "inputLanguage": "Questions in",
+      "outputLanguage": "Answer in",
+      "sourceTitle": "Where do these questions come from?",
+      "prompt": "Answer in clear language. Cite the text where you can.",
+      "uploadHint": "Paste questions, one per line, or upload a file with reference answers if you have them.",
+      "scoreHint": "Upload the questions and their correct answers."
+    },
+    "translation": {
+      "description": "AIs translate sentences; voters pick the better translation.",
+      "items": "Sentences",
+      "inputLanguage": "From",
+      "outputLanguage": "Into",
+      "sourceTitle": "Where do these texts come from?",
+      "prompt": "Translate clearly and faithfully. Keep Sanskrit names as they are.",
+      "uploadHint": "Paste sentences, one per line, or upload a file with reference translations if you have them.",
+      "scoreHint": "Upload the sentences and their reference translations."
+    },
+    "ocr": {
+      "description": "AIs read page images; a script compares them with the true text.",
+      "items": "Pages",
+      "inputLanguage": "Language on the pages",
+      "outputLanguage": "Output language",
+      "sourceTitle": "Where do these pages come from?",
+      "prompt": "Transcribe the page exactly. Keep the line breaks.",
+      "uploadHint": "Upload the pages and the true text of each one.",
+      "scoreHint": "Upload the page images as a ZIP, the list of pages, and the true text of each page."
+    },
+    "transcription": {
+      "description": "AIs transcribe recordings; a script compares them with the true transcript.",
+      "items": "Recordings",
+      "inputLanguage": "Language spoken",
+      "outputLanguage": "Write in",
+      "sourceTitle": "Where do these recordings come from?",
+      "prompt": "Write exactly what is said.",
+      "uploadHint": "Upload the recordings and the true transcript of each one.",
+      "scoreHint": "Upload the audio clips as a ZIP, the list of clips, and the true transcript of each clip."
+    },
+    "text_correction": {
+      "description": "AIs fix errors in texts; a script or voters check the fixes.",
+      "items": "Texts",
+      "inputLanguage": "Language",
+      "outputLanguage": "Output language",
+      "sourceTitle": "Where do these texts come from?",
+      "prompt": "Fix spelling and OCR errors. Change nothing else.",
+      "uploadHint": "Paste texts with errors, one per line, or upload a file with the corrected versions if you have them.",
+      "scoreHint": "Upload the texts and their corrected versions."
+    },
+    "summarization": {
+      "description": "AIs summarize documents; voters pick the better summary.",
+      "items": "Documents",
+      "inputLanguage": "Documents in",
+      "outputLanguage": "Summary in",
+      "sourceTitle": "Where do these documents come from?",
+      "prompt": "Summarize in about three sentences.",
+      "uploadHint": "Paste the documents, or upload a file with one document per line.",
+      "scoreHint": "Upload the documents and reference summaries."
+    },
+    "search": {
+      "description": "AIs find passages for a query; voters pick the more useful results.",
+      "items": "Queries",
+      "inputLanguage": "Queries in",
+      "outputLanguage": "Output language",
+      "sourceTitle": "What is searched?",
+      "prompt": "Return the five most relevant passages.",
+      "uploadHint": "Paste queries, one per line, or upload a file.",
+      "scoreHint": "Upload the queries and the correct results."
+    },
+    "segmentation": {
+      "description": "AIs split passages into segments; voters or a script check the breaks.",
+      "items": "Passages",
+      "inputLanguage": "Language",
+      "outputLanguage": "Output language",
+      "sourceTitle": "Where do these passages come from?",
+      "prompt": "Mark where each sentence ends.",
+      "uploadHint": "Upload text files, one passage each, or paste passages.",
+      "scoreHint": "Upload the passages and the true breaks."
+    },
+    "other": {
+      "description": "AIs respond to each input; voters pick the better response.",
+      "items": "Examples",
+      "inputLanguage": "Input language",
+      "outputLanguage": "Output language",
+      "sourceTitle": "Where do these examples come from?",
+      "prompt": "Describe the task, expected response, and any important conventions.",
+      "uploadHint": "Paste examples, one per line, or upload a file.",
+      "scoreHint": "Upload the examples and their correct answers."
+    }
   }
 }
