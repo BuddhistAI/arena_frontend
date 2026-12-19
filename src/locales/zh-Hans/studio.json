@@ -320,8 +320,7 @@
     "confirmChange": "确认权限更改",
     "previous": "上一页",
     "next": "下一页",
-    "range": "第 {{from}}–{{to}} 个，共 {{total}} 个",
-    "confirm": "确认"
+    "range": "第 {{from}}–{{to}} 个，共 {{total}} 个"
   },
   "team": {
     "title": "指定评审员",
@@ -331,7 +330,7 @@
     "participationOpen": "参与方式：所有已登录用户均可参与",
     "visibilityDraft": "评估与结果：发布后公开",
     "visibilityPublic": "评估与结果：公开",
-    "visibilityPrivate": "结果尚未公开——保存设置即可发布结果",
+    "visibilityPrivate": "结果尚未公开。保存设置即可发布结果。",
     "identity": "用户名或邮箱",
     "identityPlaceholder": "已注册的用户名或邮箱",
     "assign": "指定评审员",

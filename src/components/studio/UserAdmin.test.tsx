@@ -1,7 +1,7 @@
 import "../../i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { arenaRequest } from "../../api/arenaRequest";
@@ -52,7 +52,8 @@ it("confirms budget access separately from staff rights and protects the signed-
   await user.click(screen.getByText("Cancel"));
   expect(api).toHaveBeenCalledTimes(1);
   await user.click(screen.getAllByText("Grant budget access")[0]);
-  await user.click(screen.getByText("Confirm"));
+  // The confirming button names the change it makes.
+  await user.click(within(screen.getByRole("group", { name: "Confirm access change" })).getByRole("button", { name: "Grant budget access" }));
   await waitFor(() =>
     expect(api).toHaveBeenCalledWith("/platform/funding/admin/users", {
       method: "POST",

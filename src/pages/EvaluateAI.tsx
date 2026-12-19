@@ -47,6 +47,7 @@ import {
   clearRememberedLanguages,
   taskChoices,
   taskLabel,
+  caseKind,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
 import { scriptLang } from "../lib/script";
@@ -224,7 +225,7 @@ function EvaluationCard({
             })}
           >
             <FilePlus2 size={13} aria-hidden="true" />
-            {t("platform.evaluate.suggestExample")}
+            {t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}
           </Link>
         )}
       {method === "ai" && evaluation.can_view_results && (
@@ -416,8 +417,10 @@ export default function EvaluateAI() {
           <p className={s.muted}>{t("platform.evaluate.noOthers")}</p>
         ) : (
           <EmptyState
-            title={t("platform.evaluate.emptyTitle", { context: method })}
-            description={t("platform.evaluate.emptyDescription")}
+            title={hasFilters
+              ? t("platform.evaluate.emptyTitle", { context: method })
+              : t("platform.evaluate.noneTitle", { context: method })}
+            description={hasFilters ? t("platform.evaluate.emptyDescription") : t("platform.evaluate.noneDescription")}
             action={
               <>
                 {hasFilters && (

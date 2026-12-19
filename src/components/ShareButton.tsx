@@ -162,7 +162,7 @@ const ShareButton = ({
                     <ExternalLink className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                   </div>
                   <span className="text-sm text-neutral-700 dark:text-neutral-300 font-medium">
-                    {t("share.open")}
+                    {t("share.openNewTab")}
                   </span>
                 </button>
               </div>

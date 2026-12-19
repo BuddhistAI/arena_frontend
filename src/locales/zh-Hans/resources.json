@@ -89,7 +89,9 @@
     "noWorkflowsTitle": "尚无人分享工作流",
     "noWorkflowsDescription": "分享一套实用的 AI 配置，让他人学习你的流程并亲自尝试。",
     "noMatchesTitle": "没有匹配的资源",
-    "noMatchesDescription": "试试项目名称、语言、任务或主题。"
+    "noMatchesDescription": "试试项目名称、语言、任务或主题。",
+    "noneTitle": "暂无资源",
+    "noneDescription": "添加项目、工具、数据集、工作流或指南，供他人使用。"
   },
   "editor": {
     "editTitle": "编辑“{{name}}”",

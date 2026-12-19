@@ -923,6 +923,8 @@ export default function Resources() {
                 ? t("resources.empty.unavailableTitle")
                 : category === "workflows" && !query
                 ? t("resources.empty.noWorkflowsTitle")
+                : category === "all" && !query
+                ? t("resources.empty.noneTitle")
                 : t("resources.empty.noMatchesTitle")
             }
             description={
@@ -930,6 +932,8 @@ export default function Resources() {
                 ? t("resources.empty.unavailableDescription")
                 : category === "workflows" && !query
                 ? t("resources.empty.noWorkflowsDescription")
+                : category === "all" && !query
+                ? t("resources.empty.noneDescription")
                 : t("resources.empty.noMatchesDescription")
             }
             icon={<BookOpen className="size-6" aria-hidden />}
@@ -952,15 +956,17 @@ export default function Resources() {
                     {t("resources.page.shareFirstWorkflow")}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className={formStyles.secondary}
-                  onClick={() =>
-                    updateParams({ q: undefined, type: undefined, resource: undefined })
-                  }
-                >
-                  {t("resources.page.clearFilters")}
-                </button>
+                {(query || category !== "all" || resourceId) && (
+                  <button
+                    type="button"
+                    className={formStyles.secondary}
+                    onClick={() =>
+                      updateParams({ q: undefined, type: undefined, resource: undefined })
+                    }
+                  >
+                    {t("resources.page.clearFilters")}
+                  </button>
+                )}
               </div>
             }
           />

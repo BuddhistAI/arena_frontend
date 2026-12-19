@@ -20,7 +20,7 @@
     "close": "关闭",
     "clear": "清除",
     "language": "语言",
-    "submit": "提交"
+    "submitResults": "提交结果"
   },
   "navigation": {
     "home": "首页",
@@ -45,7 +45,7 @@
     "errorLoadingLeaderboards": "排行榜加载出错",
     "failedToLoadLeaderboards": "无法加载排行榜数据，请稍后重试。",
     "noSubmissionsYet": "暂无提交",
-    "beFirstToSubmit": "来做第一个提交者吧！",
+    "beFirstToSubmit": "还没有提交。来做第一个提交者吧。",
     "submitResults": "提交结果",
     "model": "模型",
     "actions": "操作",
@@ -56,7 +56,7 @@
     "chartView": "图表视图",
     "deleteSubmission": "删除提交",
     "confirmDelete": "确定要删除此提交吗？此操作无法撤销。",
-    "submissionDeleted": "提交已成功删除！✅",
+    "submissionDeleted": "提交已删除。",
     "submissionDeletedDesc": "该提交已从排行榜中移除。",
     "failedToDelete": "删除提交失败，请重试。",
     "noArenaChallenges": "暂无竞技场挑战。"
@@ -141,7 +141,7 @@
     "removeFile": "移除文件"
   },
   "messages": {
-    "success": "成功！",
+    "success": "完成。",
     "saveSuccess": "保存成功",
     "deleteSuccess": "删除成功",
     "updateSuccess": "更新成功",
@@ -201,10 +201,10 @@
     "share": "分享",
     "embed": "嵌入",
     "copyLink": "复制链接",
-    "copied": "已复制！",
+    "copied": "已复制",
     "copy": "复制",
     "embedInfo": "点击“嵌入”以复制用于网站的 iframe 代码",
-    "open": "打开"
+    "openNewTab": "在新标签页中打开"
   },
   "protected": {
     "checkingAuth": "正在检查身份验证...",

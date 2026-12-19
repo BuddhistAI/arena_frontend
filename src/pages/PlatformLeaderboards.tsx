@@ -428,7 +428,7 @@ function ResultsTable({
                             row.submission_id,
                           )}
                         >
-                          {t("platform.shared.details")}
+                          {t("platform.shared.submissionDetails")}
                           <ExternalLink size={12} aria-hidden="true" />
                         </Link>
                       )}

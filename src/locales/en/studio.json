@@ -320,8 +320,7 @@
     "confirmChange": "Confirm access change",
     "previous": "Previous",
     "next": "Next",
-    "range": "{{from}}–{{to}} of {{total}}",
-    "confirm": "Confirm"
+    "range": "{{from}}–{{to}} of {{total}}"
   },
   "team": {
     "title": "Assign reviewers",
@@ -331,7 +330,7 @@
     "participationOpen": "Participation: open to anyone signed in",
     "visibilityDraft": "Evaluation and results: public after publication",
     "visibilityPublic": "Evaluation and results: public",
-    "visibilityPrivate": "Results are not yet public — save the setup to publish results",
+    "visibilityPrivate": "Results are not yet public. Save the setup to publish them.",
     "identity": "Username or email",
     "identityPlaceholder": "Registered username or email",
     "assign": "Assign reviewer",

@@ -89,7 +89,9 @@
     "noWorkflowsTitle": "尚無人分享工作流程",
     "noWorkflowsDescription": "分享一套實用的 AI 設定，讓他人學習你的流程並親自嘗試。",
     "noMatchesTitle": "沒有相符的資源",
-    "noMatchesDescription": "試試專案名稱、語言、任務或主題。"
+    "noMatchesDescription": "試試專案名稱、語言、任務或主題。",
+    "noneTitle": "暫無資源",
+    "noneDescription": "新增專案、工具、資料集、工作流程或指南，供他人使用。"
   },
   "editor": {
     "editTitle": "編輯「{{name}}」",

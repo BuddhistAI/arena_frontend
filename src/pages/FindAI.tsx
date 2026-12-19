@@ -357,8 +357,10 @@ export default function FindAI() {
           </>
         ) : (
           <EmptyState
-            title={t("platform.find.emptyTitle")}
-            description={task || query.trim()
+            title={hasFilters ? t("platform.find.emptyTitle") : t("platform.find.noneTitle")}
+            description={!hasFilters
+              ? t("platform.find.noneDescription")
+              : task || query.trim()
               ? t("platform.find.emptyNoMatch", { term: task ? taskLabel(task) : query.trim() })
               : t("platform.find.emptyFewerFilters")}
             action={

@@ -28,9 +28,19 @@ describe("evaluation result status and date", () => {
       ...ongoingHumanResultFixture, status: "incomplete", minimum_votes_per_model: 10, least_votes: 1,
     }} />);
     expect(screen.getByText("Insufficient votes")).toBeVisible();
-    expect(screen.getByText(/Each model needs 10 votes.*has 1\./)).toBeVisible();
+    expect(screen.getByText("Voting closed. Votes per model: 1 of 10 needed")).toBeVisible();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
     expect(screen.getByText(/Last vote/)).toBeVisible();
     expect(screen.queryByText("Completed")).not.toBeInTheDocument();
+  });
+
+  it("shows how far voting is from a ranking", () => {
+    render(<EvaluationResultStatus summary={{
+      ...ongoingHumanResultFixture, status: "not_started", evaluated_at: null, has_results: false,
+      minimum_votes_per_model: 10, least_votes: 0,
+    }} method="human" />);
+    expect(screen.getByText("Votes per model: 0 of 10 needed")).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "The model with the fewest votes has 0. Each model needs 10 for a final ranking." })).toBeVisible();
   });
 
   it("distinguishes partial results from a completed evaluation", () => {
@@ -61,7 +71,8 @@ describe("evaluation result status and date", () => {
       has_results: false, entry_count: 0, comparison_count: 0, completed_count: 0,
     }} />);
     expect(screen.getByText("Not started")).toBeVisible();
-    expect(screen.getByText("Not evaluated yet")).toBeVisible();
+    // The status says it: no separate "not evaluated yet" date line.
+    expect(screen.queryByText("Not evaluated yet")).not.toBeInTheDocument();
   });
 
   it.each([null, "not-a-date"])("does not fabricate a scoring date for historical or invalid metadata (%s)", (evaluated_at) => {

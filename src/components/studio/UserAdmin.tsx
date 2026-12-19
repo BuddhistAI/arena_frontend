@@ -165,7 +165,7 @@ export function UserAdmin() {
                         )
                       }
                     >
-                      {t("studio.users.confirm")}
+                      {t(actions[pending.action][0])}
                     </button>
                     <button
                       disabled={save.isPending}

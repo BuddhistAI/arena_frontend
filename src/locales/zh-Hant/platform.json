@@ -33,8 +33,7 @@
     "public": "公開",
     "assignedReviewers": "指定評審員",
     "teamResults": "團隊結果",
-    "go": "前往",
-    "details": "詳細資料"
+    "submissionDetails": "提交詳情"
   },
   "methods": {
     "human": "人工投票",
@@ -161,7 +160,7 @@
     "dateNotRecorded": "未記錄評估日期",
     "noCompletedResults": "尚無已完成的結果",
     "votingClosed": "投票已結束。",
-    "provisional": "結果為暫定。",
+    "provisional": "暫定排名。",
     "models_one": "{{count, number}} 個模型",
     "models_other": "{{count, number}} 個模型",
     "submissions_one": "{{count, number}} 個提交",
@@ -171,10 +170,8 @@
     "comparisons_one": "{{count, number}} 次比較",
     "comparisons_other": "{{count, number}} 次比較",
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比較",
-    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
-    "notEvaluatedYet": "尚未評估",
-    "votingRequirement": "投票要求：",
-    "votesNeeded_one": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。"
+    "votesProgress": "每個模型的票數：{{least, number}}/{{count, number}}",
+    "votesProgressDetail": "票數最少的模型有 {{least, number}} 票。每個模型需要 {{count, number}} 票才能確定最終排名。"
   },
   "ranking": {
     "topPerforming": "表現最佳",
@@ -221,7 +218,7 @@
     "expand": "展開卡片"
   },
   "find": {
-    "title": "BuddhistAI — 為你的任務尋找最佳 AI",
+    "title": "為你的任務尋找最佳 AI",
     "searchLabel": "搜尋已排名的任務",
     "searchPlaceholder": "搜尋排名",
     "rankedCount_one": "{{count}} 個已排名評估",
@@ -234,7 +231,9 @@
     "compareClaude": "比較我的 Claude",
     "reviewWithGlossary": "藉助詞彙表審校譯文",
     "exploreEvaluations": "瀏覽評估",
-    "browseGuides": "瀏覽任務指南"
+    "browseGuides": "瀏覽任務指南",
+    "noneTitle": "暫無排名",
+    "noneDescription": "評測獲得足夠的投票或評分後，會在這裡顯示模型排名。去看看仍在收集結果的評測吧。"
   },
   "evaluate": {
     "closed": "評估已關閉",
@@ -259,7 +258,13 @@
     "emptyTitle_ai": "沒有相符的 AI 投票評估",
     "emptyTitle_script": "沒有相符的腳本評分評估",
     "emptyDescription": "請嘗試其他任務或語言。",
-    "suggestExample": "建議一個範例"
+    "noneTitle_human": "暫無人工投票評測",
+    "noneTitle_ai": "暫無 AI 投票評測",
+    "noneTitle_script": "暫無腳本評分評測",
+    "noneDescription": "建立一個評測，用你自己的問題比較 AI。",
+    "suggestCase_question": "建議一個問題",
+    "suggestCase_example": "建議一個範例",
+    "suggestCase_passage": "建議一個段落"
   },
   "leaderboards": {
     "title": "排行榜",
@@ -405,7 +410,10 @@
     "humanMethod": "人們每次比較兩個匿名回答。",
     "aiUnavailable": "無法提供 AI 執行的詳細設定。",
     "integrity": "基準完整性",
-    "integrityText": "存取控制可以抑制大量蒐集，但無法完全阻止這些輸入被用於 AI 訓練。"
+    "integrityText": "存取控制可以抑制大量蒐集，但無法完全阻止這些輸入被用於 AI 訓練。",
+    "show_question": "顯示問題",
+    "show_example": "顯示範例",
+    "show_passage": "顯示段落"
   },
   "sourceDetails": {
     "title": "關於這些題目",

@@ -67,7 +67,7 @@ export function EvaluationResultStatus({
   const dateLabel = result?.date_kind === "last_vote" ? t("platform.status.lastVote") : result?.date_kind === "scored" ? t("platform.status.scored") : t("platform.status.evaluated");
   const missingDate = !result || result.has_results
     ? t("platform.status.dateNotRecorded")
-    : result.status === "not_started" ? t("platform.status.notEvaluatedYet") : t("platform.status.noCompletedResults");
+    : t("platform.status.noCompletedResults");
   // English keeps its day-month-year dates.
   const dateLocale = language === "en" ? "en-GB" : language;
   const evidence = result ? evidenceSummary(result, task) : "";
@@ -84,7 +84,8 @@ export function EvaluationResultStatus({
           {label}
         </span>
         {inlineEvidence && counts}
-        <span className="inline-flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
+        {/* "Not started" already says there is no date. */}
+        {(date || result?.status !== "not_started") && <span className="inline-flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
           <CalendarDays size={13} aria-hidden="true" />
           {date ? <>
             {dateLabel}{" "}
@@ -95,14 +96,31 @@ export function EvaluationResultStatus({
               {new Intl.DateTimeFormat(dateLocale, { day: "numeric", month: "short", year: "numeric" }).format(date)}
             </time>
           </> : missingDate}
-        </span>
+        </span>}
       </div>
       {!inlineEvidence && counts}
       {target != null && least != null && least < target && (
-        <p className="text-neutral-600 dark:text-neutral-300">
-          {result?.status === "incomplete" ? t("platform.status.votingClosed") : least === 0 && !result?.has_results ? t("platform.status.votingRequirement") : t("platform.status.provisional")}{" "}
-          {t("platform.status.votesNeeded", { count: target, least })}
-        </p>
+        <div
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-neutral-600 dark:text-neutral-300"
+          title={t("platform.status.votesProgressDetail", { count: target, least })}
+        >
+          <span
+            role="progressbar"
+            aria-label={t("platform.status.votesProgressDetail", { count: target, least })}
+            aria-valuemin={0}
+            aria-valuemax={target}
+            aria-valuenow={least}
+            className="h-1.5 w-16 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
+          >
+            <span className="block h-full rounded-full bg-primary-500" style={{ width: `${(least / target) * 100}%` }} />
+          </span>
+          <span>
+            {result?.status === "incomplete"
+              ? `${t("platform.status.votingClosed")} `
+              : result?.has_results ? `${t("platform.status.provisional")} ` : ""}
+            {t("platform.status.votesProgress", { count: target, least })}
+          </span>
+        </div>
       )}
     </div>
   );

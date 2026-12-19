@@ -107,7 +107,7 @@
     "closeShare": "關閉分享視窗",
     "lastUpdated": "最後更新",
     "noMatches": "沒有符合的提交。",
-    "beFirstToSubmit": "成為第一個向此挑戰提交結果的人吧！",
+    "beFirstToSubmit": "成為第一個向此挑戰提交結果的人。",
     "columns": {
       "rank": "排名",
       "type": "類型",
@@ -211,12 +211,12 @@
     "deleteConfirm": "確定要刪除此挑戰嗎？此操作無法復原，並將移除所有相關的提交和結果。",
     "saving": "正在儲存...",
     "saveChanges": "儲存變更",
-    "updated": "挑戰已成功更新！",
+    "updated": "挑戰已更新。",
     "updateFailed": "更新挑戰失敗，請再試一次。"
   },
   "segmentLabel": "第 {{number}} 段",
   "errors": {
-    "httpStatus": "HTTP 錯誤！狀態碼：{{status}}",
+    "httpStatus": "伺服器無法完成此操作（{{status}}）。請稍後重試。",
     "requestStatus": "請求失敗（狀態碼 {{status}}）",
     "withStatus": "{{message}}（狀態碼 {{status}}）",
     "unreachable": "無法連線到伺服器",

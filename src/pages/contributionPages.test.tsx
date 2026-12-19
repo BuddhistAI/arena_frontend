@@ -149,7 +149,7 @@ describe("Studio", () => {
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
     const access = screen.getByRole("combobox", { name: "Voting access" });
-    expect(within(access).getByRole("option", { name: "Open voting — anyone signed in" })).toBeInTheDocument();
+    expect(within(access).getByRole("option", { name: "Open voting: anyone signed in" })).toBeInTheDocument();
     expect(within(access).getByRole("option", { name: "Assigned reviewers only" })).toBeInTheDocument();
     await user.selectOptions(access, participant_access);
     expect(screen.getByText("Once published, everyone can see this evaluation, its progress, and its results.")).toBeVisible();

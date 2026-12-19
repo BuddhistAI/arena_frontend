@@ -33,8 +33,7 @@
     "public": "Public",
     "assignedReviewers": "Assigned reviewers",
     "teamResults": "Team results",
-    "go": "Go",
-    "details": "Details"
+    "submissionDetails": "Submission details"
   },
   "methods": {
     "human": "Human voting",
@@ -161,7 +160,7 @@
     "dateNotRecorded": "Evaluation date not recorded",
     "noCompletedResults": "No completed results yet",
     "votingClosed": "Voting closed.",
-    "provisional": "Results are provisional.",
+    "provisional": "Provisional ranking.",
     "models_one": "{{count, number}} model",
     "models_other": "{{count, number}} models",
     "submissions_one": "{{count, number}} submission",
@@ -171,10 +170,8 @@
     "comparisons_one": "{{count, number}} comparison",
     "comparisons_other": "{{count, number}} comparisons",
     "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons",
-    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
-    "notEvaluatedYet": "Not evaluated yet",
-    "votingRequirement": "Voting requirement.",
-    "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}."
+    "votesProgress": "Votes per model: {{least, number}} of {{count, number}} needed",
+    "votesProgressDetail": "The model with the fewest votes has {{least, number}}. Each model needs {{count, number}} for a final ranking."
   },
   "ranking": {
     "topPerforming": "Top performing",
@@ -221,7 +218,7 @@
     "expand": "Expand card"
   },
   "find": {
-    "title": "BuddhistAI — Find the best AI for your task",
+    "title": "Find the best AI for your task",
     "searchLabel": "Search ranked tasks",
     "searchPlaceholder": "Search rankings",
     "rankedCount_one": "{{count}} ranked evaluation",
@@ -234,7 +231,9 @@
     "compareClaude": "Compare my Claude",
     "reviewWithGlossary": "Review a translation with a glossary",
     "exploreEvaluations": "Explore evaluations",
-    "browseGuides": "Browse task guides"
+    "browseGuides": "Browse task guides",
+    "noneTitle": "No rankings yet",
+    "noneDescription": "An evaluation appears here once it has enough votes or scores to rank its models. Explore the evaluations still collecting results."
   },
   "evaluate": {
     "closed": "Evaluation closed",
@@ -259,7 +258,13 @@
     "emptyTitle_ai": "No AI voting evaluations match",
     "emptyTitle_script": "No script scoring evaluations match",
     "emptyDescription": "Try a different task or language.",
-    "suggestExample": "Suggest an example"
+    "noneTitle_human": "No human voting evaluations yet",
+    "noneTitle_ai": "No AI voting evaluations yet",
+    "noneTitle_script": "No script scoring evaluations yet",
+    "noneDescription": "Create one to compare AIs on your own questions.",
+    "suggestCase_question": "Suggest a question",
+    "suggestCase_example": "Suggest an example",
+    "suggestCase_passage": "Suggest a passage"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -405,7 +410,10 @@
     "humanMethod": "People compare two anonymous responses at a time.",
     "aiUnavailable": "Detailed AI run settings are unavailable.",
     "integrity": "Benchmark integrity",
-    "integrityText": "Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training."
+    "integrityText": "Access controls discourage bulk collection but cannot prevent all use of these inputs for AI training.",
+    "show_question": "Show question",
+    "show_example": "Show example",
+    "show_passage": "Show passage"
   },
   "sourceDetails": {
     "title": "About these questions",

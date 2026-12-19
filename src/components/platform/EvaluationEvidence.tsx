@@ -210,7 +210,7 @@ function ExampleReader({ evaluation, method, runId, initial }: {
         event.currentTarget.reset();
       }}>
         <label>{t("platform.evidence.jumpTo", { context: kind })} <input name="position" className={`${s.input} !w-24`} type="number" required min={1} max={total}/></label>
-        <button className={s.secondaryButton}>{t("platform.shared.go")}</button>
+        <button className={s.secondaryButton}>{t("platform.evidence.show", { context: kind })}</button>
       </form>}
     </QueryState>
   </>;
