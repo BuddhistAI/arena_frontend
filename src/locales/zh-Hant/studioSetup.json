@@ -73,10 +73,9 @@
     "outputLanguage": "輸出語言",
     "sameAsInput": "與輸入相同",
     "languagesFailed": "無法載入語言清單。",
-    "descriptionAndContext": "說明與背景（選填）",
-    "description": "簡短說明",
+    "description": "簡短說明（選填）",
     "descriptionPlaceholder": "你在測試什麼？好的結果應該是什麼樣子？",
-    "context": "背景",
+    "context": "傳承或主題（選填）",
     "lockedHint": "發布後，任務、語言、方法和模型將被鎖定。",
     "method": "評估方法",
     "methodsLabel": "評估方法",
@@ -139,8 +138,8 @@
       "duplicateParticipants": "每個參賽者需要使用不同的模型或技能。"
     },
     "source": {
-      "title": "來源與課程",
-      "hint": "可選。用本評測的語言說明題目的來源。投票者可以看到，模型永遠看不到。",
+      "title": "這些題目來自哪裡？",
+      "hint": "選填。投票者可以看到，AI 永遠看不到。請用本評估的語言填寫。",
       "voter_notesHint": "在題目上方展示給投票者。",
       "traditionPlaceholder": "例如：格魯派",
       "monasteryPlaceholder": "例如：哲蚌寺",
@@ -153,7 +152,13 @@
       "compiled_byPlaceholder": "例如：扎倉考試委員會",
       "yearPlaceholder": "例如：2024",
       "permissionPlaceholder": "誰授權使用，條件是什麼",
-      "voter_notesPlaceholder": "好的回答必須涵蓋什麼，例如遵循果芒教材"
+      "voter_notesPlaceholder": "好的回答必須涵蓋什麼，例如遵循果芒教材",
+      "more": "更多來源資訊",
+      "groups": {
+        "institution": "機構",
+        "course": "課程",
+        "exam": "考試與許可"
+      }
     }
   },
   "judging": {
@@ -568,5 +573,39 @@
     "saved": "名稱已儲存。",
     "needOne": "請至少保留一種語言的名稱。",
     "failed": "名稱未能儲存，請重試。"
+  },
+  "steps": {
+    "label": "建立評估的步驟",
+    "stepOf": "第 {{step}} 步，共 {{count}} 步",
+    "basics": "測試內容",
+    "judging": "評判方式",
+    "ais": "AI 與指示",
+    "scoring": "評分",
+    "questions_question": "題目",
+    "questions_example": "範例",
+    "questions_passage": "段落",
+    "voting": "投票與檢查",
+    "access": "參與與檢查",
+    "basicsTitle": "你要測試什麼？",
+    "basicsHint": "取個名字並選擇任務。這些之後都可以修改。",
+    "judgingTitle": "如何評判這些 AI？",
+    "judgingHint": "這決定了後面幾步需要填寫什麼。",
+    "aisTitle": "比較哪些 AI，讓它們做什麼？",
+    "scoringTitle": "如何為回答評分？",
+    "back": "上一步",
+    "next": "下一步",
+    "review": {
+      "title": "檢查",
+      "hint": "確認摘要後儲存草稿。發布之前不會執行任何內容，也沒有人能投票。",
+      "noName": "尚未命名",
+      "participants_one": "{{count, number}} 個 AI",
+      "participants_other": "{{count, number}} 個 AI",
+      "noScorer": "尚未選擇評分方法",
+      "noQuestions_question": "還沒有題目。儲存後可以新增。",
+      "noQuestions_example": "還沒有範例。儲存後可以新增。",
+      "noQuestions_passage": "還沒有段落。儲存後可以新增。",
+      "edit": "修改{{step}}",
+      "change": "修改"
+    }
   }
 }

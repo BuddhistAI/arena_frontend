@@ -41,6 +41,10 @@ const funding: FundingSummary = {
   budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" },
   funding_url: null,
 };
+// The create form asks one thing per step; open the step a field is on.
+const goToStep = (user: ReturnType<typeof userEvent.setup>, step: number) =>
+  user.click(screen.getByRole("button", { name: new RegExp(`^Step ${step} of 5`) }));
+
 function page(children: ReactNode, route = "/") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[route]}>{children}</MemoryRouter></QueryClientProvider>);
@@ -148,6 +152,7 @@ describe("Studio", () => {
     const user = userEvent.setup();
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
+    await goToStep(user, 5);
     const access = screen.getByRole("combobox", { name: "Voting access" });
     expect(within(access).getByRole("option", { name: "Open voting: anyone signed in" })).toBeInTheDocument();
     expect(within(access).getByRole("option", { name: "Assigned reviewers only" })).toBeInTheDocument();
@@ -179,10 +184,13 @@ describe("Studio", () => {
     const user = userEvent.setup();
     page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
     await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
     const picker = await screen.findByRole("combobox", { name: "Add a model" });
     await user.type(picker, "test/alpha{Enter}");
     await user.type(picker, "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
+    await goToStep(user, 5);
     await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
     await user.click(screen.getByRole("button", { name: "Save draft" }));
 
@@ -412,6 +420,7 @@ it("adds raw and skilled participants from one picker and saves the battle names
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Translations");
+  await goToStep(user, 3);
   const picker = await screen.findByRole("combobox", { name: "Add a model" });
   expect(screen.queryByLabelText("Temperature")).toBeNull();
   expect(screen.queryByLabelText("Display name")).toBeNull();
@@ -442,11 +451,39 @@ it("adds raw and skilled participants from one picker and saves the battle names
   ]);
 });
 
+it("asks one thing per step and opens the step a save problem is in", async () => {
+  auth.isAuthenticated = true;
+  vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+  const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+  const user = userEvent.setup();
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  const current = () => screen.getByRole("button", { current: "step" });
+  expect(current()).toHaveAccessibleName(/^Step 1 of 5/);
+  // No name yet: Next stays on the first step.
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(current()).toHaveAccessibleName(/^Step 1 of 5/);
+  expect(screen.queryByRole("radiogroup", { name: "Evaluation methods" })).toBeNull();
+  await user.type(screen.getByLabelText("Evaluation name"), "Stepwise");
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(current()).toHaveAccessibleName(/^Step 2 of 5/);
+  expect(screen.getByRole("radiogroup", { name: "Evaluation methods" })).toBeVisible();
+  // One model is not a comparison: saving from the last step opens the AI step.
+  await goToStep(user, 3);
+  await user.type(await screen.findByRole("combobox", { name: "Add a model" }), "test/alpha{Enter}");
+  await goToStep(user, 5);
+  expect(screen.getByText("Human voting · 1 AI")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  expect(await screen.findByText(/Add a second participant/)).toBeVisible();
+  expect(current()).toHaveAccessibleName(/^Step 3 of 5/);
+  expect(create).not.toHaveBeenCalled();
+});
+
 it("keeps exactly one evaluation tile selected with pointer and keyboard input", async () => {
   auth.isAuthenticated = true;
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await goToStep(user, 2);
   const group = within(screen.getByRole("radiogroup", { name: "Evaluation methods" }));
   const selected = () => group.getByRole("radio", { checked: true });
   expect(selected()).toHaveAttribute("value", "human");
@@ -546,13 +583,18 @@ it("plans a file upload and saves the questions and participants together", asyn
   const onSaved = vi.fn();
   page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer")} onSaved={onSaved} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Planned study");
+  await goToStep(user, 3);
   const picker = await screen.findByRole("combobox", {name: "Add a model"});
   for (const id of ["test/alpha", "test/beta", "example/claude", "example/gemini"]) {
     await user.type(picker, id + "{Enter}");
   }
+  await goToStep(user, 4);
   const file = new File(["example"], "questions.csv", {type: "text/csv"});
   await user.upload(screen.getByLabelText("Upload questions"), file);
   expect(preview).toHaveBeenCalledWith(file);
+  // The estimate sits in the last step, beside the summary.
+  await goToStep(user, 5);
+  expect(screen.getByText("20 questions")).toBeVisible();
   const plan = within(screen.getByRole("region", {name: "Estimated workload"}));
   expect(await plan.findByText("120")).toBeVisible();
   await user.selectOptions(plan.getByLabelText("Comparison plan"), "coverage");
@@ -575,6 +617,7 @@ it("saves each uploaded file of a segmentation evaluation as one passage", async
   page(<EvaluationSetupForm preset={new URLSearchParams("task=segmentation")} onSaved={vi.fn()} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Segmentation study");
   expect(screen.getByLabelText("Output language")).toHaveValue("same");
+  await goToStep(user, 4);
   const verse = "ཀ་ཁ། །\nག་ང་། །\n\nཅ་ཆ།";
   await user.upload(screen.getByLabelText("Upload passages"), [
     new File([verse], "verse.md"), new File([""], "empty.txt"),
@@ -586,7 +629,8 @@ it("saves each uploaded file of a segmentation evaluation as one passage", async
   await user.upload(screen.getByLabelText("Upload passages"), [
     new File([verse], "verse.md"), new File(["ཇ་ཉ།"], "prose.txt"),
   ]);
-  expect(await screen.findByText("2 passages")).toBeVisible();
+  // Also in the review summary of the last step.
+  expect((await screen.findAllByText("2 passages"))[0]).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Save draft" }));
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
   const sent = create.mock.calls[0][1].get("inputs_file") as File;
@@ -605,6 +649,7 @@ it("adds the most used matching models without selecting hidden or unclassified 
   });
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await goToStep(user, 3);
   await user.click(await screen.findByRole("button", {name:"Most used"}));
   await user.click(screen.getByRole("button", {name:"Outside China"}));
   await user.click(screen.getByRole("button", {name:"Open licenses"}));
@@ -687,8 +732,7 @@ it("adds a new task and tag with their names in each language before saving the 
   // The other Chinese script is filled in, for the person to check.
   await waitFor(() => expect(screen.getByRole("textbox", { name: "繁體中文" })).toHaveValue("對齊巴利文段落"));
   expect(screen.getByText("Filled in from 简体中文. Please check it.")).toBeVisible();
-  await user.click(screen.getByText("Description and context (optional)"));
-  await user.click(screen.getByRole("button", { name: /Context/ }));
+  await user.click(screen.getByRole("button", { name: /Tradition or topic/ }));
   await user.type(screen.getByRole("searchbox", { name: /Search/ }), "Pāli canon{Enter}");
   expect(screen.getByText("Your new tags")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Save draft" }));
@@ -706,8 +750,7 @@ it("finds a tag by its name in another language instead of adding a duplicate", 
     tag_terms: { Madhyamaka: { names: { en: "Madhyamaka", bo: "དབུ་མ།", "zh-Hans": "中观", "zh-Hant": "中觀" }, can_edit: false } },
   });
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
-  await user.click(screen.getByText("Description and context (optional)"));
-  await user.click(screen.getByRole("button", { name: /Context/ }));
+  await user.click(screen.getByRole("button", { name: /Tradition or topic/ }));
   await user.type(screen.getByRole("searchbox", { name: /Search/ }), "中观");
   const tags = screen.getByRole("group", { name: /Select/ });
   expect(within(tags).getByRole("button", { name: "Madhyamaka" })).toBeVisible();
