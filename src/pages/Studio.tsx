@@ -239,9 +239,6 @@ function StudioOverview() {
           <Link to="/admin/create-challenge" className={formStyles.quiet}>
             {t("studio.overview.advancedBenchmark")}
           </Link>
-          <Link to="/admin/arena-battles" className={formStyles.quiet}>
-            {t("studio.overview.battleOversight")}
-          </Link>
         </div>
       )}
     </>
