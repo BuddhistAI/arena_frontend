@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ErrorNotice } from "../components/ui/ErrorNotice";
 import {
   ArrowRight,
   Check,
@@ -29,6 +30,7 @@ import {
 import { DESCRIPTION_MAX_CHARACTERS, type ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary, formatUtc } from "../utils/arena";
 import ArenaStatusBadge from "../components/ArenaStatusBadge";
+import { ui } from "../components/ui/styles";
 
 const inputClass =
   "w-full px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
@@ -335,22 +337,20 @@ const ArenaChallengeCard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge
 // Close and Delete. Creating one and trying a prompt have pages of their own.
 const AdminArenaChallenges = () => {
   const { t } = useTranslation();
-  const { data: arenaChallenges = [], isLoading, error } = useArenaChallenges();
+  const { data: arenaChallenges = [], isLoading, error, refetch } = useArenaChallenges();
 
   return (
     <ArenaAdminLayout title={t("arenaAdmin.listTitle")} subtitle={t("arenaAdmin.subtitle")}>
       {isLoading ? (
         <p className="text-sm text-neutral-500">{t("arena.loadingArenaChallenges")}</p>
       ) : error ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {t("arenaAdmin.loadFailed")}
-        </p>
+        <ErrorNotice title={t("arenaAdmin.loadFailed")} onRetry={() => void refetch()} />
       ) : arenaChallenges.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-600 py-10 text-center">
           <p className="text-sm text-neutral-500 mb-4">{t("arena.noArenaChallenges")}</p>
           <Link
             to="/admin/arena-challenges/new"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            className={ui.primary}
           >
             <Plus className="w-4 h-4" aria-hidden />
             {t("arenaAdmin.pages.new")}

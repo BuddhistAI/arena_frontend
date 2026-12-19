@@ -1,0 +1,98 @@
+{
+  "title": "Scholarly background",
+  "intro": "Optional. It helps evaluation managers choose reviewers for questions in your field. Your votes stay anonymous.",
+  "loading": "Loading your background…",
+  "loadFailed": "Your background could not be loaded.",
+  "retry": "Try again",
+  "notSet": "Not set",
+  "remove": "Remove",
+  "backgroundLabel": "Background",
+  "backgrounds": {
+    "monastic": "Monastic (monk or nun)",
+    "lay": "Lay scholar or practitioner",
+    "academic": "University academic",
+    "translator": "Translator",
+    "student": "Student",
+    "other": "Other"
+  },
+  "titleLabel": "Title",
+  "titleHint": "For example Geshe, Khenpo, Lopön, Ajahn or Dr.",
+  "education": {
+    "title": "Education",
+    "hint": "Each school you studied at.",
+    "add": "Add a school",
+    "school": "School {{number}}",
+    "removeLabel": "Remove {{name}}",
+    "name": "Name",
+    "namePlaceholder": "For example Drepung Gomang",
+    "type": "Type of institution",
+    "tradition": "Tradition",
+    "degree": "Programme or degree",
+    "degreeHint": "For example Geshe Lharampa, Acharya or PhD.",
+    "nameNeeded": "Add the name of each school, or remove it."
+  },
+  "institutions": {
+    "monastic_college": "Monastery or monastic college",
+    "nunnery": "Nunnery",
+    "shedra": "Shedra",
+    "university": "University",
+    "institute": "Institute",
+    "other": "Other"
+  },
+  "traditions": {
+    "geluk": "Geluk",
+    "nyingma": "Nyingma",
+    "kagyu": "Kagyu",
+    "sakya": "Sakya",
+    "jonang": "Jonang",
+    "bon": "Bön",
+    "theravada": "Theravāda",
+    "chan_zen": "Chan / Zen",
+    "pure_land": "Pure Land",
+    "rime": "Rimé (non-sectarian)",
+    "other": "Other"
+  },
+  "languages": {
+    "title": "Languages",
+    "hint": "Languages you can read or work in.",
+    "add": "Add a language",
+    "language": "Language",
+    "levelOf": "Level in {{language}}",
+    "removeLabel": "Remove {{language}}"
+  },
+  "languageNames": {
+    "classical_tibetan": "Classical Tibetan",
+    "modern_tibetan": "Modern Tibetan",
+    "sanskrit": "Sanskrit",
+    "pali": "Pāli",
+    "classical_chinese": "Classical Chinese",
+    "modern_chinese": "Modern Chinese",
+    "english": "English",
+    "japanese": "Japanese",
+    "korean": "Korean",
+    "hindi": "Hindi",
+    "nepali": "Nepali"
+  },
+  "levels": {
+    "read": "Can read",
+    "translate": "Can translate",
+    "native": "Native"
+  },
+  "expertise": {
+    "title": "Expertise",
+    "hint": "Topics you feel able to judge."
+  },
+  "share": {
+    "label": "Show my background to the managers of evaluations I review",
+    "hint": "Otherwise only you can see it."
+  },
+  "save": "Save background",
+  "saving": "Saving…",
+  "saved": "Saved.",
+  "failed": "It could not be saved: {{error}}",
+  "unsaved": "Unsaved changes",
+  "summary": {
+    "languages": "Languages: {{languages}}",
+    "expertise": "Expertise: {{topics}}"
+  }
+}

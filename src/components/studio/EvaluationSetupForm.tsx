@@ -1,11 +1,15 @@
 import CreationInputs, { type InitialInputs } from "./CreationInputs";
 import PassageInputs from "./PassageInputs";
 import PlanEstimate from "./PlanEstimate";
-import { isSegmentation, languageChoices } from "../platform/platformUtils";
+import { isBuiltInTask, isSegmentation, languageChoices, taskChoices, taskLabel } from "../platform/platformUtils";
+import { filledNames, knownNames, matchTerms, tagLabel, termName, type TermCandidate } from "../platform/termNames";
+import { TermNamesEditor, TermNamesFields } from "./TermNamesFields";
+import { platformApi } from "../../api/platform";
+import { findUiLanguage, UI_LANGUAGE_CODES } from "../../i18n/languages";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Code2, Cpu, ExternalLink, Save, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +30,9 @@ import { caseKind, formStyles } from "./formUtils";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
+import SourceDetailsFields from "./SourceDetailsFields";
+import { compactSourceDetails } from "./questionSource";
+import type { SourceDetails, TermNames } from "../../types/platform";
 
 // Labels: studioSetup.setup.methods.<id>.
 const METHODS = [
@@ -62,27 +69,40 @@ export default function EvaluationSetupForm({
   onSavingChange,
 }: SetupProps) {
   const { currentUser } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
   const [name, setName] = useState(evaluation?.name || "");
   const [description, setDescription] = useState(evaluation?.description || "");
+  const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
   const [selectedTask, setSelectedTask] = useState(
     evaluation?.task || preset?.get("task") || "",
   );
-  const [customTask, setCustomTask] = useState<string | null>(
-    !evaluation && preset?.get("new_task") === "1" ? "" : null,
+  // A new task's names, by UI language; null while choosing an existing task.
+  const [customTask, setCustomTask] = useState<TermNames | null>(
+    !evaluation && preset?.get("new_task") === "1" ? {} : null,
   );
-  const tasks = [...(options.data?.tasks ?? [])];
+  const [editingTaskNames, setEditingTaskNames] = useState(false);
+  // Every task, the app's own ones by their names in the UI language.
+  const tasks = taskChoices(options.data?.tasks);
   if (selectedTask && !tasks.some((item) => item.id === selectedTask))
-    tasks.push({ id: selectedTask, label: selectedTask });
+    tasks.push({ id: selectedTask, label: taskLabel(selectedTask, selectedTask) });
   const defaultTask = tasks.some((item) => item.id === "translation") ? "translation" : "";
   const existingTask = selectedTask || defaultTask;
-  const newName = customTask?.trim().replace(/\s+/g, " ") ?? "";
-  const match = tasks.find(({ id, label }) =>
-    [id, label].some((value) => value.toLowerCase() === newName.toLowerCase()),
-  );
-  const task = customTask === null ? existingTask : match?.id ?? newName;
+  const typedNames = filledNames(customTask ?? {});
+  const newName = termName(typedNames, "");
+  // A typed name that a task already has, in any language, picks that task
+  // rather than making a new one; names that look alike are offered.
+  const candidates: TermCandidate[] = (options.data?.tasks ?? []).map((item) => ({
+    key: item.id,
+    label: taskLabel(item.id, item.names ?? item.label),
+    names: [item.id, item.label, taskLabel(item.id, item.names ?? item.label), ...Object.values(item.names ?? {}).filter((name): name is string => Boolean(name))],
+  }));
+  const { exact: match, similar } = customTask === null ? { exact: undefined, similar: [] } : matchTerms(typedNames, candidates);
+  const task = customTask === null ? existingTask : match?.key ?? newName;
+  const taskOption = (options.data?.tasks ?? []).find((item) => item.id === existingTask);
+  const taskNames = taskOption?.names ?? evaluation?.task_names ?? knownNames("task", existingTask) ?? {};
+  const missingTaskNames = UI_LANGUAGE_CODES.filter((code) => !taskNames[code]);
   const [inputLanguage, setInputLanguage] = useState(
     evaluation?.input_language || preset?.get("input_language") || "bo",
   );
@@ -94,6 +114,17 @@ export default function EvaluationSetupForm({
   const [tags, setTags] = useState(
     evaluation?.tags || preset?.getAll("tag") || [],
   );
+  // Tags typed in this form: their names until saved.
+  const [newTags, setNewTags] = useState<Record<string, TermNames>>({});
+  const [editingTag, setEditingTag] = useState<string | null>(null);
+  const tagTerms = options.data?.tag_terms ?? {};
+  const changeTags = (next: string[]) => {
+    const known = new Set(options.data?.tags ?? []);
+    setNewTags((previous) =>
+      Object.fromEntries(next.filter((tag) => !known.has(tag)).map((tag) => [tag, previous[tag] ?? { [i18n.language]: tag }])),
+    );
+    setTags(next);
+  };
   const [methods, setMethods] = useState<EvaluationMethod[]>(
     evaluation ? (evaluation.status === "draft" && evaluation.methods.length !== 1 ? [] : evaluation.methods) : [
       preset?.get("method") === "ai"
@@ -159,6 +190,7 @@ export default function EvaluationSetupForm({
   const draft: EvaluationDraft = {
     name: name.trim(),
     description: description.trim(),
+    source_details: compactSourceDetails(sourceDetails),
     task: task.trim(),
     input_language: inputLanguage.trim(),
     output_language:
@@ -185,21 +217,39 @@ export default function EvaluationSetupForm({
     }),
   };
   // Loading the default task from the catalogue is not a user edit.
-  const draftKey = JSON.stringify({ ...draft, task: customTask === null ? selectedTask : task });
+  const draftKey = JSON.stringify({ ...draft, task: customTask === null ? selectedTask : task, newTags });
   const [savedDraftKey, setSavedDraftKey] = useState(draftKey);
   useEffect(() => {
     onDirtyChange?.(draftKey !== savedDraftKey);
   }, [draftKey, savedDraftKey, onDirtyChange]);
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
+  // The draft with each new task and tag added first, under their keys.
+  const resolved = useRef<EvaluationDraft | null>(null);
+  async function addTerms(draft: EvaluationDraft): Promise<EvaluationDraft> {
+    let next = draft;
+    if (!locked && customTask !== null && !match && Object.keys(typedNames).length) {
+      const term = await platformApi.createTerm("task", typedNames, i18n.language);
+      next = { ...next, task: term.key };
+    }
+    const tagKeys = await Promise.all(next.tags.map(async (tag) => {
+      const names = newTags[tag] && filledNames(newTags[tag]);
+      if (!names || !Object.keys(names).length) return tag;
+      return (await platformApi.createTerm("tag", names, names[i18n.language] ? i18n.language : Object.keys(names)[0])).key;
+    }));
+    return { ...next, tags: [...new Set(tagKeys)] };
+  }
   const mutation = useMutation({
-    mutationFn: (draft: EvaluationDraft) =>
-      evaluation
+    mutationFn: async (submitted: EvaluationDraft) => {
+      const draft = await addTerms(submitted);
+      resolved.current = draft;
+      return evaluation
         ? contributionsApi.updateEvaluation(
             evaluation.id,
             locked
               ? {
                   name: draft.name,
                   description: draft.description,
+                  source_details: draft.source_details,
                   tags: draft.tags,
                   participant_access: draft.participant_access,
                   result_visibility: draft.result_visibility,
@@ -207,9 +257,18 @@ export default function EvaluationSetupForm({
               : draft,
           )
         : hasInputs ? contributionsApi.createWithInputs(draft, inputFiles(inputs))
-        : contributionsApi.createEvaluation(draft),
-    onSuccess: (data, submittedDraft) => {
-      setSavedDraftKey(JSON.stringify({ ...submittedDraft, task: customTask === null && !selectedTask && submittedDraft.task === defaultTask ? "" : submittedDraft.task }));
+        : contributionsApi.createEvaluation(draft);
+    },
+    onSuccess: (data, submitted) => {
+      const submittedDraft = resolved.current ?? submitted;
+      // New tasks and tags are now ones to choose, under their keys.
+      if (customTask !== null) {
+        setCustomTask(null);
+        setSelectedTask(submittedDraft.task);
+      }
+      setTags(submittedDraft.tags);
+      setNewTags({});
+      setSavedDraftKey(JSON.stringify({ ...submittedDraft, task: customTask === null && !selectedTask && submittedDraft.task === defaultTask ? "" : submittedDraft.task, newTags: {} }));
       void queryClient.invalidateQueries({ queryKey: ["platform"] });
       onSaved(data);
     },
@@ -299,13 +358,16 @@ export default function EvaluationSetupForm({
             </DictationField>
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
+                {customTask === null
+                  ? <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
+                  : <span className="text-sm font-medium" id="evaluation-task-heading">{t("studioSetup.setup.task")}</span>}
                 {!locked && (
                   <button
                     type="button"
                     className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
                     onClick={() => {
-                      setCustomTask(customTask === null ? "" : null);
+                      setCustomTask(customTask === null ? {} : null);
+                      setEditingTaskNames(false);
                       taskChanges(customTask === null ? "" : existingTask);
                     }}
                   >
@@ -314,25 +376,47 @@ export default function EvaluationSetupForm({
                 )}
               </div>
               {customTask !== null ? (
-                <>
-                  <input
-                    id="evaluation-task"
-                    autoFocus
+                <div role="group" aria-labelledby="evaluation-task-heading">
+                  <TermNamesFields
                     value={customTask}
-                    onChange={(event) => {
-                      setCustomTask(event.target.value);
-                      taskChanges(event.target.value);
+                    onChange={(names) => {
+                      setCustomTask(names);
+                      const typed = filledNames(names);
+                      taskChanges(matchTerms(typed, candidates).exact?.key ?? termName(typed, ""));
                     }}
+                    primary={i18n.language}
+                    label={t("studioSetup.terms.nameIn", { language: findUiLanguage(i18n.language)?.nativeName })}
                     required
-                    maxLength={80}
+                    autoFocus
                     placeholder={t("studioSetup.setup.taskPlaceholder")}
-                    className={formStyles.input}
-                    aria-describedby="task-help"
+                    describedBy="task-help"
                   />
-                  <p id="task-help" className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-                    {match ? t("studioSetup.setup.usingTask", { task: match.label }) : t("studioSetup.setup.saveToReuse")}
-                  </p>
-                </>
+                  <div id="task-help" aria-live="polite" className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                    {match ? (
+                      t("studioSetup.setup.usingTask", { task: match.label })
+                    ) : similar.length ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span>{t("studioSetup.terms.similarTasks")}</span>
+                        {similar.map((item) => (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                              setCustomTask(null);
+                              setSelectedTask(item.key);
+                              taskChanges(item.key);
+                            }}
+                            className="rounded-full border border-primary-300 px-2.5 py-1 font-medium text-primary-700 hover:bg-primary-50 dark:border-primary-700 dark:text-primary-300 dark:hover:bg-neutral-800"
+                          >
+                            {t("studioSetup.terms.useTask", { task: item.label })}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      t("studioSetup.setup.saveToReuse")
+                    )}
+                  </div>
+                </div>
               ) : (
                 <select
                   id="evaluation-task"
@@ -354,6 +438,25 @@ export default function EvaluationSetupForm({
                     </option>
                   ))}
                 </select>
+              )}
+              {customTask === null && taskOption?.can_edit && !isBuiltInTask(existingTask) && (
+                <div className="mt-1.5">
+                  <button
+                    type="button"
+                    aria-expanded={editingTaskNames}
+                    onClick={() => setEditingTaskNames(!editingTaskNames)}
+                    className="text-xs font-medium text-primary-700 hover:underline dark:text-primary-300"
+                  >
+                    {missingTaskNames.length
+                      ? t("studioSetup.terms.addNames", { count: missingTaskNames.length })
+                      : t("studioSetup.terms.editNames")}
+                  </button>
+                  {editingTaskNames && (
+                    <div className="mt-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                      <TermNamesEditor kind="task" termKey={existingTask} names={taskNames} onDone={() => setEditingTaskNames(false)} />
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -413,9 +516,48 @@ export default function EvaluationSetupForm({
                   label={t("studioSetup.setup.context")}
                   value={tags}
                   options={options.data?.tags || []}
-                  onChange={setTags}
+                  onChange={changeTags}
                   allowCustom
+                  names={newTags}
                 />
+                {Object.keys(newTags).length > 0 && (
+                  <div className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                    <p className="text-sm font-medium">{t("studioSetup.terms.newTags")}</p>
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("studioSetup.terms.newTagsHint")}</p>
+                    {Object.entries(newTags).map(([tag, names]) => (
+                      <TermNamesFields
+                        key={tag}
+                        value={names}
+                        onChange={(next) => setNewTags((previous) => ({ ...previous, [tag]: next }))}
+                        primary={names[i18n.language] !== undefined ? i18n.language : Object.keys(names)[0] ?? i18n.language}
+                        label={t("studioSetup.terms.tagIn", { tag, language: findUiLanguage(i18n.language)?.nativeName })}
+                      />
+                    ))}
+                  </div>
+                )}
+                {tags.filter((tag) => tagTerms[tag]?.can_edit && !newTags[tag] && UI_LANGUAGE_CODES.some((code) => !tagTerms[tag].names[code])).map((tag) => (
+                  <div key={tag} className="text-xs">
+                    <button
+                      type="button"
+                      aria-expanded={editingTag === tag}
+                      onClick={() => setEditingTag(editingTag === tag ? null : tag)}
+                      className="font-medium text-primary-700 hover:underline dark:text-primary-300"
+                    >
+                      {t("studioSetup.terms.addTagNames", { tag: tagLabel(tag, tagTerms[tag].names) })}
+                    </button>
+                    {editingTag === tag && (
+                      <div className="mt-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                        <TermNamesEditor kind="tag" termKey={tag} names={tagTerms[tag].names} onDone={() => setEditingTag(null)} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+            </div>
+          </details>
+          <details className="group" open={evaluation?.source_details ? true : undefined}>
+            <summary className="cursor-pointer py-1 text-sm font-medium text-primary-700 dark:text-primary-300">{t("studioSetup.setup.source.title")}</summary>
+            <div className="mt-3">
+              <SourceDetailsFields value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
             </div>
           </details>
           {locked && (

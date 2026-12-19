@@ -971,7 +971,7 @@ describe("benchmark evidence navigation", () => {
     await user.click(screen.getByRole("button", {name:"Next example"}));
     expect(screen.getByText("Passage 2")).toBeVisible();
     await user.type(screen.getByRole("spinbutton"), "1665");
-    await user.click(screen.getByRole("button", {name:"Go"}));
+    await user.click(screen.getByRole("button", {name:"Show example"}));
     expect(await screen.findByText("Passage 1665")).toBeVisible();
     expect(screen.getByRole("button", {name:"Next example"})).toBeDisabled();
     await user.click(screen.getByText("Search examples"));

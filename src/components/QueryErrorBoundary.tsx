@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ui } from "./ui/styles";
 
 interface ErrorFallbackProps {
   error: Error;
@@ -25,7 +26,7 @@ function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
         </p>
         <button
           onClick={resetErrorBoundary}
-          className="inline-flex items-center space-x-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors duration-200"
+          className={ui.primary}
         >
           <RefreshCw className="w-4 h-4" />
           <span>{t('ui.errorBoundary.tryAgain')}</span>

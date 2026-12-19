@@ -1,3 +1,4 @@
+import { tagLabel } from "../components/platform/termNames";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -56,6 +57,7 @@ import {
   discoveryScopeFromParams,
   rememberLanguageChange,
   clearRememberedLanguages,
+  taskChoices,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -66,6 +68,7 @@ import type {
   LeaderboardEntry,
   PlatformLeaderboard,
 } from "../types/platform";
+import { scriptLang } from "../lib/script";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -425,7 +428,7 @@ function ResultsTable({
                             row.submission_id,
                           )}
                         >
-                          {t("platform.shared.details")}
+                          {t("platform.shared.submissionDetails")}
                           <ExternalLink size={12} aria-hidden="true" />
                         </Link>
                       )}
@@ -606,7 +609,7 @@ export default function PlatformLeaderboards() {
         }
       />
       <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
-      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined}>
+      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
           value={scope}
           options={options.data}
@@ -627,13 +630,13 @@ export default function PlatformLeaderboards() {
                 }
               >
                 <option value="">{t("platform.tasks.all")}</option>
-                {options.data?.tasks.map((option) => (
+                {taskChoices(options.data?.tasks, { inUseOnly: true }).map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 ))}
                 {task &&
-                  !options.data?.tasks.some((option) => option.id === task) && (
+                  !taskChoices(options.data?.tasks, { inUseOnly: true }).some((option) => option.id === task) && (
                     <option value={task}>{taskLabel(task)}</option>
                   )}
               </select>
@@ -814,7 +817,7 @@ export default function PlatformLeaderboards() {
                   </div>
                   {selected.tags.map((tag) => (
                     <span className={s.pill} key={tag}>
-                      {tag}
+                      {tagLabel(tag, selected.tag_names?.[tag])}
                     </span>
                   ))}
                 </div>
@@ -927,7 +930,7 @@ export default function PlatformLeaderboards() {
                           </dl>
                         </div>
                       )}
-                    <p>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
+                    <p lang={scriptLang(leaderboard.data.description)}>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
                     <p>
                       {leaderboard.data.method === "script"
                         ? t("platform.leaderboards.readScript")

@@ -149,7 +149,7 @@ describe("Studio", () => {
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Evaluation name"), "Buddhist knowledge");
     const access = screen.getByRole("combobox", { name: "Voting access" });
-    expect(within(access).getByRole("option", { name: "Open voting — anyone signed in" })).toBeInTheDocument();
+    expect(within(access).getByRole("option", { name: "Open voting: anyone signed in" })).toBeInTheDocument();
     expect(within(access).getByRole("option", { name: "Assigned reviewers only" })).toBeInTheDocument();
     await user.selectOptions(access, participant_access);
     expect(screen.getByText("Once published, everyone can see this evaluation, its progress, and its results.")).toBeVisible();
@@ -602,12 +602,19 @@ it("lets a creator add a task or return to the previous evaluation task", async 
   expect(within(menu).getAllByRole("option")).toHaveLength(optionsFixture.tasks.length);
   await user.selectOptions(menu, "question_answer");
   await user.click(screen.getByRole("button", { name: /New task/ }));
-  const name = screen.getByRole("textbox", { name: "Task" });
+  const name = screen.getByRole("textbox", { name: "Name in English" });
   await user.type(name, "translation");
   expect(screen.getByText(/Using the existing task/)).toBeVisible();
   await user.clear(name);
   await user.type(name, "Align Pāli passages");
   expect(screen.getByText(/Save this evaluation to reuse/)).toBeVisible();
+  // A name that looks like an existing task's offers that task.
+  await user.clear(name);
+  await user.type(name, "Questions");
+  expect(screen.getByText("Similar tasks already exist:")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Use “Questions & answers”" }));
+  expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");
+  await user.click(screen.getByRole("button", { name: /New task/ }));
   await user.click(screen.getByRole("button", { name: "Choose existing" }));
   expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");
 });
@@ -615,8 +622,51 @@ it("lets a creator add a task or return to the previous evaluation task", async 
 it("opens a blank task field directly from discovery", async () => {
   auth.isAuthenticated = true;
   page(<EvaluationSetupForm preset={new URLSearchParams("new_task=1")} onSaved={vi.fn()} />);
-  expect(screen.getByRole("textbox", {name:"Task"})).toHaveValue("");
+  expect(screen.getByRole("textbox", {name:"Name in English"})).toHaveValue("");
   expect(screen.getByRole("button", {name:"Choose existing"})).toBeVisible();
+});
+
+it("adds a new task and tag with their names in each language before saving the evaluation", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  const createTerm = vi.spyOn(platformApi, "createTerm").mockImplementation(async (kind, names) => ({
+    kind, key: kind === "task" ? "align_pali_passages" : String(names.en), names, existing: false, can_edit: true,
+  }));
+  const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+  page(<EvaluationSetupForm preset={new URLSearchParams("new_task=1")} onSaved={vi.fn()} />);
+  await user.type(screen.getByLabelText("Evaluation name"), "Pāli alignment");
+  await user.type(screen.getByRole("textbox", { name: "Name in English" }), "Align Pāli passages");
+  await user.click(screen.getByRole("button", { name: /Names in other languages/ }));
+  await user.type(screen.getByRole("textbox", { name: "བོད་ཡིག" }), "པཱ་ལིའི་ཚིག་ཚན་སྒྲིག་པ།");
+  await user.type(screen.getByRole("textbox", { name: "简体中文" }), "对齐巴利文段落");
+  // The other Chinese script is filled in, for the person to check.
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "繁體中文" })).toHaveValue("對齊巴利文段落"));
+  expect(screen.getByText("Filled in from 简体中文. Please check it.")).toBeVisible();
+  await user.click(screen.getByText("Description and context (optional)"));
+  await user.click(screen.getByRole("button", { name: /Context/ }));
+  await user.type(screen.getByRole("searchbox", { name: /Search/ }), "Pāli canon{Enter}");
+  expect(screen.getByText("Your new tags")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(create).toHaveBeenCalledOnce());
+  expect(createTerm).toHaveBeenCalledWith("task", { en: "Align Pāli passages", bo: "པཱ་ལིའི་ཚིག་ཚན་སྒྲིག་པ།", "zh-Hans": "对齐巴利文段落", "zh-Hant": "對齊巴利文段落" }, "en");
+  expect(createTerm).toHaveBeenCalledWith("tag", { en: "Pāli canon" }, "en");
+  expect(create).toHaveBeenCalledWith(expect.objectContaining({ task: "align_pali_passages", tags: ["Pāli canon"] }));
+});
+
+it("finds a tag by its name in another language instead of adding a duplicate", async () => {
+  auth.isAuthenticated = true;
+  const user = userEvent.setup();
+  vi.spyOn(platformApi, "options").mockResolvedValue({
+    ...optionsFixture,
+    tag_terms: { Madhyamaka: { names: { en: "Madhyamaka", bo: "དབུ་མ།", "zh-Hans": "中观", "zh-Hant": "中觀" }, can_edit: false } },
+  });
+  page(<EvaluationSetupForm onSaved={vi.fn()} />);
+  await user.click(screen.getByText("Description and context (optional)"));
+  await user.click(screen.getByRole("button", { name: /Context/ }));
+  await user.type(screen.getByRole("searchbox", { name: /Search/ }), "中观");
+  const tags = screen.getByRole("group", { name: /Select/ });
+  expect(within(tags).getByRole("button", { name: "Madhyamaka" })).toBeVisible();
+  expect(within(tags).queryByRole("button", { name: /Add/ })).not.toBeInTheDocument();
 });
 
 it("compares pasted translations with a saved private profile and reuses the personal answer", async () => {

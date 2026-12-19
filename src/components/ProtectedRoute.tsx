@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useAuth0 } from "../hooks/useAuth0";
 import { useTranslation } from "react-i18next";
 import { Shield, LogIn } from "lucide-react";
+import { ui } from "./ui/styles";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -31,7 +32,7 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
     return (
       <div className="min-h-full px-4 py-6 bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
         <div className="max-w-md w-full">
-          <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-8 text-center">
+          <div className={`${ui.card} p-8 text-center`}>
             <div className="w-16 h-16 bg-primary-100 dark:bg-primary-800/30 rounded-full flex items-center justify-center mx-auto mb-4">
               <Shield className="w-8 h-8 text-primary-600 dark:text-primary-400" />
             </div>
@@ -43,7 +44,7 @@ const ProtectedRoute = ({ children, fallback }: ProtectedRouteProps) => {
 
             <button
               onClick={() => loginWithRedirect()}
-              className="w-full flex items-center justify-center px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 transition-colors duration-200 font-medium"
+              className={`${ui.primary} w-full`}
             >
               <LogIn className="w-5 h-5 mr-2" />
               {t("ui.protectedRoute.signIn")}

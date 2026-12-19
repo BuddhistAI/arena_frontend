@@ -1,3 +1,4 @@
+import { tagLabel } from "./termNames";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -31,12 +32,13 @@ import {
   methodLabel,
   scopeApiFilters,
 } from "./platformUtils";
+import { scriptLang } from "../../lib/script";
 
 function rankingContext(evaluation: Evaluation) {
   const languages = evaluation.input_language || evaluation.output_language
     ? languageSummary(evaluation)
     : null;
-  return [languages, ...evaluation.tags].filter(Boolean).join(" · ");
+  return [languages, ...evaluation.tags.map((tag) => tagLabel(tag, evaluation.tag_names?.[tag]))].filter(Boolean).join(" · ");
 }
 
 function RankingHeader({
@@ -53,7 +55,7 @@ function RankingHeader({
   const context = rankingContext(evaluation);
   return (
     <header className="border-b border-neutral-200 px-4 py-4 sm:px-5 dark:border-neutral-700">
-      <h3 className="text-xl font-semibold leading-snug text-neutral-950 [overflow-wrap:anywhere] dark:text-neutral-50">
+      <h3 lang={scriptLang(evaluation.name)} className="text-xl font-semibold leading-snug text-neutral-950 [overflow-wrap:anywhere] dark:text-neutral-50">
         {evaluation.name}
       </h3>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
@@ -242,7 +244,7 @@ export function AllEvaluationsOverview({
                 return (
                   <QueryErrorBoundary key={evaluation.id}><div className="min-w-0">
                     <div className="px-5 py-4">
-                      <p className="break-words text-lg font-semibold">{evaluation.name}</p>
+                      <p lang={scriptLang(evaluation.name)} className="break-words text-lg font-semibold">{evaluation.name}</p>
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                       </p>

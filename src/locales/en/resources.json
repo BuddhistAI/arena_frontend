@@ -89,7 +89,9 @@
     "noWorkflowsTitle": "No workflows shared yet",
     "noWorkflowsDescription": "Share a useful AI setup so others can learn from your process and try it themselves.",
     "noMatchesTitle": "No matching resources",
-    "noMatchesDescription": "Try a project name, language, task, or topic."
+    "noMatchesDescription": "Try a project name, language, task, or topic.",
+    "noneTitle": "No resources yet",
+    "noneDescription": "Add a project, tool, dataset, workflow or guide for others to use."
   },
   "editor": {
     "editTitle": "Edit “{{name}}”",

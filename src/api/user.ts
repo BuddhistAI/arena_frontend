@@ -1,4 +1,5 @@
-import type { User, UserProfile, UserUpdateRequest } from "../types/user";
+import type { User, UserActivity, UserProfile, UserUpdateRequest } from "../types/user";
+import type { ScholarBackground } from "../types/scholar";
 import type { ApiResponse } from "../types/challenge";
 import { getAuthHeaders, setAuthTokenGetter } from "../lib/auth";
 import i18n from "i18next";
@@ -38,6 +39,35 @@ const userUpdateError = async (response: Response): Promise<UserUpdateError> => 
 
 // API functions
 export const userApi = {
+  // Counts of your own votes, questions and evaluations.
+  getMyActivity: async (): Promise<UserActivity> => {
+    const response = await fetch(`${API_BASE_URL}/users/me/activity`, {
+      headers: await getAuthHeaders(),
+    });
+    if (!response.ok) throw await userUpdateError(response);
+    return response.json();
+  },
+
+  // Your scholarly background; empty until you add it.
+  getMyBackground: async (): Promise<ScholarBackground> => {
+    const response = await fetch(`${API_BASE_URL}/users/me/background`, {
+      headers: await getAuthHeaders(),
+    });
+    if (!response.ok) throw await userUpdateError(response);
+    return response.json();
+  },
+
+  // Replace your scholarly background; answers it as saved.
+  saveMyBackground: async (background: ScholarBackground): Promise<ScholarBackground> => {
+    const response = await fetch(`${API_BASE_URL}/users/me/background`, {
+      method: "PUT",
+      headers: await getAuthHeaders(),
+      body: JSON.stringify(background),
+    });
+    if (!response.ok) throw await userUpdateError(response);
+    return response.json();
+  },
+
   // Set the signed-in user's own photo; answers its public URL.
   uploadMyPhoto: async (photo: File): Promise<{ photo_url: string }> => {
     const body = new FormData();

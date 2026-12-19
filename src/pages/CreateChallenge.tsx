@@ -17,6 +17,7 @@ import type {
   Scorer,
   ScorerParameter,
 } from "../types/challenge";
+import { ui } from "../components/ui/styles";
 
 type Details = Pick<
   ChallengeCreateRequest,
@@ -26,8 +27,7 @@ type Details = Pick<
 // What the admin has typed for each Scorer parameter, before conversion.
 type ParamValues = Record<string, string | boolean>;
 
-const inputClass =
-  "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const inputClass = ui.input;
 const labelClass =
   "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2";
 const hintClass = "text-xs text-neutral-500 dark:text-neutral-400 mt-1";
@@ -205,16 +205,16 @@ const CreateChallenge = () => {
   if (!isAdmin) {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-red-900 dark:text-red-100 mb-2">
+        <div className={`${ui.card} p-6 text-center`}>
+          <h1 className={`${ui.h1} mb-2`}>
             {t("arena.accessDenied")}
           </h1>
-          <p className="text-red-700 dark:text-red-300">
+          <p className="text-neutral-600 dark:text-neutral-400">
             {t("pages.createChallenge.accessDeniedDesc")}
           </p>
           <button
             onClick={() => navigate("/")}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            className={`${ui.secondary} mt-4`}
           >
             {t("pages.createChallenge.goHome")}
           </button>
@@ -336,9 +336,9 @@ const CreateChallenge = () => {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6">
+      <div className={`${ui.card} p-6`}>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-neutral-700 dark:text-neutral-100 mb-2">
+          <h1 className={`${ui.h1} mb-2`}>
             {t("challenges.createNew")}
           </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
@@ -392,7 +392,7 @@ const CreateChallenge = () => {
                 type="button"
                 onClick={() => setShowNewCategoryForm(!showNewCategoryForm)}
                 aria-label={t("pages.createChallenge.addCategory")}
-                className="px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-500 transition-colors flex items-center"
+                className={ui.primary}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -419,7 +419,7 @@ const CreateChallenge = () => {
                       !newCategoryName.trim()
                     }
                     aria-label={t("pages.createChallenge.saveCategory")}
-                    className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-neutral-400 transition-colors flex items-center"
+                    className={ui.primary}
                   >
                     {createCategoryMutation.isPending ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -666,7 +666,7 @@ const CreateChallenge = () => {
             <button
               type="submit"
               disabled={createChallengeMutation.isPending}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-neutral-400 disabled:cursor-not-allowed transition-colors flex items-center space-x-2"
+              className={ui.primary}
             >
               {createChallengeMutation.isPending && (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

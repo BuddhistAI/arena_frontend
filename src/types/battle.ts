@@ -1,5 +1,6 @@
 // Battles of the Zero-shot Arena (backend /arena/battles).
 import type { ArenaUsage } from "./arenaUsage";
+import type { QuestionDetails } from "./platform";
 
 // generating -> ready -> voted, or generating -> failed, or generating /
 // ready -> skipped (the starter moved on without voting). An Open Battle is
@@ -96,6 +97,10 @@ export interface Battle {
   // user typed the input text.
   question_id: string | null;
   question_number: number | null;
+  // What voters see about that question (its text reference, topic and
+  // type); null when it has none, absent from older servers. The models are
+  // never given it.
+  question_details?: Pick<QuestionDetails, "text_reference" | "topic" | "question_type"> | null;
   // What both models were given.
   input_text: string;
   // The question in Tibetan, where the models were given its English version

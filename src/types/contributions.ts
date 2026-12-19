@@ -1,4 +1,5 @@
-import type { EvaluationResultSummary } from "./platform";
+import type { ScholarBackground } from "./scholar";
+import type { EvaluationResultSummary, QuestionDetails, SourceDetails, TermNames } from "./platform";
 
 export type EvaluationMethod = "human" | "ai" | "script";
 export type ParticipantAccess = "public" | "team";
@@ -16,6 +17,8 @@ export interface EvaluationDraft {
   configurations?: HumanConfiguration[] | null;
   name: string;
   description: string;
+  /** Null clears them. */
+  source_details?: SourceDetails | null;
   task: string;
   input_language: string;
   output_language: string;
@@ -40,6 +43,10 @@ export interface ManagedEvaluation
   > {
   /** The owner's public username; null when unknown. */
   publisher?: string | null;
+  /** The task's names, when the app has no translation of it. */
+  task_names?: TermNames | null;
+  /** Names of the tags that have any. */
+  tag_names?: Record<string, TermNames>;
   id: string;
   description: string | null;
   status: string;
@@ -74,6 +81,8 @@ export interface EvaluationMember {
   photo_url?: string | null;
   /** Whether the signed-in manager may add, replace or remove the photo. */
   can_change_photo?: boolean;
+  /** The scholarly background they chose to share, or null. */
+  background?: ScholarBackground | null;
 }
 
 export interface TestCaseContribution {
@@ -90,7 +99,7 @@ export interface TestCaseContribution {
   reviewed_at?: string;
   review_note?: string;
   dataset_version?: number;
-  cases?: { id: string; input: string; reference?: unknown }[];
+  cases?: { id: string; input: string; reference?: unknown; details?: QuestionDetails }[];
   download_url?: string;
 }
 

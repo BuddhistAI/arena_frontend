@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Share2, Copy, Check, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ui } from "./ui/styles";
 
 interface ShareButtonProps {
   challengeId: string;
@@ -162,7 +163,7 @@ const ShareButton = ({
                     <ExternalLink className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                   </div>
                   <span className="text-sm text-neutral-700 dark:text-neutral-300 font-medium">
-                    {t("share.open")}
+                    {t("share.openNewTab")}
                   </span>
                 </button>
               </div>
@@ -177,7 +178,7 @@ const ShareButton = ({
                 />
                 <button
                   onClick={() => copyToClipboard(embedUrl)}
-                  className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-md transition-colors duration-200 flex items-center space-x-1"
+                  className={ui.primary}
                 >
                   {copied ? (
                     <>

@@ -4,7 +4,6 @@ import { ArrowLeft, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import {
   Badge,
-  Eyebrow,
   Section,
   SmartLink,
 } from "../components/about/AboutUI";
@@ -413,7 +412,6 @@ export default function TestSets() {
         {t("testSets.back")}
       </SmartLink>
       <header className="flex flex-col gap-3 pb-8 pt-2">
-        <Eyebrow>{t("testSets.eyebrow")}</Eyebrow>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">{t("testSets.title")}</h1>
         <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("testSets.intro")}</p>
       </header>

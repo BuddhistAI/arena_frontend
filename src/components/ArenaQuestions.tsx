@@ -12,11 +12,10 @@ import {
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { MAX_QUESTIONS_PER_ADD, isTranslating, type ArenaQuestion } from "../types/arenaQuestion";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
+import { ui } from "./ui/styles";
 
-const buttonClass =
-  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
-const primaryButtonClass = `${buttonClass} bg-blue-600 text-white hover:bg-blue-700`;
-const secondaryButtonClass = `${buttonClass} border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700`;
+const primaryButtonClass = ui.primary;
+const secondaryButtonClass = ui.secondary;
 const errorClass = "text-sm text-red-600 dark:text-red-400";
 
 // How pasted text is cut into questions.

@@ -45,9 +45,7 @@
     "accountStatus": "帳號狀態",
     "verified": "已驗證",
     "unverified": "未驗證",
-    "activitySummary": "活動概覽",
-    "bestRanking": "最佳排名",
-    "challengesParticipated": "參與的挑戰",
+    "activitySummary": "你的活動",
     "photo": {
       "add": "新增照片",
       "change": "更換照片",
@@ -55,6 +53,15 @@
       "uploading": "正在上傳…",
       "wrongType": "請使用 JPEG、PNG 或 WebP 圖片。",
       "tooLarge": "請使用不超過 5 MB 的圖片。"
+    },
+    "activity": {
+      "loading": "正在載入你的活動…",
+      "failed": "無法載入你的活動。",
+      "retry": "重試",
+      "votes": "已投票數",
+      "challengesVotedIn": "參與投票的挑戰",
+      "questionsAccepted": "被採納的問題",
+      "evaluationsCreated": "你建立的評測"
     }
   },
   "settings": {
@@ -63,13 +70,6 @@
     "displayName": "顯示名稱",
     "displayNamePlaceholder": "你的顯示名稱",
     "emailAddress": "電子郵件地址",
-    "notificationsSection": "通知偏好（即將推出）",
-    "emailNotifications": "電子郵件通知",
-    "emailNotificationsHint": "接收有關你的提交和排名的通知",
-    "weeklyDigest": "每週摘要",
-    "weeklyDigestHint": "每週接收新挑戰和排行榜更新的摘要",
-    "newChallengeAlerts": "新挑戰提醒",
-    "newChallengeAlertsHint": "有新挑戰發布時通知我",
     "securitySection": "帳號安全",
     "signOutHint": "在此裝置上登出你的帳號"
   },
@@ -107,7 +107,7 @@
     "closeShare": "關閉分享視窗",
     "lastUpdated": "最後更新",
     "noMatches": "沒有符合的提交。",
-    "beFirstToSubmit": "成為第一個向此挑戰提交結果的人吧！",
+    "beFirstToSubmit": "成為第一個向此挑戰提交結果的人。",
     "columns": {
       "rank": "排名",
       "type": "類型",
@@ -211,12 +211,12 @@
     "deleteConfirm": "確定要刪除此挑戰嗎？此操作無法復原，並將移除所有相關的提交和結果。",
     "saving": "正在儲存...",
     "saveChanges": "儲存變更",
-    "updated": "挑戰已成功更新！",
+    "updated": "挑戰已更新。",
     "updateFailed": "更新挑戰失敗，請再試一次。"
   },
   "segmentLabel": "第 {{number}} 段",
   "errors": {
-    "httpStatus": "HTTP 錯誤！狀態碼：{{status}}",
+    "httpStatus": "伺服器無法完成此操作（{{status}}）。請稍後重試。",
     "requestStatus": "請求失敗（狀態碼 {{status}}）",
     "withStatus": "{{message}}（狀態碼 {{status}}）",
     "unreachable": "無法連線到伺服器",

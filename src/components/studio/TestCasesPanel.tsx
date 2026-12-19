@@ -11,7 +11,11 @@ import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SelectedFile, SubmitButton } from "./FormUI";
 import { caseKind, formStyles, formatDate } from "./formUtils";
 import { PassageList } from "./PassageInputs";
+import QuestionDetailsFields from "./QuestionDetailsFields";
+import { compactQuestionDetails, type QuestionDetailsInput } from "./questionSource";
+import { QuestionDetailsChips } from "../QuestionSource";
 import { readPassages, type Passage } from "./passages";
+import { scriptLang } from "../../lib/script";
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -42,6 +46,7 @@ export default function TestCasesPanel({
     "text",
   );
   const [note, setNote] = useState("");
+  const [details, setDetails] = useState<QuestionDetailsInput>({});
   const [file, setFile] = useState<File | null>(null);
   // Segmentation: what the chosen text files hold, one passage each.
   const segmentation = isSegmentation(evaluation.task);
@@ -80,6 +85,7 @@ export default function TestCasesPanel({
     onSuccess: () => {
       setInput("");
       setReference("");
+      setDetails({});
       setNote("");
       setFile(null);
       setPassages([]);
@@ -152,6 +158,7 @@ export default function TestCasesPanel({
               id: singleCaseId.current,
               input: input.trim(),
               ...(reference.trim() ? { reference: referenceValue } : {}),
+              ...(!segmentation && compactQuestionDetails(details) ? { details: compactQuestionDetails(details) } : {}),
             }) + "\n",
           ],
           { type: "application/x-ndjson" },
@@ -254,6 +261,7 @@ export default function TestCasesPanel({
                     placeholder={t("studioSetup.testCases.referencePlaceholder")}
                   />
                 </Field>
+                {!segmentation && <QuestionDetailsFields value={details} onChange={setDetails} />}
                 {evaluation.methods.includes("script") && (
                   <Field
                     label={t("studioSetup.testCases.referenceFormat")}
@@ -326,6 +334,12 @@ export default function TestCasesPanel({
                     i18nKey={`studioSetup.testCases.fileHint.${needsReference ? "required" : "optional"}${segmentation ? "Passages" : "Lines"}`}
                     components={{ code: <code /> }}
                   />
+                  {!segmentation && (
+                    <>
+                      {" "}
+                      <Trans i18nKey="studioSetup.testCases.details.fileHint" components={{ code: <code /> }} />
+                    </>
+                  )}
                 </p>
                 {passages.length > 0 && <div className="mt-3"><PassageList passages={passages} /></div>}
               </div>
@@ -437,9 +451,10 @@ export default function TestCasesPanel({
                             key={testCase.id}
                             className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800"
                           >
-                            <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                            <p lang={scriptLang(testCase.input)} className="whitespace-pre-wrap break-words text-sm leading-6">
                               {testCase.input}
                             </p>
+                            <QuestionDetailsChips details={testCase.details} showPrivate className="mt-2" />
                             {testCase.reference != null && (
                               <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
                                 <p className="mb-1 text-xs font-semibold text-neutral-500">

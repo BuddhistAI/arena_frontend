@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import ArenaSkillImport from "./ArenaSkillImport";
 import type { ArenaChallengeType, PromptSource, SkillPreview } from "../types/arenaChallenge";
+import { ui } from "./ui/styles";
 
-const inputClass =
-  "w-full px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const inputClass = ui.input;
 const pickClass =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-blue-500";
 

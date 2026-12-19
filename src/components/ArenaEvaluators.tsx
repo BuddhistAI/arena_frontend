@@ -9,11 +9,11 @@ import {
 import { useSetArenaChallengeAccess } from "../hooks/useArenaChallenges";
 import type { ArenaChallenge, ArenaChallengeAccess } from "../types/arenaChallenge";
 import { formatUtc } from "../utils/arena";
+import { ui } from "./ui/styles";
 
 const inputClass =
   "flex-1 min-w-0 px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-sm text-neutral-700 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent";
-const primaryButtonClass =
-  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const primaryButtonClass = ui.primary;
 const neutralActionClass =
   "inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700";
 const errorClass = "text-sm text-red-600 dark:text-red-400";

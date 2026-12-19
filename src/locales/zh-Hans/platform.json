@@ -26,15 +26,14 @@
     "comparisonsCompleted": "已完成 {{completed, number}} / {{total, number}} 次比较",
     "search": "搜索",
     "clear": "清除",
-    "go": "前往",
     "download": "下载",
-    "details": "详情",
     "source": "来源",
     "skill": "技能",
     "setup": "配置",
     "public": "公开",
     "assignedReviewers": "指定评审员",
-    "teamResults": "团队结果"
+    "teamResults": "团队结果",
+    "submissionDetails": "提交详情"
   },
   "methods": {
     "human": "人工投票",
@@ -54,6 +53,10 @@
     "research": "问题与研究",
     "ocr": "文字识别",
     "transcription": "转写",
+    "textCorrection": "文本校对",
+    "summarization": "摘要",
+    "search": "搜索与检索",
+    "segmentation": "文本分段",
     "other": "其他任务"
   },
   "cases": {
@@ -155,13 +158,9 @@
     "scored": "评分于",
     "evaluated": "评估于",
     "dateNotRecorded": "未记录评估日期",
-    "notEvaluatedYet": "尚未评估",
     "noCompletedResults": "尚无已完成的结果",
     "votingClosed": "投票已结束。",
-    "votingRequirement": "投票要求：",
-    "provisional": "结果为暂定。",
-    "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
-    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "provisional": "暂定排名。",
     "models_one": "{{count, number}} 个模型",
     "models_other": "{{count, number}} 个模型",
     "submissions_one": "{{count, number}} 个提交",
@@ -170,7 +169,9 @@
     "votes_other": "{{count, number}} 票",
     "comparisons_one": "{{count, number}} 次比较",
     "comparisons_other": "{{count, number}} 次比较",
-    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较"
+    "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较",
+    "votesProgress": "每个模型的票数：{{least, number}}/{{count, number}}",
+    "votesProgressDetail": "票数最少的模型有 {{least, number}} 票。每个模型需要 {{count, number}} 票才能确定最终排名。"
   },
   "ranking": {
     "topPerforming": "表现最佳",
@@ -217,7 +218,7 @@
     "expand": "展开卡片"
   },
   "find": {
-    "title": "BuddhistAI — 为你的任务寻找最佳 AI",
+    "title": "为你的任务寻找最佳 AI",
     "searchLabel": "搜索已排名的任务",
     "searchPlaceholder": "搜索排名",
     "rankedCount_one": "{{count}} 个已排名评估",
@@ -230,7 +231,9 @@
     "compareClaude": "比较我的 Claude",
     "reviewWithGlossary": "借助术语表审校译文",
     "exploreEvaluations": "浏览评估",
-    "browseGuides": "浏览任务指南"
+    "browseGuides": "浏览任务指南",
+    "noneTitle": "暂无排名",
+    "noneDescription": "评测获得足够的投票或评分后，会在这里显示模型排名。去看看仍在收集结果的评测吧。"
   },
   "evaluate": {
     "closed": "评估已关闭",
@@ -245,7 +248,6 @@
     "bringQuestion": "自带问题",
     "referenceDataset": "参考数据集",
     "noExamples": "暂无示例",
-    "suggestExample": "建议一个示例",
     "searchLabel": "搜索评估",
     "taskFilter": "按任务筛选评估",
     "selected": "所选评估",
@@ -255,7 +257,14 @@
     "emptyTitle_human": "没有匹配的人工投票评估",
     "emptyTitle_ai": "没有匹配的 AI 投票评估",
     "emptyTitle_script": "没有匹配的脚本评分评估",
-    "emptyDescription": "请尝试其他任务或语言。"
+    "emptyDescription": "请尝试其他任务或语言。",
+    "noneTitle_human": "暂无人工投票评测",
+    "noneTitle_ai": "暂无 AI 投票评测",
+    "noneTitle_script": "暂无脚本评分评测",
+    "noneDescription": "创建一个评测，用你自己的问题比较 AI。",
+    "suggestCase_question": "建议一个问题",
+    "suggestCase_example": "建议一个示例",
+    "suggestCase_passage": "建议一个段落"
   },
   "leaderboards": {
     "title": "排行榜",
@@ -401,6 +410,49 @@
     "humanMethod": "人们每次比较两个匿名回答。",
     "aiUnavailable": "无法提供 AI 运行的详细设置。",
     "integrity": "基准完整性",
-    "integrityText": "访问控制可以抑制批量采集，但无法完全阻止这些输入被用于 AI 训练。"
+    "integrityText": "访问控制可以抑制批量采集，但无法完全阻止这些输入被用于 AI 训练。",
+    "show_question": "显示问题",
+    "show_example": "显示示例",
+    "show_passage": "显示段落"
+  },
+  "sourceDetails": {
+    "title": "关于这些题目",
+    "fields": {
+      "tradition": "传承",
+      "monastery": "寺院",
+      "college": "扎仓",
+      "textbook_tradition": "教材传统",
+      "subject": "科目",
+      "class_level": "班级或年级",
+      "texts_covered": "涵盖的典籍",
+      "exam_type": "考试类型",
+      "compiled_by": "编者",
+      "year": "年份",
+      "permission": "使用许可",
+      "voter_notes": "给投票者的说明"
+    }
+  },
+  "questionDetails": {
+    "label": "关于此题",
+    "fields": {
+      "text_reference": "典籍出处",
+      "topic": "主题",
+      "question_type": "题型",
+      "difficulty": "难度",
+      "marks": "分值"
+    },
+    "types": {
+      "definition": "定义",
+      "explanation": "解释",
+      "debate": "辩经",
+      "quotation": "引文",
+      "comparison": "比较",
+      "other": "其他"
+    },
+    "difficulties": {
+      "easy": "容易",
+      "medium": "中等",
+      "hard": "困难"
+    }
   }
 }

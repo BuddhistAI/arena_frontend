@@ -84,7 +84,8 @@
     "required": "Administration requires staff access.",
     "sections": "Admin sections",
     "users": "Users and access",
-    "funding": "Funding and keys"
+    "funding": "Funding and keys",
+    "names": "Task and tag names"
   },
   "personal": {
     "defaultProfileName": "My Claude",
@@ -317,7 +318,6 @@
     },
     "inHouseAccess": "In-house budget access",
     "confirmChange": "Confirm access change",
-    "confirm": "Confirm",
     "previous": "Previous",
     "next": "Next",
     "range": "{{from}}–{{to}} of {{total}}"
@@ -330,7 +330,7 @@
     "participationOpen": "Participation: open to anyone signed in",
     "visibilityDraft": "Evaluation and results: public after publication",
     "visibilityPublic": "Evaluation and results: public",
-    "visibilityPrivate": "Results are not yet public — save the setup to publish results",
+    "visibilityPrivate": "Results are not yet public. Save the setup to publish them.",
     "identity": "Username or email",
     "identityPlaceholder": "Registered username or email",
     "assign": "Assign reviewer",
@@ -447,5 +447,22 @@
       "stopped": "Speech recognition stopped. Try again.",
       "couldNotStart": "Speech recognition could not start. Try again."
     }
+  },
+  "terms": {
+    "title": "Task and tag names",
+    "intro": "Names people see for each task and context tag in English, Tibetan and Chinese. Evaluations keep using the same task or tag; only the name shown changes.",
+    "search": "Search names",
+    "onlyMissing": "Only those missing a name",
+    "loading": "Loading names…",
+    "failed": "Could not load the names.",
+    "allNamed": "Every task and tag has a name in every language.",
+    "none": "No tasks or tags match.",
+    "task": "Task",
+    "tag": "Tag",
+    "uses_one": "Used by {{count}} evaluation",
+    "uses_other": "Used by {{count}} evaluations",
+    "missing": "No name in {{languages}}",
+    "addNames": "Add names",
+    "editNames": "Edit names"
   }
 }

@@ -79,7 +79,7 @@ const TextBlock = ({
         {...noted}
         label={responseLabel}
         text={text}
-        className={`max-h-[30rem] overflow-y-auto pr-1 ${tibetan ? "font-bo text-[1.05rem] leading-loose" : "text-sm"}`}
+        className={`max-h-[30rem] overflow-y-auto pr-1 ${tibetan ? "font-bo leading-loose" : "text-sm"}`}
         listClassName="mt-3 border-t border-neutral-200 dark:border-neutral-700 pt-3"
       />
       {expanded && (

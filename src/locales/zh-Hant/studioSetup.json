@@ -115,8 +115,8 @@
       "whoContributes": "誰可以參與？",
       "voting": "投票權限",
       "participation": "參與權限",
-      "openVoting": "開放投票 — 所有已登入使用者",
-      "openParticipation": "開放參與 — 所有已登入使用者",
+      "openVoting": "開放投票：所有已登入使用者",
+      "openParticipation": "開放參與：所有已登入使用者",
       "team": "僅限指定審閱者",
       "public": "發布後，所有人都能看到此評估及其進度和結果。",
       "teamHint": "儲存後，可在「審閱者」中依使用者名稱或電子郵件新增人員。",
@@ -137,6 +137,23 @@
       "tooManyTags": "背景標籤最多選擇 {{max}} 個。",
       "oneParticipant": "請再新增一個參賽者，或移除該模型以儲存空白草稿。",
       "duplicateParticipants": "每個參賽者需要使用不同的模型或技能。"
+    },
+    "source": {
+      "title": "來源與課程",
+      "hint": "可選。用本評測的語言說明題目的來源。投票者可以看到，模型永遠看不到。",
+      "voter_notesHint": "在題目上方展示給投票者。",
+      "traditionPlaceholder": "例如：格魯派",
+      "monasteryPlaceholder": "例如：哲蚌寺",
+      "collegePlaceholder": "例如：果芒扎倉",
+      "textbook_traditionPlaceholder": "例如：嘉木樣協巴的教材",
+      "subjectPlaceholder": "例如：中觀",
+      "class_levelPlaceholder": "例如：三年級",
+      "texts_coveredPlaceholder": "例如：《入中論》；宗喀巴《密意明釋》",
+      "exam_typePlaceholder": "例如：年度筆試",
+      "compiled_byPlaceholder": "例如：扎倉考試委員會",
+      "yearPlaceholder": "例如：2024",
+      "permissionPlaceholder": "誰授權使用，條件是什麼",
+      "voter_notesPlaceholder": "好的回答必須涵蓋什麼，例如遵循果芒教材"
     }
   },
   "judging": {
@@ -520,6 +537,36 @@
       "noReference": "此評估要求每一項都有參考答案。",
       "invalidJson": "參考答案不是有效的 JSON。請更正，或改選純文字。",
       "fileTooLarge": "請使用不超過 2 MB 的檔案。"
+    },
+    "details": {
+      "title": "題目詳情（可選）",
+      "hint": "投票者可以看到典籍出處、主題和題型。難度和分值不公開。模型看不到這些資訊。",
+      "textReferencePlaceholder": "例如：《入中論》6.23",
+      "topicPlaceholder": "例如：二諦",
+      "notSet": "未設定",
+      "fileHint": "每題可選的欄或鍵：<code>text_reference</code>、<code>topic</code>、<code>question_type</code>、<code>difficulty</code>、<code>marks</code>。"
     }
+  },
+  "terms": {
+    "nameIn": "{{language}}名稱",
+    "otherLanguages": "其他語言的名稱",
+    "otherLanguagesHint": "選填。使用這些語言介面的人會看到這些名稱。任何熟悉該語言的人之後都可以補充。",
+    "added_one": "（已新增 {{count}}/{{total}}）",
+    "added_other": "（已新增 {{count}}/{{total}}）",
+    "converted": "已根據{{language}}自動填寫，請檢查。",
+    "similarTasks": "已有相似的任務：",
+    "useTask": "使用「{{task}}」",
+    "addNames_one": "補充另外 {{count}} 種語言的名稱",
+    "addNames_other": "補充另外 {{count}} 種語言的名稱",
+    "editNames": "編輯名稱",
+    "newTags": "你的新標籤",
+    "newTagsHint": "選填：為使用其他語言介面的人填寫每個標籤在這些語言中的名稱。",
+    "tagIn": "「{{tag}}」的{{language}}名稱",
+    "addTagNames": "補充「{{tag}}」的其他語言名稱",
+    "save": "儲存名稱",
+    "saving": "正在儲存…",
+    "saved": "名稱已儲存。",
+    "needOne": "請至少保留一種語言的名稱。",
+    "failed": "名稱未能儲存，請重試。"
   }
 }

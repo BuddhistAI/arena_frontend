@@ -84,7 +84,8 @@
     "required": "管理功能需要工作人員權限。",
     "sections": "管理區塊",
     "users": "使用者與權限",
-    "funding": "資金與金鑰"
+    "funding": "資金與金鑰",
+    "names": "任務與標籤名稱"
   },
   "personal": {
     "defaultProfileName": "我的 Claude",
@@ -317,7 +318,6 @@
     },
     "inHouseAccess": "內部預算權限",
     "confirmChange": "確認權限變更",
-    "confirm": "確認",
     "previous": "上一頁",
     "next": "下一頁",
     "range": "第 {{from}}–{{to}} 個，共 {{total}} 個"
@@ -330,7 +330,7 @@
     "participationOpen": "參與方式：所有已登入使用者皆可參與",
     "visibilityDraft": "評估與結果：發布後公開",
     "visibilityPublic": "評估與結果：公開",
-    "visibilityPrivate": "結果尚未公開——儲存設定即可發布結果",
+    "visibilityPrivate": "結果尚未公開。儲存設定即可發布結果。",
     "identity": "使用者名稱或電子郵件",
     "identityPlaceholder": "已註冊的使用者名稱或電子郵件",
     "assign": "指定評審員",
@@ -447,5 +447,22 @@
       "stopped": "語音辨識已停止。請再試一次。",
       "couldNotStart": "無法啟動語音辨識。請再試一次。"
     }
+  },
+  "terms": {
+    "title": "任務與標籤名稱",
+    "intro": "每個任務和語境標籤在英文、藏文和中文中顯示的名稱。評估仍使用同一個任務或標籤，只有顯示的名稱會改變。",
+    "search": "搜尋名稱",
+    "onlyMissing": "僅顯示缺少名稱的",
+    "loading": "正在載入名稱…",
+    "failed": "無法載入名稱。",
+    "allNamed": "所有任務和標籤在每種語言中都有名稱。",
+    "none": "沒有符合的任務或標籤。",
+    "task": "任務",
+    "tag": "標籤",
+    "uses_one": "{{count}} 個評估在使用",
+    "uses_other": "{{count}} 個評估在使用",
+    "missing": "缺少{{languages}}名稱",
+    "addNames": "補充名稱",
+    "editNames": "編輯名稱"
   }
 }

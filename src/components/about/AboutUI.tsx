@@ -19,7 +19,7 @@ export function Eyebrow({
     risk: "text-red-700 dark:text-red-400",
   }[tone];
   return (
-    <p className={`text-xs font-semibold uppercase tracking-widest ${color}`}>
+    <p className={`text-sm font-medium ${color}`}>
       {children}
     </p>
   );
@@ -63,13 +63,13 @@ export function Section({
   return (
     <section
       id={id}
-      aria-labelledby={id && title ? `${id}-title` : undefined}
+      aria-labelledby={id && (title ?? eyebrow) ? `${id}-title` : undefined}
       className={`flex scroll-mt-6 flex-col gap-5 py-10 sm:py-12 ${first ? "" : "border-t border-neutral-200 dark:border-neutral-700"}`}
     >
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      {title && (
+      {/* The title says what the section is; a section without one uses its label as the heading. */}
+      {(title ?? eyebrow) && (
         <h2 id={id ? `${id}-title` : undefined} className={h2}>
-          {title}
+          {title ?? eyebrow}
         </h2>
       )}
       {children}

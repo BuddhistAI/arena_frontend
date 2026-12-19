@@ -7,6 +7,7 @@ import type {
   EvaluationFilters,
   EvaluationMethod,
 } from "../types/platform";
+import { rememberTerms } from "../components/platform/termNames";
 
 export const platformKeys = { all: ["platform"] as const };
 
@@ -29,7 +30,9 @@ export function usePlatformOptions() {
     queryKey: [...platformKeys.all, viewer.key, "options"],
     queryFn: async ({ signal }) => {
       await viewer.prepare();
-      return platformApi.options(signal, viewer.signedIn);
+      const options = await platformApi.options(signal, viewer.signedIn);
+      rememberTerms(options);
+      return options;
     },
     enabled: viewer.ready,
     staleTime: 60_000,

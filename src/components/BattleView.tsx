@@ -7,6 +7,7 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import ExpandedResponse, { TIBETAN } from "./ExpandedResponse";
 import FailedBattle from "./FailedBattle";
+import { QuestionDetailsChips } from "./QuestionSource";
 import NotedResponse, { type NoteWriting } from "./responseNotes/NotedResponse";
 import SkippedNotes from "./responseNotes/SkippedNotes";
 import { Landscape, TINTS } from "./ArenaChallengeGrid";
@@ -77,7 +78,7 @@ const ResponseCard = ({
   const [expanded, setExpanded] = useState(false);
   const hasVisibleOutput = output !== null && output.trim().length > 0;
   const noted = { label, side, version, notes, writing, segmented: passage !== undefined };
-  const script = output && TIBETAN.test(output) ? "font-bo text-lg leading-loose" : "";
+  const script = output && TIBETAN.test(output) ? "font-bo leading-loose" : "";
   return (
     <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
@@ -238,6 +239,7 @@ const BattleView = ({
         >
           {shownQuestion}
         </p>
+        <QuestionDetailsChips details={data.question_details} onLight className="mt-3" />
         {otherQuestion !== null && (
           <div className="mt-3 border-t border-neutral-900/10 pt-2">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">

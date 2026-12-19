@@ -115,8 +115,8 @@
       "whoContributes": "Who can contribute?",
       "voting": "Voting access",
       "participation": "Participation",
-      "openVoting": "Open voting — anyone signed in",
-      "openParticipation": "Open participation — anyone signed in",
+      "openVoting": "Open voting: anyone signed in",
+      "openParticipation": "Open participation: anyone signed in",
       "team": "Assigned reviewers only",
       "public": "Once published, everyone can see this evaluation, its progress, and its results.",
       "teamHint": "After saving, add people by username or email in Reviewers.",
@@ -137,6 +137,23 @@
       "tooManyTags": "Choose no more than {{max}} context tags.",
       "oneParticipant": "Add a second participant or remove the model to save an empty draft.",
       "duplicateParticipants": "Each participant needs a different model or skill."
+    },
+    "source": {
+      "title": "Source and curriculum",
+      "hint": "Optional. Say where the questions come from, in the evaluation's own language. Voters see this; the models never do.",
+      "voter_notesHint": "Shown to voters above the questions.",
+      "traditionPlaceholder": "e.g. Geluk",
+      "monasteryPlaceholder": "e.g. Drepung",
+      "collegePlaceholder": "e.g. Gomang",
+      "textbook_traditionPlaceholder": "e.g. Jamyang Shepa's textbooks",
+      "subjectPlaceholder": "e.g. Madhyamaka",
+      "class_levelPlaceholder": "e.g. Year 3",
+      "texts_coveredPlaceholder": "e.g. Madhyamakāvatāra; Tsongkhapa's Illumination of the Thought",
+      "exam_typePlaceholder": "e.g. Written annual exam",
+      "compiled_byPlaceholder": "e.g. The college's exam board",
+      "yearPlaceholder": "e.g. 2024",
+      "permissionPlaceholder": "Who allowed this use, and on what terms",
+      "voter_notesPlaceholder": "What a good answer must cover, e.g. follow Gomang's textbooks"
     }
   },
   "judging": {
@@ -520,6 +537,36 @@
       "noReference": "This evaluation needs a reference answer for each item.",
       "invalidJson": "The reference answer is not valid JSON. Correct it or choose plain text.",
       "fileTooLarge": "Use a file of at most 2 MB."
+    },
+    "details": {
+      "title": "Question details (optional)",
+      "hint": "Voters see the text reference, topic and type. Difficulty and marks stay private. The models see none of these.",
+      "textReferencePlaceholder": "e.g. Madhyamakāvatāra 6.23",
+      "topicPlaceholder": "e.g. The two truths",
+      "notSet": "Not set",
+      "fileHint": "Optional per-question columns or keys: <code>text_reference</code>, <code>topic</code>, <code>question_type</code>, <code>difficulty</code>, <code>marks</code>."
     }
+  },
+  "terms": {
+    "nameIn": "Name in {{language}}",
+    "otherLanguages": "Names in other languages",
+    "otherLanguagesHint": "Optional. People who use the app in these languages see these names. Anyone fluent can add them later.",
+    "added_one": "({{count}} of {{total}} added)",
+    "added_other": "({{count}} of {{total}} added)",
+    "converted": "Filled in from {{language}}. Please check it.",
+    "similarTasks": "Similar tasks already exist:",
+    "useTask": "Use “{{task}}”",
+    "addNames_one": "Add the name in {{count}} more language",
+    "addNames_other": "Add the name in {{count}} more languages",
+    "editNames": "Edit names",
+    "newTags": "Your new tags",
+    "newTagsHint": "Optional: each tag's name in the other languages, for people who use the app in them.",
+    "tagIn": "“{{tag}}” in {{language}}",
+    "addTagNames": "Add names for “{{tag}}” in other languages",
+    "save": "Save names",
+    "saving": "Saving…",
+    "saved": "Names saved.",
+    "needOne": "Keep the name in at least one language.",
+    "failed": "The names could not be saved. Try again."
   }
 }

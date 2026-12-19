@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
+import { ui } from "./ui/styles";
 
 // Four banner tints, picked by the card's position so neighbours differ:
 // sand, sage, rose and sky, each with its own accent for the label and icons.
@@ -118,7 +119,7 @@ const ArenaChallengeGrid = ({ arenaChallenges, onStart, renderAction }: ArenaCha
                   <button
                     type="button"
                     onClick={() => onStart?.(arenaChallenge.id)}
-                    className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"
+                    className={ui.primary}
                   >
                     {t("arena.cards.start")}
                   </button>
