@@ -233,7 +233,28 @@
     "exploreEvaluations": "Explore evaluations",
     "browseGuides": "Browse task guides",
     "noneTitle": "No rankings yet",
-    "noneDescription": "An evaluation appears here once it has enough votes or scores to rank its models. Explore the evaluations still collecting results."
+    "noneDescription": "An evaluation appears here once it has enough votes or scores to rank its models. Explore the evaluations still collecting results.",
+    "subtitle": "Pick a task to see which AI does it best.",
+    "tasksLabel": "Tasks",
+    "moreFilters": "More filters",
+    "filtersOn_one": "{{count}} filter on",
+    "filtersOn_other": "{{count}} filters on",
+    "bestAi": "Best AI",
+    "votedBest_one": "Voted best by people · {{count, number}} vote",
+    "votedBest_other": "Voted best by people · {{count, number}} votes",
+    "judgedBest_one": "Judged best by AI · {{count, number}} vote",
+    "judgedBest_other": "Judged best by AI · {{count, number}} votes",
+    "mistakesPer100": {
+      "characters_one": "About {{value}} mistake per 100 characters",
+      "characters_other": "About {{value}} mistakes per 100 characters",
+      "words_one": "About {{value}} mistake per 100 words",
+      "words_other": "About {{value}} mistakes per 100 words",
+      "syllables_one": "About {{value}} mistake per 100 syllables",
+      "syllables_other": "About {{value}} mistakes per 100 syllables"
+    },
+    "scoreWithMetric": "{{metric}} {{score}}",
+    "compared_one": "{{count, number}} AI compared",
+    "compared_other": "{{count, number}} AIs compared"
   },
   "evaluate": {
     "closed": "Evaluation closed",

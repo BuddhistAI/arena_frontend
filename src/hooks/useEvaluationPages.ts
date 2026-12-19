@@ -6,7 +6,7 @@ import { usePlatformEvaluationPage, type EvaluationSource } from "./usePlatform"
 const PAGE_SIZE = 10;
 
 /**
- * A list of evaluations in pages of ten, with the page number kept in the URL.
+ * A list of evaluations in pages of ten (or ``pageSize``), with the page number kept in the URL.
  * The server filters, sorts and cuts the list; this only asks for one page.
  */
 export function useEvaluationPages(
@@ -15,22 +15,25 @@ export function useEvaluationPages(
     source = "evaluations",
     param = "page",
     onLeavePage,
+    pageSize = PAGE_SIZE,
   }: {
     source?: EvaluationSource;
     /** The URL parameter that holds this list's page number. */
     param?: string;
     /** Removes from the URL what belongs to the page being left. */
     onLeavePage?: (params: URLSearchParams) => void;
+    /** How many evaluations one page holds. */
+    pageSize?: number;
   } = {},
 ) {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Math.floor(Number(params.get(param))) || 1);
-  const query = usePlatformEvaluationPage(filters, page, PAGE_SIZE, source);
+  const query = usePlatformEvaluationPage(filters, page, pageSize, source);
   const total = query.data?.total ?? 0;
 
   // A page past the end (an old link, or a list that got shorter) opens the
   // last one.
-  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const pastEnd =
     query.isSuccess && !query.isPlaceholderData && page > lastPage;
   useEffect(() => {
@@ -71,6 +74,6 @@ export function useEvaluationPages(
     isFetching: query.isFetching,
     refetch: query.refetch,
     top,
-    pagination: { page, pageSize: PAGE_SIZE, total, onChange: showPage },
+    pagination: { page, pageSize, total, onChange: showPage },
   };
 }

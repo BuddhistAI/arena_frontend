@@ -1,7 +1,7 @@
 import "../i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -86,18 +86,26 @@ function mockOverview(items = overviewEvaluationsFixture) {
 }
 
 describe("Find AI", () => {
-  it("compares three submissions even when they share a model ID and opens the same run", async () => {
+  async function openMoreFilters(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole("button", { name: /^More filters/ }));
+  }
+
+  it("shows each evaluation as a small card whose whole surface opens the same run's ranking", async () => {
     const study = { ...blindAiEvaluationFixture, best_value: null,
       ranking_preview: { ...blindAiEvaluationFixture.ranking_preview!, run_id: "frozen",
         rows: leaderboardFixture.rows.map(row => ({...row, model_id: "shared"})) } };
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [study], total: 1 });
     page(<FindAI />, "/find");
-    const table = within(await screen.findByRole("table"));
-    expect(table.getAllByRole("row")).toHaveLength(4);
-    expect(table.getByText("Higher is better")).toBeVisible();
-    for (const row of leaderboardFixture.rows) expect(table.getByText(row.name)).toBeVisible();
+    const card = within(await screen.findByRole("article", { name: study.name }));
+    const link = card.getByRole("link", { name: study.name });
+    expect(link).toHaveAttribute("href", expect.stringContaining("/leaderboards?evaluation="));
+    expect(link).toHaveAttribute("href", expect.stringContaining("run_id=frozen"));
+    expect(card.getByText(study.top_performing!.name)).toBeVisible();
+    expect(card.getByText("15 AIs compared")).toBeVisible();
+    // The full table, tabs and examples live on the leaderboard page.
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(card.queryAllByRole("button")).toHaveLength(0);
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
-    expect(screen.getByRole("link", { name: "View leaderboard" })).toHaveAttribute("href", expect.stringContaining("run_id=frozen"));
   });
 
   it("offers a workflow and a scoped new study when proofreading has no ranking", async () => {
@@ -105,88 +113,57 @@ describe("Find AI", () => {
     page(<FindAI />, "/find?q=proofreading&input_language=bo&output_language=same");
     expect(await screen.findByRole("link", { name: /with a glossary/ })).toHaveAttribute("href", "/resources?type=workflows&q=glossary");
     expect(screen.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", expect.stringContaining("task=proofreading"));
-    expect(screen.getByRole("link", { name: /New task/ })).toHaveAttribute("href", expect.stringContaining("input_language=bo"));
+    expect(screen.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", expect.stringContaining("input_language=bo"));
   });
 
-  it("shows incomplete billing visibly and suppresses stale value and average-cost claims", async () => {
-    const note = "Average response costs and Best value are unavailable until billing for the run that generated these answers is confirmed complete.";
-    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
-      ...evaluationFixture, cost_note: note,
-      recommendation_note: `${note} ${evaluationFixture.recommendation_note}`,
-      top_performing: { ...evaluationFixture.top_performing!, method: "ai" },
-      best_value: { ...evaluationFixture.best_value!, method: "ai" },
-    }], total: 1 });
-    page(<FindAI />, "/find?method=ai");
-    expect(await screen.findByText("Test model Alpha")).toBeVisible();
-    expect(screen.getByText("Costs and best value are unavailable while billing is pending.")).toBeVisible();
-    expect(screen.queryByText("Best value")).not.toBeInTheDocument();
-    expect(screen.queryByText("Unavailable")).not.toBeInTheDocument();
-    expect(screen.queryByText(note)).not.toBeInTheDocument();
-    expect(screen.queryByText("Test model Beta")).not.toBeInTheDocument();
-    expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
-  });
-  it("shows who published each evaluation, and nothing when the publisher is unknown", async () => {
-    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [
-      { ...evaluationFixture, publisher: "test-publisher" },
-      { ...evaluationFixture, id: "unknown-publisher", name: "Unknown publisher evaluation" },
-    ], total: 2 });
+  it("keeps costs and best-value picks off the cards", async () => {
     page(<FindAI />, "/find");
-    const known = within(await screen.findByRole("article", { name: evaluationFixture.name }));
-    const title = known.getByRole("heading", { name: evaluationFixture.name, level: 2 });
-    expect(title.closest("header")?.firstElementChild).toBe(title);
-    expect(known.getByText("Published by @test-publisher")).toBeVisible();
-    const unknown = within(screen.getByRole("article", { name: "Unknown publisher evaluation" }));
-    expect(unknown.queryByText(/Published by/)).not.toBeInTheDocument();
+    expect(await screen.findByText("Test model Alpha")).toBeVisible();
+    expect(screen.queryByText("Test model Beta")).not.toBeInTheDocument();
+    expect(screen.queryByText("Best value")).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
   });
-  it("shows model and skill recommendations for the exact selected context", async () => {
+
+  it("shows the best model and its skill for the exact selected context", async () => {
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka");
     expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
-    expect(screen.getByText("Test model Beta")).toBeInTheDocument();
     expect(screen.getByText("with Test translation skill")).toBeInTheDocument();
-    expect(screen.getByText("Top performing")).toBeInTheDocument();
-    expect(screen.getByText("Best value")).toBeInTheDocument();
+    expect(screen.getByText("Voted best by people · 40 votes")).toBeInTheDocument();
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ input_language: "bo", output_language: "en", tags: ["Madhyamaka"] }), expect.any(AbortSignal), false);
   });
-  it.each(["human", "ai"] as const)("shows each %s pick's actual vote count and flags a one-vote result", async (method) => {
-    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
-      ...evaluationFixture,
-      top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
-      best_value: { ...evaluationFixture.best_value!, method, sample_count: 10 },
-    }], total: 1 });
-    page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
-    const top = within(screen.getByRole("region", { name: `Top performing in ${evaluationFixture.name}` }));
-    expect(top.getByText("Based on 1 vote")).toBeInTheDocument();
-    expect(top.getByText("Early result")).toBeInTheDocument();
-    expect(top.getByText("Few votes so far. The ranking may change.")).toBeInTheDocument();
-    const value = within(screen.getByRole("region", { name: `Best value in ${evaluationFixture.name}` }));
-    expect(value.getByText("Based on 10 votes")).toBeInTheDocument();
-    expect(value.queryByText("Early result")).not.toBeInTheDocument();
-    expect(screen.queryByText(/1 votes/)).not.toBeInTheDocument();
-  });
+
+  it.each([["human", "Voted best by people · 1 vote"], ["ai", "Judged best by AI · 1 vote"]] as const)(
+    "shows the %s pick's actual vote count and flags a one-vote result", async (method, text) => {
+      vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
+        ...evaluationFixture, top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
+      }], total: 1 });
+      page(<FindAI />, "/find");
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      expect(screen.getByText("Early result")).toBeInTheDocument();
+      expect(screen.queryByText(/1 votes/)).not.toBeInTheDocument();
+    });
+
   it("does not infer a pick's missing vote count from the evaluation's battle count", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
-      ...evaluationFixture,
-      top_performing: { ...evaluationFixture.top_performing!, sample_count: null },
-      best_value: null,
+      ...evaluationFixture, top_performing: { ...evaluationFixture.top_performing!, sample_count: null },
     }], total: 1 });
     page(<FindAI />, "/find");
     expect(await screen.findByText("Vote count not reported")).toBeInTheDocument();
-    expect(screen.getByText("Test model Alpha")).toBeInTheDocument();
-    expect(screen.queryByText(/^Based on \d+ votes?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+ votes?$/)).not.toBeInTheDocument();
     expect(screen.queryByText("Early result")).not.toBeInTheDocument();
   });
-  it("keeps script case counts separate from votes", async () => {
+
+  it("puts a script's error rate in plain words and does not call scored examples votes", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
       ...evaluationFixture,
-      top_performing: { ...evaluationFixture.top_performing!, method: "script", sample_count: 1 },
-      best_value: null,
+      top_performing: { ...evaluationFixture.top_performing!, method: "script", sample_count: 1, score: 0.229, metric_label: "Character Error Rate (CER)" },
     }], total: 1 });
     page(<FindAI />, "/find");
-    expect(await screen.findByText("1 scored example for the top model")).toBeInTheDocument();
-    expect(screen.queryByText(/^Based on \d+ votes?$/)).not.toBeInTheDocument();
+    expect(await screen.findByText("About 23 mistakes per 100 characters")).toBeInTheDocument();
+    expect(screen.queryByText(/votes?/)).not.toBeInTheDocument();
     expect(screen.queryByText("Early result")).not.toBeInTheDocument();
   });
+
   it("does not invent a recommendation when the selected task has no evidence", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [], total: 0 });
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka&method=ai&q=translation");
@@ -197,10 +174,37 @@ describe("Find AI", () => {
     expect(explore.pathname).toBe("/evaluate");
     expect(Object.fromEntries(explore.searchParams)).toEqual({ input_language: "bo", output_language: "en", tag: "Madhyamaka", method: "ai", q: "translation" });
   });
+
+  it("filters by task with one tap and a second tap shows every task again", async () => {
+    const user = userEvent.setup();
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    const tasks = within(screen.getByRole("group", { name: "Tasks" }));
+    expect(tasks.getByRole("button", { name: "All tasks" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(tasks.getByRole("button", { name: "Translation" }));
+    await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ task: "translation" }), expect.any(AbortSignal), false));
+    expect(tasks.getByRole("button", { name: "Translation" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(tasks.getByRole("button", { name: "Translation" }));
+    expect(screen.getByTestId("location")).not.toHaveTextContent("task=");
+  });
+
+  it("keeps language, context and method filters behind More filters and counts the ones on", async () => {
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    expect(screen.queryByRole("combobox", { name: "Input language" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^More filters/ })).toHaveAttribute("aria-expanded", "false");
+    cleanup();
+    page(<FindAI />, "/find?input_language=bo&method=ai");
+    // A filter already on is shown, never hidden.
+    expect(await screen.findByRole("button", { name: /^More filters\s*2 filters on$/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("bo");
+  });
+
   it("resolves same-language Q&A filters before requesting rankings", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
+    await openMoreFilters(user);
     await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "en");
     await user.selectOptions(screen.getByRole("combobox", { name: "Output language" }), "same");
     await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ input_language: "en", output_language: "en" }), expect.any(AbortSignal), false));
@@ -775,15 +779,16 @@ describe("all leaderboards", () => {
       vi.mocked(platformApi.discovery).mockImplementation(async (filters) => overviewCatalog(rankedItems, { ...filters, ranked_only: true }));
       const user = userEvent.setup();
       page(<FindAI />, "/find");
-      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
-      expect(screen.getByText("23 ranked evaluations")).toBeVisible();
-      expect(screen.getAllByRole("article")).toHaveLength(10);
-      await user.click(screen.getByRole("button", { name: "Page 3" }));
-      expect(await screen.findByText("Showing 21–23 of 23")).toBeVisible();
-      expect(screen.getAllByRole("article")).toHaveLength(3);
-      expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 20 }), expect.any(AbortSignal), false);
+      expect(await screen.findByText("Showing 1–12 of 23")).toBeVisible();
+      expect(screen.getByText("23 ranked evaluations")).toBeInTheDocument();
+      expect(screen.getAllByRole("article")).toHaveLength(12);
+      await user.click(screen.getByRole("button", { name: "Page 2" }));
+      expect(await screen.findByText("Showing 13–23 of 23")).toBeVisible();
+      expect(screen.getAllByRole("article")).toHaveLength(11);
+      expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 12, offset: 12 }), expect.any(AbortSignal), false);
+      await user.click(screen.getByRole("button", { name: /^More filters/ }));
       await user.selectOptions(screen.getByRole("combobox", { name: "Filter by evaluation method" }), "ai");
-      expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
+      expect(await screen.findByText("Showing 1–12 of 23")).toBeVisible();
       expect(searchParams().has("page")).toBe(false);
     });
   });
@@ -821,12 +826,11 @@ describe("completed evaluations and genuine result dates", () => {
     expect(cards.map((card) => within(card).getByRole("heading", { level: 2 }).textContent)).toEqual([
       referenceAiEvaluationFixture.name, blindAiEvaluationFixture.name, ongoingHumanEvaluationFixture.name,
     ]);
-    expect(within(cards[0]).getByText("Completed", { exact: true })).toBeVisible();
-    expect(within(cards[1]).getByText("Completed", { exact: true })).toBeVisible();
-    expect(within(cards[2]).getByText("Voting open")).toBeVisible();
-    expect(cards[1].querySelector("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-    expect(cards[1].querySelector("time")).not.toHaveAttribute("datetime", blindAiEvaluationFixture.updated_at);
-    expect(within(cards[1]).getByText("15 models · 50 questions · 400/400 comparisons")).toBeVisible();
+    // Results still coming in say so; finished ones need no label.
+    expect(within(cards[0]).queryByText(/Voting open|In progress/)).not.toBeInTheDocument();
+    expect(within(cards[1]).queryByText(/Voting open|In progress/)).not.toBeInTheDocument();
+    expect(within(cards[2]).getByText(/Voting open|Early result/)).toBeVisible();
+    expect(within(cards[1]).getByText("15 AIs compared")).toBeVisible();
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.any(Object), expect.any(AbortSignal), false);
     expect(auth.getToken).not.toHaveBeenCalled();
   });
@@ -916,6 +920,7 @@ describe("remembered language selection", () => {
     const user = userEvent.setup();
     const first = page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
+    await user.click(screen.getByRole("button", { name: /^More filters/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "bo");
     await user.selectOptions(screen.getByRole("combobox", { name: "Output language" }), "same");
     first.unmount();
@@ -930,6 +935,7 @@ describe("remembered language selection", () => {
     second.unmount();
 
     page(<FindAI />, "/find");
+    await user.click(screen.getByRole("button", { name: "More filters" }));
     expect(screen.getByRole("combobox", { name: "Input language" })).toHaveValue("");
     expect(screen.getByRole("combobox", { name: "Output language" })).toHaveValue("");
   });
@@ -938,6 +944,7 @@ describe("remembered language selection", () => {
     const user = userEvent.setup();
     const first = page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
+    await user.click(screen.getByRole("button", { name: /^More filters/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Input language" }), "bo");
     first.unmount();
     const second = page(<FindAI />, "/find?input_language=en&output_language=en");
@@ -964,7 +971,8 @@ describe("benchmark evidence navigation", () => {
         Array.from({length:3}, (_, i) => ({id:String(i+offset), input:"Passage "+(offset+i+1)}));
       return new Response(JSON.stringify({items, total:filtered ? 1 : 1665, case_count:1665, full_access:true, topics:[], sample_count:3}));
     }));
-    page(<FindAI />, "/find");
+    mockOverview([evaluationFixture]);
+    page(<PlatformLeaderboards />, "/leaderboards");
     await user.click(await screen.findByRole("button", {name:/^Examples/}));
     expect(await screen.findByText("Passage 1")).toBeVisible();
     expect(screen.queryByText("Passage 2")).toBeNull();
@@ -983,12 +991,12 @@ describe("benchmark evidence navigation", () => {
 
   it("shows two selected answers at a time and resets details on the next question", async () => {
     const user = userEvent.setup();
-    vi.mocked(platformApi.discovery).mockResolvedValue({items:[blindAiEvaluationFixture],total:1});
+    mockOverview([blindAiEvaluationFixture]);
     vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
       url.includes("case_id=") ? {answers:["A","B","C"].map(id => ({model_id:id,output:"Answer "+id})),comparisons:[]} :
       {items:[{id:"1",input:"First"},{id:"2",input:"Second"}],total:2,case_count:50,full_access:false,topics:[],sample_count:2}
     ))));
-    page(<FindAI />, "/find");
+    page(<PlatformLeaderboards />, "/leaderboards");
     await user.click(await screen.findByRole("button", {name:/^Questions/}));
     await user.click(await screen.findByRole("button", {name:"Answers and judging"}));
     await user.click(await screen.findByText("Compare answers (3)"));
@@ -1020,7 +1028,6 @@ describe("benchmark evidence navigation", () => {
   });
 
   it.each([
-    ["Find AI", <FindAI />, "/find"],
     ["Leaderboards", <PlatformLeaderboards />, "/leaderboards"],
   ])("keeps the rest of %s when one card's examples cannot be shown", async (_, children, route) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
