@@ -54,6 +54,10 @@
     "research": "དྲི་བ་དང་ཞིབ་འཇུག",
     "ocr": "ཡི་གེ་ངོས་འཛིན།",
     "transcription": "ཡིག་འབེབས།",
+    "textCorrection": "ཡི་གེ་ཞུ་དག",
+    "summarization": "གནད་བསྡུས།",
+    "search": "འཚོལ་ཞིབ།",
+    "segmentation": "ཡི་གེ་དུམ་གཅོད།",
     "other": "ལས་འགན་གཞན།"
   },
   "cases": {
@@ -169,8 +173,8 @@
     "comparisonProgress": "བསྡུར་ཞིབ་ {{completed, number}}/{{total, number}}",
     "votesNeeded_one": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
     "votingRequirement": "འདེམས་ཞུའི་དགོས་ཆ།",
-    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།",
-    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།"
+    "votesNeeded_other": "གཞི་རིམ་རེར་འདེམས་ཞུ་ {{count}} དགོས། འདེམས་ཞུ་ཉུང་ཤོས་ཐོབ་པའི་གཞི་རིམ་ལ་ {{least}} ཡོད།",
+    "notEvaluatedYet": "ད་དུང་དཔྱད་ཞིབ་བྱས་མེད།"
   },
   "ranking": {
     "topPerforming": "འགྲུབ་འབྲས་ལེགས་ཤོས།",

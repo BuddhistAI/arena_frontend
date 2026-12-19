@@ -194,7 +194,8 @@
     "fundingAndKeys": "资金与服务商密钥",
     "account": "账号",
     "yourAccount": "你的账号",
-    "signIn": "登录以参与贡献"
+    "signIn": "登录以参与贡献",
+    "taskAndTagNames": "任务与标签名称"
   },
   "share": {
     "share": "分享",

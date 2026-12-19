@@ -547,5 +547,26 @@
       "fileHint": "每题可选的列或键：<code>text_reference</code>、<code>topic</code>、<code>question_type</code>、<code>difficulty</code>、<code>marks</code>。"
     }
   },
-  "terms": {}
+  "terms": {
+    "nameIn": "{{language}}名称",
+    "otherLanguages": "其他语言的名称",
+    "otherLanguagesHint": "可选。使用这些语言界面的人会看到这些名称。任何熟悉该语言的人以后都可以补充。",
+    "added_one": "（已添加 {{count}}/{{total}}）",
+    "added_other": "（已添加 {{count}}/{{total}}）",
+    "converted": "已根据{{language}}自动填写，请检查。",
+    "similarTasks": "已有相似的任务：",
+    "useTask": "使用“{{task}}”",
+    "addNames_one": "补充另外 {{count}} 种语言的名称",
+    "addNames_other": "补充另外 {{count}} 种语言的名称",
+    "editNames": "编辑名称",
+    "newTags": "你的新标签",
+    "newTagsHint": "可选：为使用其他语言界面的人填写每个标签在这些语言中的名称。",
+    "tagIn": "“{{tag}}”的{{language}}名称",
+    "addTagNames": "补充“{{tag}}”的其他语言名称",
+    "save": "保存名称",
+    "saving": "正在保存…",
+    "saved": "名称已保存。",
+    "needOne": "请至少保留一种语言的名称。",
+    "failed": "名称未能保存，请重试。"
+  }
 }

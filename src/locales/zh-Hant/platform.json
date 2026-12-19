@@ -54,6 +54,10 @@
     "research": "問題與研究",
     "ocr": "文字辨識",
     "transcription": "轉寫",
+    "textCorrection": "文字校對",
+    "summarization": "摘要",
+    "search": "搜尋與檢索",
+    "segmentation": "文字分段",
     "other": "其他任務"
   },
   "cases": {
@@ -169,8 +173,8 @@
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比較",
     "votesNeeded_one": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
     "votingRequirement": "投票要求：",
-    "notEvaluatedYet": "尚未評估",
-    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。"
+    "votesNeeded_other": "每個模型需要 {{count}} 票。票數最少的模型有 {{least}} 票。",
+    "notEvaluatedYet": "尚未評估"
   },
   "ranking": {
     "topPerforming": "表現最佳",

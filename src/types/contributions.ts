@@ -1,4 +1,4 @@
-import type { EvaluationResultSummary, QuestionDetails, SourceDetails } from "./platform";
+import type { EvaluationResultSummary, QuestionDetails, SourceDetails, TermNames } from "./platform";
 
 export type EvaluationMethod = "human" | "ai" | "script";
 export type ParticipantAccess = "public" | "team";
@@ -42,6 +42,10 @@ export interface ManagedEvaluation
   > {
   /** The owner's public username; null when unknown. */
   publisher?: string | null;
+  /** The task's names, when the app has no translation of it. */
+  task_names?: TermNames | null;
+  /** Names of the tags that have any. */
+  tag_names?: Record<string, TermNames>;
   id: string;
   description: string | null;
   status: string;

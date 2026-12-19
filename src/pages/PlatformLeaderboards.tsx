@@ -1,3 +1,4 @@
+import { tagLabel } from "../components/platform/termNames";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -56,6 +57,7 @@ import {
   discoveryScopeFromParams,
   rememberLanguageChange,
   clearRememberedLanguages,
+  taskChoices,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -607,7 +609,7 @@ export default function PlatformLeaderboards() {
         }
       />
       <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
-      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined}>
+      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
           value={scope}
           options={options.data}
@@ -628,13 +630,13 @@ export default function PlatformLeaderboards() {
                 }
               >
                 <option value="">{t("platform.tasks.all")}</option>
-                {options.data?.tasks.map((option) => (
+                {taskChoices(options.data?.tasks, { inUseOnly: true }).map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 ))}
                 {task &&
-                  !options.data?.tasks.some((option) => option.id === task) && (
+                  !taskChoices(options.data?.tasks, { inUseOnly: true }).some((option) => option.id === task) && (
                     <option value={task}>{taskLabel(task)}</option>
                   )}
               </select>
@@ -815,7 +817,7 @@ export default function PlatformLeaderboards() {
                   </div>
                   {selected.tags.map((tag) => (
                     <span className={s.pill} key={tag}>
-                      {tag}
+                      {tagLabel(tag, selected.tag_names?.[tag])}
                     </span>
                   ))}
                 </div>

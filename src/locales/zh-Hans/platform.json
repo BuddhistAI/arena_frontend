@@ -54,6 +54,10 @@
     "research": "问题与研究",
     "ocr": "文字识别",
     "transcription": "转写",
+    "textCorrection": "文本校对",
+    "summarization": "摘要",
+    "search": "搜索与检索",
+    "segmentation": "文本分段",
     "other": "其他任务"
   },
   "cases": {
@@ -169,8 +173,8 @@
     "comparisonProgress": "{{completed, number}}/{{total, number}} 次比较",
     "votesNeeded_one": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
     "votingRequirement": "投票要求：",
-    "notEvaluatedYet": "尚未评估",
-    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。"
+    "votesNeeded_other": "每个模型需要 {{count}} 票。票数最少的模型有 {{least}} 票。",
+    "notEvaluatedYet": "尚未评估"
   },
   "ranking": {
     "topPerforming": "表现最佳",

@@ -1,3 +1,4 @@
+import { tagLabel } from "../components/platform/termNames";
 import { caseCount } from "../components/platform/platformUtils";
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -44,6 +45,7 @@ import {
   discoveryScopeFromParams,
   rememberLanguageChange,
   clearRememberedLanguages,
+  taskChoices,
   taskLabel,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
@@ -149,7 +151,7 @@ function EvaluationCard({
     >
       <h2 lang={scriptLang(evaluation.name)} className="break-words text-xl font-semibold leading-snug">{evaluation.name}</h2>
       <div className={`${s.muted} mt-2 flex flex-wrap items-center gap-x-3 gap-y-1`}>
-        <span>{taskLabel(evaluation.task)}</span>
+        <span>{taskLabel(evaluation.task, evaluation.task_names)}</span>
         {(evaluation.input_language || evaluation.output_language) && <span>{languageSummary(evaluation)}</span>}
         {evaluation.status === "published" && (
           <span className={s.pill}>
@@ -172,7 +174,7 @@ function EvaluationCard({
         <div className="mt-3 flex flex-wrap gap-1.5">
           {evaluation.tags.map((tag) => (
             <span className={s.pill} key={tag}>
-              {tag}
+              {tagLabel(tag, evaluation.tag_names?.[tag])}
             </span>
           ))}
         </div>
@@ -303,7 +305,7 @@ export default function EvaluateAI() {
         value={method}
         onChange={(next) => updateParam("method", next)}
       />
-      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query}>
+      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined} query={query}>
         <div className="mb-4 flex flex-wrap gap-3">
           <div className="relative min-w-0 basis-full sm:flex-1">
             <Search
@@ -327,7 +329,7 @@ export default function EvaluateAI() {
             onChange={(event) => updateParam("task", event.target.value)}
           >
             <option value="">{t("platform.tasks.all")}</option>
-            {options.data?.tasks.map((option) => (
+            {taskChoices(options.data?.tasks, { inUseOnly: true }).map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
               </option>

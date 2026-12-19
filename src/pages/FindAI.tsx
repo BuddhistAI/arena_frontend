@@ -1,3 +1,4 @@
+import { tagLabel } from "../components/platform/termNames";
 import { useDeferredValue } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -42,6 +43,7 @@ import {
   discoveryScopeFromParams,
   rememberLanguageChange,
   clearRememberedLanguages,
+  taskChoices,
   taskLabel,
   withoutCostNote,
 } from "../components/platform/platformUtils";
@@ -114,7 +116,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
           {evaluation.name}
         </h2>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
-          <span>{taskLabel(evaluation.task)}</span>
+          <span>{taskLabel(evaluation.task, evaluation.task_names)}</span>
           <span className="inline-flex items-center gap-1.5">
             <MethodIcon method={method} size={15} />
             {methodLabel(method)}
@@ -182,7 +184,7 @@ function RankedTaskCard({ evaluation }: { evaluation: Evaluation }) {
               {t("platform.ranking.evaluationDetails")}
             </summary>
             {evaluation.tags.length > 0 && (
-              <p className="mt-2 break-words">{t("platform.ranking.contextTags", { tags: evaluation.tags.join(" · ") })}</p>
+              <p className="mt-2 break-words">{t("platform.ranking.contextTags", { tags: evaluation.tags.map((tag) => tagLabel(tag, evaluation.tag_names?.[tag])).join(" · ") })}</p>
             )}
             {recommendationNote && <p className="mt-2 max-w-3xl leading-relaxed">
               {method === "script"
@@ -242,7 +244,7 @@ export default function FindAI() {
       <PageHeading
         title={t("platform.find.title")}
       />
-      <ResultsFilters scope={scope} task={task ? options.data?.tasks.find(item => item.id === task)?.label ?? taskLabel(task) : undefined} query={query} method={method ? methodLabel(methodFrom(method)) : undefined}>
+      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined} query={query} method={method ? methodLabel(methodFrom(method)) : undefined}>
         <ScopeFilters
           value={scope}
           options={options.data}
@@ -260,13 +262,13 @@ export default function FindAI() {
                 onChange={(event) => updateParam("task", event.target.value)}
               >
                 <option value="">{t("platform.tasks.all")}</option>
-                {options.data?.tasks.map((option) => (
+                {taskChoices(options.data?.tasks, { inUseOnly: true }).map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 ))}
                 {task &&
-                  !options.data?.tasks.some((option) => option.id === task) && (
+                  !taskChoices(options.data?.tasks, { inUseOnly: true }).some((option) => option.id === task) && (
                     <option value={task}>{taskLabel(task)}</option>
                   )}
               </select>

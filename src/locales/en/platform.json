@@ -54,6 +54,10 @@
     "research": "Questions & research",
     "ocr": "Text recognition",
     "transcription": "Transcription",
+    "textCorrection": "Text correction",
+    "summarization": "Summarization",
+    "search": "Search & retrieval",
+    "segmentation": "Text segmentation",
     "other": "Other tasks"
   },
   "cases": {
@@ -169,8 +173,8 @@
     "comparisonProgress": "{{completed, number}}/{{total, number}} comparisons",
     "votesNeeded_one": "Each model needs {{count}} vote. The least reviewed model has {{least}}.",
     "votingRequirement": "Voting requirement.",
-    "notEvaluatedYet": "Not evaluated yet",
-    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}."
+    "votesNeeded_other": "Each model needs {{count}} votes. The least reviewed model has {{least}}.",
+    "notEvaluatedYet": "Not evaluated yet"
   },
   "ranking": {
     "topPerforming": "Top performing",

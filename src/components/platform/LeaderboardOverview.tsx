@@ -1,3 +1,4 @@
+import { tagLabel } from "./termNames";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -37,7 +38,7 @@ function rankingContext(evaluation: Evaluation) {
   const languages = evaluation.input_language || evaluation.output_language
     ? languageSummary(evaluation)
     : null;
-  return [languages, ...evaluation.tags].filter(Boolean).join(" · ");
+  return [languages, ...evaluation.tags.map((tag) => tagLabel(tag, evaluation.tag_names?.[tag]))].filter(Boolean).join(" · ");
 }
 
 function RankingHeader({

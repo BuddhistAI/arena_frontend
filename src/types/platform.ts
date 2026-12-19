@@ -19,9 +19,48 @@ export interface EvaluationResultSummary {
   total_count: number | null;
 }
 
+/** A task's or tag's name in each UI language, by language code
+ * (en, bo, zh-Hans, zh-Hant). Any of them may be missing. */
+export type TermNames = Partial<Record<string, string>>;
+
+export type TermKind = "task" | "tag";
+
+/** A task or tag's names and whether the viewer may change them. */
+export interface TermInfo {
+  names: TermNames;
+  can_edit: boolean;
+}
+
+/** A task or tag just added, or the existing one its name belongs to. */
+export interface Term extends TermInfo {
+  kind: TermKind;
+  key: string;
+  existing: boolean;
+}
+
+/** One task or tag in the admins' list of names. */
+export interface TermOverviewItem {
+  kind: TermKind;
+  key: string;
+  names: TermNames;
+  uses: number;
+  /** One of the tags Studio always offers. */
+  default: boolean;
+  /** UI languages it has no name in. */
+  missing: string[];
+}
+
 export interface PlatformOption {
   id: string;
+  /** English; tasks the app knows are shown by their translated names. */
   label: string;
+  /** Tasks only: one of the app's own tasks; absent from older servers. */
+  built_in?: boolean;
+  /** Tasks only: whether a visible evaluation has it; absent from older servers. */
+  in_use?: boolean;
+  /** Tasks the app has no translation of: their names. */
+  names?: TermNames;
+  can_edit?: boolean;
 }
 
 export interface LanguageOption {
@@ -33,6 +72,8 @@ export interface PlatformOptions {
   tasks: PlatformOption[];
   languages: LanguageOption[];
   tags: string[];
+  /** Each tag's names; absent from older servers. */
+  tag_terms?: Record<string, TermInfo>;
   methods: { id: EvaluationMethod; label: string }[];
 }
 
@@ -107,9 +148,13 @@ export interface Evaluation {
   /** The owner's public username; absent from older servers. */
   publisher?: string | null;
   task: string;
+  /** The task's names, when the app has no translation of it. */
+  task_names?: TermNames | null;
   input_language: string;
   output_language: string;
   tags: string[];
+  /** Names of the tags that have any. */
+  tag_names?: Record<string, TermNames>;
   methods: EvaluationMethod[];
   participant_access: "public" | "team";
   result_visibility: "public" | "team";

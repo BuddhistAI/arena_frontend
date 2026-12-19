@@ -1,3 +1,5 @@
+import { foldName, knownNames, tagLabel, termSearchText } from "./termNames";
+import type { TermNames } from "../../types/platform";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -231,6 +233,7 @@ export function ContextTagPicker({
   allowCustom = false,
   label,
   disabled = false,
+  names,
 }: {
   value: string[];
   options: string[];
@@ -238,6 +241,8 @@ export function ContextTagPicker({
   allowCustom?: boolean;
   label?: string;
   disabled?: boolean;
+  /** Names of tags not in the options yet, such as ones just added. */
+  names?: Record<string, TermNames>;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -246,19 +251,21 @@ export function ContextTagPicker({
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  // Shown and searched by their names in every UI language.
+  const namesOf = (tag: string) => names?.[tag] ?? knownNames("tag", tag);
+  const labelOf = (tag: string) => tagLabel(tag, namesOf(tag));
   const tags = [...new Set([...options, ...value])].sort((a, b) =>
-    a.localeCompare(b),
+    labelOf(a).localeCompare(labelOf(b)),
   );
-  const visible = tags.filter((tag) =>
-    tag.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-  );
-  const proposedTag = query.trim();
+  const wanted = foldName(query);
+  const visible = tags.filter((tag) => foldName(termSearchText(tag, namesOf(tag))).includes(wanted));
+  const proposedTag = query.replace(/\s+/g, " ").trim();
   const canAdd =
     allowCustom &&
     proposedTag.length > 0 &&
     proposedTag.length <= 80 &&
-    !tags.some(
-      (tag) => tag.toLocaleLowerCase() === proposedTag.toLocaleLowerCase(),
+    !tags.some((tag) =>
+      [tag, ...Object.values(namesOf(tag) ?? {})].some((name) => foldName(name ?? "") === wanted),
     );
 
   useEffect(() => {
@@ -373,7 +380,7 @@ export function ContextTagPicker({
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${selected ? "border-primary-500 bg-primary-50 text-primary-700 dark:border-primary-400 dark:bg-primary-900/50 dark:text-primary-300" : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"}`}
                 >
                   {selected && <Check size={14} aria-hidden="true" />}
-                  {tag}
+                  {labelOf(tag)}
                 </button>
               );
             })}
@@ -427,10 +434,10 @@ export function ContextTagPicker({
               key={tag}
               disabled={disabled}
               onClick={() => toggle(tag)}
-              aria-label={t("platform.filters.removeTag", { tag })}
+              aria-label={t("platform.filters.removeTag", { tag: labelOf(tag) })}
               className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-primary-900/50 dark:text-primary-300"
             >
-              <span className="truncate">{tag}</span>
+              <span className="truncate">{labelOf(tag)}</span>
               <X size={12} className="shrink-0" aria-hidden="true" />
             </button>
           ))}
@@ -458,7 +465,7 @@ export function ResultsFilters({
     query && t("platform.filters.quoted", { query }), task, method,
     scope.input_language && platformLanguageName(scope.input_language),
     scope.output_language && (scope.output_language === "same" ? t("platform.languages.sameAsInput") : platformLanguageName(scope.output_language)),
-    ...scope.tags,
+    ...scope.tags.map((tag) => tagLabel(tag)),
   ].filter(Boolean);
   function done() {
     setOpen(false);

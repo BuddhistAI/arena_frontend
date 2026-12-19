@@ -84,7 +84,8 @@
     "required": "管理功能需要工作人员权限。",
     "sections": "管理版块",
     "users": "用户与权限",
-    "funding": "资金与密钥"
+    "funding": "资金与密钥",
+    "names": "任务与标签名称"
   },
   "personal": {
     "defaultProfileName": "我的 Claude",
@@ -448,5 +449,21 @@
       "couldNotStart": "无法启动语音识别。请重试。"
     }
   },
-  "terms": {}
+  "terms": {
+    "title": "任务与标签名称",
+    "intro": "每个任务和语境标签在英文、藏文和中文中显示的名称。评估仍使用同一个任务或标签，只有显示的名称会改变。",
+    "search": "搜索名称",
+    "onlyMissing": "仅显示缺少名称的",
+    "loading": "正在加载名称…",
+    "failed": "无法加载名称。",
+    "allNamed": "所有任务和标签在每种语言中都有名称。",
+    "none": "没有匹配的任务或标签。",
+    "task": "任务",
+    "tag": "标签",
+    "uses_one": "{{count}} 个评估在使用",
+    "uses_other": "{{count}} 个评估在使用",
+    "missing": "缺少{{languages}}名称",
+    "addNames": "补充名称",
+    "editNames": "编辑名称"
+  }
 }

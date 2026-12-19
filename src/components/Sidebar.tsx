@@ -122,6 +122,7 @@ export default function Sidebar({ isOpen = true, onToggle, isMobileMenuOpen = fa
           <nav aria-label={t("sidebar.administration")} className="mt-1 space-y-1 pl-2">
             <Link className={linkClass(false)} to="/studio?action=users" onClick={onCloseMobileMenu}>{t("sidebar.usersAndAccess")}</Link>
             <Link className={linkClass(false)} to="/studio?action=funding" onClick={onCloseMobileMenu}>{t("sidebar.fundingAndKeys")}</Link>
+            <Link className={linkClass(false)} to="/studio?action=names" onClick={onCloseMobileMenu}>{t("sidebar.taskAndTagNames")}</Link>
           </nav>
         </details>}
       </div>

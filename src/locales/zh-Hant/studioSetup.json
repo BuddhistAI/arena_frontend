@@ -547,5 +547,26 @@
       "fileHint": "每題可選的欄或鍵：<code>text_reference</code>、<code>topic</code>、<code>question_type</code>、<code>difficulty</code>、<code>marks</code>。"
     }
   },
-  "terms": {}
+  "terms": {
+    "nameIn": "{{language}}名稱",
+    "otherLanguages": "其他語言的名稱",
+    "otherLanguagesHint": "選填。使用這些語言介面的人會看到這些名稱。任何熟悉該語言的人之後都可以補充。",
+    "added_one": "（已新增 {{count}}/{{total}}）",
+    "added_other": "（已新增 {{count}}/{{total}}）",
+    "converted": "已根據{{language}}自動填寫，請檢查。",
+    "similarTasks": "已有相似的任務：",
+    "useTask": "使用「{{task}}」",
+    "addNames_one": "補充另外 {{count}} 種語言的名稱",
+    "addNames_other": "補充另外 {{count}} 種語言的名稱",
+    "editNames": "編輯名稱",
+    "newTags": "你的新標籤",
+    "newTagsHint": "選填：為使用其他語言介面的人填寫每個標籤在這些語言中的名稱。",
+    "tagIn": "「{{tag}}」的{{language}}名稱",
+    "addTagNames": "補充「{{tag}}」的其他語言名稱",
+    "save": "儲存名稱",
+    "saving": "正在儲存…",
+    "saved": "名稱已儲存。",
+    "needOne": "請至少保留一種語言的名稱。",
+    "failed": "名稱未能儲存，請重試。"
+  }
 }

@@ -6,8 +6,11 @@ import type {
   EvaluationMethod,
   EvaluationResultSummary,
   LanguageOption,
+  PlatformOption,
   ScopeSelection,
+  TermNames,
 } from "../../types/platform";
+import { knownNames, termName } from "./termNames";
 
 type ResultSortable = {
   id: string;
@@ -256,21 +259,42 @@ export function formatCost(value: number | null | undefined): string {
   }).format(value);
 }
 
-export function taskLabel(task: string): string {
-  const names: Record<string, string> = {
-    translation: "translation",
-    question_answer: "questionAnswer",
-    qa: "questionAnswer",
-    research: "research",
-    ocr: "ocr",
-    transcription: "transcription",
-    other: "other",
-  };
-  // An unknown task id is shown as it is, only made readable.
-  return (
-    (names[task] ? i18n.t(`platform.tasks.${names[task]}`) : undefined) ??
-    task.replace(/[_-]/g, " ").replace(/^\w/, (first) => first.toUpperCase())
-  );
+// Task id → its name's key under platform.tasks.
+const TASK_NAMES: Record<string, string> = {
+  translation: "translation",
+  question_answer: "questionAnswer",
+  qa: "questionAnswer",
+  research: "research",
+  ocr: "ocr",
+  transcription: "transcription",
+  text_correction: "textCorrection",
+  summarization: "summarization",
+  search: "search",
+  segmentation: "segmentation",
+  other: "other",
+};
+
+/** Whether the app itself has names for this task. */
+export const isBuiltInTask = (task: string) => task in TASK_NAMES;
+
+/** A task's name in the UI language. Other tasks use their own names
+ * (``names``, else those the options gave), else ``names`` as given text,
+ * else their id made readable. */
+export function taskLabel(task: string, names?: TermNames | string | null): string {
+  if (TASK_NAMES[task]) return i18n.t(`platform.tasks.${TASK_NAMES[task]}`);
+  const readable = task.replace(/[_-]/g, " ").replace(/^\w/, (first) => first.toUpperCase());
+  if (typeof names === "string") return termName(knownNames("task", task), names || readable);
+  return termName(names ?? knownNames("task", task), readable);
+}
+
+/** Tasks to choose from, by name in the UI language. ``inUseOnly`` keeps
+ * those some evaluation has, for filters (an older server says nothing, so
+ * all of its tasks are kept). */
+export function taskChoices(tasks: PlatformOption[] | undefined, { inUseOnly = false } = {}) {
+  return (tasks ?? [])
+    .filter((task) => !inUseOnly || task.in_use !== false)
+    .map((task) => ({ ...task, label: taskLabel(task.id, task.names ?? task.label) }))
+    .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
 }
 
 /** Guard spreadsheet formulas in user-controlled model, skill, and task names. */

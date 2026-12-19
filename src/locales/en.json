@@ -194,7 +194,8 @@
     "fundingAndKeys": "Funding and provider keys",
     "account": "Account",
     "yourAccount": "Your account",
-    "signIn": "Sign in to contribute"
+    "signIn": "Sign in to contribute",
+    "taskAndTagNames": "Task and tag names"
   },
   "share": {
     "share": "Share",

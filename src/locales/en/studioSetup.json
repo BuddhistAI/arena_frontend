@@ -547,5 +547,26 @@
       "fileHint": "Optional per-question columns or keys: <code>text_reference</code>, <code>topic</code>, <code>question_type</code>, <code>difficulty</code>, <code>marks</code>."
     }
   },
-  "terms": {}
+  "terms": {
+    "nameIn": "Name in {{language}}",
+    "otherLanguages": "Names in other languages",
+    "otherLanguagesHint": "Optional. People who use the app in these languages see these names. Anyone fluent can add them later.",
+    "added_one": "({{count}} of {{total}} added)",
+    "added_other": "({{count}} of {{total}} added)",
+    "converted": "Filled in from {{language}}. Please check it.",
+    "similarTasks": "Similar tasks already exist:",
+    "useTask": "Use “{{task}}”",
+    "addNames_one": "Add the name in {{count}} more language",
+    "addNames_other": "Add the name in {{count}} more languages",
+    "editNames": "Edit names",
+    "newTags": "Your new tags",
+    "newTagsHint": "Optional: each tag's name in the other languages, for people who use the app in them.",
+    "tagIn": "“{{tag}}” in {{language}}",
+    "addTagNames": "Add names for “{{tag}}” in other languages",
+    "save": "Save names",
+    "saving": "Saving…",
+    "saved": "Names saved.",
+    "needOne": "Keep the name in at least one language.",
+    "failed": "The names could not be saved. Try again."
+  }
 }

@@ -194,7 +194,8 @@
     "fundingAndKeys": "資金與供應商金鑰",
     "account": "帳號",
     "yourAccount": "你的帳號",
-    "signIn": "登入以參與貢獻"
+    "signIn": "登入以參與貢獻",
+    "taskAndTagNames": "任務與標籤名稱"
   },
   "share": {
     "share": "分享",

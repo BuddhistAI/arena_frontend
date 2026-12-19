@@ -84,7 +84,8 @@
     "required": "Administration requires staff access.",
     "sections": "Admin sections",
     "users": "Users and access",
-    "funding": "Funding and keys"
+    "funding": "Funding and keys",
+    "names": "Task and tag names"
   },
   "personal": {
     "defaultProfileName": "My Claude",
@@ -448,5 +449,21 @@
       "couldNotStart": "Speech recognition could not start. Try again."
     }
   },
-  "terms": {}
+  "terms": {
+    "title": "Task and tag names",
+    "intro": "Names people see for each task and context tag in English, Tibetan and Chinese. Evaluations keep using the same task or tag; only the name shown changes.",
+    "search": "Search names",
+    "onlyMissing": "Only those missing a name",
+    "loading": "Loading names…",
+    "failed": "Could not load the names.",
+    "allNamed": "Every task and tag has a name in every language.",
+    "none": "No tasks or tags match.",
+    "task": "Task",
+    "tag": "Tag",
+    "uses_one": "Used by {{count}} evaluation",
+    "uses_other": "Used by {{count}} evaluations",
+    "missing": "No name in {{languages}}",
+    "addNames": "Add names",
+    "editNames": "Edit names"
+  }
 }

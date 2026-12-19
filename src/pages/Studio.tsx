@@ -2,6 +2,7 @@ import PersonalStudio from "../components/studio/PersonalStudio";
 import { caseCount, caseLabel } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
+import {TermNamesAdmin} from "../components/studio/TermNamesAdmin";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -185,7 +186,7 @@ function StudioOverview() {
                       </span>
                     </div>
                     <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                      {taskLabel(evaluation.task)} ·{" "}
+                      {taskLabel(evaluation.task, evaluation.task_names)} ·{" "}
                       {languageSummary(evaluation)}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
@@ -425,7 +426,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               title={`${evaluation.name}${(evaluation.revision || 1) > 1 ? ` · v${evaluation.revision}` : ""}`}
               description={
                 evaluation.description ||
-                `${taskLabel(evaluation.task)} · ${languageSummary(evaluation)}`
+                `${taskLabel(evaluation.task, evaluation.task_names)} · ${languageSummary(evaluation)}`
               }
               action={
                 evaluation.can_manage && setupDirty ? (
@@ -635,7 +636,7 @@ export default function Studio() {
   const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
-  const administration = action === "funding" || action === "users";
+  const administration = action === "funding" || action === "users" || action === "names";
   const scopedAction = Boolean(
     evaluationId || action === "personal" || action === "wallet" || administration || action === "create" || action === "contribute",
   );
@@ -662,12 +663,13 @@ export default function Studio() {
       ) : action === "wallet" || administration ? (
         <><BackToStudio/><PageHeading title={action === "wallet"?t("studio.wallet.title"):t("studio.admin.title")}/>
         {administration && (
-          <nav aria-label={t("studio.admin.sections")} className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
+          <nav aria-label={t("studio.admin.sections")} className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
             <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.users")}</Link>
             <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.funding")}</Link>
+            <Link to="/studio?action=names" aria-current={action === "names" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.names")}</Link>
           </nav>
         )}
-        {action === "users" ? <UserAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
+        {action === "users" ? <UserAdmin/> : action === "names" ? <TermNamesAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}
