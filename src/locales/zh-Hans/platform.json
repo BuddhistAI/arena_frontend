@@ -235,7 +235,6 @@
     "noneTitle": "暂无排名",
     "noneDescription": "评测获得足够的投票或评分后，会在这里显示模型排名。去看看仍在收集结果的评测吧。",
     "subtitle": "选择一项任务，看看哪个 AI 做得最好。",
-    "tasksLabel": "任务",
     "moreFilters": "更多筛选",
     "filtersOn_one": "已启用 {{count}} 个筛选",
     "filtersOn_other": "已启用 {{count}} 个筛选",
@@ -254,7 +253,10 @@
     },
     "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "已比较 {{count, number}} 个 AI",
-    "compared_other": "已比较 {{count, number}} 个 AI"
+    "compared_other": "已比较 {{count, number}} 个 AI",
+    "taskLabel": "任务",
+    "showingTask_one": "显示 {{task}} 的 {{count, number}} 个排名",
+    "showingTask_other": "显示 {{task}} 的 {{count, number}} 个排名"
   },
   "evaluate": {
     "closed": "评估已关闭",

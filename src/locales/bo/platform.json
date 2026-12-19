@@ -235,7 +235,6 @@
     "noneTitle": "ད་དུང་གོ་རིམ་མེད།",
     "noneDescription": "བརྟག་དཔྱད་ཅིག་ལ་དཔེ་གཞི་རྣམས་གོ་རིམ་སྒྲིག་པར་འདེམས་ཞུའམ་སྐར་མ་འདང་ངེས་ཐོབ་རྗེས་འདིར་མངོན། ད་དུང་འགྲུབ་འབྲས་བསྡུ་བཞིན་པའི་བརྟག་དཔྱད་ལ་ལྟོས།",
     "subtitle": "ལས་འགན་ཞིག་བདམས་ནས་རིག་ནུས་གང་ལེགས་ཤོས་ཡིན་པ་ལྟོས།",
-    "tasksLabel": "ལས་འགན།",
     "moreFilters": "འཚག་མ་གཞན།",
     "filtersOn_one": "འཚག་མ་ {{count}} སྤྱོད་བཞིན།",
     "filtersOn_other": "འཚག་མ་ {{count}} སྤྱོད་བཞིན།",
@@ -254,7 +253,10 @@
     },
     "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "རིག་ནུས་ {{count, number}} བསྡུར་ཡོད།",
-    "compared_other": "རིག་ནུས་ {{count, number}} བསྡུར་ཡོད།"
+    "compared_other": "རིག་ནུས་ {{count, number}} བསྡུར་ཡོད།",
+    "taskLabel": "ལས་འགན།",
+    "showingTask_one": "{{task}} ཡི་གོ་རིམ་ {{count, number}} སྟོན།",
+    "showingTask_other": "{{task}} ཡི་གོ་རིམ་ {{count, number}} སྟོན།"
   },
   "evaluate": {
     "closed": "དཔྱད་ཞིབ་སྒོ་བརྒྱབ་ཟིན།",

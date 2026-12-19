@@ -403,7 +403,7 @@ export default function EvaluateAI() {
         )}
         {hasFilters && (
           <p className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">
-            {task && !evaluations.loading && (
+            {task && !evaluations.loading && evaluations.total > 0 && (
               <span>{t("platform.evaluate.showingTask", {
                 count: evaluations.total,
                 task: tasks.find((option) => option.id === task)?.label ?? taskLabel(task),

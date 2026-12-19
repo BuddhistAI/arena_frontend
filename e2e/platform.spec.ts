@@ -112,22 +112,21 @@ test("public discovery remains usable without authentication", async ({ page }) 
 
 test("Find the best AI filters ranked results by task and preserves the selection", async ({ page }) => {
   await page.goto("/find?input_language=en");
-  const tasks = page.getByRole("group", { name: "Tasks" });
-  const task = tasks.getByRole("button", { name: "Translation", exact: true });
-  await expect(tasks.getByRole("button", { name: "All tasks" })).toHaveAttribute("aria-pressed", "true");
+  const task = page.getByRole("combobox", { name: "Task", exact: true });
+  await expect(task).toHaveValue("");
   const filtered = page.waitForRequest(request => {
     const url = new URL(request.url());
     return url.pathname.endsWith("/platform/discovery") &&
       url.searchParams.get("task") === "translation" &&
       url.searchParams.get("input_language") === "en";
   });
-  await task.click();
+  await task.selectOption("translation");
   await filtered;
   await page.reload();
-  await expect(task).toHaveAttribute("aria-pressed", "true");
+  await expect(task).toHaveValue("translation");
   await expect(page.getByRole("link", { name: "Create an evaluation" })).toHaveAttribute("href", /task=translation/);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(task).toHaveAttribute("aria-pressed", "false");
+  await expect(task).toHaveValue("");
   await expect(page).toHaveURL(/\/find$/);
 });
 
