@@ -33,7 +33,6 @@
     "logout": "退出登录",
     "documentation": "文档",
     "docs": "文档",
-    "createChallenge": "创建挑战",
     "arenaChallenges": "竞技场挑战"
   },
   "leaderboards": {
@@ -66,11 +65,8 @@
     "noChallenges": "目前暂无可用的挑战。",
     "downloadDataset": "下载数据集",
     "downloadDatasetTitle": "运行推理并提交所需的一切：输入、提交示例、README 以及所有图片或音频（zip）",
-    "createNew": "创建新挑战",
-    "description": "描述",
     "startDate": "开始日期",
     "endDate": "结束日期",
-    "status": "状态",
     "participants": "参与者",
     "submissions": "提交",
     "metrics": "指标",
@@ -136,8 +132,7 @@
     "selectOption": "请选择一个选项",
     "uploadFile": "上传文件",
     "dragDropFile": "将文件拖放到此处，或点击浏览",
-    "fileSelected": "已选择文件：{{filename}}",
-    "removeFile": "移除文件"
+    "fileSelected": "已选择文件：{{filename}}"
   },
   "messages": {
     "success": "完成。",
@@ -350,7 +345,6 @@
     "emptyTitle_question_answer": "哪个模型回答得更好？",
     "emptyTitle_segmentation": "哪个模型分段得更好？",
     "loadingArenaChallenges": "正在加载竞技场挑战...",
-    "noArenaChallenges": "暂无竞技场挑战。",
     "noLiveArenaChallenges": "目前没有开放对战的竞技场挑战。",
     "arenaChallenge": "竞技场挑战",
     "questionAnswer": "问答",
@@ -384,7 +378,6 @@
     "tryAgain": "重试",
     "modelA": "模型 A",
     "modelB": "模型 B",
-    "servedBy": "由 {{provider}} 提供的 {{model}}",
     "votePrompt": "哪个翻译更好？",
     "votePrompt_question_answer": "哪个回答更好？",
     "votePrompt_segmentation": "哪个分段更好？",
@@ -422,8 +415,6 @@
       "failed": "失败",
       "skipped": "已跳过"
     },
-    "accessDenied": "拒绝访问",
-    "goHome": "返回首页",
     "assignedToYou": "已分配给你",
     "openToEveryone": "对所有人开放",
     "presetHint": "此竞技场挑战使用预设问题。点击“下一个问题”即可获取一个问题及两个匿名回答。",
@@ -511,118 +502,34 @@
     }
   },
   "arenaAdmin": {
-    "title": "竞技场挑战",
-    "subtitle": "零样本竞技场的翻译和问答任务，每项使用一个语言对和一个竞技场提示词。",
-    "accessDeniedDesc": "你需要管理员权限才能管理竞技场挑战。",
-    "createTitle": "创建竞技场挑战",
-    "name": "名称",
-    "namePlaceholder": "例如 藏语译英语",
-    "type": "类型",
-    "types": {
-      "translation": "翻译",
-      "question_answer": "问答"
-    },
-    "typeHint": "翻译：用户输入文本，模型进行翻译。问答：用户输入问题，模型进行回答。",
-    "sourceLanguage": "源语言",
-    "sourceLanguage_question_answer": "提问语言",
-    "targetLanguage": "目标语言",
-    "targetLanguage_question_answer": "回答语言",
-    "prompt": "竞技场提示词",
     "promptSources": {
       "write": "编写提示词",
       "skill": "从 GitHub 导入技能"
     },
-    "promptPlaceholder": "两个模型都会收到的系统消息指令，例如：将藏语文本翻译成英语。只输出译文。",
-    "promptPlaceholder_question_answer": "两个模型都会收到的系统消息指令，例如：用藏语回答用户关于藏传佛教的问题。要准确、简洁。",
-    "promptHint": "类型、提示词和语言在创建后均无法更改。如需更改，请关闭此竞技场挑战并新建一个，或在其尚无对战时将其删除。",
     "startingModels": "初始竞技场模型",
     "startingModelsHint": "请从列表中至少选择 {{count}} 个。它们将组成此竞技场挑战的竞技场模型池，使对战可以立即开始；之后你仍可添加或移除竞技场模型。",
     "startingModelsChosen": "已选的初始模型",
     "selectModel": "选择",
     "selectedModel": "已选择",
     "unselectModel": "取消选择 {{name}}",
-    "create": "创建（立即上线）",
-    "creating": "正在创建...",
-    "listTitle": "所有竞技场挑战",
-    "loadFailed": "无法加载竞技场挑战。",
-    "languagesFailed": "无法加载语言列表。",
-    "createdAt": "创建于 {{time}}",
-    "closedAt": "关闭于 {{time}}",
     "showPrompt": "显示提示词",
     "hidePrompt": "隐藏提示词",
-    "showPool": "竞技场模型池",
     "hidePool": "隐藏竞技场模型池",
     "showQuestions_one": "问题（{{count}}）",
     "showQuestions_other": "问题（{{count}}）",
     "hideQuestions": "隐藏问题",
-    "rename": "重命名",
-    "saveName": "保存名称",
-    "close": "关闭",
-    "closeConfirm": "关闭“{{name}}”？它将不再接受新的对战，且此操作无法撤销。其竞技场排行榜仍会保持可见。",
-    "delete": "删除",
-    "deleteConfirm": "删除“{{name}}”？此操作无法撤销。已有对战的竞技场挑战无法删除，请改为关闭。",
     "tryPrompt": {
-      "title": "试用提示词",
-      "hint": "在创建竞技场挑战之前，用示例文本在任意模型上运行上方的提示词。不会保存任何内容，也不会影响评分，但模型的推理服务商会对此次调用计费。",
       "model": "模型",
       "searchModel": "按名称、ID 或服务商搜索模型",
-      "clearModel": "清除所选模型",
-      "loadingModels": "正在加载模型...",
-      "text": "示例文本",
-      "textPlaceholder": "源语言文本，与用户输入的形式一致",
-      "run": "试用提示词",
-      "running": "正在等待模型（最多 2 分钟）...",
-      "output": "输出",
-      "tokens": "提示 {{prompt}} + 补全 {{completion}} 个 token",
-      "cost": "${{cost}}",
-      "promptChanged": "自本次运行以来，提示词已被更改。"
+      "clearModel": "清除所选模型"
     },
-    "uploadQuestions": "上传问题",
-    "viewQuestions": "问题",
-    "description": "描述（可选）",
-    "descriptionPlaceholder": "例如：空性、缘起与二谛。",
-    "descriptionHint": "显示在人工评估中此竞技场卡片上的一句简短说明，可随时修改。",
-    "saveDescription": "保存描述",
-    "editDescription": "编辑描述",
-    "addDescription": "添加描述",
     "skill": {
-      "link": "GitHub 上的技能链接",
-      "linkHint": "技能的文件夹（…/tree/main/skills/my-skill）或其 SKILL.md。其 SKILL.md 和参考文件将组成竞技场提示词，并按分支当前指向的 commit 读取：之后对仓库的更改不会影响此竞技场挑战。",
-      "import": "导入",
-      "importing": "正在导入...",
-      "previewTitle": "已导入的技能",
-      "pinned": "{{ref}}，commit {{sha}}",
-      "defaultBranch": "默认分支",
-      "license": "许可证：{{license}}",
-      "files": "文件",
       "roles": {
         "instructions": "提示词",
         "reference": "已加入提示词",
         "script": "脚本",
         "skipped": "已跳过"
-      },
-      "scriptsNotRun_one": "此技能包含 {{count}} 个脚本。它会随竞技场挑战一起保存，但暂不运行：模型只会收到提示词。",
-      "scriptsNotRun_other": "此技能包含 {{count}} 个脚本。它们会随竞技场挑战一起保存，但暂不运行：模型只会收到提示词。",
-      "showPrompt": "显示生成的提示词（{{count}} 个字符）",
-      "hidePrompt": "隐藏提示词",
-      "importedFrom": "导入自"
-    },
-    "pages": {
-      "list": "所有竞技场挑战",
-      "new": "新建竞技场挑战",
-      "tryPrompt": "试用提示词"
-    },
-    "newSubtitle": "创建后立即上线。类型、语言和提示词之后无法更改。",
-    "tryPromptSubtitle": "编写提示词或导入技能，然后用示例文本在任意模型上运行。不会保存任何内容。",
-    "tryThisPrompt": "先试用此提示词",
-    "createWithThisPrompt": "用此提示词创建竞技场挑战",
-    "promptToggle": "提示词",
-    "card": {
-      "battles_one": "{{count}} 场对战",
-      "battles_other": "{{count}} 场对战",
-      "questions_one": "{{count}} 个预设问题",
-      "questions_other": "{{count}} 个预设问题",
-      "typedInput": "用户自行输入内容"
+      }
     },
     "sections": {
       "questions": {
@@ -632,8 +539,7 @@
       "evaluators": {
         "title": "竞技场评估员",
         "intro": "选择谁可以在此竞技场挑战中开始对战，并按用户名或电子邮箱指派竞技场评估员。"
-      },
-      "notFound": "未找到此竞技场挑战，它可能已被删除。"
+      }
     }
   },
   "submissionType": {
@@ -648,109 +554,24 @@
     "searchPlaceholder": "搜索名称、提交者或模型"
   },
   "arenaModelPool": {
-    "title": "竞技场模型池",
-    "subtitle": "此竞技场挑战中新对战所抽取的竞技场模型。",
-    "closedHint": "此竞技场挑战已关闭，其模型池无法再更改。",
-    "tooFew": "模型少于两个：添加更多模型之前，这里无法开始任何对战。",
-    "addModel": "添加模型",
-    "addModelTitle": "添加竞技场模型",
-    "addModelHint": "OpenRouter 及其他已配置推理服务商当前提供的文本模型，按从新到旧排列。不列出 OpenRouter 的免费版本。如有带日期的 ID，请优先选用。",
-    "backToPool": "返回模型池",
-    "searchPlaceholder": "按名称、ID 或服务商搜索",
-    "loadingOpenRouter": "正在加载模型...",
-    "loadingPool": "正在加载模型池...",
-    "noMatches": "没有与搜索匹配的模型。",
-    "released": "发布于 {{date}}",
-    "price": "每百万 token：输入 ${{prompt}} / 输出 ${{completion}}",
-    "priceVaries": "价格因请求而异",
-    "inPool": "已在池中",
-    "add": "添加",
-    "displayName": "显示名称",
-    "openRouterId": "竞技场模型 ID",
-    "added": "添加时间",
-    "actions": "操作",
-    "rename": "重命名",
-    "renameHint": "显示名称在所有竞技场挑战的模型池和竞技场排行榜中共用。",
-    "saveName": "保存名称",
-    "remove": "移除",
-    "removeConfirm": "从此竞技场挑战的模型池中移除“{{name}}”？此处的新对战将不再抽取它。它的评分会保留在此竞技场排行榜上，日后重新添加时也会沿用。",
-    "noLongerOffered": "已不再提供",
-    "noLongerOfferedHint": "已配置的推理服务商均不再提供此竞技场模型，因此抽到它的对战将会失败。将其移除即可使其不再参与此处的新对战。",
-    "offeredCheckFailed": "无法检查哪些竞技场模型仍在提供：{{error}}"
+    "noMatches": "没有与搜索匹配的模型。"
   },
   "arenaQuestions": {
     "title": "预设问题",
-    "noneHint": "无预设问题：用户自行输入文本。添加问题后，此处的每场新对战都会改为使用其中一个问题，分配方式确保每位用户都能看到所有问题，且每对模型相遇的次数大致相同。",
-    "presetHint": "此处的新对战会使用其中一个问题的英语译文：优先选择该用户遇到最少的问题，其次是对战次数最少的问题，并搭配相遇次数最少的模型对。模型用英语回答，其回答会再翻译回来供评估员查看。",
-    "loading": "正在加载问题...",
-    "progress_one": "{{count}} 个问题 · 共 {{votes}} 票 · 每个问题 {{min}}–{{max}} 票",
-    "progress_other": "{{count}} 个问题 · 共 {{votes}} 票 · 每个问题 {{min}}–{{max}} 票",
-    "question": "问题",
-    "battles": "对战",
-    "votes": "票数",
-    "actions": "操作",
-    "delete": "删除问题 {{number}}",
-    "deleteConfirm": "删除问题 {{number}}？目前还没有对战使用过它。其他问题的编号保持不变。",
-    "addLabel": "添加问题",
-    "addPlaceholder": "在此粘贴问题，或加载 .txt 或 .jsonl 文件。",
-    "splitLegend": "如何将文本拆分为问题",
     "split_lines": "每行一个问题",
-    "split_paragraphs": "问题之间以空行分隔",
-    "loadFile": "加载文件",
-    "fileFailed": "无法读取文件：{{error}}",
-    "willAdd_one": "将在最后一个问题之后添加 {{count}} 个问题。",
-    "willAdd_other": "将在最后一个问题之后添加 {{count}} 个问题。",
-    "add_one": "添加 {{count}} 个问题",
-    "add_other": "添加 {{count}} 个问题",
-    "tooLong_one": "有 {{count}} 个问题超过 {{max}} 个字符。",
-    "tooLong_other": "有 {{count}} 个问题超过 {{max}} 个字符。",
-    "tooMany": "每次最多添加 {{max}} 个问题。",
-    "closedHint": "此竞技场挑战已关闭，其问题无法再更改。",
-    "translationStatus": "已翻译成英语：{{translated}}/{{count}}",
-    "translatingCount": "{{count}} 个正在翻译",
-    "failedCount_one": "{{count}} 个未翻译",
-    "failedCount_other": "{{count}} 个未翻译",
-    "translateMissing_one": "翻译缺失的 {{count}} 项",
-    "translateMissing_other": "翻译缺失的 {{count}} 项",
-    "translating": "正在翻译成英语...",
-    "translationFailed": "未翻译。请使用“翻译缺失项”，或自行填写英语译文。",
-    "editEnglish": "编辑问题 {{number}} 的英语译文",
-    "englishFor": "问题 {{number}} 的英语译文",
-    "saveEnglish": "保存英语译文",
-    "cancel": "取消"
+    "split_paragraphs": "问题之间以空行分隔"
   },
   "arenaEvaluators": {
     "title": "竞技场评估员",
     "show": "竞技场评估员",
     "hide": "隐藏竞技场评估员",
-    "whoCanBattle": "谁可以对战",
     "access": {
       "open": "对所有人开放",
-      "evaluators": "仅限评估员"
-    },
-    "choice": {
-      "open": "所有已登录用户",
       "evaluators": "仅限评估员"
     },
     "createHint": {
       "open": "任何已登录用户都可以开始对战，与以前一样。",
       "evaluators": "只有你在创建后添加的竞技场评估员和管理员可以开始对战。所有人仍可查看其竞技场排行榜。"
-    },
-    "openHint": "任何已登录用户都可以在此开始对战。下方名单会保留，但在你切换为“仅限评估员”之前不会生效。",
-    "restrictedHint": "只有这些用户和管理员可以在此开始对战；该挑战对竞技场中的其他人隐藏。其竞技场排行榜仍然公开。",
-    "closedHint": "此竞技场挑战已关闭，可参与对战的人员无法再更改。",
-    "addLabel": "按用户名或电子邮箱添加竞技场评估员",
-    "addPlaceholder": "曾登录过的用户的用户名或电子邮箱",
-    "add": "添加评估员",
-    "loading": "正在加载评估员...",
-    "none": "暂无竞技场评估员。",
-    "evaluator": "评估员",
-    "votes": "本挑战票数",
-    "added": "添加时间",
-    "actions": "操作",
-    "remove": "移除",
-    "removeConfirm": "将 {{name}} 从此竞技场挑战的评估员中移除？在“仅限评估员”模式下，对方将无法再在此开始对战。其投票会保留。",
-    "assign": "指派评估员",
-    "view": "评估员"
+    }
   }
 }

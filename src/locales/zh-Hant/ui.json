@@ -30,13 +30,6 @@
     "noScriptCalls": "未執行腳本",
     "averages": "{{latency}} 毫秒 · {{tokens}} 個 token（平均）"
   },
-  "arenaForm": {
-    "catalogueFailed": "無法載入模型目錄。"
-  },
-  "questions": {
-    "englishTag": "英文",
-    "lineMissingText": "第 {{line}} 行沒有「text」欄位。"
-  },
   "submissionFields": {
     "optionalPrompt": "提示詞（選填）",
     "preferredModel": "偏好模型（選填）",

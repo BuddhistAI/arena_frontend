@@ -46,7 +46,7 @@ const primaryNavigation = [
   { label: "sidebar.find", path: "/find", icon: Search, matches: (path: string) => path === "/" || path === "/find" },
   { label: "sidebar.evaluate", path: "/evaluate", icon: Vote, matches: (path: string) => ["/evaluate", "/arena", "/benchmark_eval", "/benchmarks"].includes(path) },
   { label: "sidebar.leaderboards", path: "/leaderboards", icon: BarChart3, matches: (path: string) => path.startsWith("/leaderboard") },
-  { label: "sidebar.studio", path: "/studio", icon: FlaskConical, matches: (path: string) => path.startsWith("/studio") || path.startsWith("/admin") || path.startsWith("/submit/") },
+  { label: "sidebar.studio", path: "/studio", icon: FlaskConical, matches: (path: string) => path.startsWith("/studio") || path.startsWith("/submit/") },
   { label: "sidebar.resources", path: "/resources", icon: Library, matches: (path: string) => path === "/resources" || path.startsWith("/resources/") || path === "/directory" },
 ];
 const secondaryNavigation = [

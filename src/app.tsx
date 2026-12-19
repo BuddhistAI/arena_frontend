@@ -46,12 +46,6 @@ const SubmissionDetail = lazy(() => import("./pages/SubmissionDetail"));
 const Profile = lazy(() => import("./pages/Profile"));
 const MySubmissions = lazy(() => import("./pages/MySubmissions"));
 const Settings = lazy(() => import("./pages/Settings"));
-const CreateChallenge = lazy(() => import("./pages/CreateChallenge"));
-const EditChallenge = lazy(() => import("./pages/EditChallenge"));
-const AdminArenaChallenges = lazy(() => import("./pages/AdminArenaChallenges"));
-const AdminArenaChallengeNew = lazy(() => import("./pages/AdminArenaChallengeNew"));
-const AdminArenaTryPrompt = lazy(() => import("./pages/AdminArenaTryPrompt"));
-const AdminArenaChallengeSection = lazy(() => import("./pages/AdminArenaChallengeSection"));
 const Docs = lazy(() => import("./pages/Docs"));
 const EvaluateAI = lazy(() => import("./pages/EvaluateAI"));
 const PlatformLeaderboards = lazy(() => import("./pages/PlatformLeaderboards"));
@@ -294,62 +288,6 @@ const App = () => {
                         element={
                           <div className="p-4 lg:p-6">
                             <Settings />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/create-challenge"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <CreateChallenge />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/edit-challenge/:challengeId"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <EditChallenge />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-challenges"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaChallenges />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-challenges/new"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaChallengeNew />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-challenges/try-prompt"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaTryPrompt />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-challenges/:arenaChallengeId/questions"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaChallengeSection section="questions" />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/admin/arena-challenges/:arenaChallengeId/evaluators"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <AdminArenaChallengeSection section="evaluators" />
                           </div>
                         }
                       />

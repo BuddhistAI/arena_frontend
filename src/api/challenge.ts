@@ -8,9 +8,6 @@ import type {
   SubmissionDetailView,
   LeaderboardFilter,
   RankedLeaderboard,
-  ChallengeCreateRequest,
-  ChallengeUpdateRequest,
-  CategoryCreateRequest,
   ApiResponse,
   Scorer,
   ChallengeDataError,
@@ -23,18 +20,6 @@ import { API_BASE_URL } from "./base";
 
 // An absolute URL for a path the API returns relative to its root.
 export const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
-
-// A failed create: `message` is the summary, `errors` lists each problem
-// in the uploaded data when the backend reports them (422).
-export class ChallengeCreateError extends Error {
-  errors: ChallengeDataError[];
-
-  constructor(message: string, errors: ChallengeDataError[] = []) {
-    super(message);
-    this.name = "ChallengeCreateError";
-    this.errors = errors;
-  }
-}
 
 // A refused Submission: `message` is the summary, `errors` lists each
 // problem in the form or Predictions File when the backend reports them (422).
@@ -142,16 +127,6 @@ const parseValidationFailure = async (
     return { message: data.detail, errors: [] };
   }
   return { message: fallback, errors: [] };
-};
-
-const challengeCreateError = async (
-  response: Response
-): Promise<ChallengeCreateError> => {
-  const { message, errors } = await parseValidationFailure(
-    response,
-    i18n.t("pages.errors.createChallengeStatus", { status: response.status })
-  );
-  return new ChallengeCreateError(message, errors);
 };
 
 // Export the centralized auth token setter for backward compatibility
@@ -369,52 +344,6 @@ export const challengeApi = {
       );
     }
   },
-
-  // Create new category
-  createCategory: async (
-    categoryData: CategoryCreateRequest
-  ): Promise<ApiResponse<Category>> => {
-    try {
-      const headers = await getAuthHeaders();
-
-      const response = await fetch(`${API_BASE_URL}/categories/create`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(categoryData),
-      });
-
-      if (!response.ok) {
-        // Try to parse error response body for detailed error message
-        let errorMessage = i18n.t("pages.errors.httpStatus", { status: response.status });
-        try {
-          const errorData = await response.json();
-          if (errorData.detail && typeof errorData.detail === 'string') {
-            errorMessage = errorData.detail;
-          } else if (errorData.message && typeof errorData.message === 'string') {
-            errorMessage = errorData.message;
-          }
-        } catch (parseError) {
-          // If parsing fails, keep the generic error message
-          console.warn("Failed to parse error response:", parseError);
-        }
-        throw new Error(errorMessage);
-      }
-
-      const newCategory: Category = await response.json();
-
-      return {
-        data: newCategory,
-        message: "Category created successfully",
-        success: true,
-      };
-    } catch (error) {
-      console.error("Error creating category:", error);
-      throw new Error(
-        error instanceof Error ? error.message : i18n.t("pages.errors.createCategory")
-      );
-    }
-  },
-
   // List the Scorers a Challenge can be locked to
   getScorers: async (): Promise<Scorer[]> => {
     const headers = await getAuthHeaders();
@@ -434,52 +363,6 @@ export const challengeApi = {
     }
     return response.json();
   },
-
-  // Create new challenge
-  createChallenge: async (
-    challengeData: ChallengeCreateRequest
-  ): Promise<ApiResponse<Challenge>> => {
-    const formData = new FormData();
-    formData.append("title", challengeData.title);
-    formData.append("category_id", challengeData.category_id);
-    formData.append("image_uri", challengeData.image_uri);
-    formData.append("description", challengeData.description);
-    formData.append("status", challengeData.status);
-    formData.append("scorer_name", challengeData.scorer_name);
-    formData.append("scorer_params", JSON.stringify(challengeData.scorer_params));
-    formData.append("inputs_file", challengeData.inputs_file);
-    formData.append("ground_truth_file", challengeData.ground_truth_file);
-    if (challengeData.media_archive_file) {
-      formData.append("media_archive_file", challengeData.media_archive_file);
-    }
-
-    // Get headers without Content-Type (let browser set it for FormData)
-    const headers = await getAuthHeaders("none");
-
-    let response: Response;
-    try {
-      response = await fetch(`${API_BASE_URL}/challenges/create`, {
-        method: "POST",
-        headers,
-        body: formData,
-      });
-    } catch (error) {
-      console.error("Error creating challenge:", error);
-      throw new Error(i18n.t("pages.errors.createChallengeUnreachable"));
-    }
-
-    if (!response.ok) {
-      throw await challengeCreateError(response);
-    }
-
-    const newChallenge: Challenge = await response.json();
-    return {
-      data: newChallenge,
-      message: "Challenge created successfully",
-      success: true,
-    };
-  },
-
   // Get all submissions
   getAllSubmissions: async (): Promise<ApiResponse<SubmissionResponse[]>> => {
     try {
@@ -625,96 +508,5 @@ export const challengeApi = {
     }
     const submission: UserSubmission = await response.json();
     return { data: submission, message: "Resync queued", success: true };
-  },
-
-  // Update challenge
-  updateChallenge: async (
-    challengeId: string,
-    updateData: ChallengeUpdateRequest
-  ): Promise<ApiResponse<Challenge>> => {
-    try {
-      const headers = await getAuthHeaders("multipart");
-
-      // Create FormData for multipart upload
-      const formData = new FormData();
-
-      // Only append fields that are provided
-      if (updateData.title !== undefined) {
-        formData.append("title", updateData.title);
-      }
-      if (updateData.category_id !== undefined) {
-        formData.append("category_id", updateData.category_id);
-      }
-      if (updateData.image_uri !== undefined) {
-        formData.append("image_uri", updateData.image_uri);
-      }
-      if (updateData.description !== undefined) {
-        formData.append("description", updateData.description);
-      }
-      if (updateData.status !== undefined) {
-        formData.append("status", updateData.status);
-      }
-      if (updateData.ground_truth_file) {
-        formData.append("ground_truth_file", updateData.ground_truth_file);
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/challenges/update/${challengeId}`,
-        {
-          method: "PATCH",
-          headers,
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
-      }
-
-      const updatedChallenge: Challenge = await response.json();
-
-      return {
-        data: updatedChallenge,
-        message: "Challenge updated successfully",
-        success: true,
-      };
-    } catch (error) {
-      console.error("Error updating challenge:", error);
-      throw new Error(
-        error instanceof Error ? error.message : i18n.t("pages.errors.updateChallenge")
-      );
-    }
-  },
-
-  // Delete challenge
-  deleteChallenge: async (
-    challengeId: string
-  ): Promise<ApiResponse<boolean>> => {
-    try {
-      const headers = await getAuthHeaders();
-
-      const response = await fetch(
-        `${API_BASE_URL}/challenges/remove/${challengeId}`,
-        {
-          method: "DELETE",
-          headers,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(i18n.t("pages.errors.httpStatus", { status: response.status }));
-      }
-
-      return {
-        data: true,
-        message: "Challenge deleted successfully",
-        success: true,
-      };
-    } catch (error) {
-      console.error("Error deleting challenge:", error);
-      throw new Error(
-        error instanceof Error ? error.message : i18n.t("pages.errors.deleteChallenge")
-      );
-    }
   },
 };
