@@ -2,6 +2,10 @@
 
 A modern React-based web application for the Buddhist AI Arena evaluation platform, built with Vite, TypeScript, and TailwindCSS.
 
+## Product constitution
+
+See [BuddhistAI.org Product Constitution](docs/product-constitution.md) for user personas, primary jobs, product priorities and community outreach.
+
 ## 🚀 Tech Stack
 
 - **Framework:** React 19 with TypeScript

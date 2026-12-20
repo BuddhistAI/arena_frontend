@@ -14,7 +14,8 @@
     "creatingAChallenge": "Creating a rule-based evaluation",
     "arena": "Human grading",
     "api": "API",
-    "terminology": "Terminology"
+    "terminology": "Terminology",
+    "community": "Community and contributions"
   },
   "scorers": {
     "loading": "Loading the scorers…",

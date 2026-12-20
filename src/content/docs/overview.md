@@ -22,6 +22,8 @@ Compare scores within one evaluation. Check **Methodology** for the scoring meth
 
 ### How to contribute
 
+[Share examples of AI mistakes and learn about our community outreach](/docs#community). Follow the planned weekly summaries and short videos, or help us identify issues worth evaluating.
+
 [Vote on responses](/evaluate?method=human) if you know the language and subject. Read the instructions before choosing an answer. When reviewing a translation, check omissions, added claims and consistent terminology.
 
 [Create an evaluation](/studio?action=create) if none fits your work. Compare models with or without a skill and choose one method. Human reviewers vote, AI judges apply a rubric, or a script scores submissions against reference answers. Check access and estimated workload before publishing. Before you prepare files, read [Choose a method and prepare data](/docs#evaluation-guide). It explains which method fits and the exact file format, with examples.

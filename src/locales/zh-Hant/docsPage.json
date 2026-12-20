@@ -14,7 +14,8 @@
     "creatingAChallenge": "建立規則評分評估",
     "arena": "人工評分",
     "api": "API",
-    "terminology": "術語"
+    "terminology": "術語",
+    "community": "社群與貢獻"
   },
   "scorers": {
     "loading": "正在載入評分器...",
