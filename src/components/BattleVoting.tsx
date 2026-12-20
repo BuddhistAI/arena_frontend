@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, NotebookPen, SkipForward } from "lucide-react";
 import { battleErrorMessage } from "../utils/battleErrors";
+import { Check, Keyboard, NotebookPen, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSkipBattle, useStartBattle, useVoteOnBattle } from "../hooks/useBattles";
 import type { VoteResult } from "../types/battle";
@@ -8,6 +8,52 @@ import type { ArenaWording } from "../types/arenaChallenge";
 import BattleNoteDialog from "./BattleNoteDialog";
 
 const RESULTS: VoteResult[] = ["a", "b", "draw", "both_worst"];
+
+// What a good response does, by the kind of work, in the order it matters.
+const GUIDE_POINTS: Record<ArenaWording, readonly string[]> = {
+  translation: ["faithful", "terms", "readable"],
+  question_answer: ["accurate", "answers", "clear"],
+  segmentation: ["complete", "stanzas", "phrases", "separate"],
+};
+
+// The guide is open until the evaluator has seen it once for this kind of
+// work; after that it stays folded, one click away.
+const guideSeenKey = (wording: ArenaWording) => `arena.judgingGuideSeen.${wording}`;
+const guideSeen = (wording: ArenaWording) => {
+  try {
+    return window.localStorage.getItem(guideSeenKey(wording)) === "1";
+  } catch {
+    return false;
+  }
+};
+
+// "How to judge": what makes one response better than the other, for this
+// kind of work. The same words for every evaluation of that kind.
+const JudgingGuide = ({ wording }: { wording: ArenaWording }) => {
+  const { t } = useTranslation();
+  const [open] = useState(() => !guideSeen(wording));
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(guideSeenKey(wording), "1");
+    } catch {
+      // Private mode: the guide simply opens again next time.
+    }
+  }, [wording]);
+  return (
+    <details open={open} className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-4 py-2 text-sm text-neutral-700 dark:text-neutral-300">
+      <summary className="cursor-pointer font-medium text-neutral-900 dark:text-neutral-100">
+        {t("arena.judgingGuide.title")}
+      </summary>
+      <p className="mt-2">{t(`arena.judgingGuide.${wording}.intro`)}</p>
+      <ul className="mt-1 ml-5 list-disc space-y-0.5">
+        {GUIDE_POINTS[wording].map((point) => (
+          <li key={point}>{t(`arena.judgingGuide.${wording}.${point}`)}</li>
+        ))}
+      </ul>
+      <p className="mt-2 mb-1 text-neutral-600 dark:text-neutral-400">{t("arena.judgingGuide.unsure")}</p>
+    </details>
+  );
+};
 
 const voteButtonClass =
   "group flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left font-medium disabled:opacity-50 disabled:cursor-not-allowed";
@@ -134,16 +180,7 @@ const BattleVoting = ({
         </div>
       </div>
 
-      {wording === "segmentation" && (
-        <div className="text-sm text-neutral-700 dark:text-neutral-300">
-          <p>{t("arena.segmentationGuide.intro")}</p>
-          <ul className="mt-1 ml-5 list-disc space-y-0.5">
-            {(["complete", "stanzas", "phrases", "separate"] as const).map((point) => (
-              <li key={point}>{t(`arena.segmentationGuide.${point}`)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <JudgingGuide wording={wording} />
 
       {note && (
         <p className="text-sm text-neutral-600 dark:text-neutral-300 border-l-2 border-blue-500 pl-3 whitespace-pre-wrap line-clamp-3">
@@ -162,9 +199,19 @@ const BattleVoting = ({
             disabled={!ready || busy || unsavedNote}
             onClick={() => choose(result)}
           >
-            <span className="flex items-center gap-1.5">
-              {chosen === result && <Check aria-hidden className="w-4 h-4" />}
-              {t(`arena.vote.${result}`)}
+            <span className="flex flex-col gap-0.5">
+              <span className="flex items-center gap-1.5">
+                {chosen === result && <Check aria-hidden className="w-4 h-4" />}
+                {t(`arena.vote.${result}`)}
+              </span>
+              {(result === "draw" || result === "both_worst") && (
+                <>
+                  {" "}
+                  <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">
+                    {t(`arena.voteMeaning.${result}`)}
+                  </span>
+                </>
+              )}
             </span>
             <kbd className="shrink-0 min-w-6 px-1.5 py-0.5 rounded-md border border-neutral-300 dark:border-neutral-600 text-xs font-mono text-neutral-500 dark:text-neutral-400 text-center">
               {index + 1}
@@ -174,7 +221,17 @@ const BattleVoting = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("arena.voteHint")}</p>
+        <p className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+          {t("arena.voteFinal")}
+          <span
+            tabIndex={0}
+            title={t("arena.voteKeys")}
+            className="relative inline-flex items-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          >
+            <Keyboard aria-hidden className="w-4 h-4" />
+            <span className="sr-only">{t("arena.voteKeys")}</span>
+          </span>
+        </p>
         <button
           type="button"
           className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"

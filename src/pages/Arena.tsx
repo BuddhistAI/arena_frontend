@@ -230,7 +230,7 @@ const Arena = () => {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="relative flex-1 overflow-y-auto">
         <div className="max-w-5xl mx-auto px-4 lg:px-6 py-6 space-y-12">
           {arenaChallenges.isLoading ? (
             <p className="text-neutral-500 dark:text-neutral-400">

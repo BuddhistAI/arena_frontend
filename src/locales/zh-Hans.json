@@ -383,13 +383,6 @@
     "votePrompt": "哪个翻译更好？",
     "votePrompt_question_answer": "哪个回答更好？",
     "votePrompt_segmentation": "哪个分段更好？",
-    "segmentationGuide": {
-      "intro": "请判断文本的切分位置。好的分段应当：",
-      "complete": "每个片段都是一个完整的意思",
-      "stanzas": "偈颂和咒语保持完整",
-      "phrases": "没有片段在词语或短语中间断开",
-      "separate": "说明文字和跋文与诵读正文分开"
-    },
     "vote": {
       "a": "A 更好",
       "b": "B 更好",
@@ -398,7 +391,6 @@
     },
     "voting": "正在保存你的投票...",
     "submitVote": "提交投票",
-    "voteHint": "先选择，再提交。按键：1–4 选择，Enter 提交，Esc 清除。",
     "revealTitle": "感谢投票。这两个模型是：",
     "youVoted": "你的投票：{{vote}}",
     "nextHint": "在下方输入下一段文本。",
@@ -530,7 +522,36 @@
       "notYours": "只有开始此比较的人才能投票或跳过。",
       "cannotVote": "此比较无法投票：它尚未准备好，或你已投过票。请刷新页面。",
       "cannotSkip": "此比较无法跳过：它已投票、已跳过或生成失败。请刷新页面。"
-    }
+    },
+    "judgingGuide": {
+      "title": "如何评判",
+      "translation": {
+        "intro": "更好的翻译：",
+        "faithful": "忠实表达原文，没有增添或遗漏",
+        "terms": "正确且一致地使用佛教术语",
+        "readable": "在目标语言中读起来自然"
+      },
+      "question_answer": {
+        "intro": "更好的回答：",
+        "accurate": "内容正确，不编造引文、人名或出处",
+        "answers": "回答的正是所问的问题",
+        "clear": "清楚易懂。篇幅长不代表更好。"
+      },
+      "segmentation": {
+        "intro": "请判断文本的切分位置。好的分段应当：",
+        "complete": "每个片段都是一个完整的意思",
+        "stanzas": "偈颂和咒语保持完整",
+        "phrases": "没有片段在词语或短语中间断开",
+        "separate": "说明文字和跋文与诵读正文分开"
+      },
+      "unsure": "如果分不出高下，选“平局”。如果两者都不可接受，选“两者都差”。"
+    },
+    "voteMeaning": {
+      "draw": "两者差不多",
+      "both_worst": "两者都不可接受"
+    },
+    "voteFinal": "选择一项后提交。投票提交后无法更改。",
+    "voteKeys": "键盘：1–4 选择，Enter 提交，Esc 清除"
   },
   "arenaAdmin": {
     "promptSources": {

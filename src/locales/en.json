@@ -383,13 +383,6 @@
     "votePrompt": "Which translation is better?",
     "votePrompt_question_answer": "Which response is better?",
     "votePrompt_segmentation": "Which segmentation is better?",
-    "segmentationGuide": {
-      "intro": "Judge where the text is divided. In a good segmentation:",
-      "complete": "each segment is a complete thought",
-      "stanzas": "stanzas and mantras stay whole",
-      "phrases": "no segment ends in the middle of a word or phrase",
-      "separate": "instructions and colophons are separate from the text to chant"
-    },
     "vote": {
       "a": "A is better",
       "b": "B is better",
@@ -398,7 +391,6 @@
     },
     "voting": "Saving your vote...",
     "submitVote": "Submit vote",
-    "voteHint": "Choose an answer, then submit it. Keys: 1–4 to choose, Enter to submit, Esc to clear.",
     "revealTitle": "Thanks for voting. The models were:",
     "youVoted": "Your vote: {{vote}}",
     "nextHint": "Type your next text below.",
@@ -530,7 +522,36 @@
       "notYours": "Only the person who started this comparison can vote on it or skip it.",
       "cannotVote": "This comparison can't take a vote: it isn't ready yet, or you already voted. Reload the page.",
       "cannotSkip": "This comparison can't be skipped: it was already voted on, skipped or failed. Reload the page."
-    }
+    },
+    "judgingGuide": {
+      "title": "How to judge",
+      "translation": {
+        "intro": "A better translation:",
+        "faithful": "says what the original says, with nothing added or left out",
+        "terms": "uses Buddhist terms correctly and consistently",
+        "readable": "reads naturally in the target language"
+      },
+      "question_answer": {
+        "intro": "A better answer:",
+        "accurate": "is correct, and does not make up quotes, names or sources",
+        "answers": "answers the question that was asked",
+        "clear": "is clear and easy to follow. Longer is not better."
+      },
+      "segmentation": {
+        "intro": "Judge where the text is divided. In a good segmentation:",
+        "complete": "each segment is a complete thought",
+        "stanzas": "stanzas and mantras stay whole",
+        "phrases": "no segment ends in the middle of a word or phrase",
+        "separate": "instructions and colophons are separate from the text to chant"
+      },
+      "unsure": "If you can't tell them apart, choose Tie. If neither is acceptable, choose Both are poor."
+    },
+    "voteMeaning": {
+      "draw": "About equally good",
+      "both_worst": "Neither is acceptable"
+    },
+    "voteFinal": "Choose one, then submit. A vote can't be changed.",
+    "voteKeys": "Keyboard: 1–4 to choose, Enter to submit, Esc to clear"
   },
   "arenaAdmin": {
     "promptSources": {
