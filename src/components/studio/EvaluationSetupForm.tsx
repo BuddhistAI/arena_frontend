@@ -35,6 +35,8 @@ import { caseKind, formStyles } from "./formUtils";
 import ModelAssistant, { type AssistantChoice } from "./ModelAssistant";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
+import ReferenceStatus from "./ReferenceStatus";
+import { rowsToJsonl } from "./questionRows";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
@@ -60,6 +62,8 @@ interface SetupProps {
 function inputFiles(inputs: InitialInputs) {
   const files = new FormData();
   if (inputs.file) files.set("inputs_file", inputs.file);
+  // Questions pasted with their reference answers go as JSONL, one object each.
+  else if (inputs.rows) files.set("inputs_file", new Blob([rowsToJsonl(inputs.rows)], { type: "application/jsonl" }), "questions.jsonl");
   else files.set("inputs_file", new Blob([inputs.text ?? ""], { type: "text/plain" }), "questions.txt");
   if (inputs.category) files.set("category_id", inputs.category);
   if (inputs.references) files.set("ground_truth_file", inputs.references);
@@ -969,6 +973,9 @@ export default function EvaluationSetupForm({
               onChange={setReferenceMode}
               disabled={locked}
             />
+            {guided && !script && referenceMode === "reference" && (
+              <ReferenceStatus kind={kind} preview={inputs.preview} busy={inputs.busy} onGo={() => goTo(4)} />
+            )}
             <ModelPicker
               id="evaluation-judges"
               label={t("studioSetup.judging.models")}
@@ -1025,7 +1032,10 @@ export default function EvaluationSetupForm({
       {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
         aria-labelledby={guided ? "evaluation-inputs-title" : undefined}>
         {guided && <div className="-mb-2">{heading("evaluation-inputs-title", t(`studioSetup.taskGuide.${guide.key}.items`),
-          t(`studioSetup.taskGuide.${guide.key}.${script ? "scoreHint" : "uploadHint"}`))}</div>}
+          script ? t(`studioSetup.taskGuide.${guide.key}.scoreHint`)
+            : methods.includes("ai") && referenceMode === "reference" && !isSegmentation(task)
+            ? t("studioSetup.referenceAnswers.stepHint", { context: kind })
+            : t(`studioSetup.taskGuide.${guide.key}.uploadHint`))}</div>}
         {!evaluation && (isSegmentation(task) && !script
           ? <PassageInputs titled={!guided} reference={methods.includes("ai") && referenceMode === "reference"}
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
