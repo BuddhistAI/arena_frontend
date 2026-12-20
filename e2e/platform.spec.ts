@@ -436,3 +436,18 @@ test("sidebar logo reveals its toggle in the same position on hover and focus", 
   await expect(close).toBeVisible();
   expect(await close.boundingBox()).toEqual(original);
 });
+
+// Both the public Docs and the Markdown export use the consolidated reference sources.
+test("a reader can open the migrated reference articles in Docs", async ({ page }) => {
+  await page.goto("/docs?article=tasks%2Fbuddhist-knowledge-qa.md#reference");
+  const reference = page.locator("#reference");
+  await expect(reference.getByRole("heading", { name: "Buddhist Knowledge", exact: true })).toBeVisible();
+  await expect(reference.getByText("Answer questions on Buddhist doctrine, history and practice correctly for a given tradition.", { exact: true })).toBeVisible();
+  await reference.getByRole("link", { name: "All reference articles" }).click();
+  await reference.getByRole("link", { name: "Buddhist Translation", exact: true }).click();
+  await expect(reference.getByRole("heading", { name: "Buddhist Translation", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/docs\?article=tasks%2Ftranslation\.md#reference/);
+  const raw = await page.request.get("/llms/reference/tasks/translation.md");
+  expect(raw.ok()).toBe(true);
+  expect(await raw.text()).toContain("# Buddhist Translation");
+});
