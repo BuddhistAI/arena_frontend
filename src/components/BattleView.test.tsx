@@ -20,13 +20,13 @@ const ready: Battle = {
   created_at: "2026-12-15T00:00:00Z", voted_at: null,
 };
 
-function page(battle: Battle, wording: ArenaWording = "question_answer") {
+function page(battle: Battle, wording: ArenaWording = "question_answer", presetQuestions = false, onStarted = vi.fn()) {
   vi.spyOn(battlesApi, "get").mockResolvedValue(battle);
   // Keep the vote pending so the test checks the submitted decision before reveal.
   vi.spyOn(battlesApi, "vote").mockImplementation(() => new Promise<Battle>(() => {}));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter>
-    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording={wording} presetQuestions={false} onStarted={vi.fn()} />
+    <BattleView battleId={battle.id} arenaChallengeLabel="Buddhist knowledge" wording={wording} presetQuestions={presetQuestions} onStarted={onStarted} />
   </MemoryRouter></QueryClientProvider>);
 }
 
@@ -78,6 +78,33 @@ it("shows a completed empty side immediately while the other answer is still bei
   await user.click(screen.getByRole("button", { name: "English" }));
   expect(second.getByText("A visible answer.")).toBeVisible();
   expect(first.getByText("No visible answer")).toBeVisible();
+});
+
+const decided: Battle = {
+  ...ready, status: "voted", result: "b", voted_at: "2026-12-15T00:01:00Z", auto_result: "no_visible_answer",
+  model_a: { id: "test/thinking-model", display_name: "Thinking model" },
+  model_b: { id: "test/other-model", display_name: "Other model" },
+};
+
+it("never asks to vote on a battle decided because an AI gave no answer, and starts the next question", async () => {
+  const start = vi.spyOn(battlesApi, "start").mockResolvedValue({ id: "test-next-battle", status: "generating" });
+  const onStarted = vi.fn();
+  page({ ...decided, question_id: "test-question", question_number: 3 }, "question_answer", true, onStarted);
+  expect(await screen.findByText(/One of the AIs gave no answer, even when asked again/)).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Response A" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /is better/ })).not.toBeInTheDocument();
+  await waitFor(() => expect(onStarted).toHaveBeenCalledWith("test-next-battle"));
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledWith({ arena_challenge_id: ready.arena_challenge_id });
+});
+
+it("offers to try the same text again where neither AI answered and the user typed the question", async () => {
+  const start = vi.spyOn(battlesApi, "start").mockResolvedValue({ id: "test-next-battle", status: "generating" });
+  page({ ...decided, result: "both_worst", output_b: "" });
+  expect(await screen.findByText(/Neither AI gave an answer/)).toBeVisible();
+  expect(start).not.toHaveBeenCalled();
+  await userEvent.setup().click(screen.getByRole("button", { name: /Try again/ }));
+  await waitFor(() => expect(start).toHaveBeenCalledWith({ arena_challenge_id: ready.arena_challenge_id, input_text: ready.input_text }));
 });
 
 it("keeps pending null outputs distinct from completed empty answers and disables votes", async () => {

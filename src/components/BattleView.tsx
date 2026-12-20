@@ -7,6 +7,7 @@ import BattleReveal from "./BattleReveal";
 import BattleVoting from "./BattleVoting";
 import ExpandedResponse, { TIBETAN } from "./ExpandedResponse";
 import FailedBattle from "./FailedBattle";
+import NoAnswerBattle from "./NoAnswerBattle";
 import { QuestionDetailsChips } from "./QuestionSource";
 import NotedResponse, { type NoteWriting } from "./responseNotes/NotedResponse";
 import SkippedNotes from "./responseNotes/SkippedNotes";
@@ -276,6 +277,15 @@ const BattleView = ({
           </p>
         )}
         <SkippedNotes battle={data} />
+      </article>
+    );
+  }
+
+  if (data.auto_result) {
+    return (
+      <article className="space-y-4">
+        {banner}
+        <NoAnswerBattle battle={data} presetQuestions={presetQuestions} onStarted={onStarted} />
       </article>
     );
   }
