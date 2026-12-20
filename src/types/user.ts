@@ -18,6 +18,8 @@ export interface User {
   isActive: boolean;
   emailVerified: boolean;
   role: "user" | "admin" | "moderator";
+  /** Whether the models in this user's comparisons may search the web first (Settings; on by default). */
+  web_search?: boolean;
   preferences: UserPreferences;
   stats: UserStats;
 }
@@ -91,6 +93,7 @@ export interface UserUpdateRequest {
   location?: string;
   website?: string;
   picture?: string;
+  web_search?: boolean;
 }
 
 export interface UserPreferencesUpdateRequest {

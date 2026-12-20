@@ -108,7 +108,10 @@
     "saveUsername": "Save",
     "savingUsername": "Saving...",
     "usernameSaved": "Username saved.",
-    "usernameHint": "Your submissions are published under this name on the leaderboard and in public evaluation repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with."
+    "usernameHint": "Your submissions are published under this name on the leaderboard and in public evaluation repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with.",
+    "webSearch": "Web search",
+    "webSearchHint": "When you compare models, both may search the web before they answer. Turn this off to compare what the models know on their own.",
+    "webSearchSaved": "Saved."
   },
   "auth": {
     "welcomeBack": "Welcome back",
