@@ -17,6 +17,8 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 
 ## Docs
 
+- [Product Constitution](https://buddhistai.org/llms/product-constitution.md): the users, their primary jobs, needs, pains, joys and intended outcomes; planning estimates are not measured results.
+
 - [Terminology](https://buddhistai.org/llms/terminology.md): tasks, evaluations, grading methods, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
 
 - [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes, qualified evaluators and planned weekly findings and videos

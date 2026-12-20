@@ -2,7 +2,7 @@ import { readFile, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { docSections } from "./src/content/docs/sections";
+import { constitutionBody, docSections } from "./src/content/docs/sections";
 import { scorerExplanations } from "./src/content/docs/scorerExplanations";
 
 // The site is a single-page app: a plain fetch of /docs returns an empty page.
@@ -39,9 +39,9 @@ export function buildLlmsFiles(siteUrl: string, serverUrl: string): Record<strin
     const title = titles[section.titleKey.split(".").pop() as string];
     const parts = section.files.map((file) => readFileSync(resolve(docsDir, file), "utf8").trim());
     if (section.id === "scorers") parts.splice(1, 0, "### Available Scorers\n\n" + scorerList());
-    const body = absolute(parts.join("\n\n"));
+    const body = absolute(section.id === "product-constitution" ? constitutionBody(parts.join("\n\n")) : parts.join("\n\n"));
     files[`llms/${section.id}.md`] = `# ${title}\n\nSource: ${site}/docs#${section.id}\n\n${body}\n`;
-    all.push("", `## ${title}`, "", body.replace(/^### /gm, "#### "));
+    all.push("", `## ${title}`, "", body.replace(/^(#{3,5}) /gm, "#$1 "));
   }
   files["llms-full.txt"] = all.join("\n") + "\n";
   return files;

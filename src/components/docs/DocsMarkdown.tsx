@@ -8,6 +8,12 @@ const components: Components = {
       {children}
     </h3>
   ),
+  h4: ({ children }) => (
+    <h4 className="text-base font-semibold text-neutral-800 dark:text-neutral-100 mt-6 mb-2">{children}</h4>
+  ),
+  h5: ({ children }) => (
+    <h5 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mt-5 mb-2">{children}</h5>
+  ),
   p: ({ children }) => <p className="my-3 first:mt-0 last:mb-0 leading-relaxed">{children}</p>,
   ul: ({ children }) => <ul className="my-3 ml-5 list-disc space-y-1.5">{children}</ul>,
   ol: ({ children }) => <ol className="my-3 ml-5 list-decimal space-y-1.5">{children}</ol>,

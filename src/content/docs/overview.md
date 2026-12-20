@@ -1,6 +1,6 @@
 [Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
 
-See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks.
+See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [Product Constitution](/docs#product-constitution) for our users, primary jobs, needs and intended outcomes.
 
 ### What are you working on?
 

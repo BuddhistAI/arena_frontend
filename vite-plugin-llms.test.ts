@@ -30,6 +30,16 @@ describe("docs for AI assistants", () => {
     }
   });
 
+  it("publishes the canonical product constitution for humans and AI assistants", () => {
+    const source = readFileSync("docs/product-constitution.md", "utf8");
+    const body = source.trim().replace(/^# [^\r\n]+\r?\n+/, "").replace(/^(#{2,5}) /gm, "#$1 ");
+    expect(files["llms/product-constitution.md"]).toBe(
+      `# Product Constitution\n\nSource: https://buddhistai.org/docs#product-constitution\n\n${body}\n`,
+    );
+    expect(files["llms-full.txt"]).toContain("## Product Constitution");
+    expect(readFileSync("public/llms.txt", "utf8")).toContain("/llms/product-constitution.md");
+  });
+
   it("makes every site link absolute and fills in the API address", () => {
     const all = Object.values(files).join("\n");
     expect(all).not.toMatch(/\]\(\//);

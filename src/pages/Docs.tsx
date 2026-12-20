@@ -20,7 +20,8 @@ import scorersLocal from "../content/docs/scorers-local.md?raw";
 import creatingAChallenge from "../content/docs/creating-a-challenge.md?raw";
 import arena from "../content/docs/arena.md?raw";
 import api from "../content/docs/api.md?raw";
-import { docSections, type DocSectionId } from "../content/docs/sections";
+import constitution from "../../docs/product-constitution.md?raw";
+import { constitutionBody, docSections, type DocSectionId } from "../content/docs/sections";
 
 import { API_BASE_URL as SERVER_URL } from "../api/base";
 
@@ -59,6 +60,7 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   "creating-a-challenge": <DocsMarkdown text={creatingAChallenge} />,
   arena: <DocsMarkdown text={arena} />,
   api: <DocsMarkdown text={api.replaceAll("{{SERVER_URL}}", SERVER_URL)} />,
+  "product-constitution": <DocsMarkdown text={constitutionBody(constitution)} />,
 };
 
 // How BuddhistAI Arena works: public, one page, one anchor per section.
