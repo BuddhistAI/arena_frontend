@@ -503,6 +503,19 @@
       "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，您無需投票。",
       "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，您無需投票。"
     },
+    "assignments": {
+      "title": "指派給你的評估",
+      "subtitle": "管理員請你評分的評估。",
+      "start": "開始",
+      "startIn": "開始評分：{{name}}",
+      "continue": "繼續",
+      "continueIn": "繼續評分：{{name}}",
+      "allDone_one": "全部 {{count}} 個問題已完成",
+      "allDone_other": "全部 {{count}} 個問題已完成",
+      "ownQuestions": "由你自己輸入文字",
+      "copyEmail": "複製電子郵件",
+      "copied": "已複製"
+    },
     "startFirst": "開始第一個問題",
     "startNext": "前往下一個問題",
     "errors": {

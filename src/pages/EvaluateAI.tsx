@@ -49,6 +49,8 @@ import {
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
 import { scriptLang } from "../lib/script";
+import { CopyEmail, MyAssignments } from "../components/MyAssignments";
+import { arenaVoteLink, useMyAssignments } from "../hooks/useMyAssignments";
 
 
 function ParticipationAction({
@@ -85,16 +87,19 @@ function ParticipationAction({
     );
   if (!evaluation.can_participate && !evaluation.can_manage)
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-        <LockKeyhole size={15} aria-hidden="true" />
-        {t("platform.evaluate.assignedOnly")}
+      <span className="flex flex-col gap-0.5 text-sm text-neutral-500 dark:text-neutral-400">
+        <span className="inline-flex items-center gap-1.5">
+          <LockKeyhole size={15} aria-hidden="true" />
+          {t("platform.evaluate.assignedOnly")}
+        </span>
+        {isAuthenticated && <span className="text-xs">{t("platform.evaluate.assignedOnlyHint")}</span>}
       </span>
     );
   if (method === "human" && evaluation.arena_id)
     return (
       <Link
         className={s.primaryButton}
-        to={`/arena?${new URLSearchParams({ arena: evaluation.arena_id })}`}
+        to={arenaVoteLink(evaluation.arena_id)}
       >
         <Swords size={16} aria-hidden="true" />
         {t("platform.evaluate.compareAndVote")}
@@ -231,7 +236,12 @@ function EvaluationCard({
 function ContinueVoting() {
   const { t } = useTranslation();
   const voted = useVotedEvaluations();
-  const items = (voted.data ?? []).filter((evaluation) => evaluation.can_participate).slice(0, 3);
+  // Assigned ones are already listed, with their progress, under Your assignments.
+  const { assignments } = useMyAssignments();
+  const assigned = new Set(assignments.map((challenge) => challenge.id));
+  const items = (voted.data ?? [])
+    .filter((evaluation) => evaluation.can_participate && !assigned.has(evaluation.arena_id ?? ""))
+    .slice(0, 3);
   if (!items.length) return null;
   return (
     <section aria-labelledby="continue-voting" className="mb-6">
@@ -244,7 +254,7 @@ function ContinueVoting() {
             className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50/60 px-4 py-3 dark:border-primary-900 dark:bg-primary-950/30">
             <span lang={scriptLang(evaluation.name)} className="min-w-0 flex-1 truncate text-sm font-medium">{evaluation.name}</span>
             <Link className={`${s.primaryButton} !min-h-9 shrink-0 !px-3 !py-1.5`}
-              to={`/arena?${new URLSearchParams({ arena: evaluation.arena_id ?? "" })}`}
+              to={arenaVoteLink(evaluation.arena_id ?? "")}
               aria-label={t("platform.evaluate.voteIn", { name: evaluation.name })}>
               <Swords size={15} aria-hidden="true" />
               {t("platform.evaluate.vote")}
@@ -294,6 +304,10 @@ export default function EvaluateAI() {
   const [filtersOpen, setFiltersOpen] = useState(extraFilters > 0);
   const filtersId = useId();
   const hasFilters = hasScopeFilters(scope) || Boolean(query || task || methodChosen);
+  const me = useMyAssignments();
+  // A signed-in person who is not an admin and finds no human grading
+  // evaluation is most likely a new evaluator waiting to be added.
+  const awaitingAssignment = me.known && !me.isAdmin && method === "human" && !hasFilters;
   const tasks = taskChoices(options.data?.tasks, { inUseOnly: true }).map(({ id, label }) => ({ id, label }));
   if (task && !tasks.some((option) => option.id === task)) tasks.push({ id: task, label: taskLabel(task) });
 
@@ -332,7 +346,12 @@ export default function EvaluateAI() {
           </Link>
         }
       />
-      {isAuthenticated && method === "human" && !focusedId && !hasFilters && <ContinueVoting />}
+      {isAuthenticated && method === "human" && !focusedId && !hasFilters && (
+        <>
+          <MyAssignments />
+          <ContinueVoting />
+        </>
+      )}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("platform.tasks.label")}>
         {PRIMARY_TASKS.map(id => (
           <button key={id} type="button" aria-pressed={task === id}
@@ -484,10 +503,21 @@ export default function EvaluateAI() {
           <EmptyState
             title={hasFilters
               ? t("platform.evaluate.emptyTitle", { context: method })
+              : awaitingAssignment
+              ? t("platform.evaluate.awaitingTitle")
               : t("platform.evaluate.noneTitle", { context: method })}
-            description={hasFilters ? t("platform.evaluate.emptyDescription") : t("platform.evaluate.noneDescription")}
+            description={hasFilters
+              ? t("platform.evaluate.emptyDescription")
+              : awaitingAssignment
+              ? t("platform.evaluate.awaitingDescription")
+              : t("platform.evaluate.noneDescription")}
             action={
               <>
+                {awaitingAssignment && me.email && (
+                  <div className="basis-full">
+                    <CopyEmail email={me.email} />
+                  </div>
+                )}
                 {hasFilters && (
                   <button
                     type="button"
@@ -498,11 +528,11 @@ export default function EvaluateAI() {
                   </button>
                 )}
                 <Link
-                  className={s.primaryButton}
+                  className={awaitingAssignment ? s.secondaryButton : s.primaryButton}
                   to={createEvaluationLink(scope, task)}
                 >
                   <Plus size={17} aria-hidden="true" />
-                  {t("platform.shared.createEvaluation")}
+                  {awaitingAssignment ? t("platform.evaluate.createOwn") : t("platform.shared.createEvaluation")}
                 </Link>
               </>
             }

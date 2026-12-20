@@ -265,7 +265,7 @@
     "signInToVote": "登入後投票",
     "signInToContribute": "登入後貢獻",
     "assignedOnly": "僅限指定評審員",
-    "compareAndVote": "比較並投票",
+    "compareAndVote": "開始投票",
     "submitOutputs": "提交輸出",
     "setUp": "設定評估",
     "bringQuestion": "自備問題",
@@ -294,7 +294,11 @@
     "voteIn": "在 {{name}} 中投票",
     "taskLabel": "任務",
     "showingTask_one": "顯示 {{task}} 的 {{count, number}} 個評估",
-    "showingTask_other": "顯示 {{task}} 的 {{count, number}} 個評估"
+    "showingTask_other": "顯示 {{task}} 的 {{count, number}} 個評估",
+    "assignedOnlyHint": "受邀評分？請聯絡管理員加入你。",
+    "awaitingTitle": "你還沒有被指派到評估",
+    "awaitingDescription": "如果管理員請你為 AI 回答評分，需要先由管理員加入你。請把你登入用的電子郵件寄給管理員：",
+    "createOwn": "或建立你自己的評估"
   },
   "leaderboards": {
     "title": "排行榜",

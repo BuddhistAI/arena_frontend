@@ -265,7 +265,7 @@
     "signInToVote": "登录后投票",
     "signInToContribute": "登录后贡献",
     "assignedOnly": "仅限指定评审员",
-    "compareAndVote": "比较并投票",
+    "compareAndVote": "开始投票",
     "submitOutputs": "提交输出",
     "setUp": "设置评估",
     "bringQuestion": "自带问题",
@@ -294,7 +294,11 @@
     "voteIn": "在 {{name}} 中投票",
     "taskLabel": "任务",
     "showingTask_one": "显示 {{task}} 的 {{count, number}} 个评估",
-    "showingTask_other": "显示 {{task}} 的 {{count, number}} 个评估"
+    "showingTask_other": "显示 {{task}} 的 {{count, number}} 个评估",
+    "assignedOnlyHint": "受邀评分？请联系管理员添加你。",
+    "awaitingTitle": "你还没有被分配到评估",
+    "awaitingDescription": "如果管理员请你为 AI 回答评分，需要先由管理员添加你。请把你登录用的邮箱发给管理员：",
+    "createOwn": "或创建你自己的评估"
   },
   "leaderboards": {
     "title": "排行榜",
