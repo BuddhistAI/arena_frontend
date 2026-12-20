@@ -498,6 +498,10 @@
       "english": "英語",
       "translatingAnswers": "正在將回答翻譯成藏語...",
       "translationFailed": "回答未能翻譯，因此以英語顯示。"
+    },
+    "noAnswer": {
+      "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，您無需投票。",
+      "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，您無需投票。"
     }
   },
   "arenaAdmin": {

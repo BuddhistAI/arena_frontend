@@ -498,6 +498,10 @@
       "english": "English",
       "translatingAnswers": "Translating the answers into Tibetan...",
       "translationFailed": "The answers could not be translated, so they are shown in English."
+    },
+    "noAnswer": {
+      "one": "One of the AIs gave no answer, even when asked again. It loses this comparison, so you don't need to vote on it.",
+      "both": "Neither AI gave an answer, even when asked again. Both are counted as poor, so you don't need to vote on it."
     }
   },
   "arenaAdmin": {

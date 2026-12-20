@@ -109,4 +109,8 @@ export interface Battle {
   response_notes?: ResponseNote[];
   created_at: string;
   voted_at: string | null;
+  // Why the result was set without the starter's Vote: "no_visible_answer"
+  // where a model still gave no answer after one retry. Null for a Vote;
+  // absent from older servers.
+  auto_result?: string | null;
 }
