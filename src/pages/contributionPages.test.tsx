@@ -44,6 +44,12 @@ const funding: FundingSummary = {
 const goToStep = (user: ReturnType<typeof userEvent.setup>, step: number) =>
   user.click(screen.getByRole("button", { name: new RegExp(`^Step ${step} of 5`) }));
 
+// Step 3's own search, in its "Find them yourself" tab.
+const findSearch = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole("tab", { name: /Find them yourself/ }));
+  return screen.findByRole("combobox", { name: "Type the name of an AI" });
+};
+
 function page(children: ReactNode, route = "/") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[route]}>{children}</MemoryRouter></QueryClientProvider>);
@@ -185,7 +191,7 @@ describe("Studio", () => {
     await user.type(screen.getByLabelText("Evaluation name"), "Shared Buddhist questions");
     await user.click(screen.getByRole("button", { name: "Next" }));
     await user.click(screen.getByRole("button", { name: "Next" }));
-    const picker = await screen.findByRole("combobox", { name: "Add a model" });
+    const picker = await findSearch(user);
     await user.type(picker, "test/alpha{Enter}");
     await user.type(picker, "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
@@ -433,7 +439,7 @@ it("adds raw and skilled participants from one picker and saves the battle names
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Translations");
   await goToStep(user, 3);
-  const picker = await screen.findByRole("combobox", { name: "Add a model" });
+  const picker = await findSearch(user);
   expect(screen.queryByLabelText("Temperature")).toBeNull();
   expect(screen.queryByLabelText("Display name")).toBeNull();
   await user.type(picker, "claude{Enter}");
@@ -481,7 +487,7 @@ it("asks one thing per step and opens the step a save problem is in", async () =
   expect(screen.getByRole("radiogroup", { name: "Evaluation methods" })).toBeVisible();
   // One model is not a comparison: saving from the last step opens the AI step.
   await goToStep(user, 3);
-  await user.type(await screen.findByRole("combobox", { name: "Add a model" }), "test/alpha{Enter}");
+  await user.type(await findSearch(user), "test/alpha{Enter}");
   await goToStep(user, 5);
   expect(screen.getByText("Human grading · 1 AI")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Save draft" }));
@@ -637,7 +643,7 @@ it("plans a file upload and saves the questions and participants together", asyn
   page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer")} onSaved={onSaved} />);
   await user.type(screen.getByLabelText("Evaluation name"), "Planned study");
   await goToStep(user, 3);
-  const picker = await screen.findByRole("combobox", {name: "Add a model"});
+  const picker = await findSearch(user);
   for (const id of ["test/alpha", "test/beta", "example/claude", "example/gemini"]) {
     await user.type(picker, id + "{Enter}");
   }
@@ -693,7 +699,7 @@ it("saves each uploaded file of a segmentation evaluation as one passage", async
   expect((await sent.text()).trim().split("\n").map(line => JSON.parse(line))).toEqual([{ input: verse }, { input: "ཇ་ཉ།" }]);
 });
 
-it("adds the most used matching models without selecting hidden or unclassified models", async () => {
+it("offers one model search box without filters, most used first", async () => {
   auth.isAuthenticated = true;
   vi.mocked(contributionsApi.availableModels).mockResolvedValue({models:
     ["openai/gpt-oss-20b", "qwen/qwen3-8b", "unknown/test", "deepseek/deepseek-r1", "openai/gpt-oss-120b"]
@@ -705,13 +711,16 @@ it("adds the most used matching models without selecting hidden or unclassified 
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   await goToStep(user, 3);
-  await user.click(await screen.findByRole("button", {name:"Most used"}));
-  await user.click(screen.getByRole("button", {name:"Outside China"}));
-  await user.click(screen.getByRole("button", {name:"Open licenses"}));
-  await user.click(screen.getByRole("button", {name:"Add 2 models"}));
-  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual([
-    "openai/gpt-oss-120b", "openai/gpt-oss-20b",
-  ]);
+  const search = await findSearch(user);
+  for (const name of ["Most used", "Outside China", "Open licenses"])
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Filter and add models in bulk/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("combobox", { name: /country|weights|provider/i })).not.toBeInTheDocument();
+  await user.click(search);
+  await waitFor(() => expect(screen.getAllByRole("option").map(option => option.textContent).slice(0, 3).join(" "))
+    .toMatch(/qwen\/qwen3-8b.*unknown\/test.*openai\/gpt-oss-120b/));
+  await user.click(screen.getAllByRole("option")[0]);
+  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(["qwen/qwen3-8b"]);
 });
 
 it("submits scoring inputs and reference answers on the creation page", async () => {
@@ -875,5 +884,115 @@ describe("language pickers offer the backend's list", () => {
     expect(await screen.findByText("Could not load the language list.")).toBeVisible();
     expect(screen.getByLabelText("Input language")).toHaveValue("bo");
     expect(screen.getByLabelText("Output language")).toHaveValue("en");
+  });
+});
+
+describe("model assistant in step 3", () => {
+  const reply = (methods: string[]) => ({
+    reply: "Here are models with results on similar exams.", choices: [],
+    source_details: null,
+    suggestion: {
+      evidence_tier: "languages" as const,
+      contestants: ["test/alpha", "test/beta"].map(model_id => ({
+        model_id, name: model_id, provider: "OpenRouter", tag: "top_rated" as const,
+        reason: { code: "language_rank" as const, params: { rank: 1, evaluations: 1, samples: 40 } },
+        prompt_price_per_million: "1", completion_price_per_million: "2",
+      })),
+      judges: methods.includes("ai") ? [{
+        model_id: "example/claude", name: "example/claude", provider: "OpenRouter", tag: "judge" as const,
+        reason: { code: "independent_judge" as const, params: {} },
+        prompt_price_per_million: "1", completion_price_per_million: "2",
+      }] : [],
+    },
+  });
+  const askAndApply = async (user: ReturnType<typeof userEvent.setup>, source: Record<string, string> = {}) => {
+    await goToStep(user, 3);
+    expect(screen.getByText(/Your list is empty/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Help me choose" }));
+    const form = screen.getByRole("group", { name: "Where do these questions come from?" });
+    for (const [label, value] of Object.entries(source)) await user.type(within(form).getByRole("textbox", { name: label }), value);
+    await user.click(within(form).getByRole("button", { name: Object.keys(source).length ? "Save and continue" : "Skip" }));
+    await user.click(await screen.findByRole("button", { name: "Add to my list" }));
+  };
+
+  it("fills models, judges and the question source with AI grading", async () => {
+    auth.isAuthenticated = true;
+    const ask = vi.spyOn(contributionsApi, "modelAssistant").mockResolvedValue(reply(["ai"]));
+    const save = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+    const user = userEvent.setup();
+    page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same&method=ai")} onSaved={vi.fn()} />);
+    await user.type(screen.getByLabelText("Evaluation name"), "Geluk exam");
+    await askAndApply(user, { Tradition: "Geluk", Subject: "Madhyamaka" });
+    expect(ask.mock.calls[0][0].context).toEqual(expect.objectContaining({ task: "question_answer", input_language: "en", output_language: "en", methods: ["ai"] }));
+    expect(screen.getByText(/all AIs follow the same instructions or skill/)).toBeInTheDocument();
+    // Your list shows what was added, and the chat stays when you switch tabs.
+    const list = screen.getByRole("list", { name: "AIs to compare" });
+    expect(within(list).getAllByText("Suggested by the assistant")).toHaveLength(2);
+    await user.click(screen.getByRole("tab", { name: /Find them yourself/ }));
+    expect(screen.getByRole("combobox", { name: "Type the name of an AI" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /Get suggestions/ }));
+    expect(screen.getByRole("log")).toHaveTextContent("Here are models with results on similar exams.");
+    await user.click(screen.getByRole("button", { name: "Give them a skill" }));
+    expect(screen.getByRole("button", { name: "Use a skill" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("log")).toHaveTextContent("I switched “Instructions for the AIs” to “Use a skill”");
+    await user.click(screen.getByRole("button", { name: "Write instructions" }));
+    await goToStep(user, 4);
+    expect(screen.getByRole("note")).toHaveTextContent("The model assistant filled in some of these");
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({
+      methods: ["ai"], model_ids: ["test/alpha", "test/beta"], judge_model_ids: ["example/claude"],
+      source_details: expect.objectContaining({ tradition: "Geluk", subject: "Madhyamaka" }),
+    }));
+  });
+
+  it("adds a configuration per model and no judges with human grading", async () => {
+    auth.isAuthenticated = true;
+    vi.spyOn(contributionsApi, "modelAssistant").mockResolvedValue(reply(["human"]));
+    const save = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+    const user = userEvent.setup();
+    page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same&method=human")} onSaved={vi.fn()} />);
+    await user.type(screen.getByLabelText("Evaluation name"), "Human graded");
+    await askAndApply(user);
+    expect(screen.queryByRole("heading", { name: "AI judges" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Judging criteria" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    const draft = save.mock.calls[0][0];
+    expect(draft.judge_model_ids).toEqual([]);
+    expect(draft.model_ids).toEqual(["test/alpha", "test/beta"]);
+    expect(draft.configurations?.map(card => card.model_id)).toEqual(["test/alpha", "test/beta"]);
+  });
+
+  it("gives the models a saved skill, with and without it, with human grading", async () => {
+    auth.isAuthenticated = true;
+    vi.spyOn(contributionsApi, "modelAssistant").mockResolvedValue(reply(["human"]));
+    vi.mocked(contributionsApi.packages).mockResolvedValue([
+      { id: "tutor", name: "Debate tutor", digest: "1234567890abcdef", shared: false, provenance: {}, manifest: [] },
+    ]);
+    const save = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue(managed);
+    const user = userEvent.setup();
+    page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same&method=human")} onSaved={vi.fn()} />);
+    await user.type(screen.getByLabelText("Evaluation name"), "With a skill");
+    await askAndApply(user);
+    expect(screen.getAllByText("Suggested by the assistant")).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Give them a skill" }));
+    await user.click(screen.getByRole("button", { name: "Debate tutor" }));
+    await user.click(screen.getByRole("button", { name: "Keep both, to compare" }));
+    expect(screen.getByRole("log")).toHaveTextContent("2 AIs now use Debate tutor.");
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0][0].configurations?.map(card => [card.model_id, card.package_id])).toEqual([
+      ["test/alpha", null], ["test/alpha", "tutor"], ["test/beta", null], ["test/beta", "tutor"],
+    ]);
+  });
+
+  it("is not offered with rule-based grading", async () => {
+    auth.isAuthenticated = true;
+    vi.spyOn(challengeApi, "getScorers").mockResolvedValue([]);
+    const user = userEvent.setup();
+    page(<EvaluationSetupForm preset={new URLSearchParams("method=script")} onSaved={vi.fn()} />);
+    await goToStep(user, 3);
+    expect(screen.queryByRole("heading", { name: "Assistant" })).not.toBeInTheDocument();
   });
 });

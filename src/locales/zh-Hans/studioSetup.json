@@ -98,10 +98,11 @@
     "catalogueUnavailable": "模型目录不可用。请刷新重试。",
     "models": "要比较的模型",
     "modelsHint": "至少选择两个模型才能发布。",
-    "instructions": "给模型的指令",
+    "sharedSkillNote": "使用 AI 评判时，所有 AI 使用相同的指令或技能，在下方第 3 部分设置。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。",
+    "instructions": "给 AI 的指令",
     "instructionsSource": "指令来源",
     "writeInstructions": "编写指令",
-    "importSkill": "导入技能",
+    "importSkill": "使用技能",
     "prompt": "提示词",
     "promptPlaceholder": "描述任务、期望的回答以及任何重要的约定。",
     "skillFolder": "GitHub 上的技能文件夹",
@@ -162,6 +163,29 @@
         "permission": "许可",
         "curriculum": "学校与课程"
       }
+    },
+    "graders": "谁来评判回答",
+    "instructionsHint": "列表中的每个 AI 都使用相同的指令或相同的技能。",
+    "instructionsHintSkills": "列表中的每个 AI 都会收到这些指令，有技能的还会使用自己的技能。",
+    "add": {
+      "intro": "选择要比较的 AI。可以让助手建议，也可以自己查找。无论哪种方式，它们都会进入你的列表。",
+      "title": "添加 AI",
+      "how": "添加 AI 的方式",
+      "suggest": "获取建议",
+      "suggestHint": "由助手为你挑选 AI",
+      "search": "自己查找",
+      "searchHint": "按名称搜索",
+      "searchLabel": "输入 AI 的名称",
+      "searchTip": "至少选择两个。",
+      "searchTipSkills": "提示：同一个 AI 添加两次，可以比较有无技能的差别。",
+      "searchPlaceholder": "例如 Claude、Gemini、Qwen"
+    },
+    "list": {
+      "title": "你的列表：要比较的 AI",
+      "count_one": "{{count}} / 20",
+      "count_other": "{{count}} / 20",
+      "hint": "这里的每个 AI 都会回答你的问题。至少保留两个。",
+      "empty": "你的列表还是空的。请通过“获取建议”或“自己查找”添加 AI。"
     }
   },
   "judging": {
@@ -200,46 +224,7 @@
     "loadFailed": "无法加载可用模型。请刷新重试。",
     "noneEligible": "没有符合条件的模型。",
     "max_one": "最多可选择 {{count}} 个模型。",
-    "max_other": "最多可选择 {{count}} 个模型。",
-    "filters": {
-      "mostUsed": "最常用",
-      "outsideChina": "中国以外",
-      "openLicenses": "开放许可",
-      "clear": "清除筛选"
-    },
-    "bulk": {
-      "summary_one": "筛选并批量添加模型 · {{count}} 个匹配",
-      "summary_other": "筛选并批量添加模型 · {{count}} 个匹配",
-      "country": "开发者所在国家",
-      "allCountries": "所有国家",
-      "weights": "模型权重",
-      "allLicenses": "所有许可",
-      "apacheOrMit": "Apache 2.0 或 MIT",
-      "openWeights": "开放权重，包括受限许可",
-      "provider": "服务商",
-      "allProviders": "所有服务商",
-      "hint": "“最常用”统计的是本站的公开评估。筛选会排除国家或许可未知的模型。许可仅涵盖权重。",
-      "usageUnavailable": "使用次数暂不可用。你仍可逐个挑选模型。",
-      "loadingUsage": "正在加载使用次数…",
-      "noMatches": "没有更多符合这些筛选条件的模型。",
-      "evaluations_one": "{{count}} 个评估",
-      "evaluations_other": "{{count}} 个评估",
-      "batchSize": "批量数量",
-      "upTo_one": "最多 {{count}} 个",
-      "upTo_other": "最多 {{count}} 个",
-      "add_one": "添加 {{count}} 个模型",
-      "add_other": "添加 {{count}} 个模型"
-    }
-  },
-  "countries": {
-    "us": "美国",
-    "cn": "中国",
-    "fr": "法国",
-    "ca": "加拿大",
-    "il": "以色列",
-    "kr": "韩国",
-    "in": "印度",
-    "ae": "阿拉伯联合酋长国"
+    "max_other": "最多可选择 {{count}} 个模型。"
   },
   "creationInputs": {
     "tooManyLines": "最多 1,000 行。",
@@ -704,6 +689,73 @@
       "prompt": "描述任务、期望的回应及重要的惯例。",
       "uploadHint": "粘贴示例，每行一个，或上传文件。",
       "scoreHint": "上传示例及其正确答案。"
+    }
+  },
+  "assistant": {
+    "title": "助手",
+    "subtitle": "回答一个简短的问题，我会建议适合你的问题的 AI，并说明理由。",
+    "subtitleJudges": "回答一个简短的问题，我会建议要比较的 AI 和 AI 评委，并说明理由。",
+    "greeting": "你好！我可以建议适合你的问题的 AI，并说明每个的理由。先问一个简短的问题。",
+    "greetingJudges": "你好！我可以建议要比较的 AI 和评判它们的 AI，并说明每个的理由。先问一个简短的问题。",
+    "start": "帮我选择",
+    "log": "与模型助手的对话",
+    "choices": "快捷回答",
+    "inputLabel": "给模型助手发消息",
+    "placeholder": "在这里回答或提问…",
+    "send": "发送",
+    "thinking": "思考中…",
+    "startOver": "重新开始",
+    "suggestionReady": "这是我的推荐。",
+    "noEvidence": "还没有类似评测的结果，因此按模型家族、价格和发布日期选择。",
+    "contestants": "建议的 AI",
+    "judges": "AI 评审",
+    "apply": "加入我的列表",
+    "applyHint": "取消勾选不需要的模型。",
+    "applied_one": "已将 {{count}} 个 AI 加入你的列表。",
+    "applied_other": "已将 {{count}} 个 AI 加入你的列表。",
+    "appliedJudges": "已将 {{models}} 个 AI 加入你的列表，并将 {{judges}} 个评委加入第 4 部分。",
+    "sourceSaved": "题目来源已保存到第 4 步。",
+    "filledNote": "其中部分内容由模型助手根据对话填写，发布前请检查。",
+    "include": "包含 {{name}}",
+    "price": "每百万 token：输入 ${{input}} · 输出 ${{output}}",
+    "tags": {
+      "top_rated": "评分最高",
+      "candidate": "候选",
+      "specialist": "专长",
+      "baseline": "基线",
+      "newcomer": "新模型",
+      "judge": "评审"
+    },
+    "tiers": {
+      "source": "传统和科目相同的",
+      "tradition": "传统或科目相同的",
+      "languages": "任务和语言相同的"
+    },
+    "reasons": {
+      "similar_rank_one": "在 {{count}} 个{{where}}评测中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_other": "在 {{count}} 个{{where}}评测中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_one": "在 {{count}} 个相同输入语言的评测中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_other": "在 {{count}} 个相同输入语言的评测中排名第 {{rank}} · {{samples}} 票",
+      "specialist": "专为{{language}}打造",
+      "cheapest": "价格最低：作为比较的基线",
+      "newcomer": "新模型（{{date}} 加入），结果尚少",
+      "no_evidence": "在类似评测中还没有结果",
+      "independent_judge": "来自与所比较模型都不同的模型家族"
+    },
+    "sourceHint": "请自行填写，灰色文字只是示例。你填写的内容会保存到第 4 步。",
+    "skipSource": "跳过",
+    "saveSource": "保存并继续",
+    "skill": {
+      "question": "它们要使用技能吗？技能是额外的指导，比如一本教材或一套规则，AI 在回答时会用到。",
+      "offer": "给它们使用技能",
+      "which": "使用哪个技能？以下是你已保存的技能。",
+      "none": "你还没有已保存的技能。请先在列表中的“已保存的技能”里添加一个，然后再问我。",
+      "how": "所有 AI 都使用 {{skill}}？还是同时保留每个 AI 不使用它的版本，以便看出它的作用？",
+      "compare": "两者都保留，以便比较",
+      "every": "所有 AI 都使用",
+      "another": "换一个技能",
+      "changeBelow": "你可以在列表中更改任何 AI 的技能。",
+      "shared": "使用 AI 评判时，所有 AI 使用同一个技能。我已把“{{section}}”切换到“{{button}}”：请在那里粘贴技能的链接。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。"
     }
   }
 }

@@ -98,10 +98,11 @@
     "catalogueUnavailable": "Model catalogue unavailable. Refresh to retry.",
     "models": "Models to compare",
     "modelsHint": "Select at least two models to publish.",
-    "instructions": "Instructions for the models",
+    "sharedSkillNote": "With AI grading, all AIs follow the same instructions or skill, set in part 3 below. To give each AI its own skill, choose human grading in step 2.",
+    "instructions": "Instructions for the AIs",
     "instructionsSource": "Instructions source",
     "writeInstructions": "Write instructions",
-    "importSkill": "Import a skill",
+    "importSkill": "Use a skill",
     "prompt": "Prompt",
     "promptPlaceholder": "Describe the task, expected response, and any important conventions.",
     "skillFolder": "Skill folder on GitHub",
@@ -162,6 +163,29 @@
         "permission": "Permission",
         "curriculum": "School and course"
       }
+    },
+    "graders": "Who grades the answers",
+    "instructionsHint": "Every AI in your list gets the same instructions, or the same skill.",
+    "instructionsHintSkills": "Every AI in your list gets these, plus its own skill if it has one.",
+    "add": {
+      "intro": "Choose the AIs to compare. Ask the assistant for suggestions, or find them yourself. Either way, they go into your list.",
+      "title": "Add AIs",
+      "how": "How to add AIs",
+      "suggest": "Get suggestions",
+      "suggestHint": "The assistant picks AIs for you",
+      "search": "Find them yourself",
+      "searchHint": "Search by name",
+      "searchLabel": "Type the name of an AI",
+      "searchTip": "Pick at least two.",
+      "searchTipSkills": "Tip: add the same AI twice to try it with and without a skill.",
+      "searchPlaceholder": "e.g. Claude, Gemini, Qwen"
+    },
+    "list": {
+      "title": "Your list: AIs to compare",
+      "count_one": "{{count}} of 20",
+      "count_other": "{{count}} of 20",
+      "hint": "Every AI here will answer your questions. Keep at least two.",
+      "empty": "Your list is empty. Add AIs with “Get suggestions” or “Find them yourself”."
     }
   },
   "judging": {
@@ -200,46 +224,7 @@
     "loadFailed": "Could not load available models. Refresh to retry.",
     "noneEligible": "No eligible models are available.",
     "max_one": "Up to {{count}} model can be selected.",
-    "max_other": "Up to {{count}} models can be selected.",
-    "filters": {
-      "mostUsed": "Most used",
-      "outsideChina": "Outside China",
-      "openLicenses": "Open licenses",
-      "clear": "Clear filters"
-    },
-    "bulk": {
-      "summary_one": "Filter and add models in bulk · {{count}} match",
-      "summary_other": "Filter and add models in bulk · {{count}} matches",
-      "country": "Developer country",
-      "allCountries": "All countries",
-      "weights": "Model weights",
-      "allLicenses": "All licenses",
-      "apacheOrMit": "Apache 2.0 or MIT",
-      "openWeights": "Open weights, including restricted licenses",
-      "provider": "Provider",
-      "allProviders": "All providers",
-      "hint": "Most used counts public evaluations here. Filters omit unknown countries and licenses. Licenses cover weights only.",
-      "usageUnavailable": "Usage counts are unavailable. You can still pick models individually.",
-      "loadingUsage": "Loading usage counts…",
-      "noMatches": "No more models match these filters.",
-      "evaluations_one": "{{count}} evaluation",
-      "evaluations_other": "{{count}} evaluations",
-      "batchSize": "Batch size",
-      "upTo_one": "Up to {{count}}",
-      "upTo_other": "Up to {{count}}",
-      "add_one": "Add {{count}} model",
-      "add_other": "Add {{count}} models"
-    }
-  },
-  "countries": {
-    "us": "United States",
-    "cn": "China",
-    "fr": "France",
-    "ca": "Canada",
-    "il": "Israel",
-    "kr": "South Korea",
-    "in": "India",
-    "ae": "United Arab Emirates"
+    "max_other": "Up to {{count}} models can be selected."
   },
   "creationInputs": {
     "tooManyLines": "Use up to 1,000 lines.",
@@ -704,6 +689,73 @@
       "prompt": "Describe the task, expected response, and any important conventions.",
       "uploadHint": "Paste examples, one per line, or upload a file.",
       "scoreHint": "Upload the examples and their correct answers."
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Answer one short question and I'll suggest AIs that suit your questions, with the reason for each.",
+    "subtitleJudges": "Answer one short question and I'll suggest AIs to compare and AI judges, with the reason for each.",
+    "greeting": "Hi! I can suggest AIs that suit your questions, and say why I chose each one. First, one short question.",
+    "greetingJudges": "Hi! I can suggest AIs to compare and AIs to judge them, and say why I chose each one. First, one short question.",
+    "start": "Help me choose",
+    "log": "Conversation with the model assistant",
+    "choices": "Quick answers",
+    "inputLabel": "Message the model assistant",
+    "placeholder": "Answer or ask here…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "startOver": "Start over",
+    "suggestionReady": "Here are my suggestions.",
+    "noEvidence": "No similar evaluation has results yet, so these are chosen by model family, price and release date.",
+    "contestants": "Suggested AIs",
+    "judges": "AI judges",
+    "apply": "Add to my list",
+    "applyHint": "Untick any you don't want.",
+    "applied_one": "Added {{count}} AI to your list.",
+    "applied_other": "Added {{count}} AIs to your list.",
+    "appliedJudges": "Added {{models}} AIs to your list and {{judges}} judges to part 4.",
+    "sourceSaved": "Saved where the questions come from to step 4.",
+    "filledNote": "The model assistant filled in some of these from your chat. Check them before you publish.",
+    "include": "Include {{name}}",
+    "price": "${{input}} in · ${{output}} out per million tokens",
+    "tags": {
+      "top_rated": "Top rated",
+      "candidate": "Candidate",
+      "specialist": "Specialist",
+      "baseline": "Baseline",
+      "newcomer": "Newcomer",
+      "judge": "Judge"
+    },
+    "tiers": {
+      "source": "with the same tradition and subject",
+      "tradition": "with the same tradition or subject",
+      "languages": "with the same task and languages"
+    },
+    "reasons": {
+      "similar_rank_one": "#{{rank}} in {{count}} evaluation {{where}} · {{samples}} votes",
+      "similar_rank_other": "#{{rank}} in {{count}} evaluations {{where}} · {{samples}} votes",
+      "language_rank_one": "#{{rank}} in {{count}} evaluation in this input language · {{samples}} votes",
+      "language_rank_other": "#{{rank}} in {{count}} evaluations in this input language · {{samples}} votes",
+      "specialist": "Built for {{language}}",
+      "cheapest": "The lowest price: a baseline to compare against",
+      "newcomer": "New (added {{date}}), with few results yet",
+      "no_evidence": "No results in similar evaluations yet",
+      "independent_judge": "From a model family that none of the compared models belong to"
+    },
+    "sourceHint": "Type your own; the grey text is only an example. Anything you add is saved to step 4.",
+    "skipSource": "Skip",
+    "saveSource": "Save and continue",
+    "skill": {
+      "question": "Should they use a skill? A skill is extra guidance, like a textbook or a set of rules, that the AI uses while answering.",
+      "offer": "Give them a skill",
+      "which": "Which skill? These are your saved skills.",
+      "none": "You have no saved skills yet. Add one under “Saved skills” in your list, then ask me again.",
+      "how": "Should every AI use {{skill}}? Or should I also keep each AI without it, so you can see what it adds?",
+      "compare": "Keep both, to compare",
+      "every": "Every AI uses it",
+      "another": "Use a different skill",
+      "changeBelow": "You can change the skill of any AI in your list.",
+      "shared": "With AI grading, all AIs follow the same skill. I switched “{{section}}” to “{{button}}”: paste the skill’s link there. To give each AI its own skill, choose human grading in step 2."
     }
   }
 }

@@ -16,6 +16,8 @@ import type {
   FundingSummary,
   ItemsResponse,
   ManagedEvaluation,
+  ModelAssistantReply,
+  ModelAssistantRequest,
   ResourceEntry,
   ResourceSuggestion,
   ResourceSuggestionRequest,
@@ -170,6 +172,8 @@ export const contributionsApi = {
       "POST",
     ),
   availableModels: () => json<OpenRouterList>("/models"),
+  modelAssistant: (body: ModelAssistantRequest) =>
+    json<ModelAssistantReply>("/model-assistant", "POST", body),
   attachBenchmark: (id: string, data: FormData) =>
     upload<ManagedEvaluation>(
       `/evaluations/${encodeURIComponent(id)}/benchmark`,

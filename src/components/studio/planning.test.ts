@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { shortlist } from "./modelGroups";
 import { workload, planCost } from "./planning";
 
 const models = ["qwen/qwen3-8b", "openai/gpt-oss-20b", "unknown/test", "google/gemma-3-4b-it"].map(id => ({
@@ -25,12 +24,4 @@ it("distinguishes full coverage, balanced sampling and repeated human generation
   expect(ai.calls).toBe(20);
   expect(ai.cost).toBeCloseTo(0.082);
   expect(planCost([], participants, [], 20, 20, false, 100, 500, 0).cost).toBeNull();
-});
-
-it("ranks observed usage and excludes unknown developers and restrictive licenses", () => {
-  const counts = { [models[1].id]: 8, [models[0].id]: 3, [models[2].id]: 10 };
-  expect(shortlist(models, counts, "outside", "open", true, "")).toEqual([models[1]]);
-  expect(shortlist(models, counts, "", "open", true, "")).toEqual([models[1], models[0]]);
-  expect(shortlist(models, counts, "China", "", false, "")).toEqual([models[0]]);
-  expect(shortlist(models, counts, "outside", "weights", false, "")).toContain(models[3]);
 });

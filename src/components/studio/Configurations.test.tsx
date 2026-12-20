@@ -31,7 +31,7 @@ function show(harnesses: string[]) {
   function Form() {
     const [cards, setCards] = useState(models.map(model => ({ ...baseline(model.id), name: model.id })));
     latest = cards;
-    return <Configurations cards={cards} setCards={setCards} models={models} locked={false} loading={false} />;
+    return <Configurations cards={cards} setCards={setCards} models={models} locked={false} />;
   }
   render(<QueryClientProvider client={new QueryClient()}><Form /></QueryClientProvider>);
   return () => latest;
@@ -58,4 +58,31 @@ it("does not offer skills with scripts to someone who can’t run them", async (
   show(["direct-v1"]);
   expect((await option("test/tools", /^checker.*your account can’t run here/)).disabled).toBe(true);
   expect((await option("test/tools", /^glossary/)).disabled).toBe(false);
+});
+
+it("gives every model a skill at once, keeping a copy without it to compare", async () => {
+  const user = userEvent.setup();
+  const cards = show(["direct-v1", "scripts-v1"]);
+  await user.click(await screen.findByText("Give all AIs a skill"));
+  const bulk = screen.getByRole("group", { name: "Give all AIs a skill" });
+  await waitFor(() => expect(within(bulk).getByRole("option", { name: /^checker/ })).toBeTruthy());
+  await user.selectOptions(within(bulk).getByRole("combobox"), "checker");
+  expect(within(bulk).getByRole("checkbox", { name: /keep each AI without it/ })).toBeChecked();
+  await user.click(within(bulk).getByRole("button", { name: "Apply to all" }));
+  expect(cards().map(card => [card.model_id, card.package_id, card.harness])).toEqual([
+    ["test/tools", null, "direct-v1"], ["test/tools", "checker", "scripts-v1"], ["test/plain", null, "direct-v1"],
+  ]);
+  expect(screen.getByText(/now uses checker/)).toHaveTextContent("1 AI now uses checker. Kept without it, because they can’t run its programs: test/plain.");
+});
+
+it("gives every model the skill in place of no skill", async () => {
+  const user = userEvent.setup();
+  const cards = show(["direct-v1"]);
+  await user.click(await screen.findByText("Give all AIs a skill"));
+  const bulk = screen.getByRole("group", { name: "Give all AIs a skill" });
+  await user.click(within(bulk).getByRole("checkbox"));
+  await user.click(within(bulk).getByRole("button", { name: "Apply to all" }));
+  expect(cards().map(card => [card.model_id, card.package_id, card.name])).toEqual([
+    ["test/tools", "glossary", "test/tools + glossary"], ["test/plain", "glossary", "test/plain + glossary"],
+  ]);
 });

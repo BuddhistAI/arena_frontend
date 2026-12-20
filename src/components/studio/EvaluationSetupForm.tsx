@@ -9,7 +9,12 @@ import { findUiLanguage, UI_LANGUAGE_CODES } from "../../i18n/languages";
 import { supportsAiVoting } from "../../utils/openRouterModels";
 import { baseline, participantName } from "./baseline";
 import Configurations from "./Configurations";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { addModelCards, giveSkill, skillSummary } from "./skillCards";
+import ModelSelection from "./ModelSelection";
+import SelectedModels from "./SelectedModels";
+import type { OpenRouterModel } from "../../types/arenaModel";
+import { skillProblem, SCRIPTS } from "./skillScripts";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, Cpu, ExternalLink, LoaderCircle, Pencil, Save, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +32,7 @@ import { ContextTagPicker } from "../platform/PlatformUI";
 import DictationField from "./DictationField";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { caseKind, formStyles } from "./formUtils";
+import ModelAssistant, { type AssistantChoice } from "./ModelAssistant";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ScorerPicker from "./ScorerPicker";
@@ -205,6 +211,59 @@ export default function EvaluationSetupForm({
     name: card.name || participantName(card.model_id),
   }));
   const models = configured ? [...new Set(selected.map(c => c.model_id))] : legacyModels;
+  // The model assistant adds its choices to what is already picked: models
+  // (or, with human grading, a card each) and, for AI grading only, judges.
+  const [assistantFilledSource, setAssistantFilledSource] = useState(false);
+  const [suggestedIds, setSuggestedIds] = useState<ReadonlySet<string>>(new Set());
+  // Step 3 adds models two ways, each in a tab; both fill the same list.
+  const [addTab, setAddTab] = useState<"suggest" | "search">("suggest");
+  const listCount = configured ? cards.length : models.length;
+  const searchable = (modelCatalog.data?.models ?? []).filter(model =>
+    configured || (!models.includes(model.id) && (!methods.includes("ai") || supportsAiVoting(model))));
+  const addPicked = (picks: OpenRouterModel[]) => {
+    if (configured) setCards(current => addModelCards(current, picks));
+    else setModels([...models, ...picks.map(model => model.id)].slice(0, 20));
+  };
+  const tabKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const next = addTab === "suggest" ? "search" : "suggest";
+    setAddTab(next);
+    document.getElementById(`add-tab-${next}`)?.focus();
+  };
+  const applySuggestion = ({ models: suggested, judges: suggestedJudges }: AssistantChoice) => {
+    const chosen = [...new Set([...models, ...suggested])].slice(0, 20);
+    setSuggestedIds(current => new Set([...current, ...suggested.filter(id => chosen.includes(id) && !models.includes(id))]));
+    if (configured) setCards(current => [
+      ...current, ...chosen.filter(id => !current.some(card => card.model_id === id)).map(id => baseline(id)),
+    ]);
+    else setModels(chosen);
+    if (methods.includes("ai")) setJudges(suggestedJudges.filter(id => !chosen.includes(id)).slice(0, 3));
+    setLocalError(null);
+  };
+  // Saved skills the assistant may give the models: with human grading each
+  // model can have its own (the same lists as the model cards use).
+  const packages = useQuery({
+    queryKey: ["packages", currentUser?.id], queryFn: contributionsApi.packages,
+    enabled: needsModels && configured && !locked, retry: false,
+  });
+  const harnesses = useQuery({
+    queryKey: ["harnesses", currentUser?.id], queryFn: contributionsApi.harnesses,
+    enabled: needsModels && configured && !locked, retry: false,
+  });
+  const usableSkills = (packages.data ?? []).filter(p => !skillProblem(p, harnesses.data?.includes(SCRIPTS) ?? false));
+  const giveModelsSkill = (id: string, keepRaw: boolean) => {
+    const skill = usableSkills.find(p => p.id === id);
+    if (!skill) return "";
+    const catalogue = new Map((modelCatalog.data?.models ?? []).map(model => [model.id, model]));
+    const result = giveSkill(cards, skill, keepRaw,
+      modelId => catalogue.get(modelId)?.name || modelId, modelId => catalogue.get(modelId)?.supports_tools !== false);
+    setCards(result.cards);
+    return skillSummary(t, skill.name, result);
+  };
+  const fillSource = (details: SourceDetails) => {
+    setSourceDetails(current => ({ ...current, ...details }));
+    setAssistantFilledSource(true);
+  };
   const languages = languageChoices(options.data?.languages, [
     inputLanguage,
     outputLanguage,
@@ -406,6 +465,7 @@ export default function EvaluationSetupForm({
   const sourceSection = (
     <section className={formStyles.card} aria-labelledby="evaluation-source-title">
       {heading("evaluation-source-title", t(`studioSetup.taskGuide.${guide.key}.sourceTitle`), t("studioSetup.setup.source.hint"))}
+      {assistantFilledSource && <p role="note" className={`${formStyles.hint} mb-3`}>{t("studioSetup.assistant.filledNote")}</p>}
       <SourceDetailsFields key={guide.source} variant={guide.source} value={sourceDetails} onChange={setSourceDetails} disabled={mutation.isPending} />
     </section>
   );
@@ -756,25 +816,84 @@ export default function EvaluationSetupForm({
       <section className={formStyles.card} aria-labelledby="evaluation-participants-title">
         {heading("evaluation-participants-title", needsModels ? t("studioSetup.steps.aisTitle") : t("studioSetup.steps.scoringTitle"))}
         {needsModels && (
-          <div className="space-y-5">
-            {configured ? <>
-              <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} loading={modelCatalog.isLoading} />
-              {modelCatalog.isError && <p role="alert">{t("studioSetup.setup.catalogueUnavailable")}</p>}
-            </> : <ModelPicker
-              id="evaluation-models"
-              label={t("studioSetup.setup.models")}
-              value={models}
-              onChange={setModels}
-              models={methods.includes("ai") ? modelCatalog.data?.models.filter(supportsAiVoting) : modelCatalog.data?.models}
-              loading={modelCatalog.isLoading}
-              error={modelCatalog.error}
-              disabled={locked}
-              hint={t("studioSetup.setup.modelsHint")}
-            />}
-            <fieldset>
-              <legend className={formStyles.label}>
-                {t("studioSetup.setup.instructions")}
+          <div className="@container space-y-6">
+            {!locked && <p className="text-sm text-neutral-600 dark:text-neutral-300">{t("studioSetup.setup.add.intro")}</p>}
+            <div className={locked ? "" : "grid gap-6 @3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @3xl:items-start"}>
+              {!locked && <div className="min-w-0 space-y-3">
+                <PartHeading n={1}>{t("studioSetup.setup.add.title")}</PartHeading>
+                <div role="tablist" aria-label={t("studioSetup.setup.add.how")}
+                  className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
+                  {(["suggest", "search"] as const).map(tab => (
+                    <button key={tab} id={`add-tab-${tab}`} type="button" role="tab" aria-controls={`add-panel-${tab}`}
+                      aria-selected={addTab === tab} tabIndex={addTab === tab ? 0 : -1}
+                      onClick={() => setAddTab(tab)} onKeyDown={tabKeys}
+                      className={`min-h-14 rounded-lg px-3 py-2 text-left ${addTab === tab
+                        ? "bg-white shadow-sm ring-1 ring-primary-200 dark:bg-neutral-900 dark:ring-primary-500/40"
+                        : "text-neutral-700 hover:bg-white/60 dark:text-neutral-300 dark:hover:bg-neutral-900/50"}`}>
+                      <span className="block text-sm font-semibold">{t(`studioSetup.setup.add.${tab}`)}</span>
+                      <span className="block text-xs text-neutral-600 dark:text-neutral-400">{t(`studioSetup.setup.add.${tab}Hint`)}</span>
+                    </button>
+                  ))}
+                </div>
+                {/* Both stay mounted, so switching tabs keeps the conversation. */}
+                <div role="tabpanel" id="add-panel-suggest" aria-labelledby="add-tab-suggest" hidden={addTab !== "suggest"}>
+                  <ModelAssistant
+                    context={{
+                      task: task.trim(), input_language: inputLanguage.trim(), output_language: draft.output_language,
+                      methods, needs_tools: false, source_details: compactSourceDetails(sourceDetails),
+                    }}
+                    onApply={applySuggestion}
+                    onSourceDetails={fillSource}
+                    sourceQuestion={t(`studioSetup.taskGuide.${guide.key}.sourceTitle`)}
+                    sourceVariant={guide.source}
+                    skills={configured ? usableSkills.map(p => ({ id: p.id, name: p.name })) : undefined}
+                    onSkill={giveModelsSkill}
+                    onSharedSkill={() => setSource("skill")}
+                  />
+                </div>
+                <div role="tabpanel" id="add-panel-search" aria-labelledby="add-tab-search" hidden={addTab !== "search"}
+                  className="space-y-2 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+                  <label htmlFor="add-model" className={formStyles.label}>{t("studioSetup.setup.add.searchLabel")}</label>
+                  {modelCatalog.isLoading ? <p role="status" className={formStyles.hint}>{t("studio.configurations.loading")}</p>
+                    : modelCatalog.isError ? <p role="alert">{t("studioSetup.setup.catalogueUnavailable")}</p>
+                    : listCount >= 20 ? <p className={formStyles.hint}>{t("studioSetup.models.max", { count: 20 })}</p>
+                    : <ModelSelection id="add-model" models={searchable} selected={models} limit={20} add={addPicked}
+                      placeholder={t("studioSetup.setup.add.searchPlaceholder")} />}
+                  <p className={formStyles.hint}>
+                    {t(configured ? "studioSetup.setup.add.searchTipSkills" : "studioSetup.setup.add.searchTip")}
+                  </p>
+                </div>
+              </div>}
+              <div className="min-w-0 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <PartHeading n={locked ? undefined : 2}>{t("studioSetup.setup.list.title")}</PartHeading>
+                  <span className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
+                    {t("studioSetup.setup.list.count", { count: listCount })}
+                  </span>
+                </div>
+                <div className="space-y-3 rounded-xl border-2 border-primary-100 p-3 dark:border-primary-500/20">
+                  {!locked && <p className={formStyles.hint}>{t("studioSetup.setup.list.hint")}</p>}
+                  {listCount === 0 && (
+                    <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-6 text-center text-sm text-neutral-600 dark:border-neutral-600 dark:text-neutral-300">
+                      {t("studioSetup.setup.list.empty")}
+                    </p>
+                  )}
+                  {configured
+                    ? <Configurations cards={cards} setCards={setCards} locked={locked} models={modelCatalog.data?.models} suggested={suggestedIds} />
+                    : <SelectedModels value={models} onChange={setModels} models={modelCatalog.data?.models} locked={locked} suggested={suggestedIds} />}
+                  {!configured && !locked && methods.includes("ai") && (
+                    <p className={formStyles.hint}>{t("studioSetup.setup.sharedSkillNote")}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+            <fieldset className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+              <legend className="contents">
+                <PartHeading n={locked ? undefined : 3}>{t("studioSetup.setup.instructions")}</PartHeading>
               </legend>
+              <p className={formStyles.hint}>
+                {t(configured ? "studioSetup.setup.instructionsHintSkills" : "studioSetup.setup.instructionsHint")}
+              </p>
               {!configured && <div
                 className="mb-4 flex flex-wrap gap-2"
                 role="group"
@@ -844,6 +963,7 @@ export default function EvaluationSetupForm({
         )}
         {methods.includes("ai") && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+            <PartHeading n={locked ? undefined : 4}>{t("studioSetup.setup.graders")}</PartHeading>
             <ReferenceModePicker
               value={referenceMode}
               onChange={setReferenceMode}
@@ -1046,5 +1166,19 @@ export default function EvaluationSetupForm({
       )}
       </fieldset>
     </form>
+  );
+}
+
+// A numbered part of step 3: 1 add, 2 your list, 3 instructions, 4 graders.
+function PartHeading({ n, children }: { n?: number; children: ReactNode }) {
+  return (
+    <h3 className="flex items-center gap-2.5 text-base font-semibold">
+      {n !== undefined && (
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm text-white dark:bg-primary-400 dark:text-neutral-950">
+          {n}
+        </span>
+      )}
+      {children}
+    </h3>
   );
 }
