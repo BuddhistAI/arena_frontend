@@ -39,11 +39,11 @@ describe("docs for AI assistants", () => {
     ]);
     const [reality, measures] = source.split(/^## Part 2\. Success measures$/m);
     expect(reality.match(/^### .+$/gm)).toEqual([
-      "### Context", "### User personas", "### Primary jobs & urges", "### Existing solutions & journeys",
-      "### Pains & joys", "### User wishes", "### Real constraints", "### Evidence",
+      "### 🌍 Environment", "### 👥 User personas", "### 🎯 Primary jobs", "### ❤️ Urges", "### 🛤️ Existing solutions & journeys",
+      "### 😣 Pains", "### 😊 Joys", "### 💬 User wishes", "### 🚧 Real constraints", "### 🔍 Evidence",
     ]);
     expect(measures.match(/^### .+$/gm)).toEqual([
-      "### Job success", "### Less pain", "### More joy",
+      "### 🎯 Job success", "### 😣 Less pain", "### 😊 More joy",
     ]);
     expect(source).not.toContain("## Part 2. Desired experience");
     expect(source).toContain("No directly attributed user wishes or interview quotations");
@@ -51,10 +51,18 @@ describe("docs for AI assistants", () => {
     expect(source).toContain("without assuming a new solution would be better");
     expect(source).toContain("withhold explicit feature requests");
     expect(source).toContain("unrecognized needs");
+    expect(source).toContain("Wider environment and changes to investigate");
+    expect(source).toContain("Stakeholder roles, decisions, trust and information sources");
+    expect(source).toContain("Practical motivation | Emotional motivation | Social motivation");
+    expect(source).toContain("Cost and barriers to change");
+    expect(source).toContain("Frequency to validate (unknown)");
+    expect(source).toContain("Say / intend / do comparisons");
+    expect(source).toContain("Evidence categories and confidence");
+    expect(source).toContain("AI hypotheses");
     const journal = readFileSync("docs/solution-journal.md", "utf8");
     expect(journal).toContain("## User-requested solutions");
     expect(journal).toContain("idea source (user / team / AI");
-    expect(source).toContain("The WeBuddhist Method v2026.12.4");
+    expect(source).toContain("The WeBuddhist Method v2026.12.5");
     expect(source).toContain("Even high-level solution concepts, inspirational examples and interaction patterns belong outside this Constitution.");
     expect(source).toContain("only as evidence of what users actually do, prefer, struggle with or enjoy");
     expect(source).not.toContain("Please create an evaluation and find out which AI translates them most reliably");
@@ -72,7 +80,7 @@ describe("docs for AI assistants", () => {
     expect(personaShares.length).toBeGreaterThan(0);
     expect(personaShares.length).toBeLessThanOrEqual(5);
     expect(personaShares.reduce((total, share) => total + share, 0)).toBe(100);
-    const jobs = reality.split(/^### Primary jobs & urges$/m)[1].split(/^### Existing solutions & journeys$/m)[0];
+    const jobs = reality.split(/^### 🎯 Primary jobs$/m)[1].split(/^### ❤️ Urges$/m)[0];
     const jobCount = jobs.match(/^\| J\d\. [^|]+\|/gm)?.length ?? 0;
     expect(jobCount).toBeGreaterThan(0);
     expect(jobCount).toBeLessThanOrEqual(5);

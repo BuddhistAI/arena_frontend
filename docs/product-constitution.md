@@ -1,8 +1,8 @@
 # BuddhistAI.org — User Constitution
 
-**Version:** 2026.12.5 · 20 December 2026
+**Version:** 2026.12.6 · 20 December 2026
 
-**Method:** [The WeBuddhist Method v2026.12.4](https://github.com/WeBuddhist/method/blob/v2026.12.4/The-WeBuddhist-Method-v2026.12.4.pdf)
+**Method:** [The WeBuddhist Method v2026.12.5](https://github.com/WeBuddhist/method/blob/v2026.12.5/The-WeBuddhist-Method-v2026.12.5.pdf)
 
 **Purpose:** A living, solution-independent description of the people BuddhistAI serves, their reality, what they fundamentally want to accomplish and how to measure improvements in their lives, so humans and AI agents can discover appropriate solutions independently.
 
@@ -10,13 +10,13 @@
 
 The Constitution describes the what and why of users' lives, not a prescribed ideal experience or a mechanism for achieving it. Be specific about the job. Be open about the solution. Even high-level solution concepts, inspirational examples and interaction patterns belong outside this Constitution. Users' requests are evidence of what they believe would help, not requirements or a complete account of what is possible. Preserve the possibility of unexpected benefits and unrecognized needs. It must remain useful if the current product, codebase or technology disappears, even if the best solution is not software. Boundary test: would the statement still matter if we replaced the entire product with a completely different solution? Rewrite proposed mechanisms as user outcomes. Keep genuine external constraints with evidence.
 
-Follow the WeBuddhist Method: feel together with users; document what they feel in their own language; build and test with AI; feel again with more users. Distinguish evidence from assumptions, read current solution-independent analytics where available, and ask for missing context. Record existing tools and approaches only as evidence of what users actually do, prefer, struggle with or enjoy; never as recommendations for what to build. Document what works and what does not without assuming a new solution would be better. Attribute user wishes and preferences to their source, distinguish stated wishes from observed behaviour, and label unverified wishes, routines or preferences as hypotheses. Record concrete feature requests from users and proposals from the team or AI in the separate Solution Journal, with source, original research context, and links to the underlying wish or evidence. Keep designs, experiments and technical decisions there too. For fresh-start thinking, use only this Constitution and solution-independent evidence; withhold explicit feature requests, proposed solutions, the current product and stack. Omit existing tool names when not essential to the evidence. Challenge assumptions and identify potentially unrecognized needs as hypotheses to validate. Then compare alternatives, consult the Journal and validate solutions and newly identified needs with real users.
+Follow the WeBuddhist Method: feel together with users; document what they feel in their own language; build and test with AI; feel again with more users. Distinguish direct observation, user reports, quantitative measurements, team assumptions and AI hypotheses; record source and confidence, read current solution-independent analytics where available, and validate uncertain findings. Ask for missing context. Record existing tools and approaches only as evidence of what users actually do, prefer, struggle with or enjoy; never as recommendations for what to build. Document what works and what does not without assuming a new solution would be better. Attribute user wishes and preferences to their source, distinguish stated wishes from observed behaviour, and label unverified wishes, routines or preferences as hypotheses. Record concrete feature requests from users and proposals from the team or AI in the separate Solution Journal, with source, original research context, and links to the underlying wish or evidence. Keep designs, experiments and technical decisions there too. For fresh-start thinking, use only this Constitution and solution-independent evidence; withhold explicit feature requests, proposed solutions, the current product and stack. Omit existing tool names when not essential to the evidence. Challenge assumptions and identify potentially unrecognized needs as hypotheses to validate. Then compare alternatives, consult the Journal and validate solutions and newly identified needs with real users.
 
 Use one to three primary personas and jobs ideally, maximum five each across the whole service; estimate or measure persona shares and ensure mutually exclusive, exhaustive groups total 100%. User reality and success measures are the two required parts.
 
 ## Part 1. User reality
 
-### Context
+### 🌍 Environment
 
 AI is increasingly used to obtain information, advice, explanations and translations. Buddhist teachings and Buddhist literature are no exception. People already ask AI systems about the Dharma, use them to translate Buddhist texts and rely on them during Buddhist research, study and projects.
 
@@ -36,6 +36,19 @@ The following contextual conditions combine domain context and product-lead hypo
 
 The audience is international and multilingual, spanning monastic and lay communities, educational institutions, publishers, independent practitioners and Buddhist projects. People may work or study in monasteries, homes, offices and community spaces, individually or with collaborators. The actual geographic distribution, commonly used languages, devices, connectivity and local working conditions remain to be measured; these are research dimensions, not confirmed audience statistics.
 
+#### Wider environment and changes to investigate
+
+The wider environment may change the jobs people undertake, the urgency of their needs, existing alternatives, trust or capacity to participate. The following map distinguishes known context from research questions; it is not a market analysis or a list of established user trends.
+
+| Environmental factor | Relevant context and possible effects | Evidence / confidence |
+|---|---|---|
+| Communities, culture, language and location | Buddhist lay and monastic communities, institutions and traditions span many regions and languages. Different source traditions, teaching contexts, educational settings and local resource access may affect how people judge authenticity and reliability. Identify actual communities, geographic concentration, languages, traditions and settings; do not assume one representative Buddhist audience. | E1 domain context; moderate confidence in diversity; actual geographic and community distribution unknown. |
+| Demographic and user trends | Potential users include specialists, monastics, translators, students, teachers, practitioners and curious readers. Age, education, occupation, digital familiarity, language literacy, disability/access needs, cohort size, frequency of AI use and changes over time may affect tasks and participation. Establish which groups are growing, excluded or underserved rather than inferring demographic proportions. | E1/E3; roles are plausible, cohort sizes and trends not measured; low confidence in any inferred pattern. |
+| Institutions and alternatives | Teachers, monasteries, Buddhist educational and research institutions, universities, translators, publishers, communities, reference collections, human experts, peer work and general-purpose AI may all be alternative sources of knowledge, translation, evidence or methods. Compare actual alternatives, what users trust, what they cost, what people choose and why, including non-digital approaches. E1 reports institutional recruitment and paid specialist contribution, not observed preferences. | E1/E2; moderate confidence in reported organized efforts, low confidence in actual use or relative value of alternatives. |
+| Technological and social changes | Changing AI capabilities and availability may make new tasks feasible or alter expectations, and AI-mediated advice can amplify both useful knowledge and plausible inaccuracies. Changes in language coverage, evaluation methods, access to tools, scholarly practices and community information habits may affect existing work. Track actual behavioural change and avoid assuming adoption of a specific technology. | E1/E3; domain context, hypothesized implications; actual adoption and trends unknown. |
+| Regulations, institutional and cultural obligations | Data rights, privacy, permissions, copyright, unpublished or restricted teachings, consent, funding and publication rules may constrain collecting, judging or sharing material. Verify the applicable obligations with relevant rights holders, institutions and qualified sources in the relevant jurisdiction; do not infer a specific legal requirement or that permissions to assess imply permission to publish. | E1/E2 identified possible concerns; actual applicable obligations and prevalence unverified. |
+| Economic conditions and resource landscape | Individual budgets, inference or service charges, staff and volunteer time, funding, institutional purchasing authority, affordability of data/connectivity and availability of qualified translators or graders may constrain participation. Reported paid contributors and organized institutional work do not establish who funds which job, ability to pay, price sensitivity or willingness to change. Investigate actual expenditure, alternatives and opportunity cost by community and job. | E1 reports organized and paid participation; E2 walkthrough raised resource questions; costs, budgets and payer distribution not measured. |
+
 The two principal needs identified for the Buddhist public are **Buddhist Knowledge** and **Buddhist Translation**.
 
 | Task | Need |
@@ -46,7 +59,7 @@ The two principal needs identified for the Buddhist public are **Buddhist Knowle
 
 These other tasks are significant to professionals and power users. Their success criteria depend on the specific task. There is no single universal measure of quality across all Buddhist AI tasks.
 
-### User personas
+### 👥 User personas
 
 These percentages estimate the distribution of **active BuddhistAI users**, regardless of how they accomplish their primary jobs. They are not measured statistics. A person can undertake multiple roles; classify them by their primary purpose and evidenced way of working during a defined measurement period. Do not count passive audiences as active users. All habits, motivations and needs below remain hypotheses unless specifically supported by E1 or E2.
 
@@ -134,17 +147,30 @@ These users may already have research material, specific criteria, or a broad re
 
 Four personas exceed the ideal of one to three but remain below the maximum of five. Direct and delegation-oriented creators are distinguished provisionally by their desired level of involvement and administrative burden, not a preferred interface or technology. Retain the distinction only if firsthand evidence demonstrates a meaningful difference in their needs.
 
-**Supporting stakeholders:** Teachers, institutional leaders, research partners, project leads and sponsors may help people choose AI, organize or fund evaluations, or disseminate evidence. Their needs include trustworthy evidence of benefit, clear responsibilities, accountable use of resources and an understanding of unresolved limitations. An institutional organizer actively creating an evaluation belongs to P3 or P4 as appropriate. Partners or sponsors who only support the work are not automatically counted as active users. Their distinct needs and prevalence should be validated before adding a fifth primary persona or another job.
+**Supporting stakeholders:** Teachers, institutional leaders, research partners, project leads and sponsors may help people choose AI, organize or fund evaluations, or disseminate evidence. Their needs may include trustworthy evidence of benefit, clear responsibilities, accountable use of resources and an understanding of unresolved limitations. An institutional organizer actively creating an evaluation belongs to P3 or P4 as appropriate. Partners or sponsors who only support the work are not automatically counted as active users. Their distinct needs and prevalence should be validated before adding a fifth primary persona or another job.
 
-### Primary jobs & urges
+#### Stakeholder roles, decisions, trust and information sources
 
-Users have three primary jobs across the entire service. The urges below describe what matters to users, not a proposed product or interface. Their intensity and frequency are hypotheses.
+The table describes candidate roles, not verified user behaviour or purchasing decisions. Distinguish who does the work, selects an approach, influences or approves it, organizes contributions, and actually bears the cost. One individual may hold multiple roles. Trust and learning channels are hypotheses to investigate with each community; ask whose judgment users rely on, under what conditions, and where they obtain information before and during the job.
 
-| Job | Fundamental urge and why it matters | Who |
+| Persona | Uses / does the job | Decides, influences or organizes | Who pays or contributes resources? | Possible trusted people and information sources to validate |
+|---|---|---|---|---|
+| P1 | Professionals and power users working with Buddhist material | Individual researcher or translator; project lead, senior scholar, editorial or institutional authority may influence or approve | Individual, employer, project or funder may bear monetary or time cost; actual split and authority unknown | Relevant scholars, experienced translators, trusted textual sources, colleagues, task-specific studies and own experiments |
+| P2 | Practitioners, students, teachers and readers seeking knowledge or translation | Individual chooses whether to act; teachers, family, peers or community leaders may influence trust; organizational authority only where relevant | Individual or community may bear time and access costs; whether or who pays money unknown | Trusted Dharma teachers, peers, community members, source texts and understandable explanations; actual discovery channels and trust criteria unknown |
+| P3 | Direct evaluation creators and graders | Creator or institutional organizer may define the task, assign work and make decisions; qualified graders judge responses; partners or institutional authorities may approve resources or publication | E1 reports paid contributors and recruitment with institutions. Actual payers, volunteer obligations, time budgets, procurement and authority to spend are unknown | Specialist scholars, peers, qualified graders, relevant references, research criteria and evidence provenance; investigate how disagreement or trust is handled |
+| P4 | People who want credible evaluation evidence while minimizing routine work | Person requesting the work may retain consequential decisions; colleagues, research partners or authorized coordinators may influence execution and approval | Individual, institution or project may cover costs; actual budget owner, authority and willingness to pay unknown | Research partners, subject experts, evidence-backed findings and sources that show material, criteria and results were preserved; validate actual preferences |
+
+Confidence is low for hypothesized roles and sources; E1 provides reported context about organized recruitment and paid contribution only. Validate role boundaries, actual decision pathways, who covers costs, and whether decision-makers and end users have conflicting needs. Do not count a supporting stakeholder as a primary user without evidence that they have a distinct primary job.
+
+### 🎯 Primary jobs
+
+Users have three primary jobs across the entire service. Describe what people fundamentally want to accomplish separately from why it matters. Importance and frequency are provisional hypotheses, not measured ranks or usage.
+
+| Job | What users want to accomplish | Who |
 |---|---|---|
-| J1. Find the best AI for a Buddhist task | Identify an AI or approach suitable for the user's particular task, language, tradition and quality requirements, with enough evidence to trust the choice and avoid passing on inaccurate Dharma or wasting work. | Especially P1 and P2; also P3 and P4 |
-| J2. Evaluate and improve AI for Buddhist tasks | Establish credible evidence about AI performance, investigate weaknesses, compare alternatives and contribute to better reliability so users can trust future AI outputs and avoid repeating known mistakes. | Especially P3 and P4; also P1 and P2 |
-| J3. Discover and share effective AI working methods | Learn and reuse useful approaches from the Buddhist community, and share one's own tested methods so others benefit instead of repeating the same difficult trial and error. | Especially P1; also P2, P3 and P4 |
+| J1. Find the best AI for a Buddhist task | Identify an AI or approach suitable for the user's particular task, language, tradition and quality requirements with relevant evidence. | Especially P1 and P2; also P3 and P4 |
+| J2. Evaluate and improve AI for Buddhist tasks | Establish credible evidence about AI performance, investigate weaknesses, compare alternatives and contribute to better reliability. | Especially P3 and P4; also P1 and P2 |
+| J3. Discover and share effective AI working methods | Learn, reproduce or adapt useful approaches from the Buddhist community and share relevant tested knowledge with others. | Especially P1; also P2, P3 and P4 |
 
 #### Job frequency and importance by persona
 
@@ -157,9 +183,21 @@ The following frequencies and relative importance are hypotheses for validation,
 | P3. Direct evaluation creators and graders | When choosing participants or investigating current AI performance; high | Regularly, according to research plans or assigned work; critical | When findings or successful approaches can help others; high |
 | P4. Delegation-oriented evaluation creators | When initiating or interpreting a comparison; high | When initiating a study, testing a dataset or comparing a setup; critical | When reusing or communicating evaluation findings and tested methods; high |
 
-### Existing solutions & journeys
+### ❤️ Urges
 
-These accounts describe possible current approaches, not proposed product flows or established firsthand observations. They combine product-lead knowledge (E1), a documented product walkthrough (E2), and inference (E3). The lead reports recruitment of evaluators and organized specialist contribution (E1); actual user routines, preferences and the effectiveness of existing approaches have not yet been observed or measured. Observe people doing the work, in their own language and environment, and record what currently works as well as what fails. Do not assume changing or replacing an approach is an improvement. The sequences below are hypotheses to test, not the expected sequence for a new solution.
+Urges explain why each primary job matters, including practical, emotional and social motivations, its importance, intensity and consequences if it is not done. These are E1/E2/E3-informed hypotheses, not observed feelings, attributed user quotes or measured intensity. The job frequency and importance hypotheses above indicate whom to investigate first. A high-stakes consequence does not mean every user experiences an intense urge or that the job frequently arises.
+
+| Job | Practical motivation | Emotional motivation | Social motivation | Importance, possible intensity and consequences if not done |
+|---|---|---|---|---|
+| J1 | P1/P2 may seek an appropriate, reliable AI approach to reduce errors, wasted effort and uncertainty in knowledge or translation; P3/P4 need to make well-founded comparisons and decisions. | Concern that apparently credible AI might misrepresent Dharma; desire for relief and confidence grounded in evidence rather than false reassurance. | Responsibility to teachers, readers, students, collaborators and communities who may rely on explanations or translations; desire to preserve trust and authenticity. | Hypothesized critical for P1/P2, high for P3/P4. Intensity may be greater on consequential or unfamiliar tasks, but is unmeasured. If unmet: errors may propagate, people may choose an unsuitable AI, waste time or lose trust. |
+| J2 | P3/P4 may need credible evaluations that reveal weaknesses, reduce repeated mistakes and support consequential research or improvement; P1/P2 may want concrete examples to be understood. | Concern about misinformation being repeated, uncertainty or wasted contributions; desire for confidence that expert judgment and feedback make a difference. | Responsibility to peers, institutions and Buddhist communities; shared contribution to authentic Dharma and the credibility of evaluation findings. | Hypothesized critical for P3/P4, high for P1, medium for P2. Intensity may rise when significant errors, deadlines, scarce expertise or reputational stakes are involved; unmeasured. If unmet: unreliable claims go untested, effort is wasted, useful mistakes remain unaddressed and trust may erode. |
+| J3 | P1 may want to avoid reinventing effective working methods; P2/P3/P4 may want understandable, reusable evidence and approaches that are appropriate to their material and context. | Desire for relief from trial and error, satisfaction from discovering something useful, and confidence in whether knowledge transfers to their work. | Sharing practical expertise, helping peers and acknowledging contributors; supporting collective learning across Buddhist communities. | Hypothesized critical for P1, high for P3/P4, medium for P2. Intensity may increase when a task is difficult or time constrained; unmeasured. If unmet: people may repeat avoidable work, useful knowledge remains isolated, and inappropriate methods may be copied. |
+
+During firsthand research, ask what triggered the job, why it mattered at that moment, what practical, emotional or social consequences the person perceived, what they did when it could not be completed, and whether they would invest time or scarce resources to accomplish it. Capture intensity using the user's own words and comparable qualitative or quantitative measures rather than assigning feelings based on job type. Validate or revise all assumed importance and frequency, including people who do not feel the hypothesized urge.
+
+### 🛤️ Existing solutions & journeys
+
+These accounts describe possible current approaches, not proposed product flows or established firsthand observations. They combine product-lead knowledge (E1), a documented product walkthrough (E2), and inference (E3). The lead reports recruitment of evaluators and organized specialist contribution (E1); actual user routines, preferences and the effectiveness of existing approaches have not yet been observed or measured. Observe people doing the work, in their own language and environment, and record what currently works as well as what fails. Do not assume changing or replacing an approach is an improvement. The sequences below are hypotheses to test, not the expected sequence for a new solution. Measure actual elapsed time, attention, effort, monetary or opportunity costs and what makes changing difficult. No verified cost, duration or switching-barrier measurements are attached.
 
 #### J1. Find the best AI for a Buddhist task
 
@@ -198,59 +236,79 @@ These accounts describe possible current approaches, not proposed product flows 
 
 **Existing approaches — what may work and what may not (E3, unverified):** Exchanging practical know-how with colleagues, learning from available guidance, and experimenting on real material may provide useful, context-specific knowledge. People may struggle to establish applicability, reconstruct decisions or share with appropriate permission. Observe whether these approaches actually help, including benefits that would be lost if they changed.
 
-### Pains & joys
+#### Cost and barriers to change
 
-The pains and joys below are provisional hypotheses, organized by primary job and persona. Validate them while users perform the jobs; do not infer feelings solely from feature requests or product usage.
+Do not infer that current approaches are inferior or that people are willing to change. E3 research hypotheses to validate on actual tasks:
+
+| Job | Possible costs in time, effort or money | Possible barriers to change and existing benefits to preserve | Status |
+|---|---|---|---|
+| J1 | Time comparing approaches, checking references, testing representative material, correcting errors; any charges for access or expertise | Existing trusted teachers, compatible terminology or carefully developed routines; invested effort, uncertainty about quality, institutional permission and the risk of rework if switching. Preserve effective contextual judgment and confidence. | E1/E2 raised evidence relevance and resource questions; actual costs, time and reasons for staying/changing unknown. |
+| J2 | Specialist preparation and grading time, coordination, inference or research expense, time to interpret findings and investigate disagreement | Established research practices, institutional authority or access rules, access to qualified contributors, privacy or data permissions, reproducibility and trust in past results; effort to relearn or recreate work. Preserve independence, control, provenance and legitimate prior work. | E1 reports organized and paid contributors; E2 raises effort, role and cost questions; actual expenditure, willingness to switch and benefits unmeasured. |
+| J3 | Time seeking, testing, documenting, adapting and verifying knowledge; potential paid advice or project time | Familiar collaborators and trusted sources, accumulated expertise, context-specific methods, rights or disclosure limits, uncertainty about transferring a method; reputational risk from sharing or endorsing an untested approach. Preserve meaningful social relationships and useful know-how. | E3 only; actual costs, barriers and value of alternatives unobserved. |
+
+### 😣 Pains
+
+Pains include friction, fears and problems while people perform a job. The lists below are the existing E3 hypotheses, ordered as a provisional research triage rather than as measured user rankings. Importance (job relevance and consequence), intensity (severity when it occurs), and frequency (how often it actually happens) must be ranked separately with users. The proposed rank within each job reflects AI-assisted analysis of E1–E3, not user testimony. Frequency is unknown; the table describes candidate situations in which to observe it, not an observed event rate. All importance and intensity estimates are low-confidence hypotheses. Ask users to prioritize pains in their own terms, record actual occurrences and severity, and revise these ranks rather than prescribing priorities.
 
 #### J1. Find the best AI for a Buddhist task
 
-**Pains**
-
-- P1: Time-consuming trial and error; general rankings rarely address their particular task, language or material; errors emerge after substantial work; inconsistent terminology, source fidelity and style; recommendations omit test context.
-- P2: Fluent misinformation sounds authoritative; competing explanations are hard to assess; generic rankings and technical guidance are difficult to interpret.
-- P3: Selecting relevant participants and interpreting unfamiliar performance evidence can be difficult.
-- P4: Advice or delegated work may disregard relevant evidence or misunderstand the person's actual constraints.
-
-**Joys**
-
-- P1: Finding relevant evidence that saves hours and makes a hard task reliable and manageable.
-- P2: Understanding which AI performs better for their need and why; confidence that the Dharma is represented authentically.
-- P3 and P4: Making informed choices about what to compare and where to spend their effort.
+| Provisional rank | Persona | Hypothesized pain | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P1 | Time-consuming trial and error; general rankings rarely address their particular task, language or material; errors emerge after substantial work; inconsistent terminology, source fidelity and style; recommendations omit test context. | High | High if inaccurate Dharma or rework occurs | Potentially recurrent while testing or correcting material |
+| 2 | P2 | Fluent misinformation sounds authoritative; competing explanations are hard to assess; generic rankings and technical guidance are difficult to interpret. | High | High if misleading guidance is trusted | When seeking answers or translation; actual exposure unknown |
+| 3 | P3 | Selecting relevant participants and interpreting unfamiliar performance evidence can be difficult. | Medium-high | Medium; higher on consequential study decisions | When selecting participants or interpreting results |
+| 4 | P4 | Advice or delegated work may disregard relevant evidence or misunderstand the person's actual constraints. | Medium-high | Medium-high if delegated work misreads constraints | When seeking advice or delegating |
 
 #### J2. Evaluate and improve AI for Buddhist tasks
 
-**Pains**
-
-- P1: Discovering weaknesses after processing many examples creates costly rework.
-- P2: When they notice a problem, they may not know whom to tell or whether anyone will act.
-- P3: Preparing questions and references needs expertise and time; comparisons are repetitive and demanding; ambiguous criteria can confuse legitimate differences with errors; coordination, inconsistent judgments, incomplete evidence and technical decisions complicate work. Graders may not see the impact of their contribution.
-- P4: Losing work or context when delegating, repeating decisions, uncertainty about whether instructions or source material were respected, incomplete work, unsupported findings, unexpected costs or exposure of private material may undermine trust.
-
-**Joys**
-
-- P1 and P2: Seeing a real mistake identified, investigated and improved; contributing to authentic Dharma in a meaningful way.
-- P3: Having their expertise respected, working with relevant specialists, contributing to manageable and meaningful studies, and seeing findings benefit Buddhist communities.
-- P4: Communicating their intended study without avoidable effort, retaining control of consequential decisions, knowing what has been tested, and returning to their project with trustworthy, usable results.
+| Provisional rank | Persona | Hypothesized pain | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P3 | Preparing questions and references needs expertise and time; comparisons are repetitive and demanding; ambiguous criteria can confuse legitimate differences with errors; coordination, inconsistent judgments, incomplete evidence and technical decisions complicate work. Graders may not see the impact of their contribution. | High | High if effort or evidence quality is compromised | Potentially recurrent during preparation and grading |
+| 2 | P4 | Losing work or context when delegating, repeating decisions, uncertainty about whether instructions or source material were respected, incomplete work, unsupported findings, unexpected costs or exposure of private material may undermine trust. | High | High if context, control, money or confidentiality is lost | When delegating or interpreting evaluation work |
+| 3 | P1 | Discovering weaknesses after processing many examples creates costly rework. | High | High when substantial work must be redone | When weaknesses emerge after processing material |
+| 4 | P2 | When they notice a problem, they may not know whom to tell or whether anyone will act. | Medium | Variable; may be high if an important error goes unaddressed | When encountering a problem people wish to report |
 
 #### J3. Discover and share effective AI working methods
 
-**Pains**
+| Provisional rank | Persona | Hypothesized pain | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P1 | Useful expertise is scattered across private chats, group messages and colleagues; recommendations lack reproducible context. | High | Medium-high when expertise must be reconstructed | Potentially recurrent in ongoing work |
+| 2 | P3 | Missing methodological details and uncertainty make findings hard to reuse or explain. | High | Medium-high if findings cannot be reused | When interpreting or communicating evaluation findings |
+| 3 | P4 | Reconstructing prior decisions and assessing the reliability of reported methods requires unnecessary effort. | High | Medium-high when earlier decisions must be reconstructed | When reusing or communicating methods |
+| 4 | P2 | Guidance may be too technical or lengthy to apply or share. | Medium | Variable when available guidance is hard to use | When seeking or sharing advice |
 
-- P1: Useful expertise is scattered across private chats, group messages and colleagues; recommendations lack reproducible context.
-- P2: Guidance may be too technical or lengthy to apply or share.
-- P3: Missing methodological details and uncertainty make findings hard to reuse or explain.
-- P4: Reconstructing prior decisions and assessing the reliability of reported methods requires unnecessary effort.
+### 😊 Joys
 
-**Joys**
+Joys are meaningful, enjoyable or satisfying moments in the current job, not a specified ideal experience. The following rankings are provisional research triage (AI-assisted E3 hypotheses), not observed feelings or priorities. Establish importance, intensity and frequency separately from users' actual experience, including joys they already value and unexpected ones. Frequency is unknown; candidate moments indicate where to observe it, not validated rates. Low-confidence importance and possible intensity estimates should change when evidence is collected. Do not assume a new solution will create any specific feeling or preserve the joys of existing approaches.
 
-- P1: Discovering that another specialist solved a similar problem and sharing their own tested method to help others.
-- P2: Discovering accessible guidance that is useful to them and others.
-- P3: Seeing credible findings reused and disseminated, with appropriate recognition of contributed expertise.
-- P4: Reusing and communicating tested approaches without losing their context or repeating administrative work.
+#### J1. Find the best AI for a Buddhist task
 
-### User wishes
+| Provisional rank | Persona | Hypothesized joy | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P1 | Finding relevant evidence that saves hours and makes a hard task reliable and manageable. | High | Potentially high when substantial work is saved | When suitable evidence is found and tried |
+| 2 | P2 | Understanding which AI performs better for their need and why; confidence that the Dharma is represented authentically. | High | Potentially high where authenticity is important | When checking relevant answers or translations |
+| 3 | P3 and P4 | Making informed choices about what to compare and where to spend their effort. | Medium-high | Potentially meaningful on consequential choices | When making comparison or resource decisions |
 
-A wish is what a user says they want to be different and why, recorded in their own words and context where permission permits. It is distinct from observed behaviour, an inferred need, a prescribed experience or a concrete solution request. Users may not know what is possible; their wishes inform research but do not set requirements. A stated preference can differ from what someone actually does or what ultimately helps their job.
+#### J2. Evaluate and improve AI for Buddhist tasks
+
+| Provisional rank | Persona | Hypothesized joy | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P3 | Having their expertise respected, working with relevant specialists, contributing to manageable and meaningful studies, and seeing findings benefit Buddhist communities. | High | Potentially high when expertise contributes to credible results | During useful work and when results are shared |
+| 2 | P4 | Communicating their intended study without avoidable effort, retaining control of consequential decisions, knowing what has been tested, and returning to their project with trustworthy, usable results. | High | Potentially high when intended work is completed reliably | When delegated work yields interpretable outcomes |
+| 3 | P1 and P2 | Seeing a real mistake identified, investigated and improved; contributing to authentic Dharma in a meaningful way. | High | Potentially high when a real mistake is addressed | When meaningful follow-through occurs |
+
+#### J3. Discover and share effective AI working methods
+
+| Provisional rank | Persona | Hypothesized joy | Importance | Possible intensity | Frequency to validate (unknown) |
+|---:|---|---|---|---|---|
+| 1 | P1 | Discovering that another specialist solved a similar problem and sharing their own tested method to help others. | High | Potentially high when an approach helps others or avoids reinvention | When discovering, reproducing or sharing methods |
+| 2 | P3 | Seeing credible findings reused and disseminated, with appropriate recognition of contributed expertise. | High | Potentially meaningful when credible findings are reused | When findings are recognized or applied |
+| 3 | P4 | Reusing and communicating tested approaches without losing their context or repeating administrative work. | High | Potentially satisfying when context and effort are preserved | When reusing and communicating methods |
+| 4 | P2 | Discovering accessible guidance that is useful to them and others. | Medium | Variable; potentially satisfying when useful to a community | When finding or passing on applicable guidance |
+
+### 💬 User wishes
+
+A wish is what a user says they want to be different and why, recorded in their own words and context where permission permits. It is distinct from observed behaviour, an inferred need, a prescribed experience or a concrete solution request. Users may not know what is possible; their wishes inform research but do not set requirements. A stated preference can differ from what someone intends, actually does or what ultimately helps their job. Compare what they say, intend and do in the same context; do not silently treat a stated wish as observed behaviour. Ask why any contradiction occurs without implying that the user is wrong.
 
 **Research status:** No directly attributed user wishes or interview quotations are attached to this version. E1 is the product lead's account and hypotheses, E2 is an internal walkthrough, and E3 is inference. Do not quote or present the possibilities below as wishes users have actually expressed. Ask about the job they were doing, their current approach, what worked or failed, what they wish were different and why; remain open to unanticipated answers and needs.
 
@@ -260,9 +318,13 @@ A wish is what a user says they want to be different and why, recorded in their 
 | J2. Evaluate and improve AI for Buddhist tasks | P1/P2 may wish that a real error could be understood and addressed rather than repeated; P3 may wish that their expertise and effort lead to credible, useful findings; P4 may wish to avoid repeated administration and retain confidence that the intended work was done. Ask what they would value even if no new software were created. | E1: lead reports organized participation and hypothesizes delegation needs; E2: questions about effort and accountability; E3: inferred motivations, not user statements. |
 | J3. Discover and share effective AI working methods | P1/P3/P4 may wish to avoid rediscovering knowledge already developed by others or to know when shared knowledge applies; P2 may wish for understandable, relevant guidance they can use or share. Ask what is already meaningful and useful in their current way of learning and helping others. | E2: documentary questions about evidence and context; E3: inferred motivations, not user statements. |
 
-When a user expresses a wish, record a stable evidence ID, date, context and persona, primary job, their words or accurately attributed summary, underlying reason, observed behaviour and uncertainties separately. Keep the solution-independent wish here. If they propose a specific feature, interface, tool or mechanism, preserve that request and original context in the Solution Journal with a link to this evidence ID. Requests from a product lead, team member or AI are labelled as such, not presented as user wishes. No verified user-request entry is currently available to link.
+#### Say / intend / do comparisons
 
-### Real constraints
+No directly observed say/do contradictions are documented (E1–E3). Use the following questions rather than attributing a contradiction to any persona: J1 — when a person says they value authenticity, what do they actually check or choose, and why? J2 — when a creator wants credible findings or says they prefer delegating, which decisions and tasks do they personally take responsibility for, and what happens under time, budget or access limits? J3 — when a person says they value reusable guidance or sharing expertise, what do they actually try, use, verify or share, and what prevents action? These are questions to investigate, not observed gaps. Record the context, stated wish, intended action, actual observed action/result, any discrepancy, plausible explanation and evidence confidence separately; allow that people may do exactly what they said.
+
+When a user expresses a wish, record a stable evidence ID, date, context and persona, primary job, their words or accurately attributed summary, underlying reason, intended and observed behaviour, discrepancies and uncertainties separately. Keep the solution-independent wish here. If they propose a specific feature, interface, tool or mechanism, preserve that request and original context in the Solution Journal with a link to this evidence ID. Requests from a product lead, team member or AI are labelled as such, not presented as user wishes. No verified user-request entry is currently available to link.
+
+### 🚧 Real constraints
 
 A real constraint is a condition users must live or work within, not a technology or product decision. The conditions below are identified from the documented context, product-lead account and walkthrough; their prevalence, severity or institution-specific requirements are not yet measured. Research hypotheses are explicitly marked.
 
@@ -279,24 +341,38 @@ A real constraint is a condition users must live or work within, not a technolog
 
 Do not derive a required solution from preferences, hypotheses, or examples of existing tools. Verify real constraints directly with the communities affected, and distinguish obligations from preferences and untested assumptions.
 
-### Evidence
+### 🔍 Evidence
 
 #### Evidence register
 
-| ID | Source, date and type | Scope and limitations |
+| ID | Source, date and evidence type | Scope and limitations | Confidence |
+|---|---|---|---|
+| E1 | Product-lead account and project planning discussions, December 2026 — team-reported context and team assumptions, not user reports | The lead reports work with monasteries and institutions to recruit evaluators, and paid evaluation contributors. The lead expects intensive AI users to seek task-specific evidence, and hypothesizes that some creators prefer delegating preparation and coordination, potentially with AI assistance. These are reported context and hypotheses, not observations of existing tool preferences; no interviews, samples or analytics were attached. | Moderate for the context the lead reports; low for inferred user preferences, shares, motivations or trends; no independent user-validation evidence. |
+| E2 | Internal project walkthrough, “Choosing a model for real work,” 16 December 2026 — documentary inspection / team research, not direct user observation | Documented inspection of available evaluation evidence and nine hypothetical user situations. It raised questions about whether evidence matches users' tasks and languages, whether users can interpret scores in context, and how access, time, cost and accountability affect their work. Its current-product catalogue findings and solution-specific examples are retained outside this Constitution; they are not user needs or guidance for future solutions. | Moderate for the dated walkthrough findings; low for implications about users, who were not observed. |
+| E3 | AI-assisted synthesis of hypotheses derived from E1 and E2, 20 December 2026 (expanded in this revision) — AI hypotheses and provisional planning estimates | Persona shares, job importance/frequency, urges, current approaches, costs, barriers, pains, joys, possible underlying wishes, real-world variation, provisional ranks and proposed targets require firsthand validation; no invented user quotes or measured results. | Low for hypothesized user behaviours, priorities, intensity or preferences; actual frequency, quantitative targets' suitability and benefit are unknown. |
+
+#### Evidence categories and confidence
+
+| Evidence type | What counts | Current status |
 |---|---|---|
-| E1 | Product-lead account and project planning discussions, December 2026 | The lead reports work with monasteries and institutions to recruit evaluators, and paid evaluation contributors. The lead expects intensive AI users to seek task-specific evidence, and hypothesizes that some creators prefer delegating preparation and coordination, potentially with AI assistance. These are reported context and hypotheses, not observations of existing tool preferences; no interviews, samples or analytics were attached. |
-| E2 | Internal project walkthrough, “Choosing a model for real work,” 16 December 2026 | Documented inspection of available evaluation evidence and nine hypothetical user situations. The walkthrough raised questions about whether evidence matches users' tasks and languages, whether users can interpret scores in context, and how access, time, cost and accountability affect their work. It is documentary inspection, not direct user observation or a usability study. Its current-product catalogue findings and solution-specific examples are retained outside this Constitution; they are not user needs or guidance for future solutions. |
-| E3 | Inferred user hypotheses derived from E1 and E2, 20 December 2026 | Persona shares, job frequencies, current approaches and journeys, pains, joys, possible underlying wishes, real-world variation and proposed targets require firsthand validation; no invented user quotes or measured results. |
+| Direct observation | A researcher observes a user doing a job in context, recording actions and relevant outcomes without inferring motives as facts. | No firsthand observation attached. |
+| User reports | Attributed interviews, wishes, self-reported feelings, preferences or experiences with original context (and privacy safeguards). | No attributed user reports attached. |
+| Quantitative measurements | Defined metrics with sample, denominator, period, method, baseline and limitations. | No measured user analytics, validated frequencies or baselines attached. |
+| Team assumptions / reported context | Team knowledge, planning hypotheses, product-lead reports or documentary walkthroughs. | E1 and E2, scoped to the reported context or inspection. |
+| AI hypotheses | Inferences, synthesized possibilities, provisional research rankings, possible new or unmet needs generated with AI. | E3; to be validated, not a source of direct user evidence. |
+
+Assign confidence to individual claims, not entire personas. Use **high** only when consistent, relevant evidence directly supports a claim with adequate scope; **moderate** for credible but limited or indirect evidence within its scope; **low** for assumptions, small or indirect samples or AI hypotheses; **unknown** where information is absent. Identify the source, date, context, type, uncertainty, contradictory evidence and validation needed. A quote demonstrates what someone said, not necessarily what they do; a count establishes only what was measured. Reassess confidence when evidence conflicts or changes.
 
 No direct user interviews, firsthand observations of users' work, attributed wishes, measured analytics, or validated baseline values are attached to this version. Do not mistake a product walkthrough or an inferred user need for user evidence.
 
 #### What remains to be measured
 
-- Actual active-user distribution across the four personas, independent of delivery channel; whether partners or sponsors constitute a distinct primary audience.
+- Actual active-user distribution across the four personas, independent of delivery channel; demographic and user trends, geographical/language distribution and underserved groups; whether partners or sponsors constitute a distinct primary audience.
+- Actual roles in deciding, influencing, organizing, authorizing payment and using evidence; who pays monetary or time costs; who users trust and where they learn; institutional and economic conditions affecting the jobs.
 - Which tasks, language pairs and genres users need most often.
 - Where users currently discover AI recommendations, and what makes them trust or act on those recommendations.
-- How long people spend searching for suitable AI, setting up evaluations, grading examples and reproducing working methods.
+- How long people spend searching for suitable AI, preparing evaluations, grading examples and reproducing working methods; actual cost, effort, switching barriers, values of current approaches and reasons users remain with them.
+- Practical, emotional and social urges, consequences if jobs are not accomplished, and the actual frequency and intensity of each job, pain and joy; user-ranked importance, intensity and frequency for pains and joys.
 - Which responsibilities evaluation creators undertake themselves or delegate; what approaches they currently use, what works and fails and why, what they would preserve, and which parts produce the greatest friction.
 - What users themselves wish were different and why, with original context; how those wishes differ from observed behaviour, and which unexpected or previously unrecognized needs emerge from observation and exploration.
 - Which publicly reported AI failures contain useful evidence and how many become meaningful test cases.
@@ -307,7 +383,7 @@ No direct user interviews, firsthand observations of users' work, attributed wis
 
 #### Evidence practices
 
-Gather firsthand interviews, observations of actual work, user feedback, qualitative analysis and quantitative analytics. Record the date, community, language, location or setting, persona, job, current routine, constraints, source and relevant evidence; distinguish facts, direct observations, user-reported wishes and their reasons, analytics and assumptions. Record concrete user solution requests in the Solution Journal with their original context, source and link to the corresponding wish or evidence record. Record what people actually try, where they struggle, why they stop, what feels rewarding and what they say in their own words. Attribute existing-tool evidence and preferences to firsthand observation, interviews or other documented sources. Do not insert proposed solutions, even as illustrative examples, into user-reality evidence or success measures. Preserve existing benefits and be open to improvements people did not anticipate. Record sample size and method, denominators and limitations for quantitative measures. Where possible, compare before and after actual job completion with the same task and comparable conditions. Obtain permission before recording or sharing; anonymize sensitive evidence and keep raw restricted research outside public documentation. Preserve users' own words and language where appropriate, with permission and privacy safeguards. Ask what users actually feel, not just what features they request. Use analytics alongside firsthand experience to test whether work is easier, pain is reduced and joy increases. The team working directly with a community owns the evidence and analytics and validates findings with users. Revise the Constitution whenever new evidence changes what we know, with a dated record and updated estimates or baselines. Challenge assumptions, validate newly identified needs directly with users, and revise measures when unexpected benefits or unmet needs emerge. Together with the team, ask users whether the job is easier, less painful and more joyful; do not rely only on activity counts.
+Gather firsthand interviews, observations of actual work, user feedback, qualitative analysis and quantitative analytics. Record the date, community, language, location or setting, persona, job, current routine, constraints, source and relevant evidence; distinguish direct observations, attributed user reports and their reasons, quantitative measurements, team assumptions and AI hypotheses; record type, source and claim-level confidence. Record concrete user solution requests in the Solution Journal with their original context, source and link to the corresponding wish or evidence record. Record what people actually try, where they struggle, why they stop, what feels rewarding and what they say in their own words. Attribute existing-tool evidence and preferences to firsthand observation, interviews or other documented sources. Do not insert proposed solutions, even as illustrative examples, into user-reality evidence or success measures. Preserve existing benefits and be open to improvements people did not anticipate. Record sample size and method, denominators and limitations for quantitative measures. Where possible, compare before and after actual job completion with the same task and comparable conditions. Obtain permission before recording or sharing; anonymize sensitive evidence and keep raw restricted research outside public documentation. Preserve users' own words and language where appropriate, with permission and privacy safeguards. Ask what users actually feel, not just what features they request. Use analytics alongside firsthand experience to test whether work is easier, pain is reduced and joy increases. The team working directly with a community owns the evidence and analytics and validates findings with users. Revise the Constitution whenever new evidence changes what we know, with a dated record and updated estimates or baselines. Challenge assumptions, validate newly identified needs directly with users, and revise measures when unexpected benefits or unmet needs emerge. Together with the team, ask users whether the job is easier, less painful and more joyful; do not rely only on activity counts.
 
 ## Part 2. Success measures
 
@@ -315,7 +391,7 @@ Measure whether people are better off accomplishing their primary jobs, with les
 
 **Evidence status:** No validated baselines are recorded. Any numerical targets below are provisional planning hypotheses carried forward from earlier discussions, not measured statistics or commitments. Define the denominator, actual task, quality criteria, time period, sample size and limitations before measuring. Segment by persona, task, language, tradition or other relevant constraints. Do not equate adoption of a particular mechanism, feature delivery, visits, publication volume or evaluation counts with user benefit.
 
-### Job success
+### 🎯 Job success
 
 Are users more successful in accomplishing their primary jobs? Verify meaningful outcomes against actual material and constraints, including whether a person can recognize where available evidence is insufficient.
 
@@ -331,7 +407,7 @@ Are users more successful in accomplishing their primary jobs? Verify meaningful
 
 Evaluation findings and reusable methods should document scope, evidence and limitations so that measures of successful use are meaningful; reporting completeness and intermediate preparation indicators can be diagnostic but do not establish user success. Preserve the earlier proposed operating diagnostics in the Solution Journal.
 
-### Less pain
+### 😣 Less pain
 
 Is there less friction, effort or frustration while doing the job, without sacrificing quality, legitimate constraints or benefits of the existing approach? Measure actual time, effort, repeated work, errors and avoidable costs, supplemented by user-reported friction. Do not optimize a single metric at the expense of the job.
 
@@ -343,7 +419,7 @@ Is there less friction, effort or frustration while doing the job, without sacri
 | J2 | Effort, mental burden and ambiguity per suitable test case; time and effort between reporting a useful example and meaningful follow-through; avoidable costs or exposure of restricted material | Not measured | Establish target from research and observe any unintended burdens |
 | J3 | Time, effort and rework to discover, understand, adapt or share relevant know-how; frustration caused by missing context, uncertainty or repeated experiments | Not measured | Establish target from research |
 
-### More joy
+### 😊 More joy
 
 Is doing the job more meaningful, enjoyable or satisfying according to people themselves? Do not infer joy from feature use, assume a particular emotion must result, or encourage misplaced confidence. Ask open-ended questions in users' own words and compare with their existing experience, including relief, satisfaction, pride, purpose, trust and any unanticipated positive or negative consequences.
 

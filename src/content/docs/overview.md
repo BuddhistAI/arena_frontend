@@ -1,6 +1,6 @@
 [Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
 
-See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [User Constitution](/docs#product-constitution) for the solution-independent user reality (context, personas, primary jobs and urges, existing solutions and journeys, pains and joys, user wishes, real constraints and evidence) and success measures (job success, less pain and more joy). It does not prescribe an ideal experience or solution; user wishes are evidence, not requirements. Explore the [Reference library](/docs#reference) for task definitions, workflows, language guides, papers and tutorials. All public BuddhistAI documentation is available here.
+See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [User Constitution](/docs#product-constitution) for the solution-independent user reality (environment, personas and stakeholder roles, primary jobs, urges, existing solutions and journeys, pains, joys, user wishes, real constraints and evidence) and success measures (job success, less pain and more joy). It does not prescribe an ideal experience or solution; user wishes are evidence, not requirements. Evidence sources, confidence and provisional pain/joy priorities are labelled. Explore the [Reference library](/docs#reference) for task definitions, workflows, language guides, papers and tutorials. All public BuddhistAI documentation is available here.
 
 ### What are you working on?
 
