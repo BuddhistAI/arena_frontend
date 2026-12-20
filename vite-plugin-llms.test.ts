@@ -45,7 +45,11 @@ describe("docs for AI assistants", () => {
     expect(experience.match(/^### .+$/gm)).toEqual([
       "### Desired outcomes", "### Success measures",
     ]);
-    expect(source).toContain("The WeBuddhist Method v2026.12.2");
+    expect(source).toContain("The WeBuddhist Method v2026.12.3");
+    expect(source).toContain("Even high-level solution concepts, inspirational examples and interaction patterns belong outside this Constitution.");
+    expect(source).toContain("only as evidence of what users actually do, prefer, struggle with or enjoy");
+    expect(source).not.toContain("Please create an evaluation and find out which AI translates them most reliably");
+    expect(readFileSync("docs/solution-journal.md", "utf8")).toContain("Illustrative ideas and unverified existing-tool assumptions");
     expect(readFileSync("docs/solution-journal.md", "utf8")).toContain("# BuddhistAI Solution Journal");
     expect(source).not.toContain("## Prior solution hypotheses");
     expect(source).toContain("No direct user interviews");

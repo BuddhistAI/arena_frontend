@@ -465,6 +465,9 @@ test("the User Constitution follows the WeBuddhist Method", async ({ page }) => 
   expect(raw.ok()).toBe(true);
   const markdown = await raw.text();
   expect(markdown).toContain("# User Constitution");
+  expect(markdown).toContain("The WeBuddhist Method v2026.12.3");
+  expect(markdown).toContain("Even high-level solution concepts");
+  expect(markdown).not.toContain("Please create an evaluation and find out which AI translates them most reliably");
   expect(markdown).toContain("#### Real constraints");
   expect(markdown).toContain("#### Desired outcomes");
   expect(markdown).not.toContain("## Prior solution hypotheses");
