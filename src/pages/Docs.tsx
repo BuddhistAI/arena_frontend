@@ -5,6 +5,7 @@ import { BookOpen } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
+import ReferenceDocs from "../components/docs/ReferenceDocs";
 import { useScorers } from "../hooks/useChallenges";
 import terminology from "../content/docs/terminology.md?raw";
 import community from "../content/docs/community.md?raw";
@@ -61,6 +62,7 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   arena: <DocsMarkdown text={arena} />,
   api: <DocsMarkdown text={api.replaceAll("{{SERVER_URL}}", SERVER_URL)} />,
   "product-constitution": <DocsMarkdown text={constitutionBody(constitution)} />,
+  reference: <ReferenceDocs />,
 };
 
 // How BuddhistAI Arena works: public, one page, one anchor per section.

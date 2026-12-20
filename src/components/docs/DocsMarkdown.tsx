@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Link } from "react-router-dom";
 
 // Tailwind styles for the docs' own Markdown: headings, tables and code.
 const components: Components = {
@@ -14,6 +15,9 @@ const components: Components = {
   h5: ({ children }) => (
     <h5 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mt-5 mb-2">{children}</h5>
   ),
+  h6: ({ children }) => (
+    <h6 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100 mt-4 mb-2">{children}</h6>
+  ),
   p: ({ children }) => <p className="my-3 first:mt-0 last:mb-0 leading-relaxed">{children}</p>,
   ul: ({ children }) => <ul className="my-3 ml-5 list-disc space-y-1.5">{children}</ul>,
   ol: ({ children }) => <ol className="my-3 ml-5 list-decimal space-y-1.5">{children}</ol>,
@@ -22,7 +26,9 @@ const components: Components = {
     <strong className="font-semibold text-neutral-800 dark:text-neutral-100">{children}</strong>
   ),
   em: ({ children }) => <em className="italic">{children}</em>,
-  a: ({ href, children }) => (
+  a: ({ href, children }) => href?.startsWith("/docs?") || href?.startsWith("/docs#") ? (
+    <Link to={href} className="font-medium text-primary-600 dark:text-primary-400 underline underline-offset-2">{children}</Link>
+  ) : (
     <a
       href={href}
       target="_blank"

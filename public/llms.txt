@@ -34,4 +34,4 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 ## Optional
 
 - [All docs in one file](https://buddhistai.org/llms-full.txt)
-- [BuddhistAI knowledge base](https://buddhistai.github.io/knowledge-base/): task definitions, workflows and experiments
+- [Reference library](https://buddhistai.org/llms/reference.md): task definitions, workflows, language guides, research papers, tutorials and experiments, migrated into the main Docs.

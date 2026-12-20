@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildLlmsFiles, docsExport } from "./vite-plugin-llms";
 import { docSections } from "./src/content/docs/sections";
+import referenceManifest from "./src/content/docs/reference/manifest.json";
 
 const files = buildLlmsFiles("https://buddhistai.org", "https://api.buddhistai.org");
 
@@ -38,6 +39,17 @@ describe("docs for AI assistants", () => {
     );
     expect(files["llms-full.txt"]).toContain("## Product Constitution");
     expect(readFileSync("public/llms.txt", "utf8")).toContain("/llms/product-constitution.md");
+  });
+
+  it("serves every migrated reference article and indexes its Markdown", () => {
+    expect(referenceManifest.length).toBeGreaterThan(60);
+    for (const { path } of referenceManifest) {
+      expect(existsSync(`src/content/docs/reference/${path}`)).toBe(true);
+      expect(files[`llms/reference/${path}`]).toContain(`https://buddhistai.org/docs?article=${encodeURIComponent(path)}#reference`);
+      expect(files["llms/reference.md"]).toContain(`https://buddhistai.org/llms/reference/${path}`);
+      expect(docsExport(`/llms/reference/${path}`)?.contentType).toBe("text/markdown; charset=utf-8");
+    }
+    expect(files["llms/reference.md"]).not.toContain("buddhistai.github.io/knowledge-base");
   });
 
   it("makes every site link absolute and fills in the API address", () => {

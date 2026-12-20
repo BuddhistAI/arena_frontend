@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { constitutionBody, docSections } from "./src/content/docs/sections";
 import { scorerExplanations } from "./src/content/docs/scorerExplanations";
+import referenceManifest from "./src/content/docs/reference/manifest.json";
 
 // The site is a single-page app: a plain fetch of /docs returns an empty page.
 // This plugin publishes the same Docs text as Markdown that any AI assistant
@@ -39,9 +40,16 @@ export function buildLlmsFiles(siteUrl: string, serverUrl: string): Record<strin
     const title = titles[section.titleKey.split(".").pop() as string];
     const parts = section.files.map((file) => readFileSync(resolve(docsDir, file), "utf8").trim());
     if (section.id === "scorers") parts.splice(1, 0, "### Available Scorers\n\n" + scorerList());
-    const body = absolute(section.id === "product-constitution" ? constitutionBody(parts.join("\n\n")) : parts.join("\n\n"));
+    let body = absolute(section.id === "product-constitution" ? constitutionBody(parts.join("\n\n")) : parts.join("\n\n"));
+    // The assistant-facing reference index links to the raw articles, not the SPA.
+    if (section.id === "reference") {
+      for (const { path } of referenceManifest) body = body.replaceAll(`${site}/docs?article=${encodeURIComponent(path)}#reference`, `${site}/llms/reference/${path}`);
+    }
     files[`llms/${section.id}.md`] = `# ${title}\n\nSource: ${site}/docs#${section.id}\n\n${body}\n`;
     all.push("", `## ${title}`, "", body.replace(/^(#{3,5}) /gm, "#$1 "));
+  }
+  for (const { path } of referenceManifest) {
+    files[`llms/reference/${path}`] = `Source: ${site}/docs?article=${encodeURIComponent(path)}#reference\n\n${absolute(readFileSync(resolve(docsDir, "reference", path), "utf8"))}`;
   }
   files["llms-full.txt"] = all.join("\n") + "\n";
   return files;
@@ -53,6 +61,7 @@ const exportPaths = new Map([
   ["/llms.txt", "llms.txt"],
   ["/llms-full.txt", "llms-full.txt"],
   ...docSections.map(({ id }): [string, string] => [`/llms/${id}.md`, `llms/${id}.md`]),
+  ...referenceManifest.map(({ path }): [string, string] => [`/llms/reference/${path}`, `llms/reference/${path}`]),
 ]);
 
 export function docsExport(url: string, accept = "") {
