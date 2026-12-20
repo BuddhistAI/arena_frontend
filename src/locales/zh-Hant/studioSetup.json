@@ -666,5 +666,72 @@
       "uploadHint": "貼上範例，每行一個，或上傳檔案。",
       "scoreHint": "上傳範例及其正確答案。"
     }
+  },
+  "assistant": {
+    "title": "助手",
+    "subtitle": "回答一個簡短的問題，我會建議適合你的問題的 AI，並說明理由。",
+    "subtitleJudges": "回答一個簡短的問題，我會建議要比較的 AI 和 AI 評審，並說明理由。",
+    "greeting": "你好！我可以建議適合你的問題的 AI，並說明每個的理由。先問一個簡短的問題。",
+    "greetingJudges": "你好！我可以建議要比較的 AI 和評判它們的 AI，並說明每個的理由。先問一個簡短的問題。",
+    "start": "幫我選擇",
+    "log": "與模型助手的對話",
+    "choices": "快捷回答",
+    "inputLabel": "給模型助手傳訊息",
+    "placeholder": "在這裡回答或提問…",
+    "send": "傳送",
+    "thinking": "思考中…",
+    "startOver": "重新開始",
+    "suggestionReady": "這是我的推薦。",
+    "noEvidence": "還沒有類似評測的結果，因此依模型家族、價格和發布日期選擇。",
+    "contestants": "建議的 AI",
+    "judges": "AI 評審",
+    "apply": "加入我的清單",
+    "applyHint": "取消勾選不需要的模型。",
+    "applied_one": "已將 {{count}} 個 AI 加入你的清單。",
+    "applied_other": "已將 {{count}} 個 AI 加入你的清單。",
+    "appliedJudges": "已將 {{models}} 個 AI 加入你的清單，並將 {{judges}} 個評審加入第 4 部分。",
+    "sourceSaved": "題目來源已儲存到第 4 步。",
+    "filledNote": "其中部分內容由模型助手根據對話填寫，發布前請檢查。",
+    "include": "包含 {{name}}",
+    "price": "每百萬 token：輸入 ${{input}} · 輸出 ${{output}}",
+    "tags": {
+      "top_rated": "評分最高",
+      "candidate": "候選",
+      "specialist": "專長",
+      "baseline": "基線",
+      "newcomer": "新模型",
+      "judge": "評審"
+    },
+    "tiers": {
+      "source": "傳統和科目相同的",
+      "tradition": "傳統或科目相同的",
+      "languages": "任務和語言相同的"
+    },
+    "reasons": {
+      "similar_rank_one": "在 {{count}} 個{{where}}評測中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_other": "在 {{count}} 個{{where}}評測中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_one": "在 {{count}} 個相同輸入語言的評測中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_other": "在 {{count}} 個相同輸入語言的評測中排名第 {{rank}} · {{samples}} 票",
+      "specialist": "專為{{language}}打造",
+      "cheapest": "價格最低：作為比較的基線",
+      "newcomer": "新模型（{{date}} 加入），結果尚少",
+      "no_evidence": "在類似評測中還沒有結果",
+      "independent_judge": "來自與所比較模型都不同的模型家族"
+    },
+    "sourceHint": "請自行填寫，灰色文字只是範例。你填寫的內容會儲存到第 4 步。",
+    "skipSource": "略過",
+    "saveSource": "儲存並繼續",
+    "skill": {
+      "question": "它們要使用技能嗎？技能是額外的指導，例如一本教材或一套規則，AI 在回答時會用到。",
+      "offer": "給它們使用技能",
+      "which": "使用哪個技能？以下是你已儲存的技能。",
+      "none": "你還沒有已儲存的技能。請先在清單中的「已儲存的技能」裡新增一個，然後再問我。",
+      "how": "所有 AI 都使用 {{skill}}？還是同時保留每個 AI 不使用它的版本，以便看出它的作用？",
+      "compare": "兩者都保留，以便比較",
+      "every": "所有 AI 都使用",
+      "another": "換一個技能",
+      "changeBelow": "你可以在清單中更改任何 AI 的技能。",
+      "shared": "使用 AI 評判時，所有 AI 使用同一個技能。我已把「{{section}}」切換到「{{button}}」：請在那裡貼上技能的連結。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評判。"
+    }
   }
 }
