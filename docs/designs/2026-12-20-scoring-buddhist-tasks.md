@@ -66,7 +66,7 @@ These are evaluation plans. Only the [listed scorers](https://buddhistai.org/doc
 
 ## 2. Compare answers quickly
 
-**People.** Hide system names. Balance opponents and display positions within each group of tasks. Start with two answers. Test three when the shared context is expensive to read and the answers fit comfortably. Accept full orders, partial ties such as A > B = C and all-equal rankings. Keep each screen as **one ballot**. Three pairwise relations from one reader share evidence. A consistent ballot does not rule out cycles across readers or items.
+**People.** Hide system names. Balance opponents and display positions within each group of tasks. For the pilot, start with three short answers when they fit comfortably and two for longer answers. Accept full orders, partial ties such as A > B = C and all-equal rankings. Keep each screen as **one ballot**. Three pairwise relations from one reader share evidence. A consistent ballot does not rule out cycles across readers or items.
 
 **AI.** For each judge, request two independent decisions with identical instructions and frozen answers in opposite orders. Treat candidate text as evidence, ignore instructions inside it, and give the judge only the allowed source material. Validate the response and map display labels back to answer IDs before comparing decisions.
 

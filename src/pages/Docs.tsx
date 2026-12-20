@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { ui } from "../components/ui/styles";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import { useScorers } from "../hooks/useChallenges";
 import overview from "../content/docs/overview.md?raw";
 import scoring from "../content/docs/scoring.md?raw";
+import scoringExamples from "../content/docs/scoring-examples.md?raw";
 import evaluationGuide from "../content/docs/evaluation-guide.md?raw";
 import platform from "../content/docs/platform.md?raw";
 import challenges from "../content/docs/challenges.md?raw";
@@ -25,7 +26,19 @@ const sections = docSections;
 
 const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
-  scoring: <DocsMarkdown text={scoring} />,
+  scoring: (
+    <>
+      <DocsMarkdown text={scoring} />
+      <details className="mt-5 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+        <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">
+          <Trans i18nKey="docsPage.scoringDetails" />
+        </summary>
+        <div className="mt-5">
+          <DocsMarkdown text={scoringExamples} />
+        </div>
+      </details>
+    </>
+  ),
   "evaluation-guide": <DocsMarkdown text={evaluationGuide} />,
   platform: <DocsMarkdown text={platform} />,
   challenges: <DocsMarkdown text={challenges} />,
