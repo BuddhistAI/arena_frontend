@@ -457,7 +457,7 @@ test("the User Constitution follows the WeBuddhist Method", async ({ page }) => 
   await page.goto("/docs#product-constitution");
   const section = page.locator("#product-constitution");
   await expect(section.getByRole("heading", { name: "User Constitution", exact: true })).toBeVisible();
-  for (const name of ["Part 1. User reality", "Context", "User personas", "Primary jobs & urges", "User journeys", "Pains & joys", "Real constraints", "Evidence", "Part 2. Desired experience", "Desired outcomes", "Success measures"]) {
+  for (const name of ["Part 1. User reality", "Context", "User personas", "Primary jobs & urges", "Existing solutions & journeys", "Pains & joys", "User wishes", "Real constraints", "Evidence", "Part 2. Success measures", "Job success", "Less pain", "More joy"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await expect(section.getByRole("heading", { name: /Product solutions|Solution Journal/ })).toHaveCount(0);
@@ -465,10 +465,14 @@ test("the User Constitution follows the WeBuddhist Method", async ({ page }) => 
   expect(raw.ok()).toBe(true);
   const markdown = await raw.text();
   expect(markdown).toContain("# User Constitution");
-  expect(markdown).toContain("The WeBuddhist Method v2026.12.3");
+  expect(markdown).toContain("The WeBuddhist Method v2026.12.4");
   expect(markdown).toContain("Even high-level solution concepts");
   expect(markdown).not.toContain("Please create an evaluation and find out which AI translates them most reliably");
   expect(markdown).toContain("#### Real constraints");
-  expect(markdown).toContain("#### Desired outcomes");
+  expect(markdown).toContain("#### User wishes");
+  expect(markdown).toContain("#### Job success");
+  expect(markdown).toContain("#### Less pain");
+  expect(markdown).toContain("#### More joy");
+  expect(markdown).not.toContain("Part 2. Desired experience");
   expect(markdown).not.toContain("## Prior solution hypotheses");
 });

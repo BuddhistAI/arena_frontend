@@ -1,23 +1,29 @@
 # BuddhistAI Solution Journal
 
-**Established:** 20 December 2026. **Method alignment:** [The WeBuddhist Method v2026.12.3](https://github.com/WeBuddhist/method/blob/v2026.12.3/The-WeBuddhist-Method-v2026.12.3.pdf).
+**Established:** 20 December 2026. **Method alignment:** [The WeBuddhist Method v2026.12.4](https://github.com/WeBuddhist/method/blob/v2026.12.4/The-WeBuddhist-Method-v2026.12.4.pdf).
 
-The [User Constitution](product-constitution.md) is the enduring description of users, their reality and desired experience. This journal is separate: it records all solution hypotheses, including high-level concepts, inspirational examples, interaction patterns, designs, experiments, features, their measured results, architectural and technical decisions. Every solution is replaceable. Link each hypothesis to a primary job (J1–J3), pain or joy. Historical proposals below are not validated user facts or promises that a capability exists. Public documentation remains at https://buddhistai.org/docs.
+The [User Constitution](product-constitution.md) is the enduring description of users, their reality, primary jobs and measures of improvement. This journal is separate: it records all solution hypotheses from users, our team and AI, including high-level concepts, inspirational examples, interaction patterns, designs, experiments, features, their measured results, architectural and technical decisions. Every solution is replaceable. Label the source of each idea and link it to a primary job (J1–J3), pain or joy. When a user proposes a concrete mechanism, retain the original request in context, link to its attributed evidence and underlying wish in the Constitution, and treat it as optional and challengeable, not a requirement. Historical proposals below are not validated user facts or promises that a capability exists. Public documentation remains at https://buddhistai.org/docs.
 
 ## How to use the journal
 
 - **Improve today:** give AI the User Constitution, relevant analytics, current product and Solution Journal. Ask which primary job, pain or joy the work serves. Explore alternatives, reuse what works, implement, test, review and deploy responsibly.
-- **Rethink from scratch:** give the latest AI model only the User Constitution and solution-independent evidence; withhold this journal, the current product, stack and solution proposals initially. Let AI consider software and non-software alternatives.
-- **Compare and test:** compare their suitability against the same desired outcomes, measures and genuine constraints. Only afterward review earlier experiments and journal decisions to avoid repeating failures; validate the strongest approaches with users.
-- Feed firsthand user evidence and user-benefit analytics back into the Constitution. Keep hypotheses, implementation details, technical decisions and experimental results in this journal. Do not turn a solution into a constitutional requirement, even as a high-level concept or an inspirational example. Existing tools or approaches belong in the Constitution only as attributed evidence of what users actually do, prefer, struggle with or enjoy; not as recommendations. If a preference is not established, label the hypothesis without prescribing the mechanism.
+- **Rethink from scratch:** give the latest AI model only the User Constitution and solution-independent evidence; withhold this journal, explicit feature requests, the current product, stack and solution proposals initially. Retain the underlying user wishes, primary jobs, actual behaviour, pains, joys and real constraints; omit names of existing tools when not essential to the evidence. Ask AI to challenge assumptions, explore software and non-software alternatives, and identify potentially unrecognized needs clearly labelled for validation.
+- **Compare and test:** compare their suitability against the same primary jobs, success measures (job success, less pain, more joy) and genuine constraints. Only afterward introduce this Journal, including any user-requested solutions, and compare alternatives. Validate the strongest approaches and newly identified needs with users; do not assume a new solution is better.
+- Feed firsthand user evidence and user-benefit analytics back into the Constitution. Keep hypotheses, implementation details, technical decisions and experimental results in this journal. Do not turn a solution into a constitutional requirement, even as a high-level concept or an inspirational example. Existing tools or approaches belong in the Constitution only as attributed evidence of what users actually do, prefer, struggle with or enjoy; not as recommendations. If a preference is not established, label the hypothesis without prescribing the mechanism. User-reported wishes are separate from observations and are evidence, not requirements. Return validated unexpected benefits and unmet needs to the Constitution so the measures can change.
 
 ## Experiment and decision entry format
 
-Record date, owner, status (hypothesis / prototype / tested / adopted / rejected / superseded), related job/pain/joy, user evidence and assumptions, competing approaches, proposed solution and design, test plan, baseline and success measure, actual results with source and limitations, decision and rationale, and links to implementation or technical records. If not measured, write “not measured” rather than claiming success.
+Record date, owner, idea source (user / team / AI, identified or anonymized as appropriate), original request and context when applicable, linked user evidence ID and underlying wish, status (hypothesis / prototype / tested / adopted / rejected / superseded), related job/pain/joy, assumptions, competing approaches, proposed solution and design, test plan, baseline and success measures, actual results with source and limitations, decision and rationale, and links to implementation or technical records. If the source is historical or unknown, say so instead of inventing attribution. If not measured, write “not measured” rather than claiming success.
+
+## User-requested solutions
+
+No verified user-origin feature requests are attached to the current Constitution. When a user suggests a concrete solution, preserve the request here with its original language/context (appropriately anonymized), source evidence ID, underlying wish, related primary job/pain/joy, and validation status. Do not relabel team ideas, product-lead directions or illustrative scenarios as user requests. Keep the underlying wish and research evidence in the Constitution, but withhold the concrete request during fresh-start exploration.
+
+Suggested entry fields: evidence ID / user-wish reference; date and context; persona and primary job; attributed request; why the user believes it might help; relevant observed behaviour (if any); assumptions; solution options considered; test and result. Record links once verified, not fictitious identifiers.
 
 ## Prior solution hypotheses (unvalidated)
 
-The following preserved planning proposals are organized by primary job. They may change as evidence improves.
+The following preserved planning proposals originate from historical product-lead and team planning, not verified user requests. They are organized by primary job and may change as evidence improves. The precise authorship of individual historical ideas is not always recorded.
 
 ### J1 — Help users find the best AI
 
@@ -84,11 +90,15 @@ The User Constitution now records proposed user-outcome targets, not outreach ca
 
 ## Illustrative ideas and unverified existing-tool assumptions
 
-Retained from the prior Constitution during the v2026.12.3 boundary review. These are optional hypotheses or prompts for user research, not prescribed features, observed preferences, or commitments.
+Retained from the prior Constitution during the v2026.12.3 boundary review. Source: previous product-lead/team planning and illustrative scenarios, not verified requests from users. These are optional hypotheses or prompts for user research, not prescribed features, observed preferences, or commitments.
 
 - J1–J3: Prior planning mentioned Facebook, WhatsApp, social posts, videos and other community channels as possible routes for people to discover or contribute information. Establish actual routines, preferred sources, comprehension and accessibility with users before deciding on channels or presentation formats.
 - J2: Prior planning hypothesized that some creators might work with tools such as Claude or ChatGPT and delegate evaluation preparation in that context, or use spreadsheets, scripts or other research tools when organizing directly. Determine actual habits and constraints before proposing an integration or workflow. A hypothetical request was “I have a dataset of Tibetan passages with human English translations. Please create an evaluation and find out which AI translates them most reliably.” This was illustrative, not a user quotation or a mandate to support a conversational interaction.
 - J2: A previous proposed target was 80% of AI-assisted creators reaching a correctly configured evaluation without manual re-entry. This is a possible workflow diagnostic, not a constitutional measure of ultimate benefit. The outcome is credible findings with the user's intent, material and control preserved and less unnecessary work; validate the measure and target with users.
+
+## Earlier intermediate measures and diagnostics
+
+The v2026.12.4 boundary revision of the Method replaces prescribed ideal experiences with user-benefit measures. The previous Constitution proposed an 80% evaluation initiation target, 100% documentation of scope for published evaluation results, and 100% sufficient instructions/context/limitations for published reusable methods. Retain these as provisional intermediate or evidence-quality diagnostics, not measures of ultimate job success; the 80% setup target for delegation was already preserved above. Compare actual completed jobs, friction and user-reported benefits; nothing here establishes that the prior targets were reached. Keep targets open to revision when evidence identifies better measures.
 
 ## Previous experiments and walkthroughs
 
