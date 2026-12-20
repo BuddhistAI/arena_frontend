@@ -10,6 +10,8 @@ Use these terms throughout BuddhistAI.
 | **AI grading** | AI graders assess responses using criteria and, when appropriate, reference answers. |
 | **Rule-based grading** | A defined procedure computes a metric, such as exact answer accuracy or character error rate. |
 | **Benchmark** | A reusable, versioned test definition with test cases, relevant references and criteria or scoring procedure. Benchmarks can be used with all three grading methods. |
+| **Workflow** | The steps people follow to accomplish a Buddhist task, including any human review. A workflow may combine several tasks. |
+| **Skill** | Reusable instructions and optional supporting resources or scripts that help a model perform a task. |
 | **Test case** | One question, passage, scan, recording or other input in an evaluation. |
 | **Participant** | A model or model with a skill whose responses are evaluated. |
 | **Grader** | A human or AI that assesses responses. A scorer is the program used for rule-based evaluation. |

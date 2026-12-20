@@ -1,6 +1,6 @@
 [Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
 
-See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [Product Constitution](/docs#product-constitution) for our users, primary jobs, needs and intended outcomes.
+See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [Product Constitution](/docs#product-constitution) for our users, primary jobs, needs and intended outcomes. Explore the [Reference library](/docs#reference) for task definitions, workflows, language guides, papers and tutorials. All public BuddhistAI documentation is available here.
 
 ### What are you working on?
 

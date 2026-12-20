@@ -18,6 +18,7 @@ export const docSections = [
   { id: "api", titleKey: "docsPage.sections.api", files: ["api.md"] },
   // Read the repository constitution itself; never maintain a second copy.
   { id: "product-constitution", titleKey: "docsPage.sections.productConstitution", files: ["../../../docs/product-constitution.md"] },
+  { id: "reference", titleKey: "docsPage.sections.reference", files: ["reference.md"] },
 ] as const;
 
 export type DocSectionId = (typeof docSections)[number]["id"];

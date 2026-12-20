@@ -1,0 +1,332 @@
+[
+  {
+    "path": "tasks/buddhist-knowledge-qa.md",
+    "title": "Buddhist Knowledge",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/translation.md",
+    "title": "Buddhist Translation",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/annotation-detection.md",
+    "title": "Annotation detection",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/block-id-assignment.md",
+    "title": "Block ID assignment",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/citation-mapping.md",
+    "title": "Citation mapping",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/edition-collation.md",
+    "title": "Edition collation",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/entity-extraction.md",
+    "title": "Entity extraction",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/ocr.md",
+    "title": "OCR",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/segmentation.md",
+    "title": "Segmentation",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/spell-check.md",
+    "title": "Spell check",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/toc-extraction.md",
+    "title": "Table-of-contents extraction",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/term-extraction.md",
+    "title": "Term extraction",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/text-cleanup.md",
+    "title": "Text cleanup",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/text-commentary-alignment.md",
+    "title": "Text-commentary alignment",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/text-translation-alignment.md",
+    "title": "Text-translation alignment",
+    "group": "Tasks"
+  },
+  {
+    "path": "tasks/translation-review.md",
+    "title": "Translation review",
+    "group": "Tasks"
+  },
+  {
+    "path": "workflows/digital-edition-pipeline.md",
+    "title": "Preparing a digital edition from a template repo",
+    "group": "Workflows"
+  },
+  {
+    "path": "workflows/translation.md",
+    "title": "Translating a Buddhist text",
+    "group": "Workflows"
+  },
+  {
+    "path": "languages/README.md",
+    "title": "Languages",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/burmese.md",
+    "title": "Burmese",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/buryat.md",
+    "title": "Buryat",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/chinese.md",
+    "title": "Chinese",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/classical-chinese.md",
+    "title": "Classical Chinese",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/dzongkha.md",
+    "title": "Dzongkha",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/japanese.md",
+    "title": "Japanese",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/kalmyk.md",
+    "title": "Kalmyk",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/khmer.md",
+    "title": "Khmer",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/korean.md",
+    "title": "Korean",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/himalayan-tibetic.md",
+    "title": "Ladakhi and other Himalayan languages",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/lao.md",
+    "title": "Lao",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/mongolian.md",
+    "title": "Mongolian",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/nepali.md",
+    "title": "Nepali",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/newari.md",
+    "title": "Newari (Nepal Bhasa)",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/pali.md",
+    "title": "Pali",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/sanskrit.md",
+    "title": "Sanskrit",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/sinhala.md",
+    "title": "Sinhala",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/thai.md",
+    "title": "Thai",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/tibetan.md",
+    "title": "Tibetan",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/tuvan.md",
+    "title": "Tuvan",
+    "group": "Languages"
+  },
+  {
+    "path": "languages/vietnamese.md",
+    "title": "Vietnamese",
+    "group": "Languages"
+  },
+  {
+    "path": "directory/README.md",
+    "title": "Directory",
+    "group": "Projects and datasets"
+  },
+  {
+    "path": "learn/README.md",
+    "title": "Learn by building",
+    "group": "Tutorials"
+  },
+  {
+    "path": "learn/add-a-benchmark.md",
+    "title": "Add a benchmark",
+    "group": "Tutorials"
+  },
+  {
+    "path": "learn/evaluate-your-first-model.md",
+    "title": "Evaluate your first model on a Buddhist task",
+    "group": "Tutorials"
+  },
+  {
+    "path": "learn/improve-your-skill-with-gepa.md",
+    "title": "Improve your skill with GEPA",
+    "group": "Tutorials"
+  },
+  {
+    "path": "learn/run-the-scorer.md",
+    "title": "Run the scorer on your computer",
+    "group": "Tutorials"
+  },
+  {
+    "path": "learn/write-your-first-skill.md",
+    "title": "Write your first skill",
+    "group": "Tutorials"
+  },
+  {
+    "path": "experiments/2026-11-tibetan-french-translation/README.md",
+    "title": "2026-11: Tibetan → French translation with Drupchen's method",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-ai-intervention-study/README.md",
+    "title": "AI-intervention study",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/README.md",
+    "title": "Experiments",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-toc-tibetan-skills/README.md",
+    "title": "Tibetan TOC skill ranking",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-ai-intervention-study/LOG.md",
+    "title": "Log: AI-intervention study",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-tibetan-french-translation/LOG.md",
+    "title": "Log: Tibetan → French translation",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-toc-tibetan-skills/LOG.md",
+    "title": "Log: Tibetan TOC skill ranking",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-ai-intervention-study/PLAN.md",
+    "title": "Plan: AI-intervention study",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-tibetan-french-translation/PLAN.md",
+    "title": "Plan: does Drupchen's method improve Tibetan → French translation?",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-toc-tibetan-skills/PLAN.md",
+    "title": "Plan: Tibetan TOC skill ranking",
+    "group": "Experiments"
+  },
+  {
+    "path": "experiments/2026-11-toc-tibetan-skills/REPORT.md",
+    "title": "Which skill best finds the outline of a Tibetan commentary?",
+    "group": "Experiments"
+  },
+  {
+    "path": "papers/README.md",
+    "title": "Papers",
+    "group": "Papers"
+  },
+  {
+    "path": "papers/subtracting-the-typological-baseline/README.md",
+    "title": "Subtracting the Typological Baseline",
+    "group": "Papers"
+  },
+  {
+    "path": "papers/two-strategies-for-machine-translation-from-tibetan/README.md",
+    "title": "Two strategies for improving machine translation from Tibetan",
+    "group": "Papers"
+  },
+  {
+    "path": "papers/subtracting-the-typological-baseline/paper.md",
+    "title": "Subtracting the Typological Baseline: Discourse Organisation and the Assessment of Fidelity in a Tibetan–French Translation",
+    "group": "Papers"
+  },
+  {
+    "path": "papers/two-strategies-for-machine-translation-from-tibetan/paper.md",
+    "title": "Two strategies for improving machine translation from Tibetan",
+    "group": "Papers"
+  },
+  {
+    "path": "handbook/provenance.md",
+    "title": "Provenance records",
+    "group": "Research methods"
+  },
+  {
+    "path": "news/README.md",
+    "title": "News",
+    "group": "News"
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "title": "Code of conduct",
+    "group": "Community"
+  }
+]
