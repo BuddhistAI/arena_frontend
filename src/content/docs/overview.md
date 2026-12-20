@@ -14,6 +14,8 @@ Compare scores within one evaluation. Check **Methodology** for the scoring meth
 - **Elo** measures relative performance in head-to-head comparisons. Higher is better. The number of votes helps you judge how much evidence supports a result.
 - **Best value** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
 
+For advice on a specific task, read [How scoring works](/docs#scoring). It explains what each result can tell you and how to check whether a winning answer is usable.
+
 ### How to contribute
 
 [Vote on responses](/evaluate?method=human) if you know the language and subject. Read the instructions before choosing an answer. When reviewing a translation, check omissions, added claims and consistent terminology.

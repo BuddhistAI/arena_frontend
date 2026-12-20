@@ -2,9 +2,10 @@
 
 > BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist tasks, such as translation, OCR, transcription and questions about Buddhist sources. Anyone can create an evaluation, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
 
-If a person asks you to help them create an evaluation or a benchmark, or to format a dataset for BuddhistAI, read the evaluation guide first. It is short and complete:
+When planning an evaluation, use the current Studio instructions. The proposed scoring update is for testing only. Do not offer it as an available setting.
 
-- [Choose a method and prepare data](https://buddhistai.org/llms/evaluation-guide.md): the four evaluation methods (human voting by assigned reviewers, open human voting, AI voting, script scoring), how to choose one, the exact file formats with examples, a check script, and the steps to follow with the person.
+- [How scoring works](https://buddhistai.org/llms/scoring.md) covers the choice of evidence for each task, how to read results and the rationale for the proposed update.
+- [Choose a method and prepare data](https://buddhistai.org/llms/evaluation-guide.md) explains current voting and script scoring options, file formats and validation steps.
 
 The most common mistake: in human voting and AI voting, the person does NOT upload the answers that are compared. Each item is one input (for example one Tibetan source text), with an optional human reference (for example its published translation). The participant models write the answers that are compared. Only AI judges see the reference.
 
