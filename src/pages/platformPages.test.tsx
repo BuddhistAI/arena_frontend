@@ -220,7 +220,7 @@ it("lists human voting first and offers the other methods under More filters", a
   expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "human" }), expect.any(AbortSignal), false);
   await user.click(screen.getByRole("button", { name: "More filters" }));
   const method = screen.getByRole("combobox", { name: "Filter by evaluation method" });
-  expect(within(method).getAllByRole("option").map((option) => option.textContent)).toEqual(["Human voting", "AI voting", "Script scoring"]);
+  expect(within(method).getAllByRole("option").map((option) => option.textContent)).toEqual(["Human grading", "AI grading", "Rule-based grading"]);
   await user.selectOptions(method, "script");
   await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ method: "script" }), expect.any(AbortSignal), false));
   expect(screen.getByRole("button", { name: /^More filters\s*1 filter on$/ })).toBeVisible();
@@ -236,7 +236,7 @@ it("filters by task from one dropdown beside the search and says how many match"
   expect(within(task).getByRole("option", { name: "All tasks" })).toBeInTheDocument();
   await user.selectOptions(task, "translation");
   await waitFor(() => expect(platformApi.evaluations).toHaveBeenLastCalledWith(expect.objectContaining({ task: "translation" }), expect.any(AbortSignal), false));
-  expect(await screen.findByText("Showing 1 evaluation for Translation")).toBeVisible();
+  expect(await screen.findByText("Showing 1 evaluation for Buddhist Translation")).toBeVisible();
   expect(screen.getByTestId("location")).toHaveTextContent("task=translation");
   await user.click(screen.getByRole("button", { name: "Clear filters" }));
   expect(task).toHaveValue("");
@@ -341,7 +341,7 @@ describe("Evaluate AI pages", () => {
     auth.isLoading = true;
     page(<EvaluateAI />, "/evaluate");
     expect(await screen.findByText(/loading/i)).toBeInTheDocument();
-    expect(screen.queryByText("No human voting evaluations match")).not.toBeInTheDocument();
+    expect(screen.queryByText("No human grading evaluations match")).not.toBeInTheDocument();
     expect(platformApi.evaluations).not.toHaveBeenCalled();
   });
 
@@ -493,7 +493,7 @@ describe("scoped leaderboards", () => {
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");
     await screen.findByText("Test model Alpha");
-    await user.click(screen.getByRole("button", { name: "Script scoring" }));
+    await user.click(screen.getByRole("button", { name: "Rule-based grading" }));
     expect(await screen.findByRole("button", { name: "Character error rate" })).toBeInTheDocument();
     expect(screen.getByText("Lower is better")).toBeInTheDocument();
     expect(platformApi.leaderboard).toHaveBeenLastCalledWith("test-evaluation", "script", expect.any(AbortSignal), false, null);
@@ -501,7 +501,7 @@ describe("scoped leaderboards", () => {
   it("keeps an evaluation-only legacy link on its first supported method", async () => {
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation");
     await screen.findByRole("table");
-    expect(screen.getByRole("button", { name: "Human voting" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Human grading" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
     expect(platformApi.leaderboard).toHaveBeenLastCalledWith("test-evaluation", "human", expect.any(AbortSignal), false, null);
   });
@@ -517,8 +517,8 @@ describe("scoped leaderboards", () => {
 });
 
 describe("all leaderboards", () => {
-  const blindRegion = `${blindAiEvaluationFixture.name}, AI voting leaderboard`;
-  const referenceRegion = `${referenceAiEvaluationFixture.name}, AI voting leaderboard`;
+  const blindRegion = `${blindAiEvaluationFixture.name}, AI grading leaderboard`;
+  const referenceRegion = `${referenceAiEvaluationFixture.name}, AI grading leaderboard`;
 
   it("defaults to All and shows both completed AI evaluations before unranked human evaluations", async () => {
     mockOverview();
@@ -553,11 +553,11 @@ describe("all leaderboards", () => {
     page(<PlatformLeaderboards />, "/leaderboards?method=all");
     await screen.findByRole("region", { name: blindRegion });
 
-    await user.click(screen.getByRole("button", { name: "Human voting" }));
+    await user.click(screen.getByRole("button", { name: "Human grading" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: blindRegion })).not.toBeInTheDocument());
     expect(screen.queryByRole("region", { name: referenceRegion })).not.toBeInTheDocument();
     expect(screen.getByText("Awaiting results", { exact: true })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "AI voting" }));
+    await user.click(screen.getByRole("button", { name: "AI grading" }));
     expect(await screen.findByRole("region", { name: blindRegion })).toBeVisible();
     expect(screen.getByRole("region", { name: referenceRegion })).toBeVisible();
     expect(screen.queryByText("Awaiting results", { exact: true })).not.toBeInTheDocument();
@@ -573,7 +573,7 @@ describe("all leaderboards", () => {
     }
   });
 
-  it("removes cached human and script result cards when All is narrowed to AI voting", async () => {
+  it("removes cached human and script result cards when All is narrowed to AI grading", async () => {
     const human: Evaluation = { ...evaluationFixture, id: "test-ranked-human", name: "Ranked human translation", methods: ["human"] };
     const script: Evaluation = {
       ...evaluationFixture, id: "test-ranked-script", name: "Ranked script translation", methods: ["script"], best_value: null,
@@ -582,14 +582,14 @@ describe("all leaderboards", () => {
     mockOverview([human, ...overviewEvaluationsFixture, script]);
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards");
-    const humanName = `${human.name}, Human voting leaderboard`;
-    const scriptName = `${script.name}, Script scoring leaderboard`;
+    const humanName = `${human.name}, Human grading leaderboard`;
+    const scriptName = `${script.name}, Rule-based grading leaderboard`;
     await screen.findByRole("region", { name: humanName });
     await screen.findByRole("region", { name: scriptName });
     await screen.findByRole("region", { name: blindRegion });
 
     // The old queries remain in React Query's cache, but are outside this filter.
-    await user.click(screen.getByRole("button", { name: "AI voting" }));
+    await user.click(screen.getByRole("button", { name: "AI grading" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: humanName })).not.toBeInTheDocument());
     expect(screen.queryByRole("region", { name: scriptName })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: blindRegion })).toBeVisible();
@@ -629,7 +629,7 @@ describe("all leaderboards", () => {
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Test model Beta");
     expect(screen.getByRole("button", { name: "All evaluations" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "AI voting" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "AI grading" })).toHaveAttribute("aria-pressed", "true");
     expect(platformApi.leaderboard).toHaveBeenLastCalledWith(referenceAiEvaluationFixture.id, "ai", expect.any(AbortSignal), false, null);
   });
 
@@ -667,9 +667,9 @@ describe("all leaderboards", () => {
     }));
     page(<PlatformLeaderboards />, `/leaderboards?evaluation=${evaluationFixture.id}&method=all`);
 
-    const script = await screen.findByRole("region", { name: `${evaluationFixture.name}, Script scoring leaderboard` });
-    const human = screen.getByRole("region", { name: `${evaluationFixture.name}, Human voting leaderboard` });
-    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` });
+    const script = await screen.findByRole("region", { name: `${evaluationFixture.name}, Rule-based grading leaderboard` });
+    const human = screen.getByRole("region", { name: `${evaluationFixture.name}, Human grading leaderboard` });
+    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI grading leaderboard` });
     expect(await within(human).findByText("Human-choice model", { exact: true })).toBeVisible();
     expect(await within(ai).findByText("AI-choice model", { exact: true })).toBeVisible();
     expect(await within(script).findByText("Script-choice model", { exact: true })).toBeVisible();
@@ -703,13 +703,13 @@ describe("all leaderboards", () => {
     }));
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards");
-    for (const label of ["Human voting", "AI voting", "Script scoring"]) {
+    for (const label of ["Human grading", "AI grading", "Rule-based grading"]) {
       expect(await screen.findByRole("region", { name: `${evaluationFixture.name}, ${label} leaderboard` })).toBeVisible();
     }
     expect(platformApi.leaderboard).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
 
-    await user.click(within(screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` })).getByRole("link", { name: "View leaderboard" }));
+    await user.click(within(screen.getByRole("region", { name: `${evaluationFixture.name}, AI grading leaderboard` })).getByRole("link", { name: "View leaderboard" }));
     await user.click(screen.getByRole("button", { name: /^All$/ }));
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(vi.mocked(platformApi.leaderboard).mock.calls.map(([, method]) => method).sort()).toEqual(["ai", "human", "script"]));
@@ -752,7 +752,7 @@ describe("all leaderboards", () => {
     const rankingPages = () => screen.findByRole("navigation", { name: "Ranking pages" });
     const otherPages = () => screen.findByRole("navigation", { name: "Other evaluation pages" });
     const rankedCards = () => screen.getAllByRole("region", { name: /leaderboard$/ });
-    const rankedCard = (number: number) => screen.queryByRole("region", { name: `Ranked knowledge evaluation ${number}, AI voting leaderboard` });
+    const rankedCard = (number: number) => screen.queryByRole("region", { name: `Ranked knowledge evaluation ${number}, AI grading leaderboard` });
     const searchParams = () => new URLSearchParams(screen.getByTestId("location").textContent ?? "");
 
     it("turns the pages of each list on its own", async () => {
@@ -777,7 +777,7 @@ describe("all leaderboards", () => {
       expect(searchParams().get("others_page")).toBe("2");
       expect(platformApi.leaderboard).not.toHaveBeenCalled();
 
-      await user.click(screen.getByRole("button", { name: "AI voting" }));
+      await user.click(screen.getByRole("button", { name: "AI grading" }));
       expect(await screen.findByText("Showing 1–10 of 23")).toBeVisible();
       expect(searchParams().has("page")).toBe(false);
       expect(searchParams().has("others_page")).toBe(false);
@@ -880,9 +880,9 @@ describe("completed evaluations and genuine result dates", () => {
   it("orders all leaderboard previews and dropdown options by completion before creation date", async () => {
     mockOverview(completedFirstEvaluationsFixture);
     page(<PlatformLeaderboards />, "/leaderboards");
-    const human = await screen.findByRole("region", { name: `${ongoingHumanEvaluationFixture.name}, Human voting leaderboard` });
-    const blind = await screen.findByRole("region", { name: `${blindAiEvaluationFixture.name}, AI voting leaderboard` });
-    const reference = await screen.findByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
+    const human = await screen.findByRole("region", { name: `${ongoingHumanEvaluationFixture.name}, Human grading leaderboard` });
+    const blind = await screen.findByRole("region", { name: `${blindAiEvaluationFixture.name}, AI grading leaderboard` });
+    const reference = await screen.findByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI grading leaderboard` });
     expect(reference.compareDocumentPosition(blind) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(blind.compareDocumentPosition(human) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(blind).getByText("Completed", { exact: true })).toBeVisible();
@@ -943,9 +943,9 @@ describe("completed evaluations and genuine result dates", () => {
       },
     }));
     page(<PlatformLeaderboards />, `/leaderboards?evaluation=${evaluationFixture.id}&method=all`);
-    const human = await screen.findByRole("region", { name: `${evaluationFixture.name}, Human voting leaderboard` });
-    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI voting leaderboard` });
-    const script = screen.getByRole("region", { name: `${evaluationFixture.name}, Script scoring leaderboard` });
+    const human = await screen.findByRole("region", { name: `${evaluationFixture.name}, Human grading leaderboard` });
+    const ai = screen.getByRole("region", { name: `${evaluationFixture.name}, AI grading leaderboard` });
+    const script = screen.getByRole("region", { name: `${evaluationFixture.name}, Rule-based grading leaderboard` });
     expect(await within(human).findByText("Voting open")).toBeVisible();
     expect(await within(ai).findByText("Completed", { exact: true })).toBeVisible();
     expect(await within(script).findByText("Completed", { exact: true })).toBeVisible();
@@ -1113,12 +1113,12 @@ describe("benchmark evidence navigation", () => {
       throw new Error("Unexpected request: "+url);
     }));
     page(<PlatformLeaderboards />, "/leaderboards");
-    const card = await screen.findByRole("region", {name: `${blindAiEvaluationFixture.name}, AI voting leaderboard`});
+    const card = await screen.findByRole("region", {name: `${blindAiEvaluationFixture.name}, AI grading leaderboard`});
     await user.click(within(card).getByRole("button",{name:/^Questions/}));
     expect(await within(card).findByText("A public sample question")).toBeVisible();
     expect(card).toHaveAttribute("data-expanded","true");
     expect(card).toHaveClass("md:col-span-2");
-    const other = screen.getByRole("region", {name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard`});
+    const other = screen.getByRole("region", {name: `${referenceAiEvaluationFixture.name}, AI grading leaderboard`});
     expect(other).toBeVisible();
     expect(within(other).getByRole("button", {name:/^Leaderboard$/})).toHaveAttribute("aria-pressed","true");
     expect(screen.queryByRole("button",{name:"All evaluations"})).not.toBeInTheDocument();
@@ -1153,8 +1153,8 @@ describe("benchmark evidence navigation", () => {
       throw new Error("Unexpected request: "+url);
     }));
     page(<PlatformLeaderboards />, `/leaderboards?evaluation=${blindAiEvaluationFixture.id}&method=ai&tab=questions`);
-    const card = await screen.findByRole("region",{name:`${blindAiEvaluationFixture.name}, AI voting leaderboard`});
+    const card = await screen.findByRole("region",{name:`${blindAiEvaluationFixture.name}, AI grading leaderboard`});
     expect(await within(card).findByText("A public sample question")).toBeVisible();
-    expect(screen.getByRole("region",{name:`${referenceAiEvaluationFixture.name}, AI voting leaderboard`})).toBeVisible();
+    expect(screen.getByRole("region",{name:`${referenceAiEvaluationFixture.name}, AI grading leaderboard`})).toBeVisible();
   });
 });

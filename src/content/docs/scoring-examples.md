@@ -15,14 +15,14 @@ In [Studio](/studio?action=create), choose one method per evaluation. If you nee
 | Quotations, names, terms, annotations or segmentation | Use `span_f1` for matching labelled ranges, or `toc` for outline headings and levels. Higher is better. | Check both missed and extra matches. Define acceptable boundaries in advance. |
 | Search, citations or aligning a commentary to a root text | Ask reviewers whether the retrieved passage supports the claim or explains the right line. | A correct title can point to the wrong passage. Check the edition and location. |
 
-For a new task, write down one success and one plausible failure. Use a [scorer](/docs#scorers) if a rule can reliably tell them apart. Otherwise give the examples to reviewers. Studio currently uses script scoring for scans and recordings. Search and summarization use voting. You can do the checks in the last column by hand.
+For a new task, write down one success and one plausible failure. Use a [scorer](/docs#scorers) if a rule can reliably tell them apart. Otherwise give the examples to reviewers. Studio currently uses rule-based grading for scans and recordings. Search and summarization use voting. You can do the checks in the last column by hand.
 
 ### Read a result today
 
-- **Human voting** compares two anonymous answers. Assigned reviewers reflect the people you chose. Open voting reflects the preferences of participating readers. Check who voted before treating a result as expert advice.
-- **AI voting** compares two answers in a randomized order against your criteria. A trusted reference helps when available. Inspect the reasons, especially where the judge relies on its own knowledge.
+- **Human grading** compares two anonymous answers. Assigned reviewers reflect the people you chose. Open voting reflects the preferences of participating readers. Check who voted before treating a result as expert advice.
+- **AI grading** compares two answers in a randomized order against your criteria. A trusted reference helps when available. Inspect the reasons, especially where the judge relies on its own knowledge.
 - **Elo** summarizes which participants tended to win within that evaluation. Higher is better. A rating of 1,200 does not mean 20% more accurate than 1,000. Check the number of votes, the opponents and examples of losses. Human and AI rankings are separate.
-- **Script scoring** uses the named scorer and its settings. Read the unit and direction. One exception worth checking is `gemba_da`. It runs through a script but asks an AI model to grade a translation.
+- **Rule-based grading** uses the named scorer and its settings. Read the unit and direction. One exception worth checking is `gemba_da`. It runs through a script but asks an AI model to grade a translation.
 
 **Example.** A monastic exam asks students to choose an answer and explain their reasoning. For the first evaluation, request only the letter. A model that gets 18 of 20 choices right scores 90% on that paper. For a separate test of reasoning, ask for explanations. Include the passage, question and relevant tradition in `input`. Human voters cannot see a private reference or `metadata`. Share this instruction directly with the teachers.
 

@@ -23,7 +23,7 @@ it.each(UI_LANGUAGE_CODES)("names every built-in task in %s", async (code) => {
 
 it("names tasks in the UI language", async () => {
   await i18n.changeLanguage("bo");
-  expect(taskLabel("question_answer")).toBe("དྲི་ལན།");
+  expect(taskLabel("question_answer")).toBe("ནང་ཆོས་ཀྱི་ཤེས་བྱ།");
   await i18n.changeLanguage("zh-Hant");
   expect(taskLabel("segmentation")).toBe("文字分段");
 });
@@ -36,11 +36,16 @@ it("keeps the given name of a task the app does not know", () => {
 it("offers every task to choose from, but only tasks in use to filter by", () => {
   const tasks = [
     { id: "ocr", label: "OCR & text recognition", built_in: true, in_use: false },
-    { id: "question_answer", label: "Questions & answers", built_in: true, in_use: true },
+    { id: "question_answer", label: "Buddhist Knowledge", built_in: true, in_use: true },
     { id: "align_pali", label: "align pali", built_in: false, in_use: true },
   ];
-  expect(taskChoices(tasks).map((task) => task.label)).toEqual(["align pali", "Questions & answers", "Text recognition"]);
-  expect(taskChoices(tasks, { inUseOnly: true }).map((task) => task.id)).toEqual(["align_pali", "question_answer"]);
+  expect(taskChoices(tasks).map((task) => task.label)).toEqual(["Buddhist Knowledge", "align pali", "Text recognition"]);
+  expect(taskChoices(tasks, { inUseOnly: true }).map((task) => task.id)).toEqual(["question_answer", "align_pali"]);
+  expect(taskChoices([
+    { id: "ocr", label: "OCR", in_use: true },
+    { id: "translation", label: "Translation", in_use: false },
+    { id: "question_answer", label: "Q&A", in_use: false },
+  ], { inUseOnly: true }).map(task => task.label)).toEqual(["Buddhist Knowledge", "Buddhist Translation", "Text recognition"]);
   // An older server says nothing about use: keep everything.
   expect(taskChoices([{ id: "ocr", label: "OCR" }], { inUseOnly: true })).toHaveLength(1);
 });
@@ -68,13 +73,13 @@ describe("names of tasks and tags the app has no translation of", () => {
 
   it("matches a typed name in any language, ignoring case, accents and Tibetan punctuation", () => {
     const candidates = [
-      { key: "question_answer", label: "Questions & answers", names: ["question_answer", "Questions & answers", "དྲི་ལན།"] },
-      { key: "translation", label: "Translation", names: ["translation", "Translation", "ཡིག་སྒྱུར།"] },
+      { key: "question_answer", label: "Buddhist Knowledge", names: ["question_answer", "Buddhist Knowledge", "དྲི་ལན།"] },
+      { key: "translation", label: "Buddhist Translation", names: ["translation", "Translation", "ཡིག་སྒྱུར།"] },
     ];
     expect(matchTerms({ bo: "དྲི་ལན" }, candidates).exact?.key).toBe("question_answer");
     expect(matchTerms({ en: "TRANSLATION " }, candidates).exact?.key).toBe("translation");
     expect(foldName("Pāli")).toBe(foldName("pali"));
-    const { exact, similar } = matchTerms({ en: "Questions" }, candidates);
+    const { exact, similar } = matchTerms({ en: "Knowledge" }, candidates);
     expect(exact).toBeUndefined();
     expect(similar.map((item) => item.key)).toEqual(["question_answer"]);
     expect(matchTerms({ en: "Qu" }, candidates).similar).toEqual([]);

@@ -1,4 +1,4 @@
-A **Challenge** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Benchmark Eval** or **Leaderboards**.
+A **rule-based evaluation** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Evaluate AIs → Rule-based grading** or **Leaderboards**.
 
 ### Inputs
 
@@ -10,11 +10,11 @@ The Inputs are the items you run inference on. They are a JSONL file, one JSON o
 ```
 
 - `input` is whatever the task needs: a passage to annotate, a source text to translate, a question. Some Scorers don't read it at all.
-- `media` is set for OCR and speech Challenges. It is the path of an image or audio file inside the Challenge's **Media Archive**.
+- `media` is set for OCR and speech Evaluations. It is the path of an image or audio file inside the Evaluation's **Media Archive**.
 
 ### Downloading the dataset
 
-Click **Download Dataset** on a Challenge's card in **Benchmark Eval**, or at the top of its Submit page. You get one zip with everything you need to run inference and submit, whatever the task:
+Click **Download Dataset** on an Evaluation's card in **Evaluate AIs → Rule-based grading**, or at the top of its Submit page. You get one zip with everything you need to run inference and submit, whatever the task:
 
 ```
 inputs.jsonl              the Inputs
@@ -27,14 +27,14 @@ The media files sit at the paths the Inputs name, so after unzipping each `media
 
 ### Ground Truth
 
-The Ground Truth holds one **Reference** (the human-made answer) per Input id. It is private and never published: not in the app, not in the Challenge Repo, not through the API. This is what keeps the Leaderboard honest. To check your work before submitting, score against a few items you labelled yourself (see Scorers).
+The Ground Truth holds one **Reference** (the human-made answer) per Input id. It is private and never published: not in the app, not in the Evaluation Repo, not through the API. This is what keeps the Leaderboard honest. To check your work before submitting, score against a few items you labelled yourself (see Scorers).
 
-### The Challenge Repo
+### The Evaluation Repo
 
-Every Challenge has a public GitHub repository under the BuddhistAI organisation. It holds:
+Every Evaluation has a public GitHub repository under the BuddhistAI organisation. It holds:
 
-- `challenge.json`: the Challenge's definition (below).
-- `data/inputs.jsonl`: the Inputs. For very large Challenges this is a download link in `challenge.json` instead.
+- `challenge.json`: the Evaluation's definition (below).
+- `data/inputs.jsonl`: the Inputs. For very large Evaluations this is a download link in `challenge.json` instead.
 - `data/sample_submission.jsonl`: a Predictions File in the right shape, with one row per Input id.
 - `models/`, `prompts/` and `skills/`: one folder per scored Submission, with its Artifact.
 

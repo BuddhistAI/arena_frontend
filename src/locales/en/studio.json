@@ -9,8 +9,8 @@
   "loadMore": "Load more evaluations",
   "saved": "Saved.",
   "versus": "{{a}} vs {{b}}",
-  "battles_one": "{{count}} battle",
-  "battles_other": "{{count}} battles",
+  "battles_one": "{{count}} comparison",
+  "battles_other": "{{count}} comparisons",
   "status": {
     "draft": "Draft",
     "published": "Published",
@@ -43,7 +43,7 @@
   "workspace": {
     "needs": {
       "oneMethod": "Choose one evaluation method and save the setup.",
-      "participants": "Save instructions and choose at least two participants for human voting or two models for AI voting.",
+      "participants": "Save instructions and choose at least two participants for human grading or two models for AI grading.",
       "judges": "Choose the AI judges and judging criteria.",
       "scoringFiles": "Attach the scoring files.",
       "scorer": "Choose a scoring method, then attach the scoring files."
@@ -66,7 +66,7 @@
     "draftSaved": "Draft saved. Review your setup and assign reviewers if needed before publishing.",
     "beforePublishing": "Before publishing",
     "published": "Evaluation published. People with access can now participate.",
-    "publishedAi": "Evaluation published. AI voting runs can be started separately from the AI runs tab.",
+    "publishedAi": "Evaluation published. AI grading runs can be started separately from the AI runs tab.",
     "unsavedNotice": "Save or cancel your changes before switching sections or publishing.",
     "tabs": {
       "reviewers": "Reviewers",
@@ -74,9 +74,9 @@
       "overview": "Overview",
       "settings": "Settings"
     },
-    "openBattles": "Open human battles",
+    "openBattles": "Open human comparisons",
     "viewLeaderboard": "View leaderboard",
-    "aiDisabledTitle": "AI voting is not enabled",
+    "aiDisabledTitle": "AI grading is not enabled",
     "aiDisabledHint": "This evaluation uses its other selected methods."
   },
   "admin": {
@@ -207,8 +207,8 @@
   },
   "wallet": {
     "title": "Models and credits",
-    "freeBattles_one": "{{count}} free battle remaining",
-    "freeBattles_other": "{{count}} free battles remaining",
+    "freeBattles_one": "{{count}} free comparison remaining",
+    "freeBattles_other": "{{count}} free comparisons remaining",
     "requested": "Credits requested",
     "request": "Request more credits",
     "active": "Creators fund new responses. Voting is free.",
@@ -225,18 +225,18 @@
   },
   "funding": {
     "limits": {
-      "allowance": "Free battles per new account",
-      "daily": "Daily sponsored battles per creator",
+      "allowance": "Free comparisons per new account",
+      "daily": "Daily sponsored comparisons per creator",
       "monthlyUsd": "Platform per month ($)",
       "userUsd": "Creator per month ($)",
       "evaluationUsd": "Free credits per evaluation ($)",
       "inputPrice": "Input ceiling ($ per million tokens)",
       "outputPrice": "Output ceiling ($ per million tokens)"
     },
-    "teamBalance_one": "{{name}} · {{count}} battle · {{usd}}",
-    "teamBalance_other": "{{name}} · {{count}} battles · {{usd}}",
+    "teamBalance_one": "{{name}} · {{count}} comparison · {{usd}}",
+    "teamBalance_other": "{{name}} · {{count}} comparisons · {{usd}}",
     "transferHint": "Move part of the team balance to this evaluation, then choose dedicated sponsorship.",
-    "battlesToTransfer": "Battles to transfer",
+    "battlesToTransfer": "Comparisons to transfer",
     "usdToTransfer": "USD to transfer",
     "transfer": "Transfer to evaluation",
     "title": "Evaluation funding",
@@ -250,10 +250,10 @@
     },
     "source": "Funding source",
     "options": {
-      "credits_one": "My free credits · {{count}} battle · {{usd}} evaluation balance",
-      "credits_other": "My free credits · {{count}} battles · {{usd}} evaluation balance",
-      "sponsored_one": "Dedicated sponsorship · {{count}} battle · {{usd}}",
-      "sponsored_other": "Dedicated sponsorship · {{count}} battles · {{usd}}",
+      "credits_one": "My free credits · {{count}} comparison · {{usd}} evaluation balance",
+      "credits_other": "My free credits · {{count}} comparisons · {{usd}} evaluation balance",
+      "sponsored_one": "Dedicated sponsorship · {{count}} comparison · {{usd}}",
+      "sponsored_other": "Dedicated sponsorship · {{count}} comparisons · {{usd}}",
       "personal": "My provider keys · Use each model’s linked key",
       "personalMissing": "My provider keys · Add a key in Studio"
     },
@@ -278,11 +278,11 @@
       "recipient": "Recipient ID",
       "recipientPlaceholder": "User ID, evaluation ID or team name",
       "members": "Team member IDs (team grants only, replaces the full list)",
-      "additionalBattles": "Additional battles",
+      "additionalBattles": "Additional comparisons",
       "additionalUsd": "Additional USD (evaluation or team)",
       "applyGrant": "Apply grant",
       "billingTitle": "Billing review",
-      "billingHint": "Verify the total with the provider. Zero releases the battle credit. This decision is final.",
+      "billingHint": "Verify the total with the provider. Zero releases the comparison credit. This decision is final.",
       "confirmedUsd": "Confirmed USD for {{id}}",
       "settle": "Settle charge"
     }

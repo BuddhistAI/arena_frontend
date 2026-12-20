@@ -1,4 +1,4 @@
-Open a Challenge and choose **Submit**. You need to be signed in.
+Open an Evaluation and choose **Submit**. You need to be signed in.
 
 ### The Predictions File
 
@@ -10,8 +10,8 @@ A **Predictions File** is JSONL with exactly one row per Input id, and nothing e
 ```
 
 - Every Input id must have exactly one row. A missing id, an id that is not an Input, or a duplicate is refused.
-- `prediction` must have the shape the Challenge's Scorer expects: plain text for CER and WER, a list of Spans for span F1, a list of Headings for TOC, a choice for multiple choice. Each Scorer's card below shows the exact shape.
-- The easiest start is to copy `data/sample_submission.jsonl` from the Challenge Repo and fill in the predictions.
+- `prediction` must have the shape the Evaluation's Scorer expects: plain text for CER and WER, a list of Spans for span F1, a list of Headings for TOC, a choice for multiple choice. Each Scorer's card below shows the exact shape.
+- The easiest start is to copy `data/sample_submission.jsonl` from the Evaluation Repo and fill in the predictions.
 
 Every check runs before anything is stored, and the form lists every problem at once, with the line or Input id. A refused Submission doesn't count toward your daily limit.
 
@@ -27,11 +27,11 @@ Every **Submission** says what produced its predictions. That **Artifact** is pu
 
 The **Preferred Model** is the exact model id a Prompt or Skill was run with. It is not the same thing as a Model Submission.
 
-Every Submission is independent: there are no versions of an entry. You can store up to 10 Submissions per Challenge per UTC day.
+Every Submission is independent: there are no versions of an entry. You can store up to 10 Submissions per Evaluation per UTC day.
 
 ### Scoring
 
-After you submit, the Submission is scored in the background; its page shows its status until the score is in. The first Submission to a Challenge **Locks** it: from then on, its Scorer, parameters, Inputs and Ground Truth can never change, so every score on the Leaderboard is comparable.
+After you submit, the Submission is scored in the background; its page shows its status until the score is in. The first Submission to an Evaluation **Locks** it: from then on, its Scorer, parameters, Inputs and Ground Truth can never change, so every score on the Leaderboard is comparable.
 
 ### Rank
 
