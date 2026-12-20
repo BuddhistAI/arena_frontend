@@ -352,3 +352,53 @@ export interface PackageVersion {
   provenance: { commit_sha?: string };
   manifest: { path: string; role: string; size: number }[];
 }
+
+// The step-3 model assistant (POST /platform/model-assistant). Every model it
+// suggests comes from the server's suggestion engine, never from the chat.
+export type ModelSuggestionTag = "top_rated" | "candidate" | "specialist" | "baseline" | "newcomer" | "judge";
+export type ModelSuggestionReasonCode =
+  | "similar_rank" | "language_rank" | "specialist" | "cheapest" | "newcomer" | "no_evidence" | "independent_judge";
+export type EvidenceTier = "source" | "tradition" | "languages" | "input_language" | "none";
+
+export interface ModelSuggestion {
+  model_id: string;
+  name: string;
+  provider: string;
+  tag: ModelSuggestionTag;
+  // Shown through studioSetup.assistant.reasons.<code>, with params such as
+  // rank, evaluations, samples, tier, language and released_at.
+  reason: { code: ModelSuggestionReasonCode; params: Record<string, string | number | null> };
+  prompt_price_per_million: string | null;
+  completion_price_per_million: string | null;
+}
+
+export interface ModelSuggestions {
+  contestants: ModelSuggestion[];
+  judges: ModelSuggestion[]; // empty unless the evaluation uses AI grading
+  evidence_tier: EvidenceTier;
+}
+
+export interface ModelAssistantContext {
+  task: string;
+  input_language: string;
+  output_language: string;
+  methods: ("human" | "ai" | "script")[];
+  needs_tools: boolean;
+  source_details: SourceDetails | null;
+}
+
+export interface ModelAssistantRequest {
+  context: ModelAssistantContext;
+  locale: "en" | "bo" | "zh-Hans" | "zh-Hant";
+  messages: { role: "user" | "assistant"; text: string }[];
+  // The chat's fixed "what matters most" step: the server suggests models
+  // from it before the model writes its explanation.
+  suggest?: { goal: "best" | "field" | "cheap"; budget_usd?: number };
+}
+
+export interface ModelAssistantReply {
+  reply: string;
+  choices: string[];
+  suggestion: ModelSuggestions | null;
+  source_details: SourceDetails | null; // what the chat filled in for step 4
+}
