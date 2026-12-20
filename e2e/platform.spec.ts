@@ -55,6 +55,8 @@ async function navigate(page: Page, name: string) {
 test("phone discovery keeps the first model in view and filters easy to reopen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/find");
+  await expect(page.getByRole("button", { name: "Buddhist Knowledge", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Buddhist Translation", exact: true })).toBeVisible();
   const first = page.getByText("Test model Alpha", { exact: true });
   await expect(first).toBeInViewport();
   const sidebar = page.getByRole("button", { name: "Open sidebar" });
@@ -106,7 +108,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await navigate(page, "Evaluate AIs");
   await expect(page.getByRole("heading", { name: "Evaluate AIs", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^More filters/ }).click();
-  await expect(page.getByRole("combobox", { name: "Filter by evaluation method" }).getByRole("option")).toHaveText(["Human voting", "AI voting", "Script scoring"]);
+  await expect(page.getByRole("combobox", { name: "Filter by evaluation method" }).getByRole("option")).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
   expect(errors).toEqual([]);
 });
 
@@ -198,8 +200,8 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   const all = page.getByRole("button", { name: "All", exact: true });
   const selector = page.getByRole("combobox", { name: "Evaluation", exact: true });
   const back = page.getByRole("button", { name: "All evaluations", exact: true });
-  const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI voting leaderboard` });
-  const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI voting leaderboard` });
+  const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI grading leaderboard` });
+  const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI grading leaderboard` });
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(selector).toHaveCount(0);
   await openFilters(page);
@@ -209,7 +211,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   await expect(page.getByRole("button", { name: "Context", exact: true })).toBeVisible();
   const header = blind.locator("header").first();
   const title = header.getByRole("heading", { name: blindAiEvaluationFixture.name });
-  const methodLabel = header.getByText("AI voting", { exact: true });
+  const methodLabel = header.getByText("AI grading", { exact: true });
   await expect(title).toBeVisible();
   await expect(header.getByText("Languages not specified", { exact: false })).toHaveCount(0);
   expect((await title.boundingBox())!.y).toBeLessThan((await methodLabel.boundingBox())!.y);
@@ -251,7 +253,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
 
   await reference.getByRole("link", { name: "View leaderboard" }).click();
   await expect(back).toBeVisible();
-  await expect(page.getByRole("button", { name: "AI voting", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "AI grading", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText("Test model Beta");
   await back.click();
   await expect(blind).toBeVisible();
@@ -315,12 +317,12 @@ test("completed public studies keep their real dates and appear above newer ongo
 
   await navigate(page, "Leaderboards");
   await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveCount(0);
-  const previews = page.getByRole("region", { name: /, (AI voting|Human voting) leaderboard$/ });
-  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI voting leaderboard`);
-  await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI voting leaderboard`);
-  await expect(previews.nth(2)).toHaveAccessibleName(`${ongoingHumanEvaluationFixture.name}, Human voting leaderboard`);
+  const previews = page.getByRole("region", { name: /, (AI grading|Human grading) leaderboard$/ });
+  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
+  await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI grading leaderboard`);
+  await expect(previews.nth(2)).toHaveAccessibleName(`${ongoingHumanEvaluationFixture.name}, Human grading leaderboard`);
   await page.reload();
-  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI voting leaderboard`);
+  await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
   await expect(previews.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

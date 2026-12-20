@@ -19,6 +19,7 @@ describe("docs for AI assistants", () => {
     expect(docsExport("/docs")).toBeUndefined();
     expect(files["llms-full.txt"]).toContain("བཀྲ་ཤིས་");
     expect(files["llms-full.txt"]).toContain("Bradley–Terry");
+    expect(files["llms/terminology.md"]).toContain("Benchmarks can be used with all three grading methods");
   });
 
   it("publishes one Markdown file per Docs section, and all of them in llms-full.txt", () => {

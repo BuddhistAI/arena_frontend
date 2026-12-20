@@ -142,8 +142,8 @@ frontend/
 - **Internationalization:** Support for multiple languages (English, Tibetan, Chinese, etc.)
 - **Real-time Updates:** React Query for efficient data fetching and caching
 - **Responsive Design:** Mobile-first approach with TailwindCSS
-- **Zero-shot Arena:** Battles between two anonymous models at `/arena`, with a Vote, the reveal and an Arena Leaderboard per Arena Challenge
-- **Leaderboards:** Challenge scores and Arena Ratings
+- **Human grading:** Comparisons between anonymous models at `/arena`, with a vote, reveal and leaderboard for each evaluation
+- **Leaderboards:** Rule-based metric scores and Human or AI grading ratings
 - **User Feedback:** Integrated Userback widget for collecting user feedback
 
 ## 🌐 API Configuration
