@@ -2,7 +2,7 @@ Use these terms throughout BuddhistAI.
 
 | Term | Meaning |
 |---|---|
-| **User Constitution** | A living, solution-independent account of user reality (context, personas, primary jobs and urges, journeys, pains and joys, real constraints and evidence) and desired experience (outcomes and success measures). It excludes even high-level solution concepts and inspirational examples. Existing tools are evidence of user behavior, not proposals. See the [User Constitution](/docs#product-constitution). |
+| **User Constitution** | A living, solution-independent account of user reality (context, personas, primary jobs and urges, existing solutions and journeys, pains and joys, user wishes, real constraints and evidence) and how to measure job success, less pain and more joy. It does not prescribe an ideal experience or solution. Existing tools are evidence of user behavior, not proposals; attributed wishes are evidence, not requirements. See the [User Constitution](/docs#product-constitution). |
 | **Evaluation** | A test of one or more AI models or setups on a defined task, with test material and a grading method. Create an evaluation in Studio. |
 | **Buddhist Knowledge** | Questions about Buddhist teachings, texts, history and traditions, including exams and textual interpretation. |
 | **Buddhist Translation** | Translation of Buddhist material between specified languages. |
