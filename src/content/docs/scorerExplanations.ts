@@ -4,7 +4,7 @@ export const scorerExplanations: Record<string, string> = {
   cer:
     "Character Error Rate: the character edits (substitutions, deletions and insertions) needed to turn the Prediction into the Reference, divided by the Reference's length and capped at 1 per item. The Headline Metric is the mean over every item. For Tibetan (`language: bo`), Unicode text is compared with whitespace removed. Used for OCR and speech-to-text.",
   wer:
-    "Word Error Rate: the same ratio as CER, counted over words instead of characters. For Tibetan the text is converted to Wylie first and each syllable counts as a word, because the tsek is the word boundary.",
+    "Word Error Rate measures word edits divided by the number of words in the reference. With Tibetan (`language: bo`), the scorer converts text to Wylie and measures syllable errors. A Tibetan word can contain several syllables.",
   span_f1:
     "Span IoU F1 for annotation tasks such as finding quotations. A Prediction is a list of Spans (`start`, inclusive `end` and `tag`) over the Input passage's characters. A Predicted Span matches a Gold Span with the same Tag when their overlap (intersection over union) is at least `iou_threshold`; each Span matches at most once. The Headline Metric is the F1 of precision and recall over those matches.",
   toc:

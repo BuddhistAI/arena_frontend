@@ -2,14 +2,12 @@ This section helps you, or an AI assistant working for you, choose an evaluation
 
 ### The most important rule
 
-**You never upload the answers that are compared.** In every method, the models (or models with a skill) that you choose as **participants** write the answers. You upload only:
+**For human and AI voting, the participants write the answers.** Each participant is a model with or without a skill. Give each item one **input** and, when appropriate, a **reference**.
 
-- the **inputs**: one source text to translate, one question, or one passage per item, and
-- optionally, a **reference** for each input: the accepted human answer, for example a published human translation.
+- For a question about a teaching, the input is the question and any source passage the participants need. A teacher's accepted answer can serve as the reference.
+- For translation, the input is one source text. A published human translation can serve as the reference. The two translations that voters compare come from the participant models.
 
-So for a translation evaluation, one item is **one source text** (for example one Tibetan passage) and, if you have it, **its human translation as the reference**. The two translations that people or AI judges compare are written by two of the participant models.
-
-You cannot upload two existing translations and ask people or judges to choose between them. A human translation can only be used as the reference.
+For these voting evaluations you cannot upload two existing translations to compare. A human translation can serve as a reference. Script scoring has a separate format for submitting predictions.
 
 ### The four ways to evaluate
 
@@ -33,19 +31,18 @@ Script scoring has no votes. Each submission is a predictions file with one answ
 
 ### Which method fits?
 
-Ask these questions in this order:
+Start with the decision you need to make. [How scoring works](/docs#scoring) gives task examples and explains the proposed changes separately from today's Studio settings.
 
-1. **Is there one correct answer that a program can check?** Examples: the text on a scanned page, a multiple-choice letter, the headings of an outline, quotation spans. Use **script scoring** with the matching scorer: `cer` or `wer` for OCR and speech, `mcq_accuracy`, `toc`, or `span_f1`.
-2. **Is the answer open, like a translation or an explanation, and do you have a good human answer for each item?** Use **AI voting with reference answers** for a fast, repeatable ranking. Or use **script scoring** with `gemba_da`: an AI judge gives each translation a score from 0 to 100 against the reference. Choose `gemba_da` when you want a fixed benchmark that new models can be added to later with comparable scores. Choose AI voting when you want a direct comparison of the models that you select now.
-3. **Is the answer open and there is no reference?** Use **AI voting, blind**. The judges use their own knowledge, so their verdicts are weaker. Check some verdicts yourself.
-4. **Does the result need the judgement of qualified people, for example monastic examiners, or is it a high-stakes decision?** Use **human voting with assigned reviewers**. It is slower and needs many votes: with 20 items and 10 models, covering every model once takes about 100 votes.
-5. **Do you want to know what a wide community prefers?** Use **open human voting**.
+1. **Can you check the result against an agreed key or annotation?** Use script scoring if a scorer fits. Choose `mcq_accuracy` for letter choices, `cer` or `wer` for scans and speech, `toc` for outlines or `span_f1` for labelled passages. Studio uses script scoring for OCR and transcription.
+2. **Does the answer require interpretation?** Use assigned reviewers familiar with the source, language and tradition, especially for teaching, disputed readings and decisions about publication. For search and summarization, choose a voting method.
+3. **Do you need a quick shortlist?** Use AI voting with trusted reference answers when possible. In blind comparison, supply the relevant evidence in the input where appropriate. Have a qualified person check a sample of wins, losses and disagreements before relying on either ranking.
+4. **Do you want to know what readers prefer?** Use open human voting. Evaluate accuracy separately when it matters.
 
-One evaluation has one method and one set of instructions for every item. To use two methods, create two evaluations with the same items. If a set mixes kinds of items, for example multiple-choice questions and essay questions, split it into one evaluation per kind.
+For a fixed translation benchmark that can accept later submissions, `gemba_da` gives each translation a score from 0 to 100 against a reference. It uses an AI judge. Keep its model, languages and settings fixed when comparing submissions.
 
-No method gives a mark to each answer the way an examiner marks an exam paper. Human and AI voting say which of two answers is better. Script scoring gives a score only where a program can check the answer.
+Each evaluation has one method and one set of instructions. Split a mixed exam into letter choices and written answers. To compare methods, use separate evaluations with the same items. Check that the answers themselves match before measuring agreement between judges. Separate runs can generate different answers.
 
-You can combine methods. A common plan: AI voting with references first, to find the strongest models at low cost, then human voting with assigned reviewers on the top models.
+Voting ranks participants. It does not assign a mark to each exam answer. The proposed detailed review in [How scoring works](/docs#scoring) can be done manually outside Studio.
 
 AI voting and `gemba_da` call AI models, so they cost inference credits. Studio shows a cost estimate before you start a run.
 
@@ -96,9 +93,9 @@ You also set these in Studio, not in the file:
 - For AI voting: **judges** (1 to 3 models that are not participants), **criteria** for the judges (at most 8,000 characters), and **Blind comparison** or **With reference answers**. Example criteria: *Judge fidelity to the Tibetan source first, then correct Buddhist terminology, then clear English. Use the reference as a guide, but a different correct translation is as good as the reference. Penalize omissions and added content. Choose Tie only when both translations are equally good.*
 - Upload the file in the item list on the same page. Studio names this list after the task: **Questions** for question answering, **Passages** for segmentation, and **Examples** for every other task, such as translation.
 
-After publishing, the participants and instructions are fixed. Judges and criteria are chosen again for each AI voting run. To compare a new model later, create a new version of the evaluation. If you want a fixed test that new models can join at any time with comparable scores, use script scoring with `gemba_da` instead.
+After publishing, the participants and instructions are fixed. Judges and criteria are chosen again for each AI voting run. To compare a new model later, create a new version of the evaluation. For a fixed test that accepts later submissions, choose a script scorer suited to the task.
 
-How big should it be? There is no fixed minimum, but rankings from a few items are not reliable. Aim for at least 50 items for a first AI voting run, and more for close models. Studio shows how many answers and comparisons a plan needs, and its cost, before you start.
+How big should it be? There is no fixed minimum, but rankings from a few items are not reliable. A first run of 50 varied items can help you spot problems. Test more independent examples when results are close. Studio shows how many answers and comparisons a plan needs, and its cost, before you start.
 
 ### Data format for script scoring
 

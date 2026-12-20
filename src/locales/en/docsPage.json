@@ -4,6 +4,7 @@
   "sectionsNav": "Docs sections",
   "sections": {
     "overview": "Overview",
+    "scoring": "How scoring works",
     "evaluationGuide": "Choose a method and prepare data",
     "platform": "Contributing in Studio",
     "challenges": "Challenges",
