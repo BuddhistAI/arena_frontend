@@ -46,6 +46,7 @@ it("explains a completed empty side, preserves the visible answer and allows a p
   expect(second.getByRole("button", { name: "Expand Response B" })).toBeEnabled();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^B is better/ }));
+  await user.click(screen.getByRole("button", { name: "Submit vote" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "b", undefined));
 });
 
@@ -61,6 +62,7 @@ it.each([false, true])("allows Both are poor when both outcomes have no visible 
   }
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^Both are poor/ }));
+  await user.click(screen.getByRole("button", { name: "Submit vote" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "both_worst", undefined));
 });
 
@@ -125,7 +127,9 @@ it("shows each segment with its line breaks, and says whether the text was kept"
   expect(screen.getByText("stanzas and mantras stay whole")).toBeVisible();
   // Notes are kept by where their words stand in the answer as written.
   expect(first.getByText("ཅ་ཆ།")).toHaveAttribute("data-offset", String("ཀ་ཁ། །\nག་ང་། །\n\n<small>".length));
-  await userEvent.setup().click(screen.getByRole("button", { name: /^A is better/ }));
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^A is better/ }));
+  await user.click(screen.getByRole("button", { name: "Submit vote" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "a", undefined));
 });
 
@@ -151,4 +155,51 @@ it("shows no question details where the question has none", async () => {
   page({ ...ready, question_id: "q1", question_number: 1, question_details: null });
   await screen.findByRole("region", { name: "Response A" });
   expect(screen.queryByRole("list", { name: "About this question" })).not.toBeInTheDocument();
+});
+
+it("only chooses a vote on a click or a number key, and sends it on Submit vote", async () => {
+  page({ ...ready, output_a: "First answer." });
+  await screen.findByText("First answer.");
+  const user = userEvent.setup();
+  const submit = screen.getByRole("button", { name: "Submit vote" });
+  expect(submit).toBeDisabled();
+
+  await user.click(screen.getByRole("button", { name: /^A is better/ }));
+  await user.keyboard("2");
+  expect(screen.getByRole("button", { name: /^B is better/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /^A is better/ })).toHaveAttribute("aria-pressed", "false");
+  expect(battlesApi.vote).not.toHaveBeenCalled();
+
+  await user.keyboard("{Escape}");
+  expect(submit).toBeDisabled();
+  await user.keyboard("{Enter}");
+  expect(battlesApi.vote).not.toHaveBeenCalled();
+
+  await user.keyboard("3");
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "draw", undefined));
+});
+
+it("sends the chosen vote on Enter while its button has focus, instead of clearing it", async () => {
+  page({ ...ready, output_a: "First answer." });
+  await screen.findByText("First answer.");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Both are poor/ }));
+  expect(screen.getByRole("button", { name: /^Both are poor/ })).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+
+  await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "both_worst", undefined));
+  expect(battlesApi.vote).toHaveBeenCalledTimes(1);
+});
+
+it("clears a chosen vote when it is chosen again", async () => {
+  page({ ...ready, output_a: "First answer." });
+  await screen.findByText("First answer.");
+  const user = userEvent.setup();
+  const a = screen.getByRole("button", { name: /^A is better/ });
+  await user.click(a);
+  await user.click(a);
+  expect(a).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: "Submit vote" })).toBeDisabled();
 });

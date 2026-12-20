@@ -10,7 +10,7 @@ import FailedBattle from "./FailedBattle";
 import { QuestionDetailsChips } from "./QuestionSource";
 import NotedResponse, { type NoteWriting } from "./responseNotes/NotedResponse";
 import SkippedNotes from "./responseNotes/SkippedNotes";
-import { Landscape, TINTS } from "./ArenaChallengeGrid";
+import { Landscape, TINTS } from "./Landscape";
 import type { ArenaWording } from "../types/arenaChallenge";
 import type { ResponseNote, ResponseVersion } from "../types/battle";
 
@@ -62,6 +62,7 @@ const ResponseCard = ({
   writing,
   waiting,
   passage,
+  className = "flex",
 }: {
   label: string;
   output: string | null;
@@ -73,6 +74,8 @@ const ResponseCard = ({
   waiting?: string;
   // The text to segment, where the response is a segmentation of it.
   passage?: string;
+  // Its display: "flex", or hidden on phones while the other side shows.
+  className?: string;
 }) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -80,7 +83,7 @@ const ResponseCard = ({
   const noted = { label, side, version, notes, writing, segmented: passage !== undefined };
   const script = output && TIBETAN.test(output) ? "font-bo leading-loose" : "";
   return (
-    <section aria-label={label} className="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
+    <section aria-label={label} className={`${className} flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm`}>
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
         <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">{label}</h3>
         {hasVisibleOutput && (
@@ -180,6 +183,10 @@ const BattleView = ({
   const [chosenEnglish, setShowEnglish] = useState<boolean | null>(null);
   const showEnglish = chosenEnglish ?? uploadedInEnglish;
   const [unsavedNote, setUnsavedNote] = useState(false);
+  // On phones one response shows at a time, switched from a bar that stays
+  // at the top, so A and B are compared at the same place in the reading
+  // instead of scrolling past all of A to reach B. Side by side from md up.
+  const [phoneSide, setPhoneSide] = useState<"a" | "b">("a");
 
   if (battle.isError) {
     return (
@@ -326,21 +333,41 @@ const BattleView = ({
               </div>
             </div>
           )}
+          <div
+            role="group"
+            aria-label={t("arena.battlePage.showResponse")}
+            className="md:hidden sticky top-0 z-10 -mx-1 px-1 py-2 bg-white/95 dark:bg-neutral-900/95 backdrop-blur"
+          >
+            <div className="grid grid-cols-2 rounded-lg border border-neutral-300 dark:border-neutral-600 p-0.5 text-sm">
+              {(["a", "b"] as const).map((side) => (
+                <button
+                  key={side}
+                  type="button"
+                  aria-pressed={phoneSide === side}
+                  onClick={() => setPhoneSide(side)}
+                  className={`px-3 py-1.5 rounded-md font-medium ${
+                    phoneSide === side
+                      ? "bg-blue-600 text-white"
+                      : "text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                  }`}
+                >
+                  {side === "a" ? t("arena.battlePage.responseA") : t("arena.battlePage.responseB")}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <ResponseCard
-              label={t("arena.battlePage.responseA")}
-              output={outputOf("a")}
-              side="a"
-              {...noted}
-              waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
-            />
-            <ResponseCard
-              label={t("arena.battlePage.responseB")}
-              output={outputOf("b")}
-              side="b"
-              {...noted}
-              waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
-            />
+            {(["a", "b"] as const).map((side) => (
+              <ResponseCard
+                key={side}
+                label={side === "a" ? t("arena.battlePage.responseA") : t("arena.battlePage.responseB")}
+                output={outputOf(side)}
+                side={side}
+                {...noted}
+                waiting={inTibetan ? t("arena.battlePage.translatingAnswers") : undefined}
+                className={phoneSide === side ? "flex" : "hidden md:flex"}
+              />
+            ))}
           </div>
           {data.status === "ready" && (
             <p className="text-sm text-neutral-500 dark:text-neutral-400">{t("arena.responseNote.selectHint")}</p>

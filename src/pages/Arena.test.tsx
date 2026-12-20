@@ -10,8 +10,8 @@ import i18n from "../i18n";
 import type { Battle } from "../types/battle";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 
-const challenge = (id: string, name: string, question_count: number): ArenaChallenge => ({
-  id, name, question_count, type: "question_answer", source_language: "bo", target_language: "bo",
+const challenge = (id: string, name: string, question_count: number, questions_done = 0): ArenaChallenge => ({
+  id, name, question_count, questions_done, type: "question_answer", source_language: "bo", target_language: "bo",
   prompt: "", skill: null, description: null, status: "live", access: "open", can_battle: true,
   battle_count: 0, created_by: "owner", created_at: "2026-12-17T00:00:00Z", closed_at: null,
 });
@@ -19,7 +19,7 @@ const challenge = (id: string, name: string, question_count: number): ArenaChall
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true, currentUser: { id: "voter" } }) }));
 vi.mock("../hooks/useArenaChallenges", () => ({
   useArenaChallenges: () => ({
-    data: [challenge("seg", "Text segmentation", 0), challenge("abhi", "Abhidharma", 10)],
+    data: [challenge("seg", "Text segmentation", 0), challenge("abhi", "Abhidharma", 10, 4)],
     isLoading: false, isError: false,
   }),
 }));
@@ -43,7 +43,10 @@ const battles: Record<string, Battle> = {
 };
 
 let open: Battle | null;
-const Where = () => <output data-testid="search">{useLocation().search}</output>;
+const Where = () => {
+  const { pathname, search } = useLocation();
+  return <><output data-testid="path">{pathname}</output><output data-testid="search">{search}</output></>;
+};
 const visit = (search: string) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[`/arena${search}`]}>
@@ -51,6 +54,7 @@ const visit = (search: string) => {
   </MemoryRouter></QueryClientProvider>);
 };
 const search = () => screen.getByTestId("search").textContent;
+const path = () => screen.getByTestId("path").textContent;
 const NOTICE = { name: "You have an unfinished Comparison in another evaluation" };
 
 beforeEach(async () => {
@@ -123,23 +127,34 @@ it("still resumes the challenge's own open battle", async () => {
   expect(search()).toBe("?arena=seg&battle=seg-battle");
 });
 
-it("still resumes the open battle on My evaluations, under its own challenge, and lets the user leave it", async () => {
+it("sends /arena on its own to Evaluate AIs", async () => {
   visit("");
-  expect(await screen.findByText(QUESTION)).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Abhidharma" })).toBeVisible();
-  await userEvent.click(screen.getByRole("button", { name: "Close and go back to all arenas" }));
-  expect(await screen.findByRole("heading", { name: "My evaluations" })).toBeVisible();
-  expect(search()).toBe("");
+  await waitFor(() => expect(path()).toBe("/evaluate"));
+  expect(screen.queryByRole("heading", { name: "My evaluations" })).not.toBeInTheDocument();
 });
 
-it("starts a preset challenge's first battle only when no battle is open", async () => {
+it("sends an evaluation the user may not vote in to Evaluate AIs", async () => {
+  visit("?arena=unknown");
+  await waitFor(() => expect(path()).toBe("/evaluate"));
+});
+
+it("closes the evaluation back to Evaluate AIs", async () => {
   open = null;
-  visit("");
-  vi.mocked(battlesApi.start).mockImplementation(async () => {
-    open = battles["abhi-battle"];
-    return { id: "abhi-battle", status: "ready" };
-  });
-  await userEvent.click((await screen.findAllByRole("button", { name: /Start evaluation/ }))[1]);
-  expect(await screen.findByText(QUESTION)).toBeVisible();
-  expect(battlesApi.start).toHaveBeenCalledTimes(1);
+  visit("?arena=seg");
+  await userEvent.click(await screen.findByRole("button", { name: "Close and go back to Evaluate AIs" }));
+  await waitFor(() => expect(path()).toBe("/evaluate"));
+});
+
+it("shows the evaluator how many of the preset questions they have done", async () => {
+  open = null;
+  visit("?arena=abhi");
+  const progress = await screen.findByRole("progressbar", { name: "4 of 10 done" });
+  expect(progress).toHaveAttribute("aria-valuenow", "4");
+});
+
+it("shows no progress for a challenge without preset questions", async () => {
+  open = null;
+  visit("?arena=seg");
+  await screen.findByRole("heading", { name: "Text segmentation" });
+  expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 });

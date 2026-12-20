@@ -71,6 +71,9 @@ export interface ArenaChallenge {
   // How many Arena Questions it has. 0: users type the input text; more:
   // the server gives each Battle one of these preset questions.
   question_count: number;
+  // How many of them the signed-in user has voted on or skipped (each
+  // question once); 0 for anonymous visitors.
+  questions_done: number;
 }
 
 

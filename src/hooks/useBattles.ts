@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { battlesApi } from "../api/battles";
+import { arenaChallengeKeys } from "./useArenaChallenges";
 import type { Battle, BattleStartRequest, ResponseNote, ResponseNoteCreate, VoteResult } from "../types/battle";
 
 export const battleKeys = {
@@ -91,6 +92,8 @@ export const useVoteOnBattle = (id: string) => {
     onSuccess: (voted) => {
       queryClient.setQueryData(battleKeys.detail(id), voted);
       queryClient.invalidateQueries({ queryKey: battleKeys.all });
+      // The evaluator's progress, on the Arena Challenge list.
+      queryClient.invalidateQueries({ queryKey: arenaChallengeKeys.all });
     },
   });
 };
@@ -105,6 +108,7 @@ export const useSkipBattle = (id: string) => {
     onSuccess: (skipped) => {
       queryClient.setQueryData(battleKeys.detail(id), skipped);
       queryClient.invalidateQueries({ queryKey: battleKeys.all });
+      queryClient.invalidateQueries({ queryKey: arenaChallengeKeys.all });
     },
   });
 };

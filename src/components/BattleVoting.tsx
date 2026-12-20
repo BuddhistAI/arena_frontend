@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { NotebookPen, SkipForward } from "lucide-react";
+import { Check, NotebookPen, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSkipBattle, useStartBattle, useVoteOnBattle } from "../hooks/useBattles";
 import type { VoteResult } from "../types/battle";
@@ -9,7 +9,11 @@ import BattleNoteDialog from "./BattleNoteDialog";
 const RESULTS: VoteResult[] = ["a", "b", "draw", "both_worst"];
 
 const voteButtonClass =
-  "group flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-left text-neutral-800 dark:text-neutral-100 font-medium hover:bg-blue-50 hover:border-blue-500 dark:hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-neutral-300 dark:disabled:hover:bg-neutral-800";
+  "group flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left font-medium disabled:opacity-50 disabled:cursor-not-allowed";
+const unchosenClass =
+  "border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 hover:bg-blue-50 hover:border-blue-500 dark:hover:bg-neutral-700 disabled:hover:bg-white disabled:hover:border-neutral-300 dark:disabled:hover:bg-neutral-800";
+const chosenClass =
+  "border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-600 dark:bg-blue-950/40 dark:text-blue-100";
 
 const linkButtonClass =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 disabled:opacity-50";
@@ -35,9 +39,12 @@ interface BattleVotingProps {
   onStarted: (battleId: string) => void;
 }
 
-// "Which response is better?": four Votes (keys 1–4 once ready), an
-// optional note sent with the Vote or Skip, and Skip, which moves on
-// without voting. No Rating moves on a Skip.
+// "Which response is better?": four Votes, an optional note sent with the
+// Vote or Skip, and Skip, which moves on without voting. No Rating moves on
+// a Skip. A Vote is chosen first (a click, or keys 1–4 once ready) and
+// sent only with "Submit vote" (or Enter), so a stray key or click while
+// reading never casts one: a cast Vote reveals the models and cannot be
+// taken back. Esc, or choosing it again, clears the choice.
 const BattleVoting = ({
   battleId,
   arenaChallengeId,
@@ -52,11 +59,15 @@ const BattleVoting = ({
   const skipMutation = useSkipBattle(battleId);
   const startMutation = useStartBattle();
   const [note, setNote] = useState("");
+  const [chosen, setChosen] = useState<VoteResult | null>(null);
   const [noting, setNoting] = useState(false);
   const closeNote = useCallback(() => setNoting(false), []);
   const busy = voteMutation.isPending || skipMutation.isPending || startMutation.isPending;
 
-  const vote = (result: VoteResult) => voteMutation.mutate({ result, note: note || undefined });
+  const choose = (result: VoteResult) => setChosen((current) => (current === result ? null : result));
+  const submit = () => {
+    if (chosen !== null) voteMutation.mutate({ result: chosen, note: note || undefined });
+  };
   const skip = () =>
     skipMutation.mutate(note || undefined, {
       onSuccess: () => {
@@ -72,15 +83,29 @@ const BattleVoting = ({
     if (!ready || noting || busy || unsavedNote) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target)) return;
+      if (event.key === "Escape" && chosen !== null) {
+        event.preventDefault();
+        setChosen(null);
+        return;
+      }
+      if (event.key === "Enter" && chosen !== null) {
+        // Enter on another focused button (Skip, Add note, Submit vote)
+        // clicks that button; on a Vote button, or anywhere else, it sends
+        // the chosen Vote instead of choosing again.
+        if (event.target instanceof HTMLButtonElement && !event.target.dataset.vote) return;
+        event.preventDefault();
+        voteMutation.mutate({ result: chosen, note: note || undefined });
+        return;
+      }
       const result = RESULTS[Number(event.key) - 1];
       if (result) {
         event.preventDefault();
-        voteMutation.mutate({ result, note: note || undefined });
+        setChosen((current) => (current === result ? null : result));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, noting, busy, unsavedNote, note, voteMutation]);
+  }, [ready, noting, busy, unsavedNote, note, chosen, voteMutation]);
 
   const error = voteMutation.error ?? skipMutation.error ?? startMutation.error;
 
@@ -130,16 +155,33 @@ const BattleVoting = ({
           <button
             key={result}
             type="button"
-            className={voteButtonClass}
+            data-vote={result}
+            aria-pressed={chosen === result}
+            className={`${voteButtonClass} ${chosen === result ? chosenClass : unchosenClass}`}
             disabled={!ready || busy || unsavedNote}
-            onClick={() => vote(result)}
+            onClick={() => choose(result)}
           >
-            <span>{t(`arena.vote.${result}`)}</span>
+            <span className="flex items-center gap-1.5">
+              {chosen === result && <Check aria-hidden className="w-4 h-4" />}
+              {t(`arena.vote.${result}`)}
+            </span>
             <kbd className="shrink-0 min-w-6 px-1.5 py-0.5 rounded-md border border-neutral-300 dark:border-neutral-600 text-xs font-mono text-neutral-500 dark:text-neutral-400 text-center">
               {index + 1}
             </kbd>
           </button>
         ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("arena.voteHint")}</p>
+        <button
+          type="button"
+          className="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-800"
+          disabled={chosen === null || !ready || busy || unsavedNote}
+          onClick={submit}
+        >
+          {t("arena.submitVote")}
+        </button>
       </div>
 
       {unsavedNote && (

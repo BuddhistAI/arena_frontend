@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Swords, X } from "lucide-react";
 import ArenaAccessBadge from "../components/ArenaAccessBadge";
-import ArenaChallengeGrid from "../components/ArenaChallengeGrid";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
 import OpenBattleElsewhere from "../components/OpenBattleElsewhere";
 import { SourceDetailsSummary } from "../components/QuestionSource";
+import QuestionProgress from "../components/QuestionProgress";
 import { useAuth } from "../auth/use-auth-hook";
 import { isSegmentation } from "../components/platform/platformUtils";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
@@ -17,17 +17,18 @@ import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
 import { scriptLang } from "../lib/script";
 
-// Human Eval at /arena. It opens on "My evaluations": a card for every Arena
-// Challenge the user may battle in. "Start evaluation" opens that Arena
-// Challenge (?arena=) as a chat: type a text at the bottom, or press Next
+// Human voting at /arena?arena=<id>, opened from Evaluate AIs or Studio:
+// the Arena Challenge as a chat. Type a text at the bottom, or press Next
 // question where it has preset questions, and each Battle joins the thread
-// in between. The current Battle's id is kept in the URL (?battle=), so a
+// in between. /arena on its own, or with an Arena Challenge the user may not
+// battle in, goes to Evaluate AIs. The current Battle's id is kept in the URL (?battle=), so a
 // refresh comes back to it; without one, the page opens the user's Open
 // Battle, if any. An Arena Challenge only ever shows its own Battles: while
 // the Open Battle is in another one, a notice offers to go there or skip it.
 // The Arena Leaderboards are on the Leaderboards page.
 const Arena = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const arenaChallenges = useArenaChallenges();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,19 +60,7 @@ const Arena = () => {
   );
   const show = useCallback((id: string) => withBattle(id, false), [withBattle]);
   const resume = useCallback((id: string) => withBattle(id, true), [withBattle]);
-  // The Arena Challenge whose "Start evaluation" was just pressed: its
-  // first Battle starts at once (where it has preset questions).
-  const [startingId, setStartingId] = useState<string | null>(null);
-  const open = (id: string) => {
-    setThread([]);
-    setStartingId(id);
-    setSearchParams({ arena: id });
-  };
-  const backToAll = () => {
-    setThread([]);
-    setStartingId(null);
-    setSearchParams({});
-  };
+  const backToEvaluate = () => navigate("/evaluate");
   const currentId = thread.length > 0 ? thread[thread.length - 1] : null;
   const current = useBattle(currentId);
   const currentStatus = current.data?.status;
@@ -108,22 +97,17 @@ const Arena = () => {
   const openBattle = openQuery.isFetching ? null : openQuery.data ?? null;
   const openBattleId = openBattle?.id ?? null;
   const openIsHere = openBattle !== null && openBattle.arena_challenge_id === shownArenaId;
-  // Inside its own Arena Challenge the Open Battle is always picked up; on
-  // "My evaluations" only when the page loads, so the user can go back there.
-  const checkedOnLoad = useRef(false);
+  // Inside its own Arena Challenge the Open Battle is always picked up.
   useEffect(() => {
     if (!openQuery.isSuccess || openQuery.isFetching) return;
-    const onLoad = !checkedOnLoad.current && battleId === null && arenaId === null;
-    checkedOnLoad.current = true;
-    if (openBattleId !== null && !thread.includes(openBattleId) && (onLoad || openIsHere)) resume(openBattleId);
-  }, [openQuery.isSuccess, openQuery.isFetching, openBattleId, openIsHere, arenaId, battleId, thread, resume]);
+    if (openBattleId !== null && !thread.includes(openBattleId) && openIsHere) resume(openBattleId);
+  }, [openQuery.isSuccess, openQuery.isFetching, openBattleId, openIsHere, thread, resume]);
   // Kept while its state is refreshed, so the notice does not flicker.
   const lastOpen = openQuery.data ?? null;
   const openElsewhere =
     lastOpen !== null && shownArenaId !== null && lastOpen.arena_challenge_id !== shownArenaId ? lastOpen : null;
   const goToOpenBattle = (arenaChallengeId: string, id: string) => {
     setThread([id]);
-    setStartingId(null);
     setSearchParams({ arena: arenaChallengeId, battle: id });
   };
 
@@ -165,28 +149,21 @@ const Arena = () => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [thread.length, currentStatus]);
 
-  if (!inArena) {
+  // Nothing to vote in here: Evaluate AIs lists the evaluations.
+  if (arenaId === null && battleId === null) return <Navigate to="/evaluate" replace />;
+  if (!inArena && arenaChallenges.isLoading)
     return (
-      <div className="page-frame max-w-5xl mx-auto px-4 lg:px-6 py-3 lg:py-8">
-        <h1 className="mb-4 text-2xl font-semibold sm:text-3xl text-neutral-900 dark:text-neutral-100">
-          {t("arena.cards.title")}
-        </h1>
-        {arenaChallenges.isLoading ? (
-          <p className="text-neutral-500 dark:text-neutral-400">
-            {t("arena.loadingArenaChallenges")}
-          </p>
-        ) : arenaChallenges.isError ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {arenaChallenges.error.message}
-          </p>
-        ) : mine.length === 0 ? (
-          <p className="text-neutral-600 dark:text-neutral-400">{t("arena.noLiveArenaChallenges")}</p>
-        ) : (
-          <ArenaChallengeGrid arenaChallenges={mine} onStart={open} />
-        )}
-      </div>
+      <p className="page-frame max-w-5xl mx-auto px-4 lg:px-6 py-8 text-neutral-500 dark:text-neutral-400">
+        {t("arena.loadingArenaChallenges")}
+      </p>
     );
-  }
+  if (!inArena && arenaChallenges.isError)
+    return (
+      <p role="alert" className="page-frame max-w-5xl mx-auto px-4 lg:px-6 py-8 text-sm text-red-600 dark:text-red-400">
+        {arenaChallenges.error.message}
+      </p>
+    );
+  if (!inArena) return <Navigate to="/evaluate" replace />;
 
   return (
     <div className="flex flex-col h-full">
@@ -199,7 +176,9 @@ const Arena = () => {
               </h1>
               {selected && <ArenaAccessBadge access={selected.access} />}
             </div>
-            {selected && (
+            {selected && selected.question_count > 0 && selected.questions_done > 0 ? (
+              <QuestionProgress className="mt-1" done={selected.questions_done} count={selected.question_count} />
+            ) : selected && (
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {selected.question_count > 0
                   ? t("arena.cards.questions", { count: selected.question_count })
@@ -209,7 +188,7 @@ const Arena = () => {
           </div>
           <button
             type="button"
-            onClick={backToAll}
+            onClick={backToEvaluate}
             aria-label={t("arena.battlePage.closeArena")}
             title={t("arena.battlePage.closeArena")}
             className="shrink-0 p-2 rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
@@ -285,14 +264,6 @@ const Arena = () => {
               wording={context ?? "translation"}
               presetQuestions={(selected?.question_count ?? 0) > 0}
               lock={lock}
-              autoStart={
-                startingId !== null &&
-                startingId === selected?.id &&
-                thread.length === 0 &&
-                !battleId &&
-                !openQuery.isFetching &&
-                openBattle === null
-              }
               onStarted={show}
             />
           )}
