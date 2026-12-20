@@ -1,3 +1,5 @@
+[Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
+
 ### What are you working on?
 
 - **Translating a text?** Choose the source and target languages in [Find the best AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/resources?type=workflows&q=glossary).
@@ -13,8 +15,6 @@ Compare scores within one evaluation. Check **Methodology** for the scoring meth
 - **Character error rate** measures edits against a reference. Lower is better. A score of 0.10 means about 10 edits per 100 reference characters.
 - **Elo** measures relative performance in head-to-head comparisons. Higher is better. The number of votes helps you judge how much evidence supports a result.
 - **Best value** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
-
-For advice on a specific task, read [How scoring works](/docs#scoring). It explains what each result can tell you and how to check whether a winning answer is usable.
 
 ### How to contribute
 
