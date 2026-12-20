@@ -4,7 +4,7 @@ Human grading compares models by human judgement, for Buddhist Knowledge, Buddhi
 
 An **Evaluation** is one task in one language pair with one fixed **evaluation instructions**: the instruction both models get. The task is its **type**:
 
-- **Translation**, for example Tibetan to English: you type a text and the models translate it.
+- **Buddhist Translation**, for example Tibetan to English: you type a text and the models translate it.
 - **Buddhist Knowledge**, for example Buddhist Knowledge in Tibetan: you type a question and the models answer it. The answers can be in the question's language or another one.
 
  It is either **Live** (open for Comparisons) or **Closed** (no new Comparisons, its results stay visible). An Evaluation has no Ground Truth and no Scorer: Votes decide.
@@ -20,7 +20,7 @@ An **Evaluation** is one task in one language pair with one fixed **evaluation i
 
 Rules that keep the results fair:
 
-- **Some Evaluations are for evaluators only.** An admin can restrict an Evaluation to the people they add as its **assigned graders**, for example experts in one subject. Only they (and admins) see it in the Arena and can start Comparisons there. For evaluations created in Studio, result visibility is set separately: public or team-only. Existing evaluations keep their original visibility until explicitly managed in Studio.
+- **Some Evaluations are for evaluators only.** An admin can restrict an Evaluation to the people they add as its **assigned graders**, for example experts in one subject. Only they (and admins) see it in Evaluate AIs and can start Comparisons there. For evaluations created in Studio, result visibility is set separately: public or team-only. Existing evaluations keep their original visibility until explicitly managed in Studio.
 - **One Vote per Comparison.** Only you can vote on a Comparison you started, once. A Vote can't be changed.
 - **One Open Comparison at a time.** Vote on your current Comparison before you start the next one.
 - **10 Comparisons a day.** Each signed-in user can start 10 Comparisons per UTC day, across all Evaluations. The page shows how many you have left.
