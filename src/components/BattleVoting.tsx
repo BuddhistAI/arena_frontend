@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, NotebookPen, SkipForward } from "lucide-react";
+import { battleErrorMessage } from "../utils/battleErrors";
 import { useTranslation } from "react-i18next";
 import { useSkipBattle, useStartBattle, useVoteOnBattle } from "../hooks/useBattles";
 import type { VoteResult } from "../types/battle";
@@ -201,7 +202,7 @@ const BattleVoting = ({
       )}
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {error.message}
+          {battleErrorMessage(error, t)}
         </p>
       )}
 

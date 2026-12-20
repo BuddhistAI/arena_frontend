@@ -502,6 +502,17 @@
     "noAnswer": {
       "one": "One of the AIs gave no answer, even when asked again. It loses this comparison, so you don't need to vote on it.",
       "both": "Neither AI gave an answer, even when asked again. Both are counted as poor, so you don't need to vote on it."
+    },
+    "errors": {
+      "signIn": "Sign in to vote.",
+      "closed": "This evaluation is closed. It takes no new votes.",
+      "notEvaluator": "Only evaluators the admin has added can vote here. Ask the admin to add you.",
+      "notEnoughModels": "This evaluation is not ready yet: it needs at least two AIs. Please tell the admin.",
+      "translating": "The questions are still being prepared. Try again in a minute.",
+      "noLongerAllowed": "You can no longer vote in this evaluation.",
+      "notYours": "Only the person who started this comparison can vote on it or skip it.",
+      "cannotVote": "This comparison can't take a vote: it isn't ready yet, or you already voted. Reload the page.",
+      "cannotSkip": "This comparison can't be skipped: it was already voted on, skipped or failed. Reload the page."
     }
   },
   "arenaAdmin": {

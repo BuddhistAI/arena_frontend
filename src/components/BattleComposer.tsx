@@ -7,6 +7,7 @@ import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
 import type { ArenaWording } from "../types/arenaChallenge";
 import { BattlesLeft } from "./DailyBattleLimit";
+import { battleErrorMessage } from "../utils/battleErrors";
 
 // The textarea grows with its text up to this height, then scrolls.
 const MAX_TEXTAREA_HEIGHT_PX = 240;
@@ -140,7 +141,7 @@ const BattleComposer = ({
         dailyLimitResetOf(startMutation.error) === null &&
         openBattleIdOf(startMutation.error) === null && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {startMutation.error.message}
+            {battleErrorMessage(startMutation.error, t)}
           </p>
         )}
     </>
