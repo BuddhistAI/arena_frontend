@@ -4,7 +4,9 @@ A modern React-based web application for the Buddhist AI Arena evaluation platfo
 
 ## User Constitution
 
-See the [BuddhistAI User Constitution](docs/product-constitution.md) for solution-independent user context, personas, primary jobs, journeys, pains, joys, success measures and evidence. Prior product and outreach proposals are retained separately in [planning notes](docs/product-planning-notes.md), not part of the constitution.
+See the [BuddhistAI User Constitution](docs/product-constitution.md), based on the WeBuddhist Method v2026.12.2: Part 1 describes user reality (context, personas, primary jobs and urges, journeys, pains and joys, real constraints and evidence); Part 2 describes desired outcomes and success measures. Maintain solution hypotheses, experiments, designs, features, measured results and technical decisions separately in the [Solution Journal](docs/solution-journal.md).
+
+For normal improvements, read the User Constitution, current analytics, product and Solution Journal. To rethink from scratch, initially give AI only the Constitution and solution-independent evidence, withholding current implementation, stack and solution proposals. Compare alternatives against the same user outcomes and real constraints, then consult the Journal and validate with users.
 
 ## 🚀 Tech Stack
 

@@ -34,22 +34,32 @@ describe("docs for AI assistants", () => {
   it("publishes the canonical user constitution for humans and AI assistants", () => {
     const source = readFileSync("docs/product-constitution.md", "utf8");
     expect(source.match(/^## .+$/gm)).toEqual([
-      "## Context",
-      "## User personas",
-      "## Primary jobs",
-      "## User journeys",
-      "## Pains",
-      "## Joys",
-      "## Success measures",
-      "## Evidence",
+      "## Part 1. User reality",
+      "## Part 2. Desired experience",
     ]);
+    const [reality, experience] = source.split(/^## Part 2\. Desired experience$/m);
+    expect(reality.match(/^### .+$/gm)).toEqual([
+      "### Context", "### User personas", "### Primary jobs & urges", "### User journeys",
+      "### Pains & joys", "### Real constraints", "### Evidence",
+    ]);
+    expect(experience.match(/^### .+$/gm)).toEqual([
+      "### Desired outcomes", "### Success measures",
+    ]);
+    expect(source).toContain("The WeBuddhist Method v2026.12.2");
+    expect(readFileSync("docs/solution-journal.md", "utf8")).toContain("# BuddhistAI Solution Journal");
+    expect(source).not.toContain("## Prior solution hypotheses");
+    expect(source).toContain("No direct user interviews");
+    for (const job of ["J1", "J2", "J3"]) {
+      expect(experience).toContain(`| ${job}.`);
+      expect(experience).toContain(`| ${job} |`);
+    }
     const personaShares = [...source.matchAll(/^\| P\d\. [^|]+\| (\d+)% \|/gm)].map(
       (match) => Number(match[1]),
     );
     expect(personaShares.length).toBeGreaterThan(0);
     expect(personaShares.length).toBeLessThanOrEqual(5);
     expect(personaShares.reduce((total, share) => total + share, 0)).toBe(100);
-    const jobCount = source.match(/^\| J\d\. [^|]+\|/gm)?.length ?? 0;
+    const jobCount = reality.match(/^\| J\d\. [^|]+\|/gm)?.length ?? 0;
     expect(jobCount).toBeGreaterThan(0);
     expect(jobCount).toBeLessThanOrEqual(5);
     expect(source).not.toMatch(/^## .*Product solutions/m);

@@ -17,7 +17,7 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 
 ## Docs
 
-- [User Constitution](https://buddhistai.org/llms/product-constitution.md): solution-independent context, personas, primary jobs, journeys, pains, joys, success measures and evidence; estimates are not measured results. Read it and current analytics before proposing product work; distinguish evidence from assumptions.
+- [User Constitution](https://buddhistai.org/llms/product-constitution.md): solution-independent user reality (context, personas, primary jobs and urges, journeys, pains and joys, real constraints and evidence) and desired experience (outcomes and success measures); estimates are not measured results. Read it and solution-independent evidence before imagining alternatives from scratch; distinguish evidence from assumptions. For improving existing solutions, also consult current analytics and the separate Solution Journal in the repository.
 
 - [Terminology](https://buddhistai.org/llms/terminology.md): tasks, evaluations, grading methods, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
 
