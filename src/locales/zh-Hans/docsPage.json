@@ -14,7 +14,8 @@
     "creatingAChallenge": "创建规则评分评估",
     "arena": "人工评分",
     "api": "API",
-    "terminology": "术语"
+    "terminology": "术语",
+    "community": "社区与贡献"
   },
   "scorers": {
     "loading": "正在加载评分器...",

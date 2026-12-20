@@ -19,6 +19,7 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 
 - [Terminology](https://buddhistai.org/llms/terminology.md): tasks, evaluations, grading methods, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
 
+- [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes, qualified evaluators and planned weekly findings and videos
 - [Overview](https://buddhistai.org/llms/overview.md): what the site offers and how to read results
 - [Contributing in Studio](https://buddhistai.org/llms/platform.md): creating, publishing and running an evaluation in Studio
 - [Rule-based evaluations](https://buddhistai.org/llms/challenges.md): script-scored benchmarks, their inputs and downloads
@@ -26,7 +27,7 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 - [Scorers](https://buddhistai.org/llms/scorers.md): every scorer, what it measures, and how to run it locally
 - [Creating a rule-based evaluation](https://buddhistai.org/llms/creating-a-challenge.md): the administration form for script benchmarks
 - [Human grading](https://buddhistai.org/llms/arena.md): Human grading comparisons and Elo ratings
-- [API](https://buddhistai.org/llms/api.md): the public HTTP API
+- [API](https://buddhistai.org/llms/api.md): HTTP API, OpenAPI schema, authentication and planned direct integration for external AI assistants
 
 ## Optional
 
