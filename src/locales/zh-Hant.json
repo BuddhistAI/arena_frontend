@@ -497,7 +497,9 @@
       "tibetan": "藏語",
       "english": "英語",
       "translatingAnswers": "正在將回答翻譯成藏語...",
-      "translationFailed": "回答未能翻譯，因此以英語顯示。"
+      "translationFailed": "回答未能翻譯，因此以英語顯示。",
+      "questionOf": "第 {{number}} 題，共 {{count}} 題",
+      "questionOf_segmentation": "第 {{number}} 段，共 {{count}} 段"
     },
     "noAnswer": {
       "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，您無需投票。",

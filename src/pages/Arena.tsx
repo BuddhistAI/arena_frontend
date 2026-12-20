@@ -366,6 +366,7 @@ const ThreadBattle = ({
       }
       wording={wording ?? arenaChallenge?.type ?? "translation"}
       presetQuestions={(arenaChallenge?.question_count ?? 0) > 0}
+      questionCount={arenaChallenge?.question_count}
       sourceLanguage={arenaChallenge?.source_language}
       onStarted={onStarted}
     />

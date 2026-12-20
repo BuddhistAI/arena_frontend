@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Maximize2, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBattle } from "../hooks/useBattles";
@@ -99,6 +99,11 @@ const ResponseCard = ({
           </button>
         )}
       </div>
+      {writing.open && hasVisibleOutput && (
+        <p className="px-5 -mt-1 pb-2 text-xs text-neutral-500 dark:text-neutral-400">
+          {t("arena.responseNote.selectHint")}
+        </p>
+      )}
       {output === null ? (
         <div className="px-5 pb-5">
           <div className="space-y-3">
@@ -156,6 +161,8 @@ interface BattleViewProps {
   wording: ArenaWording;
   // Whether it has preset questions: a Skip then starts the next one.
   presetQuestions: boolean;
+  // How many preset questions its Arena Challenge has: "Question 7 of 50".
+  questionCount?: number;
   // The language its questions are uploaded in, which is shown first.
   sourceLanguage?: string;
   onStarted: (battleId: string) => void;
@@ -173,6 +180,7 @@ const BattleView = ({
   arenaChallengeLabel,
   wording,
   presetQuestions,
+  questionCount,
   sourceLanguage,
   onStarted,
 }: BattleViewProps) => {
@@ -188,6 +196,24 @@ const BattleView = ({
   // at the top, so A and B are compared at the same place in the reading
   // instead of scrolling past all of A to reach B. Side by side from md up.
   const [phoneSide, setPhoneSide] = useState<"a" | "b">("a");
+  // Whether the question banner has scrolled out of view: then a short copy
+  // of the question stays pinned above the responses, so the evaluator
+  // never loses what was asked while reading long answers.
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const [bannerHidden, setBannerHidden] = useState(false);
+  const hasBattle = battle.data !== undefined;
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner || typeof IntersectionObserver === "undefined") return;
+    // Watch against the scrolling area, not the window: the page header
+    // covers the window's top, so the question can be hidden behind it
+    // while it still counts as on screen.
+    let root: HTMLElement | null = banner.parentElement;
+    while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
+    const observer = new IntersectionObserver(([entry]) => setBannerHidden(!entry.isIntersecting), { root });
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, [hasBattle]);
 
   if (battle.isError) {
     return (
@@ -228,17 +254,21 @@ const BattleView = ({
     writing: { battleId, open: data.status === "ready", unsaved: unsavedNote, onUnsaved: setUnsavedNote },
   };
   const tint = TINTS[(data.question_number ?? 0) % TINTS.length];
+  const eyebrow =
+    data.question_number !== null
+      ? questionCount
+        ? t("arena.battlePage.questionOf", { number: data.question_number, count: questionCount, context: wording })
+        : t("arena.battlePage.questionEyebrow", { number: String(data.question_number).padStart(2, "0"), context: wording })
+      : t("arena.battlePage.yourText", { context: wording });
   const banner = (
-    <div className="relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
+    <div ref={bannerRef} className="relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
       <Landscape tint={tint} />
       <div className="relative px-5 py-5 sm:px-7 sm:py-6 sm:pr-40">
         <p
           className="text-xs font-semibold uppercase tracking-[0.14em]"
           style={{ color: tint.accent }}
         >
-          {data.question_number !== null
-            ? t("arena.battlePage.questionEyebrow", { number: String(data.question_number).padStart(2, "0"), context: wording })
-            : t("arena.battlePage.yourText", { context: wording })}
+          {eyebrow}
         </p>
         <p
           className={`mt-2 text-neutral-900 whitespace-pre-wrap ${
@@ -344,11 +374,21 @@ const BattleView = ({
             </div>
           )}
           <div
-            role="group"
-            aria-label={t("arena.battlePage.showResponse")}
-            className="md:hidden sticky top-0 z-10 -mx-1 px-1 py-2 bg-white/95 dark:bg-neutral-900/95 backdrop-blur"
+            className={`sticky top-0 z-10 -mx-1 px-1 bg-white/95 dark:bg-neutral-900/95 backdrop-blur ${
+              bannerHidden ? "py-2 border-b border-neutral-200 dark:border-neutral-700" : "md:hidden py-2"
+            }`}
           >
-            <div className="grid grid-cols-2 rounded-lg border border-neutral-300 dark:border-neutral-600 p-0.5 text-sm">
+            {bannerHidden && (
+              <p className="mb-2 md:mb-0 text-sm text-neutral-700 dark:text-neutral-200 line-clamp-2">
+                <span className="font-semibold text-neutral-900 dark:text-neutral-100">{eyebrow}: </span>
+                <span className={TIBETAN.test(shownQuestion) ? "font-bo leading-relaxed" : ""}>{shownQuestion}</span>
+              </p>
+            )}
+            <div
+              role="group"
+              aria-label={t("arena.battlePage.showResponse")}
+              className="md:hidden grid grid-cols-2 rounded-lg border border-neutral-300 dark:border-neutral-600 p-0.5 text-sm"
+            >
               {(["a", "b"] as const).map((side) => (
                 <button
                   key={side}
@@ -379,9 +419,6 @@ const BattleView = ({
               />
             ))}
           </div>
-          {data.status === "ready" && (
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">{t("arena.responseNote.selectHint")}</p>
-          )}
           {(data.status === "ready" || data.status === "generating") && (
             <BattleVoting
               battleId={battleId}

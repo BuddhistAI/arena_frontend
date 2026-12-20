@@ -152,7 +152,7 @@ it("opens a note only from the line that is colored, not from the rest of the wo
   // A 60px box around a 30px line: colored from 15 to 45.
   mark.style.lineHeight = "30px";
   mark.getClientRects = () => [new DOMRect(100, 0, 50, 60)] as unknown as DOMRectList;
-  const click = (x: number, y: number) => fireEvent.click(region.querySelector("p")!, { detail: 1, clientX: x, clientY: y });
+  const click = (x: number, y: number) => fireEvent.click(mark.closest("p")!, { detail: 1, clientX: x, clientY: y });
   click(120, 55);
   click(120, 5);
   click(160, 30);
