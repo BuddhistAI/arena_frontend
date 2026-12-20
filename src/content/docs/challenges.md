@@ -20,7 +20,7 @@ Click **Download Dataset** on an Evaluation's card in **Evaluate AIs → Rule-ba
 inputs.jsonl              the Inputs
 sample_submission.jsonl   the format to submit: one {"id", "prediction"} per Input id
 README.md                 how to take part, and the Scorer and its parameters
-images/page-002.jpg …     the media, for OCR and speech Challenges only
+images/page-002.jpg …     the media, for OCR and speech evaluations only
 ```
 
 The media files sit at the paths the Inputs name, so after unzipping each `media` path is relative to the folder. The Ground Truth is never in the download.
