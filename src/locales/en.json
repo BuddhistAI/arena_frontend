@@ -378,8 +378,6 @@
     "loadingBattle": "Loading…",
     "failed": "The AIs couldn't produce answers this time. This doesn't count toward your daily limit.",
     "tryAgain": "Try again",
-    "modelA": "Model A",
-    "modelB": "Model B",
     "votePrompt": "Which translation is better?",
     "votePrompt_question_answer": "Which response is better?",
     "votePrompt_segmentation": "Which segmentation is better?",
@@ -551,7 +549,9 @@
       "both_worst": "Neither is acceptable"
     },
     "voteFinal": "Choose one, then submit. A vote can't be changed.",
-    "voteKeys": "Keyboard: 1–4 to choose, Enter to submit, Esc to clear"
+    "voteKeys": "Keyboard: 1–4 to choose, Enter to submit, Esc to clear",
+    "nextHintPreset": "Press Next question below to go on.",
+    "voteToContinuePreset": "Vote on the answers above, or skip them, to get the next question."
   },
   "arenaAdmin": {
     "promptSources": {

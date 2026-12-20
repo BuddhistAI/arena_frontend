@@ -378,8 +378,6 @@
     "loadingBattle": "正在加载...",
     "failed": "这次 AI 未能生成回答，不计入你的每日上限。",
     "tryAgain": "重试",
-    "modelA": "模型 A",
-    "modelB": "模型 B",
     "votePrompt": "哪个翻译更好？",
     "votePrompt_question_answer": "哪个回答更好？",
     "votePrompt_segmentation": "哪个分段更好？",
@@ -551,7 +549,9 @@
       "both_worst": "两者都不可接受"
     },
     "voteFinal": "选择一项后提交。投票提交后无法更改。",
-    "voteKeys": "键盘：1–4 选择，Enter 提交，Esc 清除"
+    "voteKeys": "键盘：1–4 选择，Enter 提交，Esc 清除",
+    "nextHintPreset": "点击下方“下一个问题”继续。",
+    "voteToContinuePreset": "请先为上方的回答投票或跳过，才能获取下一个问题。"
   },
   "arenaAdmin": {
     "promptSources": {

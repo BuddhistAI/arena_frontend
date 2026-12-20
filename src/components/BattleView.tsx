@@ -431,7 +431,7 @@ const BattleView = ({
             />
           )}
           {data.status === "voted" && (
-            <BattleReveal battle={data} wording={wording} />
+            <BattleReveal battle={data} wording={wording} presetQuestions={presetQuestions} />
           )}
         </>
       )}
