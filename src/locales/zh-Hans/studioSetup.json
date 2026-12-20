@@ -98,10 +98,11 @@
     "catalogueUnavailable": "模型目录不可用。请刷新重试。",
     "models": "要比较的模型",
     "modelsHint": "至少选择两个模型才能发布。",
-    "instructions": "给模型的指令",
+    "sharedSkillNote": "使用 AI 评判时，所有 AI 使用相同的指令或技能，在下方第 3 部分设置。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。",
+    "instructions": "给 AI 的指令",
     "instructionsSource": "指令来源",
     "writeInstructions": "编写指令",
-    "importSkill": "导入技能",
+    "importSkill": "使用技能",
     "prompt": "提示词",
     "promptPlaceholder": "描述任务、期望的回答以及任何重要的约定。",
     "skillFolder": "GitHub 上的技能文件夹",
@@ -162,6 +163,29 @@
         "permission": "许可",
         "curriculum": "学校与课程"
       }
+    },
+    "graders": "谁来评判回答",
+    "instructionsHint": "列表中的每个 AI 都使用相同的指令或相同的技能。",
+    "instructionsHintSkills": "列表中的每个 AI 都会收到这些指令，有技能的还会使用自己的技能。",
+    "add": {
+      "intro": "选择要比较的 AI。可以让助手建议，也可以自己查找。无论哪种方式，它们都会进入你的列表。",
+      "title": "添加 AI",
+      "how": "添加 AI 的方式",
+      "suggest": "获取建议",
+      "suggestHint": "由助手为你挑选 AI",
+      "search": "自己查找",
+      "searchHint": "按名称搜索",
+      "searchLabel": "输入 AI 的名称",
+      "searchTip": "至少选择两个。",
+      "searchTipSkills": "提示：同一个 AI 添加两次，可以比较有无技能的差别。",
+      "searchPlaceholder": "例如 Claude、Gemini、Qwen"
+    },
+    "list": {
+      "title": "你的列表：要比较的 AI",
+      "count_one": "{{count}} / 20",
+      "count_other": "{{count}} / 20",
+      "hint": "这里的每个 AI 都会回答你的问题。至少保留两个。",
+      "empty": "你的列表还是空的。请通过“获取建议”或“自己查找”添加 AI。"
     }
   },
   "judging": {

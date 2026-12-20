@@ -98,10 +98,11 @@
     "catalogueUnavailable": "Model catalogue unavailable. Refresh to retry.",
     "models": "Models to compare",
     "modelsHint": "Select at least two models to publish.",
-    "instructions": "Instructions for the models",
+    "sharedSkillNote": "With AI grading, all AIs follow the same instructions or skill, set in part 3 below. To give each AI its own skill, choose human grading in step 2.",
+    "instructions": "Instructions for the AIs",
     "instructionsSource": "Instructions source",
     "writeInstructions": "Write instructions",
-    "importSkill": "Import a skill",
+    "importSkill": "Use a skill",
     "prompt": "Prompt",
     "promptPlaceholder": "Describe the task, expected response, and any important conventions.",
     "skillFolder": "Skill folder on GitHub",
@@ -162,6 +163,29 @@
         "permission": "Permission",
         "curriculum": "School and course"
       }
+    },
+    "graders": "Who grades the answers",
+    "instructionsHint": "Every AI in your list gets the same instructions, or the same skill.",
+    "instructionsHintSkills": "Every AI in your list gets these, plus its own skill if it has one.",
+    "add": {
+      "intro": "Choose the AIs to compare. Ask the assistant for suggestions, or find them yourself. Either way, they go into your list.",
+      "title": "Add AIs",
+      "how": "How to add AIs",
+      "suggest": "Get suggestions",
+      "suggestHint": "The assistant picks AIs for you",
+      "search": "Find them yourself",
+      "searchHint": "Search by name",
+      "searchLabel": "Type the name of an AI",
+      "searchTip": "Pick at least two.",
+      "searchTipSkills": "Tip: add the same AI twice to try it with and without a skill.",
+      "searchPlaceholder": "e.g. Claude, Gemini, Qwen"
+    },
+    "list": {
+      "title": "Your list: AIs to compare",
+      "count_one": "{{count}} of 20",
+      "count_other": "{{count}} of 20",
+      "hint": "Every AI here will answer your questions. Keep at least two.",
+      "empty": "Your list is empty. Add AIs with “Get suggestions” or “Find them yourself”."
     }
   },
   "judging": {

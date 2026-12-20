@@ -98,10 +98,11 @@
     "catalogueUnavailable": "模型目錄無法使用。請重新整理後再試。",
     "models": "要比較的模型",
     "modelsHint": "至少選擇兩個模型才能發布。",
-    "instructions": "給模型的指示",
+    "sharedSkillNote": "使用 AI 評判時，所有 AI 使用相同的指示或技能，在下方第 3 部分設定。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評判。",
+    "instructions": "給 AI 的指示",
     "instructionsSource": "指示來源",
     "writeInstructions": "撰寫指示",
-    "importSkill": "匯入技能",
+    "importSkill": "使用技能",
     "prompt": "提示詞",
     "promptPlaceholder": "描述任務、預期的回答以及任何重要的慣例。",
     "skillFolder": "GitHub 上的技能資料夾",
@@ -162,6 +163,29 @@
         "permission": "許可",
         "curriculum": "學校與課程"
       }
+    },
+    "graders": "誰來評判回答",
+    "instructionsHint": "清單中的每個 AI 都使用相同的指示或相同的技能。",
+    "instructionsHintSkills": "清單中的每個 AI 都會收到這些指示，有技能的還會使用自己的技能。",
+    "add": {
+      "intro": "選擇要比較的 AI。可以讓助手建議，也可以自己尋找。無論哪種方式，它們都會進入你的清單。",
+      "title": "新增 AI",
+      "how": "新增 AI 的方式",
+      "suggest": "取得建議",
+      "suggestHint": "由助手為你挑選 AI",
+      "search": "自己尋找",
+      "searchHint": "依名稱搜尋",
+      "searchLabel": "輸入 AI 的名稱",
+      "searchTip": "至少選擇兩個。",
+      "searchTipSkills": "提示：同一個 AI 新增兩次，可以比較有無技能的差別。",
+      "searchPlaceholder": "例如 Claude、Gemini、Qwen"
+    },
+    "list": {
+      "title": "你的清單：要比較的 AI",
+      "count_one": "{{count}} / 20",
+      "count_other": "{{count}} / 20",
+      "hint": "這裡的每個 AI 都會回答你的問題。至少保留兩個。",
+      "empty": "你的清單還是空的。請透過「取得建議」或「自己尋找」新增 AI。"
     }
   },
   "judging": {
