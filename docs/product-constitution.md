@@ -1,14 +1,16 @@
-# BuddhistAI.org — Product Constitution
+# BuddhistAI.org — User Constitution
 
-**Purpose:** A living document that helps people and AI understand the users of BuddhistAI.org and guide product decisions around their real needs.
+**Version:** 2026.12.2 · 20 December 2026
 
-**Mission:** Help Buddhists find AI they can trust for Buddhist knowledge, translation and other tasks, and enable Buddhist communities to evaluate and improve the authenticity and reliability of AI.
+**Purpose:** A living, solution-independent description of the people BuddhistAI serves, their world, primary jobs, experiences and needs, so that any human or AI agent can understand them and independently explore suitable solutions.
 
-**Status:** Initial product hypotheses, 20 December 2026. This document describes people, needs, outcomes and product principles. Technical designs, feature specifications, architecture and implementation decisions belong in separate documents.
+**Status:** Initial hypotheses and product-lead account, not yet validated by firsthand user research or analytics.
 
-## 1. User requirements
+This constitution follows **The WeBuddhist Method**: We feel. AI builds. Repeat. Humans work directly with users to understand their urge, pain and joy; document what they feel (in their own language where possible); build with AI using the constitution and analytics; and feel again with more users to evaluate outcomes. The community-facing team owns the evidence and validates outcomes. AI agents read this constitution and current analytics before proposing work, ask for missing evidence or flag assumptions, and explore alternatives, implement, test and measure separately from this document.
 
-### 1.1 Context and background
+The constitution has eight required sections. Keep one to three personas and primary jobs ideally, with a maximum of five each across the service. Account for 100% of active users when persona shares are mutually exclusive, labeling estimates. Existing solutions are evidence about users' world, never prescriptions. Proposed features, specifications, UI/UX decisions, architecture, technology choices and implementation instructions belong outside this constitution. It must remain valid if the current product, codebase and technology are discarded.
+
+## Context
 
 AI is increasingly used to obtain information, advice, explanations and translations. Buddhist teachings and Buddhist literature are no exception. People already ask AI systems about the Dharma, use them to translate Buddhist texts and rely on them during Buddhist research, study and projects.
 
@@ -24,9 +26,21 @@ Several conditions shape these needs:
 - **Organized evaluation:** BuddhistAI works with monasteries and Buddhist institutions to recruit evaluators and has its own paid evaluation team. Organized expert contribution is an important source of evaluation evidence.
 - **AI-assisted work:** A growing portion of intensive AI users delegate tasks within tools such as Claude or ChatGPT. They may want to ask their assistant to create an evaluation using a dataset they already possess, with little desire to operate another technical application manually.
 
-### 1.2 Audience and personas
+The audience is international and multilingual, spanning monastic and lay communities. Its geographic distribution, commonly used languages and local working conditions remain to be measured.
 
-These percentages estimate the distribution of **active BuddhistAI users** including people using the service through an AI assistant. They are not measured statistics. A person can undertake multiple roles, but classify them by their primary purpose and preferred way of interacting during the measurement period. Do not count passive social media viewers as active users.
+The two principal needs identified for the Buddhist public are **Buddhist Knowledge** and **Buddhist Translation**.
+
+| Task | Need |
+|---|---|
+| Buddhist Knowledge | Disseminate accurate, authentic and appropriately contextualized Buddhist teachings, explanations and answers. Respect legitimate variation by tradition and distinguish reliable evidence from unsupported claims. |
+| Buddhist Translation | Preserve meaning, terminology and source fidelity while producing appropriate, readable target-language text. Consider language pair, literary genre and intended audience. |
+| Other Buddhist project tasks | Support project work that makes Buddhist material accessible or usable, including OCR, speech-to-text, TOC extraction, proofreading, text segmentation, search, retrieval, summarization and alignment. |
+
+These other tasks are significant to professionals and power users. Their success criteria depend on the specific task. There is no single universal measure of quality across all Buddhist AI tasks.
+
+## User personas
+
+These percentages estimate the distribution of **active BuddhistAI users** including people using the service through an AI assistant. They are not measured statistics. A person can undertake multiple roles, but classify them by their primary purpose and preferred way of interacting during a defined measurement period. Do not count passive social media viewers as active users.
 
 | Persona | Estimated share | Principal motivation |
 |---|---:|---|
@@ -36,9 +50,9 @@ These percentages estimate the distribution of **active BuddhistAI users** inclu
 | P4. AI-assisted evaluation creators | 10% | Have their preferred AI assistant organize an evaluation and deliver usable results |
 | **Total** | **100%** | |
 
-The proposed proportions reflect the product lead's assessment of the current audience, the effort involved in visiting a specialist evaluation service, active recruitment from monasteries and a paid evaluation team. They should change as actual adoption changes. Social audiences may have a larger proportion of casual public users. Track social reach and conversion to active participation separately.
+The estimated proportions reflect the product lead's assessment of the current audience, the effort involved in visiting a specialist evaluation service, active recruitment from monasteries and a paid evaluation team. They should change as actual adoption changes. Social audiences may have a larger proportion of casual public users. Social reach and conversion to active participation are separate evidence measures.
 
-#### P1. Buddhist project professionals and power users
+### P1. Buddhist project professionals and power users
 
 **Who they are**
 
@@ -55,23 +69,7 @@ They may work individually, within a monastery or Buddhist organization, or in a
 - Compare alternative models or working methods when results are inadequate or new alternatives appear.
 - Reduce recurring correction work, wasted time and uncertainty while maintaining the standard of their outputs.
 
-**Pains**
-
-- Discovering suitable AI through trial and error takes too much time.
-- General AI rankings rarely answer their specific Buddhist or linguistic question.
-- They may discover mistakes only after processing many examples.
-- Terminology, interpretation, source fidelity and style can vary across texts and AI systems.
-- Recommendations often omit what was actually tested, making them difficult to reproduce.
-- Useful expertise and working methods are scattered across private chats, group messages and colleagues.
-
-**Joys**
-
-- Finding a method supported by relevant evidence that saves hours of work.
-- Seeing a difficult task become more reliable and manageable.
-- Discovering that another specialist has solved a similar problem and is willing to share their approach.
-- Contributing a tested solution that helps others doing Buddhist work.
-
-#### P2. Buddhist public
+### P2. Buddhist public
 
 **Who they are**
 
@@ -88,22 +86,7 @@ Their familiarity with Buddhist traditions and AI varies widely. They may encoun
 - Share examples of misleading answers or translations when they encounter them.
 - Feel that Buddhist communities are actively working to improve the quality of AI.
 
-**Pains**
-
-- Fluent responses can sound authoritative even when the information is wrong.
-- Conflicting explanations are difficult to assess without religious or language expertise.
-- Generic rankings are difficult to interpret and may seem unrelated to Buddhism.
-- Existing guidance can be too technical or lengthy.
-- If they notice a problem, they may not know whom to tell or whether anyone will act on it.
-
-**Joys**
-
-- A clear, accessible explanation of which AI performs better for a relevant task and why.
-- Greater confidence that religious teachings are represented authentically.
-- Seeing a real example of an AI mistake identified, investigated and improved.
-- Contributing to the reliability of AI through a simple, meaningful action.
-
-#### P3. Direct evaluation creators and graders
+### P3. Direct evaluation creators and graders
 
 **Who they are**
 
@@ -122,24 +105,7 @@ Some are highly knowledgeable about the Dharma but have limited technical experi
 - Produce credible, reproducible findings that help others choose and improve AI.
 - Turn verified examples of AI mistakes into evaluation evidence.
 
-**Pains**
-
-- Preparing suitable questions and references requires substantial expertise and time.
-- Comparing many outputs can be repetitive and mentally demanding.
-- Judging criteria can be ambiguous, and valid interpretive differences may be mistaken for errors.
-- Reviewer coordination, inconsistent judgments, missing evidence and incomplete evaluations can undermine results.
-- Creating a rigorous evaluation may involve unfamiliar technical decisions.
-- Graders may not see what their work achieved or why it mattered.
-
-**Joys**
-
-- Seeing their expertise respected and applied to an important problem.
-- Participating in a clear, manageable evaluation with meaningful criteria.
-- Working with specialists from relevant traditions and languages.
-- Producing findings that improve public guidance and demonstrate progress over time.
-- Knowing that their work leads to better AI for Buddhist communities.
-
-#### P4. AI-assisted evaluation creators
+### P4. AI-assisted evaluation creators
 
 **Who they are**
 
@@ -159,25 +125,12 @@ A typical request might be “I have a dataset of Tibetan passages with human En
 - Remain informed about choices, costs, data visibility, progress and limitations, without needing to learn all the operational details.
 - Receive evidence and outcomes they can use in their research or existing project.
 
-**Pains**
 
-- Moving files, task instructions and references between tools interrupts their workflow.
-- They have to repeat decisions already discussed with their assistant.
-- An assistant may misunderstand the evaluation method, alter data, invent references or make assumptions about what the creator wants.
-- They may receive a plan without an actual completed evaluation.
-- It is difficult to know whether the assistant's reported results reflect real evidence or unsupported claims.
-- Unexpected costs or sharing of private work can undermine trust.
+Four personas exceed the ideal of one to three but remain below the maximum of five. Direct and AI-assisted creators are distinguished because their ways of working, friction and needs differ substantially. Retain this distinction only while firsthand evidence supports it.
 
-**Joys**
+## Primary jobs
 
-- Describing the desired evaluation naturally and seeing the intended work carried out reliably.
-- Retaining control of important choices while delegating routine preparation and coordination.
-- Getting a clear update on what has been tested and what remains unfinished.
-- Returning to the project with a trustworthy and usable result without unnecessary administrative effort.
-
-### 1.3 Primary jobs
-
-The product has three primary jobs. They are expressed as user outcomes and apply across the four personas.
+Users have three primary jobs across the entire service. They are expressed as user outcomes and apply across the four personas.
 
 | Job | User outcome |
 |---|---|
@@ -185,7 +138,7 @@ The product has three primary jobs. They are expressed as user outcomes and appl
 | J2. Evaluate and improve AI for Buddhist tasks | Establish credible evidence about AI performance, investigate weaknesses, compare alternatives and contribute to better reliability. |
 | J3. Discover and share effective AI working methods | Learn and reuse useful approaches from the Buddhist community, and share one's own tested methods so others benefit. |
 
-#### Job frequency and importance by persona
+### Job frequency and importance by persona
 
 The following frequencies and relative importance are hypotheses for validation, not measured usage.
 
@@ -196,11 +149,11 @@ The following frequencies and relative importance are hypotheses for validation,
 | P3. Direct evaluation creators and graders | When choosing participants or investigating current AI performance; high | Regularly, according to research plans or assigned work; critical | When findings or successful approaches can help others; high |
 | P4. AI-assisted evaluation creators | When initiating or interpreting a comparison; high | When initiating a study, testing a dataset or comparing a setup; critical | When reusing or communicating evaluation findings and tested methods; high |
 
-### 1.4 User journeys
+## User journeys
 
-These journeys describe existing practices and desired outcomes. They are hypotheses to refine through direct observation.
+These are hypotheses about how people currently accomplish their jobs, independently of BuddhistAI.org. They describe existing tools and routines, not proposed product flows. Validate and refine them through firsthand observation.
 
-#### J1. Find the best AI for a Buddhist task
+### J1. Find the best AI for a Buddhist task
 
 1. The user encounters a question, text, recording or other Buddhist task.
 2. They may ask colleagues, check social media, consult a community or try familiar AI systems.
@@ -210,18 +163,18 @@ These journeys describe existing practices and desired outcomes. They are hypoth
 
 **Central needs:** relevance, clarity, authenticity, evidence, confidence, time savings and understanding limitations.
 
-#### J2. Evaluate and improve AI for Buddhist tasks
+### J2. Evaluate and improve AI for Buddhist tasks
 
 1. A problematic AI output, a research question, a new model or a planned study motivates an evaluation.
 2. The organizer defines the specific task, material, languages, relevant traditions and what good performance means.
 3. They gather examples and appropriate references, choose what to compare and determine who or what should grade the outputs. A community contributor may simply supply a problematic example and its context.
-4. Direct creators organize the study themselves. AI-assisted creators delegate the preparation and coordination to their assistant while retaining control of consequential choices.
+4. Direct creators organize the study themselves, often with spreadsheets, scripts, research tools or colleagues. AI-assisted creators may delegate preparation and coordination to an existing assistant while retaining control of consequential choices; actual tools and routines need validation.
 5. Graders examine outputs using relevant criteria. The team investigates disagreements and distinguishes verified errors from valid alternatives.
 6. The organizer interprets results within the actual scope of the evidence, shares useful findings and decides what to test or improve next.
 
 **Central needs:** clear criteria, valid evidence, low-friction participation, trustworthy judgments, reproducibility, control of resources, and meaningful feedback.
 
-#### J3. Discover and share effective AI working methods
+### J3. Discover and share effective AI working methods
 
 1. The user has a Buddhist task that requires an effective approach or wants to improve what they already do.
 2. They discover an approach through colleagues, community discussions, online resources or a reported evaluation.
@@ -231,28 +184,85 @@ These journeys describe existing practices and desired outcomes. They are hypoth
 
 **Central needs:** findability, relevance, practical instructions, reproducibility, recognition of contributors and confidence about what has been tested.
 
-### 1.5 Task priorities and user needs
+## Pains
 
-The two primary tasks for public discovery are always **Buddhist Knowledge** and **Buddhist Translation**.
+The following pains are hypotheses organized by primary job and persona.
 
-| Task | Need |
-|---|---|
-| Buddhist Knowledge | Disseminate accurate, authentic and appropriately contextualized Buddhist teachings, explanations and answers. Respect legitimate variation by tradition and distinguish reliable evidence from unsupported claims. |
-| Buddhist Translation | Preserve meaning, terminology and source fidelity while producing appropriate, readable target-language text. Consider language pair, literary genre and intended audience. |
-| Other Buddhist project tasks | Support project work that makes Buddhist material accessible or usable, including OCR, speech-to-text, TOC extraction, proofreading, text segmentation, search, retrieval, summarization and alignment. |
+### J1. Find the best AI for a Buddhist task
 
-These other tasks are significant to professionals and power users. Their success criteria depend on the specific task. There is no single universal measure of quality across all Buddhist AI tasks.
+- P1: Time-consuming trial and error; general rankings rarely address their particular task, language or material; errors emerge after substantial work; inconsistent terminology, source fidelity and style; recommendations omit test context.
+- P2: Fluent misinformation sounds authoritative; competing explanations are hard to assess; generic rankings and technical guidance are difficult to interpret.
+- P3: Selecting relevant participants and interpreting unfamiliar performance evidence can be difficult.
+- P4: An assistant may recommend an approach without relevant evidence or misinterpret a user's constraints.
 
-### 1.6 Evidence and open questions
+### J2. Evaluate and improve AI for Buddhist tasks
 
-**Current evidence from the product lead**
+- P1: Discovering weaknesses after processing many examples creates costly rework.
+- P2: When they notice a problem, they may not know whom to tell or whether anyone will act.
+- P3: Preparing questions and references needs expertise and time; comparisons are repetitive and demanding; ambiguous criteria can confuse legitimate differences with errors; coordination, inconsistent judgments, incomplete evidence and technical decisions complicate work. Graders may not see the impact of their contribution.
+- P4: Transferring files and instructions interrupts work; repeating decisions is frustrating; assistance may misunderstand methods, alter data or invent references; plans may not become completed work; reported results may lack evidence, and unexpected costs or exposure of private material undermine trust.
+
+### J3. Discover and share effective AI working methods
+
+- P1: Useful expertise is scattered across private chats, group messages and colleagues; recommendations lack reproducible context.
+- P2: Guidance may be too technical or lengthy to apply or share.
+- P3: Missing methodological details and uncertainty make findings hard to reuse or explain.
+- P4: Reconstructing prior decisions across tools and assessing the reliability of reported methods requires unnecessary effort.
+
+## Joys
+
+The following joys are hypotheses organized by primary job and persona.
+
+### J1. Find the best AI for a Buddhist task
+
+- P1: Finding relevant evidence that saves hours and makes a hard task reliable and manageable.
+- P2: Understanding which AI performs better for their need and why; confidence that the Dharma is represented authentically.
+- P3 and P4: Making informed choices about what to compare and where to spend their effort.
+
+### J2. Evaluate and improve AI for Buddhist tasks
+
+- P1 and P2: Seeing a real mistake identified, investigated and improved; contributing to authentic Dharma in a meaningful way.
+- P3: Having their expertise respected, working with relevant specialists, contributing to manageable and meaningful studies, and seeing findings benefit Buddhist communities.
+- P4: Expressing an intended study naturally, delegating routine work while retaining control, understanding what has been tested, and returning to their project with trustworthy, usable results.
+
+### J3. Discover and share effective AI working methods
+
+- P1: Discovering that another specialist solved a similar problem and sharing their own tested method to help others.
+- P2: Discovering accessible guidance that is useful to them and others.
+- P3: Seeing credible findings reused and disseminated, with appropriate recognition of contributed expertise.
+- P4: Reusing and communicating tested approaches without losing their context or repeating administrative work.
+
+## Success measures
+
+The outcomes below measure how well users accomplish their jobs, how much friction they experience, and whether the experience is more rewarding. No baseline is currently recorded. The numerical targets are initial proposals inherited from the earlier plan, not validated benchmarks or current performance; confirm or adjust them with users. Segment results by persona, task and language where meaningful.
+
+| Primary job | Success measure | Baseline | Proposed target |
+|---|---|---|---|
+| J1 | Users identify a suitable AI or approach for their actual task, supported by relevant evidence | Not measured | 80% in task-based research |
+| J1 | Median time to find relevant guidance; correction effort and time spent searching | Not measured | Under 2 minutes to find relevant guidance in a discovery test; establish correction-effort target |
+| J1 | Users' confidence in the appropriateness and limitations of their choice; trust after checking real outputs | Not measured | Establish target from user research |
+| J2 | Direct creators establish and initiate their intended evaluation; ultimately complete it and interpret findings | Not measured | 80% initiate; establish completion target |
+| J2 | AI-assisted creators progress from their dataset and instructions to a correctly configured evaluation without unnecessary manual re-entry; obtain a trustworthy outcome | Not measured | 80% reach correctly configured evaluation; establish completion target |
+| J2 | Assigned grading completed; time, mental effort and friction per test case; agreement where appropriate | Not measured | Establish target from user research |
+| J2 | Published evaluation results with documented task, material, grading method and limitations | Not measured | 100% |
+| J2 | Useful examples of AI failures receive review, become suitable test cases where appropriate, and lead to meaningful feedback; time and effort from report to outcome | Not measured | Establish target from user research |
+| J2 | Creators and graders feel their contribution is meaningful, trust the results, and are satisfied with the effort and outcome | Not measured | Establish target from user research |
+| J3 | Users successfully reproduce a selected working method on relevant material | Not measured | 80% in task-based research |
+| J3 | Published reusable methods include sufficient instructions, context and stated limitations | Not measured | 100% |
+| J3 | Time and rework needed to find, understand, adapt or share a working method; confidence and satisfaction with reuse and contribution | Not measured | Establish target from user research |
+
+For each job, compare firsthand observations and user-reported experience with behavioral evidence. Determine whether users complete their intended task more easily, experience less pain and feel greater joy or meaning. Avoid treating visits, publication volume or evaluation counts alone as success.
+
+## Evidence
+
+### Product-lead observations and hypotheses
 
 - The current website is more likely to attract intensive AI users than casual readers because they have greater motivation to seek and compare recommendations.
 - BuddhistAI is working with monasteries and Buddhist institutions to recruit evaluators and uses a paid evaluation team.
 - BuddhistAI has created social media accounts on major platforms and intends to use community outreach to collect examples of AI failures and communicate findings.
 - Some creators already use external assistants to prepare their work and would prefer to delegate evaluation creation to those assistants.
 
-**What remains to be measured**
+### What remains to be measured
 
 - Actual active-user distribution across the four personas, including social referrals and assistant-assisted usage.
 - Which tasks, language pairs and genres users need most often.
@@ -263,96 +273,8 @@ These other tasks are significant to professionals and power users. Their succes
 - What prevents invited specialists from participating and completing their work.
 - How people value findings, reports, videos and published examples after seeing them.
 
-Gather evidence through firsthand user interviews, observations of actual work, feedback from Buddhist communities, qualitative evaluation notes, and quantitative analytics. Treat current figures as initial planning estimates. Do not invent measurements.
+No direct user interviews, observation records, measured analytics or validated baseline values are attached to this version. The product-lead account is not a substitute for firsthand research; journeys, persona shares, pains, joys and frequencies are provisional hypotheses unless explicitly supported by evidence.
 
-## 2. Product solutions — experience and outcomes
+### Evidence practices
 
-This section describes the qualities and services the product should provide. Detailed interfaces and technical choices are deliberately outside this constitution.
-
-### 2.1 Help users find the best AI
-
-- Make evidence relevant to the user's specific Buddhist task, language or language pair, tradition, genre and use case.
-- Communicate conclusions simply enough for the general public while allowing professionals to understand what was actually tested.
-- Explain why a recommendation is credible, what limitations remain and when evidence is insufficient.
-- Help users compare quality with practical considerations such as time and cost when relevant.
-- Ensure Buddhist Knowledge and Buddhist Translation have the greatest prominence. Make other Buddhist project tasks discoverable without crowding the principal public needs.
-
-### 2.2 Help users evaluate and improve AI
-
-- Let evaluation creators establish clear intentions, criteria, evidence and desired outcomes, with appropriate guidance for their experience.
-- Give direct creators control over their evaluation process and reduce repeated administrative effort.
-- Give AI-assisted creators a distinct experience appropriate to delegation through their own preferred assistant. They should not have to recreate work or repeat decisions they have already made, and must understand what is actually completed.
-- Enable graders and specialists to contribute efficiently in the areas where they have expertise. Make the scope of the work and its purpose clear while reducing distractions.
-- Encourage valid comparisons, consistent criteria, independent assessment and honest documentation of uncertainty.
-- Allow people without formal expertise to contribute an example of an AI failure for specialist review, including sufficient context for someone else to assess it.
-- Respect the origin, rights and confidentiality of evaluation material and clearly communicate relevant costs and publication consequences.
-
-### 2.3 Help users discover and share working methods
-
-- Preserve the practical knowledge of how people successfully use AI for Buddhist tasks.
-- Make approaches understandable, reusable and appropriate to the user's context.
-- Link claims about effective approaches to credible evidence wherever available, and distinguish tested approaches from untested guidance.
-- Encourage people to share what they have learned, including known limitations and failures.
-- Respect contributors' expertise, sources and rights.
-
-### 2.4 Community outreach and shared learning
-
-The website is part of a broader community effort. BuddhistAI's social channels and community groups should make evaluation evidence accessible and encourage contributions from people who never think of themselves as AI evaluators.
-
-We aim to provide useful **weekly findings** about AI performance for specific Buddhist tasks and languages, and **short videos every week** that explain an important discovery, demonstrate an AI mistake or offer useful guidance. People who want more detail should be able to find the underlying evidence and understand its limitations.
-
-Encourage the Buddhist public to share an example when AI handles Buddhist knowledge or a translation poorly, through social media, including Facebook, WhatsApp groups and other communities. People should be able to contribute without mastering evaluation methodology. Specialists and the BuddhistAI evaluation team can investigate suitable examples, refine the evidence, evaluate relevant alternatives and communicate what was learned.
-
-This creates an ongoing relationship with communities:
-
-- People learn which AI may be suitable for their needs.
-- People share weaknesses they observe in real use.
-- Qualified specialists investigate and evaluate the weaknesses.
-- The community receives useful, evidence-backed findings and can contribute again.
-
-Make this effort accessible across the languages and communities being served. Be accurate about the scope of findings and do not claim that a narrow evaluation establishes which AI is best for all Buddhist purposes.
-
-### 2.5 Data and content needs
-
-- Credible sources, accepted reference translations, questions and examples appropriate to the task and tradition.
-- Evaluation material with provenance, context, rights and clearly defined criteria.
-- Reviewed examples of AI failure, with enough evidence to understand what went wrong.
-- Assessments from appropriately qualified graders, with transparency about disagreements and limitations.
-- Accurate, current evaluation findings that preserve the context of what was tested.
-- Shareable descriptions of effective AI working methods, including the conditions and limitations of success.
-- Public-friendly reports and videos grounded in evidence.
-
-### 2.6 Success measures
-
-Initial numerical targets are proposed planning targets, not current performance or validated benchmarks. Establish baselines, segment results by persona, and adjust through evidence.
-
-| Outcome | Measure | Initial target |
-|---|---|---:|
-| Users find relevant AI | Share of tested users who identify a suitable AI or setup for their stated task | 80% |
-| Discovery is efficient | Median time to find a relevant recommendation in a usability test | Under 2 minutes |
-| Direct creators can evaluate | Share who successfully establish and initiate their intended evaluation in a usability test | 80% |
-| AI-assisted creators can delegate | Share who can progress from a dataset and clear instruction to a correctly configured evaluation without unnecessary manual re-entry, in an end-to-end test | 80% |
-| Graders can contribute effectively | Completion of assigned evaluation work; time and friction per reviewed example; reviewer agreement where appropriate | Establish baseline |
-| Evidence is trustworthy | Published evaluation results with documented task, material, method and limitations | 100% |
-| Community reports become evidence | Usable reports received, reviewed and converted to suitable evaluation cases; time from report to reviewed outcome | Track weekly; establish baseline |
-| Methods are reproducible | Published reusable methods with sufficient instructions and stated limitations | 100% |
-| People can reuse approaches | Share who successfully reproduce a selected method in a usability test | 80% |
-| Community receives ongoing findings | Evidence-backed summaries and short videos | At least one of each weekly |
-| Community participates | Engaged readers/viewers, meaningful comments, failure reports, participating graders and active visits or assistant-mediated use | Track weekly; establish baseline |
-
-### Strict rules
-
-| | Ideal | Maximum |
-|---|---:|---:|
-| Primary user personas | 1–3 | 5 |
-| Primary jobs per product | 1–3 | 5 |
-| Total audience distribution across personas | 100% | 100% |
-
-There are currently **4 personas**, justified by the substantially different journeys of direct and AI-assisted evaluation creators. There are **3 primary jobs**. Revisit the distinctions using user research and actual usage.
-
-- Every proposed feature, service or outreach activity must contribute directly to at least one primary job by helping users accomplish it, reducing pain or increasing joy.
-- Start with as few personas and primary jobs as possible. Expand only when firsthand experience and analytics justify it.
-- Clearly distinguish estimated figures from measured evidence.
-- Give primary prominence to Buddhist Knowledge and Buddhist Translation while accounting for other Buddhist project tasks.
-- Preserve authentic Dharma, relevant context, evidence quality and honest communication of uncertainty.
-- Keep the constitution focused on users, their experience and outcomes. Detailed technical designs and implementation decisions are maintained separately.
+Gather firsthand interviews, observations of actual work, user feedback, qualitative analysis and quantitative analytics. Record the context, date, persona, primary job, source and relevant evidence, and distinguish facts, direct observations, user statements, analytics and assumptions. Preserve users' own words and language where appropriate, with permission and privacy safeguards. Ask what users actually feel, not just what features they request. Use analytics alongside firsthand experience to test whether work is easier, pain is reduced and joy increases. Revise the constitution when evidence contradicts it.

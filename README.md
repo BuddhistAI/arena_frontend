@@ -2,9 +2,9 @@
 
 A modern React-based web application for the Buddhist AI Arena evaluation platform, built with Vite, TypeScript, and TailwindCSS.
 
-## Product constitution
+## User Constitution
 
-See [BuddhistAI.org Product Constitution](docs/product-constitution.md) for user personas, primary jobs, product priorities and community outreach.
+See the [BuddhistAI User Constitution](docs/product-constitution.md) for solution-independent user context, personas, primary jobs, journeys, pains, joys, success measures and evidence. Prior product and outreach proposals are retained separately in [planning notes](docs/product-planning-notes.md), not part of the constitution.
 
 ## 🚀 Tech Stack
 
