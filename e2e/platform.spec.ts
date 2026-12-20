@@ -457,11 +457,15 @@ test("the User Constitution follows the WeBuddhist Method", async ({ page }) => 
   await page.goto("/docs#product-constitution");
   const section = page.locator("#product-constitution");
   await expect(section.getByRole("heading", { name: "User Constitution", exact: true })).toBeVisible();
-  for (const name of ["Context", "User personas", "Primary jobs", "User journeys", "Pains", "Joys", "Success measures", "Evidence"]) {
+  for (const name of ["Part 1. User reality", "Context", "User personas", "Primary jobs & urges", "User journeys", "Pains & joys", "Real constraints", "Evidence", "Part 2. Desired experience", "Desired outcomes", "Success measures"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   }
-  await expect(section.getByRole("heading", { name: /Product solutions/ })).toHaveCount(0);
+  await expect(section.getByRole("heading", { name: /Product solutions|Solution Journal/ })).toHaveCount(0);
   const raw = await page.request.get("/llms/product-constitution.md");
   expect(raw.ok()).toBe(true);
-  expect(await raw.text()).toContain("# User Constitution");
+  const markdown = await raw.text();
+  expect(markdown).toContain("# User Constitution");
+  expect(markdown).toContain("#### Real constraints");
+  expect(markdown).toContain("#### Desired outcomes");
+  expect(markdown).not.toContain("## Prior solution hypotheses");
 });
