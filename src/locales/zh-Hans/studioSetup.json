@@ -200,46 +200,7 @@
     "loadFailed": "无法加载可用模型。请刷新重试。",
     "noneEligible": "没有符合条件的模型。",
     "max_one": "最多可选择 {{count}} 个模型。",
-    "max_other": "最多可选择 {{count}} 个模型。",
-    "filters": {
-      "mostUsed": "最常用",
-      "outsideChina": "中国以外",
-      "openLicenses": "开放许可",
-      "clear": "清除筛选"
-    },
-    "bulk": {
-      "summary_one": "筛选并批量添加模型 · {{count}} 个匹配",
-      "summary_other": "筛选并批量添加模型 · {{count}} 个匹配",
-      "country": "开发者所在国家",
-      "allCountries": "所有国家",
-      "weights": "模型权重",
-      "allLicenses": "所有许可",
-      "apacheOrMit": "Apache 2.0 或 MIT",
-      "openWeights": "开放权重，包括受限许可",
-      "provider": "服务商",
-      "allProviders": "所有服务商",
-      "hint": "“最常用”统计的是本站的公开评估。筛选会排除国家或许可未知的模型。许可仅涵盖权重。",
-      "usageUnavailable": "使用次数暂不可用。你仍可逐个挑选模型。",
-      "loadingUsage": "正在加载使用次数…",
-      "noMatches": "没有更多符合这些筛选条件的模型。",
-      "evaluations_one": "{{count}} 个评估",
-      "evaluations_other": "{{count}} 个评估",
-      "batchSize": "批量数量",
-      "upTo_one": "最多 {{count}} 个",
-      "upTo_other": "最多 {{count}} 个",
-      "add_one": "添加 {{count}} 个模型",
-      "add_other": "添加 {{count}} 个模型"
-    }
-  },
-  "countries": {
-    "us": "美国",
-    "cn": "中国",
-    "fr": "法国",
-    "ca": "加拿大",
-    "il": "以色列",
-    "kr": "韩国",
-    "in": "印度",
-    "ae": "阿拉伯联合酋长国"
+    "max_other": "最多可选择 {{count}} 个模型。"
   },
   "creationInputs": {
     "tooManyLines": "最多 1,000 行。",

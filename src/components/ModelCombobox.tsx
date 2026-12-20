@@ -10,11 +10,12 @@ interface ModelComboboxProps {
   // The chosen model's id, or "" for none.
   value: string;
   onChange: (modelId: string) => void;
+  placeholder?: string;
 }
 
 // Picks one model from a long list by typing: the list filters by name, id
 // or provider as you type. Arrow keys move, Enter chooses, Escape closes.
-const ModelCombobox = ({ id, models, value, onChange }: ModelComboboxProps) => {
+const ModelCombobox = ({ id, models, value, onChange, placeholder }: ModelComboboxProps) => {
   const { t } = useTranslation();
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
@@ -93,7 +94,7 @@ const ModelCombobox = ({ id, models, value, onChange }: ModelComboboxProps) => {
         aria-activedescendant={open && shown[active] ? optionId(active) : undefined}
         value={open ? query : selected?.name ?? value}
         placeholder={
-          open && selected ? selected.name : t("arenaAdmin.tryPrompt.searchModel")
+          open && selected ? selected.name : placeholder ?? t("arenaAdmin.tryPrompt.searchModel")
         }
         onFocus={openList}
         onClick={openList}

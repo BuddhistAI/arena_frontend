@@ -693,7 +693,7 @@ it("saves each uploaded file of a segmentation evaluation as one passage", async
   expect((await sent.text()).trim().split("\n").map(line => JSON.parse(line))).toEqual([{ input: verse }, { input: "ཇ་ཉ།" }]);
 });
 
-it("adds the most used matching models without selecting hidden or unclassified models", async () => {
+it("offers one model search box without filters, most used first", async () => {
   auth.isAuthenticated = true;
   vi.mocked(contributionsApi.availableModels).mockResolvedValue({models:
     ["openai/gpt-oss-20b", "qwen/qwen3-8b", "unknown/test", "deepseek/deepseek-r1", "openai/gpt-oss-120b"]
@@ -705,13 +705,16 @@ it("adds the most used matching models without selecting hidden or unclassified 
   const user = userEvent.setup();
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   await goToStep(user, 3);
-  await user.click(await screen.findByRole("button", {name:"Most used"}));
-  await user.click(screen.getByRole("button", {name:"Outside China"}));
-  await user.click(screen.getByRole("button", {name:"Open licenses"}));
-  await user.click(screen.getByRole("button", {name:"Add 2 models"}));
-  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual([
-    "openai/gpt-oss-120b", "openai/gpt-oss-20b",
-  ]);
+  const search = await screen.findByRole("combobox", { name: "Add a model" });
+  for (const name of ["Most used", "Outside China", "Open licenses"])
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Filter and add models in bulk/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("combobox", { name: /country|weights|provider/i })).not.toBeInTheDocument();
+  await user.click(search);
+  await waitFor(() => expect(screen.getAllByRole("option").map(option => option.textContent).slice(0, 3).join(" "))
+    .toMatch(/qwen\/qwen3-8b.*unknown\/test.*openai\/gpt-oss-120b/));
+  await user.click(screen.getAllByRole("option")[0]);
+  expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(["qwen/qwen3-8b"]);
 });
 
 it("submits scoring inputs and reference answers on the creation page", async () => {

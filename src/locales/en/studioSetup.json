@@ -200,46 +200,7 @@
     "loadFailed": "Could not load available models. Refresh to retry.",
     "noneEligible": "No eligible models are available.",
     "max_one": "Up to {{count}} model can be selected.",
-    "max_other": "Up to {{count}} models can be selected.",
-    "filters": {
-      "mostUsed": "Most used",
-      "outsideChina": "Outside China",
-      "openLicenses": "Open licenses",
-      "clear": "Clear filters"
-    },
-    "bulk": {
-      "summary_one": "Filter and add models in bulk · {{count}} match",
-      "summary_other": "Filter and add models in bulk · {{count}} matches",
-      "country": "Developer country",
-      "allCountries": "All countries",
-      "weights": "Model weights",
-      "allLicenses": "All licenses",
-      "apacheOrMit": "Apache 2.0 or MIT",
-      "openWeights": "Open weights, including restricted licenses",
-      "provider": "Provider",
-      "allProviders": "All providers",
-      "hint": "Most used counts public evaluations here. Filters omit unknown countries and licenses. Licenses cover weights only.",
-      "usageUnavailable": "Usage counts are unavailable. You can still pick models individually.",
-      "loadingUsage": "Loading usage counts…",
-      "noMatches": "No more models match these filters.",
-      "evaluations_one": "{{count}} evaluation",
-      "evaluations_other": "{{count}} evaluations",
-      "batchSize": "Batch size",
-      "upTo_one": "Up to {{count}}",
-      "upTo_other": "Up to {{count}}",
-      "add_one": "Add {{count}} model",
-      "add_other": "Add {{count}} models"
-    }
-  },
-  "countries": {
-    "us": "United States",
-    "cn": "China",
-    "fr": "France",
-    "ca": "Canada",
-    "il": "Israel",
-    "kr": "South Korea",
-    "in": "India",
-    "ae": "United Arab Emirates"
+    "max_other": "Up to {{count}} models can be selected."
   },
   "creationInputs": {
     "tooManyLines": "Use up to 1,000 lines.",
