@@ -16,6 +16,14 @@ export const docSections = [
   { id: "creating-a-challenge", titleKey: "docsPage.sections.creatingAChallenge", files: ["creating-a-challenge.md"] },
   { id: "arena", titleKey: "docsPage.sections.arena", files: ["arena.md"] },
   { id: "api", titleKey: "docsPage.sections.api", files: ["api.md"] },
+  // Read the repository constitution itself; never maintain a second copy.
+  { id: "product-constitution", titleKey: "docsPage.sections.productConstitution", files: ["../../../docs/product-constitution.md"] },
 ] as const;
 
 export type DocSectionId = (typeof docSections)[number]["id"];
+
+// The standalone constitution has its own title. Nest its remaining headings
+// beneath the shared Docs section heading without changing the source document.
+export function constitutionBody(markdown: string): string {
+  return markdown.replace(/^# [^\r\n]+\r?\n+/, "").replace(/^(#{2,5}) /gm, "#$1 ");
+}
