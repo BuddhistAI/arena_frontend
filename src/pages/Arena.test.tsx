@@ -55,7 +55,7 @@ const visit = (search: string) => {
 };
 const search = () => screen.getByTestId("search").textContent;
 const path = () => screen.getByTestId("path").textContent;
-const NOTICE = { name: "You have an unfinished Comparison in another evaluation" };
+const NOTICE = { name: "You have an unfinished question in another evaluation" };
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
@@ -82,7 +82,7 @@ it("never shows another challenge's open battle, and says where it is", async ()
 
 it("goes to the open battle in its own challenge", async () => {
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Go to that Comparison" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Go to that question" }));
   expect(await screen.findByText(QUESTION)).toBeVisible();
   expect(screen.getByRole("heading", { name: "Abhidharma" })).toBeVisible();
   expect(screen.queryByRole("region", NOTICE)).not.toBeInTheDocument();
@@ -91,7 +91,7 @@ it("goes to the open battle in its own challenge", async () => {
 
 it("frees the message box, worded for segmentation, once that battle is skipped", async () => {
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Skip that Comparison" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Skip that question" }));
   expect(await screen.findByPlaceholderText("Type or paste a text to segment...")).toBeEnabled();
   expect(battlesApi.skip).toHaveBeenCalledWith("abhi-battle", undefined);
   expect(screen.getByText("Segmentation · Tibetan")).toBeVisible();
@@ -157,4 +157,30 @@ it("shows no progress for a challenge without preset questions", async () => {
   visit("?arena=seg");
   await screen.findByRole("heading", { name: "Text segmentation" });
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+});
+
+it("opens the next preset question at once from a Start link, and drops the flag", async () => {
+  open = null;
+  vi.mocked(battlesApi.start).mockImplementation(async () => {
+    open = battles["abhi-battle"];
+    return { id: "abhi-battle", status: "generating" };
+  });
+  visit("?arena=abhi&start=1");
+  expect(await screen.findByText(QUESTION)).toBeVisible();
+  expect(battlesApi.start).toHaveBeenCalledTimes(1);
+  expect(battlesApi.start).toHaveBeenCalledWith({ arena_challenge_id: "abhi" });
+  await waitFor(() => expect(search()).toBe("?arena=abhi&battle=abhi-battle"));
+});
+
+it("offers one big button on an empty page with preset questions", async () => {
+  open = null;
+  vi.mocked(battlesApi.start).mockImplementation(async () => {
+    open = battles["abhi-battle"];
+    return { id: "abhi-battle", status: "generating" };
+  });
+  visit("?arena=abhi");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Go to the next question" }));
+  expect(await screen.findByText(QUESTION)).toBeVisible();
+  expect(battlesApi.start).toHaveBeenCalledTimes(1);
 });

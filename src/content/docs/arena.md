@@ -13,9 +13,9 @@ An **Evaluation** is one task in one language pair with one fixed **evaluation i
 
 1. Sign in, pick a Live Evaluation, and type or paste a text to translate, or a question (up to 2,000 characters).
 2. Two different **participating models**, drawn at random from that Evaluation's **model pool**, translate it or answer it. Each gets the evaluation instructions and your text, and nothing else: no examples, no extra context, no earlier questions.
-3. You see the two outputs as **Model A** and **Model B**, without their names.
+3. You see the two outputs as **Response A** and **Response B**, without their names.
 4. If you like, **write notes on the outputs**: select any words, even one Tibetan letter, and say what you think of them. Each note is saved at once and its words stay highlighted; click them to update or delete it. After you vote you can still update a note, which is then marked as edited, but not add or delete one.
-5. **Vote**: *A is better*, *B is better*, *Tie* or *Both bad*.
+5. **Vote**: *A is better*, *B is better*, *Tie* or *Both are poor*.
 6. The two models' names are revealed, and your Vote moves their Ratings.
 
 Rules that keep the results fair:
@@ -28,7 +28,7 @@ Rules that keep the results fair:
 
 ### Ratings and the evaluation leaderboard
 
-Each participant has an Elo **Rating** in each Evaluation, starting at 1,000. Points move from loser to winner, so a weaker model can fall below 1,000. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both bad lowers both. A model's first 30 Votes move it furthest, so a new model finds its place fast; after that each Vote moves it less (from its 100th Vote on, an eighth as far), so its Rating settles. The **evaluation leaderboard** of each Evaluation lists its participating models by Rating, with how many Votes each has. Its visibility follows the evaluation's result settings, and its ratings stay separate from script scores and AI votes.
+Each participant has an Elo **Rating** in each Evaluation, starting at 1,000. Points move from loser to winner, so a weaker model can fall below 1,000. A Vote for A or B moves the winner up and the loser down, by more when the winner was rated lower. A Tie moves the two toward each other, and Both are poor lowers both. A model's first 30 Votes move it furthest, so a new model finds its place fast; after that each Vote moves it less (from its 100th Vote on, an eighth as far), so its Rating settles. The **evaluation leaderboard** of each Evaluation lists its participating models by Rating, with how many Votes each has. Its visibility follows the evaluation's result settings, and its ratings stay separate from script scores and AI votes.
 
 ### Creating a human grading evaluation
 

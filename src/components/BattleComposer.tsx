@@ -7,6 +7,7 @@ import { useBattleQuota, useStartBattle } from "../hooks/useBattles";
 import { BATTLE_INPUT_MAX_CHARACTERS } from "../types/battle";
 import type { ArenaWording } from "../types/arenaChallenge";
 import { BattlesLeft } from "./DailyBattleLimit";
+import { battleErrorMessage } from "../utils/battleErrors";
 
 // The textarea grows with its text up to this height, then scrolls.
 const MAX_TEXTAREA_HEIGHT_PX = 240;
@@ -60,6 +61,7 @@ const BattleComposer = ({
   // and not on a fresh page.
   const [triedEmpty, setTriedEmpty] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
   const length = text.length;
   const tooLong = length > BATTLE_INPUT_MAX_CHARACTERS;
@@ -78,9 +80,11 @@ const BattleComposer = ({
     textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT_PX)}px`;
   }, [text]);
 
-  // Once the Open Battle is voted on, the box is ready for the next text.
+  // Once the Open Battle is voted on, the box is ready for the next text,
+  // or Next question for the next preset one: focus moves there, so the
+  // keyboard (Enter) goes on from the vote.
   useEffect(() => {
-    if (lock === null && isAuthenticated) textareaRef.current?.focus();
+    if (lock === null && isAuthenticated) (textareaRef.current ?? nextRef.current)?.focus();
   }, [lock, isAuthenticated]);
 
   const send = () => {
@@ -124,12 +128,16 @@ const BattleComposer = ({
     lock === "generating"
       ? t("arena.waitForTranslations", { context })
       : lock === "ready"
-      ? t("arena.voteToContinue", { context })
+      ? presetQuestions
+        ? t("arena.voteToContinuePreset")
+        : t("arena.voteToContinue", { context })
       : null;
 
+  // With preset questions the lock hint takes the place of the bar's own
+  // line, so a phone keeps one line here instead of two.
   const errors = (
     <>
-      {lockHint && (
+      {lockHint && !presetQuestions && (
         <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
           {lockHint}
         </p>
@@ -140,7 +148,7 @@ const BattleComposer = ({
         dailyLimitResetOf(startMutation.error) === null &&
         openBattleIdOf(startMutation.error) === null && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {startMutation.error.message}
+            {battleErrorMessage(startMutation.error, t)}
           </p>
         )}
     </>
@@ -157,11 +165,12 @@ const BattleComposer = ({
       >
         {errors}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 pl-5 pr-2 py-2 shadow-sm">
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {t("arena.presetHint")}
+          <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">
+            {lockHint ?? t("arena.presetHint")}
           </p>
           {isAuthenticated ? (
             <button
+              ref={nextRef}
               type="submit"
               className="shrink-0 inline-flex items-center gap-2 h-10 px-5 rounded-full bg-blue-600 text-white text-sm font-medium shadow-sm transition-colors duration-150 hover:bg-blue-700 disabled:bg-neutral-300 disabled:shadow-none dark:disabled:bg-neutral-600 disabled:cursor-not-allowed"
               disabled={!canSend}

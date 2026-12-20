@@ -361,7 +361,7 @@
     "emptyText": "請輸入要翻譯的文字。",
     "emptyText_question_answer": "請輸入問題。",
     "emptyText_segmentation": "請輸入要分段的文字。",
-    "tooLong": "文字過長：每場比較最多 {{max}} 個字元。",
+    "tooLong": "文字過長：最多 {{max}} 個字元。",
     "enterHint": "按 Enter 開始比較，Shift+Enter 換行",
     "waitForTranslations": "兩個模型正在翻譯。請先投票，再輸入下一段文字。",
     "waitForTranslations_question_answer": "兩個模型正在回答。請先投票，再提出下一個問題。",
@@ -375,21 +375,12 @@
     "generating": "正在產生兩份翻譯...",
     "generating_question_answer": "正在產生兩份回答...",
     "generating_segmentation": "正在產生兩份分段結果...",
-    "loadingBattle": "正在載入比較...",
-    "failed": "此比較未能產生，不計入你的每日上限。",
+    "loadingBattle": "正在載入...",
+    "failed": "這次 AI 未能產生回答，不計入你的每日上限。",
     "tryAgain": "再試一次",
-    "modelA": "模型 A",
-    "modelB": "模型 B",
     "votePrompt": "哪個翻譯更好？",
     "votePrompt_question_answer": "哪個回答更好？",
     "votePrompt_segmentation": "哪個分段更好？",
-    "segmentationGuide": {
-      "intro": "請判斷文字的切分位置。好的分段應當：",
-      "complete": "每個片段都是一個完整的意思",
-      "stanzas": "偈頌和咒語保持完整",
-      "phrases": "沒有片段在詞語或片語中間斷開",
-      "separate": "說明文字和跋文與誦讀正文分開"
-    },
     "vote": {
       "a": "A 更好",
       "b": "B 更好",
@@ -398,13 +389,12 @@
     },
     "voting": "正在儲存你的投票...",
     "submitVote": "提交投票",
-    "voteHint": "先選擇，再提交。按鍵：1–4 選擇，Enter 提交，Esc 清除。",
     "revealTitle": "感謝投票。這兩個模型是：",
     "youVoted": "你的投票：{{vote}}",
-    "nextHint": "在下方輸入下一段文字，開始新的比較。",
-    "nextHint_question_answer": "在下方提出下一個問題，開始新的比較。",
-    "nextHint_segmentation": "在下方貼上下一段文字，開始新的比較。",
-    "battlesLeft": "今天還剩 {{remaining}}/{{limit}} 場比較",
+    "nextHint": "在下方輸入下一段文字。",
+    "nextHint_question_answer": "在下方提出下一個問題。",
+    "nextHint_segmentation": "在下方貼上下一段文字。",
+    "battlesLeft": "今天還剩 {{remaining}}/{{limit}} 次",
     "dailyLimitReached": "已達每日上限，{{time}} 後重設。",
     "resetsIn": {
       "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘",
@@ -421,7 +411,7 @@
     },
     "assignedToYou": "已指派給你",
     "openToEveryone": "對所有人開放",
-    "presetHint": "此評估使用預設問題。點擊「下一個問題」即可取得一個問題及兩個匿名回答。",
+    "presetHint": "問題由此評估提供。點擊「下一個問題」取得下一題。",
     "nextQuestion": "下一個問題",
     "questionNumber": "問題 {{number}}",
     "cards": {
@@ -433,11 +423,11 @@
       "all": "所有競技場"
     },
     "elsewhere": {
-      "title": "你在另一個評估中有未完成的比較",
+      "title": "你在另一個評估中有未完成的問題",
       "body": "它在「{{name}}」中。請先為它投票或跳過，再在此開始新的比較。",
       "bodyUnnamed": "請先為它投票或跳過，再在此開始新的比較。",
-      "go": "前往該比較",
-      "skip": "跳過該比較"
+      "go": "前往該問題",
+      "skip": "跳過該問題"
     },
     "skip": "跳過",
     "skipping": "正在跳過...",
@@ -471,7 +461,7 @@
       "elsewhere_other": "{{language}}版本上還有 {{count}} 則備註",
       "editedAfter": "在投票或跳過後編輯過",
       "before": "編輯前：",
-      "lateHint": "此比較已結束，因此這則備註將被標示為事後編輯。",
+      "lateHint": "你已經投票或跳過，因此這則備註將被標示為事後編輯。",
       "finishFirst": "請先儲存或取消正在撰寫的備註，再繼續。"
     },
     "battlePage": {
@@ -497,12 +487,71 @@
       "tibetan": "藏語",
       "english": "英語",
       "translatingAnswers": "正在將回答翻譯成藏語...",
-      "translationFailed": "回答未能翻譯，因此以英語顯示。"
+      "translationFailed": "回答未能翻譯，因此以英語顯示。",
+      "questionOf": "第 {{number}} 題，共 {{count}} 題",
+      "questionOf_segmentation": "第 {{number}} 段，共 {{count}} 段"
     },
     "noAnswer": {
       "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，您無需投票。",
       "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，您無需投票。"
-    }
+    },
+    "assignments": {
+      "title": "指派給你的評估",
+      "subtitle": "管理員請你評分的評估。",
+      "start": "開始",
+      "startIn": "開始評分：{{name}}",
+      "continue": "繼續",
+      "continueIn": "繼續評分：{{name}}",
+      "allDone_one": "全部 {{count}} 個問題已完成",
+      "allDone_other": "全部 {{count}} 個問題已完成",
+      "ownQuestions": "由你自己輸入文字",
+      "copyEmail": "複製電子郵件",
+      "copied": "已複製"
+    },
+    "startFirst": "開始第一個問題",
+    "startNext": "前往下一個問題",
+    "errors": {
+      "signIn": "請先登入再投票。",
+      "closed": "此評估已關閉，不再接受新的投票。",
+      "notEvaluator": "只有管理員加入的評審員才能在此投票。請聯絡管理員加入你。",
+      "notEnoughModels": "此評估尚未準備好：至少需要兩個 AI。請告知管理員。",
+      "translating": "問題仍在準備中，請一分鐘後再試。",
+      "noLongerAllowed": "你已不能再在此評估中投票。",
+      "notYours": "只有開始此比較的人才能投票或跳過。",
+      "cannotVote": "此比較無法投票：它尚未準備好，或你已投過票。請重新整理頁面。",
+      "cannotSkip": "此比較無法跳過：它已投票、已跳過或產生失敗。請重新整理頁面。"
+    },
+    "judgingGuide": {
+      "title": "如何評判",
+      "translation": {
+        "intro": "更好的翻譯：",
+        "faithful": "忠實表達原文，沒有增添或遺漏",
+        "terms": "正確且一致地使用佛教術語",
+        "readable": "在目標語言中讀起來自然"
+      },
+      "question_answer": {
+        "intro": "更好的回答：",
+        "accurate": "內容正確，不捏造引文、人名或出處",
+        "answers": "回答的正是所問的問題",
+        "clear": "清楚易懂。篇幅長不代表更好。"
+      },
+      "segmentation": {
+        "intro": "請判斷文字的切分位置。好的分段應當：",
+        "complete": "每個片段都是一個完整的意思",
+        "stanzas": "偈頌和咒語保持完整",
+        "phrases": "沒有片段在詞語或片語中間斷開",
+        "separate": "說明文字和跋文與誦讀正文分開"
+      },
+      "unsure": "如果分不出高下，選「平手」。如果兩者都不可接受，選「兩者都差」。"
+    },
+    "voteMeaning": {
+      "draw": "兩者差不多",
+      "both_worst": "兩者都不可接受"
+    },
+    "voteFinal": "選擇一項後提交。投票提交後無法更改。",
+    "voteKeys": "鍵盤：1–4 選擇，Enter 提交，Esc 清除",
+    "nextHintPreset": "點擊下方「下一個問題」繼續。",
+    "voteToContinuePreset": "請先為上方的回答投票或跳過，才能取得下一個問題。"
   },
   "arenaAdmin": {
     "promptSources": {

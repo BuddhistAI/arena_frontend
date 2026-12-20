@@ -31,7 +31,7 @@
     "skill": "Skill",
     "setup": "Setup",
     "public": "Public",
-    "assignedReviewers": "Assigned reviewers",
+    "assignedReviewers": "Assigned evaluators",
     "teamResults": "Team results",
     "submissionDetails": "Submission details"
   },
@@ -264,8 +264,8 @@
     "preparing": "Preparing evaluation",
     "signInToVote": "Sign in to vote",
     "signInToContribute": "Sign in to contribute",
-    "assignedOnly": "Assigned reviewers only",
-    "compareAndVote": "Compare & vote",
+    "assignedOnly": "Assigned evaluators only",
+    "compareAndVote": "Start voting",
     "submitOutputs": "Submit outputs",
     "setUp": "Set up evaluation",
     "bringQuestion": "Bring your own question",
@@ -294,7 +294,11 @@
     "voteIn": "Vote in {{name}}",
     "taskLabel": "Task",
     "showingTask_one": "Showing {{count, number}} evaluation for {{task}}",
-    "showingTask_other": "Showing {{count, number}} evaluations for {{task}}"
+    "showingTask_other": "Showing {{count, number}} evaluations for {{task}}",
+    "assignedOnlyHint": "Invited to grade? Ask the admin to add you.",
+    "awaitingTitle": "You're not assigned to an evaluation yet",
+    "awaitingDescription": "If an admin asked you to grade AI answers, they need to add you first. Send them the email you signed in with:",
+    "createOwn": "Or create your own evaluation"
   },
   "leaderboards": {
     "title": "Leaderboards",

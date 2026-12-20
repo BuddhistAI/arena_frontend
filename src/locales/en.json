@@ -361,7 +361,7 @@
     "emptyText": "Enter a text to translate.",
     "emptyText_question_answer": "Enter a question.",
     "emptyText_segmentation": "Enter a text to segment.",
-    "tooLong": "The text is too long: a Comparison takes at most {{max}} characters.",
+    "tooLong": "The text is too long: the limit is {{max}} characters.",
     "enterHint": "Enter to compare, Shift+Enter for a new line",
     "waitForTranslations": "Both models are translating. Vote on them before your next text.",
     "waitForTranslations_question_answer": "Both models are answering. Vote on them before your next question.",
@@ -375,21 +375,12 @@
     "generating": "Generating both translations...",
     "generating_question_answer": "Generating both answers...",
     "generating_segmentation": "Generating both segmentations...",
-    "loadingBattle": "Loading the Comparison...",
-    "failed": "This comparison could not be generated. It does not count toward your daily limit.",
+    "loadingBattle": "Loading…",
+    "failed": "The AIs couldn't produce answers this time. This doesn't count toward your daily limit.",
     "tryAgain": "Try again",
-    "modelA": "Model A",
-    "modelB": "Model B",
     "votePrompt": "Which translation is better?",
     "votePrompt_question_answer": "Which response is better?",
     "votePrompt_segmentation": "Which segmentation is better?",
-    "segmentationGuide": {
-      "intro": "Judge where the text is divided. In a good segmentation:",
-      "complete": "each segment is a complete thought",
-      "stanzas": "stanzas and mantras stay whole",
-      "phrases": "no segment ends in the middle of a word or phrase",
-      "separate": "instructions and colophons are separate from the text to chant"
-    },
     "vote": {
       "a": "A is better",
       "b": "B is better",
@@ -398,13 +389,12 @@
     },
     "voting": "Saving your vote...",
     "submitVote": "Submit vote",
-    "voteHint": "Choose an answer, then submit it. Keys: 1–4 to choose, Enter to submit, Esc to clear.",
     "revealTitle": "Thanks for voting. The models were:",
     "youVoted": "Your vote: {{vote}}",
-    "nextHint": "Type your next text below to start another Comparison.",
-    "nextHint_question_answer": "Ask your next question below to start another Comparison.",
-    "nextHint_segmentation": "Paste your next text below to start another Comparison.",
-    "battlesLeft": "{{remaining}} of {{limit}} comparisons left today",
+    "nextHint": "Type your next text below.",
+    "nextHint_question_answer": "Ask your next question below.",
+    "nextHint_segmentation": "Paste your next text below.",
+    "battlesLeft": "{{remaining}} of {{limit}} left for today",
     "dailyLimitReached": "Daily limit reached. Resets in {{time}}.",
     "resetsIn": {
       "hoursMinutes": "{{hours}}h {{minutes}}m",
@@ -421,7 +411,7 @@
     },
     "assignedToYou": "Assigned to you",
     "openToEveryone": "Open to everyone",
-    "presetHint": "This Evaluation uses preset questions. Press Next question to get one with two anonymous answers.",
+    "presetHint": "The questions come with this evaluation. Press Next question for the next one.",
     "nextQuestion": "Next question",
     "questionNumber": "Question {{number}}",
     "cards": {
@@ -433,11 +423,11 @@
       "all": "All arenas"
     },
     "elsewhere": {
-      "title": "You have an unfinished Comparison in another evaluation",
+      "title": "You have an unfinished question in another evaluation",
       "body": "It is in “{{name}}”. Vote on it or skip it before you start one here.",
       "bodyUnnamed": "Vote on it or skip it before you start one here.",
-      "go": "Go to that Comparison",
-      "skip": "Skip that Comparison"
+      "go": "Go to that question",
+      "skip": "Skip that question"
     },
     "skip": "Skip",
     "skipping": "Skipping...",
@@ -471,7 +461,7 @@
       "elsewhere_other": "{{count}} more notes on the {{language}} version",
       "editedAfter": "Edited after voting or skipping",
       "before": "Before the edit:",
-      "lateHint": "This comparison is finished, so the note will be marked as edited afterwards.",
+      "lateHint": "You've already voted or skipped, so the note will be marked as edited afterwards.",
       "finishFirst": "Save or cancel the note you are writing before you go on."
     },
     "battlePage": {
@@ -497,12 +487,71 @@
       "tibetan": "Tibetan",
       "english": "English",
       "translatingAnswers": "Translating the answers into Tibetan...",
-      "translationFailed": "The answers could not be translated, so they are shown in English."
+      "translationFailed": "The answers could not be translated, so they are shown in English.",
+      "questionOf": "Question {{number}} of {{count}}",
+      "questionOf_segmentation": "Passage {{number}} of {{count}}"
     },
     "noAnswer": {
       "one": "One of the AIs gave no answer, even when asked again. It loses this comparison, so you don't need to vote on it.",
       "both": "Neither AI gave an answer, even when asked again. Both are counted as poor, so you don't need to vote on it."
-    }
+    },
+    "assignments": {
+      "title": "Your assignments",
+      "subtitle": "Evaluations an admin asked you to grade.",
+      "start": "Start",
+      "startIn": "Start grading {{name}}",
+      "continue": "Continue",
+      "continueIn": "Continue grading {{name}}",
+      "allDone_one": "The {{count}} question is done",
+      "allDone_other": "All {{count}} questions done",
+      "ownQuestions": "You type in your own texts",
+      "copyEmail": "Copy email",
+      "copied": "Copied"
+    },
+    "startFirst": "Start the first question",
+    "startNext": "Go to the next question",
+    "errors": {
+      "signIn": "Sign in to vote.",
+      "closed": "This evaluation is closed. It takes no new votes.",
+      "notEvaluator": "Only evaluators the admin has added can vote here. Ask the admin to add you.",
+      "notEnoughModels": "This evaluation is not ready yet: it needs at least two AIs. Please tell the admin.",
+      "translating": "The questions are still being prepared. Try again in a minute.",
+      "noLongerAllowed": "You can no longer vote in this evaluation.",
+      "notYours": "Only the person who started this comparison can vote on it or skip it.",
+      "cannotVote": "This comparison can't take a vote: it isn't ready yet, or you already voted. Reload the page.",
+      "cannotSkip": "This comparison can't be skipped: it was already voted on, skipped or failed. Reload the page."
+    },
+    "judgingGuide": {
+      "title": "How to judge",
+      "translation": {
+        "intro": "A better translation:",
+        "faithful": "says what the original says, with nothing added or left out",
+        "terms": "uses Buddhist terms correctly and consistently",
+        "readable": "reads naturally in the target language"
+      },
+      "question_answer": {
+        "intro": "A better answer:",
+        "accurate": "is correct, and does not make up quotes, names or sources",
+        "answers": "answers the question that was asked",
+        "clear": "is clear and easy to follow. Longer is not better."
+      },
+      "segmentation": {
+        "intro": "Judge where the text is divided. In a good segmentation:",
+        "complete": "each segment is a complete thought",
+        "stanzas": "stanzas and mantras stay whole",
+        "phrases": "no segment ends in the middle of a word or phrase",
+        "separate": "instructions and colophons are separate from the text to chant"
+      },
+      "unsure": "If you can't tell them apart, choose Tie. If neither is acceptable, choose Both are poor."
+    },
+    "voteMeaning": {
+      "draw": "About equally good",
+      "both_worst": "Neither is acceptable"
+    },
+    "voteFinal": "Choose one, then submit. A vote can't be changed.",
+    "voteKeys": "Keyboard: 1–4 to choose, Enter to submit, Esc to clear",
+    "nextHintPreset": "Press Next question below to go on.",
+    "voteToContinuePreset": "Vote on the answers above, or skip them, to get the next question."
   },
   "arenaAdmin": {
     "promptSources": {

@@ -119,7 +119,7 @@ it("keeps pending null outputs distinct from completed empty answers and disable
 
 it("keeps genuinely failed battles on the retry path without showing votable empty responses", async () => {
   page({ ...ready, status: "failed", output_a: null, output_b: null });
-  expect(await screen.findByRole("alert")).toHaveTextContent(/could not be generated/);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't produce answers/);
   expect(screen.getByRole("button", { name: /Try again/ })).toBeEnabled();
   expect(screen.queryByText("No visible answer")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Both are poor/ })).not.toBeInTheDocument();
@@ -229,4 +229,18 @@ it("clears a chosen vote when it is chosen again", async () => {
   await user.click(a);
   expect(a).toHaveAttribute("aria-pressed", "false");
   expect(screen.getByRole("button", { name: "Submit vote" })).toBeDisabled();
+});
+
+it("explains how to judge and what each vote means, open the first time only", async () => {
+  window.localStorage.clear();
+  const first = page(ready);
+  const guide = (await screen.findByText("How to judge")).closest("details")!;
+  expect(guide).toHaveAttribute("open");
+  expect(within(guide).getByText("answers the question that was asked")).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Tie About equally good/ })).toBeEnabled();
+  expect(screen.getByRole("button", { name: /^Both are poor Neither is acceptable/ })).toBeEnabled();
+  expect(screen.getByText(/A vote can't be changed/)).toBeVisible();
+  first.unmount();
+  page(ready);
+  expect((await screen.findByText("How to judge")).closest("details")).not.toHaveAttribute("open");
 });

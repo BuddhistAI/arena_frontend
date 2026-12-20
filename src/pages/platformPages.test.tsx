@@ -253,7 +253,7 @@ it("offers to continue voting in evaluations the signed-in person has voted in",
     filters.voted ? { items: [voted], total: 1 } : { items: [evaluationFixture], total: 1 });
   page(<EvaluateAI />, "/evaluate");
   const section = await screen.findByRole("region", { name: "Continue voting" });
-  expect(within(section).getByRole("link", { name: "Vote in Voted study" })).toHaveAttribute("href", "/arena?arena=voted-arena");
+  expect(within(section).getByRole("link", { name: "Vote in Voted study" })).toHaveAttribute("href", "/arena?arena=voted-arena&start=1");
   expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ voted: true, method: "human" }), expect.any(AbortSignal), true);
 });
 

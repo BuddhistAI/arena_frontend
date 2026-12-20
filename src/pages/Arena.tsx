@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Swords, X } from "lucide-react";
+import { ArrowRight, Swords, X } from "lucide-react";
 import ArenaAccessBadge from "../components/ArenaAccessBadge";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
@@ -11,7 +11,10 @@ import QuestionProgress from "../components/QuestionProgress";
 import { useAuth } from "../auth/use-auth-hook";
 import { isSegmentation } from "../components/platform/platformUtils";
 import { useArenaChallenges } from "../hooks/useArenaChallenges";
-import { useBattle, useOpenBattle } from "../hooks/useBattles";
+import { useBattle, useOpenBattle, useStartBattle } from "../hooks/useBattles";
+import { battleErrorMessage } from "../utils/battleErrors";
+import { dailyLimitResetOf, openBattleIdOf } from "../api/battles";
+import { DailyLimitReached } from "../components/DailyBattleLimit";
 import { usePlatformEvaluation } from "../hooks/usePlatform";
 import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
@@ -34,6 +37,10 @@ const Arena = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
   const arenaId = searchParams.get("arena");
+  // Set by the Start and Continue buttons of Evaluate AIs: open the next
+  // preset question at once. Dropped as soon as a Battle is shown, so a
+  // refresh never starts another.
+  const startRequested = searchParams.get("start") === "1";
   // The Battles shown in this visit, oldest first; the last is the current.
   const [thread, setThread] = useState<string[]>(() => (battleId ? [battleId] : []));
   const endRef = useRef<HTMLDivElement>(null);
@@ -52,6 +59,7 @@ const Arena = () => {
         (params) => {
           const next = new URLSearchParams(params);
           next.set("battle", id);
+          next.delete("start");
           return next;
         },
         { replace }
@@ -144,6 +152,25 @@ const Arena = () => {
       ? "segmentation"
       : selected?.type;
 
+  // The big button of an empty page with preset questions: the same start
+  // as Next question below, where a newcomer looks first.
+  const firstStart = useStartBattle();
+  const startHere = () => {
+    if (selected)
+      firstStart.mutate(
+        { arena_challenge_id: selected.id },
+        {
+          onSuccess: (started) => show(started.id),
+          // Started a moment ago (by the auto-start): show that one.
+          onError: (error) => {
+            const open = openBattleIdOf(error);
+            if (open !== null) show(open);
+          },
+        }
+      );
+  };
+  const firstStartReset = dailyLimitResetOf(firstStart.error);
+
   // Keep the newest message in view as Battles start, generate and are voted.
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -176,14 +203,19 @@ const Arena = () => {
               </h1>
               {selected && <ArenaAccessBadge access={selected.access} />}
             </div>
-            {selected && selected.question_count > 0 && selected.questions_done > 0 ? (
-              <QuestionProgress className="mt-1" done={selected.questions_done} count={selected.question_count} />
-            ) : selected && (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                {selected.question_count > 0
-                  ? t("arena.cards.questions", { count: selected.question_count })
-                  : arenaChallengeSummary(selected, t, context)}
-              </p>
+            {selected && (
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {arenaChallengeSummary(selected, t, context)}
+                </p>
+                {selected.question_count > 0 && selected.questions_done > 0 ? (
+                  <QuestionProgress done={selected.questions_done} count={selected.question_count} />
+                ) : selected.question_count > 0 && (
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {t("arena.cards.questions", { count: selected.question_count })}
+                  </p>
+                )}
+              </div>
             )}
           </div>
           <button
@@ -198,7 +230,7 @@ const Arena = () => {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="relative flex-1 overflow-y-auto">
         <div className="max-w-5xl mx-auto px-4 lg:px-6 py-6 space-y-12">
           {arenaChallenges.isLoading ? (
             <p className="text-neutral-500 dark:text-neutral-400">
@@ -219,6 +251,30 @@ const Arena = () => {
               <p lang={scriptLang(selected?.description)} className="max-w-md text-neutral-600 dark:text-neutral-400">
                 {selected?.description || t("arena.subtitle", { context })}
               </p>
+              {isAuthenticated && selected && selected.question_count > 0 && !openElsewhere && (
+                <div className="mt-2 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={startHere}
+                    disabled={firstStart.isPending}
+                    className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-blue-600 text-white font-medium shadow-sm hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {firstStart.isPending
+                      ? t("arena.starting")
+                      : selected.questions_done > 0
+                      ? t("arena.startNext")
+                      : t("arena.startFirst")}
+                    <ArrowRight className="w-4 h-4" aria-hidden />
+                  </button>
+                  {firstStartReset !== null ? (
+                    <DailyLimitReached resetsAt={firstStartReset} />
+                  ) : firstStart.isError && openBattleIdOf(firstStart.error) === null && (
+                    <p role="alert" className="max-w-md text-sm text-red-600 dark:text-red-400">
+                      {battleErrorMessage(firstStart.error, t)}
+                    </p>
+                  )}
+                </div>
+              )}
               <SourceDetailsSummary details={evaluation.data?.source_details} />
             </div>
           ) : (
@@ -264,6 +320,13 @@ const Arena = () => {
               wording={context ?? "translation"}
               presetQuestions={(selected?.question_count ?? 0) > 0}
               lock={lock}
+              autoStart={
+                startRequested &&
+                openQuery.isSuccess &&
+                !openQuery.isFetching &&
+                !openIsHere &&
+                openElsewhere === null
+              }
               onStarted={show}
             />
           )}
@@ -303,6 +366,7 @@ const ThreadBattle = ({
       }
       wording={wording ?? arenaChallenge?.type ?? "translation"}
       presetQuestions={(arenaChallenge?.question_count ?? 0) > 0}
+      questionCount={arenaChallenge?.question_count}
       sourceLanguage={arenaChallenge?.source_language}
       onStarted={onStarted}
     />

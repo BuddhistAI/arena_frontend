@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Battle } from "../types/battle";
 import type { ArenaWording } from "../types/arenaChallenge";
+import { useCurrentUser } from "../hooks/useUsers";
 
 const scriptCalls = (t: TFunction, count?: number) =>
   count === undefined
@@ -9,15 +10,23 @@ const scriptCalls = (t: TFunction, count?: number) =>
     : ` · ${count ? t("ui.configuration.scriptCalls", { times: count }) : t("ui.configuration.noScriptCalls")}`;
 
 // After the Vote: which Arena Model was A and which was B. The next Battle
-// starts from the message box. Rating changes are never shown.
+// starts from the message box, or with Next question where the Arena
+// Challenge has preset questions. Rating changes are never shown. How each
+// model was set up (model id, skill, package, harness) is for admins: an
+// evaluator gets the names only, which is all they need and keeps the next
+// comparisons blind.
 const BattleReveal = ({
   battle,
   wording,
+  presetQuestions = false,
 }: {
   battle: Battle;
   wording: ArenaWording;
+  presetQuestions?: boolean;
 }) => {
   const { t } = useTranslation();
+  const me = useCurrentUser();
+  const showSetup = me.data?.data?.role === "admin";
   if (battle.status !== "voted") return null;
 
   return (
@@ -28,20 +37,20 @@ const BattleReveal = ({
       <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
-            {t("arena.modelA")}
+            {t("arena.battlePage.responseA")}
           </dt>
           <dd className="font-medium">{battle.model_a?.display_name}
-            {battle.model_a?.configuration && <span className="block break-words text-sm">
+            {showSetup && battle.model_a?.configuration && <span className="block break-words text-sm">
               {battle.model_a.configuration.model_id} · {battle.model_a.configuration.skill_name ?? t("ui.configuration.baseline")} {battle.model_a.configuration.package_hash?.slice(0,12)} · {battle.model_a.configuration.harness}{scriptCalls(t, battle.model_a.configuration.script_calls)}
             </span>}
           </dd>
         </div>
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
-            {t("arena.modelB")}
+            {t("arena.battlePage.responseB")}
           </dt>
           <dd className="font-medium">{battle.model_b?.display_name}
-            {battle.model_b?.configuration && <span className="block break-words text-sm">
+            {showSetup && battle.model_b?.configuration && <span className="block break-words text-sm">
               {battle.model_b.configuration.model_id} · {battle.model_b.configuration.skill_name ?? t("ui.configuration.baseline")} {battle.model_b.configuration.package_hash?.slice(0,12)} · {battle.model_b.configuration.harness}{scriptCalls(t, battle.model_b.configuration.script_calls)}
             </span>}
           </dd>
@@ -60,7 +69,7 @@ const BattleReveal = ({
         </p>
       )}
       <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        {t("arena.nextHint", { context: wording })}
+        {presetQuestions ? t("arena.nextHintPreset") : t("arena.nextHint", { context: wording })}
       </p>
     </section>
   );

@@ -25,7 +25,7 @@ How a comparison works in Human grading and AI grading:
 1. The platform picks one input and two different participants.
 2. Each participant gets the evaluation's instructions, its skill if it has one, and the input. Nothing else is sent: no reference and no other items. (One exception: in human grading on Buddhist Knowledge with Tibetan or English questions, each question is kept in both languages, models answer the English version, and voters can read both. See [Human grading](/docs#arena).)
 3. A voter or an AI judge sees the input and the two answers as **A** and **B**, without model names. An AI judge also gets the instructions, your criteria, and the reference when the run uses **With reference answers**. Human voters never see the reference.
-4. The verdict is **A is better**, **B is better**, **Tie** or **Both bad**. Votes update an Elo rating for each participant. Human votes and AI votes are kept in separate rankings.
+4. The verdict is **A is better**, **B is better**, **Tie** or **Both are poor**. Votes update an Elo rating for each participant. Human votes and AI votes are kept in separate rankings.
 
 Rule-based grading has no votes. Each submission is a predictions file with one answer per input, or Studio generates the answers with a model you choose. The scorer compares each answer with the private reference.
 
