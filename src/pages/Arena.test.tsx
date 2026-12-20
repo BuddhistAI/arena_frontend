@@ -158,3 +158,29 @@ it("shows no progress for a challenge without preset questions", async () => {
   await screen.findByRole("heading", { name: "Text segmentation" });
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 });
+
+it("opens the next preset question at once from a Start link, and drops the flag", async () => {
+  open = null;
+  vi.mocked(battlesApi.start).mockImplementation(async () => {
+    open = battles["abhi-battle"];
+    return { id: "abhi-battle", status: "generating" };
+  });
+  visit("?arena=abhi&start=1");
+  expect(await screen.findByText(QUESTION)).toBeVisible();
+  expect(battlesApi.start).toHaveBeenCalledTimes(1);
+  expect(battlesApi.start).toHaveBeenCalledWith({ arena_challenge_id: "abhi" });
+  await waitFor(() => expect(search()).toBe("?arena=abhi&battle=abhi-battle"));
+});
+
+it("offers one big button on an empty page with preset questions", async () => {
+  open = null;
+  vi.mocked(battlesApi.start).mockImplementation(async () => {
+    open = battles["abhi-battle"];
+    return { id: "abhi-battle", status: "generating" };
+  });
+  visit("?arena=abhi");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Go to the next question" }));
+  expect(await screen.findByText(QUESTION)).toBeVisible();
+  expect(battlesApi.start).toHaveBeenCalledTimes(1);
+});

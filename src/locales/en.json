@@ -503,6 +503,8 @@
       "one": "One of the AIs gave no answer, even when asked again. It loses this comparison, so you don't need to vote on it.",
       "both": "Neither AI gave an answer, even when asked again. Both are counted as poor, so you don't need to vote on it."
     },
+    "startFirst": "Start the first question",
+    "startNext": "Go to the next question",
     "errors": {
       "signIn": "Sign in to vote.",
       "closed": "This evaluation is closed. It takes no new votes.",
