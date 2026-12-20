@@ -11,6 +11,8 @@ import {
   Shield,
   Save,
   LogOut,
+  SlidersHorizontal,
+  Globe,
 } from "lucide-react";
 import { ui } from "../components/ui/styles";
 
@@ -99,11 +101,72 @@ const UsernameField = ({ current }: { current: string }) => {
   );
 };
 
+// Whether the models in the user's comparisons may search the web before
+// they answer. On unless the user turns it off; it saves at once, and each
+// new comparison uses the choice as it was when it started.
+const WebSearchSetting = ({ current }: { current: boolean }) => {
+  const { t } = useTranslation();
+  const updateProfile = useUpdateUserProfile();
+  const [saved, setSaved] = useState(false);
+  const error = updateProfile.error?.message;
+
+  const toggle = () => {
+    setSaved(false);
+    updateProfile.mutate({ web_search: !current }, { onSuccess: () => setSaved(true) });
+  };
+
+  return (
+    <div className="flex items-start justify-between gap-6">
+      <div>
+        <p
+          id="web-search-label"
+          className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100"
+        >
+          <Globe className="w-4 h-4" aria-hidden="true" />
+          {t("settings.webSearch")}
+        </p>
+        <p id="web-search-hint" className={`mt-1 ${ui.muted}`}>
+          {t("settings.webSearchHint")}
+        </p>
+        {error ? (
+          <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        ) : saved ? (
+          <p role="status" className="mt-1 text-sm text-green-700 dark:text-green-400">
+            {t("settings.webSearchSaved")}
+          </p>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={current}
+        aria-labelledby="web-search-label"
+        aria-describedby="web-search-hint"
+        disabled={updateProfile.isPending}
+        onClick={toggle}
+        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait ${
+          current ? "bg-blue-600" : "bg-neutral-300 dark:bg-neutral-600"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+            current ? "translate-x-5.5" : "translate-x-0.5"
+          }`}
+        />
+      </button>
+    </div>
+  );
+};
+
 const Settings = () => {
   const { t } = useTranslation();
   const { user, logout } = useAuth0();
   const { data: currentUserResponse } = useCurrentUser();
   const username = currentUserResponse?.data?.username;
+  const webSearch = currentUserResponse?.data?.web_search;
 
   const handleLogout = () => {
     logout({
@@ -178,6 +241,21 @@ const Settings = () => {
 
               </div>
             </div>
+
+            {/* Preferences */}
+            {webSearch !== undefined && (
+              <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-sm border border-neutral-200 dark:border-neutral-600">
+                <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-600">
+                  <h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-100 flex items-center">
+                    <SlidersHorizontal className="w-5 h-5 mr-2" />
+                    {t("settings.preferences")}
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <WebSearchSetting current={webSearch} />
+                </div>
+              </div>
+            )}
 
             {/* Account Security */}
             <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-sm border border-neutral-200 dark:border-neutral-600">
