@@ -451,3 +451,17 @@ test("a reader can open the migrated reference articles in Docs", async ({ page 
   expect(raw.ok()).toBe(true);
   expect(await raw.text()).toContain("# Buddhist Translation");
 });
+
+// One canonical user constitution is served in Docs and the AI-readable export.
+test("the User Constitution follows the WeBuddhist Method", async ({ page }) => {
+  await page.goto("/docs#product-constitution");
+  const section = page.locator("#product-constitution");
+  await expect(section.getByRole("heading", { name: "User Constitution", exact: true })).toBeVisible();
+  for (const name of ["Context", "User personas", "Primary jobs", "User journeys", "Pains", "Joys", "Success measures", "Evidence"]) {
+    await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
+  await expect(section.getByRole("heading", { name: /Product solutions/ })).toHaveCount(0);
+  const raw = await page.request.get("/llms/product-constitution.md");
+  expect(raw.ok()).toBe(true);
+  expect(await raw.text()).toContain("# User Constitution");
+});

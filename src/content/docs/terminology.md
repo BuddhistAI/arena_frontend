@@ -2,6 +2,7 @@ Use these terms throughout BuddhistAI.
 
 | Term | Meaning |
 |---|---|
+| **User Constitution** | A living, solution-independent account of users, their world, primary jobs, journeys, pains, joys, success measures and evidence. See the [User Constitution](/docs#product-constitution). |
 | **Evaluation** | A test of one or more AI models or setups on a defined task, with test material and a grading method. Create an evaluation in Studio. |
 | **Buddhist Knowledge** | Questions about Buddhist teachings, texts, history and traditions, including exams and textual interpretation. |
 | **Buddhist Translation** | Translation of Buddhist material between specified languages. |

@@ -31,13 +31,35 @@ describe("docs for AI assistants", () => {
     }
   });
 
-  it("publishes the canonical product constitution for humans and AI assistants", () => {
+  it("publishes the canonical user constitution for humans and AI assistants", () => {
     const source = readFileSync("docs/product-constitution.md", "utf8");
+    expect(source.match(/^## .+$/gm)).toEqual([
+      "## Context",
+      "## User personas",
+      "## Primary jobs",
+      "## User journeys",
+      "## Pains",
+      "## Joys",
+      "## Success measures",
+      "## Evidence",
+    ]);
+    const personaShares = [...source.matchAll(/^\| P\d\. [^|]+\| (\d+)% \|/gm)].map(
+      (match) => Number(match[1]),
+    );
+    expect(personaShares.length).toBeGreaterThan(0);
+    expect(personaShares.length).toBeLessThanOrEqual(5);
+    expect(personaShares.reduce((total, share) => total + share, 0)).toBe(100);
+    const jobCount = source.match(/^\| J\d\. [^|]+\|/gm)?.length ?? 0;
+    expect(jobCount).toBeGreaterThan(0);
+    expect(jobCount).toBeLessThanOrEqual(5);
+    expect(source).not.toMatch(/^## .*Product solutions/m);
+    expect(source).toContain("solution-independent");
+    expect(source).toContain("Not measured");
     const body = source.trim().replace(/^# [^\r\n]+\r?\n+/, "").replace(/^(#{2,5}) /gm, "#$1 ");
     expect(files["llms/product-constitution.md"]).toBe(
-      `# Product Constitution\n\nSource: https://buddhistai.org/docs#product-constitution\n\n${body}\n`,
+      `# User Constitution\n\nSource: https://buddhistai.org/docs#product-constitution\n\n${body}\n`,
     );
-    expect(files["llms-full.txt"]).toContain("## Product Constitution");
+    expect(files["llms-full.txt"]).toContain("## User Constitution");
     expect(readFileSync("public/llms.txt", "utf8")).toContain("/llms/product-constitution.md");
   });
 
