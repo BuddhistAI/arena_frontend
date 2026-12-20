@@ -9,4 +9,4 @@ Everything in the app goes through the backend's HTTP API, which you can use dir
 
 ### Authentication
 
-Public endpoints, such as the Scorer list, Leaderboards and Arena Leaderboards, need no sign-in. Endpoints that act for a user, such as submitting, starting a Battle or voting, expect the Auth0 bearer token the web app signs in with, in an `Authorization: Bearer <token>` header. There are no personal API keys yet.
+Public endpoints, such as the Scorer list, Leaderboards and evaluation leaderboards, need no sign-in. Endpoints that act for a user, such as submitting, starting a Comparison or voting, expect the Auth0 bearer token the web app signs in with, in an `Authorization: Bearer <token>` header. There are no personal API keys yet.

@@ -1,12 +1,16 @@
 [Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
 
+See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks.
+
 ### What are you working on?
 
-- **Translating a text?** Choose the source and target languages in [Find the best AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/resources?type=workflows&q=glossary).
+- **Buddhist Knowledge** — [Browse evaluations of Buddhist knowledge](/find?task=question_answer). Check the question, tradition, source and grading criteria. Verify cited passages, especially if AI graders had no reference answer.
+- **Buddhist Translation** Choose the source and target languages in [Find the best AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/resources?type=workflows&q=glossary).
+### Other tasks for Buddhist projects
+
 - **Proofreading?** Look for examples with subtle spelling errors, names and passages that should stay unchanged. If you need a new evaluation, [start a task](/studio?action=create&new_task=1) and choose **Same as input** when both texts use the same language.
 - **Transcribing a teaching?** [Compare speech models](/find?task=transcription). Open **Examples** to check the recording details. Listen to a clip from the dataset before choosing a system for a different speaker.
 - **Digitizing scans?** [Compare text recognition](/find?task=ocr). Check the script, print quality and page layout in the dataset. A low character error rate can still hide mistakes in proper names.
-- **Checking a Buddhist source?** [Browse question rankings](/find?task=question_answer). In AI voting studies, open **Questions → Answers and judging**. Check the cited passage yourself, especially when the judges had no reference answer.
 
 ### How to read the results
 

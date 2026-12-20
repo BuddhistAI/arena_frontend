@@ -81,15 +81,15 @@
     "methodsLabel": "評估方法",
     "methods": {
       "human": {
-        "label": "人工投票",
+        "label": "人工評分",
         "description": "由人比較兩個回答。"
       },
       "ai": {
-        "label": "AI 投票",
+        "label": "AI 評分",
         "description": "由 AI 評審依你的標準評判。"
       },
       "script": {
-        "label": "腳本評分",
+        "label": "規則評分",
         "description": "由評分器對照參考答案檢查。"
       }
     },
@@ -119,7 +119,7 @@
       "team": "僅限指定審閱者",
       "public": "發布後，所有人都能看到此評估及其進度和結果。",
       "teamHint": "儲存後，可在「審閱者」中依使用者名稱或電子郵件新增人員。",
-      "aiHint": "只有你和管理員可以啟動 AI 投票執行並核准推論支出。"
+      "aiHint": "只有你和管理員可以啟動 AI 評分執行並核准推論支出。"
     },
     "saved": "評估已儲存。",
     "saveChanges": "儲存變更",
@@ -165,7 +165,7 @@
     }
   },
   "judging": {
-    "models": "AI 投票的評審模型",
+    "models": "AI 評分的評審模型",
     "criteria": "評審標準",
     "distinctJudges": "請選擇與被比較模型不同的 AI 評審。"
   },
@@ -249,13 +249,13 @@
     "formatsHint": "TXT 或 Markdown 每行一項。CSV、JSON 或 JSONL 請使用 <code>input</code> 欄位。",
     "formatsHintWithReference": "TXT 或 Markdown 每行一項。CSV、JSON 或 JSONL 請使用 <code>input</code> 欄位和 <code>reference</code> 欄位。",
     "saveToKeep": "儲存草稿以保留你的輸入。",
-    "referencesMissing": "以參考答案為依據的 AI 投票要求每筆輸入都有一個參考答案。請清除這些輸入，並上傳包含參考答案的檔案。",
+    "referencesMissing": "以參考答案為依據的 AI 評分要求每筆輸入都有一個參考答案。請清除這些輸入，並上傳包含參考答案的檔案。",
     "checking": "正在檢查檔案…",
     "retryPreview": "重試預覽",
     "clear": "清除輸入"
   },
   "scoringInputs": {
-    "intro": "請同時上傳相互對應的輸入和非公開的參考答案，或兩者都留空以儲存草稿。腳本評分直接將提交與參考答案比較，不需要對戰或評審。",
+    "intro": "請同時上傳相互對應的輸入和非公開的參考答案，或兩者都留空以儲存草稿。規則評分直接將提交與參考答案比較，不需要比較或評審。",
     "categoriesFailed": "無法載入基準測試類別。",
     "inputs": "輸入（JSONL）",
     "media": "媒體壓縮檔（選填 ZIP）",
@@ -278,7 +278,7 @@
     "otherFormatsHint": "CSV、JSON 或 JSONL 請使用 <code>input</code> 欄位，每列一個段落。",
     "otherFormatsHintWithReference": "CSV、JSON 或 JSONL 請使用 <code>input</code> 欄位和 <code>reference</code> 欄位，每列一個段落。",
     "checking": "正在檢查檔案…",
-    "referencesMissing": "以參考答案為依據的 AI 投票要求每個段落都有一個參考答案。請上傳包含參考答案的 CSV、JSON 或 JSONL 檔案。",
+    "referencesMissing": "以參考答案為依據的 AI 評分要求每個段落都有一個參考答案。請上傳包含參考答案的 CSV、JSON 或 JSONL 檔案。",
     "clear": "清除段落",
     "errors": {
       "none": "請至少新增一個段落。",
@@ -313,15 +313,15 @@
     "needMore_examples": "至少新增兩個參賽者和一個範例，才能進行估算。",
     "needMore_passages": "至少新增兩個參賽者和一個段落，才能進行估算。",
     "comparisons": "比較次數",
-    "battles": "對戰次數",
+    "battles": "比較次數",
     "judgeCalls": "評審呼叫",
     "reviewerHours": "審閱工時",
     "cost": "預估費用",
     "unavailable": "無法取得",
     "responsesAi_one": "{{count, number}} 個模型回答。每個回答只產生一次並重複使用。比較次數上限在啟動執行時設定。",
     "responsesAi_other": "{{count, number}} 個模型回答。每個回答只產生一次並重複使用。比較次數上限在啟動執行時設定。",
-    "responsesHuman_one": "{{count, number}} 個模型回答。每個參賽者需要 {{votes}} 票。隨機配對可能需要額外的對戰。",
-    "responsesHuman_other": "{{count, number}} 個模型回答。每個參賽者需要 {{votes}} 票。隨機配對可能需要額外的對戰。",
+    "responsesHuman_one": "{{count, number}} 個模型回答。每個參賽者需要 {{votes}} 票。隨機配對可能需要額外的比較。",
+    "responsesHuman_other": "{{count, number}} 個模型回答。每個參賽者需要 {{votes}} 票。隨機配對可能需要額外的比較。",
     "overRunLimit": "此方案超出單次執行上限（2,000 個回答或 10,000 次比較）。請縮減方案或拆分問題。",
     "scriptsCost": "費用依每個含腳本的技能每個回答執行一次腳本估算。最多可執行 5 次，每次都會增加一次模型呼叫。",
     "chooseJudge": "選擇評審後才能計入投票費用。",
@@ -332,14 +332,14 @@
     "budget": "可用預算（美元）",
     "reviewers": "審閱者",
     "hours": "每位審閱者可用時數",
-    "perReviewer": "若平均分配，每位審閱者約 {{battles, number}} 場對戰、{{hours}} 小時。",
+    "perReviewer": "若平均分配，每位審閱者約 {{battles, number}} 場比較、{{hours}} 小時。",
     "tokensPerAnswer_one": "每個回答 {{count}} 個 token",
     "tokensPerAnswer_other": "每個回答 {{count}} 個 token",
-    "minutesPerBattle_one": "每場對戰 {{count}} 分鐘",
-    "minutesPerBattle_other": "每場對戰 {{count}} 分鐘",
+    "minutesPerBattle_one": "每場比較 {{count}} 分鐘",
+    "minutesPerBattle_other": "每場比較 {{count}} 分鐘",
     "catalogueRates": "依目錄價格計算（美元）",
     "adjust": "調整假設",
-    "minutesField": "每場對戰分鐘數",
+    "minutesField": "每場比較分鐘數",
     "tokensField": "每個回答的 token 數",
     "charsField": "每個 token 的字元數",
     "assumptions": {
@@ -405,9 +405,9 @@
     "budget_exhausted": "已達預算上限"
   },
   "aiRun": {
-    "title": "執行 AI 投票",
+    "title": "執行 AI 評分",
     "publishFirst": "請先發布評估，並至少採納一個問題或範例，然後再啟動執行。",
-    "addCasesFirst": "請先新增問題或範例。至少需要一個已採納的問題或輸入，才能估算或啟動 AI 投票。",
+    "addCasesFirst": "請先新增問題或範例。至少需要一個已採納的問題或輸入，才能估算或啟動 AI 評分。",
     "addCases": "新增問題或範例",
     "judgesHint": "從 OpenRouter 或你已連結的供應商中最多選擇三個獨立模型。參賽模型不可選。",
     "reuse": "重複使用先前執行的模型回答",
@@ -440,13 +440,13 @@
     "judgedComparisons": "評審的比較",
     "estimateNote": "依現有模型價格做出的保守估算。準備此估算不會使用任何模型推論；實際記錄的費用會隨執行顯示。",
     "overCap": "預估費用超出你的支出上限。執行可能在完成所有回答和比較之前停止。",
-    "queued": "AI 投票已排入佇列。進度和記錄的判定將顯示在下方。",
-    "start": "開始 AI 投票",
-    "startNote": "啟動執行會使用已設定的推論預算。判定結果與人工投票分開記錄。",
+    "queued": "AI 評分已排入佇列。進度和記錄的判定將顯示在下方。",
+    "start": "開始 AI 評分",
+    "startNote": "啟動執行會使用已設定的推論預算。判定結果與人工評分分開記錄。",
     "waitForEstimate": "請等待目前的費用估算完成後再啟動此執行。"
   },
   "runs": {
-    "title": "AI 投票執行",
+    "title": "AI 評分執行",
     "testSetVersion": "測試集版本",
     "criteriaVersion": "標準版本",
     "judges": "AI 評審",
@@ -486,7 +486,7 @@
     "hideDecisions": "隱藏判定",
     "viewDecisions": "檢視判定",
     "cancel": "取消執行",
-    "emptyTitle": "尚無 AI 投票執行",
+    "emptyTitle": "尚無 AI 評分執行",
     "emptyDescription": "已完成的執行會顯示評審、標準、判定和記錄的費用。",
     "cancelRequested": "已要求取消。請查看執行狀態以了解結果。"
   },
@@ -612,7 +612,7 @@
     "recommended": "推薦",
     "notAvailable": "暫不可用",
     "unavailable": {
-      "media": "投票者目前還不能查看圖片或收聽音訊，因此此任務由腳本評分。",
+      "media": "投票者目前還不能查看圖片或收聽音訊，因此此任務由規則評分。",
       "noScorer": "此任務目前還沒有自動評分。"
     },
     "question_answer": {

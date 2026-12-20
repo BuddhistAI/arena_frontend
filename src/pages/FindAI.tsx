@@ -29,6 +29,7 @@ import {
   rememberLanguageChange,
   clearRememberedLanguages,
   taskChoices,
+  PRIMARY_TASKS,
   taskLabel,
 } from "../components/platform/platformUtils";
 import type { Evaluation } from "../types/platform";
@@ -161,6 +162,15 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <PageHeading title={t("platform.find.title")} description={t("platform.find.subtitle")} />
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("platform.tasks.label")}>
+        {PRIMARY_TASKS.map(id => (
+          <button key={id} type="button" aria-pressed={task === id}
+            className={task === id ? s.primaryButton : s.secondaryButton}
+            onClick={() => updateParam("task", task === id ? "" : id)}>
+            {taskLabel(id)}
+          </button>
+        ))}
+      </div>
       <div className="mb-5 space-y-3">
         {/* One row: search, the task, more filters; as on Evaluate AIs. */}
         <div className="flex flex-wrap gap-2">

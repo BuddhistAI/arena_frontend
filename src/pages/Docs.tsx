@@ -6,6 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import { useScorers } from "../hooks/useChallenges";
+import terminology from "../content/docs/terminology.md?raw";
 import overview from "../content/docs/overview.md?raw";
 import scoring from "../content/docs/scoring.md?raw";
 import scoringExamples from "../content/docs/scoring-examples.md?raw";
@@ -26,6 +27,7 @@ const sections = docSections;
 
 const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
+  terminology: <DocsMarkdown text={terminology} />,
   scoring: (
     <>
       <DocsMarkdown text={scoring} />

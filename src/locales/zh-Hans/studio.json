@@ -9,8 +9,8 @@
   "loadMore": "加载更多评估",
   "saved": "已保存。",
   "versus": "{{a}} vs {{b}}",
-  "battles_one": "{{count}} 场对战",
-  "battles_other": "{{count}} 场对战",
+  "battles_one": "{{count}} 场比较",
+  "battles_other": "{{count}} 场比较",
   "status": {
     "draft": "草稿",
     "published": "已发布",
@@ -43,7 +43,7 @@
   "workspace": {
     "needs": {
       "oneMethod": "选择一种评估方法并保存设置。",
-      "participants": "保存指令，并为人工投票选择至少两个参与者，或为 AI 投票选择至少两个模型。",
+      "participants": "保存指令，并为人工评分选择至少两个参与者，或为 AI 评分选择至少两个模型。",
       "judges": "选择 AI 裁判和评判标准。",
       "scoringFiles": "附上评分文件。",
       "scorer": "选择评分方法，然后附上评分文件。"
@@ -66,7 +66,7 @@
     "draftSaved": "草稿已保存。发布前请检查设置，如有需要请指定评审员。",
     "beforePublishing": "发布前",
     "published": "评估已发布。有权限的人现在可以参与。",
-    "publishedAi": "评估已发布。可在“AI 运行”标签页中另行启动 AI 投票运行。",
+    "publishedAi": "评估已发布。可在“AI 运行”标签页中另行启动 AI 评分运行。",
     "unsavedNotice": "切换版块或发布前，请先保存或取消你的更改。",
     "tabs": {
       "reviewers": "评审员",
@@ -74,9 +74,9 @@
       "overview": "概览",
       "settings": "设置"
     },
-    "openBattles": "打开人工对战",
+    "openBattles": "打开人工比较",
     "viewLeaderboard": "查看排行榜",
-    "aiDisabledTitle": "未启用 AI 投票",
+    "aiDisabledTitle": "未启用 AI 评分",
     "aiDisabledHint": "此评估使用其他已选的方法。"
   },
   "admin": {
@@ -207,8 +207,8 @@
   },
   "wallet": {
     "title": "模型与额度",
-    "freeBattles_one": "剩余 {{count}} 场免费对战",
-    "freeBattles_other": "剩余 {{count}} 场免费对战",
+    "freeBattles_one": "剩余 {{count}} 场免费比较",
+    "freeBattles_other": "剩余 {{count}} 场免费比较",
     "requested": "已申请额度",
     "request": "申请更多额度",
     "active": "由创建者为新回答付费。投票免费。",
@@ -225,18 +225,18 @@
   },
   "funding": {
     "limits": {
-      "allowance": "每个新账号的免费对战数",
-      "daily": "每位创建者每日赞助对战数",
+      "allowance": "每个新账号的免费比较数",
+      "daily": "每位创建者每日赞助比较数",
       "monthlyUsd": "平台每月（美元）",
       "userUsd": "每位创建者每月（美元）",
       "evaluationUsd": "每个评估的免费额度（美元）",
       "inputPrice": "输入价格上限（美元/百万 token）",
       "outputPrice": "输出价格上限（美元/百万 token）"
     },
-    "teamBalance_one": "{{name}} · {{count}} 场对战 · {{usd}}",
-    "teamBalance_other": "{{name}} · {{count}} 场对战 · {{usd}}",
+    "teamBalance_one": "{{name}} · {{count}} 场比较 · {{usd}}",
+    "teamBalance_other": "{{name}} · {{count}} 场比较 · {{usd}}",
     "transferHint": "将部分团队余额转入此评估，然后选择专属赞助。",
-    "battlesToTransfer": "转入的对战数",
+    "battlesToTransfer": "转入的比较数",
     "usdToTransfer": "转入的美元金额",
     "transfer": "转入评估",
     "title": "评估资金",
@@ -250,10 +250,10 @@
     },
     "source": "资金来源",
     "options": {
-      "credits_one": "我的免费额度 · {{count}} 场对战 · 评估余额 {{usd}}",
-      "credits_other": "我的免费额度 · {{count}} 场对战 · 评估余额 {{usd}}",
-      "sponsored_one": "专属赞助 · {{count}} 场对战 · {{usd}}",
-      "sponsored_other": "专属赞助 · {{count}} 场对战 · {{usd}}",
+      "credits_one": "我的免费额度 · {{count}} 场比较 · 评估余额 {{usd}}",
+      "credits_other": "我的免费额度 · {{count}} 场比较 · 评估余额 {{usd}}",
+      "sponsored_one": "专属赞助 · {{count}} 场比较 · {{usd}}",
+      "sponsored_other": "专属赞助 · {{count}} 场比较 · {{usd}}",
       "personal": "我的服务商密钥 · 使用每个模型关联的密钥",
       "personalMissing": "我的服务商密钥 · 请在工作室中添加密钥"
     },
@@ -278,11 +278,11 @@
       "recipient": "接收方 ID",
       "recipientPlaceholder": "用户 ID、评估 ID 或团队名称",
       "members": "团队成员 ID（仅限团队发放，将替换整个列表）",
-      "additionalBattles": "追加对战数",
+      "additionalBattles": "追加比较数",
       "additionalUsd": "追加美元（评估或团队）",
       "applyGrant": "发放",
       "billingTitle": "账单审核",
-      "billingHint": "请与服务商核对总额。填零将退还对战额度。此决定不可更改。",
+      "billingHint": "请与服务商核对总额。填零将退还比较额度。此决定不可更改。",
       "confirmedUsd": "{{id}} 的确认金额（美元）",
       "settle": "结算费用"
     }

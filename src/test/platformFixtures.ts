@@ -1,10 +1,10 @@
 // Synthetic data used exclusively by automated tests, never bundled as rankings.
 import type { Evaluation, EvaluationResultSummary, PlatformLeaderboard, PlatformOptions } from "../types/platform";
 export const optionsFixture: PlatformOptions = {
-  tasks: [{ id: "translation", label: "Translation" }, { id: "question_answer", label: "Questions & answers" }],
+  tasks: [{ id: "translation", label: "Translation" }, { id: "question_answer", label: "Buddhist Knowledge" }],
   languages: [{ code: "bo", label: "Tibetan" }, { code: "en", label: "English" }],
   tags: ["Madhyamaka", "Theravāda"],
-  methods: [{ id: "human", label: "Human voting" }, { id: "ai", label: "AI voting" }, { id: "script", label: "Script scoring" }],
+  methods: [{ id: "human", label: "Human grading" }, { id: "ai", label: "AI grading" }, { id: "script", label: "Rule-based grading" }],
 };
 export const evaluationFixture: Evaluation = {
   id: "test-evaluation", name: "Translation test evaluation", description: "Synthetic integration fixture",

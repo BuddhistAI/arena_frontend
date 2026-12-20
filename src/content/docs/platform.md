@@ -11,7 +11,7 @@ Only you can see these studies in Studio. You can resume or delete them there. D
 
 In [Studio](/studio?action=create), name your evaluation and choose an existing task or **+ New task**. Set both languages. Add context when the tradition, topic or text affects the answer.
 
-Choose **one** method. For human or AI voting, pick at least two participants. Leave a model as it is or attach a skill. For AI voting, choose one to three judges that are not participants, and write the criteria. For script scoring, select a scorer and supply the inputs and matching private references together. The exact file formats, with examples, are in [Choose a method and prepare data](/docs#evaluation-guide).
+Choose **one** method. For human or AI grading, pick at least two participants. Leave a model as it is or attach a skill. For AI grading, choose one to three judges that are not participants, and write the criteria. For rule-based grading, select a scorer and supply the inputs and matching private references together. The exact file formats, with examples, are in [Choose a method and prepare data](/docs#evaluation-guide).
 
 Save a draft to finish later. Check your task, languages, method and models before publishing.
 
@@ -27,7 +27,7 @@ Save a draft to finish later. Check your task, languages, method and models befo
 - **Most used** ranks model IDs by how many published public evaluations include them. Each evaluation counts once. Country describes the developer, not where a model runs. License filters use known releases and exclude unknowns.
 - With 20 questions and 10 models, every pair requires 20 × 45 = 900 comparisons. Covering every model once takes 20 × 5 = 100 comparisons in a balanced plan. Human matchups can repeat. Reviewer hours include all reviewers combined.
 - The cost preview uses provider prices and adjustable answer length. It does not start a run. Confirm your funding and actual run limits before launching. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
-- Completed evaluations appear first in Find the best AI and Leaderboards. Each card shows its result status and actual evaluation date. Human voting shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
+- Completed evaluations appear first in Find the best AI and Leaderboards. Each card shows its result status and actual evaluation date. Human grading shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
 
 Reviewers need to have signed in once. Send them the evaluation link separately. Adding a reviewer does not send an invitation email.
 
@@ -37,7 +37,7 @@ Open an evaluation in Studio and contribute a question, an example or a file of 
 
 References and expected answers are restricted. Public dataset downloads contain inputs, not private reference answers. A scored benchmark is locked after its first submission: later contributions must not silently change the test material behind existing rankings. Prepare a new version or evaluation when the fixed benchmark needs to change.
 
-### Run AI voting
+### Run AI grading
 
 Select the models, judges, rubric, accepted test material, and run limits. Starting a run queues real inference work when a configured worker is available. Model and judge calls consume inference credits.
 

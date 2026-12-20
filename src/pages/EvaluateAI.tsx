@@ -43,6 +43,7 @@ import {
   rememberLanguageChange,
   clearRememberedLanguages,
   taskChoices,
+  PRIMARY_TASKS,
   taskLabel,
   caseKind,
 } from "../components/platform/platformUtils";
@@ -332,6 +333,15 @@ export default function EvaluateAI() {
         }
       />
       {isAuthenticated && method === "human" && !focusedId && !hasFilters && <ContinueVoting />}
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("platform.tasks.label")}>
+        {PRIMARY_TASKS.map(id => (
+          <button key={id} type="button" aria-pressed={task === id}
+            className={task === id ? s.primaryButton : s.secondaryButton}
+            onClick={() => updateParam("task", task === id ? "" : id)}>
+            {taskLabel(id)}
+          </button>
+        ))}
+      </div>
       <div className="mb-5 space-y-3">
         {/* One row: search, the task, more filters. A dropdown, not a row of
             buttons, so many tasks never push the evaluations down. */}

@@ -23,15 +23,15 @@
     "viewLeaderboard": "View leaderboard"
   },
   "home": {
-    "loading": "Loading challenges...",
-    "loadErrorTitle": "Challenges could not be loaded",
-    "loadError": "Failed to load challenges. Please try again later.",
+    "loading": "Loading evaluations...",
+    "loadErrorTitle": "Evaluations could not be loaded",
+    "loadError": "Failed to load evaluations. Please try again later.",
     "generalCategory": "General",
     "created": "Created {{date}}",
     "board": "Board",
     "soon": "Soon",
     "closed": "Closed",
-    "challengeRepo": "Challenge repo"
+    "challengeRepo": "Evaluation repo"
   },
   "profile": {
     "loading": "Loading profile...",
@@ -59,7 +59,7 @@
       "failed": "Your activity could not be loaded.",
       "retry": "Try again",
       "votes": "Votes cast",
-      "challengesVotedIn": "Challenges you voted in",
+      "challengesVotedIn": "Evaluations you voted in",
       "questionsAccepted": "Your questions accepted",
       "evaluationsCreated": "Evaluations you set up"
     }
@@ -74,7 +74,7 @@
     "signOutHint": "Sign out of your account on this device."
   },
   "mySubmissions": {
-    "unknownChallenge": "Unknown challenge",
+    "unknownChallenge": "Unknown evaluation",
     "statusLabel": "Status:",
     "status": {
       "all": "All",
@@ -90,7 +90,7 @@
     "loading": "Loading your submissions...",
     "loadErrorTitle": "Your submissions could not be loaded",
     "loadError": "Failed to load your submissions. Please try again later.",
-    "challenge": "Challenge",
+    "challenge": "Evaluation",
     "submissionId": "Submission ID: {{id}}...",
     "emptyTitle": "No submissions found",
     "emptyAll": "You haven't made any submissions yet.",
@@ -101,13 +101,13 @@
     "back": "Back to leaderboards",
     "loadErrorTitle": "The leaderboard could not be loaded",
     "loadFailedShort": "Failed to load leaderboard data.",
-    "challengeNotFound": "Challenge not found.",
-    "challengeFallback": "Challenge",
-    "challengesOption": "Challenges",
+    "challengeNotFound": "Evaluation not found.",
+    "challengeFallback": "Evaluation",
+    "challengesOption": "Evaluations",
     "closeShare": "Close share modal",
     "lastUpdated": "Last updated",
     "noMatches": "No submissions match.",
-    "beFirstToSubmit": "Be the first to submit results to this challenge.",
+    "beFirstToSubmit": "Be the first to submit results to this evaluation.",
     "columns": {
       "rank": "Rank",
       "type": "Type",
@@ -121,12 +121,12 @@
   },
   "submission": {
     "failed": "Submission failed.",
-    "loading": "Loading challenge details...",
-    "back": "Back to challenges",
-    "loadErrorTitle": "The challenge could not be loaded",
-    "loadError": "Failed to load challenge details. Please try again later.",
+    "loading": "Loading evaluation details...",
+    "back": "Back to evaluations",
+    "loadErrorTitle": "The evaluation could not be loaded",
+    "loadError": "Failed to load evaluation details. Please try again later.",
     "notAvailableTitle": "Submissions not available",
-    "notActive": "This challenge is currently {{status}}.",
+    "notActive": "This evaluation is currently {{status}}.",
     "statusInSentence": {
       "upcoming": "upcoming",
       "completed": "completed"
@@ -168,8 +168,8 @@
     "dailyLimit": "Daily Submission limit reached",
     "invalidValue": "Invalid value",
     "invalidFields": "Some fields are missing or invalid.",
-    "challengeNotFound": "Challenge not found",
-    "fetchChallenges": "Failed to fetch challenges",
+    "challengeNotFound": "Evaluation not found",
+    "fetchChallenges": "Failed to fetch evaluations",
     "fetchUserSubmissions": "Failed to fetch user submissions",
     "submitUnreachable": "Could not reach the server to submit",
     "submitStatus": "Failed to submit (status {{status}})",
@@ -177,15 +177,15 @@
     "createCategory": "Failed to create category",
     "scorersStatus": "Failed to load scorers (status {{status}})",
     "preferredModelsStatus": "Failed to load preferred models (status {{status}})",
-    "createChallengeUnreachable": "Could not reach the server to create the challenge",
-    "createChallengeStatus": "Failed to create challenge (status {{status}})",
+    "createChallengeUnreachable": "Could not reach the server to create the evaluation",
+    "createChallengeStatus": "Failed to create evaluation (status {{status}})",
     "fetchSubmissions": "Failed to fetch submissions",
     "fetchMySubmissions": "Failed to fetch my submissions",
     "fetchSubmissionsStatus": "Failed to fetch submissions (status {{status}})",
     "deleteSubmission": "Failed to delete submission",
     "resyncStatus": "Failed to resync submission (status {{status}})",
-    "updateChallenge": "Failed to update challenge",
-    "deleteChallenge": "Failed to delete challenge",
+    "updateChallenge": "Failed to update evaluation",
+    "deleteChallenge": "Failed to delete evaluation",
     "uploadUnreachable": "Could not reach the server. Your file has not been submitted.",
     "uploadStatus": "Upload failed (status {{status}}).",
     "uploadIssue": "{{field}}: {{message}}",

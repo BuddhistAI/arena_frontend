@@ -33,11 +33,11 @@
     "logout": "退出登录",
     "documentation": "文档",
     "docs": "文档",
-    "arenaChallenges": "竞技场挑战"
+    "arenaChallenges": "评估"
   },
   "leaderboards": {
     "title": "排行榜",
-    "subtitle": "追踪各模型在所有竞技场和挑战中的表现",
+    "subtitle": "追踪各模型在所有竞技场和评估中的表现",
     "arena": "Arena",
     "loadingLeaderboards": "正在加载排行榜...",
     "errorLoadingLeaderboards": "排行榜加载出错",
@@ -49,7 +49,7 @@
     "actions": "操作",
     "viewAll": "查看全部",
     "noLeaderboardsAvailable": "暂无排行榜",
-    "checkBackLater": "等挑战有了提交后再来看看吧。",
+    "checkBackLater": "等评估有了提交后再来看看吧。",
     "tableView": "表格视图",
     "chartView": "图表视图",
     "deleteSubmission": "删除提交",
@@ -57,12 +57,12 @@
     "submissionDeleted": "提交已删除。",
     "submissionDeletedDesc": "该提交已从排行榜中移除。",
     "failedToDelete": "删除提交失败，请重试。",
-    "noArenaChallenges": "暂无竞技场挑战。"
+    "noArenaChallenges": "暂无评估。"
   },
   "challenges": {
-    "title": "机器学习评估挑战",
-    "subtitle": "发现并参与机器学习挑战。测试你的模型，与他人一较高下。",
-    "noChallenges": "目前暂无可用的挑战。",
+    "title": "机器学习评估评估",
+    "subtitle": "发现并参与机器学习评估。测试你的模型，与他人一较高下。",
+    "noChallenges": "目前暂无可用的评估。",
     "downloadDataset": "下载数据集",
     "downloadDatasetTitle": "运行推理并提交所需的一切：输入、提交示例、README 以及所有图片或音频（zip）",
     "startDate": "开始日期",
@@ -108,7 +108,7 @@
     "saveUsername": "保存",
     "savingUsername": "正在保存...",
     "usernameSaved": "用户名已保存。",
-    "usernameHint": "你的提交会以此名称发布在排行榜和公开的挑战仓库中。请使用 3 到 30 个小写字母、数字、- 或 _。已发布到仓库的提交将保留发布时使用的名称。"
+    "usernameHint": "你的提交会以此名称发布在排行榜和公开的评估仓库中。请使用 3 到 30 个小写字母、数字、- 或 _。已发布到仓库的提交将保留发布时使用的名称。"
   },
   "auth": {
     "welcomeBack": "欢迎回来",
@@ -260,21 +260,21 @@
     "license": "许可证",
     "licenseHint": "他人可以如何复用你的成果。",
     "predictionsFile": "预测文件（JSONL）",
-    "predictionsHint": "每个输入 ID 一行，格式为 {\"id\": ..., \"prediction\": ...}，与挑战仓库中的预测文件模板相同。",
+    "predictionsHint": "每个输入 ID 一行，格式为 {\"id\": ..., \"prediction\": ...}，与评估仓库中的预测文件模板相同。",
     "dropFile": "将 JSONL 文件拖放到此处，或点击浏览",
     "submit": "提交",
     "submitting": "正在提交...",
     "loginToSubmit": "登录后提交",
-    "loginPrompt": "请登录后再提交到此挑战。",
-    "publishedAs": "将以 @{{username}} 的名义发布在排行榜和公开的挑战仓库中。",
+    "loginPrompt": "请登录后再提交到此评估。",
+    "publishedAs": "将以 @{{username}} 的名义发布在排行榜和公开的评估仓库中。",
     "changeUsername": "更改用户名",
     "loginConfirm": "你需要登录才能提交。现在登录吗？",
     "accepted": "提交已接受",
     "acceptedDesc": "正在评分，状态会在下方更新。",
     "line": "第 {{line}} 行",
     "inputId": "ID “{{id}}”",
-    "yourSubmissions": "你对此挑战的提交",
-    "noneYet": "你还没有提交到此挑战。",
+    "yourSubmissions": "你对此评估的提交",
+    "noneYet": "你还没有提交到此评估。",
     "status": {
       "pending": "待处理",
       "processing": "评分中",
@@ -283,7 +283,7 @@
     },
     "headlineMetric": "主要指标",
     "scoringFailed": "评分失败",
-    "repoFolder": "在挑战仓库中查看",
+    "repoFolder": "在评估仓库中查看",
     "sync": {
       "pending": "发布中",
       "synced": "已发布",
@@ -296,10 +296,10 @@
     "resyncFailed": "重新同步失败",
     "delete": "删除",
     "deleting": "正在删除...",
-    "deleteConfirm": "删除“{{name}}”？它将从排行榜和挑战仓库中移除，且无法恢复。提交无法编辑：如需更正，请删除后重新提交。它仍会计入今天 10 次提交的上限。",
+    "deleteConfirm": "删除“{{name}}”？它将从排行榜和评估仓库中移除，且无法恢复。提交无法编辑：如需更正，请删除后重新提交。它仍会计入今天 10 次提交的上限。",
     "deleted": "提交已删除",
     "deleteFailed": "无法删除该提交",
-    "limitReached": "你今天对此挑战的提交已达 10 次上限。",
+    "limitReached": "你今天对此评估的提交已达 10 次上限。",
     "limitResetsAt": "你可以从当地时间 {{local}}（UTC {{utc}}）起再次提交。"
   },
   "submissionDetail": {
@@ -317,18 +317,18 @@
     "headlineMetric": "主要指标",
     "details": "详情",
     "modelLink": "模型链接",
-    "repoFolder": "挑战仓库",
+    "repoFolder": "评估仓库",
     "prompt": "提示词",
     "copy": "复制",
     "copied": "已复制",
     "copyFailed": "无法复制提示词",
-    "syncFailed": "发布到挑战仓库失败。",
+    "syncFailed": "发布到评估仓库失败。",
     "resyncQueued": "已加入重新同步队列"
   },
   "arenaLeaderboard": {
     "title": "竞技场排行榜",
     "languages": "{{source}} → {{target}}",
-    "closedNote": "已关闭：不再有新的对战，结果为最终结果",
+    "closedNote": "已关闭：不再有新的比较，结果为最终结果",
     "loading": "正在加载竞技场排行榜...",
     "empty": "暂无投票。",
     "rank": "#",
@@ -344,10 +344,10 @@
     "emptyTitle": "哪个模型翻译得更好？",
     "emptyTitle_question_answer": "哪个模型回答得更好？",
     "emptyTitle_segmentation": "哪个模型分段得更好？",
-    "loadingArenaChallenges": "正在加载竞技场挑战...",
-    "noLiveArenaChallenges": "目前没有开放对战的竞技场挑战。",
-    "arenaChallenge": "竞技场挑战",
-    "questionAnswer": "问答",
+    "loadingArenaChallenges": "正在加载评估...",
+    "noLiveArenaChallenges": "目前没有开放比较的评估。",
+    "arenaChallenge": "评估",
+    "questionAnswer": "佛教知识",
     "questionAnswer_segmentation": "分段",
     "inputText": "待翻译文本",
     "inputText_question_answer": "问题",
@@ -359,22 +359,22 @@
     "emptyText": "请输入要翻译的文本。",
     "emptyText_question_answer": "请输入问题。",
     "emptyText_segmentation": "请输入要分段的文本。",
-    "tooLong": "文本过长：每场对战最多 {{max}} 个字符。",
-    "enterHint": "按 Enter 开始对战，Shift+Enter 换行",
+    "tooLong": "文本过长：每场比较最多 {{max}} 个字符。",
+    "enterHint": "按 Enter 开始比较，Shift+Enter 换行",
     "waitForTranslations": "两个模型正在翻译。请先投票，再输入下一段文本。",
     "waitForTranslations_question_answer": "两个模型正在回答。请先投票，再提出下一个问题。",
     "waitForTranslations_segmentation": "两个模型正在分段。请先投票，再输入下一段文本。",
     "voteToContinue": "为上方的翻译投票后，才能发送下一段文本。",
     "voteToContinue_question_answer": "为上方的回答投票后，才能提出下一个问题。",
     "voteToContinue_segmentation": "为上方的分段结果投票后，才能发送下一段文本。",
-    "battle": "对战",
+    "battle": "比较",
     "starting": "正在开始...",
-    "signInToBattle": "登录后开始对战",
+    "signInToBattle": "登录后开始比较",
     "generating": "正在生成两份翻译...",
     "generating_question_answer": "正在生成两份回答...",
     "generating_segmentation": "正在生成两份分段结果...",
-    "loadingBattle": "正在加载对战...",
-    "failed": "此对战未能生成，不计入你的每日上限。",
+    "loadingBattle": "正在加载比较...",
+    "failed": "此比较未能生成，不计入你的每日上限。",
     "tryAgain": "重试",
     "modelA": "模型 A",
     "modelB": "模型 B",
@@ -397,10 +397,10 @@
     "voting": "正在保存你的投票...",
     "revealTitle": "感谢投票。这两个模型是：",
     "youVoted": "你的投票：{{vote}}",
-    "nextHint": "在下方输入下一段文本，开始新的对战。",
-    "nextHint_question_answer": "在下方提出下一个问题，开始新的对战。",
-    "nextHint_segmentation": "在下方粘贴下一段文本，开始新的对战。",
-    "battlesLeft": "今天还剩 {{remaining}}/{{limit}} 场对战",
+    "nextHint": "在下方输入下一段文本，开始新的比较。",
+    "nextHint_question_answer": "在下方提出下一个问题，开始新的比较。",
+    "nextHint_segmentation": "在下方粘贴下一段文本，开始新的比较。",
+    "battlesLeft": "今天还剩 {{remaining}}/{{limit}} 场比较",
     "dailyLimitReached": "已达每日上限，{{time}} 后重置。",
     "resetsIn": {
       "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
@@ -417,29 +417,29 @@
     },
     "assignedToYou": "已分配给你",
     "openToEveryone": "对所有人开放",
-    "presetHint": "此竞技场挑战使用预设问题。点击“下一个问题”即可获取一个问题及两个匿名回答。",
+    "presetHint": "此评估使用预设问题。点击“下一个问题”即可获取一个问题及两个匿名回答。",
     "nextQuestion": "下一个问题",
     "questionNumber": "问题 {{number}}",
     "cards": {
       "title": "我的评估",
-      "subtitle": "选择一个主题，比较两个匿名回答，每次进行一场盲评对战。",
+      "subtitle": "选择一个主题，比较两个匿名回答，每次进行一场盲评比较。",
       "questions_one": "{{count}} 个问题",
       "questions_other": "{{count}} 个问题",
       "ownQuestions": "你自己的文本",
       "ownQuestions_question_answer": "你自己的问题",
       "assigned": "已分配给你",
-      "battles_one": "{{count}} 场对战",
-      "battles_other": "{{count}} 场对战",
+      "battles_one": "{{count}} 场比较",
+      "battles_other": "{{count}} 场比较",
       "start": "开始评估",
       "results": "查看结果",
       "all": "所有竞技场"
     },
     "elsewhere": {
-      "title": "你在另一个评估中有未完成的对战",
-      "body": "它在“{{name}}”中。请先为它投票或跳过，再在此开始新的对战。",
-      "bodyUnnamed": "请先为它投票或跳过，再在此开始新的对战。",
-      "go": "前往该对战",
-      "skip": "跳过该对战"
+      "title": "你在另一个评估中有未完成的比较",
+      "body": "它在“{{name}}”中。请先为它投票或跳过，再在此开始新的比较。",
+      "bodyUnnamed": "请先为它投票或跳过，再在此开始新的比较。",
+      "go": "前往该比较",
+      "skip": "跳过该比较"
     },
     "skip": "跳过",
     "skipping": "正在跳过...",
@@ -473,7 +473,7 @@
       "elsewhere_other": "{{language}}版本上还有 {{count}} 条备注",
       "editedAfter": "在投票或跳过后编辑过",
       "before": "编辑前：",
-      "lateHint": "此对战已结束，因此该备注将被标记为事后编辑。",
+      "lateHint": "此比较已结束，因此该备注将被标记为事后编辑。",
       "finishFirst": "请先保存或取消正在编写的备注，再继续。"
     },
     "battlePage": {
@@ -507,7 +507,7 @@
       "skill": "从 GitHub 导入技能"
     },
     "startingModels": "初始竞技场模型",
-    "startingModelsHint": "请从列表中至少选择 {{count}} 个。它们将组成此竞技场挑战的竞技场模型池，使对战可以立即开始；之后你仍可添加或移除竞技场模型。",
+    "startingModelsHint": "请从列表中至少选择 {{count}} 个。它们将组成此评估的竞技场模型池，使比较可以立即开始；之后你仍可添加或移除竞技场模型。",
     "startingModelsChosen": "已选的初始模型",
     "selectModel": "选择",
     "selectedModel": "已选择",
@@ -534,11 +534,11 @@
     "sections": {
       "questions": {
         "title": "问题",
-        "intro": "上传此竞技场挑战中新对战所使用的预设问题。可直接粘贴，或加载 .txt 或 .jsonl 文件；每个问题都会翻译成英语供模型使用。"
+        "intro": "上传此评估中新比较所使用的预设问题。可直接粘贴，或加载 .txt 或 .jsonl 文件；每个问题都会翻译成英语供模型使用。"
       },
       "evaluators": {
         "title": "竞技场评估员",
-        "intro": "选择谁可以在此竞技场挑战中开始对战，并按用户名或电子邮箱指派竞技场评估员。"
+        "intro": "选择谁可以在此评估中开始比较，并按用户名或电子邮箱指派竞技场评估员。"
       }
     }
   },
@@ -570,8 +570,8 @@
       "evaluators": "仅限评估员"
     },
     "createHint": {
-      "open": "任何已登录用户都可以开始对战，与以前一样。",
-      "evaluators": "只有你在创建后添加的竞技场评估员和管理员可以开始对战。所有人仍可查看其竞技场排行榜。"
+      "open": "任何已登录用户都可以开始比较，与以前一样。",
+      "evaluators": "只有你在创建后添加的竞技场评估员和管理员可以开始比较。所有人仍可查看其竞技场排行榜。"
     }
   }
 }

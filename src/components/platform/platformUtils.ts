@@ -290,11 +290,14 @@ export function taskLabel(task: string, names?: TermNames | string | null): stri
 /** Tasks to choose from, by name in the UI language. ``inUseOnly`` keeps
  * those some evaluation has, for filters (an older server says nothing, so
  * all of its tasks are kept). */
+export const PRIMARY_TASKS = ["question_answer", "translation"] as const;
+const taskPriority = (id: string) => id === "question_answer" || id === "qa" ? 0 : id === "translation" ? 1 : 2;
+
 export function taskChoices(tasks: PlatformOption[] | undefined, { inUseOnly = false } = {}) {
   return (tasks ?? [])
-    .filter((task) => !inUseOnly || task.in_use !== false)
+    .filter((task) => !inUseOnly || task.in_use !== false || taskPriority(task.id) < 2)
     .map((task) => ({ ...task, label: taskLabel(task.id, task.names ?? task.label) }))
-    .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
+    .sort((a, b) => taskPriority(a.id) - taskPriority(b.id) || a.label.localeCompare(b.label, i18n.language));
 }
 
 /** Guard spreadsheet formulas in user-controlled model, skill, and task names. */

@@ -4,6 +4,7 @@
 // Section ids are part of the docs' public links (e.g. /docs#scorers): keep them stable.
 export const docSections = [
   { id: "overview", titleKey: "docsPage.sections.overview", files: ["overview.md"] },
+  { id: "terminology", titleKey: "docsPage.sections.terminology", files: ["terminology.md"] },
   { id: "scoring", titleKey: "docsPage.sections.scoring", files: ["scoring.md", "scoring-examples.md"] },
   { id: "evaluation-guide", titleKey: "docsPage.sections.evaluationGuide", files: ["evaluation-guide.md"] },
   { id: "platform", titleKey: "docsPage.sections.platform", files: ["platform.md"] },

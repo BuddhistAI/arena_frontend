@@ -8,12 +8,13 @@
     "scoring": "评分方式",
     "evaluationGuide": "选择评估方法并准备数据",
     "platform": "在工作室中贡献",
-    "challenges": "挑战",
+    "challenges": "规则评分评估",
     "submitting": "提交",
     "scorers": "评分器",
-    "creatingAChallenge": "创建挑战",
-    "arena": "竞技场",
-    "api": "API"
+    "creatingAChallenge": "创建规则评分评估",
+    "arena": "人工评分",
+    "api": "API",
+    "terminology": "术语"
   },
   "scorers": {
     "loading": "正在加载评分器...",

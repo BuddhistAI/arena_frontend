@@ -33,11 +33,11 @@
     "logout": "Sign out",
     "documentation": "Documentation",
     "docs": "Docs",
-    "arenaChallenges": "Arena Challenges"
+    "arenaChallenges": "Evaluations"
   },
   "leaderboards": {
     "title": "Leaderboards",
-    "subtitle": "Track the performance of models across all arena and challenges",
+    "subtitle": "Track the performance of models across all arena and evaluations",
     "arena": "Arena",
     "loadingLeaderboards": "Loading leaderboards...",
     "errorLoadingLeaderboards": "Leaderboards could not be loaded",
@@ -49,7 +49,7 @@
     "actions": "Actions",
     "viewAll": "View all",
     "noLeaderboardsAvailable": "No leaderboards available",
-    "checkBackLater": "Check back later when challenges have submissions.",
+    "checkBackLater": "Check back later when evaluations have submissions.",
     "tableView": "Table view",
     "chartView": "Chart view",
     "deleteSubmission": "Delete submission",
@@ -57,12 +57,12 @@
     "submissionDeleted": "Submission deleted.",
     "submissionDeletedDesc": "The submission has been removed from the leaderboard.",
     "failedToDelete": "Failed to delete submission. Please try again.",
-    "noArenaChallenges": "No Arena Challenges yet."
+    "noArenaChallenges": "No Evaluations yet."
   },
   "challenges": {
-    "title": "ML evaluation challenges",
-    "subtitle": "Discover and participate in machine learning challenges. Test your models and compete with others.",
-    "noChallenges": "No challenges available at the moment.",
+    "title": "Rule-based evaluations",
+    "subtitle": "Discover and participate in evaluations. Submit model results and compare performance.",
+    "noChallenges": "No evaluations available at the moment.",
     "downloadDataset": "Download dataset",
     "downloadDatasetTitle": "Everything you need to run inference and submit: the Inputs, a sample submission, a README and any images or audio (zip)",
     "startDate": "Start date",
@@ -108,7 +108,7 @@
     "saveUsername": "Save",
     "savingUsername": "Saving...",
     "usernameSaved": "Username saved.",
-    "usernameHint": "Your submissions are published under this name on the leaderboard and in public challenge repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with."
+    "usernameHint": "Your submissions are published under this name on the leaderboard and in public evaluation repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with."
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -260,21 +260,21 @@
     "license": "License",
     "licenseHint": "How others may reuse your work.",
     "predictionsFile": "Predictions file (JSONL)",
-    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like the template Predictions File in the Challenge Repo.",
+    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like the template Predictions File in the Evaluation Repo.",
     "dropFile": "Drop your JSONL file here, or click to browse",
     "submit": "Submit",
     "submitting": "Submitting...",
     "loginToSubmit": "Sign in to submit",
-    "loginPrompt": "Sign in to submit to this challenge.",
-    "publishedAs": "Published as @{{username}} on the Leaderboard and in the public Challenge Repo.",
+    "loginPrompt": "Sign in to submit to this evaluation.",
+    "publishedAs": "Published as @{{username}} on the Leaderboard and in the public Evaluation Repo.",
     "changeUsername": "Change username",
     "loginConfirm": "You need to sign in to submit. Sign in now?",
     "accepted": "Submission accepted",
     "acceptedDesc": "It is being scored; its status updates below.",
     "line": "line {{line}}",
     "inputId": "id \"{{id}}\"",
-    "yourSubmissions": "Your submissions to this challenge",
-    "noneYet": "You have not submitted to this Challenge yet.",
+    "yourSubmissions": "Your submissions to this evaluation",
+    "noneYet": "You have not submitted to this Evaluation yet.",
     "status": {
       "pending": "Pending",
       "processing": "Scoring",
@@ -283,7 +283,7 @@
     },
     "headlineMetric": "Headline metric",
     "scoringFailed": "Scoring failed",
-    "repoFolder": "View in the challenge repo",
+    "repoFolder": "View in the evaluation repo",
     "sync": {
       "pending": "Publishing",
       "synced": "Published",
@@ -296,10 +296,10 @@
     "resyncFailed": "Resync failed",
     "delete": "Delete",
     "deleting": "Deleting...",
-    "deleteConfirm": "Delete \"{{name}}\"? It is removed from the leaderboard and the Challenge Repo and cannot be restored. Submissions cannot be edited: to correct one, delete it and submit again. It still counts toward today's limit of 10 Submissions.",
+    "deleteConfirm": "Delete \"{{name}}\"? It is removed from the leaderboard and the Evaluation Repo and cannot be restored. Submissions cannot be edited: to correct one, delete it and submit again. It still counts toward today's limit of 10 Submissions.",
     "deleted": "Submission deleted",
     "deleteFailed": "Could not delete the Submission",
-    "limitReached": "You have reached today's limit of 10 Submissions to this Challenge.",
+    "limitReached": "You have reached today's limit of 10 Submissions to this Evaluation.",
     "limitResetsAt": "You can submit again from {{local}} your time ({{utc}} UTC)."
   },
   "submissionDetail": {
@@ -317,18 +317,18 @@
     "headlineMetric": "Headline metric",
     "details": "Details",
     "modelLink": "Model link",
-    "repoFolder": "Challenge repo",
+    "repoFolder": "Evaluation repo",
     "prompt": "Prompt",
     "copy": "Copy",
     "copied": "Copied",
     "copyFailed": "Could not copy the prompt",
-    "syncFailed": "Publishing to the Challenge Repo failed.",
+    "syncFailed": "Publishing to the Evaluation Repo failed.",
     "resyncQueued": "Resync queued"
   },
   "arenaLeaderboard": {
     "title": "Arena leaderboards",
     "languages": "{{source}} to {{target}}",
-    "closedNote": "Closed: no new Battles, final results",
+    "closedNote": "Closed: no new Comparisons, final results",
     "loading": "Loading the Arena leaderboard…",
     "empty": "No votes yet.",
     "rank": "#",
@@ -344,10 +344,10 @@
     "emptyTitle": "Which model translates better?",
     "emptyTitle_question_answer": "Which model answers better?",
     "emptyTitle_segmentation": "Which model segments better?",
-    "loadingArenaChallenges": "Loading Arena Challenges…",
-    "noLiveArenaChallenges": "No Arena Challenge is open for Battles right now.",
-    "arenaChallenge": "Arena Challenge",
-    "questionAnswer": "Q&A",
+    "loadingArenaChallenges": "Loading Evaluations…",
+    "noLiveArenaChallenges": "No Evaluation is open for Comparisons right now.",
+    "arenaChallenge": "Evaluation",
+    "questionAnswer": "Buddhist Knowledge",
     "questionAnswer_segmentation": "Segmentation",
     "inputText": "Text to translate",
     "inputText_question_answer": "Question",
@@ -359,22 +359,22 @@
     "emptyText": "Enter a text to translate.",
     "emptyText_question_answer": "Enter a question.",
     "emptyText_segmentation": "Enter a text to segment.",
-    "tooLong": "The text is too long: a Battle takes at most {{max}} characters.",
-    "enterHint": "Enter to battle, Shift+Enter for a new line",
+    "tooLong": "The text is too long: a Comparison takes at most {{max}} characters.",
+    "enterHint": "Enter to compare, Shift+Enter for a new line",
     "waitForTranslations": "Both models are translating. Vote on them before your next text.",
     "waitForTranslations_question_answer": "Both models are answering. Vote on them before your next question.",
     "waitForTranslations_segmentation": "Both models are segmenting. Vote on them before your next text.",
     "voteToContinue": "Vote on the translations above to send your next text.",
     "voteToContinue_question_answer": "Vote on the answers above to ask your next question.",
     "voteToContinue_segmentation": "Vote on the segmentations above to send your next text.",
-    "battle": "Battle",
+    "battle": "Compare",
     "starting": "Starting...",
-    "signInToBattle": "Sign in to battle",
+    "signInToBattle": "Sign in to compare",
     "generating": "Generating both translations...",
     "generating_question_answer": "Generating both answers...",
     "generating_segmentation": "Generating both segmentations...",
-    "loadingBattle": "Loading the Battle...",
-    "failed": "This battle could not be generated. It does not count toward your daily limit.",
+    "loadingBattle": "Loading the Comparison...",
+    "failed": "This comparison could not be generated. It does not count toward your daily limit.",
     "tryAgain": "Try again",
     "modelA": "Model A",
     "modelB": "Model B",
@@ -397,10 +397,10 @@
     "voting": "Saving your vote...",
     "revealTitle": "Thanks for voting. The models were:",
     "youVoted": "Your vote: {{vote}}",
-    "nextHint": "Type your next text below to start another Battle.",
-    "nextHint_question_answer": "Ask your next question below to start another Battle.",
-    "nextHint_segmentation": "Paste your next text below to start another Battle.",
-    "battlesLeft": "{{remaining}} of {{limit}} battles left today",
+    "nextHint": "Type your next text below to start another Comparison.",
+    "nextHint_question_answer": "Ask your next question below to start another Comparison.",
+    "nextHint_segmentation": "Paste your next text below to start another Comparison.",
+    "battlesLeft": "{{remaining}} of {{limit}} comparisons left today",
     "dailyLimitReached": "Daily limit reached. Resets in {{time}}.",
     "resetsIn": {
       "hoursMinutes": "{{hours}}h {{minutes}}m",
@@ -417,29 +417,29 @@
     },
     "assignedToYou": "Assigned to you",
     "openToEveryone": "Open to everyone",
-    "presetHint": "This Arena Challenge uses preset questions. Press Next question to get one with two anonymous answers.",
+    "presetHint": "This Evaluation uses preset questions. Press Next question to get one with two anonymous answers.",
     "nextQuestion": "Next question",
     "questionNumber": "Question {{number}}",
     "cards": {
       "title": "My evaluations",
-      "subtitle": "Pick a subject and compare two anonymous answers, one blind battle at a time.",
+      "subtitle": "Pick a subject and compare two anonymous answers, one blind comparison at a time.",
       "questions_one": "{{count}} question",
       "questions_other": "{{count}} questions",
       "ownQuestions": "Your own texts",
       "ownQuestions_question_answer": "Your own questions",
       "assigned": "Assigned to you",
-      "battles_one": "{{count}} battle",
-      "battles_other": "{{count}} battles",
+      "battles_one": "{{count}} comparison",
+      "battles_other": "{{count}} comparisons",
       "start": "Start evaluation",
       "results": "View results",
       "all": "All arenas"
     },
     "elsewhere": {
-      "title": "You have an unfinished Battle in another evaluation",
+      "title": "You have an unfinished Comparison in another evaluation",
       "body": "It is in “{{name}}”. Vote on it or skip it before you start one here.",
       "bodyUnnamed": "Vote on it or skip it before you start one here.",
-      "go": "Go to that Battle",
-      "skip": "Skip that Battle"
+      "go": "Go to that Comparison",
+      "skip": "Skip that Comparison"
     },
     "skip": "Skip",
     "skipping": "Skipping...",
@@ -473,7 +473,7 @@
       "elsewhere_other": "{{count}} more notes on the {{language}} version",
       "editedAfter": "Edited after voting or skipping",
       "before": "Before the edit:",
-      "lateHint": "This battle is finished, so the note will be marked as edited afterwards.",
+      "lateHint": "This comparison is finished, so the note will be marked as edited afterwards.",
       "finishFirst": "Save or cancel the note you are writing before you go on."
     },
     "battlePage": {
@@ -506,15 +506,15 @@
       "write": "Write a prompt",
       "skill": "Import a skill from GitHub"
     },
-    "startingModels": "Starting Arena Models",
-    "startingModelsHint": "Pick at least {{count}} from the list. They become this Arena Challenge's Arena Model Pool, so Battles can start at once; you can add or remove Arena Models later.",
+    "startingModels": "Starting participants",
+    "startingModelsHint": "Pick at least {{count}} from the list. They become this Evaluation's model pool, so Comparisons can start at once; you can add or remove participants later.",
     "startingModelsChosen": "Chosen starting models",
     "selectModel": "Select",
     "selectedModel": "Selected",
     "unselectModel": "Unselect {{name}}",
     "showPrompt": "Show prompt",
     "hidePrompt": "Hide prompt",
-    "hidePool": "Hide Arena Model Pool",
+    "hidePool": "Hide model pool",
     "showQuestions_one": "Questions ({{count}})",
     "showQuestions_other": "Questions ({{count}})",
     "hideQuestions": "Hide questions",
@@ -534,11 +534,11 @@
     "sections": {
       "questions": {
         "title": "Questions",
-        "intro": "Upload the preset questions that new Battles in this Arena Challenge are given. Paste them or load a .txt or .jsonl file; each one is translated to English for the models."
+        "intro": "Upload the preset questions that new Comparisons in this Evaluation are given. Paste them or load a .txt or .jsonl file; each one is translated to English for the models."
       },
       "evaluators": {
-        "title": "Arena Evaluators",
-        "intro": "Choose who can start Battles in this Arena Challenge, and assign Arena Evaluators by username or email."
+        "title": "assigned graders",
+        "intro": "Choose who can start Comparisons in this Evaluation, and assign assigned graders by username or email."
       }
     }
   },
@@ -562,16 +562,16 @@
     "split_paragraphs": "Questions separated by a blank line"
   },
   "arenaEvaluators": {
-    "title": "Arena Evaluators",
-    "show": "Arena Evaluators",
-    "hide": "Hide Arena Evaluators",
+    "title": "assigned graders",
+    "show": "assigned graders",
+    "hide": "Hide assigned graders",
     "access": {
       "open": "Open to everyone",
       "evaluators": "Evaluators only"
     },
     "createHint": {
-      "open": "Any signed-in user can start Battles, as before.",
-      "evaluators": "Only the Arena Evaluators you add after creating it, and admins, can start Battles. Everyone can still see its Arena Leaderboard."
+      "open": "Any signed-in user can start Comparisons, as before.",
+      "evaluators": "Only the assigned graders you add after creating it, and admins, can start Comparisons. Everyone can still see its evaluation leaderboard."
     }
   }
 }

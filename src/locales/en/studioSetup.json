@@ -81,15 +81,15 @@
     "methodsLabel": "Evaluation methods",
     "methods": {
       "human": {
-        "label": "Human voting",
+        "label": "Human grading",
         "description": "People compare two responses."
       },
       "ai": {
-        "label": "AI voting",
+        "label": "AI grading",
         "description": "AI judges apply your criteria."
       },
       "script": {
-        "label": "Script scoring",
+        "label": "Rule-based grading",
         "description": "A scorer checks reference answers."
       }
     },
@@ -119,7 +119,7 @@
       "team": "Assigned reviewers only",
       "public": "Once published, everyone can see this evaluation, its progress, and its results.",
       "teamHint": "After saving, add people by username or email in Reviewers.",
-      "aiHint": "Only you and administrators can start AI voting runs and approve inference spending."
+      "aiHint": "Only you and administrators can start AI grading runs and approve inference spending."
     },
     "saved": "Evaluation saved.",
     "saveChanges": "Save changes",
@@ -165,7 +165,7 @@
     }
   },
   "judging": {
-    "models": "Judge models for AI voting",
+    "models": "Judge models for AI grading",
     "criteria": "Judging criteria",
     "distinctJudges": "Choose AI judges that are different from the models being compared."
   },
@@ -249,13 +249,13 @@
     "formatsHint": "Use one line per item in TXT or Markdown. In CSV, JSON or JSONL, use an <code>input</code> field.",
     "formatsHintWithReference": "Use one line per item in TXT or Markdown. In CSV, JSON or JSONL, use an <code>input</code> field and a <code>reference</code> field.",
     "saveToKeep": "Save the draft to keep your inputs.",
-    "referencesMissing": "Reference-based AI voting needs one reference per input. Clear these inputs and upload a file with references.",
+    "referencesMissing": "Reference-based AI grading needs one reference per input. Clear these inputs and upload a file with references.",
     "checking": "Checking file…",
     "retryPreview": "Retry preview",
     "clear": "Clear inputs"
   },
   "scoringInputs": {
-    "intro": "Upload matching inputs and private reference answers together, or leave both blank to save a draft. Script scoring compares submissions with the references directly. It needs no battles or judges.",
+    "intro": "Upload matching inputs and private reference answers together, or leave both blank to save a draft. Rule-based grading compares submissions with the references directly. It needs no comparisons or judges.",
     "categoriesFailed": "Could not load benchmark categories.",
     "inputs": "Inputs (JSONL)",
     "media": "Media archive (optional ZIP)",
@@ -278,7 +278,7 @@
     "otherFormatsHint": "In CSV, JSON or JSONL, use an <code>input</code> field, one passage per row.",
     "otherFormatsHintWithReference": "In CSV, JSON or JSONL, use an <code>input</code> field and a <code>reference</code> field, one passage per row.",
     "checking": "Checking files…",
-    "referencesMissing": "Reference-based AI voting needs one reference per passage. Upload a CSV, JSON or JSONL file with references.",
+    "referencesMissing": "Reference-based AI grading needs one reference per passage. Upload a CSV, JSON or JSONL file with references.",
     "clear": "Clear passages",
     "errors": {
       "none": "Add at least one passage.",
@@ -313,15 +313,15 @@
     "needMore_examples": "Add at least two participants and one example for an estimate.",
     "needMore_passages": "Add at least two participants and one passage for an estimate.",
     "comparisons": "Comparisons",
-    "battles": "Battles",
+    "battles": "Comparisons",
     "judgeCalls": "Judge calls",
     "reviewerHours": "Reviewer hours",
     "cost": "Estimated cost",
     "unavailable": "Unavailable",
     "responsesAi_one": "{{count, number}} model response. Each answer is generated once and reused. Set the comparison limit when starting the run.",
     "responsesAi_other": "{{count, number}} model responses. Each answer is generated once and reused. Set the comparison limit when starting the run.",
-    "responsesHuman_one": "{{count, number}} model response. Each participant needs {{votes}} votes. Random pairings may require extra battles.",
-    "responsesHuman_other": "{{count, number}} model responses. Each participant needs {{votes}} votes. Random pairings may require extra battles.",
+    "responsesHuman_one": "{{count, number}} model response. Each participant needs {{votes}} votes. Random pairings may require extra comparisons.",
+    "responsesHuman_other": "{{count, number}} model responses. Each participant needs {{votes}} votes. Random pairings may require extra comparisons.",
     "overRunLimit": "This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.",
     "scriptsCost": "Cost assumes each skill with scripts runs one script per answer. Up to 5 runs are possible, and each adds a model call.",
     "chooseJudge": "Choose a judge to include voting costs.",
@@ -332,14 +332,14 @@
     "budget": "Available budget (USD)",
     "reviewers": "Reviewers",
     "hours": "Hours available per reviewer",
-    "perReviewer": "About {{battles, number}} battles and {{hours}} hours per reviewer if split evenly.",
+    "perReviewer": "About {{battles, number}} comparisons and {{hours}} hours per reviewer if split evenly.",
     "tokensPerAnswer_one": "{{count}} token per answer",
     "tokensPerAnswer_other": "{{count}} tokens per answer",
-    "minutesPerBattle_one": "{{count}} minute per battle",
-    "minutesPerBattle_other": "{{count}} minutes per battle",
+    "minutesPerBattle_one": "{{count}} minute per comparison",
+    "minutesPerBattle_other": "{{count}} minutes per comparison",
     "catalogueRates": "USD at catalogue rates",
     "adjust": "Adjust assumptions",
-    "minutesField": "Minutes per battle",
+    "minutesField": "Minutes per comparison",
     "tokensField": "Tokens per answer",
     "charsField": "Characters per token",
     "assumptions": {
@@ -405,9 +405,9 @@
     "budget_exhausted": "Budget limit reached"
   },
   "aiRun": {
-    "title": "Run AI voting",
+    "title": "Run AI grading",
     "publishFirst": "Publish the evaluation and accept at least one question or example before starting a run.",
-    "addCasesFirst": "Add questions or examples first. At least one accepted question or input is needed before AI voting can be estimated or started.",
+    "addCasesFirst": "Add questions or examples first. At least one accepted question or input is needed before AI grading can be estimated or started.",
     "addCases": "Add questions or examples",
     "judgesHint": "Choose up to three independent models from OpenRouter or your linked providers. Contestants are excluded.",
     "reuse": "Reuse model answers from a previous run",
@@ -440,13 +440,13 @@
     "judgedComparisons": "Judged comparisons",
     "estimateNote": "Conservative estimate using the available model prices. No model inference is used to prepare this estimate; actual recorded cost appears with the run.",
     "overCap": "The estimate is above your spending cap. The run may stop before completing all answers and comparisons.",
-    "queued": "AI voting has been queued. Progress and recorded decisions appear below.",
-    "start": "Start AI voting",
+    "queued": "AI grading has been queued. Progress and recorded decisions appear below.",
+    "start": "Start AI grading",
     "startNote": "Starting a run uses the configured inference budget. Decisions remain separate from human votes.",
     "waitForEstimate": "Wait for the current cost estimate before starting this run."
   },
   "runs": {
-    "title": "AI voting runs",
+    "title": "AI grading runs",
     "testSetVersion": "Test-set version",
     "criteriaVersion": "Criteria version",
     "judges": "AI judges",
@@ -486,7 +486,7 @@
     "hideDecisions": "Hide decisions",
     "viewDecisions": "View decisions",
     "cancel": "Cancel run",
-    "emptyTitle": "No AI voting runs yet",
+    "emptyTitle": "No AI grading runs yet",
     "emptyDescription": "Completed runs will show the judges, criteria, decisions, and recorded cost.",
     "cancelRequested": "Cancellation requested. Check the run status for the outcome."
   },

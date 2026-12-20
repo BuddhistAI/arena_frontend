@@ -81,15 +81,15 @@
     "methodsLabel": "评估方法",
     "methods": {
       "human": {
-        "label": "人工投票",
+        "label": "人工评分",
         "description": "由人比较两个回答。"
       },
       "ai": {
-        "label": "AI 投票",
+        "label": "AI 评分",
         "description": "由 AI 评审按你的标准评判。"
       },
       "script": {
-        "label": "脚本评分",
+        "label": "规则评分",
         "description": "由评分器对照参考答案检查。"
       }
     },
@@ -119,7 +119,7 @@
       "team": "仅限指定审阅者",
       "public": "发布后，所有人都能看到此评估及其进度和结果。",
       "teamHint": "保存后，可在“审阅者”中按用户名或邮箱添加人员。",
-      "aiHint": "只有你和管理员可以启动 AI 投票运行并批准推理支出。"
+      "aiHint": "只有你和管理员可以启动 AI 评分运行并批准推理支出。"
     },
     "saved": "评估已保存。",
     "saveChanges": "保存更改",
@@ -165,7 +165,7 @@
     }
   },
   "judging": {
-    "models": "AI 投票的评审模型",
+    "models": "AI 评分的评审模型",
     "criteria": "评审标准",
     "distinctJudges": "请选择与被比较模型不同的 AI 评审。"
   },
@@ -249,13 +249,13 @@
     "formatsHint": "TXT 或 Markdown 每行一项。CSV、JSON 或 JSONL 请使用 <code>input</code> 字段。",
     "formatsHintWithReference": "TXT 或 Markdown 每行一项。CSV、JSON 或 JSONL 请使用 <code>input</code> 字段和 <code>reference</code> 字段。",
     "saveToKeep": "保存草稿以保留你的输入。",
-    "referencesMissing": "基于参考答案的 AI 投票要求每条输入都有一个参考答案。请清除这些输入，并上传包含参考答案的文件。",
+    "referencesMissing": "基于参考答案的 AI 评分要求每条输入都有一个参考答案。请清除这些输入，并上传包含参考答案的文件。",
     "checking": "正在检查文件…",
     "retryPreview": "重试预览",
     "clear": "清除输入"
   },
   "scoringInputs": {
-    "intro": "请同时上传相互匹配的输入和非公开的参考答案，或两者都留空以保存草稿。脚本评分直接将提交与参考答案比较，无需对战或评审。",
+    "intro": "请同时上传相互匹配的输入和非公开的参考答案，或两者都留空以保存草稿。规则评分直接将提交与参考答案比较，无需比较或评审。",
     "categoriesFailed": "无法加载基准测试类别。",
     "inputs": "输入（JSONL）",
     "media": "媒体压缩包（可选 ZIP）",
@@ -278,7 +278,7 @@
     "otherFormatsHint": "CSV、JSON 或 JSONL 请使用 <code>input</code> 字段，每行一个段落。",
     "otherFormatsHintWithReference": "CSV、JSON 或 JSONL 请使用 <code>input</code> 字段和 <code>reference</code> 字段，每行一个段落。",
     "checking": "正在检查文件…",
-    "referencesMissing": "基于参考答案的 AI 投票要求每个段落都有一个参考答案。请上传包含参考答案的 CSV、JSON 或 JSONL 文件。",
+    "referencesMissing": "基于参考答案的 AI 评分要求每个段落都有一个参考答案。请上传包含参考答案的 CSV、JSON 或 JSONL 文件。",
     "clear": "清除段落",
     "errors": {
       "none": "请至少添加一个段落。",
@@ -313,15 +313,15 @@
     "needMore_examples": "至少添加两个参赛者和一个示例，才能进行估算。",
     "needMore_passages": "至少添加两个参赛者和一个段落，才能进行估算。",
     "comparisons": "比较次数",
-    "battles": "对战次数",
+    "battles": "比较次数",
     "judgeCalls": "评审调用",
     "reviewerHours": "审阅工时",
     "cost": "预估费用",
     "unavailable": "不可用",
     "responsesAi_one": "{{count, number}} 个模型回答。每个回答只生成一次并重复使用。比较次数上限在启动运行时设置。",
     "responsesAi_other": "{{count, number}} 个模型回答。每个回答只生成一次并重复使用。比较次数上限在启动运行时设置。",
-    "responsesHuman_one": "{{count, number}} 个模型回答。每个参赛者需要 {{votes}} 票。随机配对可能需要额外的对战。",
-    "responsesHuman_other": "{{count, number}} 个模型回答。每个参赛者需要 {{votes}} 票。随机配对可能需要额外的对战。",
+    "responsesHuman_one": "{{count, number}} 个模型回答。每个参赛者需要 {{votes}} 票。随机配对可能需要额外的比较。",
+    "responsesHuman_other": "{{count, number}} 个模型回答。每个参赛者需要 {{votes}} 票。随机配对可能需要额外的比较。",
     "overRunLimit": "此方案超出单次运行上限（2,000 个回答或 10,000 次比较）。请缩减方案或拆分问题。",
     "scriptsCost": "费用按每个带脚本的技能每个回答运行一次脚本估算。最多可运行 5 次，每次都会增加一次模型调用。",
     "chooseJudge": "选择评审后才能计入投票费用。",
@@ -332,14 +332,14 @@
     "budget": "可用预算（美元）",
     "reviewers": "审阅者",
     "hours": "每位审阅者可用时长（小时）",
-    "perReviewer": "若平均分配，每位审阅者约 {{battles, number}} 场对战、{{hours}} 小时。",
+    "perReviewer": "若平均分配，每位审阅者约 {{battles, number}} 场比较、{{hours}} 小时。",
     "tokensPerAnswer_one": "每个回答 {{count}} 个 token",
     "tokensPerAnswer_other": "每个回答 {{count}} 个 token",
-    "minutesPerBattle_one": "每场对战 {{count}} 分钟",
-    "minutesPerBattle_other": "每场对战 {{count}} 分钟",
+    "minutesPerBattle_one": "每场比较 {{count}} 分钟",
+    "minutesPerBattle_other": "每场比较 {{count}} 分钟",
     "catalogueRates": "按目录价格计算（美元）",
     "adjust": "调整假设",
-    "minutesField": "每场对战分钟数",
+    "minutesField": "每场比较分钟数",
     "tokensField": "每个回答的 token 数",
     "charsField": "每个 token 的字符数",
     "assumptions": {
@@ -405,9 +405,9 @@
     "budget_exhausted": "已达预算上限"
   },
   "aiRun": {
-    "title": "运行 AI 投票",
+    "title": "运行 AI 评分",
     "publishFirst": "请先发布评估，并至少采纳一个问题或示例，然后再启动运行。",
-    "addCasesFirst": "请先添加问题或示例。至少需要一个已采纳的问题或输入，才能估算或启动 AI 投票。",
+    "addCasesFirst": "请先添加问题或示例。至少需要一个已采纳的问题或输入，才能估算或启动 AI 评分。",
     "addCases": "添加问题或示例",
     "judgesHint": "从 OpenRouter 或你已关联的服务商中最多选择三个独立模型。参赛模型不可选。",
     "reuse": "复用之前运行的模型回答",
@@ -440,13 +440,13 @@
     "judgedComparisons": "评审的比较",
     "estimateNote": "根据现有模型价格做出的保守估算。准备此估算不会使用任何模型推理；实际记录的费用会随运行显示。",
     "overCap": "预估费用超出你的支出上限。运行可能在完成所有回答和比较之前停止。",
-    "queued": "AI 投票已加入队列。进度和记录的判定将显示在下方。",
-    "start": "开始 AI 投票",
-    "startNote": "启动运行会使用已配置的推理预算。判定结果与人工投票分开记录。",
+    "queued": "AI 评分已加入队列。进度和记录的判定将显示在下方。",
+    "start": "开始 AI 评分",
+    "startNote": "启动运行会使用已配置的推理预算。判定结果与人工评分分开记录。",
     "waitForEstimate": "请等待当前费用估算完成后再启动此运行。"
   },
   "runs": {
-    "title": "AI 投票运行",
+    "title": "AI 评分运行",
     "testSetVersion": "测试集版本",
     "criteriaVersion": "标准版本",
     "judges": "AI 评审",
@@ -486,7 +486,7 @@
     "hideDecisions": "隐藏判定",
     "viewDecisions": "查看判定",
     "cancel": "取消运行",
-    "emptyTitle": "暂无 AI 投票运行",
+    "emptyTitle": "暂无 AI 评分运行",
     "emptyDescription": "已完成的运行会显示评审、标准、判定和记录的费用。",
     "cancelRequested": "已请求取消。请查看运行状态了解结果。"
   },
@@ -612,7 +612,7 @@
     "recommended": "推荐",
     "notAvailable": "暂不可用",
     "unavailable": {
-      "media": "投票者目前还不能查看图片或收听音频，因此此任务由脚本评分。",
+      "media": "投票者目前还不能查看图片或收听音频，因此此任务由规则评分。",
       "noScorer": "此任务目前还没有自动评分。"
     },
     "question_answer": {

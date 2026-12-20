@@ -251,7 +251,7 @@ describe("Studio", () => {
     const details = screen.getByRole("region", { name: "Details" });
     expect(about.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(details).getByText("How AIs are compared")).toBeVisible();
-    expect(within(details).getByText("Human voting")).toBeVisible();
+    expect(within(details).getByText("Human grading")).toBeVisible();
   });
   it("requires current setup edits to be saved before publishing or switching sections", async () => {
     auth.isAuthenticated = true;
@@ -483,7 +483,7 @@ it("asks one thing per step and opens the step a save problem is in", async () =
   await goToStep(user, 3);
   await user.type(await screen.findByRole("combobox", { name: "Add a model" }), "test/alpha{Enter}");
   await goToStep(user, 5);
-  expect(screen.getByText("Human voting · 1 AI")).toBeVisible();
+  expect(screen.getByText("Human grading · 1 AI")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Save draft" }));
   expect(await screen.findByText(/Add a second participant/)).toBeVisible();
   expect(current()).toHaveAccessibleName(/^Step 3 of 5/);
@@ -506,7 +506,7 @@ it("lets the task lead: its languages, judging method, inputs and source", async
   expect(method()).toHaveAttribute("value", "human");
   // A method the person picks stays when the task changes, while the task can use it.
   await goToStep(user, 2);
-  await user.click(screen.getByText("AI voting"));
+  await user.click(screen.getByText("AI grading"));
   await goToStep(user, 1);
   await user.selectOptions(task, "summarization");
   expect(method()).toHaveAttribute("value", "ai");
@@ -516,7 +516,7 @@ it("lets the task lead: its languages, judging method, inputs and source", async
   expect(screen.queryByLabelText("Into")).toBeNull();
   expect(method()).toHaveAttribute("value", "script");
   await goToStep(user, 2);
-  expect(screen.getByRole("radio", { name: /Human voting/ })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: /Human grading/ })).toBeDisabled();
   expect(screen.getAllByText("Not available yet")).toHaveLength(2);
   expect(screen.getByText("Recommended")).toBeVisible();
   expect(screen.getByRole("button", { name: /^Step 4 of 5.*Pages$/ })).toBeVisible();
@@ -540,13 +540,13 @@ it("keeps exactly one evaluation tile selected with pointer and keyboard input",
   const group = within(screen.getByRole("radiogroup", { name: "Evaluation methods" }));
   const selected = () => group.getByRole("radio", { checked: true });
   expect(selected()).toHaveAttribute("value", "human");
-  await user.click(group.getByText("AI voting"));
+  await user.click(group.getByText("AI grading"));
   expect(selected()).toHaveAttribute("value", "ai");
-  await user.click(group.getByText("AI voting"));
+  await user.click(group.getByText("AI grading"));
   expect(selected()).toHaveAttribute("value", "ai");
   await user.keyboard("{ArrowRight}");
   expect(selected()).toHaveAttribute("value", "script");
-  await user.click(group.getByText("Human voting"));
+  await user.click(group.getByText("Human grading"));
   expect(selected()).toHaveAttribute("value", "human");
 });
 
@@ -654,7 +654,7 @@ it("plans a file upload and saves the questions and participants together", asyn
   expect(plan.getByText("40")).toBeVisible();
   await user.clear(plan.getByLabelText("Reviewers"));
   await user.type(plan.getByLabelText("Reviewers"), "4");
-  expect(plan.getByText(/10 battles and 0.3 hours per reviewer/)).toBeVisible();
+  expect(plan.getByText(/10 comparisons and 0.3 hours per reviewer/)).toBeVisible();
   await user.type(plan.getByLabelText("Hours available per reviewer"), "0.2");
   expect(plan.getByText(/more review time needed/i)).toBeVisible();
   expect(create).not.toHaveBeenCalled();
@@ -755,9 +755,9 @@ it("lets a creator add a task or return to the previous evaluation task", async 
   expect(screen.getByText(/Save this evaluation to reuse/)).toBeVisible();
   // A name that looks like an existing task's offers that task.
   await user.clear(name);
-  await user.type(name, "Questions");
+  await user.type(name, "Knowledge");
   expect(screen.getByText("Similar tasks already exist:")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Use “Questions & answers”" }));
+  await user.click(screen.getByRole("button", { name: "Use “Buddhist Knowledge”" }));
   expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");
   await user.click(screen.getByRole("button", { name: /New task/ }));
   await user.click(screen.getByRole("button", { name: "Choose existing" }));

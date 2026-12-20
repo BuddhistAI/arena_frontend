@@ -8,12 +8,13 @@
     "scoring": "How scoring works",
     "evaluationGuide": "Choose a method and prepare data",
     "platform": "Contributing in Studio",
-    "challenges": "Challenges",
+    "challenges": "Rule-based evaluations",
     "submitting": "Submitting",
     "scorers": "Scorers",
-    "creatingAChallenge": "Creating a challenge",
-    "arena": "Arena",
-    "api": "API"
+    "creatingAChallenge": "Creating a rule-based evaluation",
+    "arena": "Human grading",
+    "api": "API",
+    "terminology": "Terminology"
   },
   "scorers": {
     "loading": "Loading the scorers…",

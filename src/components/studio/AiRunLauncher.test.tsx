@@ -42,7 +42,7 @@ describe("paid AI run controls", () => {
     const create = vi.spyOn(contributionsApi, "createRun");
     show({ ...evaluation, question_count: 0, dataset_case_count: 0 });
     expect(await screen.findByRole("link", { name: "Add questions or examples" })).toHaveAttribute("href", `/studio?evaluation=${evaluation.id}&action=contribute`);
-    expect(screen.queryByRole("button", { name: "Start AI voting" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start AI grading" })).not.toBeInTheDocument();
     expect(estimates).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
     expect(contributionsApi.availableModels).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe("paid AI run controls", () => {
       .mockImplementationOnce(() => new Promise(resolve => { resolveCurrent = resolve; }));
     const create = vi.spyOn(contributionsApi, "createRun").mockResolvedValue({ id: "new-run", evaluation_id: evaluation.id, status: "queued", budget_usd: 2, created_at: "2026-12-15T00:00:00Z" });
     show();
-    const start = screen.getByRole("button", { name: "Start AI voting" });
+    const start = screen.getByRole("button", { name: "Start AI grading" });
     expect(start).toBeDisabled();
     await waitFor(() => expect(estimates).toHaveBeenCalledOnce(), { timeout: 2500 });
     await user.clear(screen.getByLabelText("Maximum spend (USD)"));
@@ -86,7 +86,7 @@ describe("paid AI run controls", () => {
     expect(screen.getByLabelText("Maximum comparisons")).toHaveValue(400);
     expect(screen.getByLabelText("Maximum comparisons")).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: /Cover every question and model/ })).toBeChecked();
-    const start = screen.getByRole("button", { name: "Start AI voting" });
+    const start = screen.getByRole("button", { name: "Start AI grading" });
     await waitFor(() => expect(start).toBeEnabled(), { timeout: 2500 });
     await user.click(start);
     await screen.findByText(/Connection interrupted/);
@@ -108,7 +108,7 @@ it("offers independent priced voters and estimates using the selected judge", as
   vi.mocked(contributionsApi.availableModels).mockResolvedValue({models});
   const estimates = vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue(estimate);
   show({...evaluation, judge_model_ids:[]});
-  const picker = await screen.findByRole("combobox", {name:"Judge models for AI voting"});
+  const picker = await screen.findByRole("combobox", {name:"Judge models for AI grading"});
   await user.click(picker);
   expect(screen.getAllByRole("option")).toHaveLength(1);
   await user.keyboard("new-voter{Enter}");
