@@ -755,7 +755,7 @@ it("lets a creator add a task or return to the previous evaluation task", async 
   expect(screen.getByText(/Save this evaluation to reuse/)).toBeVisible();
   // A name that looks like an existing task's offers that task.
   await user.clear(name);
-  await user.type(name, "Questions");
+  await user.type(name, "Knowledge");
   expect(screen.getByText("Similar tasks already exist:")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Use “Buddhist Knowledge”" }));
   expect(screen.getByRole("combobox", { name: "Task" })).toHaveValue("question_answer");

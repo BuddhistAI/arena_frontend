@@ -179,12 +179,14 @@ describe("Find AI", () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
-    expect(screen.queryByRole("group", { name: "Tasks" })).not.toBeInTheDocument();
+    const primary = screen.getByRole("group", { name: "Task" });
+    expect(within(primary).getAllByRole("button").map(button => button.textContent?.trim())).toEqual(["Buddhist Knowledge", "Buddhist Translation"]);
     const task = screen.getByRole("combobox", { name: "Task" });
     expect(task).toHaveValue("");
-    await user.selectOptions(task, "translation");
+    await user.click(within(primary).getByRole("button", { name: "Buddhist Translation" }));
+    expect(task).toHaveValue("translation");
     await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ task: "translation" }), expect.any(AbortSignal), false));
-    expect(await screen.findByText(/^Showing \d+ rankings? for Translation$/)).toBeVisible();
+    expect(await screen.findByText(/^Showing \d+ rankings? for Buddhist Translation$/)).toBeVisible();
     await user.selectOptions(task, "");
     expect(screen.getByTestId("location")).not.toHaveTextContent("task=");
   });
