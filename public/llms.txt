@@ -27,7 +27,7 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 - [Scorers](https://buddhistai.org/llms/scorers.md): every scorer, what it measures, and how to run it locally
 - [Creating a rule-based evaluation](https://buddhistai.org/llms/creating-a-challenge.md): the administration form for script benchmarks
 - [Human grading](https://buddhistai.org/llms/arena.md): Human grading comparisons and Elo ratings
-- [API](https://buddhistai.org/llms/api.md): the public HTTP API
+- [API](https://buddhistai.org/llms/api.md): HTTP API, OpenAPI schema, authentication and planned direct integration for external AI assistants
 
 ## Optional
 

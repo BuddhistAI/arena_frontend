@@ -145,7 +145,7 @@ If a person gives you this page and their files, work in this order:
 3. **Convert their files** into the format above. One row per item. Keep the texts exactly as written. Put the source text in `input` and the human answer in `reference`. Put provenance (source, translator, license) in `metadata`. Never write a reference yourself and never invent items: if an item has no human answer, leave the `reference` out or ask the person.
 4. **Check the file** with the script below. Fix every problem it lists.
 5. **Draft the Studio settings**: name, task, languages, instructions for participants, and for AI grading the judging criteria.
-6. **Tell the person** how to upload it: sign in, open [Studio](/studio?action=create), choose the method, add the participants, and upload the file under **Questions** or **Examples**. An AI assistant cannot sign in for them.
+6. **Create the evaluation when authorized.** Use an available authenticated Studio workflow or the documented HTTP API. Otherwise give the person the prepared file and settings, and explain how to open [Studio](/studio?action=create), add participants, and upload it under **Questions** or **Examples**. Check the actual response or saved evaluation before reporting success. Review cost, data rights and visibility with the user before starting paid inference or publishing private material. See [API and external AI assistants](/docs#api) for the current authentication and planned integration.
 
 A check script for voting files (Python 3, no packages needed). It reads JSONL, JSON and CSV, and lists every problem it finds. Run `python3 check.py items.jsonl`, and add `--reference` if every item needs a reference:
 

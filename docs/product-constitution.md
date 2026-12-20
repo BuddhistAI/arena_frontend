@@ -14,19 +14,20 @@ AI is increasingly used to access Buddhist knowledge, translate Buddhist literat
 
 | Persona | Who they are | Estimated share of website users |
 |---|---|---:|
-| Buddhist project professionals and power users | Translators, researchers, educators, developers and serious independent users using AI intensively for work, study or personal projects | 65% |
+| Buddhist project professionals and power users | Translators, researchers, educators, developers and serious independent users using AI intensively for work, study or personal projects | 55% |
 | Buddhist public | Practitioners, students and interested readers seeking reliable Buddhist knowledge and translations, including people motivated to read reports or share examples of problems | 20% |
 | Buddhist AI evaluators | Monastic and lay scholars, researchers, invited monastery and institution reviewers, and the paid BuddhistAI evaluation team | 15% |
+| AI-assisted evaluation organizers | People who ask an AI assistant such as Claude or ChatGPT to prepare their dataset, configure an evaluation, and run it through BuddhistAI on their behalf | 10% |
 | **Total** | | **100%** |
 
-These are initial estimates for active website users, based on discussions with the product lead and the existing monastery partnerships and paid evaluation team. They are not measured demographics. Social media audiences may include many more casual public users; track reach and website behavior separately. Assign people to their primary reason for using the website to avoid double counting.
+These are initial estimates for active website users, based on discussions with the product lead and the existing monastery partnerships and paid evaluation team. They are not measured demographics. Social media audiences may include many more casual public users; track reach and website behavior separately. Assign people to their primary way of using the service to avoid double counting. The fourth persona is justified because its interface is primarily an external AI assistant and its user journey requires a programmatic integration. Include connected-agent usage in analytics when available.
 
 ### Primary jobs
 
 | Primary job | Personas | Frequency (hypothesis) | Importance |
 |---|---|---|---|
 | Find the best AI for a Buddhist task | All | When choosing or changing an AI or setup | Critical |
-| Evaluate and improve AI for Buddhist tasks | Evaluators, professionals, interested public | For each new model, workflow, or problematic example; scheduled work for assigned evaluators | Critical |
+| Evaluate and improve AI for Buddhist tasks | Evaluators, professionals, AI-assisted organizers, interested public | For each new model, workflow, or problematic example; scheduled work for assigned evaluators | Critical |
 | Discover and share effective AI workflows | Professionals, evaluators, engaged public | During ongoing projects | High |
 
 ### Current journeys, pains and joys
@@ -34,7 +35,7 @@ These are initial estimates for active website users, based on discussions with 
 | Job | Current journey | Pains | Joys |
 |---|---|---|---|
 | Find | Ask colleagues, try AIs, search or follow recommendations | Too many choices; unreliable recommendations; uncertainty about Buddhist authenticity | Confidence backed by relevant evidence |
-| Evaluate and improve | Compare outputs manually; gather examples from conversations and social media; organize expert reviews | Hard to preserve evidence, coordinate reviewers, reproduce failures and measure agreement | Discovering weaknesses and helping improve AI for others |
+| Evaluate and improve | Compare outputs manually; gather examples from conversations and social media; organize expert reviews | Hard to preserve evidence, coordinate reviewers, reproduce failures and measure agreement; manual setup and moving data between assistants and the website interrupt the workflow | Discovering weaknesses and helping improve AI for others |
 | Discover and share workflows | Experiment with prompts, skills and tools; exchange tips | Repeated work, fragmented resources, difficult reproduction | Learning from peers and saving time |
 
 ### Evidence
@@ -55,7 +56,20 @@ Always put **Buddhist Knowledge** and **Buddhist Translation** first. Other proj
 
 ### User experience
 
-Make findings understandable to readers without technical expertise, enable specialists to create rigorous evaluations, and show the evidence and limits behind recommendations. A person who sees a bad AI answer should have a simple route to contribute it. Social content should lead people who want more detail back to relevant examples, evaluations or workflows on BuddhistAI.org.
+Make findings understandable to readers without technical expertise, enable specialists to create rigorous evaluations, and show the evidence and limits behind recommendations. A person who sees a bad AI answer should have a simple route to contribute it. An AI-assisted organizer should be able to complete an evaluation from their preferred assistant, including supplying their dataset and requesting an evaluation, without needing to understand every Studio form. Social content should lead people who want more detail back to relevant examples, evaluations or workflows on BuddhistAI.org.
+
+### AI-assisted evaluation creation
+
+The fourth persona works primarily in another AI assistant. Their desired journey is to give Claude, ChatGPT or another assistant a dataset and an instruction such as “Create a Tibetan–English translation evaluation and compare these models.” The assistant can interpret the goal, ask for genuinely missing details, prepare the inputs and references, select a suitable grading method, show the evaluation plan and estimated costs, create it, and return a link and results.
+
+Product requirements:
+
+- Publish canonical, machine-readable Docs, OpenAPI, examples, schemas and validation messages. Explain task IDs, language pairs, model and skill identifiers, benchmark versions, criteria, grading methods and file formats.
+- Offer an authenticated integration suitable for external AI assistants, for example an MCP server or documented API and reusable assistant instructions. Use scoped, revocable authorization, without asking people to expose passwords or paste reusable secrets into chat.
+- Support discovering available tasks, benchmarks, models, skills and grading methods, validating and uploading test cases, creating drafts, configuring participants and criteria, estimating workloads and costs, publishing or starting an evaluation, polling progress, retrieving results and returning stable URLs.
+- Respect the user’s permissions and dataset visibility. Show the evaluated configuration, expected costs and publication/access settings before starting paid inference or making private material public. Record provenance and permissions. Make retries safe and give actionable errors.
+- Support both browser-based completion using the existing Studio and the future direct assistant integration. Current Docs and OpenAPI help agents prepare a valid evaluation; seamless authenticated external-agent execution and MCP are product requirements, not features claimed to exist today.
+- Measure the share of evaluations created with AI assistance, successful end-to-end creation rate, setup time, failed validation attempts, and proportion with complete methodology and provenance. Define baselines before setting performance targets.
 
 ### Community outreach and continuous improvement
 
