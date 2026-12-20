@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFile, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
@@ -47,16 +47,45 @@ export function buildLlmsFiles(siteUrl: string, serverUrl: string): Record<strin
   return files;
 }
 
+// The deployed app runs vite preview. Serve the built public docs as UTF-8,
+// including when the browser would otherwise download Markdown as a binary file.
+const exportPaths = new Map([
+  ["/llms.txt", "llms.txt"],
+  ["/llms-full.txt", "llms-full.txt"],
+  ...docSections.map(({ id }): [string, string] => [`/llms/${id}.md`, `llms/${id}.md`]),
+]);
+
+export function docsExport(url: string, accept = "") {
+  const file = exportPaths.get(url.split("?")[0]);
+  if (!file) return;
+  const markdown = file.endsWith(".md") && !accept.includes("text/html");
+  return { file, contentType: `${markdown ? "text/markdown" : "text/plain"}; charset=utf-8` };
+}
+
 export default function llmsDocs({ siteUrl, serverUrl }: { siteUrl: string; serverUrl: string }): Plugin {
   return {
     name: "buddhistai-llms-docs",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const path = (req.url ?? "").split("?")[0].replace(/^\//, "");
-        const body = buildLlmsFiles(siteUrl, serverUrl)[path];
-        if (body === undefined) return next();
-        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
-        res.end(body);
+        const doc = docsExport(req.url ?? "", req.headers.accept);
+        if (!doc || doc.file === "llms.txt") return next();
+        res.setHeader("Vary", "Accept");
+        res.setHeader("Content-Type", doc.contentType);
+        res.end(buildLlmsFiles(siteUrl, serverUrl)[doc.file]);
+      });
+    },
+    configurePreviewServer(server) {
+      const out = resolve(server.config.root, server.config.build.outDir);
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        const doc = docsExport(req.url ?? "", req.headers.accept);
+        if (!doc) return next();
+        readFile(resolve(out, doc.file), (err, bytes) => {
+          if (err) return next(err);
+          res.setHeader("Vary", "Accept");
+          res.setHeader("Content-Type", doc.contentType);
+          res.end(req.method === "HEAD" ? undefined : bytes);
+        });
       });
     },
     generateBundle() {

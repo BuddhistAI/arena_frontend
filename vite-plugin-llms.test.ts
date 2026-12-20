@@ -1,11 +1,26 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildLlmsFiles } from "./vite-plugin-llms";
+import { buildLlmsFiles, docsExport } from "./vite-plugin-llms";
 import { docSections } from "./src/content/docs/sections";
 
 const files = buildLlmsFiles("https://buddhistai.org", "https://api.buddhistai.org");
 
 describe("docs for AI assistants", () => {
+  it("serves only the known guide exports with explicit UTF-8 media types", () => {
+    expect(docsExport("/llms-full.txt")?.contentType).toBe("text/plain; charset=utf-8");
+    expect(docsExport("/llms.txt")?.contentType).toBe("text/plain; charset=utf-8");
+    expect(docsExport("/llms/scoring.md?lang=en", "text/html,*/*")).toEqual({
+      file: "llms/scoring.md", contentType: "text/plain; charset=utf-8",
+    });
+    for (const { id } of docSections)
+      expect(docsExport(`/llms/${id}.md`)?.contentType).toBe("text/markdown; charset=utf-8");
+    expect(docsExport("/llms/../index.html")).toBeUndefined();
+    expect(docsExport("/llms/examples/translation-voting.csv")).toBeUndefined();
+    expect(docsExport("/docs")).toBeUndefined();
+    expect(files["llms-full.txt"]).toContain("བཀྲ་ཤིས་");
+    expect(files["llms-full.txt"]).toContain("Bradley–Terry");
+  });
+
   it("publishes one Markdown file per Docs section, and all of them in llms-full.txt", () => {
     for (const { id } of docSections) {
       expect(files[`llms/${id}.md`]).toMatch(/^# \S/);
