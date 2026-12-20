@@ -55,7 +55,7 @@ const visit = (search: string) => {
 };
 const search = () => screen.getByTestId("search").textContent;
 const path = () => screen.getByTestId("path").textContent;
-const NOTICE = { name: "You have an unfinished Comparison in another evaluation" };
+const NOTICE = { name: "You have an unfinished question in another evaluation" };
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
@@ -82,7 +82,7 @@ it("never shows another challenge's open battle, and says where it is", async ()
 
 it("goes to the open battle in its own challenge", async () => {
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Go to that Comparison" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Go to that question" }));
   expect(await screen.findByText(QUESTION)).toBeVisible();
   expect(screen.getByRole("heading", { name: "Abhidharma" })).toBeVisible();
   expect(screen.queryByRole("region", NOTICE)).not.toBeInTheDocument();
@@ -91,7 +91,7 @@ it("goes to the open battle in its own challenge", async () => {
 
 it("frees the message box, worded for segmentation, once that battle is skipped", async () => {
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Skip that Comparison" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Skip that question" }));
   expect(await screen.findByPlaceholderText("Type or paste a text to segment...")).toBeEnabled();
   expect(battlesApi.skip).toHaveBeenCalledWith("abhi-battle", undefined);
   expect(screen.getByText("Segmentation · Tibetan")).toBeVisible();

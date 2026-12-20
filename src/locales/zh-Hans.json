@@ -361,7 +361,7 @@
     "emptyText": "请输入要翻译的文本。",
     "emptyText_question_answer": "请输入问题。",
     "emptyText_segmentation": "请输入要分段的文本。",
-    "tooLong": "文本过长：每场比较最多 {{max}} 个字符。",
+    "tooLong": "文本过长：最多 {{max}} 个字符。",
     "enterHint": "按 Enter 开始比较，Shift+Enter 换行",
     "waitForTranslations": "两个模型正在翻译。请先投票，再输入下一段文本。",
     "waitForTranslations_question_answer": "两个模型正在回答。请先投票，再提出下一个问题。",
@@ -375,8 +375,8 @@
     "generating": "正在生成两份翻译...",
     "generating_question_answer": "正在生成两份回答...",
     "generating_segmentation": "正在生成两份分段结果...",
-    "loadingBattle": "正在加载比较...",
-    "failed": "此比较未能生成，不计入你的每日上限。",
+    "loadingBattle": "正在加载...",
+    "failed": "这次 AI 未能生成回答，不计入你的每日上限。",
     "tryAgain": "重试",
     "modelA": "模型 A",
     "modelB": "模型 B",
@@ -401,10 +401,10 @@
     "voteHint": "先选择，再提交。按键：1–4 选择，Enter 提交，Esc 清除。",
     "revealTitle": "感谢投票。这两个模型是：",
     "youVoted": "你的投票：{{vote}}",
-    "nextHint": "在下方输入下一段文本，开始新的比较。",
-    "nextHint_question_answer": "在下方提出下一个问题，开始新的比较。",
-    "nextHint_segmentation": "在下方粘贴下一段文本，开始新的比较。",
-    "battlesLeft": "今天还剩 {{remaining}}/{{limit}} 场比较",
+    "nextHint": "在下方输入下一段文本。",
+    "nextHint_question_answer": "在下方提出下一个问题。",
+    "nextHint_segmentation": "在下方粘贴下一段文本。",
+    "battlesLeft": "今天还剩 {{remaining}}/{{limit}} 次",
     "dailyLimitReached": "已达每日上限，{{time}} 后重置。",
     "resetsIn": {
       "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
@@ -421,7 +421,7 @@
     },
     "assignedToYou": "已分配给你",
     "openToEveryone": "对所有人开放",
-    "presetHint": "此评估使用预设问题。点击“下一个问题”即可获取一个问题及两个匿名回答。",
+    "presetHint": "问题由此评估提供。点击“下一个问题”获取下一题。",
     "nextQuestion": "下一个问题",
     "questionNumber": "问题 {{number}}",
     "cards": {
@@ -433,11 +433,11 @@
       "all": "所有竞技场"
     },
     "elsewhere": {
-      "title": "你在另一个评估中有未完成的比较",
+      "title": "你在另一个评估中有未完成的问题",
       "body": "它在“{{name}}”中。请先为它投票或跳过，再在此开始新的比较。",
       "bodyUnnamed": "请先为它投票或跳过，再在此开始新的比较。",
-      "go": "前往该比较",
-      "skip": "跳过该比较"
+      "go": "前往该问题",
+      "skip": "跳过该问题"
     },
     "skip": "跳过",
     "skipping": "正在跳过...",
@@ -471,7 +471,7 @@
       "elsewhere_other": "{{language}}版本上还有 {{count}} 条备注",
       "editedAfter": "在投票或跳过后编辑过",
       "before": "编辑前：",
-      "lateHint": "此比较已结束，因此该备注将被标记为事后编辑。",
+      "lateHint": "你已经投票或跳过，因此该备注将被标记为事后编辑。",
       "finishFirst": "请先保存或取消正在编写的备注，再继续。"
     },
     "battlePage": {

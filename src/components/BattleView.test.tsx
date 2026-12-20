@@ -119,7 +119,7 @@ it("keeps pending null outputs distinct from completed empty answers and disable
 
 it("keeps genuinely failed battles on the retry path without showing votable empty responses", async () => {
   page({ ...ready, status: "failed", output_a: null, output_b: null });
-  expect(await screen.findByRole("alert")).toHaveTextContent(/could not be generated/);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't produce answers/);
   expect(screen.getByRole("button", { name: /Try again/ })).toBeEnabled();
   expect(screen.queryByText("No visible answer")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Both are poor/ })).not.toBeInTheDocument();

@@ -31,7 +31,7 @@
     "skill": "Skill",
     "setup": "Setup",
     "public": "Public",
-    "assignedReviewers": "Assigned reviewers",
+    "assignedReviewers": "Assigned evaluators",
     "teamResults": "Team results",
     "submissionDetails": "Submission details"
   },
@@ -264,7 +264,7 @@
     "preparing": "Preparing evaluation",
     "signInToVote": "Sign in to vote",
     "signInToContribute": "Sign in to contribute",
-    "assignedOnly": "Assigned reviewers only",
+    "assignedOnly": "Assigned evaluators only",
     "compareAndVote": "Compare & vote",
     "submitOutputs": "Submit outputs",
     "setUp": "Set up evaluation",

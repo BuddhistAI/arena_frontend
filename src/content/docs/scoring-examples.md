@@ -28,7 +28,7 @@ For a new task, write down one success and one plausible failure. Use a [scorer]
 
 > Check the conclusion against the passage. Then check whether the reason follows from it. Accept another reading if the student can support it from the text. Prefer the clearer explanation only when both are sound.
 
-If one answer gives a good reason and the other invents a quotation, prefer the supported answer. Choose **Tie** for equally good answers and **Both bad** if neither meets the requirement. Tell the organizer about ambiguous questions. If a question asks how many precepts there are, whose vows does it mean?
+If one answer gives a good reason and the other invents a quotation, prefer the supported answer. Choose **Tie** for equally good answers and **Both are poor** if neither meets the requirement. Tell the organizer about ambiguous questions. If a question asks how many precepts there are, whose vows does it mean?
 
 That second evaluation ranks fresh answers. To check the reasoning behind the original choices, you would need to collect the choice and explanation together.
 

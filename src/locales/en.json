@@ -361,7 +361,7 @@
     "emptyText": "Enter a text to translate.",
     "emptyText_question_answer": "Enter a question.",
     "emptyText_segmentation": "Enter a text to segment.",
-    "tooLong": "The text is too long: a Comparison takes at most {{max}} characters.",
+    "tooLong": "The text is too long: the limit is {{max}} characters.",
     "enterHint": "Enter to compare, Shift+Enter for a new line",
     "waitForTranslations": "Both models are translating. Vote on them before your next text.",
     "waitForTranslations_question_answer": "Both models are answering. Vote on them before your next question.",
@@ -375,8 +375,8 @@
     "generating": "Generating both translations...",
     "generating_question_answer": "Generating both answers...",
     "generating_segmentation": "Generating both segmentations...",
-    "loadingBattle": "Loading the Comparison...",
-    "failed": "This comparison could not be generated. It does not count toward your daily limit.",
+    "loadingBattle": "Loading…",
+    "failed": "The AIs couldn't produce answers this time. This doesn't count toward your daily limit.",
     "tryAgain": "Try again",
     "modelA": "Model A",
     "modelB": "Model B",
@@ -401,10 +401,10 @@
     "voteHint": "Choose an answer, then submit it. Keys: 1–4 to choose, Enter to submit, Esc to clear.",
     "revealTitle": "Thanks for voting. The models were:",
     "youVoted": "Your vote: {{vote}}",
-    "nextHint": "Type your next text below to start another Comparison.",
-    "nextHint_question_answer": "Ask your next question below to start another Comparison.",
-    "nextHint_segmentation": "Paste your next text below to start another Comparison.",
-    "battlesLeft": "{{remaining}} of {{limit}} comparisons left today",
+    "nextHint": "Type your next text below.",
+    "nextHint_question_answer": "Ask your next question below.",
+    "nextHint_segmentation": "Paste your next text below.",
+    "battlesLeft": "{{remaining}} of {{limit}} left for today",
     "dailyLimitReached": "Daily limit reached. Resets in {{time}}.",
     "resetsIn": {
       "hoursMinutes": "{{hours}}h {{minutes}}m",
@@ -421,7 +421,7 @@
     },
     "assignedToYou": "Assigned to you",
     "openToEveryone": "Open to everyone",
-    "presetHint": "This Evaluation uses preset questions. Press Next question to get one with two anonymous answers.",
+    "presetHint": "The questions come with this evaluation. Press Next question for the next one.",
     "nextQuestion": "Next question",
     "questionNumber": "Question {{number}}",
     "cards": {
@@ -433,11 +433,11 @@
       "all": "All arenas"
     },
     "elsewhere": {
-      "title": "You have an unfinished Comparison in another evaluation",
+      "title": "You have an unfinished question in another evaluation",
       "body": "It is in “{{name}}”. Vote on it or skip it before you start one here.",
       "bodyUnnamed": "Vote on it or skip it before you start one here.",
-      "go": "Go to that Comparison",
-      "skip": "Skip that Comparison"
+      "go": "Go to that question",
+      "skip": "Skip that question"
     },
     "skip": "Skip",
     "skipping": "Skipping...",
@@ -471,7 +471,7 @@
       "elsewhere_other": "{{count}} more notes on the {{language}} version",
       "editedAfter": "Edited after voting or skipping",
       "before": "Before the edit:",
-      "lateHint": "This comparison is finished, so the note will be marked as edited afterwards.",
+      "lateHint": "You've already voted or skipped, so the note will be marked as edited afterwards.",
       "finishFirst": "Save or cancel the note you are writing before you go on."
     },
     "battlePage": {

@@ -361,7 +361,7 @@
     "emptyText": "請輸入要翻譯的文字。",
     "emptyText_question_answer": "請輸入問題。",
     "emptyText_segmentation": "請輸入要分段的文字。",
-    "tooLong": "文字過長：每場比較最多 {{max}} 個字元。",
+    "tooLong": "文字過長：最多 {{max}} 個字元。",
     "enterHint": "按 Enter 開始比較，Shift+Enter 換行",
     "waitForTranslations": "兩個模型正在翻譯。請先投票，再輸入下一段文字。",
     "waitForTranslations_question_answer": "兩個模型正在回答。請先投票，再提出下一個問題。",
@@ -375,8 +375,8 @@
     "generating": "正在產生兩份翻譯...",
     "generating_question_answer": "正在產生兩份回答...",
     "generating_segmentation": "正在產生兩份分段結果...",
-    "loadingBattle": "正在載入比較...",
-    "failed": "此比較未能產生，不計入你的每日上限。",
+    "loadingBattle": "正在載入...",
+    "failed": "這次 AI 未能產生回答，不計入你的每日上限。",
     "tryAgain": "再試一次",
     "modelA": "模型 A",
     "modelB": "模型 B",
@@ -401,10 +401,10 @@
     "voteHint": "先選擇，再提交。按鍵：1–4 選擇，Enter 提交，Esc 清除。",
     "revealTitle": "感謝投票。這兩個模型是：",
     "youVoted": "你的投票：{{vote}}",
-    "nextHint": "在下方輸入下一段文字，開始新的比較。",
-    "nextHint_question_answer": "在下方提出下一個問題，開始新的比較。",
-    "nextHint_segmentation": "在下方貼上下一段文字，開始新的比較。",
-    "battlesLeft": "今天還剩 {{remaining}}/{{limit}} 場比較",
+    "nextHint": "在下方輸入下一段文字。",
+    "nextHint_question_answer": "在下方提出下一個問題。",
+    "nextHint_segmentation": "在下方貼上下一段文字。",
+    "battlesLeft": "今天還剩 {{remaining}}/{{limit}} 次",
     "dailyLimitReached": "已達每日上限，{{time}} 後重設。",
     "resetsIn": {
       "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘",
@@ -421,7 +421,7 @@
     },
     "assignedToYou": "已指派給你",
     "openToEveryone": "對所有人開放",
-    "presetHint": "此評估使用預設問題。點擊「下一個問題」即可取得一個問題及兩個匿名回答。",
+    "presetHint": "問題由此評估提供。點擊「下一個問題」取得下一題。",
     "nextQuestion": "下一個問題",
     "questionNumber": "問題 {{number}}",
     "cards": {
@@ -433,11 +433,11 @@
       "all": "所有競技場"
     },
     "elsewhere": {
-      "title": "你在另一個評估中有未完成的比較",
+      "title": "你在另一個評估中有未完成的問題",
       "body": "它在「{{name}}」中。請先為它投票或跳過，再在此開始新的比較。",
       "bodyUnnamed": "請先為它投票或跳過，再在此開始新的比較。",
-      "go": "前往該比較",
-      "skip": "跳過該比較"
+      "go": "前往該問題",
+      "skip": "跳過該問題"
     },
     "skip": "跳過",
     "skipping": "正在跳過...",
@@ -471,7 +471,7 @@
       "elsewhere_other": "{{language}}版本上還有 {{count}} 則備註",
       "editedAfter": "在投票或跳過後編輯過",
       "before": "編輯前：",
-      "lateHint": "此比較已結束，因此這則備註將被標示為事後編輯。",
+      "lateHint": "你已經投票或跳過，因此這則備註將被標示為事後編輯。",
       "finishFirst": "請先儲存或取消正在撰寫的備註，再繼續。"
     },
     "battlePage": {
