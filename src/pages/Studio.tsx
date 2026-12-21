@@ -54,6 +54,7 @@ import { NextStepPanel } from "../components/studio/NextStepPanel";
 import { EvaluationOverview } from "../components/studio/EvaluationOverview";
 import { nextStep, nextStepLink, nextStepSummary } from "../components/studio/nextStep";
 import { scriptLang } from "../lib/script";
+import CommunityInbox from "../components/studio/CommunityInbox";
 
 function StudioOverview() {
   const { t } = useTranslation();
@@ -77,6 +78,7 @@ function StudioOverview() {
     <>
       <PageHeading
         title={t("studio.title")}
+        description={t("site.studio.subtitle")}
         action={
           <Link to="/studio?action=create" className={formStyles.primary}>
             <Plus className="size-4" aria-hidden />
@@ -225,8 +227,8 @@ function StudioOverview() {
             <FileUp className="size-4" aria-hidden />
             {t("studio.contribute.title")}
           </Link>
-          <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
-          <Link to="/resources?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
+          <Link to="/what-works?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
+          <Link to="/what-works?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
         </div>
       </nav>
     </>
@@ -569,7 +571,7 @@ export default function Studio() {
   const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
-  const administration = action === "funding" || action === "users" || action === "names";
+  const administration = action === "funding" || action === "users" || action === "names" || action === "inbox";
   const scopedAction = Boolean(
     evaluationId || action === "personal" || action === "wallet" || administration || action === "create" || action === "contribute",
   );
@@ -596,13 +598,14 @@ export default function Studio() {
       ) : action === "wallet" || administration ? (
         <><BackToStudio/><PageHeading title={action === "wallet"?t("studio.wallet.title"):t("studio.admin.title")}/>
         {administration && (
-          <nav aria-label={t("studio.admin.sections")} className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
+          <nav aria-label={t("studio.admin.sections")} className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 sm:flex dark:bg-neutral-800">
             <Link to="/studio?action=users" aria-current={action === "users" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.users")}</Link>
             <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.funding")}</Link>
             <Link to="/studio?action=names" aria-current={action === "names" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.names")}</Link>
+            <Link to="/studio?action=inbox" aria-current={action === "inbox" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("site.account.inbox")}</Link>
           </nav>
         )}
-        {action === "users" ? <UserAdmin/> : action === "names" ? <TermNamesAdmin/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
+        {action === "users" ? <UserAdmin/> : action === "names" ? <TermNamesAdmin/> : action === "inbox" ? <CommunityInbox/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}

@@ -71,10 +71,12 @@ function show(route = "/resources") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  // Workflows and guides are listed under What works; Resources keeps the rest.
+  const mode = route.startsWith("/what-works") ? "whatWorks" : "all";
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
-        <Resources />
+        <Resources mode={mode} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -141,7 +143,7 @@ describe("resource administration", () => {
       .spyOn(contributionsApi, "editResource")
       .mockResolvedValue(starter);
     const user = userEvent.setup();
-    show();
+    show("/what-works");
     await user.click(
       await screen.findByRole("button", { name: `Edit ${starter.name}` }),
     );

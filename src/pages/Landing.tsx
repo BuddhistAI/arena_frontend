@@ -1,0 +1,232 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { AlertTriangle, ArrowRight, BookOpen, Languages, ScanText, Search, Users } from "lucide-react";
+import { useAuth } from "../auth/use-auth-hook";
+import { useMyAssignments } from "../hooks/useMyAssignments";
+import { usePlatformEvaluationPage } from "../hooks/usePlatform";
+import { useRankedTasks, useSupportSummary } from "../hooks/useCommunity";
+import { PRESETS, presetLink, type PresetId } from "../components/platform/presets";
+import { ui } from "../components/ui/styles";
+
+const PRESET_ICONS: Record<PresetId, typeof BookOpen> = {
+  knowledge: BookOpen,
+  translation: Languages,
+  transcription: ScanText,
+};
+
+const h2 = "font-display text-2xl font-extrabold leading-tight tracking-tight text-neutral-900 sm:text-3xl dark:text-neutral-50";
+const muted = "text-sm leading-6 text-neutral-600 dark:text-neutral-400";
+const link = "font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300";
+
+function AssignmentsLine() {
+  const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const { assignments } = useMyAssignments();
+  if (!isAuthenticated || !assignments.length) return null;
+  return (
+    <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm dark:border-primary-800 dark:bg-primary-950/40">
+      <span>{t("site.home.assigned", { count: assignments.length })}</span>
+      <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
+    </p>
+  );
+}
+
+function HowItHelps() {
+  const { t } = useTranslation();
+  const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
+  const steps = ["step1", "step2", "step3", "step4"];
+  return (
+    <section aria-labelledby="how-title" className={`${ui.card} p-5 sm:p-7`}>
+      <h2 id="how-title" className="text-lg font-semibold">{t("site.home.how.title")}</h2>
+      <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, index) => (
+          <li key={step} className="flex gap-3 rounded-lg bg-neutral-50 p-4 dark:bg-neutral-800/60">
+            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">{index + 1}</span>
+            <span className="text-sm leading-6">{t(`site.home.how.${step}`)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className={`${muted} mt-4`}>{t("site.home.how.note")}</p>
+      {results.isSuccess && results.data.total > 0 && (
+        <p className="mt-2 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <Link to="/evaluations" className={link}>{t("site.tabs.browse")}</Link>
+        <Link to="/studio?action=create" className={link}>{t("site.common.createEvaluation")}</Link>
+        <Link to="/evaluations/help" className={link}>{t("site.tabs.help")}</Link>
+      </div>
+    </section>
+  );
+}
+
+function WorkCards() {
+  const { t } = useTranslation();
+  const ranked = useRankedTasks();
+  const withResults = new Set((ranked.data?.items ?? []).map((item) => item.task));
+  return (
+    <section aria-labelledby="work-title">
+      <h2 id="work-title" className={h2}>{t("site.home.work.title")}</h2>
+      <ul className="mt-5 grid gap-4 md:grid-cols-3">
+        {PRESETS.map((preset) => {
+          const Icon = PRESET_ICONS[preset.id];
+          const empty = ranked.isSuccess && !preset.tasks.some((task) => withResults.has(task));
+          return (
+            <li key={preset.id} className={`${ui.card} relative flex flex-col p-5 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
+              <Icon className="size-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+              <h3 className="mt-3 text-lg font-semibold">
+                <Link to={presetLink(preset)} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
+                  {t(preset.label)}
+                </Link>
+              </h3>
+              <p className={`${muted} mt-1`}>{t(preset.hint)}</p>
+              {empty && (
+                <p className="relative z-10 mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+                  {t("site.home.work.noResult")}{" "}
+                  <Link to="/what-works" className={link}>{t("site.home.work.seeShared")}</Link>
+                </p>
+              )}
+              <ArrowRight className="mt-auto ml-auto size-4 pt-0 text-primary-600 dark:text-primary-300" aria-hidden="true" />
+            </li>
+          );
+        })}
+      </ul>
+      <Link to="/find" className={`${ui.quiet} -ml-3 mt-3`}>{t("site.home.work.more")}</Link>
+    </section>
+  );
+}
+
+function SupportSection() {
+  const { t } = useTranslation();
+  const support = useSupportSummary();
+  // With card gifts off (no payment page), the offer form is the way to give.
+  const gifts = !support.isSuccess || Boolean(support.data.donation_url);
+  const give = (fund?: string) => (gifts ? `/support${fund ? `?fund=${fund}` : ""}#give` : "/support?contribute=1");
+  const organizations = support.data?.partners.map((partner) => partner.name) ?? [];
+  const donors = support.data?.supporters?.map((supporter) => supporter.name) ?? [];
+  const cards = [
+    { to: give("testing"), title: "site.home.support.testing", text: "site.home.support.testingText" },
+    { to: give("graders"), title: "site.home.support.graders", text: "site.home.support.gradersText" },
+    { to: "/partners", title: "site.home.support.partner", text: "site.home.support.partnerText" },
+  ];
+  return (
+    <section id="support" aria-labelledby="support-title" className="scroll-mt-6 rounded-2xl bg-saffron-50 p-5 sm:p-8 dark:bg-saffron-950/30">
+      <h2 id="support-title" className={h2}>{t("site.home.support.title")}</h2>
+      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
+      <p className="mt-2 max-w-3xl text-base leading-7">{t("site.home.support.named")}</p>
+      <Link to={give()} className={`${ui.primary} mt-5`}>{t("site.home.support.button")}</Link>
+      <ul className="mt-6 grid gap-4 md:grid-cols-3">
+        {cards.map((card) => (
+          <li key={card.title} className={`${ui.card} relative p-5 hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
+            <h3 className="font-semibold">
+              <Link to={card.to} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">{t(card.title)}</Link>
+            </h3>
+            <p className={`${muted} mt-1`}>{t(card.text)}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <Link to="/about" className={link}>{t("site.home.support.howItWorks")}</Link>
+        <Link to="/support#budget" className={link}>{t("site.home.support.budget")}</Link>
+      </div>
+      {support.isSuccess && (organizations.length > 0 || donors.length > 0) && (
+        <div className="mt-7 border-t border-saffron-200 pt-5 dark:border-saffron-900">
+          <h3 className="font-semibold">{t("site.home.supporters.title")}</h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {[["site.home.supporters.organizations", organizations], ["site.home.supporters.donors", donors]].map(([title, names]) =>
+              (names as string[]).length > 0 && (
+                <div key={title as string}>
+                  <h4 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{t(title as string)}</h4>
+                  <ul className="mt-1 flex flex-wrap gap-2">
+                    {(names as string[]).map((name) => <li key={name} className={ui.pill}>{name}</li>)}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function LinkList({ title, items }: { title: string; items: { to: string; label: string; text: string }[] }) {
+  const { t } = useTranslation();
+  return (
+    <section aria-label={t(title)}>
+      <h2 className="text-lg font-semibold">{t(title)}</h2>
+      <ul className="mt-3 divide-y divide-neutral-200 dark:divide-neutral-800">
+        {items.map((item) => (
+          <li key={item.label} className="py-3">
+            <Link to={item.to} className={link}>{t(item.label)}</Link>
+            <p className={muted}>{t(item.text)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Home: what BuddhistAI is, the two doors, the three kinds of work, how to
+ *  help. Nothing here is invented and it shows no score. */
+export default function Landing() {
+  const { t } = useTranslation();
+  return (
+    <div className="page-frame mx-auto w-full max-w-6xl space-y-12 px-4 pt-6 pb-4 text-neutral-900 sm:px-6 lg:px-8 lg:pt-10 dark:text-neutral-100">
+      <div>
+        <AssignmentsLine />
+        <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          {t("site.home.title")}{" "}
+          <span className="block text-primary-700 dark:text-primary-300">{t("site.home.titleAccent")}</span>
+        </h1>
+        <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">{t("site.home.intro")}</p>
+        <p className="mt-3 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">
+          <strong className="text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</strong>{" "}
+          {t("site.home.goal")}
+        </p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <section aria-labelledby="door-find" className={`${ui.card} flex flex-col p-6`}>
+            <Search className="size-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+            <h2 id="door-find" className="mt-3 text-xl font-semibold">{t("site.home.doors.find")}</h2>
+            <p className={`${muted} mt-2`}>{t("site.home.doors.findText")}</p>
+            <Link to="/find" className={`${ui.primary} mt-5 self-start`}>
+              {t("site.home.doors.findLink")}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </section>
+          <section aria-labelledby="door-improve" className={`${ui.card} flex flex-col p-6`}>
+            <Users className="size-6 text-saffron-600 dark:text-saffron-300" aria-hidden="true" />
+            <h2 id="door-improve" className="mt-3 text-xl font-semibold">{t("site.home.doors.improve")}</h2>
+            <p className={`${muted} mt-2`}>{t("site.home.doors.improveText")}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link to="/evaluate" className={ui.secondary}>{t("site.home.doors.takePart")}</Link>
+              <a href="#support" className={ui.secondary}>{t("site.home.doors.support")}</a>
+            </div>
+          </section>
+        </div>
+      </div>
+      <HowItHelps />
+      <WorkCards />
+      <SupportSection />
+      <div className="grid gap-8 md:grid-cols-2">
+        <LinkList title="site.home.learn.title" items={[
+          { to: "/what-works", label: "site.menu.whatWorks", text: "site.home.learn.whatWorks" },
+          { to: "/what-works?suggest=1&kind=workflow", label: "site.common.shareHow", text: "site.home.learn.share" },
+          { to: "/benchmarks", label: "site.menu.benchmarks", text: "site.home.learn.benchmarks" },
+        ]} />
+        <LinkList title="site.home.contribute.title" items={[
+          { to: "/evaluations", label: "site.tabs.browse", text: "site.home.contribute.browse" },
+          { to: "/evaluate", label: "site.tabs.grade", text: "site.home.contribute.grade" },
+          { to: "/studio?action=create", label: "site.common.createEvaluation", text: "site.home.contribute.create" },
+          { to: "/evaluations/help", label: "site.tabs.help", text: "site.home.contribute.help" },
+          { to: "/about#examiners", label: "site.common.scholars", text: "site.home.contribute.scholars" },
+        ]} />
+      </div>
+      <section className="flex flex-col items-start gap-4 rounded-2xl border border-saffron-300 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-saffron-800">
+        <p className="flex items-center gap-3 text-base font-medium">
+          <AlertTriangle className="size-5 shrink-0 text-saffron-600 dark:text-saffron-300" aria-hidden="true" />
+          {t("site.home.reportStrip")}
+        </p>
+        <Link to="/report" className={ui.secondary}>{t("site.header.report")}</Link>
+      </section>
+    </div>
+  );
+}

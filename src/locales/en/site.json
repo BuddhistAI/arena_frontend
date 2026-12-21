@@ -1,0 +1,495 @@
+{
+  "menu": {
+    "home": "Home",
+    "find": "Find AI",
+    "evaluations": "Evaluations",
+    "benchmarks": "Benchmarks",
+    "whatWorks": "What works"
+  },
+  "header": {
+    "mainMenu": "Main menu",
+    "menu": "Menu",
+    "report": "Report an AI mistake"
+  },
+  "account": {
+    "myEvaluations": "My evaluations (Studio)",
+    "myAssignments": "My assignments",
+    "assignmentCount_one": "{{count}} evaluation is assigned to you",
+    "assignmentCount_other": "{{count}} evaluations are assigned to you",
+    "inbox": "Community inbox",
+    "inboxCount_one": "{{count}} new item",
+    "inboxCount_other": "{{count}} new items"
+  },
+  "tabs": {
+    "label": "Evaluations",
+    "browse": "Browse evaluations",
+    "grade": "Grade responses",
+    "create": "Create and manage",
+    "help": "Get help with an evaluation"
+  },
+  "footer": {
+    "label": "More about BuddhistAI",
+    "tagline": "BuddhistAI is free and open. It belongs to everyone who takes part.",
+    "about": "About",
+    "partners": "Partners",
+    "support": "Support",
+    "docs": "Docs",
+    "resources": "Resources",
+    "github": "GitHub",
+    "discussions": "Community discussions",
+    "translationNotice": "Parts of this translation were made with AI and are not checked by a native reader yet.",
+    "translationLink": "Tell us about a mistake."
+  },
+  "common": {
+    "createEvaluation": "Create an evaluation",
+    "shareHow": "Share how you use AI",
+    "scholars": "For monasteries and scholars: how grading works",
+    "projectsTools": "Projects, tools, skills and datasets",
+    "sending": "Sending…",
+    "copied": "Copied"
+  },
+  "presets": {
+    "knowledge": "Buddhist Knowledge",
+    "knowledgeHint": "Understand teachings and texts.",
+    "translation": "Buddhist Translation",
+    "translationHint": "Translate Buddhist material.",
+    "transcription": "Transcription",
+    "transcriptionHint": "Scanned pages and recorded teachings."
+  },
+  "home": {
+    "title": "Find the best AI for Buddhist work.",
+    "titleAccent": "Improve AI for everyone.",
+    "intro": "Many people now ask everyday AI tools, such as ChatGPT and Google Gemini, about Buddhism. But AI can misunderstand the Dharma, invent information or mistranslate Buddhist teachings.",
+    "introStrong": "BuddhistAI brings Buddhist communities together to evaluate AI and share what works.",
+    "goal": "Our goal is authentic, reliable and relevant Buddhist information for everyone who uses AI.",
+    "assigned_one": "{{count}} evaluation is assigned to you.",
+    "assigned_other": "{{count}} evaluations are assigned to you.",
+    "doors": {
+      "find": "Find the best AI",
+      "findText": "Compare AI tools and learn useful methods for your work, language and budget.",
+      "findLink": "Explore AI for Buddhist work",
+      "improve": "Improve AI for everyone",
+      "improveText": "Help people who use everyday AI get accurate Buddhist information.",
+      "takePart": "Take part in an evaluation",
+      "support": "Support the mission"
+    },
+    "how": {
+      "title": "How an evaluation helps",
+      "step1": "Someone asks an AI about Buddhism.",
+      "step2": "Two or more AI tools answer.",
+      "step3": "Invited graders, the public, an AI judge or a computer program judge the answers by clear criteria. Each result says who judged.",
+      "step4": "The result is evidence. It helps people choose, and it shows AI makers where to improve.",
+      "note": "Example only. Improving everyday AI is the goal. We cannot promise that AI makers change their answers.",
+      "count_one": "{{count}} evaluation has results today.",
+      "count_other": "{{count}} evaluations have results today."
+    },
+    "work": {
+      "title": "Find AI for your Buddhist work",
+      "noResult": "No result yet.",
+      "seeShared": "See what people share.",
+      "more": "More tasks"
+    },
+    "support": {
+      "title": "Help make authentic Dharma available to everyone who uses AI",
+      "text": "Running AI models costs money, and so does the time of qualified people who grade answers. Support from individuals and foundations pays for both. The results of public evaluations are free for everyone to read. Work to correct the mistakes of everyday AI is starting. We test again and publish what we find.",
+      "named": "Individuals, foundations and organizations can choose to be named. You can also give without being named.",
+      "button": "Support the project",
+      "testing": "Fund AI testing",
+      "testingText": "The cost of running AI models on real Buddhist questions and texts.",
+      "graders": "Fund human graders",
+      "gradersText": "The time of Buddhist scholars and qualified graders.",
+      "partner": "Become a partner",
+      "partnerText": "Share exam papers, expertise, resources or a grant as an institution.",
+      "howItWorks": "How this works, and what is planned",
+      "budget": "See the reported budget"
+    },
+    "supporters": {
+      "title": "Our supporters",
+      "organizations": "Organizations",
+      "donors": "Donors"
+    },
+    "learn": {
+      "title": "Learn from the community",
+      "whatWorks": "Methods that people share for Buddhist work with AI.",
+      "share": "Write a post about your own method.",
+      "benchmarks": "Test material that can be used again."
+    },
+    "contribute": {
+      "title": "Contribute to better AI",
+      "browse": "See every evaluation and its results.",
+      "grade": "Judge AI answers in your language and tradition.",
+      "create": "Test AI tools on your own material.",
+      "help": "Describe your goal and get a proposed plan.",
+      "scholars": "How monasteries and scholars can judge AI answers."
+    },
+    "reportStrip": "Did an AI give a misleading answer or translation?"
+  },
+  "find": {
+    "title": "Find AI for your work",
+    "subtitle": "Choose by your task, your language and the evidence. Not by a general ranking of AI models.",
+    "need": "What do you need AI to do?",
+    "moreTasks": "More tasks",
+    "chooseTask": "Choose a task",
+    "notHere": "My task is not here",
+    "notHereTitle": "Your task is not in the list yet",
+    "notHereText": "No evaluation has results for it yet. You can see what people share, report an AI mistake, create an evaluation or ask for help.",
+    "transcriptionKind": "Kind of transcription",
+    "both": "Both",
+    "scanned": "Scanned pages (text recognition)",
+    "recorded": "Recorded teachings (speech to text)",
+    "filtersLabel": "Languages and filters",
+    "languageMaterial": "Language of the material",
+    "languageResult": "Language of the result",
+    "languageAnswers": "Language of the answers",
+    "from": "From",
+    "to": "To",
+    "language": "Language",
+    "search": "Search evaluations",
+    "matters": "What matters most?",
+    "topPerformance": "Top performance",
+    "bestValue": "Best value",
+    "topHint": "The AI with the best result in each evaluation.",
+    "valueHint": "When at least two AI tools are close to the top (within 50 rating points, each with at least 10 graded answers and 10 priced answers), the one of them with the lowest cost for one answer.",
+    "costNote": "Cost is in US dollars. It is the provider's price for one answer through paid access (API). One answer means one question, page or recording of this test; your own material can be longer. It is not the price of a monthly plan, and you do not pay it to BuddhistAI.",
+    "noValueOnPage": "No evaluation in this selection has a Best value yet. The cards show Top performance and say why.",
+    "evidence": "Evidence for your work",
+    "count_one": "{{count}} evaluation",
+    "count_other": "{{count}} evaluations",
+    "allTasks": "All tasks",
+    "showAllTasks": "Show all tasks",
+    "fromTo": "{{from}} to {{to}}",
+    "collecting_one": "{{count}} evaluation for {{selection}} is still collecting results. There is no result yet.",
+    "collecting_other": "{{count}} evaluations for {{selection}} are still collecting results. There is no result yet.",
+    "gradeThese": "Grade responses for these evaluations",
+    "exploreThese": "Explore these evaluations",
+    "noFilterMatch": "No result with these filters for {{selection}}.",
+    "showAllLanguages": "Show all languages",
+    "clearFilters": "Clear filters",
+    "noEvaluation": "No evaluation yet for {{selection}}.",
+    "seeWhatWorks": "See what works",
+    "foundMistake": "Found an AI mistake?",
+    "learnOthers": "Learn from other people's work",
+    "exploreEvaluations": "Explore evaluations",
+    "endLinks": "More ways forward",
+    "card": {
+      "context": "Context",
+      "judgedInvited": "Judged by people. Grading is by invited graders.",
+      "judgedOpen": "Judged by people. Grading is open to everyone.",
+      "judgedAi": "Judged by an AI judge",
+      "judgedScript": "Judged by a computer program (rule-based)",
+      "date": "{{date}}",
+      "noDate": "Date not recorded",
+      "items_one": "{{count, number}} item",
+      "items_other": "{{count, number}} items",
+      "withSkill": "With the skill: {{name}} (a set of instructions given to the AI)",
+      "cost": "{{cost}} for one answer",
+      "higherBetter": "{{metric}}, higher is better",
+      "lowerBetter": "{{metric}}, lower is better",
+      "alsoValue": "Also the Best value",
+      "noValueCost": "Best value: not available yet. The costs of this evaluation are not confirmed.",
+      "noValueScript": "Best value: not available. Cost is not recorded for rule-based evaluations.",
+      "noValueRule": "Best value: not available yet. It needs at least two AI tools close to the top, each with enough graded answers that have a recorded price."
+    },
+    "note": {
+      "title": "How to read these results",
+      "text": "Each result comes from one evaluation. It shows what was tested: the task, the language and the questions. It does not show how an AI works on another language, tradition or kind of text. Top performance means the best of the AI tools in this test. Its answers can still be wrong. Each result says who judged it. Invited graders are chosen by the creator of the evaluation; BuddhistAI does not check their qualifications yet. Open public votes show what readers prefer, not what is correct. The creator can change who may grade, so one result can include both kinds of votes. An AI judge is fast, and it can be wrong. A computer program only compares an answer with a correct answer. The name on a card is the name of an AI model, not of an app; an app can use this model or another one, with other settings, so answers in your app can differ. AI does not replace Buddhist teachers.",
+      "howToRead": "How to read a ranking",
+      "readAll": "Read the whole note",
+      "different": "Need a different answer?"
+    }
+  },
+  "studio": {
+    "subtitle": "Create and manage your evaluations."
+  },
+  "benchmarks": {
+    "title": "Benchmarks",
+    "intro": "A benchmark is test material that can be used again. This page lists the test sets that exist for Buddhist work, and the exam papers we hold. Each entry says if you may reuse it.",
+    "createOwn": "Create an evaluation with your own material",
+    "sharePapers": "Share exam papers",
+    "oldBookmark": "Looking for the grading page?"
+  },
+  "resources": {
+    "movedToWhatWorks": "Workflows and guides are now under What works"
+  },
+  "whatWorks": {
+    "title": "What works",
+    "intro": "Learn how other people use AI for Buddhist work: their setup, their steps, their results and what they learned.",
+    "disclosure": "Shared by a community member. BuddhistAI has not tested this method. The team checks that a post is clear and safe to share, not that its results are right.",
+    "disclosureShort": "Shared by a community member. BuddhistAI has not tested this method.",
+    "allPosts": "All posts",
+    "search": "Search posts",
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} posts",
+    "task": "Task",
+    "checked": "The team checks each post before it is listed.",
+    "signIn": "Sign in to share how you use AI",
+    "prepare": "Prepare a post with your AI",
+    "step1": "Copy the prompt.",
+    "step2": "Give it to your AI assistant and answer its questions.",
+    "step3": "Paste each part into the form.",
+    "promptLabel": "The prompt",
+    "copyPrompt": "Copy the prompt",
+    "prompt": "Help me write a post for the BuddhistAI page \"What works\". The post describes how I use AI for one Buddhist task. Ask me short questions, one at a time, until you know enough. Then write one labelled part for each field of the form, inside these limits:\n\nName: a short title.\nDescription: what the method does and for whom (up to 3,000 characters).\nTask: the task in a few words, for example translation, Buddhist knowledge, text recognition or speech to text.\nLanguages: the language of the material and the language of the result.\nAI models: the models I used (up to 20).\nSteps: the steps in order (1 to 20 steps, each up to 3,000 characters).\nLinks: links to my files or pages, if I want to share them.\nPrompt: the prompt I give the AI (optional).\nNotes: how I checked the result, the results, and the limits (up to 3,000 characters).\n\nRules: never invent results or numbers; write only what I tell you. Never include passwords, secret keys or private material. Use plain, simple English.",
+    "noPost": "No post yet for \"{{search}}\".",
+    "noPostTask": "No post yet for {{task}}.",
+    "showAll": "Show all posts",
+    "testYourself": "Test a method yourself"
+  },
+  "report": {
+    "intro": "Tell us what happened and why it matters. You do not need an account. You can write in any language.",
+    "whatHappens": "A person from the team reads each report. A check by a qualified grader is planned.",
+    "task": "What did you ask the AI to do?",
+    "other": "Other",
+    "aiName": "Which AI gave the answer? (optional)",
+    "aiNameHint": "For example: ChatGPT, free plan, December 2026",
+    "language": "Language (optional)",
+    "languageHint": "For a translation: from which language, to which language",
+    "question": "Your question, or the passage you gave",
+    "answer": "The answer of the AI",
+    "problem": "What seems wrong, and why?",
+    "source": "Source or context (optional)",
+    "link": "Link to the conversation (optional)",
+    "email": "Your email (optional)",
+    "emailHint": "Only the BuddhistAI team sees your email. We use it only to ask you about this report.",
+    "consent": "I may share this text. It has no private or restricted material, for example personal letters, personal data, teachings that need permission, or texts that I may not copy.",
+    "privacy": "We do not publish your report or your email. After a check, the team may use your question or passage, without your name, in a public evaluation.",
+    "signedIn": "You are signed in. The report is linked to your account.",
+    "send": "Send report",
+    "notSent": "Your report was not sent. Your text is still here. Try again.",
+    "tooMany": "Too many reports were sent. Try again later.",
+    "thanks": "Thank you. Your report is saved.",
+    "reference": "Reference: {{reference}}. Keep this reference if you write to us about this report.",
+    "after": "The BuddhistAI team reads each report. We cannot answer every report.",
+    "delete": "To have your report deleted, give this reference in Community discussions (a public forum on GitHub; it needs a GitHub account). Do not post private details there.",
+    "another": "Report another mistake"
+  },
+  "help": {
+    "intro": "Describe your goal and your material. You get a proposed plan to review. Nothing runs before you start it.",
+    "rules": "The plan follows simple rules. It uses your choices for task, material, correct answers and graders. A person reads your goal only if you ask the team.",
+    "pays": {
+      "title": "Who pays",
+      "text": "This website never charges a card. In Studio, the creator of an evaluation chooses how the AI answers are paid: the free credits of the account, your own provider keys, or a sponsorship that the BuddhistAI team can grant. Studio shows a cost estimate before a run starts, shows your free credits, and stops a run at the budget you set. With your own provider key, the AI company charges you. Voting and grading by people cost nothing. AI grading uses AI models, so it adds to the cost.",
+      "words": "Studio is the part of this site where you create and run evaluations. A provider key is the paid access code that an AI company gives to its customers."
+    },
+    "goal": "What do you want to find out?",
+    "task": "Task",
+    "inputLanguage": "Language of the material",
+    "outputLanguage": "Language of the answers",
+    "chooseLanguage": "Choose a language",
+    "material": "Your material",
+    "materialKind": {
+      "own": "My own material",
+      "benchmark": "A benchmark from the Benchmarks page",
+      "none": "I have no material yet"
+    },
+    "describe": "Describe it",
+    "describeHint": "What it is, how many items, and your rights to use it.",
+    "answers": "Do you have correct answers for your material?",
+    "hasAnswers": {
+      "yes": "Yes",
+      "some": "For some",
+      "no": "No"
+    },
+    "graders": "Who can judge the answers?",
+    "gradersChoice": {
+      "own": "I have qualified people",
+      "need_help": "I need help to find graders",
+      "unsure": "I am not sure"
+    },
+    "limit": "The most you agree to spend, in US dollars (optional)",
+    "requirements": "Other requirements (optional)",
+    "privacy": "Only the BuddhistAI team reads your request, and only if you send it. Your request is not published. Do not paste private or restricted material here. An evaluation is different: the plan says who can read your material.",
+    "seePlan": "See the proposed plan",
+    "approach": {
+      "script": "Rule-based grading",
+      "none": "No grading is possible yet",
+      "human_own": "Human grading by your graders",
+      "ai_reference": "AI grading, with your correct answers as the reference",
+      "human_open": "Human grading by open voting, as a start"
+    },
+    "reason": {
+      "scriptRecognition": "A computer program compares each AI output with your correct text. In the app, graders cannot see page images or hear recordings yet.",
+      "needText": "This task needs correct text. First prepare correct text for a sample of your pages or recordings. Then come back, or ask the team.",
+      "scriptCorrection": "A computer program compares each AI output with your corrected text.",
+      "humanOwn": "Several answers can be right. People who know the tradition and the language judge them side by side, without seeing which AI wrote which answer. Your graders do not see your correct answers. You can add an AI grading run with them later.",
+      "aiReference": "An AI judge compares each answer with your correct answer. It is fast, and it can be wrong. Add human grading later for results people can trust more.",
+      "humanOpen": "Without correct answers and without your own graders, the public can vote. This shows what readers prefer. It does not show what is correct. Signed-in people can read your questions and the AI answers when voting opens."
+    },
+    "note": {
+      "forSome": "This approach needs a correct answer for every item. Use only the items that have one. With AI grading you can also choose \"Blind comparison\" in Studio, so that no item needs one.",
+      "ruleBased": "If a program can check your answers (for example letter choices or an outline), ask the team about rule-based grading.",
+      "noGraderService": "BuddhistAI has no service to find graders for you yet. The team can advise."
+    },
+    "read": {
+      "title": "Who can read your material",
+      "humanOwn": {
+        "label": "Human grading by your graders (Studio: \"Assigned reviewers only\")",
+        "questions": "Your questions and the AI answers: you, your graders and the BuddhistAI team.",
+        "answers": "Your correct answers: graders do not see them while they grade. After an AI grading run that used them, the same people can read them."
+      },
+      "humanOpen": {
+        "label": "Human grading by open voting",
+        "questions": "Your questions and the AI answers: anyone who is signed in, and anyone can make an account. Visitors who are not signed in see up to 3 sample items.",
+        "answers": "Your correct answers: not used."
+      },
+      "aiTeam": {
+        "label": "AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")",
+        "questions": "Your questions and the AI answers: you, the people you invite and the BuddhistAI team.",
+        "answers": "Your correct answers: the same people, after a run that used them."
+      },
+      "aiOpen": {
+        "label": "AI grading, if you change it to open participation in Studio",
+        "questions": "Your questions and the AI answers: anyone who is signed in; visitors see up to 3 sample items.",
+        "answers": "Your correct answers: anyone who is signed in, after a run that used them."
+      },
+      "script": {
+        "label": "Rule-based grading (Studio's starting setting, open participation)",
+        "questions": "Your inputs (questions, pages or recordings): anyone can download them, also without an account, and anyone signed in can take part. With \"Assigned reviewers only\", only the people you invite can.",
+        "answers": "Your correct answers: never published."
+      },
+      "always": "The name of the evaluation and its results are public after you publish. After publishing, the task, the languages, the grading, the AI tools and the instructions cannot change."
+    },
+    "first": {
+      "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). Studio and Docs, \"Data format\", show the format.",
+      "ownScript": "Prepare two files with the same ids: your inputs and the correct text. For pages or recordings, also a ZIP of the files. Docs, \"Data format for rule-based grading\", shows the format.",
+      "benchmark": "Check that the entry says you may reuse it. Get the file from the place that the entry links to. Load it in Studio like your own material. There is no direct button for this yet.",
+      "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The Benchmarks page shows what other people use."
+    },
+    "plan": {
+      "title": "Proposed plan",
+      "approach": "Grading",
+      "kinds": "Human grading: people judge the answers. AI grading: an AI judge follows written criteria. Rule-based grading: a computer program compares each answer with a correct answer.",
+      "firstStep": "First step",
+      "nextSteps": "Next steps",
+      "steps": "Choose at least two AI tools to compare (name them in \"Other requirements\" if you ask the team). Check the cost estimate. Publish the evaluation (see \"Who can read your material\"). Invite graders or start the run. Read the results in Studio and under Browse evaluations.",
+      "costTitle": "Cost",
+      "cost": "What makes the cost: the number of items, times the number of AI tools, plus AI grading if you use it.",
+      "limit": "Your limit: {{amount}}. In Studio, set it as \"Maximum spend for this run\" when you start a run. A run stops there.",
+      "assistant": "You can give this plan and Docs, \"Steps for an AI assistant\" (/llms.txt), to your own AI assistant. It can prepare and check your files.",
+      "yours": "What stays your decision",
+      "decisions": "The material, the criteria, the AI tools to compare, who can read your material, who may grade, when to publish, and the spending. Do not use questions from an exam that is still in use."
+    },
+    "actions": {
+      "account": "Continue in Studio and Ask the BuddhistAI team need an account. Your answers are kept while you sign in.",
+      "studio": "Continue in Studio (where you create and run evaluations)",
+      "studioNote": "Studio receives the task, the languages, the grading approach and who may take part. Copy your plan to keep the rest.",
+      "copy": "Copy the plan",
+      "ask": "Ask the BuddhistAI team to help",
+      "change": "Change my answers"
+    },
+    "copy": {
+      "heading": "My evaluation plan (BuddhistAI, Get help with an evaluation)"
+    },
+    "notSent": "Your request was not sent. Your answers are still here. Try again.",
+    "tooMany": "You sent 5 requests today. Try again tomorrow.",
+    "sent": {
+      "title": "Your request is sent. Reference: {{reference}}",
+      "next": "What happens next:",
+      "step1": "A person from the team reads your request.",
+      "step2": "They write to the email of your account ({{email}}).",
+      "step3": "You agree on the plan and the cost together. The team can advise, check the format of your file and grant a sponsorship for the AI costs.",
+      "step4": "You create and publish the evaluation in your own Studio account, with their help, so it stays yours. Nothing runs before you start it.",
+      "step5": "The results appear in your Studio and under Browse evaluations.",
+      "wait": "We do not promise a waiting time. You see the status under \"Your requests\" at the end of this page.",
+      "another": "Start a new request"
+    },
+    "mine": {
+      "title": "Your requests",
+      "none": "You have no request yet.",
+      "note": "Note from the team:",
+      "evaluation": "Open the evaluation",
+      "withdraw": "Withdraw request"
+    },
+    "status": {
+      "new": "New",
+      "in_contact": "In contact",
+      "plan_agreed": "Plan agreed",
+      "closed": "Closed"
+    }
+  },
+  "give": {
+    "title": "Give",
+    "purpose": "What would you like your gift to support?",
+    "general": "Where support is most needed",
+    "testing": "AI testing",
+    "testingHint": "The cost of running AI models.",
+    "graders": "Human graders",
+    "gradersHint": "The time of Buddhist scholars and qualified graders.",
+    "wish": "This is your wish, not a promise. It is saved with your gift and the BuddhistAI team sees it.",
+    "recognition": "Recognition",
+    "anonymous": "Do not show my name in public",
+    "named": "Show my name, or the name of my organization, as a supporter",
+    "nameToShow": "Name to show",
+    "nameCheck": "We check the name before we show it. We never show the amount. Names appear on Home and on this page.",
+    "email": "Your email (optional)",
+    "emailHint": "Only the BuddhistAI team sees it. Without an email we cannot write to you about this gift.",
+    "payment": "You pay on a page of Stripe, a payment company. The page belongs to WeBuddhist and shows the name WeBuddhist. WeBuddhist does the day-to-day work of BuddhistAI and receives the payment in Canadian dollars. You type the amount there. WeBuddhist and Stripe see your payment details. BuddhistAI does not see your card.",
+    "partner": "WeBuddhist, our executing partner",
+    "continue": "Continue",
+    "saved": "Your wish is saved. Reference: {{reference}}. Keep it. The BuddhistAI team uses this reference to match your payment with your wish.",
+    "openPayment": "Open the payment page",
+    "afterPay": "After you pay, you can close that page. The receipt, if you get one, comes from Stripe and WeBuddhist. The BuddhistAI team confirms gifts by hand and does not write to you unless there is a question. Your name is shown on Home and on this page only after that check. We do not promise a waiting time.",
+    "changeName": "To change or remove your name later, give your reference in Community discussions (a public forum on GitHub; it needs a GitHub account). Do not post private details there.",
+    "other": "For a monthly offer for the cost of running AI models, use \"Offer inference support\" on this page. It needs an account. For a grant, a bank transfer or support as an institution, see Partners.",
+    "notSaved": "Your choice was not saved. Try again.",
+    "tooMany": "Too many gifts were started. Try again later.",
+    "budgetNote": "Inference means running AI models. This budget shows only the account that pays for running AI models. Card gifts are not shown here yet."
+  },
+  "partners": {
+    "fundEyebrow": "Fund the work",
+    "fundTitle": "Fund the work as an institution",
+    "fundBody": "A foundation or an institution can fund the cost of running AI models and the time of qualified graders, by a grant or a bank transfer. Write to us, and we agree the purpose, the reporting and how you are credited."
+  },
+  "inbox": {
+    "intro": "Mistake reports, help requests and card gifts. Newest first. The server sends no email: check this page.",
+    "reports": "Mistake reports",
+    "helpRequests": "Help requests",
+    "gifts": "Gifts",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new",
+    "empty": "Nothing here yet.",
+    "status": "Status",
+    "reportStatus": {
+      "new": "New",
+      "read": "Read",
+      "kept": "Kept for an evaluation",
+      "not_usable": "Not usable"
+    },
+    "giftStatus": {
+      "started": "Started",
+      "received": "Payment received",
+      "not_received": "Not received"
+    },
+    "reportTask": {
+      "knowledge": "Buddhist Knowledge",
+      "translation": "Buddhist Translation",
+      "transcription": "Transcription",
+      "other": "Other"
+    },
+    "purpose": {
+      "general": "Where support is most needed",
+      "testing": "AI testing",
+      "graders": "Human graders"
+    },
+    "delete": "Delete",
+    "confirmDelete": "Delete report {{reference}}? This cannot be undone.",
+    "uiLanguage": "Site language",
+    "account": "Account",
+    "answers": "Answers",
+    "plan": "Plan",
+    "withdrawn": "Withdrawn by the person",
+    "note": "Note that the person sees (up to 500 characters)",
+    "evaluation": "Evaluation id (optional)",
+    "saved": "Saved.",
+    "showOld": "Show old gifts (still \"Started\" after 30 days)",
+    "showName": "Wants the name shown",
+    "yes": "Yes",
+    "no": "No",
+    "amount": "Amount received, in Canadian dollars",
+    "correctName": "Name to show (you may correct it)",
+    "approve": "Approve the name",
+    "unapprove": "Stop showing the name",
+    "removeName": "Remove the name",
+    "nameShown": "The name is shown on Home and on Support."
+  }
+}

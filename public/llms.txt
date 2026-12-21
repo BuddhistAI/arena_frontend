@@ -1,6 +1,6 @@
 # BuddhistAI
 
-> BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist tasks, especially Buddhist Knowledge and Buddhist Translation, alongside project tasks such as OCR, transcription and TOC extraction. Anyone can create an evaluation, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
+> BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist work, especially Buddhist Knowledge and Buddhist Translation, alongside project tasks such as OCR, transcription and TOC extraction. Anyone can create an evaluation, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
 
 When planning an evaluation, use the current Studio instructions. The proposed scoring update is for testing only. Do not offer it as an available setting.
 
@@ -21,7 +21,7 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 
 - [Terminology](https://buddhistai.org/llms/terminology.md): tasks, evaluations, grading methods, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
 
-- [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes, qualified evaluators and planned weekly findings and videos
+- [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes (form at https://buddhistai.org/report), getting help to plan an evaluation (https://buddhistai.org/evaluations/help), qualified evaluators and planned weekly findings and videos
 - [Overview](https://buddhistai.org/llms/overview.md): what the site offers and how to read results
 - [Contributing in Studio](https://buddhistai.org/llms/platform.md): creating, publishing and running an evaluation in Studio
 - [Rule-based evaluations](https://buddhistai.org/llms/challenges.md): script-scored benchmarks, their inputs and downloads

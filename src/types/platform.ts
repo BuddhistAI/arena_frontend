@@ -193,7 +193,8 @@ export interface EvaluationFilters {
   input_language?: string;
   output_language?: string;
   tags?: string[];
-  task?: string;
+  /** One task, or several (Transcription is ocr and transcription). */
+  task?: string | string[];
   method?: EvaluationMethod;
   mine?: boolean;
   /** Only evaluations the signed-in person has voted in. */

@@ -303,6 +303,10 @@ export interface FundingSummary {
     note?: string;
   };
   funding_url: string | null;
+  /** The card payment page; absent from older servers, null when card gifts are off. */
+  donation_url?: string | null;
+  /** Donors whose gift is confirmed and whose name is approved; names only. */
+  supporters?: { name: string }[];
 }
 
 export interface BudgetUpdate {

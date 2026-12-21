@@ -18,4 +18,5 @@ Disallow: /
 
 User-agent: *
 Disallow: /leaderboards?*
+Disallow: /evaluations?*
 Disallow: /api/

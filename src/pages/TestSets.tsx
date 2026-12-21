@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import {
   Badge,
@@ -407,13 +407,21 @@ export default function TestSets() {
   const { t } = useTranslation();
   return (
     <div className="page-frame mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
-      <SmartLink to="/resources" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">
-        <ArrowLeft className="size-4" aria-hidden />
-        {t("testSets.back")}
-      </SmartLink>
-      <header className="flex flex-col gap-3 pb-8 pt-2">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">{t("testSets.title")}</h1>
-        <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("testSets.intro")}</p>
+      <header className="flex flex-col gap-3 pb-6 pt-2">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.benchmarks.title")}</h1>
+        <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("site.benchmarks.intro")}</p>
+        <div className="flex flex-wrap gap-2">
+          <SmartLink to="/studio?action=create" className={formStyles.primary}>{t("site.benchmarks.createOwn")}</SmartLink>
+          <SmartLink to="/evaluations/help" className={formStyles.secondary}>{t("site.tabs.help")}</SmartLink>
+          <SmartLink to="/partners" className={formStyles.secondary}>{t("site.benchmarks.sharePapers")}</SmartLink>
+        </div>
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <SmartLink to="/resources" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.common.projectsTools")}</SmartLink>
+          <span className="text-neutral-600 dark:text-neutral-400">
+            {t("site.benchmarks.oldBookmark")}{" "}
+            <SmartLink to="/evaluate" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.tabs.grade")}</SmartLink>
+          </span>
+        </p>
       </header>
       <div className="sharp-grid grid-cols-2 lg:grid-cols-4">
         <Stat value={TEST_SETS.length} label={t("testSets.stats.sets")} />

@@ -16,7 +16,7 @@ describe("About page", () => {
   it("leads with the mission and links to the two doors", () => {
     page(<About />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Make AIs more reliable for Buddhism/);
-    expect(screen.getAllByRole("link", { name: "Find the best AI" })[0]).toHaveAttribute("href", "/find");
+    expect(screen.getAllByRole("link", { name: "Find AI" })[0]).toHaveAttribute("href", "/find");
     expect(screen.getByRole("link", { name: "For monasteries and scholars" })).toHaveAttribute("href", "#examiners");
   });
 });
@@ -33,7 +33,7 @@ describe("Partners page", () => {
 
 describe("Test sets page", () => {
   it("shows every test set and filters by kind", async () => {
-    page(<TestSets />, "/resources/test-sets");
+    page(<TestSets />, "/benchmarks");
     expect(screen.getByText(`${TEST_SETS.length} test sets`)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Exam papers", pressed: false }));
     const count = TEST_SETS.filter((set) => set.kind === "exam-papers").length;
@@ -41,7 +41,7 @@ describe("Test sets page", () => {
   });
 
   it("lists exam papers by lineage", async () => {
-    page(<TestSets />, "/resources/test-sets");
+    page(<TestSets />, "/benchmarks");
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(12 + 1);
     expect(screen.getByRole("button", { name: `Show all ${EXAM_PAPERS.length} papers` })).toBeInTheDocument();

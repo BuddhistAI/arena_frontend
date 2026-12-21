@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { AlertTriangle, LogOut, Menu, Monitor, Moon, Sun, User, X } from "lucide-react";
+import { useAuth0 } from "../hooks/useAuth0";
+import { useTheme } from "../hooks/useTheme";
+import { useCurrentUser } from "../hooks/useUsers";
+import { useMyAssignments } from "../hooks/useMyAssignments";
+import { useInboxSummary } from "../hooks/useCommunity";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { FooterLink } from "./SiteFooter";
+import { FOOTER_LINKS, MENU, activeMenuItem } from "./navigation";
+
+const THEMES = ["light", "dark", "system"] as const;
+
+function Count({ value, label }: { value: number; label: string }) {
+  if (!value) return null;
+  return (
+    <span className="ml-auto rounded-full bg-primary-600 px-2 py-0.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
+      <span aria-hidden="true">{value}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+function ThemeButton() {
+  const { t } = useTranslation();
+  const { theme, setTheme } = useTheme();
+  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  return (
+    <button type="button" onClick={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length])}
+      className="flex size-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+      aria-label={t("ui.sidebar.themeButton", { theme: t(`settings.${theme}`) })}
+      title={t("ui.sidebar.themeTitle", { theme: t(`settings.${theme}`) })}>
+      <Icon size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
+/** The account items: one list for the account menu and the phone panel. */
+function useAccountItems() {
+  const { t } = useTranslation();
+  const { data: currentUser } = useCurrentUser();
+  const { assignments } = useMyAssignments();
+  const inbox = useInboxSummary();
+  const isAdmin = currentUser?.data?.role === "admin";
+  const items: { to: string; label: string; count?: number; countLabel?: string }[] = [
+    { to: "/profile", label: t("navigation.profile") },
+    { to: "/studio", label: t("site.account.myEvaluations") },
+    { to: "/evaluate", label: t("site.account.myAssignments"), count: assignments.length,
+      countLabel: t("site.account.assignmentCount", { count: assignments.length }) },
+    { to: "/my-submissions", label: t("navigation.mySubmissions") },
+    { to: "/settings", label: t("navigation.settings") },
+  ];
+  const admin: typeof items = isAdmin ? [
+    { to: "/studio?action=users", label: t("sidebar.usersAndAccess") },
+    { to: "/studio?action=funding", label: t("sidebar.fundingAndKeys") },
+    { to: "/studio?action=names", label: t("sidebar.taskAndTagNames") },
+    { to: "/studio?action=inbox", label: t("site.account.inbox"), count: inbox.data?.total ?? 0,
+      countLabel: t("site.account.inboxCount", { count: inbox.data?.total ?? 0 }) },
+  ] : [];
+  return { items, admin };
+}
+
+function AccountLinks({ onChoose, itemClass }: { onChoose: () => void; itemClass: string }) {
+  const { t } = useTranslation();
+  const { logout } = useAuth0();
+  const { items, admin } = useAccountItems();
+  return (
+    <>
+      <ul className="space-y-0.5">
+        {items.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to} onClick={onChoose} className={itemClass}>
+              {item.label}
+              <Count value={item.count ?? 0} label={item.countLabel ?? ""} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {admin.length > 0 && (
+        <>
+          <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+            {t("sidebar.administration")}
+          </p>
+          <ul className="space-y-0.5">
+            {admin.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} onClick={onChoose} className={itemClass}>
+                  {item.label}
+                  <Count value={item.count ?? 0} label={item.countLabel ?? ""} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">
+        <button type="button" className={`${itemClass} w-full`}
+          onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
+          <LogOut size={16} aria-hidden="true" />
+          {t("auth.signOut")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function SignInButton({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
+  const { loginWithRedirect, isLoading } = useAuth0();
+  return (
+    <button type="button" disabled={isLoading}
+      onClick={() => loginWithRedirect({ appState: { returnTo: `${window.location.pathname}${window.location.search}` } })}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60 dark:bg-primary-400 dark:text-neutral-950 dark:hover:bg-primary-300 ${className}`}>
+      <User size={16} aria-hidden="true" />
+      {t("navigation.login")}
+    </button>
+  );
+}
+
+const MENU_ITEM = "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800";
+
+/** The signed-in person's name; it opens the account menu (wide screens). */
+function AccountMenu() {
+  const { t } = useTranslation();
+  const { user: auth0User } = useAuth0();
+  const { data: currentUser } = useCurrentUser();
+  const { assignments } = useMyAssignments();
+  const inbox = useInboxSummary();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const user = currentUser?.data || auth0User;
+  const pending = assignments.length + (inbox.data?.total ?? 0);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); button.current?.focus(); }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <button ref={button} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+        className="flex min-h-11 max-w-48 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800">
+        {currentUser?.data?.photo_url
+          ? <img src={currentUser.data.photo_url} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+          : <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300"><User size={16} aria-hidden="true" /></span>}
+        <span className="truncate">{user?.name || user?.email || t("sidebar.yourAccount")}</span>
+        {pending > 0 && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-primary-600 dark:bg-primary-400" />}
+      </button>
+      {open && (
+        <div id={id} className="absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+          <AccountLinks onChoose={() => setOpen(false)} itemClass={MENU_ITEM} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The phone and tablet menu: everything of the header and the footer. */
+function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus: () => void }) {
+  const { t } = useTranslation();
+  const { pathname, search } = useLocation();
+  const { isAuthenticated } = useAuth0();
+  const panel = useRef<HTMLDivElement>(null);
+  const active = activeMenuItem(pathname, search);
+  useEffect(() => {
+    const focusable = () => Array.from(panel.current?.querySelectorAll<HTMLElement>(
+      'a[href],button:not([disabled]),select,input,[tabindex="0"]',
+    ) || []).filter((element) => element.getClientRects().length > 0);
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key !== "Tab") return;
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); returnFocus(); };
+  }, [onClose, returnFocus]);
+  return (
+    <div className="fixed inset-0 z-50 xl:hidden">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-black/30" onClick={onClose} />
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={t("site.header.menu")}
+        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto overscroll-contain bg-white p-4 shadow-xl dark:bg-neutral-900">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="font-display text-lg font-bold">BuddhistAI</span>
+          <button type="button" onClick={onClose} aria-label={t("common.close")}
+            className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <nav aria-label={t("site.header.mainMenu")}>
+          <ul className="space-y-0.5">
+            {MENU.map((item) => (
+              <li key={item.id}>
+                <Link to={item.path} onClick={onClose} aria-current={active === item.id ? "page" : undefined}
+                  className={`${MENU_ITEM} text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
+                  {t(item.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <Link to="/report" onClick={onClose} aria-current={pathname === "/report" ? "page" : undefined}
+          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-saffron-600 px-4 text-sm font-semibold text-saffron-800 hover:bg-saffron-50 dark:border-saffron-400 dark:text-saffron-200 dark:hover:bg-saffron-950/40">
+          <AlertTriangle size={16} aria-hidden="true" />
+          {t("site.header.report")}
+        </Link>
+        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          <LanguageSwitcher />
+          <ThemeButton />
+        </div>
+        <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          {isAuthenticated
+            ? <AccountLinks onChoose={onClose} itemClass={MENU_ITEM} />
+            : <SignInButton className="w-full" />}
+        </div>
+        <nav aria-label={t("site.footer.label")} className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          <ul className="grid grid-cols-2 gap-0.5">
+            {FOOTER_LINKS.map((link) => (
+              <li key={link.label}><FooterLink link={link} onClick={onClose} className={MENU_ITEM} /></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+/** The header of every page but the embedded ones. */
+export default function TopNav() {
+  const { t } = useTranslation();
+  const { pathname, search } = useLocation();
+  const { isAuthenticated } = useAuth0();
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const active = activeMenuItem(pathname, search);
+  const close = useCallback(() => setOpen(false), []);
+  const refocus = useCallback(() => menuButton.current?.focus(), []);
+  useEffect(() => setOpen(false), [pathname]);
+  return (
+    <header className="shrink-0 border-b border-neutral-200 bg-white/95 dark:border-neutral-800 dark:bg-neutral-950/95">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:px-5">
+        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg pr-2" aria-label={t("ui.sidebar.home")}>
+          <img src="/logo.png" alt="" width="400" height="400" className="size-10 object-contain dark:invert" />
+          <span className="font-display text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-50">BuddhistAI</span>
+        </Link>
+        <nav aria-label={t("site.header.mainMenu")} className="hidden xl:block">
+          <ul className="flex items-center gap-0.5">
+            {MENU.map((item) => (
+              <li key={item.id}>
+                <Link to={item.path} aria-current={active === item.id ? "page" : undefined}
+                  className="flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200">
+                  {t(item.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <Link to="/report" aria-current={pathname === "/report" ? "page" : undefined}
+            className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-saffron-600 px-3 text-sm font-semibold text-saffron-800 hover:bg-saffron-50 aria-[current=page]:bg-saffron-50 xl:inline-flex dark:border-saffron-400 dark:text-saffron-200 dark:hover:bg-saffron-950/40 dark:aria-[current=page]:bg-saffron-950/40">
+            <AlertTriangle size={16} aria-hidden="true" />
+            {t("site.header.report")}
+          </Link>
+          <LanguageSwitcher compact />
+          <div className="hidden items-center gap-1 xl:flex">
+            <ThemeButton />
+            {isAuthenticated ? <AccountMenu /> : <SignInButton />}
+          </div>
+          <button ref={menuButton} type="button" onClick={() => setOpen(true)} aria-expanded={open}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-800 hover:bg-neutral-100 xl:hidden dark:text-neutral-100 dark:hover:bg-neutral-800">
+            <Menu size={20} aria-hidden="true" />
+            {t("site.header.menu")}
+          </button>
+        </div>
+      </div>
+      {open && <MenuPanel onClose={close} returnFocus={refocus} />}
+    </header>
+  );
+}

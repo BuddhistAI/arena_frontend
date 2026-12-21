@@ -106,3 +106,18 @@ The v2026.12.4 boundary revision of the Method replaces prescribed ideal experie
 - 20 December 2026: the product lead expected a specialist website to draw more intensive users; the team had opened social accounts intending to use them for reporting examples and findings. These are existing outreach choices and hypotheses, not constitutional requirements. Benefit remains unmeasured.
 
 Further experiments, prototypes, implemented features, technical decisions and validated results should be added using the entry format and linked to their supporting research and PRs. Do not infer outcome improvements from a passing automated test alone.
+
+## Decisions and experiments
+
+### 20 December 2026 — Top menu and four-door navigation (first-principles mock)
+
+- **Owner:** product lead (NT); built by Claude (AI) in one session.
+- **Idea source:** team. The product lead drew a mock from the User Constitution ("first-principles mock") and asked to reorganize the site to match it. This is a product-lead direction, not a user request.
+- **Status:** prototype, released. Not measured with users.
+- **Related jobs:** J1 (Find AI with Knowledge, Translation and Transcription as presets, the rest under "More tasks"), J2 (Evaluations with Browse, Grade, Create and manage, Get help; Report an AI mistake for every visitor), J3 (What works for shared methods; Benchmarks for reusable test material), and P5 support (Give, the reported budget, supporters).
+- **Product-lead decisions:** keep the colours and the logo; top menu instead of a side menu; About, Partners, Support, Docs and Resources in the footer; keep the language switch, sign-in and every existing feature; "Buddhist work" in headlines; take the payment link from the WeBuddhist donation page; build the backend for reports, help requests and gifts; show cost and Best value only where the billing of a run is confirmed (keeps the decision of commit 4594f93).
+- **Design and review:** [design](designs/2026-12-20-first-principles-navigation.md), reviewed in 5 rounds with EGM reviewers and the persona files P1 to P5.
+- **Competing approaches considered:** keep the side menu and add pages; a separate Leaderboards item (rejected: three menu items for one job); a new address for rankings (rejected: shared links would break, so `/leaderboards` and `/evaluations` show the same page).
+- **Assumptions to test:** a visitor finds the right preset in one step; the reading note before the cards on a phone is read and not skipped; people who report a mistake without an account give enough detail to check it; funders accept a payment page in the name of WeBuddhist.
+- **Test plan and measures:** count reports, help requests and gifts per week (admin inbox in Studio); time from a report to a decision; how often visitors use "More tasks" or "My task is not here"; ask five people of each persona to do their job on a phone and note where they stop. Baseline: not measured.
+- **Results so far:** automated checks only (unit tests and browser tests on a desktop and a phone, a walk through each persona's job with screenshots). A passing test is not a user result. The Tibetan and Chinese texts were written with AI and need a native reader.

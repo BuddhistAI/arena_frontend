@@ -1,0 +1,161 @@
+import "../i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import Landing from "./Landing";
+import ReportMistake from "./ReportMistake";
+import EvaluationHelp from "./EvaluationHelp";
+import GiveForm from "../components/support/GiveForm";
+import { communityApi } from "../api/community";
+import { contributionsApi } from "../api/contributions";
+import { platformApi } from "../api/platform";
+import { ArenaRequestError } from "../api/arenaRequest";
+import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
+
+const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null as { id: string } | null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
+vi.mock("../hooks/useMyAssignments", () => ({ useMyAssignments: () => ({ known: false, isAdmin: false, assignments: [], email: null }) }));
+vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: undefined, isLoading: false }) }));
+
+function page(children: ReactNode, route = "/") {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[route]}>{children}</MemoryRouter></QueryClientProvider>);
+}
+
+const support = {
+  monthly_budget_usd: 100, reported_budget_usd: 100, partners: [{ name: "Test sponsor", role: "Inference support", monthly_commitment_usd: 100 }],
+  donation_url: "https://donate.example.org/test", supporters: [{ name: "Test donor" }],
+};
+
+beforeEach(() => {
+  window.sessionStorage.clear();
+  auth.isAuthenticated = false;
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
+  vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
+  vi.spyOn(platformApi, "discovery").mockResolvedValue({ items: [evaluationFixture], total: 1 });
+  vi.spyOn(platformApi, "discoveryTasks").mockResolvedValue({ items: [{ task: "translation", count: 1 }] });
+  vi.spyOn(contributionsApi, "support").mockResolvedValue(support as never);
+});
+
+describe("Home", () => {
+  it("opens with two doors: find AI, and improve AI for everyone", async () => {
+    page(<Landing />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Find the best AI for Buddhist work.");
+    expect(screen.getByRole("link", { name: /^Explore AI for Buddhist work/ })).toHaveAttribute("href", "/find");
+    expect(screen.getByRole("link", { name: "Take part in an evaluation" })).toHaveAttribute("href", "/evaluate");
+    expect(screen.getByRole("link", { name: "Support the mission" })).toHaveAttribute("href", "#support");
+  });
+
+  it("offers the three kinds of Buddhist work, and says when one has no result yet", async () => {
+    page(<Landing />);
+    const work = within(screen.getByRole("region", { name: "Find AI for your Buddhist work" }));
+    expect(work.getByRole("link", { name: /^Buddhist Translation/ })).toHaveAttribute("href", "/find?task=translation");
+    expect(work.getByRole("link", { name: /^Transcription/ })).toHaveAttribute("href", "/find?task=ocr&task=transcription");
+    // Only translation has a result the visitor can see.
+    expect(await work.findAllByText("No result yet.")).toHaveLength(2);
+    expect(work.getByRole("link", { name: "More tasks" })).toHaveAttribute("href", "/find");
+  });
+
+  it("names supporters and partners only from the server, and links to giving and the budget", async () => {
+    page(<Landing />);
+    const section = within(screen.getByRole("region", { name: /^Help make authentic Dharma available/ }));
+    expect(await section.findByText("Test donor")).toBeVisible();
+    expect(section.getByText("Test sponsor")).toBeVisible();
+    expect(section.getByRole("link", { name: /^Fund AI testing/ })).toHaveAttribute("href", "/support?fund=testing#give");
+    expect(section.getByRole("link", { name: "See the reported budget" })).toHaveAttribute("href", "/support#budget");
+  });
+});
+
+describe("Report an AI mistake", () => {
+  async function fill(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole("radio", { name: "Buddhist Translation" }));
+    await user.type(screen.getByLabelText("Which AI gave the answer? (optional)"), "Test assistant");
+    await user.type(screen.getByLabelText("Your question, or the passage you gave"), "Translate this verse.");
+    await user.type(screen.getByLabelText("The answer of the AI"), "A wrong translation.");
+    await user.type(screen.getByLabelText("What seems wrong, and why?"), "The key term is wrong.");
+    await user.click(screen.getByRole("checkbox", { name: /^I may share this text/ }));
+  }
+
+  it("sends a report without an account and shows its reference", async () => {
+    const send = vi.spyOn(communityApi, "reportMistake").mockResolvedValue({ reference: "R-TEST1", status: "new", created_at: "2026-12-20T00:00:00Z", linked_to_account: false } as never);
+    const user = userEvent.setup();
+    page(<ReportMistake />, "/report");
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+    expect(await screen.findByRole("heading", { name: "Thank you. Your report is saved." })).toBeVisible();
+    expect(screen.getByText(/^Reference: R-TEST1\./)).toBeVisible();
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      task: "translation", ai_name: "Test assistant", question: "Translate this verse.", answer: "A wrong translation.",
+      problem: "The key term is wrong.", may_share: true, email: undefined, leave_empty: undefined,
+    }), false);
+  });
+
+  it("keeps the text when the report is not sent", async () => {
+    vi.spyOn(communityApi, "reportMistake").mockRejectedValue(new ArenaRequestError(429, "Too many requests"));
+    const user = userEvent.setup();
+    page(<ReportMistake />, "/report");
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+    expect(await screen.findByText("Too many reports were sent. Try again later.")).toBeVisible();
+    expect(screen.getByLabelText("The answer of the AI")).toHaveValue("A wrong translation.");
+  });
+
+  it("does not send without the permission tick", async () => {
+    const send = vi.spyOn(communityApi, "reportMistake");
+    const user = userEvent.setup();
+    page(<ReportMistake />, "/report");
+    await fill(user);
+    await user.click(screen.getByRole("checkbox", { name: /^I may share this text/ }));
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("Get help with an evaluation", () => {
+  it("proposes a plan by fixed rules and opens Studio with it", async () => {
+    const user = userEvent.setup();
+    page(<EvaluationHelp />, "/evaluations/help");
+    await user.type(await screen.findByLabelText("What do you want to find out?"), "Which AI translates our prayers best?");
+    await user.selectOptions(screen.getByLabelText("Task"), "translation");
+    await user.click(screen.getByRole("radio", { name: "My own material" }));
+    await user.click(screen.getByRole("radio", { name: "Yes" }));
+    await user.click(screen.getByRole("radio", { name: "I am not sure" }));
+    await user.click(screen.getByRole("button", { name: "See the proposed plan" }));
+    expect(await screen.findByRole("heading", { name: "Grading: AI grading, with your correct answers as the reference" })).toBeVisible();
+    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")")).toBeVisible();
+    const studio = new URL(screen.getByRole("link", { name: /^Continue in Studio/ }).getAttribute("href")!, "https://example.org");
+    expect(Object.fromEntries(studio.searchParams)).toMatchObject({ action: "create", task: "translation", method: "ai", access: "team", reference_mode: "reference" });
+  });
+
+  it("asks a visitor to sign in before the team gets the request, and keeps the answers", async () => {
+    const user = userEvent.setup();
+    page(<EvaluationHelp />, "/evaluations/help");
+    await user.type(await screen.findByLabelText("What do you want to find out?"), "A goal");
+    await user.click(screen.getByRole("radio", { name: "My own material" }));
+    await user.click(screen.getByRole("radio", { name: "No" }));
+    await user.click(screen.getByRole("radio", { name: "I have qualified people" }));
+    await user.click(screen.getByRole("button", { name: "See the proposed plan" }));
+    await user.click(await screen.findByRole("button", { name: /Ask the BuddhistAI team to help/ }));
+    expect(auth.login).toHaveBeenCalled();
+    await waitFor(() => expect(window.sessionStorage.getItem("buddhistai.help-answers.v1")).toContain("A goal"));
+  });
+});
+
+describe("Give", () => {
+  it("saves the wish, anonymous by default, then links to the payment page", async () => {
+    const start = vi.spyOn(communityApi, "startGift").mockResolvedValue({ reference: "G-TEST1", status: "started", payment_url: "https://donate.example.org/test?client_reference_id=G-TEST1" });
+    const user = userEvent.setup();
+    page(<GiveForm />, "/support?fund=graders#give");
+    expect(screen.getByRole("radio", { name: /^Human graders/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Do not show my name in public" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText(/^Your wish is saved\. Reference: G-TEST1\./)).toBeVisible();
+    const pay = screen.getByRole("link", { name: "Open the payment page" });
+    expect(pay).toHaveAttribute("href", "https://donate.example.org/test?client_reference_id=G-TEST1");
+    expect(pay).toHaveAttribute("target", "_blank");
+    expect(start).toHaveBeenCalledWith(expect.objectContaining({ purpose: "graders", show_name: false, display_name: undefined }), false);
+  });
+});

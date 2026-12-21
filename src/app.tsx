@@ -1,33 +1,15 @@
-import { useState, lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import Sidebar, { SidebarToggle } from "./components/Sidebar";
+import TopNav from "./components/TopNav";
+import SiteFooter from "./components/SiteFooter";
+import EvaluationTabs from "./components/EvaluationTabs";
 import { ToastProvider } from "./components/ToastContainer";
 import { QueryErrorBoundary } from "./components/QueryErrorBoundary";
-
-
-
-
-
-
-
+import { PUBLIC_PAGES, hashRedirect, redirectFor } from "./components/navigation";
 import { SUBMISSION_DETAIL_ROUTE } from "./utils/submissionPath";
-
-
-
-
-
-
-
-
-
-
-
 import FindAI from "./pages/FindAI";
-
-
-
-
+import Landing from "./pages/Landing";
 
 // CSS imports handled in main.tsx
 import { useAuth } from "./auth/use-auth-hook";
@@ -55,36 +37,48 @@ const Support = lazy(() => import("./pages/Support"));
 const About = lazy(() => import("./pages/About"));
 const Partners = lazy(() => import("./pages/Partners"));
 const TestSets = lazy(() => import("./pages/TestSets"));
+const WhatWorks = lazy(() => import("./pages/WhatWorks"));
+const ReportMistake = lazy(() => import("./pages/ReportMistake"));
+const EvaluationHelp = lazy(() => import("./pages/EvaluationHelp"));
 
 const Login = lazy(() => import("./pages/Login"));
 const Callback = lazy(() => import("./pages/Callback"));
 
+const padded = (page: React.ReactNode) => <div className="p-4 lg:p-6">{page}</div>;
 
 const App = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, getToken } = useAuth();
   const { t, i18n } = useTranslation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Preserve links shared from the design preview while using real app routes.
   useEffect(() => {
-    if (location.pathname !== "/" || !location.hash.startsWith("#/")) return;
-    const legacy = location.hash.slice(1);
-    const [path, query] = legacy.split("?");
-    const aliases: Record<string, string> = { "/benchmarks": "/evaluate", "/directory": "/resources" };
-    const destination = aliases[path] || path;
-    if (["/find", "/evaluate", "/leaderboards", "/studio", "/resources", "/support", "/docs", "/arena"].includes(destination)) {
-      navigate(destination + (query ? `?${query}` : ""), { replace: true });
-    }
+    if (location.pathname !== "/") return;
+    const destination = hashRedirect(location.hash);
+    if (destination) navigate(destination, { replace: true });
   }, [location.pathname, location.hash, navigate]);
 
   useEffect(() => {
-    setIsMobileMenuOpen(false);
     const main = document.getElementById("main-content");
     if (main) main.scrollTop = 0;
   }, [location.pathname]);
+
+  // A link to a part of a page (#give, #support…) scrolls to it once the page,
+  // which may load late, shows that part.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!id || id.startsWith("/")) return;
+    let tries = 0;
+    let frame = 0;
+    const look = () => {
+      const target = document.getElementById(decodeURIComponent(id));
+      if (target) target.scrollIntoView?.({ block: "start" });
+      else if (++tries < 120) frame = window.requestAnimationFrame(look);
+    };
+    frame = window.requestAnimationFrame(look);
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
 
   // Initialize theme system at root level
   useTheme();
@@ -109,194 +103,73 @@ const App = () => {
     }
   }, [isAuthenticated, getToken]);
 
+  // Old addresses open their new page, with the query kept (design: "Old addresses").
+  const redirect = redirectFor(location.pathname, location.search);
+
   // Show loading state while auth is initializing
-  const isPublicPage = ["/", "/find", "/evaluate", "/leaderboards", "/resources", "/support", "/docs", "/directory", "/benchmarks"].includes(location.pathname);
-  if (isLoading && !isPublicPage) {
+  const isPublicPage = PUBLIC_PAGES.includes(location.pathname);
+  if (isLoading && !isPublicPage && !redirect) {
     return <FullScreenLoading message={t("common.loading")} />;
   }
-  
-
-
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
+  // The grading screen uses the full height of the window.
+  const showFooter = location.pathname !== "/arena";
 
   return (
     <ToastProvider>
       <div className="min-h-screen ">
         <a href="#main-content" className="skip-link">{t("pages.app.skipToContent")}</a>
         <Routes>
-          {/* Embed routes - no sidebar */}
+          {/* Embed routes - no header or footer */}
           <Route
             path="/embed/leaderboard/:challengeId"
             element={<Suspense fallback={<FullScreenLoading />}><LeaderboardEmbed /></Suspense>}
           />
 
-          {/* Regular app routes - with sidebar */}
+          {/* Regular app routes - with the top menu */}
           <Route
             path="/*"
-            element={
-              <>
-                {/* Sidebar - Desktop and Mobile */}
-                <Sidebar 
-                  isOpen={isSidebarOpen} 
-                  onToggle={toggleSidebar}
-                  isMobileMenuOpen={isMobileMenuOpen}
-                  onCloseMobileMenu={closeMobileMenu}
-                />
-
-                {/* Mobile Sidebar Overlay */}
-                {isMobileMenuOpen && (
-                  <div className="fixed inset-0 z-20 lg:hidden">
-                    <button
-                      className="fixed inset-0 bg-black/20 bg-opacity-50 border-0 p-0"
-                      onClick={closeMobileMenu}
-                      aria-label={t("pages.app.dismissNavigation")}
-                    />
-                  </div>
-                )}
-
-                {/* Main Content Area */}
-                <div
-                  className={`transition-all  duration-300 ${
-                    isSidebarOpen ? "lg:ml-64" : "lg:ml-16"
-                  } ml-0 h-dvh flex flex-col`}
-                >
-                  <div className="shrink-0 bg-background px-3 py-1 lg:hidden">
-                    <SidebarToggle open={isMobileMenuOpen} toggle={toggleMobileMenu}
-                      className={isMobileMenuOpen ? "opacity-0" : ""} />
-                  </div>
-                  {/* Main Content */}
-                  <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-auto bg-background outline-none">
+            element={redirect ? <Navigate to={redirect} replace /> : (
+              <div className="flex h-dvh flex-col">
+                <TopNav />
+                <EvaluationTabs />
+                <main id="main-content" tabIndex={-1} className="relative flex flex-1 flex-col overflow-auto bg-background outline-none">
+                  <div className="flex-1">
                     <QueryErrorBoundary resetKey={location.pathname}><Suspense fallback={<Loading message={t("pages.app.loadingPage")} />}><Routes>
-                      <Route
-                        path="/login"
-                        element={
-                          <Suspense
-                            fallback={
-                              <FullScreenLoading message={t("auth.loadingLogin")} />
-                            }
-                          >
-                            <Login />
-                          </Suspense>
-                        }
-                      />
-                      <Route
-                        path="/callback"
-                        element={
-                          <Suspense
-                            fallback={
-                              <FullScreenLoading message={t("auth.authenticating")} />
-                            }
-                          >
-                            <Callback />
-                          </Suspense>
-                        }
-                      />
-                      <Route path="/" element={<FindAI />} />
+                      <Route path="/login" element={<Suspense fallback={<FullScreenLoading message={t("auth.loadingLogin")} />}><Login /></Suspense>} />
+                      <Route path="/callback" element={<Suspense fallback={<FullScreenLoading message={t("auth.authenticating")} />}><Callback /></Suspense>} />
+                      <Route path="/" element={<Landing />} />
                       <Route path="/find" element={<FindAI />} />
+                      <Route path="/evaluations" element={<PlatformLeaderboards />} />
+                      <Route path="/leaderboards" element={<PlatformLeaderboards />} />
+                      <Route path="/evaluations/help" element={<EvaluationHelp />} />
                       <Route path="/evaluate" element={<EvaluateAI />} />
                       <Route path="/studio" element={<Studio />} />
+                      <Route path="/report" element={<ReportMistake />} />
+                      <Route path="/benchmarks" element={<TestSets />} />
+                      <Route path="/what-works" element={<WhatWorks />} />
                       <Route path="/resources" element={<Resources />} />
+                      <Route path="/resources/test-sets" element={<Navigate to={`/benchmarks${location.search}`} replace />} />
                       <Route path="/support" element={<Support />} />
-                      <Route path="/resources/test-sets" element={<TestSets />} />
                       <Route path="/about" element={<About />} />
                       <Route path="/partners" element={<Partners />} />
                       <Route path="/directory" element={<Navigate to={`/resources${location.search}`} replace />} />
-                      <Route path="/benchmarks" element={<Navigate to={`/evaluate${location.search}`} replace />} />
-                      <Route
-                        path="/benchmark_eval"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Home />
-                          </div>
-                        }
-                      />
+                      <Route path="/benchmark_eval" element={padded(<Home />)} />
                       <Route path="/arena" element={<Arena />} />
-                      <Route
-                        path="/docs"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Docs />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/leaderboards"
-                        element={<PlatformLeaderboards />}
-                      />
-                      <Route
-                        path="/leaderboards/legacy"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Leaderboards />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/leaderboard/:challengeId"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Leaderboard />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path={SUBMISSION_DETAIL_ROUTE}
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <SubmissionDetail />
-                          </div>
-                        }
-                      />
-
-                      <Route
-                        path="/submit/:challengeId"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Submission />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/profile"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Profile />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/my-submissions"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <MySubmissions />
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/settings"
-                        element={
-                          <div className="p-4 lg:p-6">
-                            <Settings />
-                          </div>
-                        }
-                      />
-                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">{t("pages.app.notFoundTitle")}</h1><p className="mt-3 text-neutral-600">{t("pages.app.notFoundHint")}</p><a href="/find" className="mt-5 inline-block text-primary-600 underline">{t("sidebar.find")}</a></div>} />
+                      <Route path="/docs" element={padded(<Docs />)} />
+                      <Route path="/leaderboards/legacy" element={padded(<Leaderboards />)} />
+                      <Route path="/leaderboard/:challengeId" element={padded(<Leaderboard />)} />
+                      <Route path={SUBMISSION_DETAIL_ROUTE} element={padded(<SubmissionDetail />)} />
+                      <Route path="/submit/:challengeId" element={padded(<Submission />)} />
+                      <Route path="/profile" element={padded(<Profile />)} />
+                      <Route path="/my-submissions" element={padded(<MySubmissions />)} />
+                      <Route path="/settings" element={padded(<Settings />)} />
+                      <Route path="*" element={<div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-2xl font-semibold">{t("pages.app.notFoundTitle")}</h1><p className="mt-3 text-neutral-600">{t("pages.app.notFoundHint")}</p><a href="/" className="mt-5 inline-block text-primary-600 underline">{t("site.menu.home")}</a></div>} />
                     </Routes></Suspense></QueryErrorBoundary>
-                  </main>
-                </div>
-              </>
-            }
+                  </div>
+                  {showFooter && <SiteFooter />}
+                </main>
+              </div>
+            )}
           />
         </Routes>
 

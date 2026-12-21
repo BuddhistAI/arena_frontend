@@ -7,9 +7,9 @@
   "what": {
     "eyebrow": "What partners do",
     "papersTitle": "Share exam papers",
-    "papersBody": "Give access to exam papers and model answers. They become tests for AI. The correct answers stay private, and the partner decides what may be used.",
+    "papersBody": "Give access to exam papers and model answers. They become tests for AI. The correct answers are not published, with one exception: after an AI grading run that used them, the people who may read the evaluation can read them. The partner decides what may be used.",
     "examinersTitle": "Choose the examiners",
-    "examinersBody": "Propose qualified scholars to judge AI answers. Each examiner has a public profile, listed on every evaluation they judge.",
+    "examinersBody": "Propose qualified scholars to judge AI answers. Each examiner will have a public profile, listed on every evaluation they judge (planned).",
     "other": "Partners can also give data or tools, or funding or compute. Each partner card shows its roles."
   },
   "roles": {

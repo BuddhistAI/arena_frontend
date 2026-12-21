@@ -11,7 +11,7 @@
     "processing": "正在處理登入…",
     "failed": "無法完成登入",
     "failedHint": "請返回應用程式並重新登入。",
-    "returnLink": "返回「尋找最佳 AI」"
+    "returnLink": "返回「尋找 AI」"
   },
   "challengeStatus": {
     "active": "進行中",

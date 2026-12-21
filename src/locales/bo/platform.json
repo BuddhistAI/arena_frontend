@@ -14,7 +14,7 @@
     "manageName": "{{name}} དོ་དམ།",
     "manageEvaluation": "དཔྱད་ཞིབ་དོ་དམ།",
     "leaderboard": "གྲངས་ཐོ།",
-    "evaluateAIs": "རིག་ནུས་དཔྱད་ཞིབ།",
+    "evaluateAIs": "ལན་ལ་སྐར་མ་སྤྲོད།",
     "vs": "{{a}} དང་ {{b}}",
     "tie": "མཉམ་མཉམ།",
     "bothPoor": "གཉིས་ཀ་ཞན།",
@@ -52,7 +52,7 @@
     "questionAnswer": "ནང་ཆོས་ཀྱི་ཤེས་བྱ།",
     "research": "དྲི་བ་དང་ཞིབ་འཇུག",
     "ocr": "ཡི་གེ་ངོས་འཛིན།",
-    "transcription": "ཡིག་འབེབས།",
+    "transcription": "སྐད་སྒྲ་ནས་ཡི་གེར།",
     "textCorrection": "ཡི་གེ་ཞུ་དག",
     "summarization": "གནད་བསྡུས།",
     "search": "འཚོལ་ཞིབ།",
@@ -301,7 +301,7 @@
     "createOwn": "ཡང་ན་རང་ཉིད་ཀྱི་བརྟག་དཔྱད་ཅིག་བཟོ།"
   },
   "leaderboards": {
-    "title": "གྲངས་ཐོ།",
+    "title": "དཔྱད་ཞིབ་ལ་ལྟ།",
     "tableLabel": "{{name}} ཡི་གྲངས་ཐོ།",
     "rankedModels": "གོ་རིམ་ཡོད་པའི་གཞི་རིམ་ {{total}} ལས་ {{shown}}",
     "tableRegion": "གོ་རིམ་རེའུ་མིག ཡོ་ཆས་ཆུང་ངུའི་ཐོག་འཕྲེད་དུ་འདྲུད་ཆོག",

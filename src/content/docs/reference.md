@@ -1,4 +1,4 @@
-Find task definitions, workflows, language information, tutorials, research and other reference materials. These articles were migrated from the former GitHub Pages knowledge base. Dated findings are not current rankings; use [Find the best AI](/find) for current evaluations. Current platform instructions and terminology in this Docs page take precedence.
+Find task definitions, workflows, language information, tutorials, research and other reference materials. These articles were migrated from the former GitHub Pages knowledge base. Dated findings are not current rankings; use [Find AI](/find) for current evaluations. Current platform instructions and terminology in this Docs page take precedence.
 
 ### Tasks
 

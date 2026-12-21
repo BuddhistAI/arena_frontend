@@ -11,7 +11,7 @@
     "processing": "Signing you in…",
     "failed": "Sign-in could not be completed",
     "failedHint": "Please return to the app and try signing in again.",
-    "returnLink": "Return to Find the best AI"
+    "returnLink": "Return to Find AI"
   },
   "challengeStatus": {
     "active": "Active",

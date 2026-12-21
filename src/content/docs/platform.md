@@ -27,7 +27,7 @@ Save a draft to finish later. Check your task, languages, method and models befo
 - **Most used** ranks model IDs by how many published public evaluations include them. Each evaluation counts once. Country describes the developer, not where a model runs. License filters use known releases and exclude unknowns.
 - With 20 questions and 10 models, every pair requires 20 × 45 = 900 comparisons. Covering every model once takes 20 × 5 = 100 comparisons in a balanced plan. Human matchups can repeat. Reviewer hours include all reviewers combined.
 - The cost preview uses provider prices and adjustable answer length. It does not start a run. Confirm your funding and actual run limits before launching. Use **Reviewers** to assign registered users by username or email before publishing. Reviewers do not gain control over settings or inference spending.
-- Completed evaluations appear first in Find the best AI and Leaderboards. Each card shows its result status and actual evaluation date. Human grading shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
+- Completed evaluations appear first in Find AI and Browse evaluations. Each card shows its result status and actual evaluation date. Human grading shows the last vote date; older script results without a saved scoring timestamp say that the date was not recorded.
 
 Reviewers need to have signed in once. Send them the evaluation link separately. Adding a reviewer does not send an invitation email.
 
@@ -49,16 +49,16 @@ A run's budget is an execution guard, not a quoted invoice. Providers can report
 
 A recommendation is useful when you can reproduce its setup. Follow the **Get skill** or **Get setup** action where an evaluated artifact is available, and check its instructions and version.
 
-For optimization workflows, open [Resources: GEPA](/resources?type=guides&q=GEPA). Keep development examples separate from held-out evaluation examples. Optimizing on the same cases used to report a ranking can overstate how well a skill will work on new material.
+For optimization workflows, open [What works: GEPA](/what-works?type=guides&q=GEPA). Keep development examples separate from held-out evaluation examples. Optimizing on the same cases used to report a ranking can overstate how well a skill will work on new material.
 
 ### Share resources and support
 
-Open **Resources → Workflows** to learn how other people use AI for Buddhist projects. Select a workflow to see its steps, models, prompt, skill links, and limitations. **Copy setup** copies the complete instructions, **Download .md** saves a reusable Markdown file, and **Copy link** gives you a direct link to that public workflow. Reading and downloading do not require an account.
+Open **What works** to learn how other people use AI for Buddhist projects. Select a workflow to see its steps, models, prompt, skill links, and limitations. **Copy setup** copies the complete instructions, **Download .md** saves a reusable Markdown file, and **Copy link** gives you a direct link to that public workflow. Reading and downloading do not require an account.
 
-Choose **Share a workflow** to contribute your own setup. Give it a clear name, say what it helps people do, and describe the steps in order. Include the model version and reusable prompt where they matter. You can share a complete workflow here without maintaining a separate website. Optional skill links and an evaluation link help others reproduce and assess it.
+Choose **Share how you use AI** to contribute your own setup. **Prepare a post with your AI** gives you a prompt that helps your AI assistant fill in each field. Give it a clear name, say what it helps people do, and describe the steps in order. Include the model version and reusable prompt where they matter. You can share a complete workflow here without maintaining a separate website. Optional skill links and an evaluation link help others reproduce and assess it.
 
 Submissions go through review before appearing publicly. An evaluation link is supplied by the author: check that it tested the same setup. The included starter workflows are unevaluated examples, so adapt them and review the output before relying on it.
 
-Suggest a project, dataset, tool, skill, or guide from **Resources**. Suggestions are saved for review before they appear publicly. Use a direct project or documentation link and describe what is available.
+Suggest a project, dataset, tool or skill from **Resources** (in the footer), and share a workflow or guide from **What works**. Suggestions are saved for review before they appear publicly. Use a direct project or documentation link and describe what is available.
 
 **Support** distinguishes recurring commitments, a dated budget report, and proposed contributions. An allocation such as $100 per month is not necessarily the balance remaining today. Funding offers are recorded for follow-up; entering an amount does not charge you.
