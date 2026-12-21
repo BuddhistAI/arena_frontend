@@ -144,6 +144,15 @@ export default function Partners() {
         </p>
       </Section>
 
+      <Section id="fund" eyebrow={t("site.partners.fundEyebrow")} title={t("site.partners.fundTitle")}>
+        <p className={`${muted} max-w-3xl`}>{t("site.partners.fundBody")}</p>
+        <div>
+          <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>
+            {t("partners.join.button")}
+          </SmartLink>
+        </div>
+      </Section>
+
       <Section id="join" eyebrow={t("partners.join.eyebrow")} title={t("partners.join.title")}>
         <ol className="sharp-grid sm:grid-cols-2 lg:grid-cols-4">
           {(["step1", "step2", "step3", "step4"] as const).map((step) => (

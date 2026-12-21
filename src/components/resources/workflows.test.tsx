@@ -51,10 +51,12 @@ function show(route = "/resources") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  // Workflows and guides are listed under What works; Resources keeps the rest.
+  const mode = route.startsWith("/what-works") ? "whatWorks" : "all";
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
-        <Resources />
+        <Resources mode={mode} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -120,7 +122,7 @@ describe("community workflows", () => {
     });
     const user = userEvent.setup();
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    show("/resources?type=workflows&resource=shared-workflow");
+    show("/what-works?type=workflows&resource=shared-workflow");
     await screen.findByRole("heading", { name: workflow.name });
     expect(screen.queryByRole("heading", { name: "Another workflow" })).not.toBeInTheDocument();
     expect(screen.getByText("View workflow").closest("details")).toHaveAttribute("open");
@@ -128,19 +130,19 @@ describe("community workflows", () => {
     expect(await screen.findByText("Workflow link copied.")).toBeInTheDocument();
     const link = new URL(write.mock.calls[0][0]);
     expect(link.origin).toBe(window.location.origin);
-    expect(link.pathname).toBe("/resources");
+    expect(link.pathname).toBe("/what-works");
     expect(link.searchParams.get("resource")).toBe(workflow.id);
     expect(link.href).not.toContain("private-evaluation");
-    await user.click(screen.getByRole("button", { name: "Browse all resources" }));
+    await user.click(screen.getByRole("button", { name: "Show all posts" }));
     expect(await screen.findByRole("heading", { name: "Another workflow" })).toBeInTheDocument();
   });
 
   it("explains unavailable shared links without inventing or exposing a resource", async () => {
     const user = userEvent.setup();
-    show("/resources?type=workflows&resource=not-public");
+    show("/what-works?type=workflows&resource=not-public");
     expect(await screen.findByText("This resource is not available")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: workflow.name })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Browse all resources" }));
+    await user.click(screen.getByRole("button", { name: "Show all posts" }));
     expect(await screen.findByRole("heading", { name: workflow.name })).toBeInTheDocument();
   });
 
@@ -237,10 +239,10 @@ describe("community workflows", () => {
     const write = vi
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValue();
-    show("/resources?type=workflows");
+    show("/what-works?type=workflows");
     await screen.findByRole("heading", { name: workflow.name });
     await user.type(
-      screen.getByRole("searchbox", { name: "Search resources" }),
+      screen.getByRole("searchbox", { name: "Search posts" }),
       "test/alpha glossary",
     );
     expect(

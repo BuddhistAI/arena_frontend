@@ -87,17 +87,28 @@ describe("resources", () => {
   it("uses a searchable flat directory with direct links and safe URL handling", async () => {
     const user = userEvent.setup();
     page(<Resources />, "/resources");
-    expect(await screen.findByRole("link", { name: /GEPA guide/ })).toHaveAttribute("href", "https://example.org/gepa");
+    expect(await screen.findByRole("link", { name: /Theravāda translation project/ })).toHaveAttribute("href", "https://example.org/project");
     expect(screen.queryByRole("link", { name: "Unlinked test resource" })).not.toBeInTheDocument();
+    // Guides and workflows are under What works, and Resources says so.
+    expect(screen.queryByRole("link", { name: /GEPA guide/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Workflows and guides are now under What works" })).toHaveAttribute("href", "/what-works");
     await user.type(screen.getByRole("searchbox", { name: "Search resources" }), "Theravada Pali");
     expect(screen.getByRole("link", { name: /Theravāda translation project/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /GEPA guide/ })).not.toBeInTheDocument();
+  });
+  it("lists guides under What works, with the note that BuddhistAI has not tested them", async () => {
+    const user = userEvent.setup();
+    page(<Resources mode="whatWorks" />, "/what-works");
+    expect(await screen.findByRole("link", { name: /GEPA guide/ })).toHaveAttribute("href", "https://example.org/gepa");
+    expect(screen.queryByRole("link", { name: /Theravāda translation project/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/^Shared by a community member\. BuddhistAI has not tested this method\. The team checks/)).toBeVisible();
+    await user.type(screen.getByRole("searchbox", { name: "Search posts" }), "optimization");
+    expect(screen.getByRole("link", { name: /GEPA guide/ })).toBeInTheDocument();
   });
   it("requires sign-in for suggestions without blocking browsing", async () => {
     const user = userEvent.setup();
     page(<Resources />, "/resources?suggest=1");
     expect(await screen.findByText("Sign in to suggest a resource")).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: /GEPA guide/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Theravāda translation project/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(auth.login).toHaveBeenCalledWith(false);
   });
@@ -124,6 +135,13 @@ describe("funding", () => {
     expect((await screen.findAllByText("Not reported")).length).toBeGreaterThan(0);
     expect(screen.getByText("Available balance")).toBeVisible();
     expect(screen.getByText("Test sponsor")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Donors" })).not.toBeInTheDocument();
+  });
+  it("lists approved donor names, as the Give form promises", async () => {
+    vi.spyOn(contributionsApi, "support").mockResolvedValue({ ...funding, supporters: [{ name: "Synthetic donor" }] });
+    page(<Support />, "/support");
+    expect(await screen.findByRole("heading", { name: "Donors" })).toBeVisible();
+    expect(screen.getByText("Synthetic donor")).toBeVisible();
   });
   it("records an offer once and clearly distinguishes it from a payment", async () => {
     auth.isAuthenticated = true;

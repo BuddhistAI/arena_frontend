@@ -15,7 +15,7 @@ const lines = (value: string) => [
 ];
 
 export function workflowPath(id: string) {
-  return `/resources?type=workflows&resource=${encodeURIComponent(id)}`;
+  return `/what-works?type=workflows&resource=${encodeURIComponent(id)}`;
 }
 
 export function workflowEvaluationId(value: string): string | undefined {

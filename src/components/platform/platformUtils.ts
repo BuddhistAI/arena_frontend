@@ -274,6 +274,16 @@ const TASK_NAMES: Record<string, string> = {
   other: "other",
 };
 
+/** A task's names in every UI language, with its id: what a free-text task
+ *  field may say for it. */
+export function taskNamesEverywhere(task: string, languages: readonly string[]): string[] {
+  const names = TASK_NAMES[task]
+    ? languages.map((lng) => i18n.t(`platform.tasks.${TASK_NAMES[task]}`, { lng }))
+    : Object.values(knownNames("task", task) ?? {}).filter((name): name is string => Boolean(name));
+  const aliases = Object.entries(TASK_NAMES).filter(([id, key]) => key === TASK_NAMES[task] && id !== task).map(([id]) => id);
+  return [...new Set([task, task.replace(/[_-]/g, " "), ...aliases, ...names])];
+}
+
 /** Whether the app itself has names for this task. */
 export const isBuiltInTask = (task: string) => task in TASK_NAMES;
 

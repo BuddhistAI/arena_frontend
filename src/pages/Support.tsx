@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Heart, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/use-auth-hook";
 import { contributionsApi } from "../api/contributions";
 import { useCurrentUser } from "../hooks/useUsers";
+import { useSupportSummary } from "../hooks/useCommunity";
+import GiveForm from "../components/support/GiveForm";
 import type { FundingSummary } from "../types/contributions";
 import {
   PlatformPage,
@@ -276,12 +278,10 @@ export default function Support() {
   const { isAuthenticated } = useAuth();
   const user = useCurrentUser();
   const [params, setParams] = useSearchParams();
-  const support = useQuery({
-    queryKey: ["platform", "support"],
-    queryFn: contributionsApi.support,
-    staleTime: 60_000,
-    retry: 1,
-  });
+  const support = useSupportSummary();
+  // Card gifts need a payment page from the server; without it, or when the
+  // Support data does not load, the rest of the page works as before.
+  const giving = Boolean(support.data?.donation_url);
   const showForm = params.get("contribute") === "1";
   const toggleForm = () =>
     setParams(
@@ -325,6 +325,7 @@ export default function Support() {
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          {giving && <GiveForm />}
           <QueryState
             loading={support.isLoading}
             error={support.error}
@@ -333,7 +334,8 @@ export default function Support() {
             {support.data && (
               <>
                 <section
-                  className={`${formStyles.card} mb-6`}
+                  className={`${formStyles.card} mb-6 scroll-mt-6`}
+                  id="budget"
                   aria-labelledby="budget-title"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -378,6 +380,7 @@ export default function Support() {
                       </dd>
                     </div>
                   </dl>}
+                  <p className={formStyles.hint}>{t("site.give.budgetNote")}</p>
                   {budget?.status === "expired" && <p className={formStyles.hint}>{t("support.budget.expired")}</p>}
                   {budget?.remaining_usd != null && <p className={formStyles.hint}>{t("support.budget.excludesPledges")}</p>}
                   {budget?.source && (
@@ -401,7 +404,7 @@ export default function Support() {
                       )}
                     </p>
                   )}
-                  {fundingUrl && (
+                  {fundingUrl && !giving && (
                     <a
                       className={`${formStyles.secondary} mt-5`}
                       href={fundingUrl}
@@ -472,6 +475,20 @@ export default function Support() {
                       </li>
                     ))}
                   </ul>
+                  {(support.data.supporters?.length ?? 0) > 0 && (
+                    <div className="mt-6 border-t border-neutral-200 pt-5 dark:border-neutral-700">
+                      <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                        {t("site.home.supporters.donors")}
+                      </h3>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {support.data.supporters!.map((supporter) => (
+                          <li key={supporter.name} className="rounded-md border border-neutral-200 px-2 py-0.5 text-sm dark:border-neutral-700">
+                            {supporter.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </section>
                 {isAuthenticated && user.data?.data?.role === "admin" && (
                   <BudgetReportForm budget={support.data.budget} />

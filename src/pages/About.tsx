@@ -163,13 +163,13 @@ export default function About() {
         </div>
         <p className={`${muted} text-xs`}>
           {t("about.mission1.tableNote")}{" "}
-          <SmartLink to="/leaderboards">{t("sidebar.leaderboards")}</SmartLink>
+          <SmartLink to="/evaluations">{t("site.tabs.browse")}</SmartLink>
         </p>
         <p className={muted}>
           {t("about.mission1.traditions")}{" "}
           <SmartLink to="#examiners">{t("about.mission1.tellUs")}</SmartLink>
         </p>
-        <div className={softCard}>
+        <div id="read-a-ranking" className={`${softCard} scroll-mt-6`}>
           <h3 className={h3}>{t("about.mission1.readTitle")}</h3>
           <p className={muted}>{t("about.mission1.readBody")}</p>
         </div>
@@ -368,6 +368,7 @@ export default function About() {
                 "dated",
                 "studio",
                 "judging",
+                "value",
                 "resources",
                 "languages",
               ])}
@@ -379,7 +380,6 @@ export default function About() {
               items={list("about.status.plannedItems", [
                 "scholars",
                 "translation",
-                "value",
                 "challenges",
                 "gaps",
               ])}

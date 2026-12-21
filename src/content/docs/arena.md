@@ -1,4 +1,4 @@
-Human grading compares models by human judgement, for Buddhist Knowledge, Buddhist Translation and supported project tasks. Open **Evaluate AIs → Human grading** in the navigation.
+Human grading compares models by human judgement, for Buddhist Knowledge, Buddhist Translation and supported project tasks. Open **Evaluations → Grade responses → Human grading** in the top menu.
 
 ### Evaluations
 
@@ -20,7 +20,7 @@ An **Evaluation** is one task in one language pair with one fixed **evaluation i
 
 Rules that keep the results fair:
 
-- **Some Evaluations are for evaluators only.** An admin can restrict an Evaluation to the people they add as its **assigned graders**, for example experts in one subject. Only they (and admins) see it in Evaluate AIs and can start Comparisons there. For evaluations created in Studio, result visibility is set separately: public or team-only. Existing evaluations keep their original visibility until explicitly managed in Studio.
+- **Some Evaluations are for evaluators only.** An admin can restrict an Evaluation to the people they add as its **assigned graders**, for example experts in one subject. Only they (and admins) see it in Grade responses and can start Comparisons there. For evaluations created in Studio, result visibility is set separately: public or team-only. Existing evaluations keep their original visibility until explicitly managed in Studio.
 - **One Vote per Comparison.** Only you can vote on a Comparison you started, once. A Vote can't be changed.
 - **One Open Comparison at a time.** Vote on your current Comparison before you start the next one.
 - **10 Comparisons a day.** Each signed-in user can start 10 Comparisons per UTC day, across all Evaluations. The page shows how many you have left.

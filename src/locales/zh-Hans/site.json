@@ -1,0 +1,495 @@
+{
+  "menu": {
+    "home": "首页",
+    "find": "寻找 AI",
+    "evaluations": "评估",
+    "benchmarks": "基准测试",
+    "whatWorks": "有效方法"
+  },
+  "header": {
+    "mainMenu": "主菜单",
+    "menu": "菜单",
+    "report": "报告 AI 错误"
+  },
+  "account": {
+    "myEvaluations": "我的评估（工作室）",
+    "myAssignments": "我的任务",
+    "assignmentCount_one": "有 {{count}} 个评估分配给你",
+    "assignmentCount_other": "有 {{count}} 个评估分配给你",
+    "inbox": "社群收件箱",
+    "inboxCount_one": "{{count}} 条新内容",
+    "inboxCount_other": "{{count}} 条新内容"
+  },
+  "tabs": {
+    "label": "评估",
+    "browse": "浏览评估",
+    "grade": "为回答评分",
+    "create": "创建和管理",
+    "help": "获取评估帮助"
+  },
+  "footer": {
+    "label": "更多关于 BuddhistAI",
+    "tagline": "BuddhistAI 免费且开放。它属于每一位参与者。",
+    "about": "关于",
+    "partners": "合作伙伴",
+    "support": "支持",
+    "docs": "文档",
+    "resources": "资源",
+    "github": "GitHub",
+    "discussions": "社群讨论区",
+    "translationNotice": "此译文的部分内容由 AI 完成，尚未经母语读者核对。",
+    "translationLink": "告诉我们错误之处。"
+  },
+  "common": {
+    "createEvaluation": "创建评估",
+    "shareHow": "分享你如何使用 AI",
+    "scholars": "寺院与学者：评分如何进行",
+    "projectsTools": "项目、工具、技能和数据集",
+    "sending": "正在发送…",
+    "copied": "已复制"
+  },
+  "presets": {
+    "knowledge": "佛教知识",
+    "knowledgeHint": "理解教法和典籍。",
+    "translation": "佛教翻译",
+    "translationHint": "翻译佛教资料。",
+    "transcription": "转写",
+    "transcriptionHint": "扫描的页面和录音的开示。"
+  },
+  "home": {
+    "title": "为佛教工作找到最好的 AI。",
+    "titleAccent": "为所有人改进 AI。",
+    "intro": "现在很多人向 ChatGPT、Google Gemini 等日常 AI 工具询问佛教问题。但 AI 可能误解佛法、编造信息或错译佛教教法。",
+    "introStrong": "BuddhistAI 让佛教社群聚在一起，评估 AI 并分享有效的方法。",
+    "goal": "我们的目标是：让每一位使用 AI 的人都能得到真实、可靠、切题的佛教信息。",
+    "assigned_one": "有 {{count}} 个评估分配给你。",
+    "assigned_other": "有 {{count}} 个评估分配给你。",
+    "doors": {
+      "find": "找到最好的 AI",
+      "findText": "比较 AI 工具，学习适合你的工作、语言和预算的实用方法。",
+      "findLink": "探索用于佛教工作的 AI",
+      "improve": "为所有人改进 AI",
+      "improveText": "帮助使用日常 AI 的人获得准确的佛教信息。",
+      "takePart": "参与一项评估",
+      "support": "支持这项使命"
+    },
+    "how": {
+      "title": "一项评估如何起作用",
+      "step1": "有人向 AI 询问佛教问题。",
+      "step2": "两个或更多 AI 工具作答。",
+      "step3": "受邀评分员、公众、AI 评审或计算机程序按照明确的标准评判回答。每个结果都写明由谁评判。",
+      "step4": "结果就是证据。它帮助人们做选择，也让 AI 开发者看到需要改进的地方。",
+      "note": "仅为示例。目标是改进日常 AI。我们不能保证 AI 开发者会改变他们的回答。",
+      "count_one": "目前有 {{count}} 个评估有结果。",
+      "count_other": "目前有 {{count}} 个评估有结果。"
+    },
+    "work": {
+      "title": "为你的佛教工作寻找 AI",
+      "noResult": "暂无结果。",
+      "seeShared": "看看大家分享了什么。",
+      "more": "更多任务"
+    },
+    "support": {
+      "title": "帮助每一位使用 AI 的人接触到真实的佛法",
+      "text": "运行 AI 模型需要费用，合格人员为回答评分的时间也需要费用。个人和基金会的支持用于这两方面。公开评估的结果人人可以免费阅读。纠正日常 AI 错误的工作正在起步。我们会再次测试并公布发现。",
+      "named": "个人、基金会和机构可以选择具名。你也可以不具名捐助。",
+      "button": "支持本项目",
+      "testing": "资助 AI 测试",
+      "testingText": "在真实的佛教问题和文本上运行 AI 模型的费用。",
+      "graders": "资助人工评分员",
+      "gradersText": "佛教学者和合格评分员的时间。",
+      "partner": "成为合作伙伴",
+      "partnerText": "以机构身份分享考试试卷、专业知识、资源或资助。",
+      "howItWorks": "运作方式和计划中的工作",
+      "budget": "查看已报告的预算"
+    },
+    "supporters": {
+      "title": "我们的支持者",
+      "organizations": "机构",
+      "donors": "捐助者"
+    },
+    "learn": {
+      "title": "向社群学习",
+      "whatWorks": "大家分享的、用 AI 做佛教工作的方法。",
+      "share": "写一篇介绍你自己方法的文章。",
+      "benchmarks": "可以重复使用的测试资料。"
+    },
+    "contribute": {
+      "title": "为更好的 AI 出力",
+      "browse": "查看所有评估及其结果。",
+      "grade": "用你的语言和传承评判 AI 的回答。",
+      "create": "用你自己的资料测试 AI 工具。",
+      "help": "描述你的目标，获得一份建议方案。",
+      "scholars": "寺院和学者如何评判 AI 的回答。"
+    },
+    "reportStrip": "AI 给出了误导性的回答或翻译吗？"
+  },
+  "find": {
+    "title": "为你的工作寻找 AI",
+    "subtitle": "依据你的任务、你的语言和证据来选择，而不是依据 AI 模型的总体排名。",
+    "need": "你需要 AI 做什么？",
+    "moreTasks": "更多任务",
+    "chooseTask": "选择任务",
+    "notHere": "我的任务不在这里",
+    "notHereTitle": "你的任务暂时不在列表中",
+    "notHereText": "这个任务还没有评估结果。你可以看看大家分享了什么、报告 AI 错误、创建评估或寻求帮助。",
+    "transcriptionKind": "转写类型",
+    "both": "两者",
+    "scanned": "扫描页面（文字识别）",
+    "recorded": "开示录音（语音转文字）",
+    "filtersLabel": "语言和筛选",
+    "languageMaterial": "资料的语言",
+    "languageResult": "结果的语言",
+    "languageAnswers": "回答的语言",
+    "from": "从",
+    "to": "到",
+    "language": "语言",
+    "search": "搜索评估",
+    "matters": "什么最重要？",
+    "topPerformance": "表现最佳",
+    "bestValue": "最佳性价比",
+    "topHint": "在每项评估中结果最好的 AI。",
+    "valueHint": "当至少有两个 AI 工具接近榜首（相差 50 个评分点以内，且每个都有至少 10 个已评分回答和 10 个已记录价格的回答）时，其中单个回答费用最低的那个。",
+    "costNote": "费用以美元计。它是通过付费接口（API）获得一个回答时服务商的价格。一个回答指本测试中的一个问题、一页或一段录音；你自己的资料可能更长。它不是月度套餐的价格，也不是付给 BuddhistAI 的费用。",
+    "noValueOnPage": "此选择中还没有评估有“最佳性价比”。卡片显示“表现最佳”并说明原因。",
+    "evidence": "适合你工作的证据",
+    "count_one": "{{count}} 个评估",
+    "count_other": "{{count}} 个评估",
+    "allTasks": "全部任务",
+    "showAllTasks": "显示全部任务",
+    "fromTo": "{{from}}到{{to}}",
+    "collecting_one": "{{selection}}有 {{count}} 个评估仍在收集结果，暂时没有结果。",
+    "collecting_other": "{{selection}}有 {{count}} 个评估仍在收集结果，暂时没有结果。",
+    "gradeThese": "为这些评估的回答评分",
+    "exploreThese": "查看这些评估",
+    "noFilterMatch": "{{selection}}在这些筛选条件下没有结果。",
+    "showAllLanguages": "显示所有语言",
+    "clearFilters": "清除筛选",
+    "noEvaluation": "{{selection}}还没有评估。",
+    "seeWhatWorks": "查看有效方法",
+    "foundMistake": "发现了 AI 错误？",
+    "learnOthers": "向他人的工作学习",
+    "exploreEvaluations": "浏览评估",
+    "endLinks": "更多后续选项",
+    "card": {
+      "context": "背景",
+      "judgedInvited": "由人评判。评分由受邀评分员进行。",
+      "judgedOpen": "由人评判。评分对所有人开放。",
+      "judgedAi": "由 AI 评审评判",
+      "judgedScript": "由计算机程序评判（规则评分）",
+      "date": "{{date}}",
+      "noDate": "未记录日期",
+      "items_one": "{{count, number}} 项",
+      "items_other": "{{count, number}} 项",
+      "withSkill": "使用技能：{{name}}（交给 AI 的一组指令）",
+      "cost": "每个回答 {{cost}}",
+      "higherBetter": "{{metric}}，越高越好",
+      "lowerBetter": "{{metric}}，越低越好",
+      "alsoValue": "同时也是最佳性价比",
+      "noValueCost": "最佳性价比：暂不可用。此评估的费用尚未确认。",
+      "noValueScript": "最佳性价比：不可用。规则评分的评估不记录费用。",
+      "noValueRule": "最佳性价比：暂不可用。需要至少两个接近榜首的 AI 工具，并且每个都有足够多已记录价格的已评分回答。"
+    },
+    "note": {
+      "title": "如何阅读这些结果",
+      "text": "每个结果都来自一项评估。它显示测试了什么：任务、语言和问题。它不能说明 AI 在其他语言、传承或文本类型上的表现。“表现最佳”指本次测试中最好的 AI 工具，它的回答仍可能出错。每个结果都写明由谁评判。受邀评分员由评估的创建者挑选；BuddhistAI 目前尚未核查他们的资格。公开投票显示读者的偏好，而不是什么是正确的。创建者可以更改谁可以评分，所以一个结果可能同时包含两种投票。AI 评审速度快，但可能出错。计算机程序只把回答与正确答案作比较。卡片上的名称是 AI 模型的名称，不是应用的名称；应用可能使用这个模型或别的模型，设置也可能不同，所以你在应用中得到的回答可能不一样。AI 不能取代佛教老师。",
+      "howToRead": "如何阅读排名",
+      "readAll": "阅读完整说明",
+      "different": "需要不同的答案？"
+    }
+  },
+  "studio": {
+    "subtitle": "创建和管理你的评估。"
+  },
+  "benchmarks": {
+    "title": "基准测试",
+    "intro": "基准测试是可以重复使用的测试资料。本页列出现有的佛教工作测试集，以及我们持有的考试试卷。每个条目都说明你是否可以重复使用。",
+    "createOwn": "用你自己的资料创建评估",
+    "sharePapers": "分享考试试卷",
+    "oldBookmark": "在找评分页面？"
+  },
+  "resources": {
+    "movedToWhatWorks": "工作流和指南现在位于“有效方法”"
+  },
+  "whatWorks": {
+    "title": "有效方法",
+    "intro": "了解其他人如何用 AI 做佛教工作：他们的设置、步骤、结果和经验。",
+    "disclosure": "由社群成员分享。BuddhistAI 尚未测试此方法。团队只检查文章是否清楚、是否可以安全分享，不检查其结果是否正确。",
+    "disclosureShort": "由社群成员分享。BuddhistAI 尚未测试此方法。",
+    "allPosts": "全部文章",
+    "search": "搜索文章",
+    "count_one": "{{count}} 篇文章",
+    "count_other": "{{count}} 篇文章",
+    "task": "任务",
+    "checked": "每篇文章在列出之前都由团队检查。",
+    "signIn": "登录后分享你如何使用 AI",
+    "prepare": "借助你的 AI 准备文章",
+    "step1": "复制提示词。",
+    "step2": "把它交给你的 AI 助手，并回答它的问题。",
+    "step3": "把每一部分粘贴到表单中。",
+    "promptLabel": "提示词",
+    "copyPrompt": "复制提示词",
+    "prompt": "请帮我为 BuddhistAI 的“有效方法”页面写一篇文章。文章介绍我如何用 AI 完成一项佛教任务。请一次问我一个简短的问题，直到你了解足够的信息。然后为表单的每个栏位各写一个带标签的部分，并遵守以下限制：\n\n名称：简短的标题。\n描述：这个方法做什么、适合谁（最多 3,000 个字符）。\n任务：用几个词说明任务，例如翻译、佛教知识、文字识别或语音转文字。\n语言：资料的语言和结果的语言。\nAI 模型：我使用的模型（最多 20 个）。\n步骤：按顺序列出步骤（1 到 20 步，每步最多 3,000 个字符）。\n链接：如果我愿意分享，列出我的文件或网页链接。\n提示词：我给 AI 的提示词（可选）。\n备注：我如何检查结果、结果如何、有哪些局限（最多 3,000 个字符）。\n\n规则：绝不编造结果或数字；只写我告诉你的内容。绝不包含密码、密钥或私人资料。使用简单明白的语言。",
+    "noPost": "还没有关于“{{search}}”的文章。",
+    "noPostTask": "还没有关于{{task}}的文章。",
+    "showAll": "显示全部文章",
+    "testYourself": "自己测试一种方法"
+  },
+  "report": {
+    "intro": "告诉我们发生了什么、为什么重要。你不需要账户。你可以用任何语言书写。",
+    "whatHappens": "团队中会有人阅读每一份报告。由合格评分员核查的流程正在计划中。",
+    "task": "你让 AI 做了什么？",
+    "other": "其他",
+    "aiName": "哪个 AI 给出了这个回答？（可选）",
+    "aiNameHint": "例如：ChatGPT，免费版，2026 年 12 月",
+    "language": "语言（可选）",
+    "languageHint": "如果是翻译：从哪种语言译成哪种语言",
+    "question": "你的问题，或你提供的段落",
+    "answer": "AI 的回答",
+    "problem": "哪里看起来有错，为什么？",
+    "source": "出处或背景（可选）",
+    "link": "对话的链接（可选）",
+    "email": "你的电子邮件（可选）",
+    "emailHint": "只有 BuddhistAI 团队能看到你的电子邮件。我们只会用它来询问你关于这份报告的事。",
+    "consent": "我可以分享这段文字。其中没有私人或受限制的内容，例如私人信件、个人资料、需要许可的教法或我无权复制的文本。",
+    "privacy": "我们不会公开你的报告或电子邮件。经过核查后，团队可能会在不署你名字的情况下，把你的问题或段落用于一项公开评估。",
+    "signedIn": "你已登录。这份报告会关联到你的账户。",
+    "send": "发送报告",
+    "notSent": "你的报告没有发送。你的文字仍在这里。请再试一次。",
+    "tooMany": "发送的报告太多。请稍后再试。",
+    "thanks": "谢谢。你的报告已保存。",
+    "reference": "编号：{{reference}}。如果你就这份报告联系我们，请提供此编号。",
+    "after": "BuddhistAI 团队会阅读每一份报告。我们无法回复每一份报告。",
+    "delete": "如需删除你的报告，请在社群讨论区（GitHub 上的公开论坛，需要 GitHub 账户）提供此编号。不要在那里发布私人信息。",
+    "another": "报告另一个错误"
+  },
+  "help": {
+    "intro": "描述你的目标和你的资料。你会得到一份建议方案供你审阅。在你启动之前，什么都不会运行。",
+    "rules": "方案遵循简单的规则。它使用你对任务、资料、正确答案和评分员的选择。只有当你请团队帮忙时，才会有人阅读你的目标。",
+    "pays": {
+      "title": "谁来付费",
+      "text": "本网站从不向银行卡收费。在工作室中，评估的创建者选择如何支付 AI 回答的费用：账户的免费额度、你自己的服务商密钥，或 BuddhistAI 团队可以批准的赞助。工作室会在运行开始前显示费用估算，显示你的免费额度，并在你设定的预算处停止运行。使用你自己的服务商密钥时，由 AI 公司向你收费。人工投票和评分不产生费用。AI 评分使用 AI 模型，所以会增加费用。",
+      "words": "工作室是本网站中创建和运行评估的部分。服务商密钥是 AI 公司提供给客户的付费访问码。"
+    },
+    "goal": "你想了解什么？",
+    "task": "任务",
+    "inputLanguage": "资料的语言",
+    "outputLanguage": "回答的语言",
+    "chooseLanguage": "选择语言",
+    "material": "你的资料",
+    "materialKind": {
+      "own": "我自己的资料",
+      "benchmark": "“基准测试”页面上的一个基准",
+      "none": "我还没有资料"
+    },
+    "describe": "描述资料",
+    "describeHint": "它是什么、有多少项，以及你使用它的权利。",
+    "answers": "你的资料有正确答案吗？",
+    "hasAnswers": {
+      "yes": "有",
+      "some": "部分有",
+      "no": "没有"
+    },
+    "graders": "谁可以评判回答？",
+    "gradersChoice": {
+      "own": "我有合格的人",
+      "need_help": "我需要帮助寻找评分员",
+      "unsure": "我不确定"
+    },
+    "limit": "你同意花费的最高金额（美元，可选）",
+    "requirements": "其他要求（可选）",
+    "privacy": "只有 BuddhistAI 团队会阅读你的请求，而且只在你发送之后。你的请求不会公开。不要在这里粘贴私人或受限制的资料。评估则不同：方案会说明谁可以阅读你的资料。",
+    "seePlan": "查看建议方案",
+    "approach": {
+      "script": "规则评分",
+      "none": "目前还无法评分",
+      "human_own": "由你的评分员进行人工评分",
+      "ai_reference": "AI 评分，以你的正确答案为参考",
+      "human_open": "以公开投票进行人工评分，作为开始"
+    },
+    "reason": {
+      "scriptRecognition": "计算机程序把每个 AI 输出与你的正确文本作比较。在本应用中，评分员目前还不能查看页面图片或收听录音。",
+      "needText": "这项任务需要正确的文本。请先为你的一部分页面或录音准备正确的文本。然后再回来，或请团队帮忙。",
+      "scriptCorrection": "计算机程序把每个 AI 输出与你校正过的文本作比较。",
+      "humanOwn": "可能有多个正确答案。熟悉该传承和语言的人把回答并排比较，看不到哪个回答出自哪个 AI。你的评分员看不到你的正确答案。之后你可以再加上一轮使用正确答案的 AI 评分。",
+      "aiReference": "AI 评审把每个回答与你的正确答案作比较。它速度快，但可能出错。之后加上人工评分，可以得到更值得信赖的结果。",
+      "humanOpen": "在没有正确答案、也没有自己的评分员的情况下，可以由公众投票。这显示读者的偏好，并不显示什么是正确的。投票开始后，已登录的人可以阅读你的问题和 AI 的回答。"
+    },
+    "note": {
+      "forSome": "这种方式需要每一项都有正确答案。只使用有正确答案的项目。使用 AI 评分时，你也可以在工作室中选择“盲比较”，这样就不需要正确答案。",
+      "ruleBased": "如果程序可以检查你的答案（例如选择题字母或纲要），请向团队询问规则评分。",
+      "noGraderService": "BuddhistAI 目前还没有替你寻找评分员的服务。团队可以提供建议。"
+    },
+    "read": {
+      "title": "谁可以阅读你的资料",
+      "humanOwn": {
+        "label": "由你的评分员进行人工评分（工作室：“仅限指定评审员”）",
+        "questions": "你的问题和 AI 的回答：你、你的评分员和 BuddhistAI 团队。",
+        "answers": "你的正确答案：评分员在评分时看不到。在一轮使用它们的 AI 评分之后，同样这些人可以阅读。"
+      },
+      "humanOpen": {
+        "label": "以公开投票进行人工评分",
+        "questions": "你的问题和 AI 的回答：任何已登录的人，而任何人都可以注册账户。未登录的访客最多可以看到 3 个示例项目。",
+        "answers": "你的正确答案：不使用。"
+      },
+      "aiTeam": {
+        "label": "AI 评分，按方案的设置（工作室：“仅限指定评审员”）",
+        "questions": "你的问题和 AI 的回答：你、你邀请的人和 BuddhistAI 团队。",
+        "answers": "你的正确答案：同样这些人，在一轮使用它们的运行之后。"
+      },
+      "aiOpen": {
+        "label": "AI 评分，如果你在工作室中改为公开参与",
+        "questions": "你的问题和 AI 的回答：任何已登录的人；访客最多可以看到 3 个示例项目。",
+        "answers": "你的正确答案：任何已登录的人，在一轮使用它们的运行之后。"
+      },
+      "script": {
+        "label": "规则评分（工作室的默认设置，公开参与）",
+        "questions": "你的输入（问题、页面或录音）：任何人都可以下载，不需要账户；任何已登录的人都可以参与。如果选择“仅限指定评审员”，则只有你邀请的人可以。",
+        "answers": "你的正确答案：永不公开。"
+      },
+      "always": "发布后，评估的名称和结果是公开的。发布后，任务、语言、评分方式、AI 工具和指令都不能更改。"
+    },
+    "first": {
+      "own": "准备你的资料，每一行一个问题或段落（一个文件，或你粘贴的多行）。工作室和文档中的“数据格式”说明格式。",
+      "ownScript": "准备两个 id 相同的文件：你的输入和正确文本。如果是页面或录音，还需要这些文件的 ZIP 包。文档中的“规则评分的数据格式”说明格式。",
+      "benchmark": "确认该条目说明你可以重复使用。从条目链接的地方获取文件。像你自己的资料一样在工作室中载入它。目前还没有直接的按钮。",
+      "none": "先收集一小组资料，例如来自你自己工作的 20 到 50 个真实问题或段落。“基准测试”页面显示其他人在使用什么。"
+    },
+    "plan": {
+      "title": "建议方案",
+      "approach": "评分方式",
+      "kinds": "人工评分：由人评判回答。AI 评分：AI 评审按书面标准评判。规则评分：计算机程序把每个回答与正确答案作比较。",
+      "firstStep": "第一步",
+      "nextSteps": "后续步骤",
+      "steps": "选择至少两个要比较的 AI 工具（如果请团队帮忙，在“其他要求”中写明）。查看费用估算。发布评估（见“谁可以阅读你的资料”）。邀请评分员或开始运行。在工作室和“浏览评估”中阅读结果。",
+      "costTitle": "费用",
+      "cost": "费用的构成：项目数量乘以 AI 工具数量，如果使用 AI 评分，还要加上 AI 评分的费用。",
+      "limit": "你的上限：{{amount}}。在工作室开始运行时，把它设为“本次运行的最高花费”。运行会在那里停止。",
+      "assistant": "你可以把这份方案和文档中的“给 AI 助手的步骤”（/llms.txt）交给你自己的 AI 助手。它可以准备并检查你的文件。",
+      "yours": "仍由你决定的事",
+      "decisions": "资料、标准、要比较的 AI 工具、谁可以阅读你的资料、谁可以评分、何时发布以及花费。不要使用仍在使用中的考试题目。"
+    },
+    "actions": {
+      "account": "“在工作室中继续”和“请 BuddhistAI 团队帮忙”需要账户。你登录期间，你的回答会被保留。",
+      "studio": "在工作室中继续（创建和运行评估的地方）",
+      "studioNote": "工作室会收到任务、语言、评分方式以及谁可以参与。请复制你的方案以保留其余内容。",
+      "copy": "复制方案",
+      "ask": "请 BuddhistAI 团队帮忙",
+      "change": "修改我的回答"
+    },
+    "copy": {
+      "heading": "我的评估方案（BuddhistAI，获取评估帮助）"
+    },
+    "notSent": "你的请求没有发送。你的回答仍在这里。请再试一次。",
+    "tooMany": "你今天已经发送了 5 个请求。请明天再试。",
+    "sent": {
+      "title": "你的请求已发送。编号：{{reference}}",
+      "next": "接下来会发生什么：",
+      "step1": "团队中会有人阅读你的请求。",
+      "step2": "他们会写信到你账户的电子邮件（{{email}}）。",
+      "step3": "你们一起商定方案和费用。团队可以提供建议、检查你文件的格式，并批准 AI 费用的赞助。",
+      "step4": "你在自己的工作室账户中，在他们的帮助下创建并发布评估，所以评估仍属于你。在你启动之前，什么都不会运行。",
+      "step5": "结果会出现在你的工作室和“浏览评估”中。",
+      "wait": "我们不承诺等待时间。你可以在本页末尾的“你的请求”中查看状态。",
+      "another": "开始新的请求"
+    },
+    "mine": {
+      "title": "你的请求",
+      "none": "你还没有请求。",
+      "note": "团队备注：",
+      "evaluation": "打开评估",
+      "withdraw": "撤回请求"
+    },
+    "status": {
+      "new": "新",
+      "in_contact": "联系中",
+      "plan_agreed": "方案已商定",
+      "closed": "已结束"
+    }
+  },
+  "give": {
+    "title": "捐助",
+    "purpose": "你希望你的捐助支持什么？",
+    "general": "最需要支持的地方",
+    "testing": "AI 测试",
+    "testingHint": "运行 AI 模型的费用。",
+    "graders": "人工评分员",
+    "gradersHint": "佛教学者和合格评分员的时间。",
+    "wish": "这是你的心愿，不是承诺。它会和你的捐助一起保存，BuddhistAI 团队可以看到。",
+    "recognition": "具名",
+    "anonymous": "不要公开我的名字",
+    "named": "把我的名字或我所在机构的名字显示为支持者",
+    "nameToShow": "要显示的名字",
+    "nameCheck": "我们会先检查名字再显示。我们从不显示金额。名字会出现在首页和本页。",
+    "email": "你的电子邮件（可选）",
+    "emailHint": "只有 BuddhistAI 团队能看到。没有电子邮件，我们就无法就这笔捐助与你联系。",
+    "payment": "你将在支付公司 Stripe 的页面上付款。该页面属于 WeBuddhist，并显示 WeBuddhist 的名字。WeBuddhist 负责 BuddhistAI 的日常工作，并以加拿大元收款。你在那里输入金额。WeBuddhist 和 Stripe 会看到你的付款信息。BuddhistAI 看不到你的银行卡。",
+    "partner": "WeBuddhist，我们的执行伙伴",
+    "continue": "继续",
+    "saved": "你的心愿已保存。编号：{{reference}}。请保留它。BuddhistAI 团队用这个编号把你的付款与你的心愿对应起来。",
+    "openPayment": "打开付款页面",
+    "afterPay": "付款后，你可以关闭那个页面。如果有收据，收据来自 Stripe 和 WeBuddhist。BuddhistAI 团队会人工确认捐助，除非有问题，否则不会写信给你。只有在核查之后，你的名字才会显示在首页和本页。我们不承诺等待时间。",
+    "changeName": "以后如需更改或删除你的名字，请在社群讨论区（GitHub 上的公开论坛，需要 GitHub 账户）提供你的编号。不要在那里发布私人信息。",
+    "other": "如果要每月提供运行 AI 模型的费用，请使用本页的“提供推理支持”，需要账户。如果是资助金、银行转账或以机构身份支持，请见“合作伙伴”。",
+    "notSaved": "你的选择没有保存。请再试一次。",
+    "tooMany": "发起的捐助太多。请稍后再试。",
+    "budgetNote": "推理指运行 AI 模型。此预算只显示支付 AI 模型运行费用的账户。银行卡捐助暂未显示在这里。"
+  },
+  "partners": {
+    "fundEyebrow": "资助这项工作",
+    "fundTitle": "以机构身份资助这项工作",
+    "fundBody": "基金会或机构可以通过资助金或银行转账，资助运行 AI 模型的费用和合格评分员的时间。请写信给我们，我们会商定用途、报告方式以及如何致谢。"
+  },
+  "inbox": {
+    "intro": "错误报告、帮助请求和银行卡捐助。最新的在前。服务器不发送电子邮件：请查看本页。",
+    "reports": "错误报告",
+    "helpRequests": "帮助请求",
+    "gifts": "捐助",
+    "newCount_one": "{{count}} 条新",
+    "newCount_other": "{{count}} 条新",
+    "empty": "这里还没有内容。",
+    "status": "状态",
+    "reportStatus": {
+      "new": "新",
+      "read": "已读",
+      "kept": "留作评估",
+      "not_usable": "不可用"
+    },
+    "giftStatus": {
+      "started": "已发起",
+      "received": "已收到付款",
+      "not_received": "未收到"
+    },
+    "reportTask": {
+      "knowledge": "佛教知识",
+      "translation": "佛教翻译",
+      "transcription": "转写",
+      "other": "其他"
+    },
+    "purpose": {
+      "general": "最需要支持的地方",
+      "testing": "AI 测试",
+      "graders": "人工评分员"
+    },
+    "delete": "删除",
+    "confirmDelete": "删除报告 {{reference}}？此操作无法撤销。",
+    "uiLanguage": "网站语言",
+    "account": "账户",
+    "answers": "回答",
+    "plan": "方案",
+    "withdrawn": "已由本人撤回",
+    "note": "本人可见的备注（最多 500 个字符）",
+    "evaluation": "评估 id（可选）",
+    "saved": "已保存。",
+    "showOld": "显示旧的捐助（30 天后仍为“已发起”）",
+    "showName": "希望显示名字",
+    "yes": "是",
+    "no": "否",
+    "amount": "收到的金额（加拿大元）",
+    "correctName": "要显示的名字（可以修改）",
+    "approve": "批准名字",
+    "unapprove": "停止显示名字",
+    "removeName": "删除名字",
+    "nameShown": "名字显示在首页和支持页面。"
+  }
+}

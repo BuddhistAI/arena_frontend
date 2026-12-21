@@ -346,6 +346,11 @@ export default function EvaluateAI() {
           </Link>
         }
       />
+      <p className="-mt-2 mb-4 text-sm">
+        <Link to="/about#examiners" className="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
+          {t("site.common.scholars")}
+        </Link>
+      </p>
       {isAuthenticated && method === "human" && !focusedId && !hasFilters && (
         <>
           <MyAssignments />

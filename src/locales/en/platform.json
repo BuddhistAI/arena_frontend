@@ -14,7 +14,7 @@
     "manageName": "Manage {{name}}",
     "manageEvaluation": "Manage evaluation",
     "leaderboard": "Leaderboard",
-    "evaluateAIs": "Evaluate AIs",
+    "evaluateAIs": "Grade responses",
     "vs": "{{a}} vs {{b}}",
     "tie": "Tie",
     "bothPoor": "Both poor",
@@ -52,7 +52,7 @@
     "questionAnswer": "Buddhist Knowledge",
     "research": "Questions & research",
     "ocr": "Text recognition",
-    "transcription": "Transcription",
+    "transcription": "Speech to text",
     "textCorrection": "Text correction",
     "summarization": "Summarization",
     "search": "Search & retrieval",
@@ -301,7 +301,7 @@
     "createOwn": "Or create your own evaluation"
   },
   "leaderboards": {
-    "title": "Leaderboards",
+    "title": "Browse evaluations",
     "tableLabel": "{{name}} leaderboard",
     "rankedModels": "{{shown}} of {{total}} ranked models",
     "tableRegion": "Rankings table; scroll horizontally on small screens",

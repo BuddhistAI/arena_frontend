@@ -64,6 +64,9 @@ export const platformApi = {
       { signal },
       { signedIn },
     ),
+  /** Tasks that have results the visitor can see, with how many. */
+  discoveryTasks: (signal?: AbortSignal): Promise<{ items: { task: string; count: number }[] }> =>
+    arenaRequest("/platform/discovery/tasks", { signal }, { signedIn: false }),
   evaluation: (
     id: string,
     signal?: AbortSignal,

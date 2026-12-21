@@ -51,6 +51,7 @@ export function usePlatformEvaluationPage(
   page: number,
   pageSize: number,
   source: EvaluationSource = "evaluations",
+  enabled = true,
 ) {
   const viewer = useViewer();
   const listKey = [
@@ -76,7 +77,7 @@ export function usePlatformEvaluationPage(
       hashKey(previousQuery.queryKey.slice(0, -1)) === hashKey(listKey)
         ? previous
         : undefined,
-    enabled: viewer.ready,
+    enabled: viewer.ready && enabled,
     staleTime: 30_000,
   });
 }

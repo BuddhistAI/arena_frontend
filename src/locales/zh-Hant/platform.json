@@ -14,7 +14,7 @@
     "manageName": "管理 {{name}}",
     "manageEvaluation": "管理評估",
     "leaderboard": "排行榜",
-    "evaluateAIs": "評估 AI",
+    "evaluateAIs": "為回答評分",
     "vs": "{{a}} 對 {{b}}",
     "tie": "平手",
     "bothPoor": "兩者都差",
@@ -52,7 +52,7 @@
     "questionAnswer": "佛教知識",
     "research": "問題與研究",
     "ocr": "文字辨識",
-    "transcription": "轉寫",
+    "transcription": "語音轉文字",
     "textCorrection": "文字校對",
     "summarization": "摘要",
     "search": "搜尋與檢索",
@@ -301,7 +301,7 @@
     "createOwn": "或建立你自己的評估"
   },
   "leaderboards": {
-    "title": "排行榜",
+    "title": "瀏覽評估",
     "tableLabel": "{{name}} 排行榜",
     "rankedModels": "{{shown}} / {{total}} 個已排名模型",
     "tableRegion": "排名表；小螢幕上可橫向捲動",

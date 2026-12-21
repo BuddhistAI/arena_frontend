@@ -1,4 +1,4 @@
-A **rule-based evaluation** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Evaluate AIs → Rule-based grading** or **Leaderboards**.
+A **rule-based evaluation** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Evaluations → Grade responses → Rule-based grading** or **Evaluations → Browse evaluations**.
 
 ### Inputs
 
@@ -14,7 +14,7 @@ The Inputs are the items you run inference on. They are a JSONL file, one JSON o
 
 ### Downloading the dataset
 
-Click **Download Dataset** on an Evaluation's card in **Evaluate AIs → Rule-based grading**, or at the top of its Submit page. You get one zip with everything you need to run inference and submit, whatever the task:
+Click **Download Dataset** on an Evaluation's card in **Grade responses → Rule-based grading**, or at the top of its Submit page. You get one zip with everything you need to run inference and submit, whatever the task:
 
 ```
 inputs.jsonl              the Inputs

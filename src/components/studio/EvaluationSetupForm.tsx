@@ -146,8 +146,10 @@ export default function EvaluationSetupForm({
       presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
+  // "access" and "reference_mode" come from Get help with an evaluation.
+  const presetAccess = preset?.get("access") === "team" ? "team" : preset?.get("access") === "public" ? "public" : undefined;
   const [participantAccess, setParticipantAccess] = useState(
-    evaluation?.participant_access || "public",
+    evaluation?.participant_access || presetAccess || "public",
   );
   const [source, setSource] = useState<"prompt" | "skill">(
     evaluation?.skill_url || preset?.get("source") === "skill"
@@ -160,7 +162,7 @@ export default function EvaluationSetupForm({
   const [judges, setJudges] = useState(evaluation?.judge_model_ids || []);
   const [rubric, setRubric] = useState(evaluation?.rubric || "");
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
-    evaluation?.reference_mode || "blind",
+    evaluation?.reference_mode || (preset?.get("reference_mode") === "reference" ? "reference" : "blind"),
   );
   const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -1019,7 +1021,7 @@ export default function EvaluationSetupForm({
           </div>
         )}
         {guided && needsModels && (
-          <Link to="/resources?type=guides&q=GEPA" className={`${formStyles.quiet} -ml-3 mt-4`}>
+          <Link to="/what-works?type=guides&q=GEPA" className={`${formStyles.quiet} -ml-3 mt-4`}>
             <BookOpen className="size-4" aria-hidden />
             {t("studioSetup.setup.gepa")}
             <ExternalLink className="size-3.5" aria-hidden />
@@ -1167,7 +1169,7 @@ export default function EvaluationSetupForm({
               </button>
             )}
           </div>
-          <Link to="/resources?type=guides&q=GEPA" className={formStyles.quiet}>
+          <Link to="/what-works?type=guides&q=GEPA" className={formStyles.quiet}>
             <BookOpen className="size-4" aria-hidden />
             {t("studioSetup.setup.gepa")}
             <ExternalLink className="size-3.5" aria-hidden />

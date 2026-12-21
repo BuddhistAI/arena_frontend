@@ -5,7 +5,7 @@ See [Terminology](/docs#terminology) for the shared names of tasks, grading cate
 ### What are you working on?
 
 - **Buddhist Knowledge** — [Browse evaluations of Buddhist knowledge](/find?task=question_answer). Check the question, tradition, source and grading criteria. Verify cited passages, especially if AI graders had no reference answer.
-- **Buddhist Translation** Choose the source and target languages in [Find the best AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/resources?type=workflows&q=glossary).
+- **Buddhist Translation** Choose the source and target languages in [Find AI](/find). Check whether the examples match your genre and tradition. For a second opinion on terminology, try [reviewing a translation with a glossary](/what-works?type=workflows&q=glossary).
 ### Other tasks for Buddhist projects
 
 - **Proofreading?** Look for examples with subtle spelling errors, names and passages that should stay unchanged. If you need a new evaluation, [start a task](/studio?action=create&new_task=1) and choose **Same as input** when both texts use the same language.
