@@ -92,7 +92,7 @@
       "title": "為你的佛教工作尋找 AI",
       "noResult": "暫無結果。",
       "seeShared": "看看大家分享了什麼。",
-      "more": "更多工"
+      "more": "更多任務"
     },
     "support": {
       "title": "幫助每一位使用 AI 的人接觸到真實的佛法",
@@ -133,7 +133,7 @@
     "title": "為你的工作尋找 AI",
     "subtitle": "看看在你的任務和語言的測試中，哪個 AI 表現最好。",
     "need": "你需要 AI 做什麼？",
-    "moreTasks": "更多工",
+    "moreTasks": "更多任務",
     "chooseTask": "選擇任務",
     "notHere": "我的任務不在這裡",
     "notHereTitle": "你的任務暫時不在列表中",
@@ -162,6 +162,10 @@
     "allTasks": "全部任務",
     "showAllTasks": "顯示全部任務",
     "fromTo": "{{from}}到{{to}}",
+    "fromOnly": "從{{language}}",
+    "toOnly": "到{{language}}",
+    "showCount_one": "顯示 {{count}} 個評估",
+    "showCount_other": "顯示 {{count}} 個評估",
     "collecting_one": "{{selection}} 的 {{count}} 項評估仍在收集結果。",
     "collecting_other": "{{selection}} 的 {{count}} 項評估仍在收集結果。",
     "gradeThese": "為這些評估的回答評分",
@@ -203,7 +207,6 @@
       "p4": "費用是服務商透過付費介面（API）提供一個回答的價格，以美元計。它不是月費方案，你也不是付給 BuddhistAI。",
       "p5": "名稱是 AI 模型，不是應用程式。你的應用程式可能給出不同的回答。",
       "p6": "AI 不能取代佛教老師。",
-      "readAll": "閱讀完整說明",
       "different": "需要不同的答案？"
     }
   },

@@ -447,21 +447,39 @@ export function ContextTagPicker({
   );
 }
 
+/** Where the folded panel opens up: from 640 px (Browse) or from 1024 px
+ *  (Find AI). Written out in full so that Tailwind builds every class. */
+const FOLD = {
+  sm: { button: "sm:hidden", panel: "hidden sm:block", openPanel: "mt-3 sm:mt-0", wrap: "mb-3 sm:mb-0", done: "sm:hidden",
+    clear: "max-sm:[&_:is(input,select,button)]:scroll-mb-20" },
+  lg: { button: "lg:hidden", panel: "hidden lg:block", openPanel: "mt-3 lg:mt-0", wrap: "mb-3 lg:mb-0", done: "lg:hidden",
+    clear: "max-lg:[&_:is(input,select,button)]:scroll-mb-20" },
+} as const;
+
 /** One set of controls for both layouts. Collapsing keeps live filter state. */
 export function ResultsFilters({
-  children, scope, task, query, method,
+  children, scope, task, query, method, breakpoint = "sm", title, summary, done: doneLabel,
 }: {
   children: ReactNode;
   scope: ScopeSelection;
   task?: string;
   query?: string;
   method?: string;
+  /** From this screen width the controls always show and the button hides. */
+  breakpoint?: keyof typeof FOLD;
+  /** The button's title; "Filters" or "Search & filters" by default. */
+  title?: string;
+  /** What is applied, in the page's own words. Shown on its own line. */
+  summary?: string[];
+  /** The closing button's words, such as how many results there are. */
+  done?: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
-  const active = [
+  const fold = FOLD[breakpoint];
+  const active = summary ?? [
     query && t("platform.filters.quoted", { query }), task, method,
     scope.input_language && platformLanguageName(scope.input_language),
     scope.output_language && (scope.output_language === "same" ? t("platform.languages.sameAsInput") : platformLanguageName(scope.output_language)),
@@ -472,20 +490,34 @@ export function ResultsFilters({
     trigger.current?.focus();
   }
   return (
-    <div className="mb-3 sm:mb-0">
+    <div className={fold.wrap}>
       <button type="button" ref={trigger} aria-expanded={open} aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left text-sm dark:border-neutral-700 dark:bg-neutral-900 sm:hidden">
-        <SlidersHorizontal size={16} aria-hidden="true" />
-        <span className="shrink-0 font-medium">{query === undefined ? t("platform.filters.filters") : t("platform.filters.searchAndFilters")}</span>
-        <span className="ml-auto min-w-0 truncate text-primary-700 dark:text-primary-300">
-          {active.join(" · ")}
-        </span>
+        className={`flex min-h-11 w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left text-sm dark:border-neutral-700 dark:bg-neutral-900 ${fold.button}`}>
+        <SlidersHorizontal size={16} aria-hidden="true" className="shrink-0" />
+        {summary ? (
+          // A long title leaves no room on one line: the summary wraps under it.
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">{title ?? t("platform.filters.filters")}</span>
+            {active.length > 0 && <><span className="sr-only">, </span><span className="block text-primary-700 dark:text-primary-300">{active.join(" · ")}</span></>}
+          </span>
+        ) : (
+          <>
+            <span className="shrink-0 font-medium">{title ?? (query === undefined ? t("platform.filters.filters") : t("platform.filters.searchAndFilters"))}</span>
+            <span className="ml-auto min-w-0 truncate text-primary-700 dark:text-primary-300">
+              {active.join(" · ")}
+            </span>
+          </>
+        )}
         <ChevronDown size={16} aria-hidden="true" className={`shrink-0 ${open ? "rotate-180" : ""}`} />
       </button>
-      <div id={id} className={open ? "mt-3 sm:mt-0" : "hidden sm:block"}>
+      {/* A control that gets focus scrolls clear of the sticky button. */}
+      <div id={id} className={`${open ? fold.openPanel : fold.panel} ${fold.clear}`}>
         {children}
-        <button type="button" className={`${s.primaryButton} w-full sm:hidden`} onClick={done}>{t("platform.filters.showResults")}</button>
+        {/* Stays in sight while the open panel is longer than the screen. */}
+        <div className={`sticky bottom-3 z-10 mt-3 ${fold.done}`}>
+          <button type="button" className={`${s.primaryButton} w-full shadow-lg`} onClick={done}>{doneLabel ?? t("platform.filters.showResults")}</button>
+        </div>
       </div>
     </div>
   );

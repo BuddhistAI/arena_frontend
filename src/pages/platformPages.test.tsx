@@ -279,7 +279,7 @@ describe("Find AI", () => {
     const more = screen.getByRole("combobox", { name: "More tasks" });
     // Translation is a preset, so only the other task is listed.
     await waitFor(() => expect(within(more).getAllByRole("option").map((option) => option.textContent))
-      .toEqual(["Choose a task", "Toc extraction", "My task is not here"]));
+      .toEqual(["More tasks", "Toc extraction", "My task is not here"]));
     await user.selectOptions(more, "toc_extraction");
     await waitFor(() => expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ task: ["toc_extraction"] }), expect.any(AbortSignal), false));
     await user.selectOptions(more, "__not_here");
@@ -288,16 +288,65 @@ describe("Find AI", () => {
     expect(box.getByRole("link", { name: "Get help with an evaluation" })).toBeVisible();
   });
 
-  it("keeps context and method filters behind More filters and counts the ones on", async () => {
+  it("keeps context and method filters behind More filters on a wide screen and counts the ones on", async () => {
     page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
-    expect(screen.queryByRole("combobox", { name: "Evaluation method" })).not.toBeInTheDocument();
+    // The block stays in the page; CSS hides it from 1024 px while More
+    // filters is closed, and phones see it in the folded panel.
     expect(screen.getByRole("button", { name: /^More filters/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("combobox", { name: "Evaluation method" })).toHaveValue("");
     cleanup();
     page(<FindAI />, "/find?tag=Madhyamaka&method=ai");
-    // A filter already on is shown, never hidden.
+    // A filter already on is shown, never hidden, on a wide screen.
     expect(await screen.findByRole("button", { name: /^More filters\s*2 filters on$/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("combobox", { name: "Evaluation method" })).toHaveValue("ai");
+  });
+
+  it("says on the folded panel's button what is applied, with the role of each language", async () => {
+    const panel = async () => (await screen.findByRole("button", { name: /^Languages and filters/ })).textContent;
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    // Top performance is the default and is not repeated.
+    expect(await panel()).toBe("Languages and filters, All languages");
+    cleanup();
+    page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&prefer=value&q=Heart&tag=Madhyamaka&method=ai");
+    expect(await panel()).toBe("Languages and filters, Tibetan to English · Best value · “Heart” · Madhyamaka · AI grading");
+    cleanup();
+    page(<FindAI />, "/find?task=translation&input_language=bo&output_language=");
+    expect(await panel()).toBe("Languages and filters, From Tibetan");
+    cleanup();
+    page(<FindAI />, "/find?input_language=&output_language=en");
+    expect(await panel()).toBe("Languages and filters, To English");
+    cleanup();
+    // One list: the language alone. A field the task hides does not count.
+    page(<FindAI />, "/find?task=question_answer&input_language=en&output_language=bo");
+    expect(await panel()).toBe("Languages and filters, Tibetan");
+    cleanup();
+    page(<FindAI />, "/find?task=ocr");
+    expect(await panel()).toBe("Languages and filters, All languages · Scanned pages (text recognition)");
+  });
+
+  it("names remembered languages on the folded panel's button", async () => {
+    const user = userEvent.setup();
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Language of the material" }), "bo");
+    cleanup();
+    page(<FindAI />, "/find");
+    expect((await screen.findByRole("button", { name: /^Languages and filters/ })).textContent).toBe("Languages and filters, From Tibetan");
+  });
+
+  it("folds the reading note to its warning and a button", async () => {
+    const user = userEvent.setup();
+    page(<FindAI />, "/find");
+    await screen.findByText("Test model Alpha");
+    const note = screen.getByRole("button", { name: /^How to read these results/ });
+    expect(note).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getAllByText("Top performance is the best AI in that test. It can still be wrong.")).toHaveLength(2);
+    await user.click(note);
+    expect(note).toHaveAttribute("aria-expanded", "true");
+    // Opened, the warning shows once, in the whole list.
+    expect(screen.getAllByText("Top performance is the best AI in that test. It can still be wrong.")).toHaveLength(1);
   });
 
   it("resolves a same-language link before requesting rankings", async () => {

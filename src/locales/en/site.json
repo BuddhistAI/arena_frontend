@@ -162,6 +162,10 @@
     "allTasks": "All tasks",
     "showAllTasks": "Show all tasks",
     "fromTo": "{{from}} to {{to}}",
+    "fromOnly": "From {{language}}",
+    "toOnly": "To {{language}}",
+    "showCount_one": "Show {{count}} evaluation",
+    "showCount_other": "Show {{count}} evaluations",
     "collecting_one": "{{count}} evaluation for {{selection}} is still collecting results.",
     "collecting_other": "{{count}} evaluations for {{selection}} are still collecting results.",
     "gradeThese": "Grade responses for these evaluations",
@@ -203,7 +207,6 @@
       "p4": "Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
-      "readAll": "Read the whole note",
       "different": "Need a different answer?"
     }
   },
