@@ -10,6 +10,7 @@ import type { HumanConfiguration } from "../../types/contributions";
 import type { OpenRouterModel } from "../../types/arenaModel";
 import { formStyles as styles } from "./formUtils";
 import { DIRECT, SCRIPTS, hasScripts, skillProblem } from "./skillScripts";
+import { groupSkills, sharedBy } from "./skillGroups";
 import { giveSkill, harnessFor, skillSummary, type SkillResult } from "./skillCards";
 import { FormFeedback } from "./FormUI";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -97,15 +98,19 @@ export default function Configurations({ cards, setCards, models = [], locked, s
                   disabled={locked} value={card.package_id ?? ""} onChange={e => chooseSkill(e.target.value)}>
                   <option value="">{t("studio.configurations.noSkill")}</option>
                   {card.package_id && !pkg && <option value={card.package_id}>{t("studio.configurations.pinned", { id: card.package_id.slice(0,8) })}</option>}
-                  {packages.map(p => {
-                    const unsupported = [DIRECT, SCRIPTS].includes(card.harness) && (skillProblem(p, canRunScripts) ||
-                      (hasScripts(p) && model?.supports_tools === false && t("studio.skills.problems.modelNoTools")));
-                    return (
-                      <option key={p.id} value={p.id} disabled={!!unsupported}>
-                        {p.name} · {p.digest.slice(0,8)}{unsupported ? ` · ${unsupported}` : ""}
-                      </option>
-                    );
-                  })}
+                  {groupSkills(packages).map(group => (
+                    <optgroup key={group.key} label={group.label}>
+                      {group.items.map(p => {
+                        const unsupported = [DIRECT, SCRIPTS].includes(card.harness) && (skillProblem(p, canRunScripts) ||
+                          (hasScripts(p) && model?.supports_tools === false && t("studio.skills.problems.modelNoTools")));
+                        return (
+                          <option key={p.id} value={p.id} disabled={!!unsupported}>
+                            {p.name} · {p.digest.slice(0,8)}{sharedBy(p)}{unsupported ? ` · ${unsupported}` : ""}
+                          </option>
+                        );
+                      })}
+                    </optgroup>
+                  ))}
                 </select>
               </label>
               {card.harness === SCRIPTS && (

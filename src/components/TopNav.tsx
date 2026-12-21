@@ -40,6 +40,7 @@ function useAccountItems() {
     { to: "/studio?action=users", label: t("sidebar.usersAndAccess") },
     { to: "/studio?action=funding", label: t("sidebar.fundingAndKeys") },
     { to: "/studio?action=names", label: t("sidebar.taskAndTagNames") },
+    { to: "/studio?action=skills", label: t("sidebar.officialSkills") },
     { to: "/studio?action=inbox", label: t("site.account.inbox"), count: inbox.data?.total ?? 0,
       countLabel: t("site.account.inboxCount", { count: inbox.data?.total ?? 0 }) },
   ] : [];

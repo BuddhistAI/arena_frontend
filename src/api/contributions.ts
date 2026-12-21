@@ -4,6 +4,8 @@ import i18n from "i18next";
 import type { OpenRouterList } from "../types/arenaModel";
 import type {
   AiEvaluationRun,
+  OfficialPackage,
+  OfficialUpload,
   PackageVersion,
   AiRunRequest,
   AiRunEstimate,
@@ -120,6 +122,10 @@ export const contributionsApi = {
   harnesses: () => json<string[]>("/harnesses"),
   uploadPackage: (data: FormData) => upload<PackageVersion>("/packages", data),
   deletePackage: (id: string) => json<void>(`/packages/${encodeURIComponent(id)}`, "DELETE"),
+  officialPackages: () => json<OfficialPackage[]>("/admin/packages"),
+  uploadOfficialPackages: (data: FormData) => upload<OfficialUpload>("/admin/packages", data),
+  setOfficialVisibility: (id: string, shared: boolean) =>
+    json<OfficialPackage>(`/admin/packages/${encodeURIComponent(id)}`, "PATCH", { shared }),
   downloadPackage: async (id: string) => {
     const headers = await getAuthHeaders("none");
     const response = await fetch(`${API_BASE_URL}/platform/packages/${id}/download`, { headers });
