@@ -403,6 +403,8 @@ test("language preferences persist across navigation and reload, but deep links 
   await page.getByLabel("Language of the material", { exact: true }).selectOption("bo");
   await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
   await navigate(page, "Evaluations");
+  // Wait for the new page: Find AI's own "More filters" button must not be the one clicked.
+  await expect(page.getByRole("heading", { level: 1, name: "Browse evaluations" })).toBeVisible();
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
