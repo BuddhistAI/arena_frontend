@@ -86,7 +86,42 @@
     "sections": "Admin sections",
     "users": "Users and access",
     "funding": "Funding and keys",
-    "names": "Task and tag names"
+    "names": "Task and tag names",
+    "skillsTab": "Skills",
+    "skills": {
+      "allUsers": "All users",
+      "adminsOnly": "Admins only",
+      "addTitle": "Add skills",
+      "addHint": "Official skills are listed first when anyone chooses a skill for a model.",
+      "drop": "Drop one or more skill .zip files here, or",
+      "choose": "choose files",
+      "limits": "Up to {{count}} at a time. You can also paste a GitHub folder link below.",
+      "chosen": "Chosen files",
+      "nameFor": "Name for {{file}}",
+      "removeFile": "Remove {{file}}",
+      "github": "GitHub folder link (optional)",
+      "newUploadsVisibility": "Who can use new uploads",
+      "upload_one": "Upload {{count}} skill",
+      "upload_other": "Upload {{count}} skills",
+      "newUploadsShared": "New uploads are available to all signed-in users.",
+      "newUploadsHidden": "New uploads are visible to admins only until you switch them on.",
+      "uploaded_one": "{{count}} skill uploaded.",
+      "uploaded_other": "{{count}} skills uploaded.",
+      "failed_one": "{{count}} skill wasn't uploaded:",
+      "failed_other": "{{count}} skills weren't uploaded:",
+      "listTitle": "Official skills",
+      "listHint": "Switch a skill to Admins only to hide it from new picks. Evaluations already using it keep working.",
+      "loading": "Loading official skills…",
+      "empty": "No official skills yet. Add some above.",
+      "official": "Official",
+      "usedIn_one": "{{count}} evaluation",
+      "usedIn_other": "{{count}} evaluations",
+      "notUsed": "Not used",
+      "visibilityFor": "Who can use {{name}}",
+      "downloadLabel": "Download {{name}}",
+      "download": "Download",
+      "uploadNone": "Upload skills"
+    }
   },
   "personal": {
     "defaultProfileName": "My Claude",
@@ -408,6 +443,11 @@
       "noScripts": "contains scripts, which your account can’t run here",
       "unsupportedScripts": "its scripts can’t run here; use .py, .sh or .js",
       "modelNoTools": "this model can’t run scripts"
+    },
+    "groups": {
+      "official": "Official skills",
+      "yours": "Your skills",
+      "others": "Shared by others"
     }
   },
   "configurations": {

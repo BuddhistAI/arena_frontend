@@ -86,7 +86,42 @@
     "sections": "管理區塊",
     "users": "使用者與權限",
     "funding": "資金與金鑰",
-    "names": "任務與標籤名稱"
+    "names": "任務與標籤名稱",
+    "skillsTab": "技能",
+    "skills": {
+      "allUsers": "所有使用者",
+      "adminsOnly": "僅管理員",
+      "addTitle": "新增技能",
+      "addHint": "任何人為模型選擇技能時，官方技能都會排在最前面。",
+      "drop": "將一個或多個技能 .zip 檔案拖到這裡，或",
+      "choose": "選擇檔案",
+      "limits": "每次最多 {{count}} 個。也可以在下方貼上 GitHub 資料夾連結。",
+      "chosen": "已選檔案",
+      "nameFor": "{{file}} 的名稱",
+      "removeFile": "移除 {{file}}",
+      "github": "GitHub 資料夾連結（選填）",
+      "newUploadsVisibility": "誰可以使用新上傳的技能",
+      "upload_one": "上傳 {{count}} 個技能",
+      "upload_other": "上傳 {{count}} 個技能",
+      "newUploadsShared": "新上傳的技能對所有已登入使用者開放。",
+      "newUploadsHidden": "在你開啟之前，新上傳的技能僅管理員可見。",
+      "uploaded_one": "已上傳 {{count}} 個技能。",
+      "uploaded_other": "已上傳 {{count}} 個技能。",
+      "failed_one": "{{count}} 個技能未上傳：",
+      "failed_other": "{{count}} 個技能未上傳：",
+      "listTitle": "官方技能",
+      "listHint": "將技能切換為「僅管理員」即可在新的選擇中隱藏它。已在使用它的評估仍可正常運作。",
+      "loading": "正在載入官方技能…",
+      "empty": "還沒有官方技能。請在上方新增。",
+      "official": "官方",
+      "usedIn_one": "{{count}} 個評估",
+      "usedIn_other": "{{count}} 個評估",
+      "notUsed": "未使用",
+      "visibilityFor": "誰可以使用 {{name}}",
+      "downloadLabel": "下載 {{name}}",
+      "download": "下載",
+      "uploadNone": "上傳技能"
+    }
   },
   "personal": {
     "defaultProfileName": "我的 Claude",
@@ -408,6 +443,11 @@
       "noScripts": "包含腳本，你的帳號無法在此執行",
       "unsupportedScripts": "其腳本無法在此執行；請使用 .py、.sh 或 .js",
       "modelNoTools": "此模型無法執行腳本"
+    },
+    "groups": {
+      "official": "官方技能",
+      "yours": "你的技能",
+      "others": "他人共用"
     }
   },
   "configurations": {
