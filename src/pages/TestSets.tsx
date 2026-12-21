@@ -24,7 +24,7 @@ const PAPER_STEP = 12;
 const KIND_SECTION: Record<string, SectionId> = { "exam-papers": "exam", "expert-questions": "knowledge", combined: "knowledge" };
 
 /** Stages from the most used to the least used: the knowledge base's own `use` words. */
-const STAGE_ORDER = ["leaderboard", "external-leaderboard", "imported", "pilot", "building", "collected", "planned", "listed"];
+const STAGE_ORDER = ["leaderboard", "external-leaderboard", "imported", "pilot", "building", "not-started", "planned", "listed"];
 const stageRank = (use: string) => (STAGE_ORDER.indexOf(use) + 1 || STAGE_ORDER.length + 1);
 
 /** The lineage of a Tibetan exam collection, to show its papers. */
