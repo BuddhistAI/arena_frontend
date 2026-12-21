@@ -75,6 +75,7 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await expect(dialog.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "About", exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(dialog.getByRole("group", { name: "Language" }).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(menu).toBeFocused();
@@ -549,6 +550,50 @@ test("the header fits at 1280 px in Tibetan and Chinese", async ({ page, isMobil
     expect(await fitsTheScreen(page)).toBe(true);
     const header = await page.locator("header").first().boundingBox();
     expect(header!.height).toBeLessThanOrEqual(65);
+  }
+});
+
+test("a reader changes language and appearance from the globe menu, and the choice stays", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    // The menu's own name changes with the language.
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("group", { name: "Language" }).getByRole("button", { name: "བོད་ཡིག" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "bo");
+    await dialog.getByRole("group", { name: "ཕྱི་ཚུལ།" }).getByRole("button", { name: "ནག་མདོག" }).click();
+  } else {
+    await page.getByRole("button", { name: /^Language and appearance/ }).click();
+    await page.getByRole("menuitemradio", { name: /Tibetan/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "bo");
+    await expect(page.getByRole("navigation", { name: "དཀར་ཆག་གཙོ་བོ།" }).getByRole("link").first()).toBeVisible();
+    await page.getByRole("button", { name: /བོད་ཡིག/ }).click();
+    await page.getByRole("menuitemradio", { name: "ནག་མདོག" }).click();
+  }
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "bo");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("the globe menu stays inside small screens and passes an accessibility scan", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Sizes are set here.");
+  for (const [width, language] of [[320, "en"], [320, "bo"], [360, "bo"], [1280, "zh-Hans"]] as const) {
+    await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await fitsTheScreen(page), `header at ${width} px in ${language}`).toBe(true);
+    await page.locator('header button[aria-haspopup="menu"]').click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+    const scan = await new AxeBuilder({ page }).include('[role="menu"]').withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(scan.violations).toEqual([]);
+    await page.keyboard.press("Escape");
   }
 });
 

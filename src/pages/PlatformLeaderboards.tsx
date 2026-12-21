@@ -1,5 +1,5 @@
 import { tagLabel } from "../components/platform/termNames";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -50,6 +50,7 @@ import {
   formatCost,
   formatScore,
   hasScopeFilters,
+  scopeFromParams,
   incompleteCostNote,
   languageSummary,
   methodLabel,
@@ -69,6 +70,7 @@ import type {
   PlatformLeaderboard,
 } from "../types/platform";
 import { scriptLang } from "../lib/script";
+import YourEvaluations from "../components/platform/YourEvaluations";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -531,6 +533,12 @@ export default function PlatformLeaderboards() {
   const sort = validSort(params.get("sort"));
   const order: SortOrder = params.get("order") === "desc" ? "desc" : "asc";
   const search = params.get("search") ?? "";
+  // Nothing chosen in the address. A language remembered from an earlier
+  // visit filters the public list, but does not hide the person's own work.
+  // A shared link to one card counts as a choice; opening a card here does not.
+  const [openedWithCard] = useState(() => params.has("card"));
+  const browsingAll = !requestedId && !openedWithCard && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
+    (params.get("method") ?? "all") === "all";
   const rows = useMemo(() => {
     const terms = search
       .trim()
@@ -608,6 +616,8 @@ export default function PlatformLeaderboards() {
           </Link>
         }
       />
+      {/* Your own work first, while nothing is chosen or filtered. */}
+      {browsingAll && <YourEvaluations />}
       <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
       <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters

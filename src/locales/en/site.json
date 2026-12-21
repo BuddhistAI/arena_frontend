@@ -9,16 +9,22 @@
   "header": {
     "mainMenu": "Main menu",
     "menu": "Menu",
-    "report": "Report an AI mistake"
+    "report": "Report an AI mistake",
+    "languageAppearance": "Language and appearance"
   },
   "account": {
-    "myEvaluations": "My evaluations (Studio)",
-    "myAssignments": "My assignments",
-    "assignmentCount_one": "{{count}} evaluation is assigned to you",
-    "assignmentCount_other": "{{count}} evaluations are assigned to you",
+    "assignmentCount_one": "{{count}} evaluation is waiting for your grades",
+    "assignmentCount_other": "{{count}} evaluations are waiting for your grades",
     "inbox": "Community inbox",
     "inboxCount_one": "{{count}} new item",
     "inboxCount_other": "{{count}} new items"
+  },
+  "yours": {
+    "title": "Your evaluations",
+    "toGrade": "To grade",
+    "created": "Created by you",
+    "seeAllGrade": "See all in Grade responses",
+    "seeAllCreate": "See all in Create and manage"
   },
   "tabs": {
     "label": "Evaluations",
@@ -61,8 +67,8 @@
     "titleAccent": "Improve AI for everyone.",
     "intro": "Everyday AI tools, such as ChatGPT and Gemini, can misunderstand the Dharma, invent information or mistranslate teachings.",
     "introStrong": "BuddhistAI brings Buddhist communities together to test AI and share what works.",
-    "assigned_one": "{{count}} evaluation is assigned to you.",
-    "assigned_other": "{{count}} evaluations are assigned to you.",
+    "assigned_one": "{{count}} evaluation is waiting for your grades.",
+    "assigned_other": "{{count}} evaluations are waiting for your grades.",
     "doors": {
       "find": "Find the best AI",
       "findText": "Compare AI tools and learn useful methods for your work, language and budget.",

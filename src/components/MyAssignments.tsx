@@ -28,6 +28,45 @@ const Progress = ({ challenge }: { challenge: ArenaChallenge }) => {
   );
 };
 
+/** The cards of evaluations to grade: progress and one button to start or go on. */
+export function AssignmentCards({ assignments, level = 3 }: { assignments: ArenaChallenge[]; level?: 3 | 4 }) {
+  const { t } = useTranslation();
+  const Name = level === 4 ? "h4" : "h3";
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {assignments.map((challenge) => {
+        const started = challenge.questions_done > 0;
+        return (
+          <li
+            key={challenge.id}
+            className="flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-900 dark:bg-primary-950/30"
+          >
+            <div className="min-w-0">
+              <Name lang={scriptLang(challenge.name)} className="break-words font-semibold text-neutral-950 dark:text-neutral-50">
+                {challenge.name}
+              </Name>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">{arenaChallengeSummary(challenge, t)}</p>
+            </div>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+              <Progress challenge={challenge} />
+              <Link
+                className={`${s.primaryButton} shrink-0`}
+                to={arenaVoteLink(challenge.id)}
+                aria-label={t(started ? "arena.assignments.continueIn" : "arena.assignments.startIn", { name: challenge.name })}
+              >
+                {t(started ? "arena.assignments.continue" : "arena.assignments.start")}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const finished = (challenge: ArenaChallenge) => challenge.question_count > 0 && challenge.questions_done >= challenge.question_count;
+
 // "Your assignments" at the top of Evaluate AIs: each Arena Challenge an
 // admin assigned the evaluator to, how far they have got, and one button
 // to start or go on. Nothing for admins, visitors or people with none.
@@ -41,35 +80,8 @@ export function MyAssignments() {
         {t("arena.assignments.title")}
       </h2>
       <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">{t("arena.assignments.subtitle")}</p>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {assignments.map((challenge) => {
-          const started = challenge.questions_done > 0;
-          return (
-            <li
-              key={challenge.id}
-              className="flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-900 dark:bg-primary-950/30"
-            >
-              <div className="min-w-0">
-                <h3 lang={scriptLang(challenge.name)} className="break-words font-semibold text-neutral-950 dark:text-neutral-50">
-                  {challenge.name}
-                </h3>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">{arenaChallengeSummary(challenge, t)}</p>
-              </div>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                <Progress challenge={challenge} />
-                <Link
-                  className={`${s.primaryButton} shrink-0`}
-                  to={arenaVoteLink(challenge.id)}
-                  aria-label={t(started ? "arena.assignments.continueIn" : "arena.assignments.startIn", { name: challenge.name })}
-                >
-                  {t(started ? "arena.assignments.continue" : "arena.assignments.start")}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Unfinished first; finished ones stay listed below. Known at once, so the cards do not move. */}
+      <AssignmentCards assignments={[...assignments.filter((challenge) => !finished(challenge)), ...assignments.filter(finished)]} />
     </section>
   );
 }

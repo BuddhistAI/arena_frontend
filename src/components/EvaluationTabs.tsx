@@ -9,7 +9,7 @@ import { EVALUATION_TABS, activeEvaluationTab } from "./navigation";
 export default function EvaluationTabs() {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
-  const { assignments } = useMyAssignments();
+  const { toGrade } = useMyAssignments();
   const active = activeEvaluationTab(pathname, search);
   const current = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function EvaluationTabs() {
       <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 sm:px-5 lg:px-7">
         {EVALUATION_TABS.map((tab) => {
           const selected = tab.id === active;
-          const count = tab.id === "grade" ? assignments.length : 0;
+          const count = tab.id === "grade" ? toGrade.length : 0;
           return (
             <li key={tab.id} className="shrink-0">
               <Link ref={selected ? current : undefined} to={tab.path} aria-current={selected ? "page" : undefined}

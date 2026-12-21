@@ -99,7 +99,7 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System",
+    "system": "Same as device",
     "notifications": "Notifications",
     "privacy": "Privacy",
     "account": "Account",
@@ -497,7 +497,7 @@
     },
     "assignments": {
       "title": "Your assignments",
-      "subtitle": "Evaluations an admin asked you to grade.",
+      "subtitle": "Evaluations you were invited to grade.",
       "start": "Start",
       "startIn": "Start grading {{name}}",
       "continue": "Continue",

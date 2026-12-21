@@ -134,6 +134,11 @@ export const contributionsApi = {
     json<ItemsResponse<ManagedEvaluation>>(
       `/evaluations?${new URLSearchParams({ mine: String(mine), limit: "50", offset: String(offset), ...(q ? { q } : {}) })}`,
     ),
+  /** The evaluations the signed-in person created themselves, not archived, last changed first (drafts too). */
+  createdByMe: (limit = 10) =>
+    json<ItemsResponse<ManagedEvaluation>>(
+      `/evaluations?${new URLSearchParams({ mine: "true", owned: "true", sort: "updated", active: "true", limit: String(limit) })}`,
+    ),
   mine: async () =>
     items(
       await json<ItemsResponse<ManagedEvaluation> | ManagedEvaluation[]>(

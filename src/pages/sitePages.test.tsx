@@ -17,7 +17,7 @@ import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
 
 const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null as { id: string } | null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
-vi.mock("../hooks/useMyAssignments", () => ({ useMyAssignments: () => ({ known: false, isAdmin: false, assignments: [], email: null }) }));
+vi.mock("../hooks/useMyAssignments", () => ({ useMyAssignments: () => ({ known: false, isAdmin: false, assignments: [], toGrade: [], email: null }) }));
 vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: undefined, isLoading: false }) }));
 
 function page(children: ReactNode, route = "/") {
@@ -47,6 +47,8 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: /^Explore AI for Buddhist work/ })).toHaveAttribute("href", "/find");
     expect(screen.getByRole("link", { name: "Take part in an evaluation" })).toHaveAttribute("href", "/evaluate");
     expect(screen.getByRole("link", { name: "Support the mission" })).toHaveAttribute("href", "#support");
+    // The logo beside the headline is decoration: screen readers skip it.
+    expect(screen.getByTestId("home-logo")).toHaveAttribute("alt", "");
   });
 
   it("offers the three kinds of Buddhist work, and says when one has no result yet", async () => {
