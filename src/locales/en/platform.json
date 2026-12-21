@@ -189,7 +189,7 @@
     "getSetup": "Get setup",
     "skillSource": "Skill source",
     "cerNote": "The leading score corresponds to about {{edits}} edits per 100 reference characters.",
-    "publishedBy": "Published by @{{publisher}}",
+    "publishedBy": "Published by <name>@{{publisher}}</name>",
     "scoredExamplesTop_one": "{{count, number}} scored example for the top model",
     "scoredExamplesTop_other": "{{count, number}} scored examples for the top model",
     "evaluationDetails": "Evaluation details",

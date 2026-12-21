@@ -1,7 +1,7 @@
 import { tagLabel } from "./termNames";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { ArrowRight, BarChart3 } from "lucide-react";
 import { useEvaluationPages } from "../../hooks/useEvaluationPages";
 import {
@@ -41,6 +41,28 @@ function rankingContext(evaluation: Evaluation) {
   return [languages, ...evaluation.tags.map((tag) => tagLabel(tag, evaluation.tag_names?.[tag]))].filter(Boolean).join(" · ");
 }
 
+/** Who published the evaluation: their public username, never their real name. */
+function PublisherLine({ publisher, className = "" }: { publisher?: string | null; className?: string }) {
+  if (!publisher) return null;
+  return (
+    <p className={`flex min-w-0 items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300 ${className}`}>
+      <span
+        aria-hidden="true"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-50 text-[11px] font-medium uppercase text-primary-700 dark:bg-primary-900/40 dark:text-primary-300"
+      >
+        {publisher.charAt(0)}
+      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <Trans
+          i18nKey="platform.ranking.publishedBy"
+          values={{ publisher }}
+          components={{ name: <span className="font-medium text-neutral-900 dark:text-neutral-100" /> }}
+        />
+      </span>
+    </p>
+  );
+}
+
 function RankingHeader({
   evaluation,
   method,
@@ -52,22 +74,19 @@ function RankingHeader({
   summary?: EvaluationResultSummary | null;
   showStatus?: boolean;
 }) {
-  const { t } = useTranslation();
   const context = rankingContext(evaluation);
   return (
     <header className="border-b border-neutral-200 px-4 py-4 sm:px-5 dark:border-neutral-700">
       <h3 lang={scriptLang(evaluation.name)} className="text-xl font-semibold leading-snug text-neutral-950 [overflow-wrap:anywhere] dark:text-neutral-50">
         {evaluation.name}
       </h3>
+      <PublisherLine publisher={evaluation.publisher} className="mt-1.5" />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
         <span className="inline-flex items-center gap-1.5">
           <MethodIcon method={method} size={15} />
           {methodLabel(method)}
         </span>
         {context && <span className="[overflow-wrap:anywhere]">{context}</span>}
-        {evaluation.publisher && (
-          <span className="break-words">{t("platform.ranking.publishedBy", { publisher: evaluation.publisher })}</span>
-        )}
       </div>
       {showStatus && <EvaluationResultStatus task={evaluation.task}
         summary={summary}
@@ -249,6 +268,7 @@ export function AllEvaluationsOverview({
                   <QueryErrorBoundary key={evaluation.id}><div className="min-w-0">
                     <div className="px-5 py-4">
                       <p lang={scriptLang(evaluation.name)} className="break-words text-lg font-semibold">{evaluation.name}</p>
+                      <PublisherLine publisher={evaluation.publisher} className="mt-1" />
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                       </p>
