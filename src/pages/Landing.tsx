@@ -207,7 +207,7 @@ export default function Landing() {
         <LinkList title="site.home.learn.title" items={[
           { to: "/what-works", label: "site.menu.whatWorks", text: "site.home.learn.whatWorks" },
           { to: "/what-works?suggest=1&kind=workflow", label: "site.common.shareHow", text: "site.home.learn.share" },
-          { to: "/benchmarks", label: "site.menu.benchmarks", text: "site.home.learn.benchmarks" },
+          { to: "/tests", label: "site.menu.tests", text: "site.home.learn.tests" },
         ]} />
         <LinkList title="site.home.contribute.title" items={[
           { to: "/evaluations", label: "site.tabs.browse", text: "site.home.contribute.browse" },

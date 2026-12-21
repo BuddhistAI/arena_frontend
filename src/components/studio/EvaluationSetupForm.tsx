@@ -83,7 +83,8 @@ export default function EvaluationSetupForm({
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
-  const [name, setName] = useState(evaluation?.name || "");
+  // "name" and "rubric" come from an exam paper on the Tests page.
+  const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || "");
   const [description, setDescription] = useState(evaluation?.description || "");
   const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
   const [selectedTask, setSelectedTask] = useState(
@@ -160,7 +161,7 @@ export default function EvaluationSetupForm({
   const [skillUrl, setSkillUrl] = useState(evaluation?.skill_url || "");
   const [legacyModels, setModels] = useState(evaluation?.model_ids || []);
   const [judges, setJudges] = useState(evaluation?.judge_model_ids || []);
-  const [rubric, setRubric] = useState(evaluation?.rubric || "");
+  const [rubric, setRubric] = useState(evaluation?.rubric || preset?.get("rubric")?.slice(0, 8000) || "");
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
     evaluation?.reference_mode || (preset?.get("reference_mode") === "reference" ? "reference" : "blind"),
   );

@@ -3,18 +3,10 @@
   "eyebrow": "Resources",
   "intro": "Every test set we know that can test AI on Buddhist tasks, and the monastic exam papers we hold. Partners can see what exists, what we use and what is still missing.",
   "back": "All resources",
-  "cardTitle": "Test sets and exam papers",
+  "cardTitle": "Tests: test sets and exam papers",
   "cardBody": "{{sets}} test sets and {{papers}} monastic exam papers: what exists, what we use, and what is missing.",
-  "cardLink": "Open the catalog",
-  "stats": {
-    "sets": "Test sets",
-    "papers": "Exam papers we hold",
-    "lineages": "Tibetan lineages",
-    "partners": "Partners"
-  },
+  "cardLink": "Open Tests",
   "bench": {
-    "eyebrow": "BuddhistBench",
-    "title": "One benchmark of Buddhist knowledge, built from parts of other sets",
     "partsTitle": "Parts",
     "state": {
       "included": "Included",
@@ -23,15 +15,8 @@
     }
   },
   "sets": {
-    "eyebrow": "All test sets",
-    "title": "What exists today",
-    "search": "Search test sets",
-    "filterLabel": "Kind of test set",
-    "all": "All",
     "count_one": "{{count}} test set",
     "count_other": "{{count}} test sets",
-    "empty": "No test set matches your search.",
-    "clear": "Clear",
     "traditions": "Tradition",
     "languages": "Languages",
     "size": "Size",
@@ -84,26 +69,11 @@
     "None": "No tradition (language test)"
   },
   "papers": {
-    "eyebrow": "Monastic exam papers",
-    "title": "Exam papers we hold, by lineage",
-    "body": "We hold copies of these papers. They are not public, and we have not yet asked for permission to use them. With permission, answer keys and examiners, they become exam tracks of BuddhistBench.",
     "lineageLabel": "Lineage",
     "all": "All lineages",
     "count_one": "{{count}} paper",
     "count_other": "{{count}} papers",
-    "col": {
-      "id": "ID",
-      "title": "Title on the paper",
-      "subject": "Subject",
-      "institution": "Monastery or college",
-      "year": "Year of study",
-      "examYear": "Exam year",
-      "format": "Format"
-    },
     "noTitle": "No title yet",
-    "notKnown": "Not known yet",
-    "showAll": "Show all {{count}} papers",
-    "showFewer": "Show fewer",
     "formats": {
       "Scan (PDF)": "Scan (PDF)",
       "Typed text": "Typed text",
@@ -117,7 +87,17 @@
       "Sakya": "Sakya",
       "Jonang": "Jonang",
       "Rimé": "Rimé"
-    }
+    },
+    "held": "Papers we hold",
+    "notPublic": "Not public. We have not asked the institutions for permission yet.",
+    "showThese": "Show these papers",
+    "showMore": "Show more papers",
+    "team": "For the team: Studio needs the questions as text, one per row; type a scan first. Keep \"Assigned reviewers only\". The AI companies that answer and grade receive the questions.",
+    "gradePeople": "Test AI, graded by people",
+    "gradeAi": "Test AI, graded by an AI",
+    "evalName": "Exam paper {{id}}: {{subject}}",
+    "evalNameLineage": "Exam paper {{id}} ({{lineage}})",
+    "examYear": "Exam {{year}}"
   },
   "partners": {
     "title": "Partners give papers and examiners",
@@ -125,5 +105,23 @@
     "link": "See the partners"
   },
   "source": "Data from the BuddhistAI knowledge base (test-sets). Names, sizes and licenses are written as the sources give them.",
-  "sourceLink": "See or correct the data"
+  "sourceLink": "See or correct the data",
+  "sections": {
+    "label": "Sections",
+    "exam": "Exam papers",
+    "knowledge": "Knowledge questions",
+    "translation": "Translation tests",
+    "transcription": "Transcription tests",
+    "other": "Other tasks"
+  },
+  "search": {
+    "label": "Search tests",
+    "empty": "No test matches your search.",
+    "clear": "Clear"
+  },
+  "card": {
+    "details": "Details",
+    "where": "Where it is used",
+    "access": "Access"
+  }
 }

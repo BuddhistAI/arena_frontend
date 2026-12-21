@@ -70,7 +70,7 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await menu.focus();
   await menu.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Menu" });
-  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Benchmarks", "What works"]);
+  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Tests", "What works"]);
   await expect(dialog.getByRole("link", { name: "Find AI", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(dialog.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "About", exact: true })).toBeVisible();
@@ -369,7 +369,7 @@ for (const [path, heading] of [
   ["/", "Find the best AI for Buddhist work."],
   ["/report", "Report an AI mistake"],
   ["/evaluations/help", "Get help with an evaluation"],
-  ["/benchmarks", "Benchmarks"],
+  ["/tests", "Tests"],
   ["/what-works", "What works"],
   ["/support", null],
 ] as const) {
@@ -452,7 +452,7 @@ test("the header marks the current page, and every page stays reachable from the
   test.skip(isMobile, "The phone menu is tested above.");
   await page.goto("/evaluate");
   const menu = page.getByRole("navigation", { name: "Main menu", exact: true });
-  await expect(menu.getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Benchmarks", "What works"]);
+  await expect(menu.getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Tests", "What works"]);
   await expect(menu.getByRole("link", { name: "Evaluations" })).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Evaluations", exact: true });
   await expect(tabs.getByRole("link")).toHaveText(["Browse evaluations", "Grade responses", "Create and manage", "Get help with an evaluation"]);
@@ -472,8 +472,11 @@ test("old addresses open their new pages", async ({ page }) => {
   await expect(page).toHaveURL(/\/find\?task=translation&input_language=bo$/);
   await expect(page.getByRole("button", { name: /^Buddhist Translation/ })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/resources/test-sets");
-  await expect(page).toHaveURL(/\/benchmarks$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Benchmarks" })).toBeVisible();
+  await expect(page).toHaveURL(/\/tests$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tests" })).toBeVisible();
+  await page.goto("/benchmarks?kind=exam-papers");
+  await expect(page).toHaveURL(/\/tests\?kind=exam-papers$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Exam papers" })).toBeInViewport();
   await page.goto("/benchmarks?method=human");
   await expect(page).toHaveURL(/\/evaluate\?method=human$/);
   await expect(page.getByRole("heading", { name: "Grade responses", exact: true })).toBeVisible();
