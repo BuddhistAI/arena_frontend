@@ -651,6 +651,22 @@ describe("all leaderboards", () => {
     expect(platformApi.evaluations).toHaveBeenCalledTimes(2);
   });
 
+  it("names the publisher on ranked cards and on other evaluations, and nothing when there is none", async () => {
+    mockOverview(overviewEvaluationsFixture.map((item) =>
+      item.id === blindAiEvaluationFixture.id ? { ...item, publisher: "test-ranked-owner" }
+        : item.id === unrankedHumanEvaluationFixture.id ? { ...item, publisher: "test-other-owner" }
+          : { ...item, publisher: null }));
+    page(<PlatformLeaderboards />, "/leaderboards");
+
+    const blind = await screen.findByRole("region", { name: blindRegion });
+    const reference = screen.getByRole("region", { name: referenceRegion });
+    expect(within(blind).getByText("@test-ranked-owner")).toBeVisible();
+    expect(within(blind).getByText(/Published by/)).toBeVisible();
+    expect(within(reference).queryByText(/Published by/)).not.toBeInTheDocument();
+    const others = screen.getByRole("region", { name: "Other evaluations" });
+    expect(within(others).getByText("@test-other-owner")).toBeVisible();
+  });
+
   it("filters the All evaluations view by voting method and returns to both AI studies", async () => {
     mockOverview();
     const user = userEvent.setup();
