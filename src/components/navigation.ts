@@ -56,8 +56,13 @@ export function activeEvaluationTab(pathname: string, search = ""): EvaluationTa
 
 /** Find AI's address parameters: an old link to `/` that carried them goes to /find. */
 const FIND_PARAMS = ["task", "q", "method", "input_language", "output_language", "from", "to", "tag", "tags", "page", "prefer"];
-/** The Benchmarks catalog's own parameters; any other sends an old grading link to /evaluate. */
-const CATALOG_PARAMS = ["kind", "q", "lineage"];
+/** The old grading page at /benchmarks read these; a link with one of them
+ * goes to /evaluate. Other keys (the catalog's kind, q and lineage, or a
+ * tracking key such as fbclid or utm_source) keep the Benchmarks page. */
+const OLD_GRADING_PARAMS = [
+  "evaluation", "method", "task", "input_language", "output_language", "from", "to",
+  "tag", "tags", "page", "card", "card_method", "card_tab", "tab", "run_id",
+];
 /** The Resources parameters that a What works link can carry. */
 const WHAT_WORKS_TYPES = ["workflows", "guides"];
 
@@ -70,7 +75,7 @@ export function redirectFor(pathname: string, search: string): string | null {
   const query = params.size ? `?${params}` : "";
   const keys = [...params.keys()];
   if (pathname === "/" && keys.some((key) => FIND_PARAMS.includes(key))) return `/find${query}`;
-  if (pathname === "/benchmarks" && keys.some((key) => !CATALOG_PARAMS.includes(key))) return `/evaluate${query}`;
+  if (pathname === "/benchmarks" && keys.some((key) => OLD_GRADING_PARAMS.includes(key))) return `/evaluate${query}`;
   if (pathname === "/resources/test-sets") return `/benchmarks${query}`;
   if (pathname === "/resources" && WHAT_WORKS_TYPES.includes(params.get("type") ?? "")) return `/what-works${query}`;
   if (pathname === "/directory") return `/resources${query}`;

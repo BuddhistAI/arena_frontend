@@ -66,6 +66,8 @@ describe("old addresses", () => {
     ["/", "?utm_source=x"],
     ["/benchmarks", ""],
     ["/benchmarks", "?kind=exam-papers&q=geshe&lineage=gelug"],
+    // A link shared on Facebook or with tracking keys stays on Benchmarks.
+    ["/benchmarks", "?fbclid=abc&utm_source=newsletter"],
     ["/resources", "?type=projects"],
     ["/leaderboards", "?evaluation=x"],
     ["/evaluations", ""],

@@ -210,7 +210,7 @@ Partners (`/partners`) changes in the same release, because Home and Support now
 | `/` with any of `task`, `q`, `method`, `input_language`, `output_language`, `from`, `to`, `tag`, `tags`, `page`, `prefer` | goes to `/find` with the same query |
 | `/leaderboards…` | same page as `/evaluations`, nothing lost |
 | `/benchmarks` with no query (it opened the grading page before) | now opens the Benchmarks catalog; the grading page is one click away under Evaluations |
-| `/benchmarks` with any query other than `kind`, `q`, `lineage` (old links to the grading page, for example `?evaluation=…`) | goes to `/evaluate` with the same query |
+| `/benchmarks` with a query key that the old grading page read (`evaluation`, `method`, `task`, the language keys, `tag`, `page`, `card`, `tab`, `run_id` and the like) | goes to `/evaluate` with the same query. Other keys, such as `kind`, `q`, `lineage` or a tracking key (`fbclid`, `utm_source`), keep the Benchmarks page. |
 | `#/benchmarks` (old hash links) | goes to `/evaluate`, as today |
 | `/resources/test-sets` with its query | goes to `/benchmarks` with the same query |
 | `/resources?type=workflows…` and `/resources?type=guides…` with any other query (`resource`, `q`, `suggest`, `kind`, `review`, `archived`) | goes to `/what-works` with the same query |
