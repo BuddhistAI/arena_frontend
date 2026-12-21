@@ -1,5 +1,5 @@
 import { tagLabel } from "../components/platform/termNames";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -535,8 +535,10 @@ export default function PlatformLeaderboards() {
   const search = params.get("search") ?? "";
   // Nothing chosen in the address. A language remembered from an earlier
   // visit filters the public list, but does not hide the person's own work.
-  const browsingAll = !requestedId && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
-    (params.get("method") ?? "all") === "all" && !params.has("page") && !params.has("others_page");
+  // A shared link to one card counts as a choice; opening a card here does not.
+  const [openedWithCard] = useState(() => params.has("card"));
+  const browsingAll = !requestedId && !openedWithCard && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
+    (params.get("method") ?? "all") === "all";
   const rows = useMemo(() => {
     const terms = search
       .trim()

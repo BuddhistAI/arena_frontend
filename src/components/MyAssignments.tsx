@@ -65,12 +65,14 @@ export function AssignmentCards({ assignments, level = 3 }: { assignments: Arena
   );
 }
 
+const finished = (challenge: ArenaChallenge) => challenge.question_count > 0 && challenge.questions_done >= challenge.question_count;
+
 // "Your assignments" at the top of Evaluate AIs: each Arena Challenge an
 // admin assigned the evaluator to, how far they have got, and one button
 // to start or go on. Nothing for admins, visitors or people with none.
 export function MyAssignments() {
   const { t } = useTranslation();
-  const { assignments, toGrade } = useMyAssignments();
+  const { assignments } = useMyAssignments();
   if (assignments.length === 0) return null;
   return (
     <section aria-labelledby="my-assignments" className="mb-8">
@@ -78,8 +80,8 @@ export function MyAssignments() {
         {t("arena.assignments.title")}
       </h2>
       <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">{t("arena.assignments.subtitle")}</p>
-      {/* What is left to grade first; finished ones stay listed below. */}
-      <AssignmentCards assignments={[...toGrade, ...assignments.filter((challenge) => !toGrade.includes(challenge))]} />
+      {/* Unfinished first; finished ones stay listed below. Known at once, so the cards do not move. */}
+      <AssignmentCards assignments={[...assignments.filter((challenge) => !finished(challenge)), ...assignments.filter(finished)]} />
     </section>
   );
 }

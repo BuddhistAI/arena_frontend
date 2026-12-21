@@ -119,7 +119,9 @@ describe("Header: language and appearance", () => {
     const dialog = screen.getByRole("dialog", { name: "Menu" });
     const languages = within(dialog).getByRole("group", { name: "Language" });
     expect(within(languages).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(within(languages).getByRole("button", { name: "简体中文" }));
+    // Each button also gives the English name, for a helper who cannot read the script.
+    expect(within(languages).getByRole("button", { name: /^བོད་ཡིག/ })).toHaveTextContent("Tibetan");
+    await user.click(within(languages).getByRole("button", { name: /^简体中文/ }));
     expect(i18n.language).toBe("zh-Hans");
     const looks = within(dialog).getByRole("group", { name: "外观" });
     expect(within(looks).getByRole("button", { name: "跟随系统" })).toHaveAttribute("aria-pressed", "true");

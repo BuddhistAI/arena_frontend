@@ -497,7 +497,7 @@
     },
     "assignments": {
       "title": "分配给你的评估",
-      "subtitle": "管理员请你评分的评估。",
+      "subtitle": "邀请你评分的评估。",
       "start": "开始",
       "startIn": "开始评分：{{name}}",
       "continue": "继续",

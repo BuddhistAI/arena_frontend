@@ -578,10 +578,11 @@ test("a reader changes language and appearance from the globe menu, and the choi
 
 test("the globe menu stays inside small screens and passes an accessibility scan", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sizes are set here.");
-  for (const [width, language] of [[320, "en"], [360, "bo"], [1280, "zh-Hans"]] as const) {
+  for (const [width, language] of [[320, "en"], [320, "bo"], [360, "bo"], [1280, "zh-Hans"]] as const) {
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/");
+    expect(await fitsTheScreen(page)).toBe(true);
     await page.locator('header button[aria-haspopup="menu"]').click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();

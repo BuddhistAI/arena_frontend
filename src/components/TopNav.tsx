@@ -164,7 +164,8 @@ function AccountMenu() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [open]);
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative"
+      onBlur={(event) => { if (open && !box.current?.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
       <button ref={button} type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}
         className="flex min-h-11 max-w-48 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800">
         <Avatar className="flex size-8" />
@@ -301,8 +302,8 @@ export default function TopNav() {
             className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 sm:gap-2 sm:px-3 xl:hidden dark:text-neutral-100 dark:hover:bg-neutral-800">
             <Menu size={20} aria-hidden="true" />
             {t("site.header.menu")}
-            {/* Signed in: the person's picture, where there is room for it. */}
-            {isAuthenticated && <Avatar className="hidden size-6 md:flex" />}
+            {/* Signed in: the person's picture, where there is room for it (from 640 px). */}
+            {isAuthenticated && <Avatar className="hidden size-6 sm:flex" />}
           </button>
         </div>
       </div>

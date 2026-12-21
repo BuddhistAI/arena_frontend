@@ -10,6 +10,7 @@ import { evaluationLink } from "./platformUtils";
 import type { ManagedEvaluation } from "../../types/contributions";
 
 const SHOW_TO_GRADE = 4;
+const SHOW_ON_PHONE = 2;
 const SHOW_CREATED = 3;
 
 const STATUS_TONE: Record<string, string> = {
@@ -58,9 +59,12 @@ export default function YourEvaluations() {
             <h3 id="yours-to-grade" className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
               {t("site.yours.toGrade")}
             </h3>
-            <AssignmentCards assignments={toGrade.slice(0, SHOW_TO_GRADE)} level={4} />
-            {toGrade.length > SHOW_TO_GRADE && (
-              <Link to="/evaluate" className={`${LINK} mt-1`}>
+            {/* On a phone only 2 cards, so "Created by you" stays near the top. */}
+            <div className="max-sm:[&_li:nth-child(n+3)]:hidden">
+              <AssignmentCards assignments={toGrade.slice(0, SHOW_TO_GRADE)} level={4} />
+            </div>
+            {toGrade.length > SHOW_ON_PHONE && (
+              <Link to="/evaluate" className={`${LINK} mt-1 ${toGrade.length > SHOW_TO_GRADE ? "" : "sm:hidden"}`}>
                 {t("site.yours.seeAllGrade")}
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>

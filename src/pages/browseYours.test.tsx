@@ -33,7 +33,7 @@ describe("Browse evaluations: your evaluations first", () => {
     expect(await screen.findByText("Your evaluations section")).toBeInTheDocument();
   });
 
-  it.each(["/evaluations?method=all", "/evaluations"])("also shows on %s with a language remembered from an earlier visit", async (route) => {
+  it.each(["/evaluations?method=all", "/evaluations", "/evaluations?page=2"])("also shows on %s with a language remembered from an earlier visit", async (route) => {
     window.localStorage.setItem(LANGUAGE_PREFERENCES_KEY, JSON.stringify({ input_language: "bo", output_language: "en" }));
     browse(route);
     expect(await screen.findByText("Your evaluations section")).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("Browse evaluations: your evaluations first", () => {
     "/evaluations?input_language=bo",
     "/evaluations?method=human",
     "/evaluations?search=alpha",
-    "/evaluations?page=2",
+    "/evaluations?card=test-evaluation",
   ])("is hidden on %s", async (route) => {
     browse(route);
     await screen.findByRole("heading", { level: 1 });

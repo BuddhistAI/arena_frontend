@@ -27,8 +27,9 @@ function NativeName({ language, short = false, className = "" }: { language: UiL
 
 const ITEM = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-neutral-800 outline-offset-[-2px] hover:bg-neutral-100 focus-visible:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800";
 // Group names get an icon: capitals and spacing mean nothing in Tibetan or Chinese.
-const GROUP_LABEL = "flex items-center gap-1.5 px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400";
-const PHONE_LABEL = "mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400";
+const LABEL = "flex items-center gap-1.5 font-semibold text-neutral-500 dark:text-neutral-400";
+// Capitals and letter spacing do nothing in Tibetan: a larger size instead.
+const labelSize = (code: string) => (code === "bo" ? "text-sm" : "text-xs uppercase tracking-wide");
 
 /**
  * The header button with a globe: it opens one small menu with the
@@ -92,7 +93,7 @@ export default function LanguageMenu() {
         <div ref={menu} id={id} role="menu" aria-label={title} onKeyDown={onMenuKey}
           className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 dark:border-neutral-700 dark:bg-neutral-900">
           <div role="group" aria-labelledby={`${id}-language`}>
-            <p id={`${id}-language`} className={GROUP_LABEL}><Globe size={13} aria-hidden="true" />{t("settings.language")}</p>
+            <p id={`${id}-language`} className={`${LABEL} ${labelSize(current.code)} px-3 pb-1 pt-2`}><Globe size={13} aria-hidden="true" />{t("settings.language")}</p>
             {UI_LANGUAGES.map((language) => {
               const checked = language.code === current.code;
               return (
@@ -110,7 +111,7 @@ export default function LanguageMenu() {
             })}
           </div>
           <div role="group" aria-labelledby={`${id}-appearance`} className="mt-1 border-t border-neutral-200 pt-1 dark:border-neutral-700">
-            <p id={`${id}-appearance`} className={GROUP_LABEL}><SunMoon size={13} aria-hidden="true" />{t("settings.appearance")}</p>
+            <p id={`${id}-appearance`} className={`${LABEL} ${labelSize(current.code)} px-3 pb-1 pt-2`}><SunMoon size={13} aria-hidden="true" />{t("settings.appearance")}</p>
             {THEMES.map((choice) => {
               const Icon = THEME_ICON[choice];
               const checked = choice === theme;
@@ -140,20 +141,23 @@ export function LanguageChoices() {
   return (
     <div className="space-y-3">
       <div role="group" aria-labelledby={`${id}-language`}>
-        <p id={`${id}-language`} className={PHONE_LABEL}>
+        <p id={`${id}-language`} className={`${LABEL} ${labelSize(current.code)} mb-1.5`}>
           <Globe size={13} aria-hidden="true" />{t("settings.language")}
         </p>
         <div className="grid grid-cols-2 gap-2">
           {UI_LANGUAGES.map((language) => (
             <button key={language.code} type="button" aria-pressed={language.code === current.code}
-              onClick={() => setLanguage(language.code)} className={CHOICE}>
+              onClick={() => setLanguage(language.code)} className={`${CHOICE} flex-col !gap-0`}>
               <NativeName language={language} />
+              {language.englishName !== language.nativeName && (
+                <span lang="en" className="text-xs font-normal text-neutral-500 dark:text-neutral-400">{language.englishName}</span>
+              )}
             </button>
           ))}
         </div>
       </div>
       <div role="group" aria-labelledby={`${id}-appearance`}>
-        <p id={`${id}-appearance`} className={PHONE_LABEL}>
+        <p id={`${id}-appearance`} className={`${LABEL} ${labelSize(current.code)} mb-1.5`}>
           <SunMoon size={13} aria-hidden="true" />{t("settings.appearance")}
         </p>
         <div className="grid grid-cols-3 gap-2">
