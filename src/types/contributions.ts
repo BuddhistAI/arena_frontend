@@ -351,10 +351,25 @@ export interface PackageVersion {
   shared: boolean;
   /** Whether the signed-in user saved it, and so may delete it. */
   owned?: boolean;
+  /** Uploaded by an admin in Administration, and listed first. */
+  official?: boolean;
+  /** The public username of the person who saved it. */
+  owner?: string | null;
   created_at?: string;
   digest: string;
   provenance: { commit_sha?: string };
   manifest: { path: string; role: string; size: number }[];
+}
+
+/** An official skill as Administration lists it. */
+export interface OfficialPackage extends PackageVersion {
+  /** How many evaluations and Arena Challenges use it. */
+  used_in: number;
+}
+
+export interface OfficialUpload {
+  created: OfficialPackage[];
+  failed: { name: string; error: string }[];
 }
 
 // The step-3 model assistant (POST /platform/model-assistant). Every model it
