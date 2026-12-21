@@ -189,7 +189,7 @@
     "getSetup": "取得設定",
     "skillSource": "技能來源",
     "cerNote": "領先分數約相當於每 100 個參考字元 {{edits}} 處編輯。",
-    "publishedBy": "發布者 @{{publisher}}",
+    "publishedBy": "發布者 <name>@{{publisher}}</name>",
     "scoredExamplesTop_one": "排名第一的模型有 {{count, number}} 個已評分範例",
     "scoredExamplesTop_other": "排名第一的模型有 {{count, number}} 個已評分範例",
     "evaluationDetails": "評估詳細資料",

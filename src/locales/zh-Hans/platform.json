@@ -189,7 +189,7 @@
     "getSetup": "获取配置",
     "skillSource": "技能来源",
     "cerNote": "领先分数约相当于每 100 个参考字符 {{edits}} 处编辑。",
-    "publishedBy": "发布者 @{{publisher}}",
+    "publishedBy": "发布者 <name>@{{publisher}}</name>",
     "scoredExamplesTop_one": "排名第一的模型有 {{count, number}} 个已评分示例",
     "scoredExamplesTop_other": "排名第一的模型有 {{count, number}} 个已评分示例",
     "evaluationDetails": "评估详情",
