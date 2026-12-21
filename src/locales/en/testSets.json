@@ -56,7 +56,7 @@
     "imported": "In BuddhistBench",
     "pilot": "Used in a pilot",
     "building": "We are building it",
-    "collected": "Collected, permission not asked yet",
+    "not-started": "Not started",
     "planned": "Planned",
     "listed": "Not used yet"
   },
@@ -89,7 +89,7 @@
       "Rimé": "Rimé"
     },
     "held": "Papers we hold",
-    "notPublic": "Not public. We have not asked the institutions for permission yet.",
+    "notPublic": "Not public. Permission: not started.",
     "showThese": "Show these papers",
     "showMore": "Show more papers",
     "team": "For the team: Studio needs the questions as text, one per line. If the paper is a scan, type its questions first. Keep \"Assigned reviewers only\". The AI companies that answer and grade receive the questions.",
