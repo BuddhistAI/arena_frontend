@@ -268,6 +268,7 @@ export function AllEvaluationsOverview({
                   <QueryErrorBoundary key={evaluation.id}><div className="min-w-0">
                     <div className="px-5 py-4">
                       <p lang={scriptLang(evaluation.name)} className="break-words text-lg font-semibold">{evaluation.name}</p>
+                      <PublisherLine publisher={evaluation.publisher} className="mt-1" />
                       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                       </p>
