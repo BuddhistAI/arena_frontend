@@ -20,6 +20,9 @@ import {
 
 const PAPER_STEP = 12;
 
+/** A text link in the header, as tall as a button for a finger. */
+const headerLink = "inline-flex min-h-11 items-center font-medium text-primary-700 hover:underline dark:text-primary-300";
+
 /** Where an old `kind` link opens the page. */
 const KIND_SECTION: Record<string, SectionId> = { "exam-papers": "exam", "expert-questions": "knowledge", combined: "knowledge" };
 
@@ -299,27 +302,30 @@ export default function TestSets() {
   const visible = SECTIONS.filter((id) => (id === "exam" ? bySection(id).length + papers.length : bySection(id).length) > 0);
   return (
     <div className="page-frame mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
-      <header className="flex flex-col gap-3 pb-6 pt-2">
+      <header className="mb-4 flex flex-col gap-3 pb-4 pt-2 sm:mb-0 sm:pb-6">
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.tests.title")}</h1>
-        <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("site.tests.intro")}</p>
+        {/* On phones the section names below say what the page holds. */}
+        <p className="hidden max-w-3xl text-base leading-relaxed text-neutral-600 sm:block dark:text-neutral-400">{t("site.tests.intro")}</p>
         <div className="flex flex-wrap gap-2">
           <SmartLink to="/studio?action=create" className={formStyles.primary}>{t("site.tests.createOwn")}</SmartLink>
-          <SmartLink to="/evaluations/help" className={formStyles.secondary}>{t("site.tabs.help")}</SmartLink>
           <SmartLink to="/partners" className={formStyles.secondary}>{t("site.tests.sharePapers")}</SmartLink>
         </div>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <SmartLink to="/resources" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.common.projectsTools")}</SmartLink>
-          <span className="text-neutral-600 dark:text-neutral-400">
+        <p className="flex flex-wrap items-center gap-x-5 text-sm">
+          <SmartLink to="/evaluations/help" className={headerLink}>{t("site.tabs.help")}</SmartLink>
+          {/* Grade responses is also in the Evaluations tabs and the menu. */}
+          <span className="hidden text-neutral-600 sm:inline dark:text-neutral-400">
             {t("site.tests.oldBookmark")}{" "}
-            <SmartLink to="/evaluate" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.tabs.grade")}</SmartLink>
+            <SmartLink to="/evaluate" className={headerLink}>{t("site.tabs.grade")}</SmartLink>
           </span>
         </p>
       </header>
 
-      <nav aria-label={t("testSets.sections.label")} className="flex flex-wrap gap-2 pb-4">
+      {/* On phones one row that scrolls sideways and runs to the screen edge,
+          so a cut button shows that more follow. */}
+      <nav aria-label={t("testSets.sections.label")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {visible.map((id) => (
           <a key={id} href={`#${SECTION_ANCHOR[id]}`}
-            className="inline-flex min-h-11 items-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900">
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900">
             {t(`testSets.sections.${id}`)}
           </a>
         ))}
@@ -359,6 +365,8 @@ export default function TestSets() {
             {t("testSets.partners.link")} ({PARTNERS.length})
           </SmartLink>
         </div>
+        {/* Also in the footer; here at the end, so the tests come first. */}
+        <SmartLink to="/resources" className={`${headerLink} text-sm`}>{t("site.common.projectsTools")}</SmartLink>
         <p className="text-xs text-neutral-600 dark:text-neutral-400">
           {t("testSets.source")}{" "}
           <SmartLink to={KNOWLEDGE_BASE_TEST_SETS_URL}>{t("testSets.sourceLink")}</SmartLink>

@@ -39,9 +39,10 @@ test.beforeEach(async ({ page }) => {
 
 async function openFilters(page: Page) {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  // Find AI keeps its extra filters behind "More filters"; the other pages
-  // fold theirs on phones.
-  const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters)/ });
+  // Find AI folds all but the task under "Languages and filters" below
+  // 1024 px and keeps context and method behind "More filters" above; the
+  // other pages fold their filters on phones.
+  const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters|Languages and filters)/ });
   if (await button.isVisible() && await button.getAttribute("aria-expanded") === "false") {
     await button.click();
   }
@@ -61,6 +62,34 @@ async function evaluationsTab(page: Page, name: string) {
 
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
+// Defaults first (NT, 2026-12-21): a small phone shows a first result
+// before any refining.
+for (const language of ["en", "bo"]) {
+  test(`on a small phone the first result is on the first screen (${language})`, async ({ page }) => {
+    await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/find");
+    await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
+    await page.goto("/tests");
+    await expect(page.getByRole("heading", { level: 3 }).first()).toBeInViewport();
+    // Below 1024 px context and method sit in the panel; no second fold.
+    if (language !== "en") return;
+    await page.goto("/find");
+    await page.getByRole("button", { name: /^Languages and filters/ }).click();
+    await expect(page.getByLabel("Evaluation method", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^More filters/ })).toBeHidden();
+  });
+}
+
+test("from 1024 px Find AI shows its languages and filters without a fold", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/find");
+  await expect(page.getByLabel("Language of the material", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Languages and filters/ })).toBeHidden();
+  await expect(page.getByRole("button", { name: /^More filters/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How to read these results" })).toBeVisible();
+});
+
 test("on a phone the menu opens and closes by keyboard, and Find AI fits the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/find");
@@ -79,11 +108,15 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(menu).toBeFocused();
+  // Below 1024 px one button folds languages, search, context and method.
   await openFilters(page);
   await page.getByLabel("Evaluation method", { exact: true }).selectOption("ai");
-  const filters = page.getByRole("button", { name: /^More filters\s*1 filter on$/ });
-  await filters.click();
+  // The closing button says how many evaluations the choices leave.
+  await page.getByRole("button", { name: "Show 1 evaluation", exact: true }).click();
+  const filters = page.getByRole("button", { name: /^Languages and filters/ });
+  await expect(filters).toBeFocused();
   await expect(filters).toHaveAttribute("aria-expanded", "false");
+  await expect(filters).toHaveAccessibleName(/AI grading/);
   await filters.click();
   await expect(page.getByLabel("Evaluation method", { exact: true })).toHaveValue("ai");
   const first = page.getByText("Test model Alpha", { exact: true });
@@ -143,28 +176,34 @@ test("Find AI filters by a preset task and keeps the choice after a reload", asy
   await filtered;
   await page.reload();
   await expect(translation).toHaveAttribute("aria-pressed", "true");
+  await openFilters(page);
   await expect(page.getByLabel("From", { exact: true })).toHaveValue("en");
   // Transcription asks for both kinds by default, as two tasks in one request.
   const both = page.waitForRequest(request => new URL(request.url()).searchParams.getAll("task").join() === "ocr,transcription");
   await page.getByRole("button", { name: /^Transcription/ }).click();
   await both;
   await expect(page.getByRole("button", { name: "Both", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // Clear filters clears the panel and keeps the task; Show all tasks clears the task.
   await page.getByRole("button", { name: "Clear filters" }).first().click();
+  await expect(page.getByRole("button", { name: /^Transcription/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page).not.toHaveURL(/input_language=en/);
+  await page.getByRole("button", { name: "Show all tasks" }).first().click();
   await expect(translation).toHaveAttribute("aria-pressed", "false");
-  await expect(page).toHaveURL(/\/find$/);
+  await expect(page).not.toHaveURL(/task=/);
 });
 
 test("language and context filters survive refresh", async ({ page }) => {
   await page.goto("/find");
+  await openFilters(page);
   await page.getByLabel("Language of the material", { exact: true }).selectOption("en");
   await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
-  await openFilters(page);
   await page.getByRole("button", { name: "Context", exact: true }).click();
   await page.getByRole("button", { name: "Madhyamaka", exact: true }).click();
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search context tags" }).press("Escape");
   await expect(page).toHaveURL(/tag=Madhyamaka/);
   await page.reload();
+  await openFilters(page);
   await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("en");
   await expect(page.getByLabel("Language of the result", { exact: true })).toHaveValue("en");
   await expect(page.getByRole("button", { name: "Remove Madhyamaka" })).toBeVisible();
@@ -401,6 +440,7 @@ test("a shared workflow can be read and downloaded on desktop and phones", async
 
 test("language preferences persist across navigation and reload, but deep links override them", async ({ page }) => {
   await page.goto("/find");
+  await openFilters(page);
   await page.getByLabel("Language of the material", { exact: true }).selectOption("bo");
   await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
   await navigate(page, "Evaluations");
@@ -423,9 +463,11 @@ test("language preferences persist across navigation and reload, but deep links 
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
   await navigate(page, "Find AI");
   await expect(page.getByRole("heading", { name: "Find AI for your work" })).toBeVisible();
+  await openFilters(page);
   await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Language of the result", { exact: true })).toHaveValue("");
   await page.reload();
+  await openFilters(page);
   await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

@@ -162,6 +162,10 @@
     "allTasks": "全部任务",
     "showAllTasks": "显示全部任务",
     "fromTo": "{{from}}到{{to}}",
+    "fromOnly": "从{{language}}",
+    "toOnly": "到{{language}}",
+    "showCount_one": "显示 {{count}} 个评估",
+    "showCount_other": "显示 {{count}} 个评估",
     "collecting_one": "{{selection}} 的 {{count}} 项评估仍在收集结果。",
     "collecting_other": "{{selection}} 的 {{count}} 项评估仍在收集结果。",
     "gradeThese": "为这些评估的回答评分",
@@ -203,7 +207,6 @@
       "p4": "费用是服务商通过付费接口（API）提供一个回答的价格，以美元计。它不是月费套餐，你也不是付给 BuddhistAI。",
       "p5": "名称是 AI 模型，不是应用。你的应用可能给出不同的回答。",
       "p6": "AI 不能取代佛教老师。",
-      "readAll": "阅读完整说明",
       "different": "需要不同的答案？"
     }
   },
