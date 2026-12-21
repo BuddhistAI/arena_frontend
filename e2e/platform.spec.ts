@@ -582,7 +582,8 @@ test("the globe menu stays inside small screens and passes an accessibility scan
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/");
-    expect(await fitsTheScreen(page)).toBe(true);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await fitsTheScreen(page), `header at ${width} px in ${language}`).toBe(true);
     await page.locator('header button[aria-haspopup="menu"]').click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();

@@ -274,7 +274,8 @@ export default function TopNav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:px-5">
         <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg pr-2" aria-label={t("ui.sidebar.home")}>
           <img src="/logo.png" alt="" width="400" height="400" className="size-10 object-contain dark:invert" />
-          <span className="font-display text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-50">BuddhistAI</span>
+          {/* Below 360 px only the logo: the link keeps its name, and the globe and Menu keep their room. */}
+          <span className="font-display text-lg font-bold tracking-tight text-neutral-900 max-[359px]:hidden dark:text-neutral-50">BuddhistAI</span>
         </Link>
         <nav aria-label={t("site.header.mainMenu")} className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
