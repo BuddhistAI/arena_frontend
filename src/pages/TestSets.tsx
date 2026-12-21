@@ -192,7 +192,7 @@ function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
 function SectionCount({ sets, papers }: { sets: number; papers?: number }) {
   const { t } = useTranslation();
   return (
-    <p className={muted} aria-live="polite">
+    <p className={muted}>
       {[sets ? t("testSets.sets.count", { count: sets }) : null, papers ? t("testSets.papers.count", { count: papers }) : null].filter(Boolean).join(" · ")}
     </p>
   );
@@ -213,6 +213,8 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
       const next = new URLSearchParams(current);
       if (value === "all") next.delete("lineage");
       else next.set("lineage", value);
+      // A collection's papers are all its papers, so the search ends.
+      if (move) next.delete("q");
       return next;
     }, { replace: true });
     if (move) document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
@@ -328,6 +330,9 @@ export default function TestSets() {
           placeholder={t("testSets.search.label")} aria-label={t("testSets.search.label")} className={`${formStyles.input} pl-11`} />
       </div>
 
+      <p className="sr-only" aria-live="polite">
+        {terms.length > 0 && t("testSets.search.found", { count: sets.length + papers.length })}
+      </p>
       {visible.length === 0 && (
         <div className={`${softCard} mt-6 items-start`}>
           <p className={muted}>{t("testSets.search.empty")}</p>

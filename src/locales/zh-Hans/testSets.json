@@ -117,7 +117,9 @@
   "search": {
     "label": "搜索测试",
     "empty": "没有与你的搜索相符的测试。",
-    "clear": "清除"
+    "clear": "清除",
+    "found_one": "找到 {{count}} 项测试或试卷",
+    "found_other": "找到 {{count}} 项测试和试卷"
   },
   "card": {
     "details": "详情",

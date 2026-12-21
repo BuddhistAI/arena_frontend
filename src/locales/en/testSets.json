@@ -117,7 +117,9 @@
   "search": {
     "label": "Search tests",
     "empty": "No test matches your search.",
-    "clear": "Clear"
+    "clear": "Clear",
+    "found_one": "{{count}} test or paper found",
+    "found_other": "{{count}} tests and papers found"
   },
   "card": {
     "details": "Details",
