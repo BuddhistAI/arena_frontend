@@ -3,6 +3,7 @@ import { caseCount, caseLabel } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
 import {TermNamesAdmin} from "../components/studio/TermNamesAdmin";
+import {SkillsAdmin} from "../components/studio/SkillsAdmin";
 import {Wallet, FundingAdmin, EvaluationFunding} from "../components/studio/Funding";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -571,7 +572,7 @@ export default function Studio() {
   const viewer = useCurrentUser();
   const evaluationId = params.get("evaluation");
   const action = params.get("action") || "";
-  const administration = action === "funding" || action === "users" || action === "names" || action === "inbox";
+  const administration = action === "funding" || action === "users" || action === "names" || action === "inbox" || action === "skills";
   const scopedAction = Boolean(
     evaluationId || action === "personal" || action === "wallet" || administration || action === "create" || action === "contribute",
   );
@@ -603,9 +604,10 @@ export default function Studio() {
             <Link to="/studio?action=funding" aria-current={action === "funding" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.funding")}</Link>
             <Link to="/studio?action=names" aria-current={action === "names" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.names")}</Link>
             <Link to="/studio?action=inbox" aria-current={action === "inbox" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("site.account.inbox")}</Link>
+            <Link to="/studio?action=skills" aria-current={action === "skills" ? "page" : undefined} className="flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-medium sm:px-3 sm:text-sm aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{t("studio.admin.skillsTab")}</Link>
           </nav>
         )}
-        {action === "users" ? <UserAdmin/> : action === "names" ? <TermNamesAdmin/> : action === "inbox" ? <CommunityInbox/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
+        {action === "users" ? <UserAdmin/> : action === "skills" ? <SkillsAdmin/> : action === "names" ? <TermNamesAdmin/> : action === "inbox" ? <CommunityInbox/> : action === "wallet" ? <Wallet/> : <FundingAdmin/>}</>
       ) : evaluationId ? (
         <EvaluationWorkspace
           key={evaluationId}
