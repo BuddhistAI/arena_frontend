@@ -849,7 +849,7 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
       )}
       {!resourceId && !whatWorks && (
         <Link
-          to="/benchmarks"
+          to="/tests"
           className="group mb-6 flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50 p-5 transition-colors hover:border-primary-400 sm:flex-row sm:items-center sm:justify-between dark:border-primary-800 dark:bg-primary-950/40 dark:hover:border-primary-600"
         >
           <span className="flex items-start gap-3">

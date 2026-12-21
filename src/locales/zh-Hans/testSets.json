@@ -3,18 +3,10 @@
   "eyebrow": "资源",
   "intro": "我们所知、能用来测试 AI 处理佛教任务的所有测试集，以及我们持有的寺院考试试卷。合作伙伴可以看到现有什么、我们在用什么，以及还缺什么。",
   "back": "所有资源",
-  "cardTitle": "测试集与考试试卷",
+  "cardTitle": "测试：测试集和考试试卷",
   "cardBody": "{{sets}} 个测试集和 {{papers}} 份寺院考试试卷：现有什么、我们在用什么、还缺什么。",
-  "cardLink": "打开目录",
-  "stats": {
-    "sets": "测试集",
-    "papers": "我们持有的考试试卷",
-    "lineages": "藏传佛教传承",
-    "partners": "合作伙伴"
-  },
+  "cardLink": "打开“测试”",
   "bench": {
-    "eyebrow": "BuddhistBench",
-    "title": "一个由其他测试集的部分组成的佛学知识基准测试",
     "partsTitle": "组成部分",
     "state": {
       "included": "已包含",
@@ -23,15 +15,8 @@
     }
   },
   "sets": {
-    "eyebrow": "所有测试集",
-    "title": "目前有哪些",
-    "search": "搜索测试集",
-    "filterLabel": "测试集类型",
-    "all": "全部",
     "count_one": "{{count}} 个测试集",
     "count_other": "{{count}} 个测试集",
-    "empty": "没有符合搜索条件的测试集。",
-    "clear": "清除",
     "traditions": "传承",
     "languages": "语言",
     "size": "规模",
@@ -84,26 +69,11 @@
     "None": "无传承（语言测试）"
   },
   "papers": {
-    "eyebrow": "寺院考试试卷",
-    "title": "我们持有的考试试卷，按传承分类",
-    "body": "我们持有这些试卷的副本。它们不公开，我们也尚未申请使用许可。在取得许可、参考答案和考官之后，它们将成为 BuddhistBench 的考试部分。",
     "lineageLabel": "传承",
     "all": "所有传承",
     "count_one": "{{count}} 份试卷",
     "count_other": "{{count}} 份试卷",
-    "col": {
-      "id": "编号",
-      "title": "试卷上的标题",
-      "subject": "科目",
-      "institution": "寺院或佛学院",
-      "year": "学年",
-      "examYear": "考试年份",
-      "format": "格式"
-    },
     "noTitle": "尚无标题",
-    "notKnown": "尚不清楚",
-    "showAll": "显示全部 {{count}} 份试卷",
-    "showFewer": "显示较少",
     "formats": {
       "Scan (PDF)": "扫描件（PDF）",
       "Typed text": "打字文本",
@@ -117,7 +87,17 @@
       "Sakya": "萨迦",
       "Jonang": "觉囊",
       "Rimé": "利美"
-    }
+    },
+    "held": "我们持有的试卷",
+    "notPublic": "不公开。我们还没有向各院校申请许可。",
+    "showThese": "显示这些试卷",
+    "showMore": "显示更多试卷",
+    "team": "给团队：工作室需要文字形式的问题，每行一个。如果试卷是扫描件，请先录入其中的问题。保持“仅限指定审阅者”。回答和评分的 AI 公司会收到这些问题。",
+    "gradePeople": "测试 AI，由人评分",
+    "gradeAi": "测试 AI，由 AI 评分",
+    "evalName": "考试试卷 {{id}}：{{subject}}",
+    "evalNameLineage": "考试试卷 {{id}}（{{lineage}}）",
+    "examYear": "{{year}} 年考试"
   },
   "partners": {
     "title": "合作伙伴提供试卷和考官",
@@ -125,5 +105,26 @@
     "link": "查看合作伙伴"
   },
   "source": "数据来自 BuddhistAI 知识库（test-sets）。名称、规模和许可证按来源原文记录。",
-  "sourceLink": "查看或更正数据"
+  "sourceLink": "查看或更正数据",
+  "sections": {
+    "label": "分区",
+    "exam": "考试试卷",
+    "knowledge": "知识问题",
+    "translation": "翻译测试",
+    "transcription": "转写测试",
+    "other": "其他任务"
+  },
+  "search": {
+    "label": "搜索测试",
+    "empty": "没有与你的搜索相符的测试。",
+    "clear": "清除",
+    "found_one": "找到 {{count}} 项测试或试卷",
+    "found_other": "找到 {{count}} 项测试和试卷"
+  },
+  "card": {
+    "details": "详情",
+    "where": "使用之处",
+    "access": "获取方式",
+    "kind": "类型"
+  }
 }

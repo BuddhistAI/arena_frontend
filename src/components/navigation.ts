@@ -4,14 +4,14 @@ import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 // (design: docs/designs/2026-12-20-first-principles-navigation.md, Header),
 // and the old addresses that now open another page ("Old addresses").
 
-export type MenuItem = "home" | "find" | "evaluations" | "benchmarks" | "whatWorks";
+export type MenuItem = "home" | "find" | "evaluations" | "tests" | "whatWorks";
 export type EvaluationTab = "browse" | "grade" | "create" | "help";
 
 export const MENU: { id: MenuItem; path: string; label: string }[] = [
   { id: "home", path: "/", label: "site.menu.home" },
   { id: "find", path: "/find", label: "site.menu.find" },
   { id: "evaluations", path: "/evaluations", label: "site.menu.evaluations" },
-  { id: "benchmarks", path: "/benchmarks", label: "site.menu.benchmarks" },
+  { id: "tests", path: "/tests", label: "site.menu.tests" },
   { id: "whatWorks", path: "/what-works", label: "site.menu.whatWorks" },
 ];
 
@@ -32,7 +32,7 @@ export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return "home";
   if (path === "/find") return "find";
-  if (path === "/benchmarks") return "benchmarks";
+  if (path === "/tests") return "tests";
   if (path === "/what-works") return "whatWorks";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "evaluations";
   if (
@@ -58,7 +58,8 @@ export function activeEvaluationTab(pathname: string, search = ""): EvaluationTa
 const FIND_PARAMS = ["task", "q", "method", "input_language", "output_language", "from", "to", "tag", "tags", "page", "prefer"];
 /** The old grading page at /benchmarks read these; a link with one of them
  * goes to /evaluate. Other keys (the catalog's kind, q and lineage, or a
- * tracking key such as fbclid or utm_source) keep the Benchmarks page. */
+ * tracking key such as fbclid or utm_source) open Tests, the page that
+ * /benchmarks became (design: docs/designs/2026-12-21-tests-page.md). */
 const OLD_GRADING_PARAMS = [
   "evaluation", "method", "task", "input_language", "output_language", "from", "to",
   "tag", "tags", "page", "card", "card_method", "card_tab", "tab", "run_id",
@@ -76,7 +77,7 @@ export function redirectFor(pathname: string, search: string): string | null {
   const keys = [...params.keys()];
   if (pathname === "/" && keys.some((key) => FIND_PARAMS.includes(key))) return `/find${query}`;
   if (pathname === "/benchmarks" && keys.some((key) => OLD_GRADING_PARAMS.includes(key))) return `/evaluate${query}`;
-  if (pathname === "/resources/test-sets") return `/benchmarks${query}`;
+  if (pathname === "/benchmarks" || pathname === "/resources/test-sets") return `/tests${query}`;
   if (pathname === "/resources" && WHAT_WORKS_TYPES.includes(params.get("type") ?? "")) return `/what-works${query}`;
   if (pathname === "/directory") return `/resources${query}`;
   return null;
@@ -95,7 +96,7 @@ export function hashRedirect(hash: string): string | null {
 /** Pages that open without waiting for sign-in to load. */
 export const PUBLIC_PAGES = [
   "/", "/find", "/evaluations", "/evaluations/help", "/evaluate", "/leaderboards", "/report",
-  "/benchmarks", "/what-works", "/resources", "/resources/test-sets", "/support", "/docs",
+  "/tests", "/benchmarks", "/what-works", "/resources", "/resources/test-sets", "/support", "/docs",
   "/directory", "/about", "/partners",
 ];
 

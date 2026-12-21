@@ -1,23 +1,16 @@
-import { useMemo, useState } from "react";
+// Tests (once called Benchmarks): exam papers and test sets as cards of one
+// size, in sections by task (design: docs/designs/2026-12-21-tests-page.md).
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Badge,
-  Section,
-  SmartLink,
-} from "../components/about/AboutUI";
-import {
-  KNOWLEDGE_BASE_TEST_SETS_URL,
-  card,
-  h3,
-  muted,
-  softCard,
-} from "../components/about/aboutStyles";
+import { Section, SmartLink } from "../components/about/AboutUI";
+import { KNOWLEDGE_BASE_TEST_SETS_URL, card, h3, muted, softCard } from "../components/about/aboutStyles";
 import { formStyles, safeExternalUrl } from "../components/studio/formUtils";
+import { useIsAdmin } from "../hooks/useCommunity";
+import { SECTIONS, SECTION_ANCHOR, paperStudioLink, sectionOf, type SectionId } from "../data/testSets/sections";
 import {
   EXAM_PAPERS,
-  KIND_ORDER,
   LINEAGES,
   PARTNERS,
   TEST_SETS,
@@ -25,19 +18,42 @@ import {
   type TestSet,
 } from "../data/testSets";
 
-const PAPER_PREVIEW = 12;
+const PAPER_STEP = 12;
+
+/** Where an old `kind` link opens the page. */
+const KIND_SECTION: Record<string, SectionId> = { "exam-papers": "exam", "expert-questions": "knowledge", combined: "knowledge" };
+
+/** Stages from the most used to the least used: the knowledge base's own `use` words. */
+const STAGE_ORDER = ["leaderboard", "external-leaderboard", "imported", "pilot", "building", "collected", "planned", "listed"];
+const stageRank = (use: string) => (STAGE_ORDER.indexOf(use) + 1 || STAGE_ORDER.length + 1);
+
+/** The lineage of a Tibetan exam collection, to show its papers. */
+const lineageOf = (set: TestSet) =>
+  set.kind === "exam-papers" ? LINEAGES.find(({ lineage }) => set.detail?.startsWith(lineage))?.lineage : undefined;
 
 const fold = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 
-const ACCESS_TONE: Record<string, "good" | "lapis" | "planned" | "neutral"> = {
-  open: "good",
-  "open-nc": "good",
-  free: "lapis",
-  gated: "planned",
-  private: "neutral",
-  "none-yet": "neutral",
+/** Access words that need no explanation after them. */
+const PLAIN_ACCESS = ["private", "none-yet"];
+const ACCESS_TONE: Record<string, Tone> = {
+  open: "good", "open-nc": "good", free: "lapis", gated: "planned", private: "neutral", "none-yet": "neutral",
 };
+const USE_TONE: Record<string, Tone> = {
+  leaderboard: "lapis", "external-leaderboard": "lapis", imported: "lapis", pilot: "planned", building: "planned",
+};
+
+type Tone = "planned" | "lapis" | "good" | "neutral";
+/** A badge whose words may wrap on a narrow card. */
+function Pill({ tone, title, children }: { tone: Tone; title?: string; children: string }) {
+  const color = {
+    planned: "bg-saffron-100 text-saffron-800 dark:bg-saffron-900/60 dark:text-saffron-200",
+    lapis: "bg-primary-100 text-primary-800 dark:bg-primary-900/60 dark:text-primary-200",
+    good: "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200",
+    neutral: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
+  }[tone];
+  return <span title={title} className={`inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-semibold ${color}`}>{children}</span>;
+}
 
 function useLabels() {
   const { t } = useTranslation();
@@ -52,351 +68,195 @@ function useLabels() {
   };
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className={`${card} gap-1`}>
-      <span className="font-display text-3xl font-extrabold text-primary-700 dark:text-primary-300">
-        {value.toLocaleString()}
-      </span>
-      <span className={muted}>{label}</span>
-    </div>
-  );
-}
-
 function Fact({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-        {label}
-      </dt>
-      <dd className="mt-0.5 text-sm leading-6 text-neutral-800 dark:text-neutral-200">{value}</dd>
+      <dt className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">{label}</dt>
+      <dd className="text-sm leading-6 text-neutral-800 dark:text-neutral-200">{value}</dd>
     </div>
   );
 }
 
-function TestSetRow({ set }: { set: TestSet }) {
+const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+
+function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (lineage: string) => void }) {
   const { t } = useTranslation();
   const label = useLabels();
   const url = safeExternalUrl(set.url);
+  const where = safeExternalUrl(set.where);
   const traditions = set.traditions.map(label.tradition).join(", ");
+  const lineage = lineageOf(set);
+  const parts = set.kind === "combined" ? TEST_SETS.filter((part) => part.buddhistbench) : [];
   return (
-    <li className="flex flex-col gap-3 border-b border-neutral-200 py-5 last:border-b-0 dark:border-neutral-700">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <h3 className={h3}>
-            {url ? <SmartLink to={url}>{set.name}</SmartLink> : set.name}
-          </h3>
-          <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">
-            {label.kind(set.kind)} · {set.detail || traditions}
-            {set.languages?.length ? ` · ${set.languages.join(", ")}` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone={ACCESS_TONE[set.access] ?? "neutral"}>
-            <span title={label.accessHint(set.access)}>{label.access(set.access)}</span>
-          </Badge>
-          <Badge tone={set.use === "leaderboard" || set.use === "imported" ? "lapis" : "neutral"}>
-            {label.use(set.use)}
-          </Badge>
-        </div>
+    <li className={`${card} h-full gap-3`}>
+      <div>
+        <h3 className={h3}>{url ? <SmartLink to={url}>{set.name}</SmartLink> : set.name}</h3>
+        <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">
+          {set.languages?.join(", ")}
+        </p>
       </div>
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Fact label={t("testSets.sets.size")} value={set.size} />
-        <Fact label={t("testSets.sets.format")} value={set.format} />
-        <Fact label={t("testSets.sets.level")} value={set.level} />
-        <Fact label={t("testSets.sets.madeBy")} value={set.made_by} />
-        <Fact label={t("testSets.sets.license")} value={set.license} />
-        <Fact label={t("testSets.sets.traditions")} value={traditions} />
-      </dl>
+      <div className="flex flex-wrap gap-1.5">
+        <Pill tone={USE_TONE[set.use] ?? "neutral"}>{label.use(set.use)}</Pill>
+        <Pill tone={ACCESS_TONE[set.access] ?? "neutral"} title={label.accessHint(set.access)}>{label.access(set.access)}</Pill>
+      </div>
+      {set.size && <p className="text-sm leading-6">{set.size}</p>}
       {set.missing && (
         <p className="rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">
           <b>{t("testSets.sets.missing")}:</b> {set.missing}
         </p>
       )}
+      <div className="mt-auto flex flex-col gap-2">
+        {lineage && onShowPapers && (
+          <button type="button" className={`${formStyles.secondary} w-fit`} onClick={() => onShowPapers(lineage)}>
+            {t("testSets.papers.showThese")}
+          </button>
+        )}
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-primary-300 [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden="true" />
+            {t("testSets.card.details")}
+          </summary>
+          <dl className="grid gap-2 pb-1">
+            <Fact label={t("testSets.card.kind")} value={label.kind(set.kind)} />
+            <Fact label={t("testSets.sets.format")} value={set.format} />
+            <Fact label={t("testSets.sets.level")} value={set.level} />
+            <Fact label={t("testSets.sets.madeBy")} value={set.made_by} />
+            <Fact label={t("testSets.sets.license")} value={set.license} />
+            <Fact label={t("testSets.sets.traditions")} value={traditions} />
+            <Fact label={t("testSets.card.access")} value={PLAIN_ACCESS.includes(set.access) ? label.access(set.access) : [label.access(set.access), label.accessHint(set.access)].filter(Boolean).join(": ")} />
+          </dl>
+          {parts.length > 0 && (
+            <>
+              <h4 className="mt-2 text-sm font-semibold">{t("testSets.bench.partsTitle")}</h4>
+              <ul className="mt-1 space-y-1 text-sm">
+                {parts.map((part) => (
+                  <li key={part.name}>
+                    {part.name} · {t(`testSets.bench.state.${part.buddhistbench}`, { defaultValue: part.buddhistbench })}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {where && (
+            <p className="mt-2 text-sm"><SmartLink to={where}>{t("testSets.card.where")}</SmartLink></p>
+          )}
+        </details>
+      </div>
     </li>
   );
 }
 
-function BuddhistBench() {
-  const { t } = useTranslation();
-  const label = useLabels();
-  const bench = TEST_SETS.find((set) => set.kind === "combined" && set.name === "BuddhistBench");
-  const parts = TEST_SETS.filter((set) => set.buddhistbench);
-  if (!bench) return null;
-  const tone = (state?: string) =>
-    state === "included" ? "good" : state === "planned" ? "lapis" : "planned";
-  return (
-    <Section eyebrow={t("testSets.bench.eyebrow")} title={t("testSets.bench.title")}>
-      <div className={`${card} gap-4 border-2 border-primary-600 p-6 dark:border-primary-400`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h3 className={`${h3} text-xl`}>
-            {bench.url ? <SmartLink to={bench.url}>{bench.name}</SmartLink> : bench.name}
-          </h3>
-          <Badge tone="lapis">{label.use(bench.use)}</Badge>
-        </div>
-        <p className={muted}>{bench.level}</p>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-          <Fact label={t("testSets.sets.size")} value={bench.size} />
-          <Fact label={t("testSets.sets.license")} value={bench.license} />
-        </dl>
-        <h4 className="text-sm font-semibold">{t("testSets.bench.partsTitle")}</h4>
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
-          {parts.map((part) => (
-            <li key={part.name} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
-              <span className="min-w-0">
-                <span className="font-medium">{part.name}</span>
-                <span className="text-neutral-600 dark:text-neutral-400">
-                  {" · "}
-                  {part.languages?.join(", ")}
-                </span>
-              </span>
-              <Badge tone={tone(part.buddhistbench)}>
-                {t(`testSets.bench.state.${part.buddhistbench}`, { defaultValue: part.buddhistbench })}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-        {bench.missing && (
-          <p className="rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">
-            <b>{t("testSets.sets.missing")}:</b> {bench.missing}
-          </p>
-        )}
-      </div>
-    </Section>
-  );
-}
-
-function AllTestSets() {
-  const { t } = useTranslation();
-  const label = useLabels();
-  const [params, setParams] = useSearchParams();
-  const kind = params.get("kind") || "all";
-  const query = params.get("q") || "";
-  const update = (values: Record<string, string | undefined>) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        Object.entries(values).forEach(([key, value]) =>
-          value ? next.set(key, value) : next.delete(key),
-        );
-        return next;
-      },
-      { replace: true },
-    );
-  const kinds = KIND_ORDER.filter((id) => TEST_SETS.some((set) => set.kind === id));
-  const terms = fold(query).trim().split(/\s+/).filter(Boolean);
-  const matches = TEST_SETS.filter(
-    (set) =>
-      (kind === "all" || set.kind === kind) &&
-      terms.every((term) =>
-        fold(
-          [
-            set.name,
-            set.detail,
-            set.level,
-            set.made_by,
-            set.format,
-            ...(set.languages ?? []),
-            ...set.traditions,
-            ...set.traditions.map(label.tradition),
-            label.kind(set.kind),
-            label.use(set.use),
-          ]
-            .filter(Boolean)
-            .join(" "),
-        ).includes(term),
-      ),
-  );
-  return (
-    <Section id="all-sets" eyebrow={t("testSets.sets.eyebrow")} title={t("testSets.sets.title")}>
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-neutral-400"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => update({ q: event.target.value || undefined })}
-          placeholder={t("testSets.sets.search")}
-          aria-label={t("testSets.sets.search")}
-          className={`${formStyles.input} pl-11`}
-        />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="flex min-w-0 gap-2 overflow-x-auto pb-1 sm:flex-wrap"
-          role="group"
-          aria-label={t("testSets.sets.filterLabel")}
-        >
-          {["all", ...kinds].map((id) => (
-            <button
-              type="button"
-              key={id}
-              aria-pressed={kind === id}
-              onClick={() => update({ kind: id === "all" ? undefined : id })}
-              className={`min-h-11 shrink-0 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${kind === id ? "border-primary-600 bg-primary-600 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"}`}
-            >
-              {id === "all" ? t("testSets.sets.all") : label.kind(id)}
-            </button>
-          ))}
-        </div>
-        <span className="text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">
-          {t("testSets.sets.count", { count: matches.length })}
-        </span>
-      </div>
-      {matches.length ? (
-        <ul className={`${card} gap-0 px-5 py-0`}>
-          {matches.map((set) => (
-            <TestSetRow key={set.name} set={set} />
-          ))}
-        </ul>
-      ) : (
-        <div className={`${softCard} items-start`}>
-          <p className={muted}>{t("testSets.sets.empty")}</p>
-          <button
-            type="button"
-            className={formStyles.secondary}
-            onClick={() => update({ q: undefined, kind: undefined })}
-          >
-            {t("testSets.sets.clear")}
-          </button>
-        </div>
-      )}
-    </Section>
-  );
-}
-
-function PaperRow({ paper, showLineage, showInstitution }: { paper: ExamPaper; showLineage: boolean; showInstitution: boolean }) {
+function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
   const { t, i18n } = useTranslation();
-  const tibetanFirst = i18n.language === "bo";
   const label = useLabels();
-  const dash = <span className="text-neutral-400">—</span>;
+  const tibetanFirst = i18n.language === "bo";
+  const institution = tibetanFirst ? paper.institution_bo || paper.institution : paper.institution || paper.institution_bo;
+  const years = [paper.year_of_study, paper.exam_year ? t("testSets.papers.examYear", { year: paper.exam_year }) : null, team && paper.format ? label.format(paper.format) : null]
+    .filter(Boolean).join(" · ");
+  const name = paper.subject
+    ? t("testSets.papers.evalName", { id: paper.id, subject: paper.subject })
+    : paper.title
+      ? t("testSets.papers.evalName", { id: paper.id, subject: paper.title })
+      : t("testSets.papers.evalNameLineage", { id: paper.id, lineage: label.lineage(paper.lineage) });
   return (
-    <tr className="border-t border-neutral-200 align-top dark:border-neutral-700">
-      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-neutral-600 dark:text-neutral-400">
-        {paper.id}
-      </td>
-      <td className="px-3 py-2.5">
-        {paper.title ? (
-          <span lang="bo" className="font-bo text-base leading-7">
-            {paper.title}
-          </span>
-        ) : (
-          <span className="text-neutral-500 dark:text-neutral-400">{t("testSets.papers.noTitle")}</span>
-        )}
-        {showLineage && (
-          <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-            {label.lineage(paper.lineage)}
-          </span>
-        )}
-      </td>
-      <td className="px-3 py-2.5">{paper.subject || dash}</td>
-      {showInstitution && (
-        <td className="px-3 py-2.5">
-          {paper.institution || paper.institution_bo ? (
-            <>
-              <span>{tibetanFirst ? paper.institution_bo || paper.institution : paper.institution || paper.institution_bo}</span>
-              {paper.institution && paper.institution_bo && (
-                <span lang={tibetanFirst ? undefined : "bo"} className="block text-sm text-neutral-500 dark:text-neutral-400">
-                  {tibetanFirst ? paper.institution : paper.institution_bo}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-neutral-500 dark:text-neutral-400">{t("testSets.papers.notKnown")}</span>
-          )}
-        </td>
+    <li className={`${card} h-full gap-2`}>
+      <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+        {label.lineage(paper.lineage)} · <span className="font-mono">{paper.id}</span>
+      </p>
+      {paper.subject ? (
+        <>
+          <h4 className={h3}>{paper.subject}</h4>
+          {paper.title && <p lang="bo" className="font-bo line-clamp-2 text-base leading-7">{paper.title}</p>}
+        </>
+      ) : paper.title ? (
+        <h4 lang="bo" className={`${h3} font-bo line-clamp-2 font-normal leading-8`}>{paper.title}</h4>
+      ) : (
+        <h4 className={`${h3} text-neutral-500 dark:text-neutral-400`}>{t("testSets.papers.noTitle")}</h4>
       )}
-      <td className="whitespace-nowrap px-3 py-2.5">{paper.year_of_study || dash}</td>
-      <td className="whitespace-nowrap px-3 py-2.5">{paper.exam_year || dash}</td>
-      <td className="whitespace-nowrap px-3 py-2.5">{paper.format ? label.format(paper.format) : dash}</td>
-    </tr>
+      {institution && <p className="text-sm leading-6" lang={institution === paper.institution_bo ? "bo" : undefined}>{institution}</p>}
+      {years && <p className={muted}>{years}</p>}
+      {team && paper.note && (
+        <p className="rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">{paper.note}</p>
+      )}
+      {team && !paper.note && (
+        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+          <SmartLink to={paperStudioLink("human", name)} className={formStyles.primary}>{t("testSets.papers.gradePeople")}</SmartLink>
+          <SmartLink to={paperStudioLink("ai", name)} className={formStyles.secondary}>{t("testSets.papers.gradeAi")}</SmartLink>
+        </div>
+      )}
+    </li>
   );
 }
 
-function ExamPapers() {
+function SectionCount({ sets, papers }: { sets: number; papers?: number }) {
+  const { t } = useTranslation();
+  return (
+    <p className={muted}>
+      {[sets ? t("testSets.sets.count", { count: sets }) : null, papers ? t("testSets.papers.count", { count: papers }) : null].filter(Boolean).join(" · ")}
+    </p>
+  );
+}
+
+function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers: ExamPaper[]; searching: boolean; team: boolean }) {
   const { t } = useTranslation();
   const label = useLabels();
   const [params, setParams] = useSearchParams();
   const lineage = params.get("lineage") || "all";
-  const [expanded, setExpanded] = useState(false);
-  const papers = useMemo(
-    () => EXAM_PAPERS.filter((paper) => lineage === "all" || paper.lineage === lineage),
-    [lineage],
-  );
-  // The institution column appears once the knowledge base has the field.
-  const showInstitution = EXAM_PAPERS.some((paper) => "institution" in paper);
-  const shown = expanded ? papers : papers.slice(0, PAPER_PREVIEW);
-  const select = (value: string) => {
-    setExpanded(false);
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value === "all") next.delete("lineage");
-        else next.set("lineage", value);
-        return next;
-      },
-      { replace: true },
-    );
+  const [limit, setLimit] = useState(PAPER_STEP);
+  // A search looks in every lineage.
+  const inLineage = papers.filter((paper) => searching || lineage === "all" || paper.lineage === lineage);
+  const shown = searching ? inLineage : inLineage.slice(0, limit);
+  const select = (value: string, move = false) => {
+    setLimit(PAPER_STEP);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value === "all") next.delete("lineage");
+      else next.set("lineage", value);
+      // A collection's papers are all its papers, so the search ends.
+      if (move) next.delete("q");
+      return next;
+    }, { replace: true });
+    if (move) document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
   return (
-    <Section id="exam-papers" eyebrow={t("testSets.papers.eyebrow")} title={t("testSets.papers.title")}>
-      <p className={muted + " max-w-3xl"}>{t("testSets.papers.body")}</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" role="group" aria-label={t("testSets.papers.lineageLabel")}>
-        {LINEAGES.map(({ lineage: id, count }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={lineage === id}
-            onClick={() => select(lineage === id ? "all" : id)}
-            className={`flex min-h-11 flex-col items-start rounded-xl border px-4 py-3 text-left transition-colors ${lineage === id ? "border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/40" : "border-neutral-200 bg-white hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900"}`}
-          >
-            <span className="font-display text-2xl font-extrabold text-primary-700 dark:text-primary-300">{count}</span>
-            <span className="text-sm font-medium">{label.lineage(id)}</span>
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">
-          {lineage === "all" ? t("testSets.papers.all") : label.lineage(lineage)} ·{" "}
-          {t("testSets.papers.count", { count: papers.length })}
-        </span>
-        {lineage !== "all" && (
-          <button type="button" className={formStyles.quiet} onClick={() => select("all")}>
-            {t("testSets.papers.all")}
-          </button>
-        )}
-      </div>
-      <div
-        className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
-        role="region"
-        aria-label={t("testSets.papers.title")}
-        tabIndex={0}
-      >
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm leading-6">
-          <thead className="bg-neutral-100 dark:bg-neutral-800">
-            <tr>
-              {(["id", "title", "subject", ...(showInstitution ? ["institution"] : []), "year", "examYear", "format"] as const).map((col) => (
-                <th key={col} scope="col" className="whitespace-nowrap px-3 py-2.5 font-semibold">
-                  {t(`testSets.papers.col.${col}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((paper) => (
-              <PaperRow key={paper.id} paper={paper} showLineage={lineage === "all"} showInstitution={showInstitution} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {papers.length > PAPER_PREVIEW && (
-        <div>
-          <button type="button" className={formStyles.secondary} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-            {expanded ? t("testSets.papers.showFewer") : t("testSets.papers.showAll", { count: papers.length })}
-          </button>
+    <Section id={SECTION_ANCHOR.exam} title={t("testSets.sections.exam")}>
+      <SectionCount sets={sets.length} papers={papers.length} />
+      {sets.length > 0 && (
+        <ul className={grid}>
+          {sets.map((set) => <TestSetCard key={set.name} set={set} onShowPapers={(id) => select(id, true)} />)}
+        </ul>
+      )}
+      {papers.length > 0 && (
+        <div id="papers-we-hold" className="flex scroll-mt-6 flex-col gap-4">
+          <h3 className={`${h3} text-xl`}>{t("testSets.papers.held")}</h3>
+          <p className={muted}>{t("testSets.papers.notPublic")}</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("testSets.papers.lineageLabel")}>
+            {!searching && LINEAGES.map(({ lineage: id }) => {
+              const count = papers.filter((paper) => paper.lineage === id).length;
+              if (!count) return null;
+              return (
+                <button key={id} type="button" aria-pressed={lineage === id} onClick={() => select(lineage === id ? "all" : id)}
+                  className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${lineage === id ? "border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-neutral-950" : "border-neutral-200 bg-white hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900"}`}>
+                  {label.lineage(id)} {count}
+                </button>
+              );
+            })}
+            {!searching && lineage !== "all" && (
+              <button type="button" className={formStyles.quiet} onClick={() => select("all")}>{t("testSets.papers.all")}</button>
+            )}
+          </div>
+          {team && <p className="rounded-lg bg-primary-50 px-3 py-2 text-sm leading-6 dark:bg-primary-950/40">{t("testSets.papers.team")}</p>}
+          <ul className={grid} aria-label={t("testSets.papers.held")}>
+            {shown.map((paper) => <PaperCard key={paper.id} paper={paper} team={team} />)}
+          </ul>
+          {shown.length < inLineage.length && (
+            <div>
+              <button type="button" className={formStyles.secondary} onClick={() => setLimit(limit + PAPER_STEP)}>
+                {t("testSets.papers.showMore")}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </Section>
@@ -405,33 +265,90 @@ function ExamPapers() {
 
 export default function TestSets() {
   const { t } = useTranslation();
+  const label = useLabels();
+  const team = useIsAdmin();
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const terms = fold(query).trim().split(/\s+/).filter(Boolean);
+  const matches = (text: (string | number | null | undefined)[]) => {
+    const haystack = fold(text.filter(Boolean).join(" "));
+    return terms.every((term) => haystack.includes(term));
+  };
+  // A few hundred entries: filtering on each render is cheap.
+  const sets = TEST_SETS
+    .filter((set) => matches([set.name, set.detail, set.level, set.made_by, set.format, set.size, ...(set.languages ?? []),
+      ...set.traditions, ...set.traditions.map(label.tradition), label.kind(set.kind), label.use(set.use)]))
+    .sort((a, b) => stageRank(a.use) - stageRank(b.use));
+  const papers = EXAM_PAPERS.filter((paper) => matches([paper.id, paper.title, paper.subject, paper.institution,
+    paper.institution_bo, paper.lineage, label.lineage(paper.lineage), paper.year_of_study, paper.exam_year]));
+  const bySection = (id: SectionId) => sets.filter((set) => sectionOf(set) === id);
+  const setQuery = (value: string) => setParams((current) => {
+    const next = new URLSearchParams(current);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    return next;
+  }, { replace: true });
+
+  // An old link with `kind` opens the page at its section.
+  const kind = params.get("kind");
+  useEffect(() => {
+    const section = kind ? KIND_SECTION[kind] : undefined;
+    if (section) document.getElementById(SECTION_ANCHOR[section])?.scrollIntoView?.({ block: "start" });
+  }, [kind]);
+
+  const visible = SECTIONS.filter((id) => (id === "exam" ? bySection(id).length + papers.length : bySection(id).length) > 0);
   return (
     <div className="page-frame mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
       <header className="flex flex-col gap-3 pb-6 pt-2">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.benchmarks.title")}</h1>
-        <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("site.benchmarks.intro")}</p>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.tests.title")}</h1>
+        <p className="max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">{t("site.tests.intro")}</p>
         <div className="flex flex-wrap gap-2">
-          <SmartLink to="/studio?action=create" className={formStyles.primary}>{t("site.benchmarks.createOwn")}</SmartLink>
+          <SmartLink to="/studio?action=create" className={formStyles.primary}>{t("site.tests.createOwn")}</SmartLink>
           <SmartLink to="/evaluations/help" className={formStyles.secondary}>{t("site.tabs.help")}</SmartLink>
-          <SmartLink to="/partners" className={formStyles.secondary}>{t("site.benchmarks.sharePapers")}</SmartLink>
+          <SmartLink to="/partners" className={formStyles.secondary}>{t("site.tests.sharePapers")}</SmartLink>
         </div>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <SmartLink to="/resources" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.common.projectsTools")}</SmartLink>
           <span className="text-neutral-600 dark:text-neutral-400">
-            {t("site.benchmarks.oldBookmark")}{" "}
+            {t("site.tests.oldBookmark")}{" "}
             <SmartLink to="/evaluate" className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("site.tabs.grade")}</SmartLink>
           </span>
         </p>
       </header>
-      <div className="sharp-grid grid-cols-2 lg:grid-cols-4">
-        <Stat value={TEST_SETS.length} label={t("testSets.stats.sets")} />
-        <Stat value={EXAM_PAPERS.length} label={t("testSets.stats.papers")} />
-        <Stat value={LINEAGES.length} label={t("testSets.stats.lineages")} />
-        <Stat value={PARTNERS.length} label={t("testSets.stats.partners")} />
+
+      <nav aria-label={t("testSets.sections.label")} className="flex flex-wrap gap-2 pb-4">
+        {visible.map((id) => (
+          <a key={id} href={`#${SECTION_ANCHOR[id]}`}
+            className="inline-flex min-h-11 items-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900">
+            {t(`testSets.sections.${id}`)}
+          </a>
+        ))}
+      </nav>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-neutral-400" aria-hidden />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("testSets.search.label")} aria-label={t("testSets.search.label")} className={`${formStyles.input} pl-11`} />
       </div>
-      <BuddhistBench />
-      <ExamPapers />
-      <AllTestSets />
+
+      <p className="sr-only" aria-live="polite">
+        {terms.length > 0 && t("testSets.search.found", { count: sets.length + papers.length })}
+      </p>
+      {visible.length === 0 && (
+        <div className={`${softCard} mt-6 items-start`}>
+          <p className={muted}>{t("testSets.search.empty")}</p>
+          <button type="button" className={formStyles.secondary} onClick={() => setQuery("")}>{t("testSets.search.clear")}</button>
+        </div>
+      )}
+      {visible.includes("exam") && <ExamPapers sets={bySection("exam")} papers={papers} searching={terms.length > 0} team={team} />}
+      {SECTIONS.filter((id) => id !== "exam" && visible.includes(id)).map((id) => (
+        <Section key={id} id={SECTION_ANCHOR[id]} title={t(`testSets.sections.${id}`)}>
+          <SectionCount sets={bySection(id).length} />
+          <ul className={grid}>
+            {bySection(id).map((set) => <TestSetCard key={set.name} set={set} />)}
+          </ul>
+        </Section>
+      ))}
+
       <Section>
         <div className={`${softCard} sm:flex-row sm:items-center sm:justify-between`}>
           <div className="flex flex-col gap-1">
@@ -439,7 +356,7 @@ export default function TestSets() {
             <p className={muted}>{t("testSets.partners.body")}</p>
           </div>
           <SmartLink to="/partners" className={formStyles.primary}>
-            {t("testSets.partners.link")}
+            {t("testSets.partners.link")} ({PARTNERS.length})
           </SmartLink>
         </div>
         <p className="text-xs text-neutral-600 dark:text-neutral-400">

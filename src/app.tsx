@@ -145,10 +145,11 @@ const App = () => {
                       <Route path="/evaluate" element={<EvaluateAI />} />
                       <Route path="/studio" element={<Studio />} />
                       <Route path="/report" element={<ReportMistake />} />
-                      <Route path="/benchmarks" element={<TestSets />} />
+                      <Route path="/tests" element={<TestSets />} />
+                      <Route path="/benchmarks" element={<Navigate to={`/tests${location.search}`} replace />} />
                       <Route path="/what-works" element={<WhatWorks />} />
                       <Route path="/resources" element={<Resources />} />
-                      <Route path="/resources/test-sets" element={<Navigate to={`/benchmarks${location.search}`} replace />} />
+                      <Route path="/resources/test-sets" element={<Navigate to={`/tests${location.search}`} replace />} />
                       <Route path="/support" element={<Support />} />
                       <Route path="/about" element={<About />} />
                       <Route path="/partners" element={<Partners />} />

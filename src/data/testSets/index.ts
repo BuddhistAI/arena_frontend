@@ -24,6 +24,8 @@ export interface TestSet {
   buddhistbench?: "included" | "planned" | "candidate" | string;
   missing?: string;
   checked?: string;
+  /** The task's name, also for a set whose task has no ID yet. */
+  task_title?: string;
 }
 
 export interface ExamPaper {

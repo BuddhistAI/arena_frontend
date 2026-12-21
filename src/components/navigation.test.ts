@@ -12,7 +12,7 @@ describe("top menu", () => {
     ["/arena", "?arena=x", "evaluations"],
     ["/studio", "", "evaluations"],
     ["/studio", "?action=create", "evaluations"],
-    ["/benchmarks", "", "benchmarks"],
+    ["/tests", "", "tests"],
     ["/what-works", "?type=workflows", "whatWorks"],
   ] as const)("marks %s%s as %s", (path, search, item) => {
     expect(activeMenuItem(path, search)).toBe(item);
@@ -52,8 +52,12 @@ describe("old addresses", () => {
     // The old grading page lived at /benchmarks with its filters.
     ["/benchmarks", "?method=human", "/evaluate?method=human"],
     ["/benchmarks", "?task=translation", "/evaluate?task=translation"],
-    // Test sets moved to Benchmarks, workflows and guides to What works.
-    ["/resources/test-sets", "?kind=exam-papers", "/benchmarks?kind=exam-papers"],
+    // Test sets moved to Tests (once called Benchmarks), workflows and guides to What works.
+    ["/resources/test-sets", "?kind=exam-papers", "/tests?kind=exam-papers"],
+    ["/benchmarks", "", "/tests"],
+    ["/benchmarks", "?kind=exam-papers&q=geshe&lineage=gelug", "/tests?kind=exam-papers&q=geshe&lineage=gelug"],
+    // A link shared on Facebook or with tracking keys opens Tests, not grading.
+    ["/benchmarks", "?fbclid=abc&utm_source=newsletter", "/tests?fbclid=abc&utm_source=newsletter"],
     ["/resources", "?type=workflows&resource=abc", "/what-works?type=workflows&resource=abc"],
     ["/resources", "?type=guides&q=GEPA", "/what-works?type=guides&q=GEPA"],
     ["/directory", "", "/resources"],
@@ -64,10 +68,8 @@ describe("old addresses", () => {
   it.each([
     ["/", ""],
     ["/", "?utm_source=x"],
-    ["/benchmarks", ""],
-    ["/benchmarks", "?kind=exam-papers&q=geshe&lineage=gelug"],
-    // A link shared on Facebook or with tracking keys stays on Benchmarks.
-    ["/benchmarks", "?fbclid=abc&utm_source=newsletter"],
+    ["/tests", ""],
+    ["/tests", "?kind=exam-papers&q=geshe&lineage=gelug"],
     ["/resources", "?type=projects"],
     ["/leaderboards", "?evaluation=x"],
     ["/evaluations", ""],

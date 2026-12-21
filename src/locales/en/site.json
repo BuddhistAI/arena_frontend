@@ -3,7 +3,7 @@
     "home": "Home",
     "find": "Find AI",
     "evaluations": "Evaluations",
-    "benchmarks": "Benchmarks",
+    "tests": "Tests",
     "whatWorks": "What works"
   },
   "header": {
@@ -111,7 +111,7 @@
       "title": "Learn from the community",
       "whatWorks": "Methods that people share for Buddhist work with AI.",
       "share": "Write a post about your own method.",
-      "benchmarks": "Test material that can be used again."
+      "tests": "Test material that can be used again."
     },
     "contribute": {
       "title": "Contribute to better AI",
@@ -204,9 +204,9 @@
   "studio": {
     "subtitle": "Create and manage your evaluations."
   },
-  "benchmarks": {
-    "title": "Benchmarks",
-    "intro": "Test sets and exam papers that can be used again. Each entry says if you may reuse it.",
+  "tests": {
+    "title": "Tests",
+    "intro": "Exam papers, questions, passages, page images and recordings for testing AI.",
     "createOwn": "Create an evaluation with your own material",
     "sharePapers": "Share exam papers",
     "oldBookmark": "Looking for the grading page?"
@@ -281,7 +281,7 @@
     "material": "Your material",
     "materialKind": {
       "own": "My own material",
-      "benchmark": "A benchmark from the Benchmarks page",
+      "benchmark": "A test from the Tests page",
       "none": "I have no material yet"
     },
     "describe": "Describe it",
@@ -354,8 +354,8 @@
     "first": {
       "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). Studio and Docs, \"Data format\", show the format.",
       "ownScript": "Prepare two files with the same ids: your inputs and the correct text. For pages or recordings, also a ZIP of the files. Docs, \"Data format for rule-based grading\", shows the format.",
-      "benchmark": "Check that the entry says you may reuse it. Get the file from the place that the entry links to. Load it in Studio like your own material. There is no direct button for this yet.",
-      "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The Benchmarks page shows what other people use."
+      "benchmark": "Check that the test says you may reuse it. Get the file from the place it links to, and load it in Studio like your own material.",
+      "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The Tests page shows what other people use."
     },
     "plan": {
       "title": "Proposed plan",
