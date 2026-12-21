@@ -189,7 +189,7 @@
     "getSetup": "སྒྲིག་འགོད་ལེན།",
     "skillSource": "ནུས་པའི་ཁུངས།",
     "cerNote": "སྔོན་ཤོས་ཀྱི་སྐར་མ་ནི་དཔྱད་གཞིའི་ཡིག་འབྲུ་ 100 རེར་བཅོས་སྒྲིག་ {{edits}} ཙམ་དང་མཚུངས།",
-    "publishedBy": "སྤེལ་མཁན། @{{publisher}}",
+    "publishedBy": "སྤེལ་མཁན། <name>@{{publisher}}</name>",
     "scoredExamplesTop_one": "ཨང་དང་པོའི་གཞི་རིམ་ལ་སྐར་མ་རྩིས་པའི་དཔེ་མཚོན་ {{count, number}}",
     "scoredExamplesTop_other": "ཨང་དང་པོའི་གཞི་རིམ་ལ་སྐར་མ་རྩིས་པའི་དཔེ་མཚོན་ {{count, number}}",
     "evaluationDetails": "དཔྱད་ཞིབ་ཀྱི་ཞིབ་ཕྲ།",
