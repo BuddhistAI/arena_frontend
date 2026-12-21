@@ -1,59 +1,76 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark" | "system";
 
+export const THEMES: readonly Theme[] = ["system", "light", "dark"];
+
 const THEME_STORAGE_KEY = "app-theme";
 
-export const useTheme = () => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme;
-    return savedTheme || "system";
-  });
+const readSaved = (): Theme => {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+  } catch {
+    return "system";
+  }
+};
 
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+// One MediaQueryList, so its listener can be removed again.
+const deviceDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-  useEffect(() => {
-    const root = window.document.documentElement;
+// One choice for the whole page: the header menu, the phone menu and the
+// app root all read and change the same value, and it is applied here once.
+let current: Theme = readSaved();
+const listeners = new Set<() => void>();
 
-    const updateTheme = () => {
-      let actualTheme: "light" | "dark";
+const resolve = (theme: Theme): "light" | "dark" =>
+  theme === "system" ? (deviceDark?.matches ? "dark" : "light") : theme;
 
-      if (theme === "system") {
-        actualTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-      } else {
-        actualTheme = theme;
-      }
+const apply = () => {
+  const root = window.document.documentElement;
+  root.classList.remove("light", "dark");
+  root.classList.add(resolve(current));
+};
 
-      setResolvedTheme(actualTheme);
+// Before the first paint: no light flash for someone who chose Dark.
+apply();
 
-      // Remove any existing theme classes
-      root.classList.remove("light", "dark");
-      // Add the current theme class
-      root.classList.add(actualTheme);
-    };
+const change = (next: Theme) => {
+  current = next;
+  apply();
+  listeners.forEach((listener) => listener());
+};
 
-    updateTheme();
+// A change made in another tab of the site.
+const onStorage = (event: StorageEvent) => {
+  if (event.key === THEME_STORAGE_KEY) change(readSaved());
+};
+// The device switched between light and dark: this matters only for "system".
+const onDevice = () => {
+  if (current === "system") change("system");
+};
 
-    // Listen for system theme changes when using 'system' theme
-    if (theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleChange = () => updateTheme();
-
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
+const subscribe = (listener: () => void) => {
+  if (!listeners.size) {
+    window.addEventListener("storage", onStorage);
+    deviceDark?.addEventListener("change", onDevice);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) {
+      window.removeEventListener("storage", onStorage);
+      deviceDark?.removeEventListener("change", onDevice);
     }
-  }, [theme]);
-
-  const setThemeAndPersist = (newTheme: Theme) => {
-    setTheme(newTheme);
-    localStorage.setItem(THEME_STORAGE_KEY, newTheme);
   };
+};
+const snapshot = () => current;
 
-  return {
-    theme,
-    resolvedTheme,
-    setTheme: setThemeAndPersist,
+export const useTheme = () => {
+  const theme = useSyncExternalStore(subscribe, snapshot, snapshot);
+  const setTheme = (next: Theme) => {
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* private mode: keep it for this visit */ }
+    change(next);
   };
+  return { theme, setTheme };
 };

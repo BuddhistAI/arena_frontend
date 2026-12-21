@@ -9,16 +9,22 @@
   "header": {
     "mainMenu": "主選單",
     "menu": "選單",
-    "report": "報告 AI 錯誤"
+    "report": "報告 AI 錯誤",
+    "languageAppearance": "語言和外觀"
   },
   "account": {
-    "myEvaluations": "我的評估（工作室）",
-    "myAssignments": "我的任務",
-    "assignmentCount_one": "有 {{count}} 個評估分配給你",
-    "assignmentCount_other": "有 {{count}} 個評估分配給你",
+    "assignmentCount_one": "有 {{count}} 個評估等待你評分",
+    "assignmentCount_other": "有 {{count}} 個評估等待你評分",
     "inbox": "社群收件箱",
     "inboxCount_one": "{{count}} 條新內容",
     "inboxCount_other": "{{count}} 條新內容"
+  },
+  "yours": {
+    "title": "你的評估",
+    "toGrade": "待評分",
+    "created": "你建立的",
+    "seeAllGrade": "在“為回答評分”中查看全部",
+    "seeAllCreate": "在“建立和管理”中查看全部"
   },
   "tabs": {
     "label": "評估",
@@ -61,8 +67,8 @@
     "titleAccent": "為所有人改進 AI。",
     "intro": "ChatGPT、Gemini 等日常 AI 工具可能誤解佛法、編造資訊或錯譯教法。",
     "introStrong": "BuddhistAI 讓佛教社群聚在一起，測試 AI 並分享有效的方法。",
-    "assigned_one": "有 {{count}} 個評估分配給你。",
-    "assigned_other": "有 {{count}} 個評估分配給你。",
+    "assigned_one": "有 {{count}} 個評估等待你評分。",
+    "assigned_other": "有 {{count}} 個評估等待你評分。",
     "doors": {
       "find": "找到最好的 AI",
       "findText": "比較 AI 工具，學習適合你的工作、語言和預算的實用方法。",

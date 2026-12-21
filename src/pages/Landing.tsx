@@ -21,11 +21,11 @@ const link = "font-medium text-primary-700 underline-offset-2 hover:underline da
 function AssignmentsLine() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { assignments } = useMyAssignments();
-  if (!isAuthenticated || !assignments.length) return null;
+  const { toGrade } = useMyAssignments();
+  if (!isAuthenticated || !toGrade.length) return null;
   return (
     <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm dark:border-primary-800 dark:bg-primary-950/40">
-      <span>{t("site.home.assigned", { count: assignments.length })}</span>
+      <span>{t("site.home.assigned", { count: toGrade.length })}</span>
       <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
     </p>
   );
@@ -173,12 +173,19 @@ export default function Landing() {
     <div className="page-frame mx-auto w-full max-w-6xl space-y-12 px-4 pt-6 pb-4 text-neutral-900 sm:px-6 lg:px-8 lg:pt-10 dark:text-neutral-100">
       <div>
         <AssignmentsLine />
-        <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-          {t("site.home.title")}{" "}
-          <span className="block text-primary-700 dark:text-primary-300">{t("site.home.titleAccent")}</span>
-        </h1>
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">{t("site.home.intro")}</p>
-        <p className="mt-3 max-w-3xl text-lg font-semibold leading-8 text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</p>
+        <div className="lg:flex lg:items-center lg:gap-10">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+              {t("site.home.title")}{" "}
+              <span className="block text-primary-700 dark:text-primary-300">{t("site.home.titleAccent")}</span>
+            </h1>
+            <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">{t("site.home.intro")}</p>
+            <p className="mt-3 max-w-3xl text-lg font-semibold leading-8 text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</p>
+          </div>
+          {/* The BuddhistAI mark (a caliper measuring the wheel): decoration, only where there is room beside the words. */}
+          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo"
+            className="hidden size-56 shrink-0 object-contain lg:block dark:invert" />
+        </div>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <section aria-labelledby="door-find" className={`${ui.card} flex flex-col p-6`}>
             <Search className="size-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />

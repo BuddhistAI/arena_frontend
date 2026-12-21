@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, LogOut, Menu, Monitor, Moon, Sun, User, X } from "lucide-react";
+import { AlertTriangle, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth0 } from "../hooks/useAuth0";
-import { useTheme } from "../hooks/useTheme";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useMyAssignments } from "../hooks/useMyAssignments";
 import { useInboxSummary } from "../hooks/useCommunity";
-import LanguageSwitcher from "./LanguageSwitcher";
+import LanguageMenu, { LanguageChoices } from "./LanguageSwitcher";
 import { FooterLink } from "./SiteFooter";
 import { FOOTER_LINKS, MENU, activeMenuItem } from "./navigation";
-
-const THEMES = ["light", "dark", "system"] as const;
 
 function Count({ value, label }: { value: number; label: string }) {
   if (!value) return null;
@@ -23,32 +20,19 @@ function Count({ value, label }: { value: number; label: string }) {
   );
 }
 
-function ThemeButton() {
-  const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
-  return (
-    <button type="button" onClick={() => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length])}
-      className="flex size-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-      aria-label={t("ui.sidebar.themeButton", { theme: t(`settings.${theme}`) })}
-      title={t("ui.sidebar.themeTitle", { theme: t(`settings.${theme}`) })}>
-      <Icon size={18} aria-hidden="true" />
-    </button>
-  );
-}
-
 /** The account items: one list for the account menu and the phone panel. */
 function useAccountItems() {
   const { t } = useTranslation();
   const { data: currentUser } = useCurrentUser();
-  const { assignments } = useMyAssignments();
+  const { toGrade } = useMyAssignments();
   const inbox = useInboxSummary();
   const isAdmin = currentUser?.data?.role === "admin";
   const items: { to: string; label: string; count?: number; countLabel?: string }[] = [
     { to: "/profile", label: t("navigation.profile") },
-    { to: "/studio", label: t("site.account.myEvaluations") },
-    { to: "/evaluate", label: t("site.account.myAssignments"), count: assignments.length,
-      countLabel: t("site.account.assignmentCount", { count: assignments.length }) },
+    // The same names as the Evaluations tabs.
+    { to: "/studio", label: t("site.tabs.create") },
+    { to: "/evaluate", label: t("site.tabs.grade"), count: toGrade.length,
+      countLabel: t("site.account.assignmentCount", { count: toGrade.length }) },
     { to: "/my-submissions", label: t("navigation.mySubmissions") },
     { to: "/settings", label: t("navigation.settings") },
   ];
@@ -62,12 +46,31 @@ function useAccountItems() {
   return { items, admin };
 }
 
-function AccountLinks({ onChoose, itemClass }: { onChoose: () => void; itemClass: string }) {
+/** Who is signed in: the name and the email, at the top of the account menu. */
+function AccountHeader() {
+  const { t } = useTranslation();
+  const { user: auth0User } = useAuth0();
+  const { data: currentUser } = useCurrentUser();
+  const name = currentUser?.data?.name || auth0User?.name || "";
+  const email = currentUser?.data?.email || auth0User?.email || "";
+  const first = name || email || t("sidebar.yourAccount");
+  return (
+    <div className="mb-2 border-b border-neutral-200 px-3 pb-2 pt-1 dark:border-neutral-700">
+      <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">{first}</p>
+      {email && email !== first && (
+        <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{email}</p>
+      )}
+    </div>
+  );
+}
+
+function AccountLinks({ onChoose, itemClass, header = true }: { onChoose: () => void; itemClass: string; header?: boolean }) {
   const { t } = useTranslation();
   const { logout } = useAuth0();
   const { items, admin } = useAccountItems();
   return (
     <>
+      {header && <AccountHeader />}
       <ul className="space-y-0.5">
         {items.map((item) => (
           <li key={item.to}>
@@ -96,7 +99,8 @@ function AccountLinks({ onChoose, itemClass }: { onChoose: () => void; itemClass
         </>
       )}
       <div className="mt-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">
-        <button type="button" className={`${itemClass} w-full`}
+        <button type="button"
+          className={`${itemClass} w-full !text-red-700 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40`}
           onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
           <LogOut size={16} aria-hidden="true" />
           {t("auth.signOut")}
@@ -119,28 +123,41 @@ function SignInButton({ className = "" }: { className?: string }) {
   );
 }
 
+// "Report an AI mistake": a tinted button, so it stands out without looking like an alarm.
+const REPORT = "min-h-11 items-center gap-2 rounded-lg bg-saffron-50 text-sm font-semibold text-saffron-800 ring-1 ring-inset ring-saffron-200 hover:bg-saffron-100 aria-[current=page]:ring-saffron-600 dark:bg-saffron-950 dark:text-saffron-200 dark:ring-saffron-800 dark:hover:bg-saffron-900 dark:aria-[current=page]:ring-saffron-400";
+
 const MENU_ITEM = "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800";
+
+/** The signed-in person's picture, or a person icon. Decoration: the name is given in words. */
+function Avatar({ className }: { className: string }) {
+  const { data: currentUser } = useCurrentUser();
+  const photo = currentUser?.data?.photo_url;
+  return photo
+    ? <img src={photo} alt="" className={`${className} shrink-0 rounded-full object-cover`} />
+    : <span aria-hidden="true" className={`${className} shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300`}><User size={14} /></span>;
+}
 
 /** The signed-in person's name; it opens the account menu (wide screens). */
 function AccountMenu() {
   const { t } = useTranslation();
   const { user: auth0User } = useAuth0();
   const { data: currentUser } = useCurrentUser();
-  const { assignments } = useMyAssignments();
+  const { toGrade } = useMyAssignments();
   const inbox = useInboxSummary();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
   const user = currentUser?.data || auth0User;
-  const pending = assignments.length + (inbox.data?.total ?? 0);
+  const pending = toGrade.length + (inbox.data?.total ?? 0);
   useEffect(() => {
     if (!open) return;
     const onDown = (event: MouseEvent) => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setOpen(false); button.current?.focus(); }
+      // The language menu handles its own Escape first.
+      if (event.key === "Escape" && !event.defaultPrevented) { setOpen(false); button.current?.focus(); }
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -148,13 +165,13 @@ function AccountMenu() {
   }, [open]);
   return (
     <div ref={box} className="relative">
-      <button ref={button} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+      <button ref={button} type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}
         className="flex min-h-11 max-w-48 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800">
-        {currentUser?.data?.photo_url
-          ? <img src={currentUser.data.photo_url} alt="" className="size-8 shrink-0 rounded-full object-cover" />
-          : <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300"><User size={16} aria-hidden="true" /></span>}
+        <Avatar className="flex size-8" />
         <span className="truncate">{user?.name || user?.email || t("sidebar.yourAccount")}</span>
         {pending > 0 && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-primary-600 dark:bg-primary-400" />}
+        {toGrade.length > 0 && <span className="sr-only">, {t("site.account.assignmentCount", { count: toGrade.length })}</span>}
+        {(inbox.data?.total ?? 0) > 0 && <span className="sr-only">, {t("site.account.inboxCount", { count: inbox.data?.total ?? 0 })}</span>}
       </button>
       {open && (
         <div id={id} className="absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
@@ -201,6 +218,8 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
             <X size={20} aria-hidden="true" />
           </button>
         </div>
+        {/* Who is signed in, at once, without scrolling. */}
+        {isAuthenticated && <AccountHeader />}
         <nav aria-label={t("site.header.mainMenu")}>
           <ul className="space-y-0.5">
             {MENU.map((item) => (
@@ -214,17 +233,16 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
           </ul>
         </nav>
         <Link to="/report" onClick={onClose} aria-current={pathname === "/report" ? "page" : undefined}
-          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-saffron-600 px-4 text-sm font-semibold text-saffron-800 hover:bg-saffron-50 dark:border-saffron-400 dark:text-saffron-200 dark:hover:bg-saffron-950/40">
+          className={`mt-3 inline-flex justify-center px-4 ${REPORT}`}>
           <AlertTriangle size={16} aria-hidden="true" />
           {t("site.header.report")}
         </Link>
-        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-neutral-700">
-          <LanguageSwitcher />
-          <ThemeButton />
+        <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          <LanguageChoices />
         </div>
         <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-700">
           {isAuthenticated
-            ? <AccountLinks onChoose={onClose} itemClass={MENU_ITEM} />
+            ? <AccountLinks onChoose={onClose} itemClass={MENU_ITEM} header={false} />
             : <SignInButton className="w-full" />}
         </div>
         <nav aria-label={t("site.footer.label")} className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-700">
@@ -271,19 +289,20 @@ export default function TopNav() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <Link to="/report" aria-current={pathname === "/report" ? "page" : undefined}
-            className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-saffron-600 px-3 text-sm font-semibold text-saffron-800 hover:bg-saffron-50 aria-[current=page]:bg-saffron-50 xl:inline-flex dark:border-saffron-400 dark:text-saffron-200 dark:hover:bg-saffron-950/40 dark:aria-[current=page]:bg-saffron-950/40">
+            className={`hidden whitespace-nowrap px-3 md:inline-flex ${REPORT}`}>
             <AlertTriangle size={16} aria-hidden="true" />
             {t("site.header.report")}
           </Link>
-          <LanguageSwitcher compact />
+          <LanguageMenu />
           <div className="hidden items-center gap-1 xl:flex">
-            <ThemeButton />
             {isAuthenticated ? <AccountMenu /> : <SignInButton />}
           </div>
           <button ref={menuButton} type="button" onClick={() => setOpen(true)} aria-expanded={open}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-800 hover:bg-neutral-100 xl:hidden dark:text-neutral-100 dark:hover:bg-neutral-800">
+            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 sm:gap-2 sm:px-3 xl:hidden dark:text-neutral-100 dark:hover:bg-neutral-800">
             <Menu size={20} aria-hidden="true" />
             {t("site.header.menu")}
+            {/* Signed in: the person's picture, where there is room for it. */}
+            {isAuthenticated && <Avatar className="hidden size-6 md:flex" />}
           </button>
         </div>
       </div>

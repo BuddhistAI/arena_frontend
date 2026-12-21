@@ -10,17 +10,19 @@ export interface UiLanguage {
   code: string;
   /** The name in the language itself, as the switcher shows it. */
   nativeName: string;
-  /** A few characters, for the collapsed sidebar. */
+  /** A few characters, for the header on narrow screens. */
   shortName: string;
+  /** The name in English, shown small under the native name in the language menu. */
+  englishName: string;
   /** Class put on <body> while the language is on, for scripts that need their own font. */
   fontClass?: string;
 }
 
 export const UI_LANGUAGES: readonly UiLanguage[] = [
-  { code: "en", nativeName: "English", shortName: "EN" },
-  { code: "bo", nativeName: "བོད་ཡིག", shortName: "བོད", fontClass: "font-monlam" },
-  { code: "zh-Hans", nativeName: "简体中文", shortName: "简" },
-  { code: "zh-Hant", nativeName: "繁體中文", shortName: "繁" },
+  { code: "en", nativeName: "English", shortName: "EN", englishName: "English" },
+  { code: "bo", nativeName: "བོད་ཡིག", shortName: "བོད", englishName: "Tibetan", fontClass: "font-monlam" },
+  { code: "zh-Hans", nativeName: "简体中文", shortName: "简", englishName: "Chinese (Simplified)" },
+  { code: "zh-Hant", nativeName: "繁體中文", shortName: "繁", englishName: "Chinese (Traditional)" },
 ];
 
 export const DEFAULT_LANGUAGE = "en";

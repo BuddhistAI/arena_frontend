@@ -50,6 +50,7 @@ import {
   formatCost,
   formatScore,
   hasScopeFilters,
+  scopeFromParams,
   incompleteCostNote,
   languageSummary,
   methodLabel,
@@ -69,6 +70,7 @@ import type {
   PlatformLeaderboard,
 } from "../types/platform";
 import { scriptLang } from "../lib/script";
+import YourEvaluations from "../components/platform/YourEvaluations";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -531,6 +533,10 @@ export default function PlatformLeaderboards() {
   const sort = validSort(params.get("sort"));
   const order: SortOrder = params.get("order") === "desc" ? "desc" : "asc";
   const search = params.get("search") ?? "";
+  // Nothing chosen in the address. A language remembered from an earlier
+  // visit filters the public list, but does not hide the person's own work.
+  const browsingAll = !requestedId && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
+    (params.get("method") ?? "all") === "all" && !params.has("page") && !params.has("others_page");
   const rows = useMemo(() => {
     const terms = search
       .trim()
@@ -608,6 +614,8 @@ export default function PlatformLeaderboards() {
           </Link>
         }
       />
+      {/* Your own work first, while nothing is chosen or filtered. */}
+      {browsingAll && <YourEvaluations />}
       <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
       <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
