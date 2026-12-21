@@ -178,10 +178,7 @@ export default function Landing() {
           <span className="block text-primary-700 dark:text-primary-300">{t("site.home.titleAccent")}</span>
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">{t("site.home.intro")}</p>
-        <p className="mt-3 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">
-          <strong className="text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</strong>{" "}
-          {t("site.home.goal")}
-        </p>
+        <p className="mt-3 max-w-3xl text-lg font-semibold leading-8 text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <section aria-labelledby="door-find" className={`${ui.card} flex flex-col p-6`}>
             <Search className="size-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />

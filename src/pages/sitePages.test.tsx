@@ -125,6 +125,10 @@ describe("Get help with an evaluation", () => {
     await user.click(screen.getByRole("radio", { name: "I am not sure" }));
     await user.click(screen.getByRole("button", { name: "See the proposed plan" }));
     expect(await screen.findByRole("heading", { name: "Grading: AI grading, with your correct answers as the reference" })).toBeVisible();
+    // Who can read the material is folded away, one click from the plan.
+    const read = screen.getByText("Who can read your material");
+    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")")).not.toBeVisible();
+    await user.click(read);
     expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")")).toBeVisible();
     const studio = new URL(screen.getByRole("link", { name: /^Continue in Studio/ }).getAttribute("href")!, "https://example.org");
     expect(Object.fromEntries(studio.searchParams)).toMatchObject({ action: "create", task: "translation", method: "ai", access: "team", reference_mode: "reference" });
