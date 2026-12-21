@@ -34,6 +34,8 @@ const lineageOf = (set: TestSet) =>
 const fold = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 
+/** Access words that need no explanation after them. */
+const PLAIN_ACCESS = ["private", "none-yet"];
 const ACCESS_TONE: Record<string, Tone> = {
   open: "good", "open-nc": "good", free: "lapis", gated: "planned", private: "neutral", "none-yet": "neutral",
 };
@@ -91,7 +93,7 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
       <div>
         <h3 className={h3}>{url ? <SmartLink to={url}>{set.name}</SmartLink> : set.name}</h3>
         <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">
-          {[label.kind(set.kind), set.languages?.join(", ")].filter(Boolean).join(" · ")}
+          {set.languages?.join(", ")}
         </p>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -116,12 +118,13 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
             {t("testSets.card.details")}
           </summary>
           <dl className="grid gap-2 pb-1">
+            <Fact label={t("testSets.card.kind")} value={label.kind(set.kind)} />
             <Fact label={t("testSets.sets.format")} value={set.format} />
             <Fact label={t("testSets.sets.level")} value={set.level} />
             <Fact label={t("testSets.sets.madeBy")} value={set.made_by} />
             <Fact label={t("testSets.sets.license")} value={set.license} />
             <Fact label={t("testSets.sets.traditions")} value={traditions} />
-            <Fact label={t("testSets.card.access")} value={[label.access(set.access), label.accessHint(set.access)].filter(Boolean).join(": ")} />
+            <Fact label={t("testSets.card.access")} value={PLAIN_ACCESS.includes(set.access) ? label.access(set.access) : [label.access(set.access), label.accessHint(set.access)].filter(Boolean).join(": ")} />
           </dl>
           {parts.length > 0 && (
             <>
@@ -163,13 +166,13 @@ function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
       </p>
       {paper.subject ? (
         <>
-          <h3 className={h3}>{paper.subject}</h3>
+          <h4 className={h3}>{paper.subject}</h4>
           {paper.title && <p lang="bo" className="font-bo line-clamp-2 text-base leading-7">{paper.title}</p>}
         </>
       ) : paper.title ? (
-        <h3 lang="bo" className={`${h3} font-bo line-clamp-2 font-normal leading-8`}>{paper.title}</h3>
+        <h4 lang="bo" className={`${h3} font-bo line-clamp-2 font-normal leading-8`}>{paper.title}</h4>
       ) : (
-        <h3 className={`${h3} text-neutral-500 dark:text-neutral-400`}>{t("testSets.papers.noTitle")}</h3>
+        <h4 className={`${h3} text-neutral-500 dark:text-neutral-400`}>{t("testSets.papers.noTitle")}</h4>
       )}
       {institution && <p className="text-sm leading-6" lang={institution === paper.institution_bo ? "bo" : undefined}>{institution}</p>}
       {years && <p className={muted}>{years}</p>}
@@ -190,7 +193,7 @@ function SectionCount({ sets, papers }: { sets: number; papers?: number }) {
   const { t } = useTranslation();
   return (
     <p className={muted} aria-live="polite">
-      {[t("testSets.sets.count", { count: sets }), papers !== undefined ? t("testSets.papers.count", { count: papers }) : null].filter(Boolean).join(" · ")}
+      {[sets ? t("testSets.sets.count", { count: sets }) : null, papers ? t("testSets.papers.count", { count: papers }) : null].filter(Boolean).join(" · ")}
     </p>
   );
 }
@@ -201,7 +204,8 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
   const [params, setParams] = useSearchParams();
   const lineage = params.get("lineage") || "all";
   const [limit, setLimit] = useState(PAPER_STEP);
-  const inLineage = papers.filter((paper) => lineage === "all" || paper.lineage === lineage);
+  // A search looks in every lineage.
+  const inLineage = papers.filter((paper) => searching || lineage === "all" || paper.lineage === lineage);
   const shown = searching ? inLineage : inLineage.slice(0, limit);
   const select = (value: string, move = false) => {
     setLimit(PAPER_STEP);
@@ -226,7 +230,7 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
           <h3 className={`${h3} text-xl`}>{t("testSets.papers.held")}</h3>
           <p className={muted}>{t("testSets.papers.notPublic")}</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("testSets.papers.lineageLabel")}>
-            {LINEAGES.map(({ lineage: id }) => {
+            {!searching && LINEAGES.map(({ lineage: id }) => {
               const count = papers.filter((paper) => paper.lineage === id).length;
               if (!count) return null;
               return (
@@ -236,7 +240,7 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
                 </button>
               );
             })}
-            {lineage !== "all" && (
+            {!searching && lineage !== "all" && (
               <button type="button" className={formStyles.quiet} onClick={() => select("all")}>{t("testSets.papers.all")}</button>
             )}
           </div>
@@ -311,7 +315,7 @@ export default function TestSets() {
       </header>
 
       <nav aria-label={t("testSets.sections.label")} className="flex flex-wrap gap-2 pb-4">
-        {SECTIONS.map((id) => (
+        {visible.map((id) => (
           <a key={id} href={`#${SECTION_ANCHOR[id]}`}
             className="inline-flex min-h-11 items-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900">
             {t(`testSets.sections.${id}`)}

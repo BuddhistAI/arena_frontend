@@ -92,7 +92,7 @@
     "notPublic": "Not public. We have not asked the institutions for permission yet.",
     "showThese": "Show these papers",
     "showMore": "Show more papers",
-    "team": "For the team: Studio needs the questions as text, one per row; type a scan first. Keep \"Assigned reviewers only\". The AI companies that answer and grade receive the questions.",
+    "team": "For the team: Studio needs the questions as text, one per line. If the paper is a scan, type its questions first. Keep \"Assigned reviewers only\". The AI companies that answer and grade receive the questions.",
     "gradePeople": "Test AI, graded by people",
     "gradeAi": "Test AI, graded by an AI",
     "evalName": "Exam paper {{id}}: {{subject}}",
@@ -122,6 +122,7 @@
   "card": {
     "details": "Details",
     "where": "Where it is used",
-    "access": "Access"
+    "access": "Access",
+    "kind": "Kind"
   }
 }
