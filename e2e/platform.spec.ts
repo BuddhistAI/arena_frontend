@@ -458,7 +458,7 @@ test("the header marks the current page, and every page stays reachable from the
   await expect(tabs.getByRole("link")).toHaveText(["Browse evaluations", "Grade responses", "Create and manage", "Get help with an evaluation"]);
   await expect(tabs.getByRole("link", { name: "Grade responses" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   const footer = page.getByRole("navigation", { name: "More about BuddhistAI" });
   for (const [name, path] of [["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);

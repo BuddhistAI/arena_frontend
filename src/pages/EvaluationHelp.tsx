@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, ClipboardCopy, LogIn } from "lucide-react";
+import { Check, ChevronRight, ClipboardCopy, LogIn } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
 import { communityApi, type HelpAnswers, type HelpRequestItem } from "../api/community";
 import { usePlatformOptions } from "../hooks/usePlatform";
@@ -81,6 +81,19 @@ function Choice<T extends string>({ name, legend, value, options, onChange }: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Details that not everyone needs, folded until the person opens them. */
+function Fold({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <details className={`group rounded-xl border border-neutral-200 bg-neutral-50 text-sm leading-6 dark:border-neutral-700 dark:bg-neutral-900 ${className}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
+        {title}
+      </summary>
+      <div className="space-y-2 px-4 pb-4 text-neutral-700 dark:text-neutral-300">{children}</div>
+    </details>
   );
 }
 
@@ -233,12 +246,10 @@ export default function EvaluationHelp() {
     <PlatformPage>
       <div className="mx-auto max-w-3xl">
         <PageHeading title={t("site.tabs.help")} description={t("site.help.intro")} />
-        <p className="-mt-2 mb-5 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{t("site.help.rules")}</p>
-        <section aria-labelledby="who-pays" className="mb-6 rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-sm leading-6 dark:border-neutral-700 dark:bg-neutral-900">
-          <h2 id="who-pays" className="font-semibold">{t("site.help.pays.title")}</h2>
-          <p className="mt-1">{t("site.help.pays.text")}</p>
-          <p className="mt-1 text-neutral-600 dark:text-neutral-400">{t("site.help.pays.words")}</p>
-        </section>
+        <Fold title={t("site.help.pays.title")} className="mb-6">
+          <p>{t("site.help.pays.text")}</p>
+          <p className="text-neutral-600 dark:text-neutral-400">{t("site.help.pays.words")}</p>
+        </Fold>
 
         {send.isSuccess ? (
           <section role="status" className={`${formStyles.card} space-y-3`}>
@@ -317,11 +328,10 @@ export default function EvaluationHelp() {
                 <h2 id="plan-title" className="text-xl font-semibold">{t("site.help.plan.title")}</h2>
                 <PlanSection title={`${t("site.help.plan.approach")}: ${t(`site.help.approach.${plan.approach}`)}`}>
                   <p>{t(plan.reasonKey)}</p>
-                  <p className="text-neutral-600 dark:text-neutral-400">{t("site.help.plan.kinds")}</p>
                   {plan.notes.map((note) => <p key={note}>{t(note)}</p>)}
                 </PlanSection>
                 {READ_ROWS[plan.approach].length > 0 && (
-                  <PlanSection title={t("site.help.read.title")}>
+                  <Fold title={t("site.help.read.title")}>
                     <dl className="space-y-2">
                       {READ_ROWS[plan.approach].map((row) => (
                         <div key={row} className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800/60">
@@ -332,7 +342,7 @@ export default function EvaluationHelp() {
                       ))}
                     </dl>
                     <p>{t("site.help.read.always")}</p>
-                  </PlanSection>
+                  </Fold>
                 )}
                 <PlanSection title={t("site.help.plan.firstStep")}>
                   <p>{t(plan.firstStepKey)}</p>

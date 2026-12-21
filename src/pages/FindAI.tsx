@@ -217,15 +217,19 @@ function EvaluationCard({ evaluation, preferValue }: { evaluation: Evaluation; p
   );
 }
 
-/** On a phone the note comes before the cards, so it shows its first lines
- * and a button to read the rest; on a wide screen it is always whole. */
+const NOTE_POINTS = [1, 2, 3, 4, 5, 6].map((n) => `site.find.note.p${n}`);
+
+/** On a phone the note comes before the cards, so it shows its first two
+ * points and a button to read the rest; on a wide screen it is always whole. */
 function ReadingNote() {
   const { t } = useTranslation();
   const [whole, setWhole] = useState(false);
   return (
     <aside aria-labelledby="reading-note" className="rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-sm leading-6 dark:border-neutral-700 dark:bg-neutral-900">
       <h2 id="reading-note" className="font-semibold">{t("site.find.note.title")}</h2>
-      <p id="reading-note-text" className={`mt-2 text-neutral-700 dark:text-neutral-300 ${whole ? "" : "line-clamp-4 lg:line-clamp-none"}`}>{t("site.find.note.text")}</p>
+      <ul id="reading-note-text" className={`mt-2 list-disc space-y-1 pl-5 text-neutral-700 dark:text-neutral-300 ${whole ? "" : "[&>li:nth-child(n+3)]:hidden lg:[&>li:nth-child(n+3)]:list-item"}`}>
+        {NOTE_POINTS.map((key) => <li key={key}>{t(key)}</li>)}
+      </ul>
       {!whole && (
         <button type="button" aria-expanded={false} aria-controls="reading-note-text" onClick={() => setWhole(true)}
           className="mt-1 min-h-11 font-medium text-primary-700 underline-offset-2 hover:underline lg:hidden dark:text-primary-300">
@@ -430,12 +434,9 @@ export default function FindAI() {
             return (
               <button key={item.id} type="button" aria-pressed={selected}
                 onClick={() => choose(selected ? [] : item.tasks)}
-                className={`flex min-h-16 items-start gap-3 rounded-xl border p-3 text-left transition-colors ${selected ? "border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/30" : "border-neutral-200 bg-white hover:border-primary-400 dark:border-neutral-700 dark:bg-neutral-900"}`}>
-                <Icon className="mt-0.5 size-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
-                <span>
-                  <span className="block font-semibold">{t(item.label)}</span>
-                  <span className="block text-sm text-neutral-600 dark:text-neutral-400">{t(item.hint)}</span>
-                </span>
+                className={`flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left transition-colors ${selected ? "border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/30" : "border-neutral-200 bg-white hover:border-primary-400 dark:border-neutral-700 dark:bg-neutral-900"}`}>
+                <Icon className="size-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+                <span className="font-semibold">{t(item.label)}</span>
               </button>
             );
           })}
@@ -522,19 +523,20 @@ export default function FindAI() {
 
       <section aria-labelledby="find-matters" className="mb-6">
         <h2 id="find-matters" className="mb-2 text-base font-semibold">{t("site.find.matters")}</h2>
-        <div className="inline-flex rounded-lg border border-neutral-300 p-1 dark:border-neutral-600" role="group" aria-labelledby="find-matters">
-          {[["", "site.find.topPerformance"], ["value", "site.find.bestValue"]].map(([value, label]) => (
-            <button key={label} type="button" aria-pressed={preferValue === (value === "value")}
-              onClick={() => setParam("prefer", value)}
-              className="min-h-10 rounded-md px-4 text-sm font-medium text-neutral-700 aria-pressed:bg-primary-600 aria-pressed:text-white dark:text-neutral-200 dark:aria-pressed:bg-primary-400 dark:aria-pressed:text-neutral-950">
-              {t(label)}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="inline-flex rounded-lg border border-neutral-300 p-1 dark:border-neutral-600" role="group" aria-labelledby="find-matters">
+            {[["", "site.find.topPerformance"], ["value", "site.find.bestValue"]].map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={preferValue === (value === "value")}
+                onClick={() => setParam("prefer", value)}
+                className="min-h-10 rounded-md px-4 text-sm font-medium text-neutral-700 aria-pressed:bg-primary-600 aria-pressed:text-white dark:text-neutral-200 dark:aria-pressed:bg-primary-400 dark:aria-pressed:text-neutral-950">
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+            {t(preferValue ? "site.find.valueHint" : "site.find.topHint")}
+          </p>
         </div>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-          {t(preferValue ? "site.find.valueHint" : "site.find.topHint")}
-        </p>
-        <p className="mt-1 max-w-3xl text-xs leading-5 text-neutral-500 dark:text-neutral-400">{t("site.find.costNote")}</p>
       </section>
 
       {/* Phone: note, cards, then "Need a different answer?". Wide screen:

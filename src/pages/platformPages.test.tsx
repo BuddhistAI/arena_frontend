@@ -107,7 +107,7 @@ describe("Find AI", () => {
     expect(link).toHaveAttribute("href", expect.stringContaining("run_id=frozen"));
     expect(card.getByText(study.top_performing!.name)).toBeVisible();
     // Who judged, when, how much was tested and how many AIs, in one line.
-    expect(card.getByText(/^Judged by an AI judge · .+ · 50 items · 15 AIs compared$/)).toBeVisible();
+    expect(card.getByText(/^Judged by an AI · .+ · 50 items · 15 AIs compared$/)).toBeVisible();
     // The full table, tabs and examples live on the results page.
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(card.queryAllByRole("button")).toHaveLength(0);
@@ -120,9 +120,9 @@ describe("Find AI", () => {
     ], total: 2 });
     page(<FindAI />, "/find");
     const open = within(await screen.findByRole("article", { name: evaluationFixture.name }));
-    expect(open.getByText(/^Judged by people\. Grading is open to everyone\./)).toBeVisible();
+    expect(open.getByText(/^Judged by public votes · /)).toBeVisible();
     const team = within(screen.getByRole("article", { name: "Team study" }));
-    expect(team.getByText(/^Judged by people\. Grading is by invited graders\./)).toBeVisible();
+    expect(team.getByText(/^Judged by invited graders · /)).toBeVisible();
   });
 
   it("offers ways forward, scoped to the task and languages, when a task has no evaluation", async () => {
@@ -180,7 +180,7 @@ describe("Find AI", () => {
     expect(pending.getByText("Test model Alpha")).toBeVisible();
     expect(pending.queryByText("Test model Beta")).not.toBeInTheDocument();
     expect(pending.queryByText(/\$/)).not.toBeInTheDocument();
-    expect(pending.getByText("Best value: not available yet. The costs of this evaluation are not confirmed.")).toBeVisible();
+    expect(pending.getByText("Best value: costs not confirmed yet.")).toBeVisible();
   });
 
   it("puts the Best value first when the person says cost matters most", async () => {
@@ -191,14 +191,14 @@ describe("Find AI", () => {
     expect(order()).toEqual(["Top performance", "Best value"]);
     await user.click(screen.getByRole("button", { name: "Best value" }));
     expect(screen.getByTestId("location")).toHaveTextContent("prefer=value");
-    expect(screen.getByText(/^When at least two AI tools are close to the top/)).toBeVisible();
+    expect(screen.getByText("The cheapest AI close to the top, when costs are confirmed.")).toBeVisible();
     await waitFor(() => expect(order()).toEqual(["Best value", "Top performance"]));
   });
 
   it("shows the best model and its skill for the exact selected context", async () => {
     page(<FindAI />, "/find?input_language=bo&output_language=en&tag=Madhyamaka");
     expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
-    expect(screen.getByText("With the skill: Test translation skill (a set of instructions given to the AI)")).toBeInTheDocument();
+    expect(screen.getByText("With the skill Test translation skill")).toBeInTheDocument();
     expect(screen.getByText("Voted best by people · 40 votes")).toBeInTheDocument();
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ input_language: "bo", output_language: "en", tags: ["Madhyamaka"] }), expect.any(AbortSignal), false);
   });
@@ -232,7 +232,7 @@ describe("Find AI", () => {
     page(<FindAI />, "/find");
     const card = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(card.getByText("About 23 mistakes per 100 characters")).toBeInTheDocument();
-    expect(card.getByText("Best value: not available. Cost is not recorded for rule-based evaluations.")).toBeInTheDocument();
+    expect(card.getByText("Best value: no costs for this kind of test.")).toBeInTheDocument();
     expect(card.queryByText(/votes?/)).not.toBeInTheDocument();
     expect(card.queryByText("Early result")).not.toBeInTheDocument();
   });
@@ -242,7 +242,7 @@ describe("Find AI", () => {
     page(<FindAI />, "/find");
     await screen.findByText("Test model Alpha");
     const need = screen.getByRole("group", { name: "What do you need AI to do?" });
-    expect(within(need).getAllByRole("button").map((button) => button.querySelector("span span")?.textContent))
+    expect(within(need).getAllByRole("button").map((button) => button.textContent))
       .toEqual(["Buddhist Knowledge", "Buddhist Translation", "Transcription"]);
     expect(screen.getByRole("combobox", { name: "Language of the material" })).toHaveValue("");
     expect(screen.getByRole("combobox", { name: "Language of the result" })).toHaveValue("");
