@@ -9,6 +9,7 @@ import { Field, FormFeedback, SelectedFile } from "./FormUI";
 import { formatDate, formStyles as s } from "./formUtils";
 import { nextVersionName, suggestedName } from "./skillNames";
 import { hasScripts, skillProblem } from "./skillScripts";
+import { OfficialBadge } from "./SkillsAdmin";
 
 const SHOWN = 5;
 
@@ -117,12 +118,16 @@ export default function SkillLibrary({ onDeleted, canRunScripts = false }: {
           {visible.map(item => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
               <div className="min-w-0 flex-1 basis-32">
-                <p className="text-sm font-medium [overflow-wrap:anywhere]">{item.name}</p>
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  <span className="[overflow-wrap:anywhere]">{item.name}</span>
+                  {item.official && <OfficialBadge />}
+                </p>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400">
                   {[
                     item.created_at && t("studio.skills.savedOn", { date: formatDate(item.created_at) }),
                     t("studio.skills.files", { count: item.manifest.length }),
-                    item.shared && t("studio.skills.shared"),
+                    item.shared && !item.official && t("studio.skills.shared"),
+                    !item.official && !item.owned && item.owner && `@${item.owner}`,
                   ].filter(Boolean).join(" · ")}
                   {skillProblem(item, canRunScripts)
                     ? <span className="text-amber-800 dark:text-amber-300"> · {t("studio.skills.unusable", { problem: skillProblem(item, canRunScripts) })}</span>

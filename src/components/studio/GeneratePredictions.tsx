@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/use-auth-hook";
 import ModelCombobox from "../ModelCombobox";
 import { FormFeedback } from "./FormUI";
 import { formStyles as s, money } from "./formUtils";
+import { groupSkills, sharedBy } from "./skillGroups";
 
 interface Job {
   id: string;
@@ -102,13 +103,18 @@ export default function GeneratePredictions({ id }: { id: string }) {
             {t("studioSetup.predictions.skillVersion")}
             <select className={s.input} name="package" required>
               <option value="">{t("studioSetup.predictions.choosePackage")}</option>
-              {packages.data
-                ?.filter((p) => !p.manifest.some((f) => f.role === "script"))
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} · {p.digest.slice(0, 10)}
-                  </option>
-                ))}
+              {groupSkills(
+                (packages.data ?? []).filter((p) => !p.manifest.some((f) => f.role === "script")),
+              ).map((group) => (
+                <optgroup key={group.key} label={group.label}>
+                  {group.items.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} · {p.digest.slice(0, 10)}
+                      {sharedBy(p)}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </label>
         ) : (
