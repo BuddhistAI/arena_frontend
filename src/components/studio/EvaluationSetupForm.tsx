@@ -180,7 +180,8 @@ export default function EvaluationSetupForm({
   // mounted, so nothing typed is lost moving between them.
   const guided = !evaluation;
   // An exam paper already says what is tested (1) and holds the questions (4).
-  const shownSteps = guided && paper ? [2, 3, 5] : [1, 2, 3, 4, 5];
+  // A program (not GEMBA) has no settings to choose for a paper, so there is no step 3.
+  const shownSteps = guided && paper ? (methods.includes("script") && !paper.grading.gemba ? [2, 5] : [2, 3, 5]) : [1, 2, 3, 4, 5];
   const [step, setStep] = useState(shownSteps[0]);
   const [reached, setReached] = useState(shownSteps[0]);
   const position = shownSteps.indexOf(step);
@@ -844,7 +845,7 @@ export default function EvaluationSetupForm({
       </section>
       </div>
 
-      {(needsModels || script) && <div data-step="3" hidden={hiddenUnless(3)}>
+      {(needsModels || (script && shownSteps.includes(3))) && <div data-step="3" hidden={hiddenUnless(3)}>
       <section className={formStyles.card} aria-labelledby="evaluation-participants-title">
         {heading("evaluation-participants-title", needsModels ? t("studioSetup.steps.aisTitle") : t("studioSetup.steps.scoringTitle"))}
         {needsModels && (
