@@ -119,8 +119,6 @@
       "another": "Show another result",
       "ranking": "See the full ranking",
       "first": "Number 1: {{name}}",
-      "ahead": "{{first}} is ahead of {{second}}",
-      "places": "Number {{first}} and number {{second}} of {{total}} AIs",
       "same": "{{names}}: same result",
       "question": "Question of the day",
       "questionLink": "See which AIs did best",

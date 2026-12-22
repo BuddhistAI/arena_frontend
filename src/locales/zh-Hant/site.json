@@ -119,8 +119,6 @@
       "another": "換一個結果",
       "ranking": "查看完整排名",
       "first": "第一名：{{name}}",
-      "ahead": "{{first}} 領先於 {{second}}",
-      "places": "{{total}} 個 AI 中的第 {{first}} 名和第 {{second}} 名",
       "same": "{{names}}：結果相同",
       "question": "今日問題",
       "questionLink": "看看哪些 AI 表現最好",

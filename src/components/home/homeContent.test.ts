@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../../i18n";
-import { evaluationFixture, leaderboardFixture, unrankedHumanEvaluationFixture } from "../../test/platformFixtures";
+import { evaluationFixture, unrankedHumanEvaluationFixture } from "../../test/platformFixtures";
 import type { Evaluation } from "../../types/platform";
-import type { Board } from "../platform/taskRanking";
-import { assistantAndOther, dayNumber, factsOf, kindsWithResults, needsOf, newsOf, plainQuestions, questionTest, turn } from "./homeContent";
+import { dayNumber, kindsWithResults, needsOf, newsOf, plainQuestions, questionTest, turn } from "./homeContent";
 
-const row = leaderboardFixture.rows[2];
-const board = (metric: string, rows: [string, number][]): Board => ({
-  metric, higherIsBetter: false, margin: null, rows: rows.map(([name, score], index) => ({ ...row, name, model_id: name, rank: index + 1, score })),
-});
-const names = (metric: string, rows: [string, number][]) => assistantAndOther(board(metric, rows))?.map(({ name }) => name) ?? null;
 const done = (id: string, more: Partial<Evaluation> = {}): Evaluation => ({
   ...evaluationFixture, id, name: id, created_at: "2026-12-01T00:00:00",
   result_summary: { method: "human", status: "completed", evaluated_at: "2026-12-10T00:00:00Z" } as Evaluation["result_summary"], ...more,
@@ -21,38 +15,6 @@ describe("what Home shows on a day", () => {
     expect(dayNumber(new Date(2026, 11, 23, 0, 0))).toBe(dayNumber(new Date(2026, 11, 22)) + 1);
     expect([4, 5, 6, 7].map((day) => turn(["a", "b", "c"], day))).toEqual(["b", "c", "a", "b"]);
     expect(turn([], 4)).toBeUndefined();
-  });
-});
-
-describe("a known assistant beside the best other AI", () => {
-  const CER = "Character Error Rate (CER)";
-  it("puts the better one first, whichever it is", () => {
-    expect(names(CER, [["Monlam", 0.23], ["OP-Monlam", 0.25], ["Gemini 3.5 transcribe", 0.62]])).toEqual(["Monlam", "Gemini 3.5 transcribe"]);
-    expect(names(CER, [["Gemini 3.5 transcribe", 0.1], ["Claude", 0.12], ["Monlam", 0.3]])).toEqual(["Gemini 3.5 transcribe", "Monlam"]);
-  });
-  it("knows the assistants by the names that people give them", () => {
-    for (const name of ["ChatGPT", "GPT-4o", "GPT 5", "gpt-4o-transcribe", "OpenAI GPT-6", "Google Gemini 4", "openai: gpt-6.2", "Claude Opus 5"])
-      expect(names(CER, [["Monlam", 0.2], [name, 0.6]])).toEqual(["Monlam", name]);
-    for (const name of ["Google Vision", "Claudette", "TibetanGPT-2"]) expect(names(CER, [["Monlam", 0.2], [name, 0.6]])).toBeNull();
-  });
-  it("goes through every fact once", () => {
-    const pages = board(CER, [["Yigzin", 0.03], ["Mitra", 0.07], ["Google Vision", 0.22], ["Gemini 3", 0.39]]);
-    const knowledge = { ...board("wins", [["Gemini 4", 81], ["GPT-6.2", 75]]), higherIsBetter: true };
-    expect(factsOf([{ work: "knowledge", board: knowledge }, { work: "ocr", board: pages }]).map(({ id, work, rows }) => [id, work, rows.length]))
-      .toEqual([["ahead", "ocr", 2], ["first", "knowledge", 2], ["first", "ocr", 3]]);
-  });
-  it("does not call an AI number 1 that is alone in its test", () => {
-    expect(factsOf([{ work: "ocr", board: board(CER, [["Yigzin", 0.03]]) }, { work: "transcription", board: board(CER, []) }])).toEqual([]);
-  });
-  it("counts exactly 10 more right out of 100", () => {
-    expect(names(CER, [["Monlam", 0.2], ["Gemini", 0.3]])).toEqual(["Monlam", "Gemini"]);
-  });
-  it("is no fact when the two are close, when one is missing, or for other numbers", () => {
-    expect(names(CER, [["Monlam", 0.23], ["Gemini", 0.3]])).toBeNull();
-    expect(names(CER, [["Monlam", 0.23], ["Google Vision", 0.6]])).toBeNull();
-    expect(names(CER, [["Monlam", 0.23], ["Gemini", 1.4]])).toBeNull();
-    expect(names("BLEU", [["Monlam", 60], ["Gemini", 10]])).toBeNull();
-    expect(assistantAndOther({ ...board("wins", [["Kimi", 80], ["Gemini", 20]]), higherIsBetter: true })).toBeNull();
   });
 });
 
