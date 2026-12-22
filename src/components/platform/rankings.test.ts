@@ -92,7 +92,7 @@ describe("the bars of a ranking", () => {
 
   it("starts an Elo rating at a round number under the lowest, and says so", () => {
     const scale = chartScale([1120, 1000], "Elo rating", true);
-    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. The bars start at 850, not at zero.");
+    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance. The bars start at 850, not at zero.");
     expect(scale.length(1120)).toBe(100);
     // The start is so far down that no bar is less than half of the longest.
     expect(scale.length(1000)).toBeGreaterThanOrEqual(50);

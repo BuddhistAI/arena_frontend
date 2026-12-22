@@ -219,12 +219,10 @@
   },
   "find": {
     "title": "为你的任务寻找最佳 AI",
-    "searchLabel": "搜索已排名的任务",
     "searchPlaceholder": "搜索排名",
     "rankedCount_one": "{{count}} 个已排名测试",
     "rankedCount_other": "{{count}} 个已排名测试",
     "taskGuide": "任务指南",
-    "pagesLabel": "已排名任务分页",
     "emptyTitle": "没有符合所选条件的已排名任务",
     "emptyNoMatch": "在这些筛选条件下，没有与“{{term}}”匹配的排名。浏览进行中的测试，或用你自己的材料创建一个。",
     "emptyFewerFilters": "尝试减少筛选条件，或浏览仍在收集结果的测试。",

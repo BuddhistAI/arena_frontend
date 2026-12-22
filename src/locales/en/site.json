@@ -188,7 +188,7 @@
       "start": "The bars start at {{start}}, not at zero.",
       "best": "Best {{shown}} of {{total}} AIs",
       "elo": "Elo rating",
-      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar.",
+      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance.",
       "bleuHow": "BLEU compares words with a reference translation."
     },
     "card": {
@@ -206,7 +206,7 @@
       "alsoValue": "Also the Best value",
       "noValueCost": "Best value: costs not confirmed yet.",
       "noValueScript": "Best value: we have no cost data for this kind of test.",
-      "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough votes and known costs.",
+      "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough comparisons and known costs.",
       "valueRule": "The cheapest of the AIs close to the top."
     },
     "note": {
@@ -219,7 +219,7 @@
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
       "p7": "An Elo rating comes from comparing answers two at a time. It is not a percentage, and we do not know the margin of error.",
-      "p8": "\"Early result\" means few votes so far. The ranking may change.",
+      "p8": "\"Early result\" means few comparisons so far. The ranking may change.",
       "p9": "AI builders can submit answers to tests graded by a computer program. In other tests, the owner of the test chooses the AIs."
     },
     "otherResults": "Other results",

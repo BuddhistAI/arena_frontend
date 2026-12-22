@@ -219,12 +219,10 @@
   },
   "find": {
     "title": "Find the best AI for your task",
-    "searchLabel": "Search ranked tasks",
     "searchPlaceholder": "Search rankings",
     "rankedCount_one": "{{count}} ranked test",
     "rankedCount_other": "{{count}} ranked tests",
     "taskGuide": "Task guide",
-    "pagesLabel": "Ranked task pages",
     "emptyTitle": "No ranked tasks match this selection",
     "emptyNoMatch": "No ranking matches “{{term}}” with these filters. Explore ongoing tests or start one with your own material.",
     "emptyFewerFilters": "Try fewer filters or explore tests still collecting results.",

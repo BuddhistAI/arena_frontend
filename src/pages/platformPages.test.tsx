@@ -340,9 +340,19 @@ describe("Best AI for your work", () => {
     const box = await emptyBox(/^1 test for Transcription is still collecting results\.$/);
     expect(box.getByRole("link", { name: "Explore these tests" })).toHaveAttribute("href", "/evaluations?task=transcription&input_language=&output_language=");
     cleanup();
+    // With tests of both kinds, the link opens both.
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: ["ocr", "transcription"].map((task) => ({ ...evaluationFixture, id: task, task })), total: 2 });
+    page(<FindAI />, "/find?task=ocr&task=transcription");
+    expect((await emptyBox(/^2 tests for Transcription are still/)).getByRole("link", { name: "Explore these tests" })).toHaveAttribute("href", "/evaluations?input_language=&output_language=");
+    cleanup();
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [hidden], total: 1 });
     page(<FindAI />, "/find?task=translation");
     await emptyBox(/^Only the team can see the results of the tests for Buddhist Translation\.$/);
+    cleanup();
+    // A test that stopped collects nothing any more.
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [{ ...evaluationFixture, result_summary: { ...evaluationFixture.result_summary!, status: "incomplete" as const } }], total: 1 });
+    page(<FindAI />, "/find?task=translation");
+    await emptyBox(/^No results yet for Buddhist Translation\.$/);
   });
 
   it("does not say that a task has no test when it has some without results", async () => {
@@ -358,6 +368,15 @@ describe("Best AI for your work", () => {
     await emptyBox(/^No test yet for Recordings/);
     expect(screen.queryByRole("combobox", { name: "Language of the material" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /More filters/ })).not.toBeInTheDocument();
+    // The way back to scanned pages stays, and so do open filters: a person may be typing in them.
+    expect(screen.getByRole("button", { name: "Both" })).toBeVisible();
+    cleanup();
+    const user = userEvent.setup();
+    page(<FindAI />, "/find?task=proofreading&q=s");
+    await emptyBox(/^No test yet for Proofreading/);
+    await user.type(screen.getByRole("searchbox"), "{Backspace}");
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+    expect(screen.getByTestId("location")).not.toHaveTextContent("q=");
   });
 
   it("leads Transcription with one ranking for scanned pages and one for recordings", async () => {
@@ -365,9 +384,18 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [test("pages", "ocr"), test("speech", "transcription"), test("more", "ocr")], total: 3 });
     page(<FindAI />, "/find?task=ocr&task=transcription");
     const large = await screen.findAllByRole("list", { name: /^Ranking: / });
-    expect(large.map((list) => list.getAttribute("aria-label"))).toEqual(["Ranking: Test pages", "Ranking: Test speech"]);
-    expect(screen.getAllByText("Scanned pages")[0]).toBeVisible();
+    const labels = (lists: HTMLElement[]) => lists.map((list) => list.getAttribute("aria-label"));
+    expect(labels(large)).toEqual(["Ranking: Test pages", "Ranking: Test speech"]);
     expect(screen.getByRole("article", { name: "Test more" })).toBeVisible();
+    cleanup();
+    // With recordings in the language only, scanned pages lead the other results.
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [test("pages", "ocr", ""), test("speech", "transcription", "bo"), test("old", "transcription", "")], total: 3 });
+    page(<FindAI />, "/find?task=ocr&task=transcription&input_language=bo");
+    await screen.findAllByRole("list", { name: /^Ranking: / });
+    const others = within(screen.getByRole("region", { name: "Other results" }));
+    expect(labels(screen.getAllByRole("list", { name: /^Ranking: / }))).toEqual(["Ranking: Test speech", "Ranking: Test pages"]);
+    expect(labels(others.getAllByRole("list", { name: /^Ranking: / }))).toEqual(["Ranking: Test pages"]);
+    expect(others.getByText("Scanned pages", { selector: "p.font-semibold" })).toBeVisible();
   });
 
   it("says only what is marked when a listed test has no recorded language", async () => {
@@ -598,6 +626,13 @@ describe("Best AI for your work", () => {
     expect(note).toHaveAttribute("aria-expanded", "true");
     // Opened, the warning shows once, in the whole list.
     expect(screen.getAllByText("Top performance is the best AI in one test.", { exact: false })).toHaveLength(1);
+  });
+
+  it("keeps both languages of a shared link when its own tab is chosen", async () => {
+    page(<FindAI />, "/find?task=translation&input_language=bo&output_language=zh");
+    await screen.findByRole("article");
+    const tab = new URL(screen.getByRole("link", { name: "Buddhist Translation" }).getAttribute("href")!, "https://example.org");
+    expect(Object.fromEntries(tab.searchParams)).toEqual({ task: "translation", input_language: "bo", output_language: "zh" });
   });
 
   it("resolves a same-language link", async () => {

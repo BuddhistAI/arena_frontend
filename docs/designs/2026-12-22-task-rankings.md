@@ -4,7 +4,7 @@ date: 2026-12-22
 author: Claude, requested by NT (ngawangtrinley)
 journeys: [find-and-use-a-skill, understand-the-field]
 pages: [/find, /evaluations?evaluation=…]
-state: draft
+state: reviewed
 ---
 
 # Best AI for your work: a ranking for each task, in your language
@@ -139,8 +139,18 @@ Goldfish rounds with fresh reviewers: the personas translator, project lead, fun
 - The page no longer says "No results in Tibetan yet" when a listed test has no stated language: it says that no result is marked as Tibetan.
 - The links to tasks without results start at the top of the tab, with the keyboard focus there.
 - "120 comparisons" in place of "120 votes": under the name of the winner, votes read as votes won.
-- A task with no result has four different boxes: no test yet, no results yet, still collecting results, results for the team only. Without any test, the language fields are not shown. With a filter on, each box offers to clear it.
+- A task with no result has four different boxes: no test yet, no results yet, still collecting results, results for the team only. Without any test, the language fields are not shown. With a filter on, each box offers to clear it, if that would show something.
 - A skill with the same name as its row is not named twice. The search field keeps the letters typed while the list changes.
 - "Early result" and "Best value" in Chinese and Tibetan. All of it still needs a native reader.
+
+**Round 5, the last one: 0 Blocker, 1 Major, 10 Minor.** The Major was the round 4 fix for Transcription: it did not work when only one kind has a result in the language, as in Tibetan today. Changed:
+
+- Each kind of transcription always has its large ranking with its name above it, under "Other results" when it has none in the language.
+- The choice between scanned pages and recordings stays when one of them has no test. Open filters stay while a person types.
+- "Comparisons" also in the reason for a missing Best value and in the note about early results. "A small difference can be chance" stands beside every Elo rating.
+- A test that stopped is no longer called "still collecting results". The button to unfinished tests of two kinds opens both.
+- The tab in use keeps both languages of a shared link. "Show more" does not stay on in the next tab.
+
+The limit is five rounds, so no sixth round checked these last changes; tests and pictures of all tabs did.
 
 Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. The two old tests without a language need their owner in Studio. "Create a test" and "Create an exam paper" stay two names, because they are two steps.

@@ -87,21 +87,22 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
 /** Where people share how they use AI for a task. */
 const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 
-/** Tests side by side as small rankings, after those that lead as large ones. */
-function Rankings({ evaluations, leads = [] }: { evaluations: Evaluation[]; leads?: Evaluation[] }) {
+/** Tests side by side as small rankings, after those that lead as large ones; with ``kinds``, each says its kind of transcription. */
+function Rankings({ evaluations, leads, kinds }: { evaluations: Evaluation[]; leads: Evaluation[]; kinds: boolean }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   // The button goes away, so the keyboard goes on at the first new card.
   useEffect(() => { if (all) grid.current?.children[CARDS_AT_FIRST]?.querySelector("a")?.focus(); }, [all]);
-  const small = evaluations.filter((evaluation) => !leads.includes(evaluation));
+  const large = leads.filter((lead) => evaluations.includes(lead));
+  const small = evaluations.filter((evaluation) => !large.includes(evaluation));
   const shown = all ? small : small.slice(0, CARDS_AT_FIRST);
   return (
     <div className="space-y-4">
-      {leads.map((lead) => (
+      {large.map((lead) => (
         <QueryErrorBoundary key={lead.id}>
-          {/* Two lead only on Transcription: pages and recordings need different AIs. */}
-          {leads.length > 1 && <p className="!mb-2 font-semibold">{t(transcriptionKind(lead.task))}</p>}
+          {/* Pages and recordings need different AIs. */}
+          {kinds && <p className="!mb-2 font-semibold">{t(transcriptionKind(lead.task))}</p>}
           <MainRanking evaluation={lead} whatWorks={whatWorksLink(lead.task)} />
         </QueryErrorBoundary>
       ))}
@@ -191,14 +192,18 @@ export default function FindAI() {
   const collecting = usePlatformEvaluationPage({ ...filters, unranked_only: true }, 1, MOST_TESTS, "evaluations", empty);
   const taskOnly = usePlatformEvaluationPage({ task: filters.task }, 1, 1, "evaluations", empty);
   const unranked = empty ? (collecting.data?.items ?? []).filter((evaluation) => evaluation.status === "published") : [];
-  // The server lists a test as unranked too when only its team may see the results.
-  const stillCollecting = unranked.filter((evaluation) => evaluation.can_view_results);
+  // The server lists a test as unranked too when only its team may see the results, or when its run stopped.
+  const stillCollecting = unranked.filter((evaluation) => evaluation.can_view_results && !["incomplete", "failed", "cancelled"].includes(evaluation.result_summary?.status ?? ""));
+  const teamOnly = unranked.some((evaluation) => !evaluation.can_view_results);
 
-  const { matching, others, closest } = byLanguage(items, choice);
-  // One large ranking leads a task, and one each kind of transcription; Overview shows them all in one size.
-  const best = matching.length ? matching : closest;
-  const leads = (transcription ? tasks.map((task) => mainTest(best.filter((evaluation) => evaluation.task === task))) : tasks.length ? [mainTest(best)] : [])
+  const { matching, others } = byLanguage(items, choice);
+  // One large ranking leads a task, and one each kind of transcription, in the
+  // language or else among the other results. Overview shows them all in one size.
+  const leads = (transcription ? tasks.map((task) => items.filter((evaluation) => evaluation.task === task)) : tasks.length ? [items] : [])
+    .map((tests) => byLanguage(tests, choice))
+    .map((tests) => mainTest(tests.matching.length ? tests.matching : tests.closest))
     .filter((evaluation) => evaluation !== undefined);
+  const kinds = transcription && tasks.length > 1;
   const allLoaded = list.isSuccess && total <= items.length;
   // Overview says which of the main tasks have no results: in the language, or in any when it has none at all.
   // A test without a recorded language may be in it, so its task is not called a gap.
@@ -258,6 +263,8 @@ export default function FindAI() {
     const target = presetOf(taskIds)?.id;
     if (material && (!target || target === "translation")) next.set("input_language", material);
     if (addressKey && transcription === (target === "transcription")) next.set(languageKey, choice.language);
+    // The tab in use keeps both languages of the address.
+    if (translation && target === "translation" && inAddress("input_language")) next.set("input_language", choice.from);
     return next;
   }
   /** The tab of a task without results in the language: it opens at the same language. */
@@ -301,8 +308,9 @@ export default function FindAI() {
   // Grade answers and All tests filter by one task.
   const taskQuery = new URLSearchParams(tasks.slice(0, 1).map((task) => ["task", task]));
   const whatWorks = whatWorksLink(tasks.length === 1 ? tasks[0] : undefined);
-  // These tests, whatever languages were chosen before.
-  const collectingQuery = `task=${encodeURIComponent(stillCollecting[0]?.task ?? "")}&input_language=&output_language=`;
+  // These tests, whatever languages were chosen before; those pages take one task or all.
+  const collectingTasks = new Set(stillCollecting.map((evaluation) => evaluation.task));
+  const collectingQuery = `${collectingTasks.size === 1 ? `task=${encodeURIComponent([...collectingTasks][0])}&` : ""}input_language=&output_language=`;
   // A new test starts with the task and languages chosen here.
   const input = transcription ? choice.language : translation ? choice.from : material;
   const createLink = `/studio?${new URLSearchParams([
@@ -340,15 +348,17 @@ export default function FindAI() {
     } else if (filtersOn > 0 && taskOnly.data.total > 0) {
       emptyState = <EmptyBox title={t("site.find.noFilterMatch", { selection })} actions={clear} />;
     } else if (taskOnly.data.total > 0) {
-      // Tests whose results only the team may see, or that ended with too few votes.
+      // Tests whose results only the team may see, that stopped, or that ended with too few votes.
       boxLeadsOn = true;
-      emptyState = <EmptyBox title={t(unranked.length ? "site.find.teamOnly" : "site.find.noResult", { selection })} actions={waysForward} />;
+      emptyState = <EmptyBox title={t(teamOnly ? "site.find.teamOnly" : "site.find.noResult", { selection })} actions={waysForward} />;
     } else {
       boxLeadsOn = true;
       emptyState = <EmptyBox title={t("site.find.noEvaluation", { selection })} actions={waysForward}><p className={`${s.muted} mt-2`}>{t("site.find.notHereText")}</p></EmptyBox>;
     }
   }
 
+  // Without any test of the task, a language or a filter changes nothing. Open filters stay: a person may be typing.
+  const fields = !(empty && filtersOn === 0 && !filtersOpen && taskOnly.data?.total === 0);
   const languageField = (id: string, label: string, value: string, change: (value: string) => void) => (
     <div className="min-w-0 max-w-64 flex-1 basis-24">
       <label htmlFor={id} className={s.label}>{t(label)}</label>
@@ -394,10 +404,9 @@ export default function FindAI() {
         </div>
       </nav>
 
-      {/* Without any test of the task, a language or a filter changes nothing. */}
-      {!notHere && !(empty && filtersOn === 0 && taskOnly.data?.total === 0) && (
+      {!notHere && (fields || transcription) && (
         <section aria-label={t("site.find.filtersLabel")} className="mb-5">
-          <div className="flex items-end gap-2 sm:gap-3">
+          <div hidden={!fields} className="mb-3 flex items-end gap-2 sm:gap-3">
             {translation && languageField("find-from", "site.find.from", choice.from, (from) => setLanguages({ from }))}
             {languageField("find-language", translation ? "site.find.to" : transcription ? "site.find.languageMaterial" : "site.find.language", choice.language, (language) => setLanguages({ language }))}
             <button type="button" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
@@ -414,7 +423,7 @@ export default function FindAI() {
             </button>
           </div>
           {transcription && (
-            <div role="group" aria-label={t("site.find.transcriptionKind")} className="mt-3 flex flex-wrap gap-2">
+            <div role="group" aria-label={t("site.find.transcriptionKind")} className="flex flex-wrap gap-2">
               {TRANSCRIPTION_KINDS.map((option) => (
                 <button key={option.label} type="button" aria-pressed={sameTasks(option.tasks, tasks)}
                   onClick={() => update((next) => { next.delete("task"); option.tasks.forEach((task) => next.append("task", task)); })}
@@ -424,7 +433,7 @@ export default function FindAI() {
               ))}
             </div>
           )}
-          <div id={filtersId} hidden={!filtersOpen} className={`${s.card} mt-3 p-4`}>
+          <div id={filtersId} hidden={!fields || !filtersOpen} className={`${s.card} mt-3 p-4`}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="find-search" className={s.label}>{t("site.find.search")}</label>
@@ -473,7 +482,7 @@ export default function FindAI() {
               {matching.length > 0 ? (
                 <section aria-labelledby="find-matching">
                   <h2 id="find-matching" className="mb-3 text-lg font-semibold">{t(`site.find.results.${pair}`, names)}</h2>
-                  <Rankings evaluations={matching} leads={leads} />
+                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} kinds={kinds} />
                 </section>
               ) : (
                 <p className="border-l-4 border-saffron-500 bg-saffron-50 px-3 py-2 text-sm leading-6 dark:bg-saffron-950/30">
@@ -489,7 +498,7 @@ export default function FindAI() {
                 <section aria-labelledby="find-others">
                   {/* With nothing above it, the line above says the same. */}
                   <h2 id="find-others" className={matching.length ? "mb-3 text-lg font-semibold" : "sr-only"}>{t("site.find.otherResults")}</h2>
-                  <Rankings evaluations={others} leads={matching.length ? undefined : leads} />
+                  <Rankings key={tasks.join()} evaluations={others} leads={leads} kinds={kinds} />
                 </section>
               )}
               {gaps.length > 0 && (
