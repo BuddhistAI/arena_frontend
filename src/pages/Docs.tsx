@@ -81,7 +81,8 @@ const Docs = () => {
   useEffect(() => {
     if (shown.current === section.id) return;
     shown.current = section.id;
-    title.current?.focus({ preventScroll: true });
+    // Not away from the list of sections: arrow keys go through it.
+    if (!(document.activeElement instanceof HTMLSelectElement)) title.current?.focus({ preventScroll: true });
     if (!hash) document.getElementById("main-content")?.scrollTo?.({ top: 0 });
   }, [section.id, hash]);
 

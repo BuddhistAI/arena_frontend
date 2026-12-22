@@ -119,7 +119,7 @@ Each id must appear exactly once in both files. The shape of `input` and `refere
 | `span_f1` (for example quotations) | The passage | `[{"start": 10, "end": 42, "tag": "quote"}]`: character offsets, `end` included | Same shape as the reference |
 | `gemba_da` (translation) | The source text | The human translation | `"the model's translation"` |
 
-The **Scorers** section below shows every scorer's parameters, for example `language` for `cer` (a code such as `bo`), and for `gemba_da` the `judge_model` (an OpenRouter model id) and `source_language` and `target_language` (language names such as `Tibetan` and `English`).
+[Programs that grade](/docs#scorers) shows every scorer's parameters, for example `language` for `cer` (a code such as `bo`), and for `gemba_da` the `judge_model` (an OpenRouter model id) and `source_language` and `target_language` (language names such as `Tibetan` and `English`).
 
 Participants submit a predictions file with one row per input id: `{"id": "example-001", "prediction": "..."}`. See **Submitting**.
 
