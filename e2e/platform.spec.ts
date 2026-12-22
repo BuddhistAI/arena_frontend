@@ -128,7 +128,7 @@ test("every main ranking has upright bars, best first, on a phone and a computer
   const first = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem").first();
   await first.hover();
   await expect(first.getByText("40 comparisons", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "See the full results" }).click();
+  await page.getByRole("link", { name: "Full results" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
   await expect(page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem")).toHaveCount(3);
 });
@@ -165,7 +165,7 @@ test("on a phone the page of a test names the best AI on its first screen", asyn
   // Most tests are graded in one way: then there is no choice above the answer.
   await page.route(`**/api/platform/evaluations/${evaluationFixture.id}`, (route) => route.fulfill({ json: { ...evaluationFixture, methods: ["human"] } }));
   await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
-  await expect(page.getByRole("heading", { name: "Which AI did best?" })).toBeInViewport();
+  await expect(page.getByText("Best performance", { exact: true }).first()).toBeInViewport();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeInViewport({ ratio: 1 });
 });
 
@@ -181,7 +181,7 @@ test("Overview puts the kinds of work side by side on a computer, and under each
   expect(new Set((await boxes()).map(([left]) => left)).size).toBe(1);
   expect(await fitsTheScreen(page)).toBe(true);
   // The full ranking opens at its start, also from far down the page.
-  await page.getByRole("link", { name: /^See the ranking of 3 AIs/ }).click();
+  await page.getByRole("link", { name: /^All 3 AIs/ }).click();
   await expect(page).toHaveURL(/task=translation/);
   await expect(languageButton(page)).toBeInViewport();
   await expect(page.getByRole("article", { name: evaluationFixture.name }).getByText("Test model Alpha", { exact: true }).first()).toBeInViewport({ ratio: 1 });
@@ -213,7 +213,7 @@ test("on a phone a ranking of many AIs moves sideways, by touch and by keyboard,
   await page.goto("/find?task=translation");
   const row = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` });
   await expect(row.getByRole("listitem")).toHaveCount(15);
-  await expect(page.getByText(/Best 15 of 18 AIs/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "All 18 AIs" })).toBeVisible();
   await row.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
@@ -313,6 +313,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your Buddhist work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "More about: Buddhist Translation" }).click();
   await expect(page.getByText(/^Graded by everyone/).first()).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
@@ -378,7 +379,7 @@ test("leaderboards render scoped results and retain horizontal scrolling on phon
   await page.goto(`/leaderboards?evaluation=${evaluationFixture.id}&method=human`);
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.getByRole("table").getByText("Test model Gamma")).toBeVisible();
-  await expect(page.getByRole("table").getByText("Not measured")).toBeVisible();
+  await expect(page.getByRole("table").getByText("Not measured", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Average cost", exact: true }).click();
   const rows = page.getByRole("table").getByRole("row");
   await expect(rows.nth(1)).toContainText("Test model Beta");
@@ -533,7 +534,6 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(0)).toHaveAccessibleName(referenceAiEvaluationFixture.name);
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 3 })).toContainText(ongoingHumanEvaluationFixture.name);
-  await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
   await expect(cards.nth(2).getByText("Open for grading · Early result, can still change", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 

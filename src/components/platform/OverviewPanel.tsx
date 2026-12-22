@@ -5,12 +5,12 @@ import { ArrowRight } from "lucide-react";
 import { useTaskRankings, type TaskRanking } from "../../hooks/useTaskRankings";
 import { scriptLang } from "../../lib/script";
 import type { Evaluation } from "../../types/platform";
-import { coversOf, isOpen, summaryOf, taskAndLanguage, whatIsTested } from "./aboutTests";
+import { isOpen, summaryOf } from "./aboutTests";
 import { ShortName } from "./ModelName";
 import { OtherLanguages } from "./OtherLanguages";
 import { platformStyles as s } from "./platformStyles";
 import { votesOf } from "./plainScore";
-import { ScoreNotes, Unsettled } from "./RankingCards";
+import { AboutRanking, Unsettled } from "./RankingCards";
 import { rankingMethod } from "./rankings";
 import { boardScale, drawnRows, efficientIn, isOfKind, type Kind } from "./taskRanking";
 import { LoadingBars, TopBars } from "./TopBars";
@@ -19,8 +19,8 @@ import { LoadingBars, TopBars } from "./TopBars";
 const BEST = 3;
 
 const OPEN = "inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300";
-/** The rows of all columns line up: title, what it covers, bars, what the numbers are, link. */
-const COLUMN = "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-0 p-4 sm:p-5";
+/** The rows of all columns line up: title, bars, what the numbers are, link. */
+const COLUMN = "row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0 p-4 sm:p-5";
 
 function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
   kind: Kind;
@@ -32,7 +32,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
   empty: string;
   onOpen: (event: MouseEvent) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const titleId = `overview-${kind.id}`;
   const main = ranking?.tests[0];
   const link = linkOf(kind, main);
@@ -43,7 +43,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
   );
   if (!ranking || !main) return (
     // On a phone, where one stands under the other, results come first.
-    <article aria-labelledby={titleId} className="row-span-5 min-w-0 p-4 max-sm:order-last sm:p-5">
+    <article aria-labelledby={titleId} className="row-span-4 min-w-0 p-4 max-sm:order-last sm:p-5">
       {title}
       <div className="mt-1">
         {others.length ? <OtherLanguages message={none} tests={others} linkOf={(test) => linkOf(kind, test)} onOpen={onOpen} /> : <>
@@ -59,14 +59,10 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
   const scale = board && boardScale(board);
   const rows = board ? drawnRows(board) : [];
   const count = board?.rows.length ?? summaryOf(main)?.entry_count ?? 0;
-  const [, own] = taskAndLanguage(main, t);
   return (
     <article aria-labelledby={titleId} className={COLUMN}>
-      {title}
-      <p className="mt-1 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {tests.length > 1 ? [...coversOf(tests, i18n.languages), own].join(" · ") : whatIsTested(main, t, i18n.languages)}
-      </p>
-      <div className="mt-1 min-w-0 sm:mt-5">
+      <div className="flex flex-wrap items-center gap-x-1">{title}<AboutRanking title={t(kind.label)} ranking={ranking} numbers /></div>
+      <div className="mt-3 min-w-0 sm:mt-6">
         {error ? <div role="alert" className="text-sm">
           <p>{t("site.find.columns.failed")}</p>
           <button type="button" className={`${s.secondaryButton} mt-2`} onClick={retry}>{t("platform.state.tryAgain")}</button>
@@ -75,7 +71,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
             : <LoadingBars />}
       </div>
       <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} />}
+        {scale && <p>{[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}</p>}
         {scale && <p>
           <span className="font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}: </span>
           {value ? <span lang={scriptLang(value.name)}><ShortName name={value.name} modelId={value.model_id} method={method} /></span> : t("site.find.best.toDecide")}
@@ -112,10 +108,8 @@ export function OverviewPanel({ kinds, leads, othersOf, none, linkOf, empty, onO
   const { t } = useTranslation();
   const rankings = useTaskRankings(leads);
   return (
-    <section aria-labelledby="overview-title" className="flex flex-col">
+    <section aria-labelledby="overview-title">
       <h2 id="overview-title" className="sr-only">{t("site.find.columns.title")}</h2>
-      {/* On a phone the bars come first. */}
-      <p className="mb-3 max-sm:order-last max-sm:mb-0 max-sm:mt-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("site.find.columns.apart")}</p>
       <div className="sharp-grid grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
         {kinds.map((kind) => (
           <Column key={kind.id} kind={kind} ranking={rankings.find(({ tests }) => isOfKind(kind, tests[0]))}

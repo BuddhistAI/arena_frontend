@@ -27,7 +27,7 @@ describe("the numbers of one test", () => {
 
   it("says how large a difference must be, from the number of comparisons", () => {
     const few = boardScale(boardOf(elo({ a: 1100, b: 1060, c: 700 }), test("t")));
-    expect(few.metric).toBe("Wins in 100 comparisons (estimate)");
+    expect(few.metric).toBe("Wins in 100 comparisons");
     expect(few.chance).toBe("A difference of less than about 20 can be chance");
     expect(few.lead(76, 71)).toBe("5 more wins in 100 than number 2 (this can be chance)");
     expect(few.lead(76, 50)).toBe("26 more wins in 100 than number 2");

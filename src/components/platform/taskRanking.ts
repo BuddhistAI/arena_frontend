@@ -255,13 +255,16 @@ export function rangeOf(board: Board, row: RankingRow): { low: number; high: num
   return range ? { low: Math.max(0, row.score - range), high: Math.min(100, row.score + range) } : null;
 }
 
-/** What the number of the best AI does not say, and what the thin lines are. */
-export function cautionsOf(board: Board, t: TFunction): string[] {
+/** What the number of the best AI means, and what the bars show, in sentences. */
+export function aboutNumbers(board: Board, t: TFunction): string[] {
   const scale = boardScale(board);
+  const end = t("site.find.about.end");
   return [
-    board.rows.length < 2 ? "" : scale.caution,
+    scale.best,
+    board.metric === WINS ? "" : scale.plain ? scale.note : scale.caution,
     hasRanges(board) ? t("site.find.chart.rangeHow") : "",
-    allHaveRanges(board) || !scale.chance ? "" : `${scale.chance}${t("site.find.about.end")}`,
+    allHaveRanges(board) || !scale.chance ? "" : `${scale.chance}${end}`,
+    scale.start && `${scale.start}${end}`,
   ].filter(Boolean);
 }
 

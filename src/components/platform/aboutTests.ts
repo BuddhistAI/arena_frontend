@@ -3,7 +3,7 @@ import { runOf } from "../../hooks/useTaskRankings";
 import type { ReferenceMode } from "../../types/contributions";
 import type { Evaluation, EvaluationMethod } from "../../types/platform";
 import { formatDate } from "../studio/formUtils";
-import { evaluationLink, languageSummary, platformLanguageName, sentenceGap, taskLabel, taskNamesEverywhere } from "./platformUtils";
+import { evaluationLink, languageSummary, platformLanguageName, taskLabel, taskNamesEverywhere } from "./platformUtils";
 import { isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, transcriptionKind } from "./rankings";
 import { tagsOf } from "./taskRanking";
 import { foldName, tagLabel } from "./termNames";
@@ -66,57 +66,44 @@ function topicsOf(test: Evaluation, languages: readonly string[], t: TFunction):
   }).join(gap);
 }
 
-// --------------------------------------------- one sentence about a test
-// (design: docs/designs/2026-12-22-language-in-the-title.md, section 3)
-
-export const inSentences = (...parts: string[]) =>
-  parts.filter(Boolean).reduce((text, part) => (text ? `${text}${sentenceGap(text)}${part}` : part), "");
+// --------------------------------------------- a few words about a test
+// (design: docs/designs/2026-12-22-less-text-rankings.md)
 
 /** The kinds of work with words of their own; "other" for all the rest. */
 export type ItemKind = "question" | "translation" | "ocr" | "transcription" | "other";
 export const itemKind = (task: string): ItemKind =>
   task === "question_answer" || task === "qa" ? "question" : task === "translation" || task === "ocr" || task === "transcription" ? task : "other";
 
-/** What a test is, from what it has recorded: "50 questions in English, about
- *  Tibetan Buddhism." A part that is missing is left out, but not the
- *  language: people choose by it. */
-export function whatIsTested(test: Evaluation, t: TFunction, languages: readonly string[], items = itemCount(test)): string {
+/** What a test is, in a few words: "50 questions", "English", "Tibetan
+ *  Buddhism (Geluk)". A part that is missing is left out, but not the language:
+ *  people choose by it. */
+export function testFacts(test: Evaluation, t: TFunction, languages: readonly string[], items = itemCount(test)): string[] {
   const kind = itemKind(test.task);
   const task = taskLabel(test.task, test.task_names);
-  const topics = topicsOf(test, languages, t);
-  const language = resultLanguage(test);
-  const from = kind === "ocr" || kind === "transcription" ? "" : test.input_language ?? "";
-  const names = { language: platformLanguageName(language), from: platformLanguageName(from) };
-  const [spoken, missing] = kind === "translation"
-    ? from && language ? ["pair", ""] : language ? ["into", "from"] : from ? ["from", "into"] : ["", "one"]
-    : !language ? ["", "one"] : from && from !== language ? ["answers", ""] : [kind === "question" ? "question" : "one", ""];
-  return inSentences(
-    [
-      items ? t(`site.find.about.items.${kind}`, { count: items, task }) : t(`site.find.about.noCount.${kind}`, { task }),
-      spoken && t(`site.find.about.language.${spoken}`, names),
-      topics && kind === "question" ? t("site.find.about.topics", { topics }) : "",
-      t("site.find.about.end"),
-    ].join(""),
-    missing && t(`site.find.about.noLanguage.${missing}`),
-    topics && kind !== "question" ? t("site.find.about.alsoTopics", { topics }) : "",
-  );
+  const { input_language: from, output_language: to } = test;
+  // With one of the two languages of a translation missing, say which one.
+  const half = kind === "translation" && Boolean(from) !== Boolean(to);
+  const side = (code: string) => code ? platformLanguageName(code) : t("site.find.notRecorded");
+  return [
+    items ? t(`site.find.about.items.${kind}`, { count: items, task }) : kind === "other" ? task : "",
+    half ? `${side(from)} → ${side(to)}` : taskAndLanguage(test, t)[1],
+    topicsOf(test, languages, t),
+  ].filter(Boolean);
 }
 
-/** Who graded a test, and what the AI that graded had. ``results`` are those
+/** What "Graded by ..." does not say: what a program compared with, or what an
+ *  AI that graded had; "" when there is nothing to add. ``results`` are those
  *  on the page: a run can differ from what the test is set to. */
-export function whoGraded(test: Evaluation, t: TFunction, { results, reference }: {
-  results?: { method: EvaluationMethod; metric_label: string; open: boolean };
+export function gradingNote(test: Evaluation, t: TFunction, { results, reference }: {
+  results?: { method: EvaluationMethod; metric_label: string };
   /** Undefined or null when it is not known. */
   reference?: ReferenceMode | null;
 } = {}): string {
   const kind = itemKind(test.task);
   const translation = kind === "translation";
-  const judge = judgedBy(test, results).replace("site.find.card.judged", "");
-  const now = (results ? results.open : summaryOf(test)?.status === "in_progress") ? "Now" : "";
-  if (judge === "Open") return t(`site.find.about.who.open${now}`);
-  if (judge === "Invited") return t(`site.find.about.who.invited${now}`);
-  if (judge === "Script") return t(`site.find.about.who.script${translation ? "Translation" : kind === "ocr" || kind === "transcription" ? "Text" : ""}`);
+  const judge = judgedBy(test, results);
+  if (judge === "site.find.card.judgedScript") return translation || kind === "ocr" || kind === "transcription" ? t(`site.find.about.script${translation ? "Translation" : "Text"}`) : "";
   // GEMBA is a program that asks an AI: nothing is recorded of what that AI had.
-  const known = reference && (results?.method ?? rankingMethod(test)) === "ai";
-  return inSentences(t("site.find.about.who.ai"), known ? t(`site.find.about.help.${reference === "reference" ? "yes" : "no"}${translation ? "Translation" : ""}`) : "");
+  if (judge !== "site.find.card.judgedAi" || !reference || (results?.method ?? rankingMethod(test)) !== "ai") return "";
+  return t(`site.find.about.help.${reference === "reference" ? "yes" : "no"}${translation ? "Translation" : ""}`);
 }

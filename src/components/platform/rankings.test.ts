@@ -2,7 +2,7 @@ import "../../i18n";
 import { beforeEach, describe, expect, it } from "vitest";
 import { evaluationFixture } from "../../test/platformFixtures";
 import type { Evaluation } from "../../types/platform";
-import { WINS, byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
+import { barNames, WINS, byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
 
 const test = (id: string, more: Partial<Evaluation> = {}): Evaluation => ({ ...evaluationFixture, id, ...more });
 const compared = (entry_count: number, case_count: number, evaluated_at: string | null = null) => ({
@@ -85,7 +85,7 @@ describe("the bars of a ranking", () => {
     const scale = chartScale([0.229, 0.31, 0.61], "Character Error Rate (CER)", false);
     expect(scale.metric).toBe("Characters right, out of 100");
     expect(scale.higherIsBetter).toBe(true);
-    expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters.");
+    expect(scale.note).toBe("100 minus the mistakes per 100 characters.");
     expect(scale.start).toBe("");
     expect(scale.text(0.229)).toBe("77.1");
     expect(scale.lead(0.229, 0.31)).toBe("8.1 more characters right in 100 than number 2");
@@ -126,7 +126,7 @@ describe("the bars of a ranking", () => {
 
   it("draws wins on a scale from 0 to 100, in whole numbers", () => {
     const scale = chartScale([80.5, 75.1, 22.6], WINS, true);
-    expect(scale.metric).toBe("Wins in 100 comparisons (estimate)");
+    expect(scale.metric).toBe("Wins in 100 comparisons");
     expect(scale.start).toBe("");
     expect(scale.text(80.5)).toBe("81");
     expect(scale.meaning(80.5)).toBe("81 wins in 100");
@@ -135,8 +135,12 @@ describe("the bars of a ranking", () => {
     // The numbers at the bars, so that the reader can check.
     expect(scale.lead(80.5, 75.1)).toBe("6 more wins in 100 than number 2");
     expect(scale.lead(75.4, 75.1)).toBe("Same result as number 2");
-    expect(scale.below(75.1, 80.5)).toBe("6 fewer wins in 100 than number 1");
+    expect(scale.below(75.1, 80.5)).toBe("6 fewer than number 1");
     expect(scale.below(80.5, 80.5)).toBe("");
+    // What can be chance says so, and only a small difference is "close".
+    const few = chartScale([81, 75, 60], WINS, true, 25);
+    expect([few.ahead(81, 75), few.ahead(81, 60), few.ahead(81, 50)]).toEqual(["close to number 2", "21 more than number 2, can be chance", "31 more than number 2"]);
+    expect([few.below(75, 81), few.below(60, 81)]).toEqual(["close to number 1", "21 fewer than number 1, can be chance"]);
     expect(chartScale([4.2, 3], "Score", true).meaning(4.2)).toBe("");
   });
 
@@ -162,4 +166,10 @@ it("says that an AI graded a program's GEMBA score", () => {
   const script = { ...evaluationFixture.top_performing!, method: "script" as const };
   expect(judgedBy(test("a", { top_performing: { ...script, metric_label: "GEMBA-DA" } }))).toBe("site.find.card.judgedAi");
   expect(judgedBy(test("a", { top_performing: { ...script, metric_label: "BLEU" } }))).toBe("site.find.card.judgedScript");
+});
+
+it("makes names short enough for a bar, but never two the same", () => {
+  expect(barNames(["ERNIE-5.5-Flash-Preview", "DeepSeek V4.1 Flash 1214", "GPT-6.2 Sol"])).toEqual(["ERNIE 5.5 Flash", "DeepSeek V4.1 Flash", "GPT-6.2 Sol"]);
+  expect(barNames(["Gemini 2.5 Flash Preview 09-2025", "command-r-08-2024"])).toEqual(["Gemini 2.5 Flash", "command-r"]);
+  expect(barNames(["Kimi K4", "Kimi K4 Preview"])).toEqual(["Kimi K4", "Kimi K4 Preview"]);
 });

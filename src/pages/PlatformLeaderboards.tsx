@@ -75,6 +75,7 @@ import OpenTests from "../components/platform/OpenTests";
 import { TestActions } from "../components/platform/TestActions";
 import YourEvaluations from "../components/platform/YourEvaluations";
 import { NextStep } from "../components/Steps";
+import { InfoTip } from "../components/ui/InfoTip";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -239,7 +240,7 @@ function ResultsTable({
   const sampleLabel =
     leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.comparisons");
 
-  function heading(key: SortKey, title: string, note?: string, right = false) {
+  function heading(key: SortKey, title: string, note?: string, right = false, info?: string[]) {
     const active = sort === key;
     const Icon = active && order === "asc" ? ChevronUp : ChevronDown;
     return (
@@ -250,6 +251,7 @@ function ResultsTable({
           active ? (order === "asc" ? "ascending" : "descending") : "none"
         }
       >
+        <div className={`flex flex-wrap items-center ${right ? "justify-end" : ""}`}>
         <button
           type="button"
           className={`inline-flex items-center gap-1 rounded text-neutral-700 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-300 dark:hover:text-primary-300 ${right ? "justify-end" : ""}`}
@@ -266,6 +268,8 @@ function ResultsTable({
             aria-hidden="true"
           />
         </button>
+        {info && <InfoTip about={title}>{info.map((text) => <span key={text} className="block not-first:mt-1.5">{text}</span>)}</InfoTip>}
+        </div>
         {note && (
           <span className="mt-1 block text-[11px] font-normal text-neutral-500 dark:text-neutral-400">
             {note}
@@ -300,10 +304,9 @@ function ResultsTable({
           {t("platform.leaderboards.rankedModels", { shown: rows.length, total: leaderboard.rows.length })}
         </span>
       </div>
-      {leaderboard.method !== "script" && (
-        <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-          {costNote || responseCostNote()}
-        </p>
+      {/* A warning about costs is never behind an (i). */}
+      {leaderboard.method !== "script" && costNote && (
+        <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">{costNote}</p>
       )}
       <div
         className="overflow-x-auto"
@@ -330,13 +333,14 @@ function ResultsTable({
             <tr>
               {heading("rank", "#")}
               {heading("name", t("platform.ranking.modelAndSkill"))}
-              {heading("score", leaderboard.metric_label, direction, true)}
+              {heading("score", leaderboard.metric_label, direction, true, leaderboard.method === "script" ? (scale.plain ? [scale.note] : undefined) : [t("platform.leaderboards.readElo"), scale.note])}
               {heading("count", sampleLabel, undefined, true)}
               {heading(
                 "cost",
                 t("platform.cost.average"),
                 leaderboard.method === "script" ? t("platform.cost.usdPerResponse") : t("platform.cost.usdPerRecordedResponse"),
                 true,
+                [...(leaderboard.method === "script" ? [] : [responseCostNote()]), t("platform.leaderboards.costTerms")],
               )}
               <th
                 scope="col"
@@ -495,10 +499,7 @@ function ResultsTable({
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-5 py-3 dark:border-neutral-700 dark:bg-neutral-800/30">
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          {t("platform.leaderboards.rankNote")}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800/30">
         <button
           type="button"
           className={`${s.textButton} !px-2 !py-1.5 !text-xs`}
@@ -903,11 +904,6 @@ export default function PlatformLeaderboards() {
                 {method === "ai" && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
                     <div>
-                      <p>
-                        {runId
-                          ? t("platform.leaderboards.selectedRun")
-                          : t("platform.leaderboards.latestRun")}
-                      </p>
                       {leaderboard.data.run_status === "budget_exhausted" && (
                         <p className="mt-1 font-medium text-saffron-700 dark:text-saffron-300">
                           {t("platform.leaderboards.budgetReached")}
@@ -989,15 +985,6 @@ export default function PlatformLeaderboards() {
                         </div>
                       )}
                     <p lang={scriptLang(leaderboard.data.description)}>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
-                    {/* Without words of its own for its numbers, a test has this text above already. */}
-                    {boardScale(boardOf(leaderboard.data, selected)).note && <p>
-                      {leaderboard.data.method === "script"
-                        ? t("platform.leaderboards.readScript")
-                        : t("platform.leaderboards.readElo")}
-                    </p>}
-                    <p>
-                      {t("platform.leaderboards.costTerms")}
-                    </p>
                     {selected.recommendation_note &&
                       leaderboard.data.method !== "script" && (
                         <p>{withoutCostNote(selected.recommendation_note, selected.cost_note)}</p>
