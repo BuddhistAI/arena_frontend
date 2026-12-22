@@ -57,6 +57,8 @@ const MAKERS: ModelMaker[] = [
   // "OP-Monlam-Whisper-small" and others: OpenPecha's own Tibetan models.
   { logo: "openpecha.png", ids: ["openpecha"], names: /^(openpecha|op-monlam)(?![a-z])/ },
   { logo: "monlam.png", ids: ["monlam"], names: /^monlam(?![a-z])/ },
+  // Yigzin is the OCR model of the Buddhist Digital Resource Center.
+  { logo: "bdrc.png", mono: true, ids: ["bdrc"], names: /^(bdrc|yigzin)(?![a-z])/ },
   // "Mitra-Qwen": MITRA trained it, Qwen made only the base model.
   { logo: "mitra.png", tile: true, ids: ["buddhist-nlp"], names: /^mitra(?![a-z])/ },
 ];
