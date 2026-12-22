@@ -10,7 +10,7 @@
     "examinersTitle": "指定考官",
     "examinersBody": "由你們的學者為 AI 的回答評分。公開的考官個人資料尚在計劃中。",
     "fundTitle": "資助這項工作",
-    "fundBody": "透過資助金或銀行轉賬，支付 AI 模型和評分員的費用。"
+    "fundBody": "透過資助金或銀行轉賬，支付 AI 模型和評分員的費用。我們會商定用途、報告方式以及如何致謝。"
   },
   "roles": {
     "papers": "考試試卷",
@@ -54,7 +54,7 @@
     },
     "button": "在 GitHub 上公開留言",
     "private": "私下聯絡團隊",
-    "privateNote": "回答問題，登入後點選“請 BuddhistAI 團隊幫忙”。",
+    "privateNote": "填寫“獲取測試幫助”，點選“檢視建議方案”，然後點選“請 BuddhistAI 團隊幫忙”。需要登入。",
     "publicNote": "所有人都可以閱讀，並且需要 GitHub 賬戶。"
   }
 }

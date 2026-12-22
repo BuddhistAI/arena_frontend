@@ -115,6 +115,7 @@ export default function Partners() {
             <HandCoins className={icon} aria-hidden />
             <h3 className={h3}>{t("partners.what.fundTitle")}</h3>
             <p className={muted}>{t("partners.what.fundBody")}</p>
+            <p className="mt-auto text-sm"><SmartLink to={DISCUSSIONS_URL}>{t("partners.join.button")}</SmartLink></p>
           </div>
         </div>
       </Section>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ui } from "../components/ui/styles";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -74,6 +75,15 @@ const Docs = () => {
   const index = Math.max(0, sections.findIndex(({ id }) => id === wanted));
   const section = sections[index];
   const next = sections[index + 1];
+  const title = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(section.id);
+  // Another section starts at its top, also for keyboards and screen readers.
+  useEffect(() => {
+    if (shown.current === section.id) return;
+    shown.current = section.id;
+    title.current?.focus({ preventScroll: true });
+    if (!hash) document.getElementById("main-content")?.scrollTo?.({ top: 0 });
+  }, [section.id, hash]);
 
   return (
     <div className="page-frame max-w-6xl mx-auto px-4 py-3 sm:p-6">
@@ -110,14 +120,14 @@ const Docs = () => {
 
         <div className="min-w-0">
           <section key={section.id} id={section.id} aria-labelledby="docs-section-title" className="scroll-mt-6">
-            <h2 id="docs-section-title" className="mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
+            <h2 ref={title} tabIndex={-1} id="docs-section-title" className="outline-none mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
               {t(section.titleKey)}
             </h2>
             {sectionBodies[section.id]}
           </section>
           {next && (
             <Link to={{ hash: next.id }} className="mt-10 inline-flex min-h-11 items-center gap-2 font-medium text-primary-700 hover:underline dark:text-primary-300">
-              {t(next.titleKey)}<ArrowRight className="size-4" aria-hidden />
+              {t("site.steps.next", { name: t(next.titleKey) })}<ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
         </div>

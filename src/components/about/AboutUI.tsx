@@ -1,5 +1,5 @@
 // Shared pieces of the About, Partners and Test sets pages.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { h2, link } from "./aboutStyles";
@@ -83,10 +83,15 @@ export function Fold({ id, title, level = 2, children }: { id?: string; title: R
   const linked = Boolean(id) && hash === `#${id}`;
   const [open, setOpen] = useState(linked);
   // The key changes with every click on a link, also on the same one again.
-  useEffect(() => { if (linked) setOpen(true); }, [linked, key]);
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!linked) return;
+    setOpen(true);
+    box.current?.scrollIntoView?.({ block: "start" });
+  }, [linked, key]);
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <details id={id} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}
+    <details ref={box} id={id} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}
       className="group scroll-mt-6 border-b border-neutral-200 dark:border-neutral-700">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 hover:text-primary-700 dark:hover:text-primary-300 [&::-webkit-details-marker]:hidden">
         <Heading className={level === 2 ? "font-display text-lg font-bold leading-snug sm:text-xl [&:lang(bo)]:leading-9" : "font-semibold [&:lang(bo)]:leading-8"}>{title}</Heading>

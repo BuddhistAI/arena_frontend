@@ -114,7 +114,6 @@
       "gradeTitle": "A test needs people to grade AI answers",
       "noResult": "{{work}}: no result yet",
       "noLanguage": "{{work}}: no result in {{language}} yet",
-      "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them.",
       "noResultTest": "There is a test for it, without results yet: {{name}}",
       "noResultTeam": "A team has a test for it, without results yet: {{name}}. You can share another exam paper."
     },
@@ -420,9 +419,9 @@
     "task": "What did you ask the AI to do?",
     "other": "Other",
     "aiName": "Which AI gave the answer? (optional)",
-    "aiNameHint": "For example: ChatGPT, free plan",
+    "aiNameHint": "ChatGPT, free plan",
     "language": "Language (optional)",
-    "languageHint": "For example: Tibetan to English",
+    "languageHint": "Tibetan to English",
     "question": "Your question, or the passage you gave",
     "answer": "The answer of the AI",
     "problem": "What seems wrong, and why?",
@@ -443,7 +442,7 @@
     "another": "Report another mistake"
   },
   "help": {
-    "intro": "Nothing runs before you start it.",
+    "intro": "Answer a few questions and get a plan. Nothing runs before you start it.",
     "pays": {
       "title": "Who pays?",
       "text": "This website never charges a card. For each test you choose how the AI answers are paid: by this site within a limit, with your own provider key, or by a sponsorship from the team. The test's page shows the cost first and stops at your limit. Grading by people costs nothing; an AI judge adds to the cost.",

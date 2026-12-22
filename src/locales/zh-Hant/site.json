@@ -114,7 +114,6 @@
       "gradeTitle": "有一個測試需要人來給 AI 的回答評分",
       "noResult": "{{work}}：還沒有結果",
       "noLanguage": "{{work}}：還沒有{{language}}的結果",
-      "noResultText": "你有自己工作中的問題或文本嗎？可以用它們做一份試卷。",
       "noResultTest": "已有一個測試，但還沒有結果：{{name}}",
       "noResultTeam": "有一個團隊的測試，但還沒有結果：{{name}}。你可以分享另一份試卷。"
     },
@@ -420,9 +419,9 @@
     "task": "你讓 AI 做了什麼？",
     "other": "其他",
     "aiName": "哪個 AI 給出了這個回答？（可選）",
-    "aiNameHint": "例如：ChatGPT，免費版",
+    "aiNameHint": "ChatGPT 免費版",
     "language": "語言（可選）",
-    "languageHint": "例如：藏文到英文",
+    "languageHint": "藏文到英文",
     "question": "你的問題，或你提供的段落",
     "answer": "AI 的回答",
     "problem": "哪裡看起來有錯，為什麼？",
@@ -443,7 +442,7 @@
     "another": "報告另一個錯誤"
   },
   "help": {
-    "intro": "在你啟動之前，什麼都不會執行。",
+    "intro": "回答幾個問題，獲得一份方案。在你啟動之前，什麼都不會執行。",
     "pays": {
       "title": "誰來付費？",
       "text": "本網站從不向銀行卡收費。每個測試由你選擇如何支付 AI 回答的費用：由本網站在限額內支付、用你自己的服務商金鑰，或由團隊贊助。測試頁面會先顯示費用，並在你的上限處停止。人工評分不產生費用；AI 評審會增加費用。",

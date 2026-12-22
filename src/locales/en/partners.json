@@ -10,7 +10,7 @@
     "examinersTitle": "Choose the examiners",
     "examinersBody": "Your scholars grade AI answers. Public examiner profiles are planned.",
     "fundTitle": "Fund the work",
-    "fundBody": "Pay for AI models and graders, by a grant or a bank transfer."
+    "fundBody": "Pay for AI models and graders, by a grant or a bank transfer. We agree the purpose, the reporting and how you are credited."
   },
   "roles": {
     "papers": "Exam papers",
@@ -54,7 +54,7 @@
     },
     "button": "Write in public on GitHub",
     "private": "Write to the team in private",
-    "privateNote": "Answer the questions, sign in, and press \"Ask the BuddhistAI team to help\".",
+    "privateNote": "Fill in \"Get help with a test\" and press \"See the proposed plan\", then \"Ask the BuddhistAI team to help\". You need to sign in.",
     "publicNote": "Everyone can read it. You need a GitHub account."
   }
 }
