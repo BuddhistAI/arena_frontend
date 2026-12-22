@@ -25,6 +25,10 @@ const english = (code: string) => {
   try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? platformLanguageName(code); } catch { return platformLanguageName(code); }
 };
 
+/** What the longer form's cost estimate needs to know of a paper's questions. */
+export const paperPreview = ({ question_count }: Pick<Paper, "question_count">) =>
+  ({ count: question_count, references: 0, input_chars: question_count * AVERAGE_QUESTION, reference_chars: 0 });
+
 type PaperBasics = Pick<Paper, "task" | "input_language" | "output_language">;
 
 export function defaultPrompt({ task, input_language, output_language }: PaperBasics): string {
