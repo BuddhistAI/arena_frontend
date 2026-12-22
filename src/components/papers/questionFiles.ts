@@ -88,6 +88,32 @@ export async function passagesFile(files: File[]): Promise<File | null> {
   }
 }
 
+/** Two JSONL files made into one: each correct answer goes to the question
+ * with its id. Null when a file cannot be read or an answer fits no question. */
+export function joinAnswers(questions: string, answers: string): string | null {
+  const read = (text: string) => text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim())
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  try {
+    const key = new Map<string, unknown>();
+    for (const row of read(answers)) {
+      // As it stands in the file: an answer can also be a list.
+      const answer = Object.entries(row).find(([name, value]) => ANSWER.includes(column(name)) && shown(value))?.[1];
+      if (row.id === undefined || answer === undefined || key.has(String(row.id))) return null;
+      key.set(String(row.id), answer);
+    }
+    const rows = read(questions).map((row) => {
+      const id = String(row.id);
+      if (row.id === undefined || !key.has(id)) return row;
+      const answer = key.get(id);
+      key.delete(id);
+      return { ...row, answer };
+    });
+    return key.size ? null : rows.map((row) => `${JSON.stringify(row)}\n`).join("");
+  } catch {
+    return null;
+  }
+}
+
 /** One question on each line, or two columns copied from a spreadsheet. */
 export function readTyped(text: string, withKey: boolean): PaperRow[] {
   if (!withKey) return text.split(/\r?\n/).filter((line) => line.trim()).map((line) => ({ question: line.trim() }));
