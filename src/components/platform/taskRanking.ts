@@ -1,0 +1,187 @@
+import type { Evaluation, PlatformLeaderboard } from "../../types/platform";
+import { errorUnit } from "./plainScore";
+import type { RankingRow } from "./RankingChart";
+import { chartScale, mainTest, rankingMethod, resultLanguage, WINS } from "./rankings";
+import { foldName } from "./termNames";
+
+// One ranking for a kind of work, from one test or the average of several
+// (design: docs/designs/2026-12-22-rankings-with-charts.md, section 4).
+
+/** A ranking whose numbers can be drawn: from 0 to 100 wherever they allow it. */
+export interface Board {
+  metric: string;
+  higherIsBetter: boolean;
+  rows: RankingRow[];
+  /** A smaller difference can be chance; null when nothing tells how small. */
+  margin: number | null;
+}
+
+type Scored = Pick<PlatformLeaderboard, "metric_label" | "higher_is_better" | "reference_mode" | "answer_set_hash"> & { rows: RankingRow[] };
+type Tested = Pick<Evaluation, "task" | "input_language" | "output_language">;
+
+const isElo = (metric: string) => /elo/i.test(metric);
+
+/** The scorer splits Tibetan into syllables, also for a "word" error rate. */
+const metricOf = (metric: string, test: Tested) =>
+  errorUnit(metric) === "words" && /^bo\b/.test(resultLanguage(test)) ? "Syllable Error Rate" : metric;
+
+/** An Elo rating as wins in 100 comparisons, on average over the other AIs in
+ *  ``ratings``: the result that the ratings expect, where a tie is half a win.
+ *  The rating itself has no meaning outside its test. */
+const winsOf = (rating: number, ratings: number[]) =>
+  (100 * (ratings.reduce((sum, other) => sum + 1 / (1 + 10 ** ((other - rating) / 400)), 0) - 0.5)) / (ratings.length - 1);
+
+/** How far two results of about ``comparisons`` comparisons each can be apart
+ *  by chance (95%), in wins of 100. The last comparisons always move an Elo
+ *  rating a little, so many of them do not make it more exact than 7 wins. */
+const variance = (comparisons: number) => Math.max(5000 / comparisons, 14.4);
+const marginOf = (sum: number) => (Number.isFinite(sum) && sum > 0 ? 1.96 * Math.sqrt(sum) : null);
+
+/** The whole ranking of one test. */
+export function boardOf({ metric_label, higher_is_better, rows }: Scored, test: Tested): Board {
+  if (!isElo(metric_label) || rows.length < 2)
+    return { metric: metricOf(metric_label, test), higherIsBetter: higher_is_better, rows, margin: null };
+  const ratings = rows.map((row) => row.score);
+  return {
+    metric: WINS,
+    higherIsBetter: true,
+    rows: rows.map((row) => ({ ...row, score: winsOf(row.score, ratings) })),
+    margin: marginOf(variance(Math.min(...rows.map((row) => row.sample_count ?? NaN)))),
+  };
+}
+
+// ------------------------------------------------------------ several tests
+
+const metric = (test: Evaluation) => test.top_performing?.metric_label ?? "";
+/** Tests graded in the same way, on the same scale, have the same key; an average of others would mislead. */
+const gradingOf = (test: Evaluation) =>
+  [rankingMethod(test), isElo(metric(test)) ? WINS : errorUnit(metricOf(metric(test), test)) ?? foldName(metric(test))].join();
+const languagesOf = (test: Evaluation) =>
+  [resultLanguage(test), test.task === "translation" ? test.input_language : ""].join();
+const judgedByAI = (test: Evaluation) => test.top_performing?.method === "ai";
+
+/** The tests of a kind of work that were graded by an AI without the correct
+ *  answers, beside one in the same languages whose AI had them. */
+export function gradedWithoutAnswers(tests: Evaluation[]): Evaluation[] {
+  const withAnswers = tests.filter((test) => judgedByAI(test) && test.reference_mode === "reference");
+  return tests.filter((test) => judgedByAI(test) && test.reference_mode !== "reference"
+    && withAnswers.some((other) => languagesOf(other) === languagesOf(test)));
+}
+
+/**
+ * The tests of one kind of work that can be one ranking, the main one first:
+ * the same languages, graded in the same way. Of the versions of a test only
+ * one counts, and not one that was graded without the correct answers.
+ */
+export function testsOfOneRanking(tests: Evaluation[]): Evaluation[] {
+  const without = gradedWithoutAnswers(tests);
+  const firstVersion = (test: Evaluation): string => {
+    const parent = tests.find(({ id }) => id === test.parent_id);
+    return parent ? firstVersion(parent) : test.parent_id ?? test.id;
+  };
+  const versions = new Map<string, Evaluation[]>();
+  for (const test of tests.filter((test) => !without.includes(test)))
+    versions.set(firstVersion(test), [...(versions.get(firstVersion(test)) ?? []), test]);
+  const counting = [...versions.values()].flatMap((same) => mainTest(same) ?? []);
+  const main = mainTest(counting);
+  // A test that does not state its language may be in another one; without
+  // its tradition, nobody knows how much it should count.
+  return !main ? [] : [main, ...(resultLanguage(main) ? counting : [])
+    .filter((test) => test !== main && gradingOf(test) === gradingOf(main) && languagesOf(test) === languagesOf(main)
+      && !traditionsOf(test).length === !traditionsOf(main).length)];
+}
+
+const TIBETAN = "Tibetan Buddhism";
+const EAST_ASIAN = "East Asian Buddhism";
+/** The traditions among the context tags, and the tradition a school is part of. */
+const TRADITIONS = new Map(Object.entries({
+  "Early Buddhism": "Early Buddhism", "Theravada": "Theravada", [EAST_ASIAN]: EAST_ASIAN, [TIBETAN]: TIBETAN,
+  Geluk: TIBETAN, Gelug: TIBETAN, Kagyu: TIBETAN, Nyingma: TIBETAN, Sakya: TIBETAN, Jonang: TIBETAN,
+  Dzogchen: TIBETAN, Mahamudra: TIBETAN,
+  Chan: EAST_ASIAN, Zen: EAST_ASIAN, "Pure Land": EAST_ASIAN,
+}).map(([tag, tradition]) => [foldName(tag), tradition]));
+
+/** The tradition that a tag of a test names, or a school that is part of it. */
+const traditionOf = (tag: string, { tag_names }: Evaluation) =>
+  TRADITIONS.get(foldName(tag)) ?? TRADITIONS.get(foldName(tag_names?.[tag]?.en ?? ""));
+export const traditionsOf = (test: Evaluation) => [...new Set(test.tags.flatMap((tag) => traditionOf(tag, test) ?? []))];
+
+/** What tests are about, their traditions first: they decide how much a test counts. */
+export const tagsOf = (tests: Evaluation[]) =>
+  tests.flatMap((test) => test.tags.map((tag) => ({ tag, names: test.tag_names?.[tag], tradition: Boolean(traditionOf(tag, test)) })))
+    .sort((a, b) => Number(b.tradition) - Number(a.tradition));
+
+export interface TestResult {
+  test: Evaluation;
+  leaderboard: Scored;
+}
+
+/** The same AI in two tests: tests give it ids of their own, so its name and its skill count. */
+const nameOf = (row: RankingRow) => foldName(`${row.name}|${row.skill_name ?? ""}`);
+
+/**
+ * One ranking from the results of several tests, the main one first: the
+ * average, where each tradition counts the same, of the AIs that took all of
+ * them. A test that shares too few AIs with the main one stays out: with it,
+ * the ranking would lose more than half of its AIs. So does one that grades
+ * answers that already count, or whose AI judge had other help.
+ */
+export function combine(results: TestResult[]): {
+  tests: Evaluation[];
+  board: Board;
+  /** The numbers in a test are not those that were averaged: there, the AIs were compared with others too. */
+  recounted: boolean;
+} {
+  const [main, ...others] = results;
+  const rowsOf = new Map(results.map((result) => [result, new Map([...result.leaderboard.rows].reverse().map((row) => [nameOf(row), row]))]));
+  let shared = [...rowsOf.get(main)!.keys()].reverse();
+  const least = Math.max(2, shared.length / 2);
+  const both = (result: TestResult) => shared.filter((name) => rowsOf.get(result)!.has(name));
+  const counted = [main];
+  const mostShared = new Map(others.map((result) => [result, both(result).length]));
+  for (const result of others.sort((a, b) => mostShared.get(b)! - mostShared.get(a)!)) {
+    const left = both(result);
+    const { reference_mode, answer_set_hash } = result.leaderboard;
+    const sameAnswers = answer_set_hash && counted.some(({ leaderboard }) => leaderboard.answer_set_hash === answer_set_hash);
+    if (left.length < least || sameAnswers || reference_mode !== main.leaderboard.reference_mode) continue;
+    shared = left;
+    counted.push(result);
+  }
+  if (counted.length === 1) return { tests: [main.test], board: boardOf(main.leaderboard, main.test), recounted: false };
+
+  const boards = counted.map(({ leaderboard, test }, index) =>
+    boardOf({ ...leaderboard, rows: shared.map((name) => rowsOf.get(counted[index])!.get(name)!) }, test));
+  // Each tradition is shared by its tests; without any, the tests count the same.
+  const traditions = counted.map(({ test }) => (traditionsOf(test).length ? traditionsOf(test) : [""]));
+  const weights = traditions.map((own) => own.reduce((total, tradition) =>
+    total + 1 / new Set(traditions.flat()).size / traditions.filter((others) => others.includes(tradition)).length, 0));
+  const sum = (value: (board: Board) => number) => boards.reduce((total, board, index) => total + weights[index] * value(board), 0);
+  const { metric, higherIsBetter } = boards[0];
+  const rows = shared.map((_, index): RankingRow => ({
+    ...boards[0].rows[index],
+    score: sum((board) => board.rows[index].score),
+    sample_count: boards.reduce((total, board) => total + (board.rows[index].sample_count ?? NaN), 0) || null,
+    // Answers of different tests have different lengths: their costs are no average.
+    avg_cost_usd: null,
+  })).sort((a, b) => (higherIsBetter ? b.score - a.score : a.score - b.score)).map((row, index) => ({ ...row, rank: index + 1 }));
+  return {
+    tests: counted.map(({ test }) => test),
+    recounted: metric === WINS && counted.some(({ leaderboard }) => leaderboard.rows.length > rows.length),
+    board: {
+      metric, higherIsBetter, rows,
+      margin: marginOf(boards.reduce((total, board, index) => total + ((board.margin ?? NaN) / 1.96 * weights[index]) ** 2, 0)),
+    },
+  };
+}
+
+// ------------------------------------------------------------------ drawing
+
+/** The most bars in one chart. */
+export const MAX_BARS = 15;
+
+/** The rows of a chart, best first. */
+export const drawnRows = ({ rows }: Pick<Board, "rows">) => [...rows].sort((a, b) => a.rank - b.rank).slice(0, MAX_BARS);
+
+/** The scale of a chart: the same for its bars and for every number beside it. */
+export const boardScale = (board: Board) =>
+  chartScale(drawnRows(board).map((row) => row.score), board.metric, board.higherIsBetter, board.margin);

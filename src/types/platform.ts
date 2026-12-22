@@ -1,3 +1,4 @@
+import type { ReferenceMode } from "./contributions";
 /** Public platform data. Recommendations always belong to one evaluation and method. */
 export type EvaluationMethod = "human" | "ai" | "script";
 /** Client-side filter only; API requests always use a concrete method. */
@@ -167,6 +168,10 @@ export interface Evaluation {
   question_count: number;
   dataset_case_count?: number | null;
   dataset_version?: number | null;
+  /** "reference" when the AI that grades sees the correct answers. */
+  reference_mode?: ReferenceMode;
+  /** The earlier version of this test; absent from older servers. */
+  parent_id?: string | null;
   battle_count: number;
   created_at: string;
   updated_at: string;
@@ -250,6 +255,9 @@ export interface PlatformLeaderboard {
   completed_pairs?: number | null;
   total_pairs?: number | null;
   dataset_version?: number | null;
+  reference_mode?: ReferenceMode | null;
+  /** The same in every run that grades the same answers. */
+  answer_set_hash?: string | null;
   judge_model_ids?: string[];
   rubric_version?: string | null;
 }

@@ -77,6 +77,7 @@ export const blindAiEvaluationFixture: Evaluation = {
 export const referenceAiEvaluationFixture: Evaluation = {
   ...blindAiEvaluationFixture,
   id: "test-ai-reference",
+  reference_mode: "reference",
   name: "Knowledge evaluation with references",
   arena_id: "test-ai-reference-arena",
   result_summary: { ...completedAiResultFixture, evaluated_at: "2026-12-15T00:05:00Z" },

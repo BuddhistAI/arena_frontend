@@ -78,3 +78,9 @@ export function modelMaker(name: string, modelId: string, method: EvaluationMeth
   if (OPEN_MODEL.test(start)) return null;
   return MAKERS.find((maker) => maker.names?.test(start)) ?? null;
 }
+
+/** The maker at the start of a model's name, "Google: " in "Google: Gemini",
+ *  when the maker's logo can say it; "" otherwise. A submitted name stays as
+ *  its team wrote it. */
+export const makerInName = (name: string, modelId: string, method: EvaluationMethod) =>
+  (method !== "script" && modelMaker(name, modelId, method) && /^[^:]{1,40}: (?=\S)/.exec(name)?.[0]) || "";

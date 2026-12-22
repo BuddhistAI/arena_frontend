@@ -181,7 +181,7 @@
     "voteCountMissing": "Vote count not reported",
     "basedOnVotes_one": "Based on {{count, number}} vote",
     "basedOnVotes_other": "Based on {{count, number}} votes",
-    "earlyResult": "Early result",
+    "earlyResult": "Early result, can still change",
     "fewVotes": "Few votes so far. The ranking may change.",
     "importedSkill": "with an imported skill",
     "withSkill": "with {{skill}}",
@@ -205,7 +205,7 @@
     "fullRankingRegion": "Full ranking; scroll horizontally",
     "fullRankingCaption": "{{name}} full ranking",
     "scoredExamples": "Scored examples",
-    "votes": "Votes",
+    "comparisons": "Comparisons",
     "noRankedResults": "No ranked results yet",
     "noRankedResultsSentence": "No ranked results yet."
   },
@@ -245,7 +245,6 @@
       "syllables_one": "About {{value}} mistake per 100 syllables",
       "syllables_other": "About {{value}} mistakes per 100 syllables"
     },
-    "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "{{count, number}} AI compared",
     "compared_other": "{{count, number}} AIs compared",
     "taskLabel": "Task",

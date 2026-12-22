@@ -37,6 +37,8 @@ import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
 import { isGemba } from "../components/platform/rankings";
+import { boardOf, boardScale } from "../components/platform/taskRanking";
+import { RankingChart } from "../components/platform/RankingChart";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -237,7 +239,7 @@ function ResultsTable({
     ? t("platform.ranking.higherIsBetter")
     : t("platform.ranking.lowerIsBetter");
   const sampleLabel =
-    leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.votes");
+    leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.comparisons");
 
   function heading(key: SortKey, title: string, note?: string, right = false) {
     const active = sort === key;
@@ -274,6 +276,11 @@ function ResultsTable({
       </th>
     );
   }
+
+  // The number at an AI's bar, where that is not the score itself.
+  const board = boardOf(leaderboard, evaluation);
+  const scale = boardScale(board);
+  const meanings = new Map(board.rows.map((row) => [`${row.rank} ${row.name}`, scale.meaning(row.score)]));
 
   // A program that asks an AI for the grades is not graded by rules.
   const grading = leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method);
@@ -389,7 +396,7 @@ function ResultsTable({
                         </p>
                       ) : null}
                       {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
-                        <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
+                        <p className="mt-1 break-all font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
                           {row.model_id}
                         </p>
                       )}
@@ -408,6 +415,7 @@ function ResultsTable({
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
                     {formatScore(row.score, leaderboard.metric_label)}
+                    <span className="mt-1 block font-sans text-xs font-normal text-neutral-600 empty:hidden dark:text-neutral-400">{meanings.get(`${row.rank} ${row.name}`)}</span>
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
                     {row.sample_count === null ? (
@@ -863,6 +871,11 @@ export default function PlatformLeaderboards() {
           >
             {leaderboard.data && leaderboard.data.rows.length ? (
               <>
+                {/* The whole ranking, whatever a person searches or sorts in the table. */}
+                <div className={`${s.card} mb-4 p-4 sm:p-6`}>
+                  <RankingChart name={selected.name} board={boardOf(leaderboard.data, selected)} total={leaderboard.data.rows.length} method={leaderboard.data.method}
+                    costShown={leaderboard.data.candidate_cost_complete !== false && !leaderboard.data.cost_note} />
+                </div>
                 <div className="mb-4 flex flex-wrap items-center gap-3">
                   <div className="relative min-w-52 flex-1">
                     <Search

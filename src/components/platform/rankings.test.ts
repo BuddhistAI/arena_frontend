@@ -2,7 +2,7 @@ import "../../i18n";
 import { beforeEach, describe, expect, it } from "vitest";
 import { evaluationFixture } from "../../test/platformFixtures";
 import type { Evaluation } from "../../types/platform";
-import { byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
+import { WINS, byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
 
 const test = (id: string, more: Partial<Evaluation> = {}): Evaluation => ({ ...evaluationFixture, id, ...more });
 const compared = (entry_count: number, case_count: number, evaluated_at: string | null = null) => ({
@@ -81,33 +81,80 @@ describe("the order of the tests", () => {
 });
 
 describe("the bars of a ranking", () => {
-  it("draws an error rate from zero, in mistakes per 100", () => {
-    const scale = chartScale([0.1295, 0.259], "Character Error Rate (CER)", false);
-    expect(scale.metric).toBe("Mistakes per 100 characters");
-    expect(scale.note).toBe("Fewer is better, so a shorter bar is better.");
-    expect(scale.text(0.1295)).toBe("13.0");
-    expect(scale.length(0.1295)).toBeCloseTo(50);
-    expect(scale.length(0.259)).toBe(100);
+  it("turns an error rate into what is right out of 100, so the best AI has the longest bar", () => {
+    const scale = chartScale([0.229, 0.31, 0.61], "Character Error Rate (CER)", false);
+    expect(scale.metric).toBe("Characters right, out of 100");
+    expect(scale.higherIsBetter).toBe(true);
+    expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters.");
+    expect(scale.start).toBe("");
+    expect(scale.text(0.229)).toBe("77.1");
+    expect(scale.lead(0.229, 0.31)).toBe("8.1 more characters right in 100 than number 2");
+    expect(scale.lead(0.229, 0.2291)).toBe("Same result as number 2");
+    expect(scale.lead(0.229, Number.NaN)).toBe("");
+    expect(scale.mistakes(0.229)).toBe("About 22.9 mistakes per 100 characters");
+    // The scale goes up to 100, so a chart also shows how much is missing.
+    expect(scale.length(0.229)).toBeCloseTo(77.1);
+    expect(scale.length(0.61)).toBeCloseTo(39);
+    expect(scale.ticks.map((tick) => tick.text)).toEqual(["0", "25", "50", "75", "100"]);
   });
 
-  it("starts an Elo rating at a round number under the lowest, and says so", () => {
-    const scale = chartScale([1120, 1000], "Elo rating", true);
-    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance. The bars start at 850, not at zero.");
-    expect(scale.length(1120)).toBe(100);
-    // The start is so far down that no bar is less than half of the longest.
-    expect(scale.length(1000)).toBeGreaterThanOrEqual(50);
-    // One AI, or equal ones, still get a bar.
-    expect(chartScale([1000], "Elo rating", true).length(1000)).toBe(100);
+  it("starts what is right out of 100 higher when the results are close, and says so", () => {
+    const close = chartScale([0.021, 0.12], "CER", false);
+    expect(close.start).toBe("Bars start at 70, not at zero");
+    expect(close.ticks.map((tick) => tick.text)).toEqual(["70", "80", "90", "100"]);
+    expect(close.length(0.12)! / close.length(0.021)!).toBeGreaterThanOrEqual(0.5);
+    // A very small difference does not look large.
+    const same = chartScale([0.147, 0.148], "CER", false);
+    expect(same.length(0.148)! / same.length(0.147)!).toBeGreaterThan(0.95);
+    // One AI has nothing to be told apart from.
+    expect(chartScale([0.021], "CER", false).start).toBe("");
+    // An AI that made mistakes is never at 100.
+    expect(chartScale([0.0004, 0.02], "CER", false).text(0.0004)).toBe("99.96");
+    expect(chartScale([0.0104], "CER", false).mistakes(0.0104)).toBe("About 1 mistake per 100 characters");
+  });
+
+  it("shows the mistakes when an AI made more than 100", () => {
+    const scale = chartScale([0.6, 1.2], "Character Error Rate (CER)", false);
+    expect(scale.metric).toBe("Mistakes per 100 characters");
+    expect(scale.higherIsBetter).toBe(false);
+    expect(scale.note).toBe("Fewer is better, so a shorter bar is better.");
+    expect(scale.text(0.6)).toBe("60.0");
+    expect(scale.lead(0.6, 1.2)).toBe("60.0 ahead of number 2");
+    expect(scale.length(0.6)).toBeCloseTo(50);
+    expect(scale.mistakes(0.6)).toBe("");
+  });
+
+  it("draws wins on a scale from 0 to 100, in whole numbers", () => {
+    const scale = chartScale([80.5, 75.1, 22.6], WINS, true);
+    expect(scale.metric).toBe("Wins in 100 comparisons (estimate)");
+    expect(scale.start).toBe("");
+    expect(scale.text(80.5)).toBe("81");
+    expect(scale.meaning(80.5)).toBe("81 wins in 100");
+    expect(scale.length(80.5)).toBeCloseTo(80.5);
+    expect(scale.ticks.map((tick) => tick.text)).toEqual(["0", "25", "50", "75", "100"]);
+    // The numbers at the bars, so that the reader can check.
+    expect(scale.lead(80.5, 75.1)).toBe("6 more wins in 100 than number 2");
+    expect(scale.lead(75.4, 75.1)).toBe("Same result as number 2");
+    expect(scale.below(75.1, 80.5)).toBe("6 fewer wins in 100 than number 1");
+    expect(scale.below(80.5, 80.5)).toBe("");
+    expect(chartScale([4.2, 3], "Score", true).meaning(4.2)).toBe("");
   });
 
   it("draws no bar where it would mislead", () => {
     const negative = chartScale([-2, 5], "Score", true);
     expect(negative.length(5)).toBeNull();
-    // Without bars, the note speaks of the numbers only.
-    expect(negative.note).toBe("Higher is better");
+    expect(negative.ticks).toEqual([]);
+    expect(negative.start).toBe("");
     expect(chartScale([], "Score", true).length(5)).toBeNull();
-    expect(chartScale([0, 0], "Word Error Rate", false).length(0)).toBeNull();
+    expect(chartScale([1, 1], "Word Error Rate", false).length(1)).toBe(0);
     expect(chartScale([4, Number.NaN], "Score", true).length(Number.NaN)).toBeNull();
+  });
+
+  it("keeps small scales readable", () => {
+    expect(chartScale([0.82, 0.4], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.25", "0.5", "0.75"]);
+    // A small step keeps all its digits.
+    expect(chartScale([0.09, 0.05], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.025", "0.05", "0.075"]);
+    expect(chartScale([12, 40], "Seconds", false).note).toBe("Lower is better, so a shorter bar is better.");
   });
 });
 

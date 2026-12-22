@@ -1,0 +1,130 @@
+import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
+import { scriptLang } from "../../lib/script";
+import type { EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
+import { ModelLogo, ShortName } from "./ModelName";
+import { formatCost } from "./platformUtils";
+import { sameAnswer } from "./rankings";
+import { boardScale, drawnRows, MAX_BARS, type Board } from "./taskRanking";
+
+/** So few bars fit a phone without moving the row sideways. */
+const FEW_BARS = 4;
+
+export type RankingRow = RankingPreview["rows"][number] & Partial<Pick<LeaderboardEntry, "sample_count" | "avg_cost_usd">>;
+
+/** The skill an AI worked with: the same model can be in a ranking with and
+ *  without one. A submitted skill has the skill's name as its own. */
+export function WithSkill({ row, className = "text-xs/4" }: { row: Pick<Recommendation, "name" | "skill_name">; className?: string }) {
+  const { t } = useTranslation();
+  if (!row.skill_name || row.skill_name === row.name) return null;
+  return <span className={`block font-normal text-neutral-600 dark:text-neutral-400 ${className}`}>{t("site.find.card.withSkill", { name: row.skill_name })}</span>;
+}
+
+/** What is behind one bar, for a mouse. The full results hold the same
+ *  numbers in a table, for everyone. */
+function BarDetails({ lines, place }: { lines: string[]; place: string }) {
+  if (!lines.length) return null;
+  return (
+    <span aria-hidden="true"
+      className={`pointer-events-none absolute top-2 z-20 w-max max-w-56 border border-neutral-300 bg-white px-3 py-2 text-left text-xs leading-5 text-neutral-800 opacity-0 shadow-lg transition-opacity group-hover/bar:opacity-100 max-lg:hidden dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100 ${place}`}>
+      {lines.map((line) => <span key={line} className="block">{line}</span>)}
+    </span>
+  );
+}
+
+/**
+ * A ranking as upright bars, best first, with the scale at the left. When the
+ * bars need more width than there is, the row moves sideways, not the page.
+ */
+export function RankingChart({ name, board, total, method, costShown, value }: {
+  /** The name of the ranking. */
+  name: string;
+  /** Null while the results are loading. The scale depends on all of them, so
+   *  the bars wait; their places are kept, so nothing jumps. */
+  board: Board | null;
+  /** How many AIs the ranking has. */
+  total: number;
+  method: EvaluationMethod;
+  costShown: boolean;
+  /** The Best value, when the page shows one: its bar has that color. */
+  value?: Recommendation | null;
+}) {
+  const { t, i18n } = useTranslation();
+  const rows = board ? drawnRows(board) : [];
+  const waiting = board ? 0 : Math.min(MAX_BARS, total);
+  const scale = board && boardScale(board);
+  const bars = rows.length + waiting;
+  // Room for the number above the tallest bar.
+  const height = (percent: number) => `calc((100% - 1.75rem) * ${percent / 100})`;
+  const isValue = (row: RankingRow, index: number) => Boolean(index && value && sameAnswer(row, value));
+  const color = (row: RankingRow, index: number) =>
+    index === 0 ? "bg-primary-600 dark:bg-primary-300"
+      : isValue(row, index) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
+  const bar = "w-3/5 max-w-28 shrink-0 rounded-t-sm";
+  return (
+    // On a phone, what stands above the bars moves them off the first screen.
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
+      <p className="mb-1.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+        {!scale ? t("platform.state.loading") : <>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
+          {/* Upright bars show by themselves that higher is better; a phone has no room to say it. */}
+          <span className={scale.higherIsBetter ? "max-sm:hidden" : ""}> · {t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}</span>
+          {[scale.start, total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].map((part) => part && ` · ${part}`)}
+        </>}
+      </p>
+      {scale?.chance && <p className="text-xs leading-5 text-neutral-900 max-lg:order-1 max-lg:mt-3 dark:text-neutral-100">{scale.chance}</p>}
+      <div className="relative lg:col-span-full [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
+          {scale?.ticks.map((tick) => (
+            <span key={tick.length} style={{ bottom: height(tick.length) }}
+              className="absolute inset-x-0 flex translate-y-1/2 items-center gap-1.5 text-xs tabular-nums text-neutral-600 dark:text-neutral-400">
+              <span className="w-9 shrink-0">{tick.text}</span>
+              <span className={`h-px flex-1 ${tick.length ? "bg-neutral-200 dark:bg-neutral-700" : "bg-neutral-400 dark:bg-neutral-500"}`} />
+            </span>
+          ))}
+        </div>
+        <ol aria-label={t("site.find.chart.label", { name })} tabIndex={0}
+          style={{ "--bar": bars > FEW_BARS ? "4.75rem" : "4rem" } as CSSProperties}
+          className="relative ml-10 flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500">
+          {scale && rows.map((row, index) => {
+            const length = scale.length(row.score);
+            const details = [
+              scale.mistakes(row.score),
+              row.sample_count == null ? "" : t(method === "script" ? "site.find.card.items" : "platform.status.comparisons", { count: row.sample_count }),
+              costShown && row.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }) : "",
+            ].filter(Boolean);
+            return (
+              <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`}
+                className="group/bar relative flex min-w-(--bar) flex-1 flex-col lg:min-w-16">
+                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 px-1 pb-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:text-neutral-100">
+                  <ModelLogo name={row.name} modelId={row.model_id} method={method} />
+                  <span className={`min-w-0 max-w-32 [overflow-wrap:anywhere] ${index === 0 ? "font-semibold" : ""}`}>
+                    <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
+                    <WithSkill row={row} />
+                    {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
+                  </span>
+                </span>
+                <span className="flex h-(--plot) flex-col items-center justify-end gap-1">
+                  {/* The color of the panel behind the number keeps the lines of the scale off it. */}
+                  <span className={`bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${index === 0 ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
+                  {length !== null && <span aria-hidden="true" data-bar style={{ height: height(length) }}
+                    className={`relative min-h-0.5 ${bar} ${color(row, index)}`}>
+                    {/* A cut near the foot: the bar does not start at zero. */}
+                    {scale.start && length > 15 && <span className="absolute inset-x-0 bottom-2 h-1 -skew-y-6 bg-(--surface)" />}
+                  </span>}
+                </span>
+                <BarDetails lines={details} place={index === 0 ? "left-0" : index === bars - 1 ? "right-0" : "left-1/2 -translate-x-1/2"} />
+              </li>
+            );
+          })}
+          {Array.from({ length: waiting }, (_, index) => (
+            <li key={index} aria-hidden="true" className="flex h-(--plot) min-w-(--bar) flex-1 items-end justify-center lg:min-w-16">
+              <span className={`h-1/3 animate-pulse bg-neutral-200 dark:bg-neutral-700 ${bar}`} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      {scale?.note && <p className="order-1 mt-1 max-w-3xl text-xs leading-5 text-neutral-600 lg:col-span-full lg:mt-3 dark:text-neutral-400">{scale.note}</p>}
+    </div>
+  );
+}

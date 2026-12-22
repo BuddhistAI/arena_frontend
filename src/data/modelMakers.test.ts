@@ -1,8 +1,17 @@
 import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { modelMaker } from "./modelMakers";
+import { makerInName, modelMaker } from "./modelMakers";
 
 const logo = (name: string, id: string, method: "human" | "ai" | "script" = "ai") => modelMaker(name, id, method)?.logo ?? null;
+
+it("finds the maker in a name only when a logo can stand for it", () => {
+  expect(makerInName("Google: Gemini 4 Neon", "google/gemini-4-neon", "ai")).toBe("Google: ");
+  expect(makerInName("Claude Sonnet 5.5", "anthropic/claude-sonnet-5.5", "ai")).toBe("");
+  expect(makerInName("TheDrummer: Cydonia", "thedrummer/cydonia", "ai")).toBe("");
+  // A submitted name is as its team wrote it.
+  expect(makerInName("Our team: Whisper", "openai/whisper", "script")).toBe("");
+  expect(makerInName("GPT-5: few-shot prompt", "openai/gpt-5", "script")).toBe("");
+});
 
 describe("the logo of a model", () => {
   it("comes from the model ID when the site ran the model", () => {

@@ -1,6 +1,5 @@
 import i18n from "i18next";
 import type { EvaluationMethod } from "../../types/platform";
-import { formatScore } from "./platformUtils";
 
 /** What an error rate counts mistakes in, read from the scorer's label. */
 export function errorUnit(metric: string): "characters" | "words" | "syllables" | null {
@@ -11,36 +10,13 @@ export function errorUnit(metric: string): "characters" | "words" | "syllables" 
 }
 
 /**
- * The best AI's result in words a reader without a statistics background
- * can use: mistakes per 100 characters for error rates, the scorer's own name
- * and number otherwise. For voted rankings it is the number of comparisons the
- * AI was in, won or lost: "votes" under a winner's name reads as votes won.
- *
- * Votes are only ever the count the server reported; a missing count says so
- * rather than borrowing another number.
+ * In how many comparisons a voted AI was, won or lost: "votes" under a
+ * winner's name reads as votes won. ``early`` when they are few. Only ever the
+ * count the server reported; a missing count says so. A test graded by a
+ * program has no votes.
  */
-export function plainScore({
-  method,
-  metric,
-  score,
-  votes,
-}: {
-  method: EvaluationMethod;
-  metric: string;
-  score: number;
-  votes: number | null | undefined;
-}): { text: string; early: boolean } {
-  if (method !== "script") {
-    if (votes == null) return { text: i18n.t("platform.ranking.voteCountMissing"), early: false };
-    return { text: i18n.t("platform.status.comparisons", { count: votes }), early: votes < 10 };
-  }
-  const unit = errorUnit(metric);
-  if (unit && Number.isFinite(score)) {
-    const per100 = score * 100;
-    const value = new Intl.NumberFormat(i18n.language, {
-      maximumFractionDigits: per100 < 10 ? 1 : 0,
-    }).format(per100);
-    return { text: i18n.t(`platform.find.mistakesPer100.${unit}`, { count: per100, value }), early: false };
-  }
-  return { text: i18n.t("platform.find.scoreWithMetric", { metric, score: formatScore(score, metric) }), early: false };
+export function votesOf(method: EvaluationMethod, votes: number | null | undefined): { text: string; early: boolean } {
+  if (method === "script") return { text: "", early: false };
+  if (votes == null) return { text: i18n.t("platform.ranking.voteCountMissing"), early: false };
+  return { text: i18n.t("site.find.card.compared", { count: votes }), early: votes < 10 };
 }

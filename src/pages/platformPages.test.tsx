@@ -96,7 +96,7 @@ describe("Best AI for your work", () => {
   const emptyBox = async (name: RegExp) => within((await screen.findByRole("heading", { name })).closest("section")!);
 
   it("shows each evaluation as a small card whose whole surface opens the same run's results", async () => {
-    const study = { ...blindAiEvaluationFixture, best_value: null,
+    const study = { ...blindAiEvaluationFixture, task: "proofreading", best_value: null,
       ranking_preview: { ...blindAiEvaluationFixture.ranking_preview!, method: "ai" as const, metric_label: "Elo rating", higher_is_better: true, run_id: "frozen",
         rows: leaderboardFixture.rows.map(row => ({...row, model_id: "shared"})) } };
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [study], total: 1 });
@@ -111,7 +111,9 @@ describe("Best AI for your work", () => {
     // The full table, tabs and examples live on the results page.
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(card.queryAllByRole("button")).toHaveLength(0);
-    expect(platformApi.leaderboard).not.toHaveBeenCalled();
+    // The numbers depend on all the AIs of the same run.
+    expect(await card.findByText("60")).toBeVisible();
+    expect(platformApi.leaderboard).toHaveBeenCalledExactlyOnceWith(study.id, "ai", expect.any(AbortSignal), false, "frozen");
   });
 
   it("says who judged people's votes: invited graders or anyone", async () => {
@@ -167,13 +169,15 @@ describe("Best AI for your work", () => {
   it("shows the Best value and its cost only when the costs are confirmed", async () => {
     page(<FindAI />, "/find?task=translation");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
-    const picks = () => panel.getAllByText(/^(Top performance|Best value)$/).map((label) => label.textContent);
-    expect(picks()).toEqual(["Top performance", "Best value"]);
-    // The rating stands at its bar, with what it means; a pick has its votes.
-    expect(panel.getAllByText("40 comparisons").length).toBeGreaterThanOrEqual(2);
+    // The number stands at its bar; a pick has what sets it apart and its votes.
+    expect(await panel.findByText(/^\d+ more wins in 100 than number 2 \(this can be chance\) · compared 40 times · \$0\.0\d+ for one answer$/)).toBeVisible();
+    // One label for each pick, and one at the bar of the Best value.
+    expect(panel.getAllByText(/^(Top performance|Best value)$/).map((label) => label.textContent)).toEqual(["Top performance", "Best value", "Best value"]);
+    expect(panel.getByText(/^\d+ fewer wins in 100 than number 1 · compared 40 times · \$0\.0\d+ for one answer$/)).toBeVisible();
     expect(panel.getByText("The cheapest of the AIs close to the top.")).toBeVisible();
-    expect(panel.getAllByText(/^\$0\.0\d+ for one answer$/).length).toBeGreaterThanOrEqual(2);
     cleanup();
+    // A small ranking has its Best value too.
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, task: "proofreading" }], total: 1 });
     page(<FindAI />, "/find");
     const card = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(card.getByText("Best value")).toBeVisible();
@@ -193,6 +197,7 @@ describe("Best AI for your work", () => {
     expect(pending.queryByText("Best value")).not.toBeInTheDocument();
     expect(pending.getByText("Best value: costs not confirmed yet.")).toBeVisible();
     cleanup();
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, task: "proofreading", cost_note: note }], total: 1 });
     page(<FindAI />, "/find");
     const small = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(small.queryByText(/Best value|\$/)).not.toBeInTheDocument();
@@ -211,7 +216,7 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&tag=Madhyamaka");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(panel.getAllByText("With the skill Test translation skill")[0]).toBeVisible();
-    expect(panel.getAllByText("40 comparisons")[0]).toBeVisible();
+    expect(await panel.findByText(/than number 2 .*· compared 40 times/)).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Translation from Tibetan into English" })).toBeVisible();
     // Context filters the list; a language only decides what comes first.
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ tags: ["Madhyamaka"], input_language: undefined }), expect.any(AbortSignal), false);
@@ -222,9 +227,11 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
         ...evaluationFixture, top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
       }], total: 1 });
+      vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method,
+        rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: 1 })) });
       page(<FindAI />, "/find?task=translation");
-      expect(await screen.findByText("1 comparison")).toBeInTheDocument();
-      expect(screen.getByText("Early result")).toBeInTheDocument();
+      expect(await screen.findByText(/than number 2 .*· compared 1 time · /)).toBeInTheDocument();
+      expect(screen.getByText(/^Early result/)).toBeInTheDocument();
       expect(screen.queryByText(/1 vote/)).not.toBeInTheDocument();
     });
 
@@ -232,61 +239,111 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
       ...evaluationFixture, best_value: null, top_performing: { ...evaluationFixture.top_performing!, sample_count: null },
     }], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture,
+      rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: null })) });
     page(<FindAI />, "/find?task=translation");
-    expect(await screen.findByText(/Vote count not reported$/)).toBeInTheDocument();
+    expect(await screen.findByText(/than number 2 · Vote count not reported/)).toBeInTheDocument();
     expect(screen.queryByText(/\d+ votes?$/)).not.toBeInTheDocument();
-    expect(screen.queryByText("Early result")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Early result/)).not.toBeInTheDocument();
   });
 
-  it("puts a script's error rate in plain words and does not call scored examples votes", async () => {
+  it("shows what is right in place of an error rate, and does not call scored examples votes", async () => {
     const metric_label = "Character Error Rate (CER)";
     const evaluation = { ...evaluationFixture, task: "ocr", input_language: "", output_language: "", methods: ["script" as const],
-      top_performing: { ...evaluationFixture.top_performing!, method: "script" as const, sample_count: 1, score: 0.229, metric_label } };
+      top_performing: { ...evaluationFixture.top_performing!, method: "script" as const, sample_count: 1, score: 0.229, metric_label, avg_cost_usd: null } };
+    const board = (scores: number[]) => ({ ...leaderboardFixture, method: "script" as const, metric_label, higher_is_better: false,
+      rows: scores.map((score, index) => ({ ...leaderboardFixture.rows[index], score, avg_cost_usd: null })) });
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluation], total: 1 });
-    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "script", metric_label, higher_is_better: false,
-      rows: [0.229, 0.31, 1.2].map((score, index) => ({ ...leaderboardFixture.rows[index], score, avg_cost_usd: null })) });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue(board([0.229, 0.31, 0.7]));
     page(<FindAI />, "/find?task=ocr&task=transcription");
-    const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
-    expect(panel.getByText("About 23 mistakes per 100 characters")).toBeVisible();
+    let panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    const bars = () => within(panel.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }));
+    expect(await bars().findByText("30.0")).toBeVisible();
+    expect(bars().getByText("77.1")).toBeVisible();
+    expect(panel.getByText("8.1 more characters right in 100 than number 2")).toBeVisible();
+    expect(panel.getByText("Characters right, out of 100")).toBeVisible();
+    expect(panel.getByText(/^This is 100 minus the mistakes per 100 characters\./)).toBeVisible();
     expect(panel.getByText("Best value: we have no cost data for this kind of test.")).toBeVisible();
     expect(panel.getByText(/Language not stated$/)).toBeVisible();
-    expect(panel.getByText("Fewer is better, so a shorter bar is better.")).toBeVisible();
-    const bars = within(panel.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }));
-    expect(await bars.findByText("120.0")).toBeVisible();
     expect(screen.getByRole("link", { name: "Submit your AI's answers" })).toHaveAttribute("href", "/evaluate?method=script");
-    expect(bars.getByText("22.9")).toBeVisible();
-    expect(panel.queryByText(/votes?/)).not.toBeInTheDocument();
-    expect(panel.queryByText("Early result")).not.toBeInTheDocument();
+    expect(panel.queryByText(/votes?|comparison/)).not.toBeInTheDocument();
+    expect(panel.queryByText(/^Early result/)).not.toBeInTheDocument();
+    cleanup();
+    // More than 100 mistakes in 100 characters: less than nothing is right, so it shows the mistakes.
+    vi.mocked(platformApi.leaderboard).mockResolvedValue(board([0.229, 0.31, 1.2]));
+    page(<FindAI />, "/find?task=ocr&task=transcription");
+    panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    expect(await bars().findByText("120.0")).toBeVisible();
+    expect(panel.getByText("Mistakes per 100 characters")).toBeVisible();
+    expect(panel.getByText(/^Fewer is better, so a shorter bar is better\./)).toBeVisible();
   });
 
-  it("leads a task with the test that compares the most AIs, and draws its best ten as bars", async () => {
+  it("leads a task with the test that compares the most AIs, and draws all of them as bars", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [ongoingHumanEvaluationFixture, blindAiEvaluationFixture], total: 2 });
     vi.mocked(platformApi.leaderboard).mockImplementation(async (id) => overviewLeaderboardsFixture[id]);
     page(<FindAI />, "/find?task=question_answer");
     const panel = within(await screen.findByRole("article", { name: blindAiEvaluationFixture.name }));
     const bars = within(panel.getByRole("list", { name: `Ranking: ${blindAiEvaluationFixture.name}` }));
-    await waitFor(() => expect(bars.getAllByRole("listitem")).toHaveLength(10));
+    await waitFor(() => expect(bars.getAllByRole("listitem")).toHaveLength(15));
     expect(bars.getAllByRole("listitem")[0]).toHaveTextContent("Test model Alpha");
-    // An Elo rating has no zero, and the chart says where its bars start.
-    expect(panel.getByText(/The bars start at \d+, not at zero\./)).toBeVisible();
-    expect(panel.getByText("Best 10 of 15 AIs")).toBeVisible();
+    expect(panel.getByText("Wins in 100 comparisons (estimate)")).toBeVisible();
+    expect(panel.queryByText(/not at zero/)).not.toBeInTheDocument();
+    expect(panel.queryByText(/^Best \d+ of/)).not.toBeInTheDocument();
     expect(panel.getByRole("link", { name: "See the full results" })).toHaveAttribute("href", expect.stringContaining(`evaluation=${blindAiEvaluationFixture.id}`));
     // The other test of the task follows as a small ranking.
     expect(within(screen.getByRole("article", { name: ongoingHumanEvaluationFixture.name })).queryByRole("link", { name: "See the full results" })).not.toBeInTheDocument();
-    expect(platformApi.leaderboard).toHaveBeenCalledTimes(1);
+    expect(platformApi.leaderboard).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the best three when the whole ranking cannot be loaded", async () => {
+  it("keeps the best AI when the whole ranking cannot be loaded, and offers to try again", async () => {
     vi.mocked(platformApi.leaderboard).mockRejectedValue(new Error("down"));
     const rows = leaderboardFixture.rows;
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture,
       ranking_preview: { method: "human", metric_label: "Elo rating", higher_is_better: true, rows },
       result_summary: { ...evaluationFixture.result_summary!, method: "human", entry_count: 8 } }], total: 1 });
     page(<FindAI />, "/find?task=translation");
-    const bars = within(await screen.findByRole("list", { name: `Ranking: ${evaluationFixture.name}` }));
-    await waitFor(() => expect(bars.getAllByRole("listitem")).toHaveLength(3));
-    // It says that the others are missing.
-    expect(await screen.findByText("Best 3 of 8 AIs")).toBeVisible();
+    const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    const again = await panel.findByRole("button", { name: "Try again" });
+    // What an Elo rating means depends on all the AIs: no bars without them.
+    expect(panel.queryByRole("list", { name: /^Ranking/ })).not.toBeInTheDocument();
+    expect(panel.getByText(rows[0].name)).toBeVisible();
+    vi.mocked(platformApi.leaderboard).mockResolvedValue(leaderboardFixture);
+    await userEvent.click(again);
+    expect(within(await panel.findByRole("list", { name: `Ranking: ${evaluationFixture.name}` })).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("takes the best AI from the whole ranking when that is newer than the list, and then shows no Best value", async () => {
+    const [alpha, beta, gamma] = leaderboardFixture.rows;
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: [{ ...beta, rank: 1, score: 1300 }, { ...alpha, rank: 2, score: 1290 }, gamma] });
+    page(<FindAI />, "/find?task=translation");
+    const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    expect(await panel.findByText(/^2 more wins in 100 than number 2/)).toBeVisible();
+    expect(panel.getByText("Top performance").parentElement).toHaveTextContent("Test model Beta");
+    expect(panel.queryByText(/Best value/)).not.toBeInTheDocument();
+  });
+
+  it("makes one ranking of the tests in one language and with one scale, and shows each of them below", async () => {
+    const one = { ...evaluationFixture, id: "one", name: "Test one", tags: ["Tibetan Buddhism", "Madhyamaka"] };
+    const two = { ...evaluationFixture, id: "two", name: "Test two", tags: ["Theravāda"] };
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [one, two, { ...one, id: "other", name: "Test from Pali", input_language: "pi" }], total: 3 });
+    const [alpha, beta, gamma] = leaderboardFixture.rows;
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (id) => ({ ...leaderboardFixture, evaluation_id: id,
+      rows: id === "two" ? [{ ...beta, rank: 1, score: 1400 }, { ...alpha, rank: 2, score: 1000 }] : [alpha, beta, gamma] }));
+    page(<FindAI />, "/find?task=translation");
+    const panel = within(await screen.findByRole("article", { name: "Buddhist Translation" }));
+    const bars = within(await panel.findByRole("list", { name: "Ranking: Buddhist Translation" }));
+    // Only the AIs that took both, by their average: 50 and 50 with a small lead in one test, 91 to 9 in the other.
+    await waitFor(() => expect(bars.getAllByRole("listitem").map((bar) => bar.textContent)).toEqual([expect.stringMatching(/Beta.*69/), expect.stringMatching(/Alpha.*31/)]));
+    // Who graded, and each test with its date and its results.
+    expect(panel.getByText("Graded by public votes · The average of 2 tests:")).toBeVisible();
+    expect(panel.getAllByRole("link", { name: /^Test / }).map((link) => link.getAttribute("href"))).toEqual(["/evaluations?evaluation=one&method=human", "/evaluations?evaluation=two&method=human"]);
+    expect(panel.getByText("Each tradition counts the same. Only AIs that took all these tests are ranked: 2. Their wins are calculated again among these AIs, so they can differ from the numbers in each test.")).toBeVisible();
+    expect(panel.getByText("Tibetan Buddhism · Theravāda · Madhyamaka · Tibetan → English")).toBeVisible();
+    expect(panel.queryByText(/for one answer/)).not.toBeInTheDocument();
+    expect(panel.getByText("Best value stands with each test below.")).toBeVisible();
+    for (const name of ["Test one", "Test two"])
+      expect(within(screen.getByRole("article", { name })).getByText("Counts in the score for Buddhist Translation")).toBeVisible();
+    expect(within(screen.getByRole("article", { name: "Test from Pali" })).queryByText(/^Counts in/)).not.toBeInTheDocument();
   });
 
   it("shows no Best value and no cost when the full ranking says that costs are not confirmed", async () => {
@@ -301,35 +358,61 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, best_value: null,
       ranking_preview: { method: "human", metric_label: "Elo rating", higher_is_better: true, rows },
       result_summary: { method: "human", status: "in_progress", evaluated_at: null, date_kind: null, has_results: true, entry_count: 3, case_count: 50, comparison_count: null, completed_count: null, total_count: null } }], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows });
     page(<FindAI />, "/find");
     const card = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(card.getByText("Voting open")).toBeVisible();
-    expect(card.getAllByText("With the skill Sutra skill")).toHaveLength(1);
+    // Once at the pick, and once at its bar.
+    await waitFor(() => expect(card.getAllByText("With the skill Sutra skill")).toHaveLength(2));
+  });
+
+  it("makes no average of the tests under Other", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: ["Letters", "Chat"].map((name) => ({ ...evaluationFixture, id: name, name, task: "other" })), total: 2 });
+    page(<FindAI />, "/find?task=other");
+    expect(await screen.findByText("About this test")).toBeVisible();
+    expect(screen.queryByText(/^Counts in/)).not.toBeInTheDocument();
+  });
+
+  it("says why a test graded without the correct answers does not lead", async () => {
+    const graded = (id: string, name: string, reference_mode: "blind" | "reference") => ({ ...evaluationFixture, id, name, reference_mode, top_performing: { ...evaluationFixture.top_performing!, method: "ai" as const } });
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [graded("one", "Without answers", "blind"), graded("two", "With answers", "reference")], total: 2 });
+    page(<FindAI />, "/find?task=translation");
+    expect(await screen.findByRole("article", { name: "With answers" })).toBeVisible();
+    expect(within(screen.getByRole("article", { name: "Without answers" })).getByText("Not in the ranking for Buddhist Translation: the AI that graded did not have the correct answers.")).toBeVisible();
+    cleanup();
+    // Under a ranking in another language, that is not the reason.
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [graded("one", "Without answers", "blind"), graded("two", "With answers", "reference"), { ...evaluationFixture, id: "bo", name: "Into Tibetan", output_language: "bo" }], total: 3 });
+    page(<FindAI />, "/find?task=translation&output_language=bo");
+    expect(await screen.findByRole("article", { name: "Into Tibetan" })).toBeVisible();
+    expect(screen.getByRole("article", { name: "Without answers" })).toBeVisible();
+    expect(screen.queryByText(/^Not in the ranking/)).not.toBeInTheDocument();
   });
 
   it("names the main tasks without results in Overview, each with its tab", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluationFixture, { ...evaluationFixture, id: "ocr", task: "ocr", input_language: "bo", output_language: "bo" }], total: 2 });
     page(<FindAI />, "/find");
-    const line = within((await screen.findByText("No results in English yet:")).closest("p")!);
-    expect(line.getAllByRole("link").map((link) => link.textContent)).toEqual(["Buddhist Knowledge", "Transcription"]);
+    // Without a test at all, and only without one in this language, are two different gaps.
+    expect(within((await screen.findByText("No results yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Buddhist Knowledge"]);
+    const line = within(screen.getByText("No results are marked as English yet:").closest("p")!);
+    expect(line.getAllByRole("link").map((link) => link.textContent)).toEqual(["Transcription"]);
     expect(line.getByRole("link", { name: "Transcription" })).toHaveAttribute("href", "/find?task=ocr&task=transcription&input_language=en");
-    // The line stands at the end of the page; the tab starts at its results.
     await userEvent.click(line.getByRole("link", { name: "Transcription" }));
     await waitFor(() => expect(screen.getByRole("link", { name: "Transcription" })).toHaveAttribute("aria-current", "true"));
-    expect(document.activeElement).toContainElement(screen.getByRole("article"));
+    expect(document.activeElement).toContainElement(screen.getAllByRole("article")[0]);
     cleanup();
     // A task with results in another language only is still a gap in this one.
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluationFixture, { ...evaluationFixture, id: "qa", task: "question_answer", output_language: "zh" }], total: 2 });
     page(<FindAI />, "/find");
-    expect(within((await screen.findByText("No results in English yet:")).closest("p")!).getAllByRole("link")).toHaveLength(2);
+    expect(within((await screen.findByText("No results are marked as English yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Buddhist Knowledge"]);
     cleanup();
-    // Without any result in the language, the line is about all languages.
+    // Without any result in the language, only a task without any test is a gap.
     page(<FindAI />, "/find?output_language=bo");
     expect(within((await screen.findByText("No results yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Transcription"]);
     cleanup();
-    // A test without a recorded language may be in this one.
+    // A test without a recorded language may be in this one: the line only says what is marked.
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluationFixture, { ...evaluationFixture, id: "ocr", task: "ocr", input_language: "", output_language: "" }], total: 2 });
     page(<FindAI />, "/find");
-    expect(within((await screen.findByText("No results in English yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Buddhist Knowledge"]);
+    expect(within((await screen.findByText("No results are marked as English yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Transcription"]);
   });
 
   it("opens the tests still collecting results whatever languages were chosen, and does not call hidden results unfinished", async () => {
@@ -381,7 +464,7 @@ describe("Best AI for your work", () => {
 
   it("leads Transcription with one ranking for scanned pages and one for recordings", async () => {
     const test = (id: string, task: string, input_language = "en") => ({ ...evaluationFixture, id, name: `Test ${id}`, task, input_language });
-    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [test("pages", "ocr"), test("speech", "transcription"), test("more", "ocr")], total: 3 });
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [test("pages", "ocr"), test("speech", "transcription"), test("more", "ocr", "bo")], total: 3 });
     page(<FindAI />, "/find?task=ocr&task=transcription");
     const large = await screen.findAllByRole("list", { name: /^Ranking: / });
     const labels = (lists: HTMLElement[]) => lists.map((list) => list.getAttribute("aria-label"));
@@ -395,13 +478,13 @@ describe("Best AI for your work", () => {
     const others = within(screen.getByRole("region", { name: "Other results" }));
     expect(labels(screen.getAllByRole("list", { name: /^Ranking: / }))).toEqual(["Ranking: Test speech", "Ranking: Test pages"]);
     expect(labels(others.getAllByRole("list", { name: /^Ranking: / }))).toEqual(["Ranking: Test pages"]);
-    expect(others.getByText("Scanned pages", { selector: "p.font-semibold" })).toBeVisible();
+    expect(others.getByRole("heading", { level: 3, name: /^Scanned pages/ })).toBeVisible();
   });
 
   it("says only what is marked when a listed test has no recorded language", async () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, task: "ocr", input_language: "", output_language: "" }], total: 1 });
     page(<FindAI />, "/find?task=ocr&task=transcription&input_language=bo");
-    expect(await screen.findByText("No results are marked as Tibetan yet.")).toBeVisible();
+    expect(await screen.findByText(/^No results are marked as Tibetan yet\./)).toBeVisible();
     expect(screen.queryByText(/No results in Tibetan yet/)).not.toBeInTheDocument();
   });
 
@@ -409,8 +492,9 @@ describe("Best AI for your work", () => {
     const rows = leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, name: "Sutra skill", skill_name: "Sutra skill" }));
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, best_value: null,
       ranking_preview: { method: "human", metric_label: "Elo rating", higher_is_better: true, rows } }], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows });
     page(<FindAI />, "/find");
-    expect(await screen.findByText("Sutra skill")).toBeVisible();
+    expect((await screen.findAllByText("Sutra skill"))[0]).toBeVisible();
     expect(screen.queryByText("With the skill Sutra skill")).not.toBeInTheDocument();
   });
 
@@ -425,7 +509,7 @@ describe("Best AI for your work", () => {
   it("has a tab for each main task, with only the language fields each needs", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     const tabs = within(screen.getByRole("navigation", { name: "What do you need AI to do?" }));
     const fields = () => screen.getAllByRole("combobox").map((field) => field.getAttribute("id")).filter((id) => /^find-(from|language)$/.test(id ?? ""));
     expect(tabs.getAllByRole("link").map((tab) => tab.textContent)).toEqual(["Overview", "Buddhist Knowledge", "Buddhist Translation", "Transcription"]);
@@ -458,7 +542,7 @@ describe("Best AI for your work", () => {
 
   describe("the language of the site", () => {
     const inLanguage = (id: string, output_language: string, more: Partial<Evaluation> = {}) => ({ ...evaluationFixture, id, name: `Test ${id}`, output_language, ...more });
-    const names = (region: string) => within(screen.getByRole("region", { name: region })).getAllByRole("article").map((card) => within(card).getByRole("heading", { level: 3 }).textContent);
+    const names = (region: string) => within(screen.getByRole("region", { name: region })).getAllByRole("article").map((card) => document.getElementById(card.getAttribute("aria-labelledby")!)!.textContent);
     afterEach(async () => { await i18n.changeLanguage("en"); });
 
     it.each([["en", "en"], ["bo", "bo"], ["zh-Hans", "zh"], ["zh-Hant", "zh"]])("starts with results in it (%s), and hides no other test", async (locale, code) => {
@@ -466,7 +550,7 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: ["en", "bo", "zh"].map((language) => inLanguage(language, language)), total: 3 });
       page(<FindAI />, "/find?task=translation");
       const cards = await screen.findAllByRole("article");
-      expect(within(cards[0]).getByRole("heading", { level: 3 })).toHaveTextContent(`Test ${code}`);
+      expect(cards[0]).toHaveAccessibleName(`Test ${code}`);
       expect(cards).toHaveLength(3);
       expect(screen.getByRole("combobox", { name: i18n.t("site.find.to") })).toHaveValue(code);
     });
@@ -475,8 +559,7 @@ describe("Best AI for your work", () => {
       await i18n.changeLanguage("en");
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [inLanguage("zh", "zh", { input_language: "en" }), inLanguage("bo", "bo")], total: 2 });
       page(<FindAI />, "/find?task=translation&input_language=bo");
-      expect(await screen.findByText("No results for translation from Tibetan into English yet.")).toBeVisible();
-      expect(screen.getByText(/Here are the other results we have\./)).toBeVisible();
+      expect(await screen.findByText(/^No results for translation from Tibetan into English yet\./)).toBeVisible();
       // From Tibetan is closer than neither language.
       expect(names("Other results")).toEqual(["Test bo", "Test zh"]);
     });
@@ -570,14 +653,14 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [inLanguage("stt", "en", { task: "transcription" })], total: 1 });
       page(<FindAI />, "/find?task=transcription&input_language=bo");
       expect(await screen.findByRole("region", { name: "Results in Tibetan" })).toBeVisible();
-      expect(screen.getByText("Recordings · Tibetan")).toBeVisible();
+      expect(screen.getByRole("heading", { level: 3, name: /^Recordings .*Tibetan$/ })).toBeVisible();
     });
   });
 
   it("lists the other tasks with results under More tasks, and says when a task is not there", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     const more = screen.getByRole("combobox", { name: "More tasks" });
     // Translation is a preset, so only the other task is listed.
     await waitFor(() => expect(within(more).getAllByRole("option").map((option) => option.textContent))
@@ -591,13 +674,13 @@ describe("Best AI for your work", () => {
     // It is in the address, so Back and the menu leave it.
     expect(screen.getByTestId("location")).toHaveTextContent("?not_here=1");
     await user.click(screen.getByRole("link", { name: "Overview" }));
-    expect(await screen.findByText("Test model Alpha")).toBeVisible();
+    expect((await screen.findAllByText("Test model Alpha"))[0]).toBeVisible();
   });
 
   it("keeps search, context, grading and the material behind More filters and counts the ones on", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     const more = screen.getByRole("button", { name: /^More filters/ });
     expect(more).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("combobox", { name: "Type of grading" })).not.toBeInTheDocument();
@@ -618,14 +701,14 @@ describe("Best AI for your work", () => {
   it("folds the reading note to its warning and a button", async () => {
     const user = userEvent.setup();
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     const note = screen.getByRole("button", { name: /^How to read these results/ });
     expect(note).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getAllByText("Top performance is the best AI in one test.", { exact: false })).toHaveLength(2);
+    expect(screen.getAllByText("Top performance is the best AI in one test, or on average in several.", { exact: false })).toHaveLength(2);
     await user.click(note);
     expect(note).toHaveAttribute("aria-expanded", "true");
     // Opened, the warning shows once, in the whole list.
-    expect(screen.getAllByText("Top performance is the best AI in one test.", { exact: false })).toHaveLength(1);
+    expect(screen.getAllByText("Top performance is the best AI in one test, or on average in several.", { exact: false })).toHaveLength(1);
   });
 
   it("keeps both languages of a shared link when its own tab is chosen", async () => {
@@ -643,7 +726,7 @@ describe("Best AI for your work", () => {
 
   it("links to the reading guide, Report, What works and the step before", async () => {
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     expect(screen.getByRole("link", { name: "How to read a ranking" })).toHaveAttribute("href", "/about#read-a-ranking");
     const end = within(screen.getByRole("navigation", { name: "More ways forward" }));
     expect(end.getByRole("link", { name: "Found an AI mistake?" })).toHaveAttribute("href", "/report");
@@ -656,7 +739,7 @@ describe("Best AI for your work", () => {
     // Without a test graded by a computer program there is nothing to submit answers to.
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, methods: ["human"] }], total: 1 });
     page(<FindAI />, "/find");
-    await screen.findByText("Test model Alpha");
+    await screen.findAllByText("Test model Alpha");
     expect(screen.queryByRole("link", { name: "Submit your AI's answers" })).not.toBeInTheDocument();
   });
 });
@@ -900,7 +983,7 @@ describe("scoped leaderboards", () => {
       description: complete ? leaderboardFixture.description : `${leaderboardFixture.description} ${note}`,
     });
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=ai");
-    expect(await screen.findByText("Test model Alpha")).toBeVisible();
+    expect(await screen.findByRole("list", { name: /^Ranking: / })).toHaveTextContent("Test model Alpha");
     const table = within(screen.getByRole("table"));
     if (complete) {
       expect(table.getByText("Best value")).toBeVisible();
@@ -922,7 +1005,7 @@ describe("scoped leaderboards", () => {
       rows: leaderboardFixture.rows.map((row, index) => index === 0 ? { ...row, model_id: submissionId } : row),
     });
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=script");
-    expect(await screen.findByText("Test model Alpha")).toBeInTheDocument();
+    await screen.findByRole("table");
     const table = within(screen.getByRole("table"));
     expect(table.queryByText(submissionId)).not.toBeInTheDocument();
     expect(table.getByText("test/beta")).toBeInTheDocument();
@@ -930,7 +1013,7 @@ describe("scoped leaderboards", () => {
   it("keeps unmeasured cost last in both cost sort directions", async () => {
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");
-    await screen.findByText("Test model Alpha");
+    await screen.findByRole("table");
     const cost = screen.getByRole("button", { name: "Average cost" });
     await user.click(cost);
     let rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
@@ -945,7 +1028,7 @@ describe("scoped leaderboards", () => {
     vi.mocked(platformApi.leaderboard).mockImplementation(async (_id, method) => method === "script" ? { ...leaderboardFixture, method: "script", metric_label: "Character error rate", higher_is_better: false, rows: leaderboardFixture.rows.map((row, i) => ({ ...row, score: 0.02 + i * 0.01 })) } : leaderboardFixture);
     const user = userEvent.setup();
     page(<PlatformLeaderboards />, "/leaderboards?evaluation=test-evaluation&method=human");
-    await screen.findByText("Test model Alpha");
+    await screen.findByRole("table");
     await user.click(screen.getByRole("button", { name: "Rule-based grading" }));
     expect(await screen.findByRole("button", { name: "Character error rate" })).toBeInTheDocument();
     expect(screen.getByText("Lower is better")).toBeInTheDocument();
@@ -1121,6 +1204,19 @@ describe("all leaderboards", () => {
     expect(params.has("run_id")).toBe(false);
   });
 
+  it("shows the number of the chart beside the rating in the table, also after sorting", async () => {
+    const user = userEvent.setup();
+    vi.mocked(platformApi.evaluation).mockResolvedValue(evaluationFixture);
+    // The page takes the costs out of a copy of the rows while they are not confirmed.
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "ai", candidate_cost_complete: false });
+    page(<PlatformLeaderboards />, `/leaderboards?evaluation=${evaluationFixture.id}&method=ai`);
+    const table = within(await screen.findByRole("table"));
+    const row = () => table.getByText("Test model Alpha").closest("tr")!;
+    expect(row()).toHaveTextContent(/1,120\s*60 wins in 100/);
+    await user.click(table.getByRole("button", { name: /^Elo rating/ }));
+    expect(row()).toHaveTextContent(/1,120\s*60 wins in 100/);
+  });
+
   it("shows every supported method for a selected evaluation without mixing Elo and script scores", async () => {
     vi.mocked(platformApi.leaderboard).mockImplementation(async (id, method) => ({
       ...leaderboardFixture,
@@ -1291,9 +1387,10 @@ describe("all leaderboards", () => {
       const user = userEvent.setup();
       page(<FindAI />, "/find?output_language=");
       await screen.findAllByRole("article");
-      expect(screen.getAllByRole("article")).toHaveLength(12);
+      // One large ranking is the average of all of them.
+      expect(screen.getAllByRole("article")).toHaveLength(13);
       await user.click(screen.getByRole("button", { name: "Show 11 more tests" }));
-      expect(screen.getAllByRole("article")).toHaveLength(23);
+      expect(screen.getAllByRole("article")).toHaveLength(24);
       expect(platformApi.discovery).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 100, offset: 0 }), expect.any(AbortSignal), false);
     });
   });
@@ -1326,9 +1423,8 @@ describe("completed evaluations and genuine result dates", () => {
   it("shows public completed studies first in Best AI for your work despite a newer human result", async () => {
     vi.mocked(platformApi.discovery).mockImplementation(async (filters) => overviewCatalog(completedFirstEvaluationsFixture, { ...filters, ranked_only: true }));
     page(<FindAI />, "/find");
-    await screen.findByRole("heading", { name: referenceAiEvaluationFixture.name });
-    const cards = screen.getAllByRole("article");
-    expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual([
+    const cards = await screen.findAllByRole("article");
+    expect(cards.map((card) => document.getElementById(card.getAttribute("aria-labelledby")!)!.textContent)).toEqual([
       referenceAiEvaluationFixture.name, blindAiEvaluationFixture.name, ongoingHumanEvaluationFixture.name,
     ]);
     // Results still coming in say so; finished ones need no label.

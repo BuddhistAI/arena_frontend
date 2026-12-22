@@ -181,7 +181,7 @@
     "voteCountMissing": "未报告票数",
     "basedOnVotes_one": "基于 {{count, number}} 票",
     "basedOnVotes_other": "基于 {{count, number}} 票",
-    "earlyResult": "初步结果",
+    "earlyResult": "初步结果，仍可能变化",
     "fewVotes": "目前票数较少，排名可能会变化。",
     "importedSkill": "搭配导入的技能",
     "withSkill": "搭配 {{skill}}",
@@ -205,7 +205,7 @@
     "fullRankingRegion": "完整排名；可横向滚动",
     "fullRankingCaption": "{{name}} 完整排名",
     "scoredExamples": "已评分示例",
-    "votes": "票数",
+    "comparisons": "比较次数",
     "noRankedResults": "尚无排名结果",
     "noRankedResultsSentence": "尚无排名结果。"
   },
@@ -245,7 +245,6 @@
       "syllables_one": "每 100 个音节约 {{value}} 处错误",
       "syllables_other": "每 100 个音节约 {{value}} 处错误"
     },
-    "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "已比较 {{count, number}} 个 AI",
     "compared_other": "已比较 {{count, number}} 个 AI",
     "taskLabel": "任务",

@@ -94,29 +94,47 @@ test("on the smallest phone a test opened from a link shows at once in Tibetan",
   await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
 });
 
-test("a task shows every AI as a bar: lying on a phone, upright on a computer", async ({ page }) => {
-  await page.goto("/find?task=translation");
-  const bars = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem");
-  await expect(bars).toHaveCount(3);
-  for (const [width, upright] of [[360, false], [1280, true]] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    const [first, second] = [await bars.nth(0).boundingBox(), await bars.nth(1).boundingBox()];
-    expect(second!.x > first!.x).toBe(upright);
-    expect(second!.y > first!.y).toBe(!upright);
-    // The best AI has the longest bar, and the last one still has a bar.
-    const lengths = await bars.locator("span[aria-hidden=true][class*=bg-primary]").evaluateAll((marks, vertical) =>
-      marks.map((mark) => { const box = mark.getBoundingClientRect(); return vertical ? box.height : box.width; }), upright);
-    expect(lengths).toHaveLength(3);
-    expect(lengths[0]).toBeGreaterThan(lengths[1]);
-    expect(lengths[1]).toBeGreaterThan(lengths[2]);
-    expect(lengths[2]).toBeGreaterThan(5);
-    expect(await fitsTheScreen(page)).toBe(true);
+test("every main ranking has upright bars, best first, on a phone and a computer", async ({ page }) => {
+  for (const address of ["/find", "/find?task=translation"]) {
+    await page.goto(address);
+    const bars = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem");
+    await expect(bars).toHaveCount(3);
+    for (const [width, height] of [[360, 740], [1280, 900]]) {
+      await page.setViewportSize({ width, height });
+      // A person sees the first bar without scrolling.
+      await expect(bars.nth(0).locator("[data-bar]")).toBeInViewport({ ratio: 0.5 });
+      const boxes = await bars.locator("[data-bar]").evaluateAll((marks) =>
+        marks.map((mark) => { const box = mark.getBoundingClientRect(); return { left: box.left, height: box.height, bottom: Math.round(box.bottom) }; }));
+      expect(boxes).toHaveLength(3);
+      expect(boxes[1].left).toBeGreaterThan(boxes[0].left);
+      expect(boxes[0].height).toBeGreaterThan(boxes[1].height);
+      expect(boxes[1].height).toBeGreaterThan(boxes[2].height);
+      expect(boxes[2].height).toBeGreaterThan(20);
+      expect(new Set(boxes.map((box) => box.bottom)).size).toBe(1);
+      expect(await fitsTheScreen(page)).toBe(true);
+    }
   }
   // Pointing at a bar shows what is behind it; the full results hold it for everyone.
-  await bars.nth(0).hover();
-  await expect(bars.nth(0).getByText("40 comparisons", { exact: true })).toBeVisible();
+  const first = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem").first();
+  await first.hover();
+  await expect(first.getByText("40 comparisons", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "See the full results" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
+  await expect(page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem")).toHaveCount(3);
+});
+
+test("on a phone a ranking of many AIs moves sideways, by touch and by keyboard, and the page does not", async ({ page }) => {
+  await page.route("**/platform/evaluations/*/leaderboard?*", (route) => route.fulfill({ json: { ...leaderboardFixture,
+    rows: Array.from({ length: 18 }, (_, index) => ({ ...leaderboardFixture.rows[0], configuration_id: null, model_id: `many-${index}`, rank: index + 1, name: `Test model with a long name ${index + 1}`, score: 1200 - index * 20 })) } }));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/find?task=translation");
+  const row = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` });
+  await expect(row.getByRole("listitem")).toHaveCount(15);
+  await expect(page.getByText(/Best 15 of 18 AIs/)).toBeVisible();
+  await row.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  expect(await fitsTheScreen(page)).toBe(true);
 });
 
 test("on a phone the menu opens and closes by keyboard, and Best AI for your work fits the screen", async ({ page }) => {
@@ -151,7 +169,7 @@ test("on a phone the menu opens and closes by keyboard, and Best AI for your wor
   await expect(filters).toHaveAccessibleName(/1 filter on$/);
   await filters.click();
   await expect(filters).toHaveAttribute("aria-expanded", "false");
-  const first = page.getByText("Test model Alpha", { exact: true });
+  const first = page.getByText("Test model Alpha", { exact: true }).first();
   await first.scrollIntoViewIfNeeded();
   await expect(first).toBeInViewport();
   expect(await fitsTheScreen(page)).toBe(true);
@@ -184,7 +202,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
-  await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/^Graded by public votes · /)).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
@@ -400,11 +418,11 @@ test("completed public studies keep their real dates and appear above newer ongo
 
   await page.goto("/find");
   const cards = page.getByRole("article");
-  await expect(cards.nth(0).getByRole("heading", { level: 3 })).toHaveText(referenceAiEvaluationFixture.name);
-  await expect(cards.nth(1).getByRole("heading", { level: 3 })).toHaveText(blindAiEvaluationFixture.name);
-  await expect(cards.nth(2).getByRole("heading", { level: 3 })).toHaveText(ongoingHumanEvaluationFixture.name);
+  await expect(cards.nth(0)).toHaveAccessibleName(referenceAiEvaluationFixture.name);
+  await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
+  await expect(cards.nth(2).getByRole("heading", { level: 3 })).toContainText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
-  await expect(cards.nth(2).getByText("Voting open · Early result", { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText("Voting open · Early result, can still change", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await cards.nth(1).getByRole("link", { name: blindAiEvaluationFixture.name, exact: true }).click();
@@ -437,20 +455,26 @@ test("an old guides link opens What works, and Studio explains sign-in without r
   await expect(page).toHaveURL(/\/studio$/);
 });
 
-for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"]] as const) {
+for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"], ["zh-Hans", "light"], ["zh-Hant", "dark"]] as const) {
   test(`a ranking has no serious accessibility violations (${language}, ${scheme})`, async ({ page }) => {
     await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
     await page.goto("/find?task=translation");
     await expect(page.locator("article ol").first().getByRole("listitem")).toHaveCount(3);
-    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+    const violations = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze())
+      .violations.filter(item => item.impact === "critical" || item.impact === "serious");
+    expect(await violations()).toEqual([]);
+    expect(await fitsTheScreen(page)).toBe(true);
+    // The page of one test has the same chart, above its table.
+    await page.goto(`/evaluations?evaluation=${evaluationFixture.id}&method=human`);
+    await expect(page.locator("ol:has([data-bar])").getByRole("listitem")).toHaveCount(3);
+    expect(await violations()).toEqual([]);
     expect(await fitsTheScreen(page)).toBe(true);
   });
 }
 
 test("main discovery controls have no serious accessibility violations", async ({ page }) => {
   await page.goto("/find");
-  await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
+  await expect(page.locator("article ol").first().getByRole("listitem")).toHaveCount(3);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
 });
@@ -606,10 +630,11 @@ test("results show the logo of each model's maker, or the first letter of the na
   // A logo that does not load has no width of its own.
   const loaded = () => logos.evaluateAll((images) => images.map((image) => [image.getAttribute("src"), (image as HTMLImageElement).naturalWidth > 0]));
   const both = [["/model-logos/google.svg", true], ["/model-logos/openai.svg", true]];
+  // Once at the picks and once at the bars; then at the bars and in the table.
   await page.goto("/find");
-  await expect.poll(loaded).toEqual(both);
+  await expect.poll(loaded).toEqual([...both, ...both]);
   await page.goto(`/evaluations?evaluation=${evaluation.id}`);
-  await expect.poll(loaded).toEqual(both);
+  await expect.poll(loaded).toEqual([...both, ...both]);
   const third = page.getByRole("row").filter({ hasText: "Test model Gamma" });
   await expect(third.locator("span[aria-hidden=true]").getByText("T", { exact: true })).toBeVisible();
 });
