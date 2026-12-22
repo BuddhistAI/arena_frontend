@@ -67,7 +67,7 @@ function topicsOf(test: Evaluation, languages: readonly string[], t: TFunction):
 }
 
 // --------------------------------------------- a few words about a test
-// (design: docs/designs/2026-12-22-less-text.md)
+// (design: docs/designs/2026-12-22-less-text-rankings.md)
 
 /** The kinds of work with words of their own; "other" for all the rest. */
 export type ItemKind = "question" | "translation" | "ocr" | "transcription" | "other";

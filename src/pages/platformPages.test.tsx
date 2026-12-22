@@ -793,7 +793,7 @@ describe("Best AI for your work", () => {
     expect(end.getByRole("link", { name: "Send your AI's answers" })).toHaveAttribute("href", "/evaluate?method=script");
     expect(end.getByRole("link", { name: "See what works" })).toHaveAttribute("href", "/what-works");
     const next = within(screen.getByRole("region", { name: "Your work is not here yet?" }));
-    expect(next.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+    expect(next.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests/new");
     expect(next.getByRole("link", { name: "Help test AIs" })).toHaveAttribute("href", "/evaluations");
     cleanup();
     // Without a test graded by a computer program there is nothing to submit answers to.

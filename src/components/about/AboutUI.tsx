@@ -1,7 +1,7 @@
 // Shared pieces of the About, Partners and Test sets pages.
-import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ExternalLink } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { h2, link } from "./aboutStyles";
 
 export function Eyebrow({
@@ -74,6 +74,31 @@ export function Section({
       )}
       {children}
     </section>
+  );
+}
+
+/** One line that opens. A link to its id opens it too. */
+export function Fold({ id, title, level = 2, children }: { id?: string; title: ReactNode; level?: 2 | 3; children: ReactNode }) {
+  const { hash, key } = useLocation();
+  const linked = Boolean(id) && hash === `#${id}`;
+  const [open, setOpen] = useState(linked);
+  // The key changes with every click on a link, also on the same one again.
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!linked) return;
+    setOpen(true);
+    box.current?.scrollIntoView?.({ block: "start" });
+  }, [linked, key]);
+  const Heading = level === 2 ? "h2" : "h3";
+  return (
+    <details ref={box} id={id} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}
+      className="group scroll-mt-6 border-b border-neutral-200 dark:border-neutral-700">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 hover:text-primary-700 dark:hover:text-primary-300 [&::-webkit-details-marker]:hidden">
+        <Heading className={level === 2 ? "font-display text-lg font-bold leading-snug sm:text-xl [&:lang(bo)]:leading-9" : "font-semibold [&:lang(bo)]:leading-8"}>{title}</Heading>
+        <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="flex flex-col items-start gap-5 pb-7 pt-1 [&>*]:max-w-full">{children}</div>
+    </details>
   );
 }
 

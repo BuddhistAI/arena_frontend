@@ -1,6 +1,6 @@
 {
   "title": "Gaps: what AI gets wrong",
-  "intro": "A gap is something that all or most AI models get wrong. People of each tradition write facts with sources, and we test the AIs again.",
+  "intro": "What all or most AI models get wrong, and who helps to correct it.",
   "menu": "Gaps",
   "empty": "No gaps are confirmed yet.",
   "emptyHint": "Did an AI give a wrong answer or translation? Tell us. The team checks each report.",
@@ -66,15 +66,12 @@
   "home": {
     "title": "Improve AI together",
     "find": "Find a mistake",
-    "findText": "Did an AI give a wrong answer or translation? Tell us.",
     "write": "Write facts with sources",
     "writeText": "People of each tradition write short texts with sources, in public places such as Wikipedia. AI may learn from these places.",
     "writeLink": "See what AI gets wrong",
     "test": "Test again",
-    "testText": "We ask the AIs again and show the result.",
     "counts": "Gaps: {{list}}",
-    "tile": "Write about a gap",
-    "tileText": "Write about what AI gets wrong in your tradition."
+    "tile": "Write about a gap"
   },
   "reportAfter": "If many AIs make the same mistake, the team may add it to the Gaps page.",
   "admin": {

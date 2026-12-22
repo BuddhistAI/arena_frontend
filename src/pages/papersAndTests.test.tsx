@@ -55,20 +55,20 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "ownKeys").mockResolvedValue({ key: null, providers: [] } as never);
 });
 
-describe("Create a paper", () => {
+describe("Create an exam paper", () => {
   it("saves typed questions for their maker only, and says nothing about AIs to choose, grading or cost", async () => {
     const user = userEvent.setup();
     const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture({ id: "new-paper" }));
     page("/tests/new");
     expect(screen.queryByText(/Who grades|Cost|Prompt/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Name"), "Refuge questions");
-    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
     expect(screen.getByText("Add at least one question.")).toBeVisible();
     expect(create).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText("One on each line"), "What is refuge?{Enter}What is karma?");
     expect(screen.getByText("2 questions")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
     await waitFor(() => expect(address().pathname).toBe("/tests/paper/new-paper"));
     const [setup, file] = create.mock.calls[0];
     expect(setup).toEqual({ name: "Refuge questions", kind: "written", input_language: "bo", output_language: "bo", access: "private", rights_confirmed: false });
@@ -84,10 +84,10 @@ describe("Create a paper", () => {
     await user.click(screen.getByRole("radio", { name: "Everyone" }));
     expect(screen.getByText(/^Everyone can see the questions/)).toBeVisible();
     expect(screen.getByRole("checkbox", { name: /I have permission to share it/ })).toBeRequired();
-    await user.type(screen.getByLabelText("Who made this paper?"), "Test college");
+    await user.type(screen.getByLabelText("Who made this exam paper?"), "Test college");
     await user.selectOptions(screen.getByLabelText("License"), "CC BY 4.0");
     await user.click(screen.getByRole("checkbox", { name: /I have permission to share it/ }));
-    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
     await waitFor(() => expect(create).toHaveBeenCalledOnce());
     expect(create.mock.calls[0][0]).toMatchObject({ kind: "translations", input_language: "bo", output_language: "fr", access: "public", maker: "Test college", license: "CC BY 4.0", rights_confirmed: true });
   });
@@ -103,7 +103,7 @@ describe("Create a paper", () => {
   it("asks a visitor to sign in", () => {
     auth.isAuthenticated = false;
     page("/tests/new");
-    expect(screen.getByText("Sign in to create a paper")).toBeVisible();
+    expect(screen.getByText("Sign in to create an exam paper")).toBeVisible();
     expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
   });
 });
@@ -180,8 +180,8 @@ describe("Start a test", () => {
   it("asks for a paper first when there is none", async () => {
     vi.spyOn(papersApi, "list").mockResolvedValue([]);
     page("/evaluations/new");
-    expect(await screen.findByText("You need a paper first.")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+    expect(await screen.findByText("You need an exam paper first.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests/new");
   });
 });
 
@@ -196,12 +196,12 @@ describe("A paper's page", () => {
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
     const remove = vi.spyOn(papersApi, "remove").mockResolvedValue(undefined);
     page("/tests/paper/test-paper?saved=1");
-    expect(await screen.findByText("Your paper is saved.")).toBeVisible();
+    expect(await screen.findByText("Your exam paper is saved.")).toBeVisible();
     expect(screen.getByText("Trust")).toBeVisible();
     expect(screen.getByRole("link", { name: "First test" })).toHaveAttribute("href", "/studio?evaluation=t1");
     expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/evaluations/new?paper=test-paper");
-    await user.click(screen.getByText("Change this paper"));
-    await user.click(screen.getByRole("button", { name: "Delete the paper" }));
+    await user.click(screen.getByText("Change this exam paper"));
+    await user.click(screen.getByRole("button", { name: "Delete the exam paper" }));
     expect(remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Yes, delete it" }));
     await waitFor(() => expect(address().pathname).toBe("/tests"));
@@ -213,7 +213,7 @@ describe("A paper's page", () => {
     page("/tests/paper/test-paper");
     expect(await screen.findByText("The correct answers are kept private.")).toBeVisible();
     expect(screen.getByText("Shared by test-maker, not reviewed")).toBeVisible();
-    expect(screen.queryByText("Change this paper")).not.toBeInTheDocument();
+    expect(screen.queryByText("Change this exam paper")).not.toBeInTheDocument();
   });
 });
 

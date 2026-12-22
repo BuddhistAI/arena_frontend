@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ui } from "../components/ui/styles";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
 import ScorerCards from "../components/docs/ScorerCards";
 import ReferenceDocs from "../components/docs/ReferenceDocs";
-import { useScorers } from "../hooks/useChallenges";
 import terminology from "../content/docs/terminology.md?raw";
 import community from "../content/docs/community.md?raw";
 import overview from "../content/docs/overview.md?raw";
@@ -65,37 +64,27 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   reference: <ReferenceDocs />,
 };
 
-// How BuddhistAI works: public, one page, one anchor per section.
+// How BuddhistAI works: public, one page. It shows one section at a time; the
+// address after the # names it, so old links still open their section.
 const Docs = () => {
   const { t } = useTranslation();
   const { hash } = useLocation();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [activeId, setActiveId] = useState<string>(hash.slice(1) || sections[0].id);
-  // The Scorer cards load after the page, pushing later sections down, so
-  // scroll to the linked section again once they have settled.
-  const { isFetched: scorersSettled } = useScorers();
-
+  const wanted = hash.slice(1) || (params.has("article") ? "reference" : "");
+  const index = Math.max(0, sections.findIndex(({ id }) => id === wanted));
+  const section = sections[index];
+  const next = sections[index + 1];
+  const title = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(section.id);
+  // Another section starts at its top, also for keyboards and screen readers.
   useEffect(() => {
-    if (!hash) return;
-    setActiveId(hash.slice(1));
-    document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [hash, scorersSettled]);
-
-  // Highlight the section being read: the first one crossing the top third of the screen.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length > 0) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "0px 0px -66% 0px" },
-    );
-    sections.forEach(({ id }) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, []);
+    if (shown.current === section.id) return;
+    shown.current = section.id;
+    // Not away from the list of sections: arrow keys go through it.
+    if (!(document.activeElement instanceof HTMLSelectElement)) title.current?.focus({ preventScroll: true });
+    if (!hash) document.getElementById("main-content")?.scrollTo?.({ top: 0 });
+  }, [section.id, hash]);
 
   return (
     <div className="page-frame max-w-6xl mx-auto px-4 py-3 sm:p-6">
@@ -104,40 +93,44 @@ const Docs = () => {
         <h1 className={`${ui.h1}`}>{t("docsPage.title")}</h1>
       </div>
       <select className="my-4 w-full rounded-lg border border-neutral-300 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900 lg:hidden"
-        aria-label={t("docsPage.jumpToSection")} value={activeId}
+        aria-label={t("docsPage.jumpToSection")} value={section.id}
         onChange={event => navigate({ hash: event.target.value })}>
-        {sections.map(section => <option value={section.id} key={section.id}>{t(section.titleKey)}</option>)}
+        {sections.map(({ id, titleKey }) => <option value={id} key={id}>{t(titleKey)}</option>)}
       </select>
 
       <div className="lg:grid lg:grid-cols-[12rem_1fr] lg:gap-10">
         <nav aria-label={t("docsPage.sectionsNav")} className="hidden lg:block">
           <ul className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5">
-            {sections.map((section) => (
-              <li key={section.id}>
+            {sections.map(({ id, titleKey }) => (
+              <li key={id}>
                 <Link
-                  to={{ hash: section.id }}
+                  to={{ hash: id }}
+                  aria-current={section.id === id ? "true" : undefined}
                   className={`block rounded-md px-3 py-1.5 text-sm transition-colors ${
-                    activeId === section.id
+                    section.id === id
                       ? "bg-primary-50 dark:bg-primary-900/20 font-medium text-primary-600 dark:text-primary-400"
                       : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200"
                   }`}
                 >
-                  {t(section.titleKey)}
+                  {t(titleKey)}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="min-w-0 space-y-12">
-          {sections.map((section) => (
-            <section key={section.id} id={section.id} className="scroll-mt-6">
-              <h2 className="mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
-                {t(section.titleKey)}
-              </h2>
-              {sectionBodies[section.id]}
-            </section>
-          ))}
+        <div className="min-w-0">
+          <section key={section.id} id={section.id} aria-labelledby="docs-section-title" className="scroll-mt-6">
+            <h2 ref={title} tabIndex={-1} id="docs-section-title" className="outline-none mb-4 border-b border-neutral-200 dark:border-neutral-700 pb-2 text-2xl font-semibold text-neutral-800 dark:text-neutral-100">
+              {t(section.titleKey)}
+            </h2>
+            {sectionBodies[section.id]}
+          </section>
+          {next && (
+            <Link to={{ hash: next.id }} className="mt-10 inline-flex min-h-11 items-center gap-2 font-medium text-primary-700 hover:underline dark:text-primary-300">
+              {t("site.steps.next", { name: t(next.titleKey) })}<ArrowRight className="size-4" aria-hidden />
+            </Link>
+          )}
         </div>
       </div>
     </div>

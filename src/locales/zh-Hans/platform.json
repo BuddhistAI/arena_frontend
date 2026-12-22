@@ -281,7 +281,6 @@
     "suggestCase_question": "建议一个问题",
     "suggestCase_example": "建议一个示例",
     "suggestCase_passage": "建议一个段落",
-    "subtitle": "选择一个测试，比较 AI 的回答。",
     "continueVoting": "继续评分",
     "vote": "评分",
     "voteIn": "在 {{name}} 中评分",

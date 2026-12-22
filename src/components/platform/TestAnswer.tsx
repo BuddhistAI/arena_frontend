@@ -15,7 +15,7 @@ import { judgedBy, sameAnswer } from "./rankings";
 import { boardOf, boardScale, drawnRows, valueIn } from "./taskRanking";
 
 // The top of the page of a test: what it is, and which AI did best (design:
-// docs/designs/2026-12-22-less-text.md). All of it
+// docs/designs/2026-12-22-less-text-rankings.md). All of it
 // comes from the results that are open, not from those the rankings use.
 
 /** What the test is, who graded and when. */
