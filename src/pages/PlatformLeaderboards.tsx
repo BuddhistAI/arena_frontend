@@ -333,7 +333,7 @@ function ResultsTable({
             <tr>
               {heading("rank", "#")}
               {heading("name", t("platform.ranking.modelAndSkill"))}
-              {heading("score", leaderboard.metric_label, direction, true, leaderboard.method === "script" ? undefined : [scale.note, t("platform.leaderboards.readElo")])}
+              {heading("score", leaderboard.metric_label, direction, true, leaderboard.method === "script" ? (scale.plain ? [scale.note] : undefined) : [t("platform.leaderboards.readElo"), scale.note])}
               {heading("count", sampleLabel, undefined, true)}
               {heading(
                 "cost",

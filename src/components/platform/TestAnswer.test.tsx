@@ -31,8 +31,8 @@ describe("the top of the page of a test", () => {
   it("names the best AI, how far it is ahead, the most efficient AI and what the number does not say", async () => {
     show({}, {});
     expect(screen.getByRole("heading", { name: "Which AI did best?" })).toBeVisible();
-    expect(screen.getByText(/^\d+ wins in 100, \d+ more than number 2 · \$/)).toBeVisible();
-    expect(screen.getByText(/^\d+ wins in 100, \d+ fewer than number 1 .* for one answer$/)).toBeVisible();
+    expect(screen.getByText(/^\d+ wins in 100, close to number 2 · \$/)).toBeVisible();
+    expect(screen.getByText(/^\d+ wins in 100, close to number 1 .* for one answer$/)).toBeVisible();
     // What it does not say is behind the (i).
     expect(screen.getByText(/does not mean that its answers are correct\.$/)).not.toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "More about: Best performance" }));

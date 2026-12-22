@@ -359,7 +359,8 @@ export default function FindAI() {
     );
   };
   // One ranking under the title: the (i) about its test stands there.
-  const [titleLead, second] = overview || bothKinds || list.isPlaceholderData ? [] : leads.filter(([main]) => matching.includes(main));
+  const titleLeads = overview || bothKinds || list.isPlaceholderData ? [] : leads.filter(([main]) => matching.includes(main));
+  const [titleRanking] = useTaskRankings(titleLeads.length === 1 ? titleLeads : []);
   const heading = overview ? "overview" : translation ? "translation" : bothKinds ? "transcription" : "topic";
   return (
     <PlatformPage>
@@ -381,7 +382,7 @@ export default function FindAI() {
               </h2>
               {" "}
               {overview && <InfoTip about={t("site.find.columns.title")}>{t("site.find.columns.apart")}</InfoTip>}
-              {titleLead && !second && <AboutRanking title={selection} tests={titleLead} />}
+              {titleRanking && <AboutRanking title={selection} ranking={titleRanking} />}
             </div>
             <button type="button" hidden={!fields} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
               title={t("site.find.filters")}

@@ -223,6 +223,9 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
   /** The difference of two numbers as they stand at their bars; null when one is missing. */
   const apart = (a: number, b: number) => (Number.isFinite(a) && Number.isFinite(b) ? Math.abs(Number(shown(a).toFixed(digits)) - Number(shown(b).toFixed(digits))) : null);
   const kind = wins ? WINS : right ? unit : "other";
+  // A smaller difference can be chance. Pages and recordings differ, so less
+  // than 1 in 100 says little, whatever the number of items.
+  const sure = margin ?? (right ? 1 : 0);
   return {
     metric: right || wins ? i18n.t(`site.find.chart.right.${kind}`) : unit ? i18n.t(`site.find.chart.${unit}`) : metric,
     plain: right || wins,
@@ -244,15 +247,16 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
       const gap = apart(first, second);
       if (gap === null) return "";
       const words = gap ? i18n.t(`site.find.card.lead.${kind}`, { count: gap, gap: number(gap) }) : i18n.t("site.find.card.lead.same");
-      // Pages and recordings differ, so less than 1 in 100 says little, whatever the number of items.
-      return gap && gap < (margin ?? (right ? 1 : 0)) ? i18n.t("site.find.card.lead.chance", { lead: words }) : words;
+      return gap && gap < sure ? i18n.t("site.find.card.lead.chance", { lead: words }) : words;
     },
     ahead: (first, second) => {
       const gap = apart(first, second);
+      if (gap && kind !== "other" && gap < sure) return i18n.t("site.find.best.close", { place: 2 });
       return gap === null ? "" : !gap ? i18n.t("site.find.card.lead.same") : i18n.t(kind === "other" ? "site.find.card.lead.other" : "site.find.best.ahead", { gap: number(gap) });
     },
     below: (score, best) => {
       const gap = apart(score, best);
+      if (gap && kind !== "other" && gap < sure) return i18n.t("site.find.best.close", { place: 1 });
       return gap ? i18n.t(`site.find.best.${kind === "other" ? "below" : "behind"}`, { gap: number(gap) }) : "";
     },
     mistakes: (score) => {
@@ -272,7 +276,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
  *  become the same stay whole. */
 export function barNames(names: string[]): string[] {
   const short = names.map((name) => {
-    const less = name.replace(/([\s-](preview|\d{4,8}))+$/i, "").trim() || name;
+    const less = name.replace(/([\s-](preview|\d{1,2}-\d{4}|\d{4,8}))+$/i, "").trim() || name;
     return (less.match(/-/g) ?? []).length > 1 ? less.replace(/-/g, " ") : less;
   });
   return short.map((name, index) => (short.indexOf(name) === short.lastIndexOf(name) ? name : names[index]));

@@ -166,5 +166,6 @@ it("says that an AI graded a program's GEMBA score", () => {
 
 it("makes names short enough for a bar, but never two the same", () => {
   expect(barNames(["ERNIE-5.5-Flash-Preview", "DeepSeek V4.1 Flash 1214", "GPT-6.2 Sol"])).toEqual(["ERNIE 5.5 Flash", "DeepSeek V4.1 Flash", "GPT-6.2 Sol"]);
+  expect(barNames(["Gemini 2.5 Flash Preview 09-2025", "command-r-08-2024"])).toEqual(["Gemini 2.5 Flash", "command-r"]);
   expect(barNames(["Kimi K4", "Kimi K4 Preview"])).toEqual(["Kimi K4", "Kimi K4 Preview"]);
 });

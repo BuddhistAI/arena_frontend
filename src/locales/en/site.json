@@ -200,7 +200,7 @@
         "characters": "100 minus the mistakes per 100 characters.",
         "words": "100 minus the mistakes per 100 words.",
         "syllables": "100 minus the mistakes per 100 syllables.",
-        "wins": "An estimate of how many of 100 comparisons with the other AIs an AI would win. 50 is average."
+        "wins": "“Wins in 100” is an estimate: how many of 100 comparisons with the other AIs it would win. 50 is average."
       },
       "chance": "A small difference can be chance",
       "rightOf": "{{value}} right out of 100",
@@ -209,7 +209,8 @@
       "chanceUnder": "A difference of less than about {{margin}} can be chance",
       "preference": "Shows which answers were preferred, not how many are correct.",
       "rangeHow": "Thin lines: how far a number can move by chance (95%).",
-      "between": "Between {{low}} and {{high}}"
+      "between": "Between {{low}} and {{high}}",
+      "best": "Best {{shown}} of {{total}} AIs"
     },
     "card": {
       "judgedInvited": "Graded by invited people",
@@ -236,9 +237,7 @@
       "averageHow": "Only AIs that took all these tests are ranked: {{count}}.",
       "recounted": "Wins are counted again among these AIs, so they can differ from each test.",
       "counts": "Counted above",
-      "noAnswers": "Not counted above",
-      "average_one": "Average of {{count}} test",
-      "average_other": "Average of {{count}} tests"
+      "noAnswers": "Not counted above"
     },
     "otherResults": "Other results",
     "filteredNone": "No results in this language with these filters.",
@@ -339,16 +338,17 @@
       "whyRule": "Not enough data yet",
       "whyTests": "See each test below",
       "how": {
-        "wins": "The AI that wins most often when answers are compared. This does not mean that its answers are correct.",
+        "wins": "The AI with the most wins, by our estimate. This does not mean that its answers are correct.",
         "characters": "The AI with the most characters right.",
         "words": "The AI with the most words right.",
         "syllables": "The AI with the most syllables right.",
-        "other": "The AI with the best score in this test.",
+        "other": "The AI with the best score in this ranking.",
         "value": "The cheapest of the AIs close to the top. Cost is the provider's price for one answer, in US dollars."
       },
       "rule": "It needs two AIs close to the top, with enough comparisons and known costs.",
       "behind": "{{gap}} fewer than number 1",
-      "below": "{{gap}} below number 1"
+      "below": "{{gap}} below number 1",
+      "close": "close to number {{place}}"
     },
     "tabs": {
       "none": "no results yet"

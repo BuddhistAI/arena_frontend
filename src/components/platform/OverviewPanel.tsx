@@ -61,7 +61,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
   const count = board?.rows.length ?? summaryOf(main)?.entry_count ?? 0;
   return (
     <article aria-labelledby={titleId} className={COLUMN}>
-      <div className="flex flex-wrap items-center gap-x-1">{title}<AboutRanking title={t(kind.label)} tests={tests} /></div>
+      <div className="flex flex-wrap items-center gap-x-1">{title}<AboutRanking title={t(kind.label)} ranking={ranking} chance /></div>
       <div className="mt-3 min-w-0 sm:mt-6">
         {error ? <div role="alert" className="text-sm">
           <p>{t("site.find.columns.failed")}</p>

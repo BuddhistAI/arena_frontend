@@ -176,10 +176,10 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     // The number stands at its bar; a pick has what sets it apart and its votes.
-    expect(await panel.findByText(/^\d+ wins in 100, \d+ more than number 2 · \$0\.0\d+ for one answer$/)).toBeVisible();
+    expect(await panel.findByText(/^\d+ wins in 100, close to number 2 · \$0\.0\d+ for one answer$/)).toBeVisible();
     // One label for each pick, and one at the bar of the Most efficient.
     expect(panel.getAllByText(/^(Best performance|Most efficient)$/).map((label) => label.textContent)).toEqual(["Best performance", "Most efficient", "Most efficient"]);
-    expect(panel.getByText(/^\d+ wins in 100, \d+ fewer than number 1 · \$0\.0\d+ for one answer$/)).toBeVisible();
+    expect(panel.getByText(/^\d+ wins in 100, close to number 1 · \$0\.0\d+ for one answer$/)).toBeVisible();
     expect(panel.getByText(/^The cheapest of the AIs close to the top\./)).not.toBeVisible();
     await userEvent.click(panel.getByRole("button", { name: "More about: Most efficient" }));
     expect(panel.getByText(/^The cheapest of the AIs close to the top\./)).toBeVisible();
@@ -225,7 +225,7 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&tag=Madhyamaka");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(panel.getAllByText("With the skill Test translation skill")[0]).toBeVisible();
-    expect(await panel.findByText(/ more than number 2/)).toBeVisible();
+    expect(await panel.findByText(/ close to number 2/)).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: /^Buddhist Translation from Tibetan/ })).toBeVisible();
     expect(screen.getByRole("region", { name: "Translation from Tibetan into English" })).toBeVisible();
     // Context filters the list; a language only decides what comes first.
@@ -240,7 +240,7 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method,
         rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: 1 })) });
       page(<FindAI />, "/find?task=translation");
-      expect(await screen.findByText(/ more than number 2/)).toBeInTheDocument();
+      expect(await screen.findByText(/ close to number 2/)).toBeInTheDocument();
       expect(screen.getAllByText(/^1 comparison$/)[0]).toBeInTheDocument();
       expect(screen.getByText(/^Early result/)).toBeInTheDocument();
       expect(screen.queryByText(/1 vote/)).not.toBeInTheDocument();
@@ -333,7 +333,7 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: [{ ...beta, rank: 1, score: 1300 }, { ...alpha, rank: 2, score: 1290 }, gamma] });
     page(<FindAI />, "/find?task=translation");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
-    expect(await panel.findByText(/, 2 more than number 2/)).toBeVisible();
+    expect(await panel.findByText(/, close to number 2/)).toBeVisible();
     expect(panel.getByText("Best performance").parentElement!.parentElement).toHaveTextContent("Test model Beta");
     expect(panel.getByText("Most efficient").parentElement!.parentElement).toHaveTextContent(/To be decided$/);
   });
@@ -351,11 +351,10 @@ describe("Best AI for your work", () => {
     // Only the AIs that took both, by their average: 50 and 50 with a small lead in one test, 91 to 9 in the other.
     await waitFor(() => expect(bars.getAllByRole("listitem").map((bar) => bar.textContent)).toEqual([expect.stringMatching(/Beta.*69/), expect.stringMatching(/Alpha.*31/)]));
     // How the average is made, and what it covers.
-    await userEvent.click(panel.getByRole("button", { name: "More about: Best performance" }));
-    expect(panel.getByText("Only AIs that took all these tests are ranked: 2.")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "More about: Buddhist Translation" }));
-    expect(screen.getByText("Average of 2 tests · Tibetan → English · Tibetan Buddhism · Theravāda · Madhyamaka")).toBeVisible();
-    expect(screen.getByText(/^Graded by everyone · /, { selector: "[role=tooltip] *" })).toBeVisible();
+    expect(screen.getByText("Tibetan → English · Tibetan Buddhism · Theravāda · Madhyamaka")).toBeVisible();
+    expect(screen.getByText(/^Graded by everyone · .*2 tests/)).toBeVisible();
+    expect(screen.getByText("Only AIs that took all these tests are ranked: 2.")).toBeVisible();
     expect(panel.queryByText(/\$.* for one answer$/)).not.toBeInTheDocument();
     expect(panel.getByText("See each test below")).toBeVisible();
     for (const name of ["Test one", "Test two"])

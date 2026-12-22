@@ -1,4 +1,3 @@
-import type { ReferenceMode } from "../types/contributions";
 import type { Evaluation } from "../types/platform";
 import { rankingMethod } from "../components/platform/rankings";
 import { combine, type Board } from "../components/platform/taskRanking";
@@ -13,8 +12,6 @@ export interface TaskRanking {
   recounted: boolean;
   /** The costs of every test are known to be complete. */
   costsConfirmed: boolean;
-  /** What the AI that graded had, in the results that are shown; undefined when they do not say it. */
-  reference?: ReferenceMode | null;
   error: Error | null;
   retry: () => void;
 }
@@ -37,6 +34,6 @@ export function useTaskRankings(groups: Evaluation[][], asVisitor = false): Task
     const { tests, board, recounted } = combine(loaded);
     const costsConfirmed = loaded.every(({ test, leaderboard }) =>
       !tests.includes(test) || (!test.cost_note && !leaderboard.cost_note && leaderboard.candidate_cost_complete !== false));
-    return { tests, board, recounted, costsConfirmed, reference: loaded[0].leaderboard.reference_mode, error: null, retry };
+    return { tests, board, recounted, costsConfirmed, error: null, retry };
   });
 }

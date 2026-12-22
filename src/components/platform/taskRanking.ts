@@ -261,7 +261,7 @@ export function aboutNumbers(board: Board, t: TFunction): string[] {
   const end = t("site.find.about.end");
   return [
     scale.best,
-    scale.plain ? "" : scale.caution,
+    board.metric === WINS ? "" : scale.plain ? scale.note : scale.caution,
     hasRanges(board) ? t("site.find.chart.rangeHow") : "",
     allHaveRanges(board) || !scale.chance ? "" : `${scale.chance}${end}`,
     scale.start && `${scale.start}${end}`,

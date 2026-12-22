@@ -48,15 +48,29 @@ const LINE = "mt-1.5 text-sm text-neutral-600 dark:text-neutral-400";
 const Sentences = ({ of }: { of: string[] }) =>
   <>{of.filter(Boolean).map((text) => <span key={text} className="block not-first:mt-1.5">{text}</span>)}</>;
 
-/** The (i) beside the title of a ranking: what was tested, who graded, and when. */
-export function AboutRanking({ title, tests }: { title: string; tests: Evaluation[] }) {
+/** The (i) beside the title of a ranking: what was tested, who graded, and
+ *  when; for several tests, how their average is made. */
+export function AboutRanking({ title, ranking: { tests, board, recounted }, chance = false }: {
+  title: string;
+  ranking: TaskRanking;
+  /** Nothing else here says that a small difference can be chance. */
+  chance?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const [main] = tests;
-  const what = tests.length === 1 ? testFacts(main, t, i18n.languages)
-    : [t("site.find.card.average", { count: tests.length }), taskAndLanguage(main, t)[1], ...coversOf(tests, i18n.languages)];
+  const single = tests.length === 1;
+  const what = single ? testFacts(main, t, i18n.languages) : [taskAndLanguage(main, t)[1], ...coversOf(tests, i18n.languages)];
+  const small = chance && board ? boardScale(board).chance : "";
   return (
     <InfoTip about={title}>
-      <Sentences of={[what.join(" · "), [...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · ")]} />
+      <Sentences of={[
+        what.join(" · "),
+        [...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · "),
+        !single && new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
+        !single && board ? t("site.find.card.averageHow", { count: board.rows.length }) : "",
+        recounted ? t("site.find.card.recounted") : "",
+        small && `${small}${t("site.find.about.end")}`,
+      ]} />
     </InfoTip>
   );
 }
@@ -66,7 +80,7 @@ function PickPart({ label, info, className = "", children }: { label: string; in
   return (
     <div className={`min-w-0 ${className}`}>
       <div className="mb-1 text-xs uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
-        <span>{label}</span><InfoTip about={label} className="!-ml-2.5"><Sentences of={info} /></InfoTip>
+        <span>{label}</span>{info.length > 0 && <InfoTip about={label} className="!-ml-2.5"><Sentences of={info} /></InfoTip>}
       </div>
       {children}
     </div>
@@ -74,11 +88,9 @@ function PickPart({ label, info, className = "", children }: { label: string; in
 }
 
 /** The two picks of a ranking, side by side: the best AI and the most efficient one. */
-export function Picks({ board, about = [], reason, best, efficient }: {
+export function Picks({ board, reason, best, efficient }: {
   /** Null while the results are loading. */
   board: Board | null;
-  /** More about this ranking, behind the (i) of the best AI. */
-  about?: string[];
   /** Why no efficient AI can be named. */
   reason: string;
   best: ReactNode;
@@ -87,7 +99,7 @@ export function Picks({ board, about = [], reason, best, efficient }: {
   const { t } = useTranslation();
   return (
     <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-      <PickPart label={t("site.find.topPerformance")} info={[...(board ? aboutNumbers(board, t) : []), ...about]}>{best}</PickPart>
+      <PickPart label={t("site.find.topPerformance")} info={board ? aboutNumbers(board, t) : []}>{best}</PickPart>
       <PickPart label={t("site.find.bestValue")} className="sm:border-l sm:border-neutral-200 sm:pl-8 dark:sm:border-neutral-700"
         info={[t("site.find.best.how.value"), reason === "Rule" ? t("site.find.best.rule") : ""]}>{efficient}</PickPart>
     </div>
@@ -181,11 +193,12 @@ export function EfficientAI({ method, value, best, scale, costShown, reason }: {
 }
 
 /** The ranking that leads a kind of work: its picks, and every AI as a bar. */
-export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed, error, retry }, titled }: {
+export function MainRanking({ ranking, titled }: {
   ranking: TaskRanking;
   /** The title of the page already says the kind of work. */
   titled: boolean;
 }) {
+  const { tests, board, costsConfirmed, error, retry } = ranking;
   const { t } = useTranslation();
   const [main] = tests;
   const single = tests.length === 1;
@@ -207,15 +220,10 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
       {titled ? <h3 id={titleId} className="sr-only">{task}</h3> : (
         <div className="mb-4 flex flex-wrap items-center">
           <h3 id={titleId} className="mr-1 font-display text-xl/7 font-bold text-neutral-950 [&:lang(bo)]:leading-9 dark:text-neutral-50">{task}</h3>
-          <AboutRanking title={task} tests={tests} />
+          <AboutRanking title={task} ranking={ranking} />
         </div>
       )}
       <Picks board={board} reason={reason}
-        about={single ? [] : [
-          new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
-          board ? t("site.find.card.averageHow", { count: board.rows.length }) : "",
-          recounted ? t("site.find.card.recounted") : "",
-        ]}
         best={<BestAI method={method} board={board} listed={single ? listed : null} costShown={costShown}
           marks={<Unsettled evaluation={tests.find(isOpen) ?? main} early={early} />} />}
         // While results load, nobody knows yet.
@@ -225,6 +233,7 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
           <RankingChart name={single ? main.name : task} board={board} total={total} method={method} costShown={costShown} value={value} />
         )}
       </div>
+      {!single && total > MAX_BARS && <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">{t("site.find.chart.best", { shown: MAX_BARS, total })}</p>}
       {single && <Link to={resultsLink(main)} className={`${s.textButton} mt-4 !px-0`}>
         {total > MAX_BARS ? t("site.find.columns.all", { count: total }) : t("site.find.fullResults")}
         <ArrowRight size={15} aria-hidden="true" />
