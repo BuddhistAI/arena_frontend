@@ -134,3 +134,15 @@ Further experiments, prototypes, implemented features, technical decisions and v
 - **Assumptions to test:** a person who makes a paper finds "Test AIs with it"; people open the (i) when a word is new to them; graders accept that the names of the AIs come when the test closes.
 - **Test plan and measures:** count papers, tests made from papers and tests graded both ways per week; ask three people to make a paper and start a test on a phone and note where they stop. Baseline: no paper existed before this release.
 - **Results so far:** automated checks only. Words on a phone screen: `/tests` from 1,175 to 315, `/evaluations` from 567 to 116. The Tibetan and Chinese texts were written with AI and need a native reader.
+
+### 23 December 2026 — Improve AI together: gaps on Home and a Gaps page
+
+- **Owner:** product lead (NT); built by Claude (AI).
+- **Idea source:** team. The product lead saw that "Improve AI for everyone" on Home had no path, and asked for the community part ("how to improve AI as a community is missing"). NT chose the proposal: a Home band, a public Gaps page with statuses, a "Write about a gap" tile.
+- **Status:** released. Not measured with users.
+- **Related jobs:** J2 (evaluate and improve AI).
+- **Design and review:** [design](designs/2026-12-23-improve-ai-together.md), reviewed in 5 rounds with fresh readers.
+- **Competing approaches considered:** publishing reports as they come (rejected: reports are private, and one report rarely shows a gap); scores before and after copied onto the card (rejected: typed numbers can be wrong; the card links the two tests instead); help only through GitHub (rejected: needs English and an account).
+- **Assumptions to test:** a reader understands "gap" from one sentence; scholars use "I can help with this"; the team can write gaps in short, plain English.
+- **Test plan and measures:** count public gaps per status, offers to help per gap, and gaps that reach "Tested again" per month. Baseline: none before this release.
+- **Results so far:** automated checks only. The Tibetan and Chinese texts were written with AI and need a native reader.

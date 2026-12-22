@@ -223,8 +223,8 @@ export default function About() {
           <p className={muted}>{t("about.mission2.ownBody")}</p>
         </div>
         <div>
-          <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>
-            {t("about.mission2.tellGap")}
+          <SmartLink to="/gaps" className={buttons.outline}>
+            {t("gaps.home.writeLink")}
           </SmartLink>
         </div>
       </Section>

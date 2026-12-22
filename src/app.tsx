@@ -42,6 +42,7 @@ const PaperPage = lazy(() => import("./pages/PaperPage"));
 const StartTest = lazy(() => import("./pages/StartTest"));
 const WhatWorks = lazy(() => import("./pages/WhatWorks"));
 const ReportMistake = lazy(() => import("./pages/ReportMistake"));
+const Gaps = lazy(() => import("./pages/Gaps"));
 const EvaluationHelp = lazy(() => import("./pages/EvaluationHelp"));
 
 const Login = lazy(() => import("./pages/Login"));
@@ -147,6 +148,7 @@ const App = () => {
                       <Route path="/evaluate" element={<EvaluateAI />} />
                       <Route path="/studio" element={<Studio />} />
                       <Route path="/report" element={<ReportMistake />} />
+                      <Route path="/gaps" element={<Gaps />} />
                       <Route path="/tests" element={<TestSets />} />
                       <Route path="/tests/new" element={<CreatePaper />} />
                       <Route path="/tests/paper/:id" element={<PaperPage />} />

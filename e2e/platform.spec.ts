@@ -34,6 +34,7 @@ test.beforeEach(async ({ page }) => {
       { id: "gepa", name: "GEPA guide", category: "guides", description: "A synthetic browser-test resource.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] },
       { id: "workflow", name: "Synthetic translation workflow", category: "workflows", description: "A synthetic workflow for browser tests, with no real model recommendation.", languages: ["bo", "en"], tags: ["translation"], workflow: { task: "translation", input_language: "bo", output_language: "en", model_ids: ["test/alpha"], skill_urls: [], steps: ["Prepare a glossary.", "Review the output with a specialist."], prompt: "Translate {passage} using the supplied glossary." }, evidence: null },
     ] };
+    else if (path === "/platform/gaps") data = { items: [], counts: { retested: 0, writing: 0, confirmed: 0 }, total: 0 };
     else if (path === "/platform/papers") data = { items: [sharedPaper], total: 1 };
     else if (path === `/platform/papers/${sharedPaper.id}`) data = { ...sharedPaper, questions: [{ id: "q1", input: "What is refuge?" }, { id: "q2", input: "What is karma?" }], tests: [] };
     else if (path === "/platform/support") data = { partners: [], budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" }, funding_url: null, donation_url: null, supporters: [] };
@@ -751,7 +752,7 @@ test("the header marks the current page, and every page stays reachable from the
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   const footer = page.getByRole("navigation", { name: "More about BuddhistAI" });
-  for (const [name, path] of [["What works", "/what-works"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
+  for (const [name, path] of [["What works", "/what-works"], ["Gaps", "/gaps"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   await page.goto("/about");
   await expect(menu.locator("[aria-current=page]")).toHaveCount(0);
@@ -1012,3 +1013,29 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
     await passes();
   });
 }
+
+test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
+  const gap = {
+    reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
+    task: "knowledge", language: "English", tradition: null, status: "confirmed", filled_by: null, links: [], note: null,
+    test_id: null, retest_id: null, source: "reports", report_count: null, translations: {}, updated_at: "2026-12-24T09:00:00",
+  };
+  let sent: Record<string, unknown> | null = null;
+  await page.route("**/api/platform/gaps", route => route.fulfill({ json: { items: [gap], counts: { retested: 0, writing: 0, confirmed: 1 }, total: 1 } }));
+  await page.route("**/api/platform/gaps/GAP-E2E23456/offers", async route => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 201, json: { reference: "O-E2E23456", gap: gap.reference } });
+  });
+  await page.goto("/");
+  const band = page.getByRole("region", { name: "Improve AI together" });
+  await band.getByRole("link", { name: "See what AI gets wrong" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Gaps: what AI gets wrong" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Synthetic gap title" })).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.getByRole("button", { name: "I can help with this" }).click();
+  await page.getByLabel(/How can you help/).fill("A synthetic offer.");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByText("Reference: O-E2E23456.")).toBeVisible();
+  expect(sent).toMatchObject({ message: "A synthetic offer.", keep_contact: false });
+});
