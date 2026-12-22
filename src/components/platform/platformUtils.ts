@@ -83,11 +83,8 @@ export function languageChoices(
   for (const code of selected)
     if (code && code !== "same" && !labels.has(code)) labels.set(code, code);
   return [...labels]
-    // The backend labels a code it has no name for with the code itself.
-    .map(([code, label]) => ({
-      code,
-      label: label === code ? platformLanguageName(code) : label,
-    }))
+    // The backend's names are English; the app's are in the site's language.
+    .map(([code, label]) => ({ code, label: getLanguageName(code) ?? label }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -348,3 +345,15 @@ export function closeEvaluationCard(params: URLSearchParams) {
 
 /** The space after a sentence: none after a Chinese full stop (tags such as <link> do not count). */
 export const sentenceGap = (text: string) => (/[。！？]$/.test(text.replace(/<[^>]*>/g, "")) ? "" : " ");
+
+/** How far a test's results are, in words. */
+export function statusLabel(summary: EvaluationResultSummary): string {
+  switch (summary.status) {
+    case "completed": return i18n.t("platform.status.completed");
+    case "in_progress": return i18n.t(summary.method === "human" ? "platform.status.votingOpen" : "platform.status.inProgress");
+    case "not_started": return i18n.t("platform.status.notStarted");
+    case "incomplete": return i18n.t(summary.method === "human" ? "platform.status.insufficientVotes" : "platform.status.partialResults");
+    case "failed": return i18n.t("platform.status.runFailed");
+    case "cancelled": return i18n.t("platform.status.cancelled");
+  }
+}

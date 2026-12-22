@@ -40,7 +40,9 @@ export const formatDate = (value?: string | null) => {
   );
   return Number.isNaN(date.getTime())
     ? i18n.t("studioSetup.notReported")
-    : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(date);
+    // Browsers have no Tibetan dates and show English ones: a date in numbers instead.
+    : i18n.language === "bo" ? new Intl.DateTimeFormat("sv-SE", { dateStyle: "short" }).format(date)
+      : new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(date);
 };
 export const safeExternalUrl = (value?: string | null) => {
   if (!value) return undefined;

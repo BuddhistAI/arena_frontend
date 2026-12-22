@@ -36,6 +36,7 @@ import { EvaluationResultStatus } from "../components/platform/EvaluationResultS
 import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
+import { isGemba } from "../components/platform/rankings";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -274,6 +275,8 @@ function ResultsTable({
     );
   }
 
+  // A program that asks an AI for the grades is not graded by rules.
+  const grading = leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method);
   return (
     <section
       className={`${s.card} overflow-hidden`}
@@ -282,7 +285,7 @@ function ResultsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{methodLabel(leaderboard.method)}
+            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{grading}
           </p>
           <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
@@ -312,7 +315,7 @@ function ResultsTable({
             {t("platform.leaderboards.caption", {
               context: leaderboard.higher_is_better ? "higher" : "lower",
               name: evaluation.name,
-              method: methodLabel(leaderboard.method),
+              method: grading,
               metric: leaderboard.metric_label,
             })}
           </caption>
@@ -390,6 +393,17 @@ function ResultsTable({
                           {row.model_id}
                         </p>
                       )}
+                      {/* On phones these columns start off the screen. */}
+                      <p aria-hidden="true" className="mt-1.5 text-xs text-neutral-600 sm:hidden dark:text-neutral-400">
+                        {[
+                          row.sample_count === null ? "" : t(leaderboard.method === "script" ? "site.find.card.items" : "platform.status.comparisons", { count: row.sample_count }),
+                          costUnavailable || row.avg_cost_usd === null ? "" : t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }),
+                        ].filter(Boolean).join(" · ")}
+                      </p>
+                      {(row.skill_name || row.skill_download_available) && (
+                        <EvaluationDownload evaluationId={evaluation.id} record={row} label={t("platform.shared.skill")}
+                          className="mt-2 whitespace-nowrap !px-2.5 !py-1.5 !text-xs sm:!hidden" />
+                      )}
                     </WithModelLogo>
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
@@ -425,7 +439,7 @@ function ResultsTable({
                             ? t("platform.shared.skill")
                             : t("platform.shared.download")
                         }
-                        className="whitespace-nowrap !px-2.5 !py-1.5 !text-xs"
+                        className={`${row.skill_name || row.skill_download_available ? "max-sm:!hidden " : ""}whitespace-nowrap !px-2.5 !py-1.5 !text-xs`}
                       />
                       {row.submission_id && evaluation.benchmark_id && (
                         <Link
@@ -659,7 +673,9 @@ export default function PlatformLeaderboards() {
           <Link to="/evaluations/help" className={`${s.textButton} !px-0`}>{t("site.tabs.help")}</Link>
         </div>
       )}
-      <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
+      {/* The filters are for the list; with one test open they would push its
+          ranking down. They come back when they are why the test does not show. */}
+      {(!requestedId || inlineEvidenceLink || (!selected && !requestedEvaluation.isPending)) &&
       <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
           value={scope}
@@ -717,8 +733,7 @@ export default function PlatformLeaderboards() {
             {task ? t("platform.filters.clear") : t("platform.filters.clearScope")}
           </button>
         )}
-      </ResultsFilters>
-      </div>
+      </ResultsFilters>}
       {requestedId && !inlineEvidenceLink && (
         <button
           type="button"
@@ -874,7 +889,8 @@ export default function PlatformLeaderboards() {
                 </div>
                 <ResultsTable
                   evaluation={
-                    runId
+                    // The picks belong to the run in the ranking, not to an older one.
+                    runId && runId !== selected.ranking_preview?.run_id
                       ? { ...selected, top_performing: null, best_value: null }
                       : selected
                   }
