@@ -471,7 +471,7 @@ export default function EvaluationSetupForm({
           ? t("studioSetup.steps.review.participants", { count: participants })
           : paperScoring ? t(`papers.start.${paperScoring}`) : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
         : t("studioSetup.setup.errors.noMethod"),
-      done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer)),
+      done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer || paperScoring)),
     },
     {
       step: 4,
