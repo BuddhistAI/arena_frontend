@@ -56,7 +56,8 @@ export function factsOf(boards: { work: string; board: Board }[]): Fact[] {
       const rows = assistantAndOther(board);
       return rows ? [{ id: "ahead", work, rows }] : [];
     }),
-    ...boards.map(({ work, board }): Fact => ({ id: "first", work, rows: drawnRows(board).slice(0, 3) })),
+    // One AI alone is not the best of any.
+    ...boards.filter(({ board }) => board.rows.length > 1).map(({ work, board }): Fact => ({ id: "first", work, rows: drawnRows(board).slice(0, 3) })),
   ];
 }
 
@@ -90,7 +91,7 @@ export function newsOf(tests: Evaluation[], most = 3): News[] {
 
 export type Need =
   | { id: "grade"; test: Evaluation }
-  /** ``test``: there is a test already, without results. */
+  /** ``test``: there is a test already, without results. A team may have it for itself; its name is public. */
   | { id: "noResult"; kind: Kind; test?: Evaluation }
   | { id: "noLanguage"; kind: Kind; language: string };
 
@@ -106,7 +107,7 @@ export function needsOf(tests: Evaluation[], locale: string, complete: boolean):
   return [
     ...waiting.map((test): Need => ({ id: "grade", test })),
     ...KINDS.filter((kind) => known(kind) && !ranked.some((test) => isOfKind(kind, test)))
-      .map((kind): Need => ({ id: "noResult", kind, test: tests.find((test) => isPublic(test) && isOfKind(kind, test)) })),
+      .map((kind): Need => ({ id: "noResult", kind, test: tests.find((test) => test.status === "published" && isOfKind(kind, test)) })),
     // A test that does not state its language may be in this one.
     ...(known(KINDS[0]) && knowledge.length && knowledge.every(resultLanguage) && !byLanguage(knowledge, { language, from: "" }).matching.length
       ? [{ id: "noLanguage", kind: KINDS[0], language } as Need] : []),

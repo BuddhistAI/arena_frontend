@@ -405,11 +405,11 @@ describe("Best AI for your work", () => {
       // From zero: half as many characters right is a bar of about half the length.
       expect(bars.map((bar) => bar.querySelector<HTMLElement>("[data-bar]")!.style.height)).toEqual(["96%", "90%", "50%"].map((part) => expect.stringContaining(part)));
       expect(pages.getByText("Characters right, out of 100")).toBeVisible();
-      expect(pages.queryByText(/graders preferred/)).not.toBeInTheDocument();
+      expect(pages.queryByText(/were preferred/)).not.toBeInTheDocument();
       // Its tab opens at the language of what is shown here.
       expect(pages.getByRole("link", { name: /^See the ranking of 4 AIs/ })).toHaveAttribute("href", "/find?task=ocr&input_language=bo");
       const translation = await column("Buddhist Translation");
-      expect(await translation.findByText("Shows which answers graders preferred, not how many are correct.")).toBeVisible();
+      expect(await translation.findByText("Shows which answers were preferred, not how many are correct.")).toBeVisible();
       expect(translation.getByRole("link", { name: /^See the ranking of 3 AIs/ })).toHaveAttribute("href", "/find?task=translation&input_language=bo&output_language=en");
       // What the panel shows does not stand below it again.
       expect(screen.queryByRole("heading", { name: "Other results" })).not.toBeInTheDocument();

@@ -9,12 +9,14 @@ import { votesOf } from "../platform/plainScore";
 import type { RankingRow } from "../platform/RankingChart";
 import { ScoreNotes, Unsettled } from "../platform/RankingCards";
 import { rankingMethod } from "../platform/rankings";
-import { boardScale, languagesInAddress } from "../platform/taskRanking";
+import { boardScale, drawnRows, languagesInAddress } from "../platform/taskRanking";
 import { EmptyBars, TopBars } from "../platform/TopBars";
 import { ui } from "../ui/styles";
-import { dayNumber, factsOf, turn, type kindsWithResults } from "./homeContent";
+import { dayNumber, factsOf, turn, type Fact, type kindsWithResults } from "./homeContent";
 
 const KICKER = "text-xs font-semibold uppercase tracking-wide text-primary-800 dark:text-primary-200";
+
+const keyOf = ({ id, work }: Fact) => `${id} ${work}`;
 
 /**
  * One fact from the rankings, another one every day: the best AIs of a kind
@@ -28,27 +30,32 @@ export function ResultOfTheDay({ kinds, fallback }: {
   fallback: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation();
-  // The day the page was opened, and one more for each "Show another result".
-  const [step, setStep] = useState(() => dayNumber());
+  const [day] = useState(() => dayNumber());
+  // The fact in sight stays until the person asks for another, whatever loads again behind it.
+  const [chosen, setChosen] = useState("");
   const rankings = useTaskRankings(kinds?.map(({ tests }) => tests) ?? [], true);
-  const loading = !kinds || rankings.some(({ board, error }) => !board && !error);
+  const loading = !chosen && (!kinds || rankings.some(({ board, error }) => !board && !error));
   // A ranking that does not load is left out; the others stand.
   const loaded = (kinds ?? []).flatMap(({ kind }, index) => {
     const { board, tests } = rankings[index];
     return board ? [{ work: kind.id, kind, board, tests }] : [];
   });
   const facts = loading ? [] : factsOf(loaded);
-  const fact = turn(facts, step);
+  const fact = facts.find((one) => keyOf(one) === chosen) ?? turn(facts, day);
+  if (fact && !chosen) setChosen(keyOf(fact));
   if (!loading && !fact) return fallback;
 
   const shown = loaded.find(({ work }) => work === fact?.work);
   const main = shown?.tests[0];
   const scale = shown && boardScale(shown.board);
   const method = main && rankingMethod(main);
-  const name = (row: RankingRow) => row.name.slice(makerInName(row.name, row.model_id, method!).length);
+  const name = (row: RankingRow) => {
+    const short = row.name.slice(makerInName(row.name, row.model_id, method!).length);
+    return row.skill_name && row.skill_name !== row.name ? `${short} ${t("platform.ranking.withSkill", { skill: row.skill_name })}` : short;
+  };
   const [work, language] = main ? taskAndLanguage(main, t) : ["", ""];
   // All with the best number: none of them is number 1 alone.
-  const best = fact && scale ? fact.rows.filter((row) => scale.text(row.score) === scale.text(fact.rows[0].score)) : [];
+  const best = fact && shown && scale ? drawnRows(shown.board).filter((row) => scale.text(row.score) === scale.text(fact.rows[0].score)) : [];
   return (
     <section aria-labelledby="result-of-the-day" className={`${ui.card} p-5 sm:p-6`}>
       <h2 id="result-of-the-day" className={KICKER}>{t("site.home.today.result")}</h2>
@@ -68,7 +75,7 @@ export function ResultOfTheDay({ kinds, fallback }: {
         </div>
         <div className="mt-4"><TopBars name={work} rows={fact.rows} scale={scale} method={method} /></div>
         <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-          <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" ? fact.rows : []} />
+          <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" && best.length < 2 ? fact.rows : []} />
           <Unsettled evaluation={shown.tests.find(isOpen) ?? main} early={shown.tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
         </div>
       </>}
@@ -77,7 +84,7 @@ export function ResultOfTheDay({ kinds, fallback }: {
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
           {t("site.home.today.ranking")}<ArrowRight size={16} aria-hidden="true" />
         </Link>}
-        {facts.length > 1 && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setStep(step + 1)}>
+        {facts.length > 1 && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setChosen(keyOf(facts[(facts.indexOf(fact!) + 1) % facts.length]))}>
           <RefreshCw size={16} aria-hidden="true" />{t("site.home.today.another")}
         </button>}
       </div>

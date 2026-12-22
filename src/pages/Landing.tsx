@@ -189,7 +189,8 @@ export default function Landing() {
   const { t, i18n } = useTranslation();
   const list = usePlatformEvaluationPage({}, 1, MOST_TESTS, "evaluations", true, true);
   const tests = list.data?.items ?? [];
-  const kinds = list.isPending ? null : kindsWithResults(tests, i18n.resolvedLanguage ?? i18n.language);
+  // After an error, asking again is not a new start.
+  const kinds = list.isPending && !list.errorUpdateCount ? null : kindsWithResults(tests, i18n.resolvedLanguage ?? i18n.language);
   // The BuddhistAI mark (a caliper measuring the wheel): decoration, only where there is room beside the words.
   const logo = <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo"
     className="mx-auto hidden size-56 shrink-0 object-contain lg:block dark:invert" />;

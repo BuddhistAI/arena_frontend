@@ -76,11 +76,18 @@ describe("Home", () => {
 
   it("names all the AIs that share the best result", async () => {
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluationFixture], total: 1 });
-    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: leaderboardFixture.rows.map((row, index) => ({ ...row, score: index < 2 ? 1100 : 900 })) });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: leaderboardFixture.rows.map((row, index) => ({ ...row, skill_name: null, score: index < 2 ? 1100 : 900 })) });
     page(<Landing />);
     const result = within(screen.getByRole("region", { name: "Result of the day" }));
     expect(await result.findByText(/^Test model \w+, Test model \w+: same result$/)).toBeVisible();
     expect(result.queryByText(/^Number 1/)).not.toBeInTheDocument();
+  });
+
+  it("names the skill that the best AI worked with", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluationFixture], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: leaderboardFixture.rows.map((row, index) => ({ ...row, name: "Same model", skill_name: index ? null : "Sutra skill" })) });
+    page(<Landing />);
+    expect(await within(screen.getByRole("region", { name: "Result of the day" })).findByText("Number 1: Same model with Sutra skill")).toBeVisible();
   });
 
   it("leaves out a result that does not load", async () => {

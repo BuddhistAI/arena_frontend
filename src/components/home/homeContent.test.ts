@@ -41,6 +41,9 @@ describe("a known assistant beside the best other AI", () => {
     expect(factsOf([{ work: "knowledge", board: knowledge }, { work: "ocr", board: pages }]).map(({ id, work, rows }) => [id, work, rows.length]))
       .toEqual([["ahead", "ocr", 2], ["first", "knowledge", 2], ["first", "ocr", 3]]);
   });
+  it("does not call an AI number 1 that is alone in its test", () => {
+    expect(factsOf([{ work: "ocr", board: board(CER, [["Yigzin", 0.03]]) }, { work: "transcription", board: board(CER, []) }])).toEqual([]);
+  });
   it("counts exactly 10 more right out of 100", () => {
     expect(names(CER, [["Monlam", 0.2], ["Gemini", 0.3]])).toEqual(["Monlam", "Gemini"]);
   });

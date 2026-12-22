@@ -227,7 +227,7 @@
       "winsOf_one": "100 次中胜出 {{value}} 次",
       "winsOf_other": "100 次中胜出 {{value}} 次",
       "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然",
-      "preference": "表示评分者更喜欢哪些回答，不表示有多少回答是正确的。"
+      "preference": "表示评分时更喜欢哪些回答，不表示有多少回答是正确的。"
     },
     "card": {
       "context": "背景",

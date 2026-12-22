@@ -227,7 +227,7 @@
       "winsOf_one": "{{value}} win in 100",
       "winsOf_other": "{{value}} wins in 100",
       "chanceUnder": "A difference of less than about {{margin}} can be chance",
-      "preference": "Shows which answers graders preferred, not how many are correct."
+      "preference": "Shows which answers were preferred, not how many are correct."
     },
     "card": {
       "context": "Context",
