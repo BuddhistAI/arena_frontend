@@ -140,7 +140,7 @@ describe("Header: account menu", () => {
     header();
     await user.click(screen.getByRole("button", { name: "Test Reader" }));
     const links = screen.getAllByRole("link").map((link) => link.textContent);
-    // The same names as the Evaluations tabs.
+    // The same names as the Rank AI tabs.
     expect(links).toEqual(expect.arrayContaining(["Profile", "Create and manage", "Grade responses", "Settings"]));
     expect(screen.getByText("reader@example.org")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign out" }));

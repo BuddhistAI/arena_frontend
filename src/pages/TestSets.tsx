@@ -1,4 +1,4 @@
-// Tests (once called Benchmarks): exam papers and test sets as cards of one
+// AI test papers at /tests (once called Tests, and before that Benchmarks): exam papers and test sets as cards of one
 // size, in sections by task (design: docs/designs/2026-12-21-tests-page.md).
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -312,7 +312,7 @@ export default function TestSets() {
         </div>
         <p className="flex flex-wrap items-center gap-x-5 text-sm">
           <SmartLink to="/evaluations/help" className={headerLink}>{t("site.tabs.help")}</SmartLink>
-          {/* Grade responses is also in the Evaluations tabs and the menu. */}
+          {/* Grade responses is also in the Rank AI tabs and the menu. */}
           <span className="hidden text-neutral-600 sm:inline dark:text-neutral-400">
             {t("site.tests.oldBookmark")}{" "}
             <SmartLink to="/evaluate" className={headerLink}>{t("site.tabs.grade")}</SmartLink>

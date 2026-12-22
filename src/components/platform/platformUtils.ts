@@ -345,3 +345,6 @@ const CARD_PARAMS = ["card", "card_method", "card_tab", "card_expanded"];
 export function closeEvaluationCard(params: URLSearchParams) {
   for (const key of CARD_PARAMS) params.delete(key);
 }
+
+/** The space after a sentence: none after a Chinese full stop (tags such as <link> do not count). */
+export const sentenceGap = (text: string) => (/[。！？]$/.test(text.replace(/<[^>]*>/g, "")) ? "" : " ");

@@ -1,7 +1,7 @@
 import { tagLabel } from "../components/platform/termNames";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   BarChart3,
@@ -57,6 +57,7 @@ import {
   responseCostNote,
   discoveryScopeFromParams,
   rememberLanguageChange,
+  sentenceGap,
   clearRememberedLanguages,
   taskChoices,
   taskLabel,
@@ -492,6 +493,9 @@ function ResultsTable({
   );
 }
 
+/** A link inside the line under the heading. */
+const MORE_LINK = "font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-100";
+
 export default function PlatformLeaderboards() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -602,6 +606,23 @@ export default function PlatformLeaderboards() {
     <PlatformPage>
       <PageHeading
         title={t("platform.leaderboards.title")}
+        description={t("site.tabs.purpose")}
+        more={
+          <>
+            <Trans i18nKey="site.tabs.purposeMore" components={{
+              create: <Link className={MORE_LINK} to="/studio?action=create" />,
+              help: <Link className={MORE_LINK} to="/evaluations/help" />,
+              submit: <Link className={MORE_LINK} to="/evaluate?method=script" />,
+            }} />
+            {/* Hidden when the address opens an evaluation or a task: people often come from Find AI. */}
+            {!requestedId && !task && (
+              <>
+                {sentenceGap(t("site.tabs.purposeMore"))}
+                <Link to="/find" className={MORE_LINK}>{t("site.tabs.chooseInFind")}</Link>
+              </>
+            )}
+          </>
+        }
         action={
           <Link
             className={`${s.secondaryButton} max-sm:!px-2 max-[370px]:!text-xs`}

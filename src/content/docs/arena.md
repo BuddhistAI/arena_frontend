@@ -1,4 +1,4 @@
-Human grading compares models by human judgement, for Buddhist Knowledge, Buddhist Translation and supported project tasks. Open **Evaluations → Grade responses → Human grading** in the top menu.
+Human grading compares models by human judgement, for Buddhist Knowledge, Buddhist Translation and supported project tasks. Open **Rank AI** in the top menu, then the tab **Grade responses**, with the evaluation method **Human grading**.
 
 ### Evaluations
 

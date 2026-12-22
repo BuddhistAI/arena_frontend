@@ -24,7 +24,7 @@ import type {
   PlatformOptions,
   ScopeSelection,
 } from "../../types/platform";
-import { languageChoices, methodLabel, platformLanguageName } from "./platformUtils";
+import { languageChoices, methodLabel, platformLanguageName, sentenceGap } from "./platformUtils";
 import { scriptLang } from "../../lib/script";
 
 export function PlatformPage({
@@ -46,11 +46,14 @@ export function PlatformPage({
 export function PageHeading({
   title,
   description,
+  more,
   action,
   eyebrow,
 }: {
   title: string;
   description?: string;
+  /** More of the description (text, links), shown from 640 px wide. */
+  more?: ReactNode;
   action?: ReactNode;
   eyebrow?: string;
 }) {
@@ -68,6 +71,7 @@ export function PageHeading({
         {description && (
           <p lang={scriptLang(description)} className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
             {description}
+            {more && <span className="hidden sm:inline">{sentenceGap(description)}{more}</span>}
           </p>
         )}
       </div>

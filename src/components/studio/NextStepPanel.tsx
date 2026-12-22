@@ -11,7 +11,7 @@ import {
   LoaderCircle,
   LockKeyhole,
   Settings2,
-  Swords,
+  Scale,
   UserPlus,
 } from "lucide-react";
 import type { ManagedEvaluation } from "../../types/contributions";
@@ -89,7 +89,7 @@ export function NextStepPanel({
   );
   const voteNow = votingLink && (
     <Link to={`/arena?arena=${evaluation.arena_id}`} className={formStyles.secondary}>
-      <Swords className="size-4" aria-hidden />
+      <Scale className="size-4" aria-hidden />
       {t("studio.nextStep.voteNow")}
     </Link>
   );

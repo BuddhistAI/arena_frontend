@@ -29,7 +29,7 @@ function useAccountItems() {
   const isAdmin = currentUser?.data?.role === "admin";
   const items: { to: string; label: string; count?: number; countLabel?: string }[] = [
     { to: "/profile", label: t("navigation.profile") },
-    // The same names as the Evaluations tabs.
+    // The same names as the Rank AI tabs.
     { to: "/studio", label: t("site.tabs.create") },
     { to: "/evaluate", label: t("site.tabs.grade"), count: toGrade.length,
       countLabel: t("site.account.assignmentCount", { count: toGrade.length }) },
@@ -297,7 +297,7 @@ export default function TopNav() {
             {t("site.header.report")}
           </Link>
           <LanguageMenu />
-          <div className="hidden items-center gap-1 xl:flex">
+          <div data-account-slot className="hidden items-center gap-1 xl:flex">
             {isAuthenticated ? <AccountMenu /> : <SignInButton />}
           </div>
           <button ref={menuButton} type="button" onClick={() => setOpen(true)} aria-expanded={open}

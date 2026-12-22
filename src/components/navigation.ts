@@ -1,6 +1,6 @@
 import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 
-// Where each address belongs in the top menu and in the Evaluations tab row
+// Where each address belongs in the top menu and in the Rank AI tab row (once called Evaluations)
 // (design: docs/designs/2026-12-20-first-principles-navigation.md, Header),
 // and the old addresses that now open another page ("Old addresses").
 
@@ -22,7 +22,7 @@ export const EVALUATION_TABS: { id: EvaluationTab; path: string; label: string }
   { id: "help", path: "/evaluations/help", label: "site.tabs.help" },
 ];
 
-/** Studio pages that belong to the administrators, not to Evaluations. */
+/** Studio pages that belong to the administrators, not to Rank AI. */
 export const ADMIN_ACTIONS = ["users", "funding", "names", "inbox"];
 
 const studioAction = (search: string) => new URLSearchParams(search).get("action") ?? "";
@@ -44,7 +44,7 @@ export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   return null;
 }
 
-/** The tab of the Evaluations row to mark, or null when the page has no row. */
+/** The tab of the Rank AI row to mark, or null when the page has no row. */
 export function activeEvaluationTab(pathname: string, search = ""): EvaluationTab | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/evaluations" || path === "/leaderboards") return "browse";
@@ -58,7 +58,7 @@ export function activeEvaluationTab(pathname: string, search = ""): EvaluationTa
 const FIND_PARAMS = ["task", "q", "method", "input_language", "output_language", "from", "to", "tag", "tags", "page", "prefer"];
 /** The old grading page at /benchmarks read these; a link with one of them
  * goes to /evaluate. Other keys (the catalog's kind, q and lineage, or a
- * tracking key such as fbclid or utm_source) open Tests, the page that
+ * tracking key such as fbclid or utm_source) open AI test papers, the page that
  * /benchmarks became (design: docs/designs/2026-12-21-tests-page.md). */
 const OLD_GRADING_PARAMS = [
   "evaluation", "method", "task", "input_language", "output_language", "from", "to",

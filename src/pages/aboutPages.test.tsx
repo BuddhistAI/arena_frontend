@@ -9,7 +9,7 @@ import Partners from "./Partners";
 import TestSets from "./TestSets";
 import { EXAM_PAPERS, LINEAGES, PARTNERS, TEST_SETS } from "../data/testSets";
 
-// The Tests page shows the team's buttons to administrators only.
+// The AI test papers page shows the team's buttons to administrators only.
 const role = vi.hoisted(() => ({ value: "user" }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true }) }));
 vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: role.value } } }) }));
@@ -37,13 +37,13 @@ describe("Partners page", () => {
   });
 });
 
-describe("Tests page", () => {
+describe("AI test papers page", () => {
   const sectionOfHeading = (name: string) => within(screen.getByRole("heading", { level: 2, name }).closest("section")!);
   const papers = () => within(screen.getByRole("list", { name: "Papers we hold" })).getAllByRole("listitem");
 
   it("shows the tests in sections by task, exam papers first, each test set once with its stage", () => {
     page(<TestSets />, "/tests");
-    expect(screen.getByRole("heading", { level: 1, name: "Tests" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "AI test papers" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent).slice(0, 5))
       .toEqual(["Exam papers", "Knowledge questions", "Translation tests", "Transcription tests", "Other tasks"]);
     for (const set of TEST_SETS) expect(screen.getAllByRole("heading", { level: 3, name: set.name })).toHaveLength(1);

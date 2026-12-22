@@ -1,4 +1,4 @@
-// The sections of the Tests page and the Studio link of an exam paper
+// The sections of the AI test papers page (/tests) and the Studio link of an exam paper
 // (design: docs/designs/2026-12-21-tests-page.md).
 import type { TestSet } from "./index";
 

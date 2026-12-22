@@ -342,7 +342,7 @@
   },
   "arena": {
     "title": "Arena",
-    "subtitle": "选择一个竞技场，输入一段文本，比较两个匿名模型的翻译。为更好的一方投票，即可揭晓它们是哪两个模型。",
+    "subtitle": "输入一段文本，比较两个匿名模型的翻译。为更好的一方投票，即可揭晓它们是哪两个模型。",
     "subtitle_question_answer": "提出一个问题，比较两个匿名模型的回答。为更好的一方投票，即可揭晓它们是哪两个模型。",
     "subtitle_segmentation": "粘贴一段文本，比较两个匿名模型如何对其分段。为更好的一方投票，即可揭晓它们是哪两个模型。",
     "emptyTitle": "哪个模型翻译得更好？",
@@ -482,7 +482,7 @@
       "noVisibleAnswerHint": "模型已完成请求，但未输出可见文本。你仍然可以为此回答投票。",
       "expand": "展开 {{label}}",
       "close": "关闭",
-      "closeArena": "关闭并返回评估 AI",
+      "closeArena": "关闭并返回“为回答评分”",
       "givenInEnglish": "以英语提供给模型",
       "language": "回答显示语言",
       "tibetan": "藏语",

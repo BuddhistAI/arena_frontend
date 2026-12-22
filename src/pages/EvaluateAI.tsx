@@ -10,7 +10,7 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
-  Swords,
+  Scale,
 } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
 import { useEvaluationPages } from "../hooks/useEvaluationPages";
@@ -101,7 +101,7 @@ function ParticipationAction({
         className={s.primaryButton}
         to={arenaVoteLink(evaluation.arena_id)}
       >
-        <Swords size={16} aria-hidden="true" />
+        <Scale size={16} aria-hidden="true" />
         {t("platform.evaluate.compareAndVote")}
       </Link>
     );
@@ -256,7 +256,7 @@ function ContinueVoting() {
             <Link className={`${s.primaryButton} !min-h-9 shrink-0 !px-3 !py-1.5`}
               to={arenaVoteLink(evaluation.arena_id ?? "")}
               aria-label={t("platform.evaluate.voteIn", { name: evaluation.name })}>
-              <Swords size={15} aria-hidden="true" />
+              <Scale size={15} aria-hidden="true" />
               {t("platform.evaluate.vote")}
             </Link>
           </li>

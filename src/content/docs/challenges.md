@@ -1,4 +1,4 @@
-A **rule-based evaluation** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Evaluations → Grade responses → Rule-based grading** or **Evaluations → Browse evaluations**.
+A **rule-based evaluation** is a task with public **Inputs**, a private **Ground Truth** and one **Scorer**, ranked on a **Leaderboard**. Open one from **Rank AI** in the top menu: the tab **Grade responses** with the evaluation method **Rule-based grading**, or the tab **Browse evaluations**.
 
 ### Inputs
 

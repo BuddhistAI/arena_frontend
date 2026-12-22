@@ -55,9 +55,9 @@ async function navigate(page: Page, name: string) {
   await page.getByRole("navigation", { name: "Main menu", exact: true }).getByRole("link", { name, exact: true }).click();
 }
 
-/** Opens a tab of the Evaluations row. */
+/** Opens a tab of the Rank AI row. */
 async function evaluationsTab(page: Page, name: string) {
-  await page.getByRole("navigation", { name: "Evaluations", exact: true }).getByRole("link", { name, exact: true }).click();
+  await page.getByRole("navigation", { name: "Rank AI", exact: true }).getByRole("link", { name, exact: true }).click();
 }
 
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -72,6 +72,18 @@ for (const language of ["en", "bo"]) {
     await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
     await page.goto("/tests");
     await expect(page.getByRole("heading", { level: 3 }).first()).toBeInViewport();
+    // Rank AI: the line under the heading says what an evaluation is, and the
+    // first evaluation still shows.
+    await page.goto("/evaluations");
+    await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
+    // The same for an evaluation that a Find AI card opens.
+    await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
+    await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
+    await page.goto("/evaluations");
+    if (language === "en") {
+      await expect(page.getByText("An evaluation tests AI tools on Buddhist work and ranks them by their results.")).toBeVisible();
+      await expect(page.getByRole("link", { name: "submit their answers" })).toBeHidden();
+    }
     // Below 1024 px context and method sit in the panel; no second fold.
     if (language !== "en") return;
     await page.goto("/find");
@@ -80,6 +92,13 @@ for (const language of ["en", "bo"]) {
     await expect(page.getByRole("button", { name: /^More filters/ })).toBeHidden();
   });
 }
+
+test("on the smallest phone Rank AI still shows the first evaluation in Tibetan", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("i18nextLng", "bo"));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/evaluations");
+  await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
+});
 
 test("from 1024 px Find AI shows its languages and filters without a fold", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
@@ -99,7 +118,7 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await menu.focus();
   await menu.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Menu" });
-  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Tests", "What works"]);
+  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText(["Home", "Find AI", "Rank AI", "AI test papers", "What works"]);
   await expect(dialog.getByRole("link", { name: "Find AI", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(dialog.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "About", exact: true })).toBeVisible();
@@ -154,7 +173,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Find AI for your work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(page.getByText("Voted best by people · 40 votes", { exact: true })).toBeVisible();
-  await navigate(page, "Evaluations");
+  await navigate(page, "Rank AI");
   await expect(page.getByRole("heading", { name: "Browse evaluations", exact: true })).toBeVisible();
   await evaluationsTab(page, "Grade responses");
   await expect(page.getByRole("heading", { name: "Grade responses", exact: true })).toBeVisible();
@@ -375,7 +394,7 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(full.locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
   await expect(full.getByRole("table").getByRole("row")).toHaveCount(16);
 
-  await navigate(page, "Evaluations");
+  await navigate(page, "Rank AI");
   await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveCount(0);
   const previews = page.getByRole("region", { name: /, (AI grading|Human grading) leaderboard$/ });
   await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
@@ -392,7 +411,7 @@ test("an old guides link opens What works, and Studio explains sign-in without r
   await page.goto("/resources?type=guides&q=GEPA");
   await expect(page).toHaveURL(/\/what-works\?type=guides&q=GEPA$/);
   await expect(page.getByRole("link", { name: /GEPA guide/ })).toBeVisible();
-  await navigate(page, "Evaluations");
+  await navigate(page, "Rank AI");
   await evaluationsTab(page, "Create and manage");
   await expect(page.getByText("Sign in to create an evaluation", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/studio$/);
@@ -408,8 +427,9 @@ test("main discovery controls have no serious accessibility violations", async (
 for (const [path, heading] of [
   ["/", "Find the best AI for Buddhist work."],
   ["/report", "Report an AI mistake"],
+  ["/evaluations", "Browse evaluations"],
   ["/evaluations/help", "Get help with an evaluation"],
-  ["/tests", "Tests"],
+  ["/tests", "AI test papers"],
   ["/what-works", "What works"],
   ["/support", null],
 ] as const) {
@@ -443,7 +463,7 @@ test("language preferences persist across navigation and reload, but deep links 
   await openFilters(page);
   await page.getByLabel("Language of the material", { exact: true }).selectOption("bo");
   await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
-  await navigate(page, "Evaluations");
+  await navigate(page, "Rank AI");
   // Wait for the new page: Find AI's own "More filters" button must not be the one clicked.
   await expect(page.getByRole("heading", { level: 1, name: "Browse evaluations" })).toBeVisible();
   await openFilters(page);
@@ -493,13 +513,37 @@ test("same-model configurations retain distinct names, versions and usage", asyn
   expect(scan.violations).toEqual([]);
 });
 
+test("Rank AI says what an evaluation is, and sends people who choose an AI to Find AI", async ({ page, isMobile }) => {
+  test.skip(isMobile, "From 640 px the line shows in full; phones are tested above.");
+  await page.goto("/evaluations");
+  await expect(page.getByText(/^An evaluation tests AI tools on Buddhist work and ranks them by their results\. You can grade responses, create your own evaluation or get help with one\. AI builders can submit their answers\./)).toBeVisible();
+  // Builders submit their answers to a rule-based evaluation in Grade responses.
+  await expect(page.getByRole("link", { name: "submit their answers" })).toHaveAttribute("href", "/evaluate?method=script");
+  await expect(page.getByRole("link", { name: "get help with one" })).toHaveAttribute("href", "/evaluations/help");
+  await expect(page.getByRole("link", { name: "create your own evaluation" })).toHaveAttribute("href", "/studio?action=create");
+  // An evaluation opened from Find AI does not send people back there.
+  await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
+  await expect(page.getByRole("link", { name: "submit their answers" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "To choose an AI for your work, use Find AI." })).toHaveCount(0);
+  await page.goto("/evaluations?task=translation");
+  await expect(page.getByRole("link", { name: "submit their answers" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "To choose an AI for your work, use Find AI." })).toHaveCount(0);
+  await page.goto("/evaluations");
+  await page.getByRole("link", { name: "To choose an AI for your work, use Find AI." }).click();
+  await expect(page).toHaveURL(/\/find$/);
+  await page.addInitScript(() => window.localStorage.setItem("i18nextLng", "zh-Hans"));
+  await page.goto("/evaluations");
+  // Chinese needs no space between sentences.
+  await expect(page.getByText("评估在佛教工作上测试 AI 工具，并按结果为它们排名。你可以为回答评分、创建你自己的评估或获取帮助。AI 开发者可以提交他们的回答。要为你的工作选择 AI，请使用“寻找 AI”。", { exact: true })).toBeVisible();
+});
+
 test("the header marks the current page, and every page stays reachable from the menu or the footer", async ({ page, isMobile }) => {
   test.skip(isMobile, "The phone menu is tested above.");
   await page.goto("/evaluate");
   const menu = page.getByRole("navigation", { name: "Main menu", exact: true });
-  await expect(menu.getByRole("link")).toHaveText(["Home", "Find AI", "Evaluations", "Tests", "What works"]);
-  await expect(menu.getByRole("link", { name: "Evaluations" })).toHaveAttribute("aria-current", "page");
-  const tabs = page.getByRole("navigation", { name: "Evaluations", exact: true });
+  await expect(menu.getByRole("link")).toHaveText(["Home", "Find AI", "Rank AI", "AI test papers", "What works"]);
+  await expect(menu.getByRole("link", { name: "Rank AI" })).toHaveAttribute("aria-current", "page");
+  const tabs = page.getByRole("navigation", { name: "Rank AI", exact: true });
   await expect(tabs.getByRole("link")).toHaveText(["Browse evaluations", "Grade responses", "Create and manage", "Get help with an evaluation"]);
   await expect(tabs.getByRole("link", { name: "Grade responses" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
@@ -518,7 +562,7 @@ test("old addresses open their new pages", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Buddhist Translation/ })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/resources/test-sets");
   await expect(page).toHaveURL(/\/tests$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Tests" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "AI test papers" })).toBeVisible();
   await page.goto("/benchmarks?kind=exam-papers");
   await expect(page).toHaveURL(/\/tests\?kind=exam-papers$/);
   await expect(page.getByRole("heading", { level: 2, name: "Exam papers" })).toBeInViewport();
@@ -581,17 +625,34 @@ test("a project team gets a proposed plan and can continue in Studio", async ({ 
   expect(await fitsTheScreen(page)).toBe(true);
 });
 
-test("the header fits at 1280 px in Tibetan and Chinese", async ({ page, isMobile }) => {
+test("the header fits at 1280 px in every language", async ({ page, isMobile }) => {
   test.skip(isMobile, "Desktop header only.");
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const language of ["bo", "zh-Hans", "zh-Hant"]) {
+  for (const language of ["en", "bo", "zh-Hans", "zh-Hant"]) {
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.goto("/");
     const menu = page.getByRole("navigation", { name: /./ }).first();
     await expect(menu).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await page.evaluate(() => document.fonts.ready);
     expect(await fitsTheScreen(page)).toBe(true);
     const header = await page.locator("header").first().boundingBox();
     expect(header!.height).toBeLessThanOrEqual(65);
+    // Signed in, the account button shows the name (up to 192 px), wider than
+    // "Sign in": the row keeps room for it, and for a 17 px scrollbar on
+    // desktops that show one.
+    const { room, account } = await page.evaluate(() => {
+      const row = document.querySelector("header > div") as HTMLElement;
+      const style = getComputedStyle(row);
+      const used = [...row.children].reduce((sum, child) => sum + child.getBoundingClientRect().width, 0)
+        + parseFloat(style.columnGap) * (row.children.length - 1);
+      const signIn = row.querySelector("[data-account-slot]") as HTMLElement;
+      return {
+        room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - used,
+        account: signIn.getBoundingClientRect().width,
+      };
+    });
+    expect(room).toBeGreaterThanOrEqual(192 - account + 17);
   }
 });
 

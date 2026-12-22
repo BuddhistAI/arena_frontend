@@ -65,7 +65,7 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   reference: <ReferenceDocs />,
 };
 
-// How BuddhistAI Arena works: public, one page, one anchor per section.
+// How BuddhistAI works: public, one page, one anchor per section.
 const Docs = () => {
   const { t } = useTranslation();
   const { hash } = useLocation();
