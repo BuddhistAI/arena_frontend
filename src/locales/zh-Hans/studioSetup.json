@@ -1,6 +1,6 @@
 {
   "notReported": "未报告",
-  "backToStudio": "我的全部评估",
+  "backToStudio": "我的全部测试",
   "errors": {
     "generic": "出了点问题，请重试。"
   },
@@ -8,7 +8,7 @@
     "button": "登录",
     "contribute": "登录后即可贡献",
     "offerSupport": "登录后即可提供支持",
-    "createEvaluation": "登录后即可创建评估",
+    "createEvaluation": "登录后即可创建测试",
     "comparePersonal": "登录后即可比较你的 Claude",
     "shareWorkflow": "登录后即可分享工作流",
     "suggestResource": "登录后即可推荐资源",
@@ -58,15 +58,15 @@
     "view_passages_other": "查看 {{count, number}} 个段落"
   },
   "setup": {
-    "details": "评估详情",
-    "name": "评估名称",
+    "details": "测试详情",
+    "name": "测试名称",
     "namePlaceholder": "例如：中观论典翻译",
     "task": "任务",
     "newTask": "+ 新任务",
     "existingTask": "选择已有任务",
     "taskPlaceholder": "例如：对齐平行段落",
     "usingTask": "将使用已有任务“{{task}}”。",
-    "saveToReuse": "保存此评估后即可复用该任务。",
+    "saveToReuse": "保存此测试后即可复用该任务。",
     "chooseTask": "选择任务",
     "createTaskAbove": "请在上方新建任务",
     "inputLanguage": "输入语言",
@@ -77,8 +77,8 @@
     "descriptionPlaceholder": "你在测试什么？好的结果应该是什么样的？",
     "context": "传承或主题（可选）",
     "lockedHint": "发布后，任务、语言、方法和模型将被锁定。",
-    "method": "评估方法",
-    "methodsLabel": "评估方法",
+    "method": "评分方式",
+    "methodsLabel": "评分方式",
     "methods": {
       "human": {
         "label": "人工评分",
@@ -98,7 +98,7 @@
     "catalogueUnavailable": "模型目录不可用。请刷新重试。",
     "models": "要比较的模型",
     "modelsHint": "至少选择两个模型才能发布。",
-    "sharedSkillNote": "使用 AI 评判时，所有 AI 使用相同的指令或技能，在下方第 3 部分设置。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。",
+    "sharedSkillNote": "使用 AI 评分时，所有 AI 使用相同的指令或技能，在下方第 3 部分设置。若要给每个 AI 使用不同技能，请在第 2 步选择人工评分。",
     "instructions": "给 AI 的指令",
     "instructionsSource": "指令来源",
     "writeInstructions": "编写指令",
@@ -106,7 +106,7 @@
     "prompt": "提示词",
     "promptPlaceholder": "描述任务、期望的回答以及任何重要的约定。",
     "skillFolder": "GitHub 上的技能文件夹",
-    "skillFolderHint": "包含 SKILL.md 的文件夹。发布时会保存此评估所用技能的确切版本。",
+    "skillFolderHint": "包含 SKILL.md 的文件夹。发布时会保存此测试所用技能的确切版本。",
     "judgesHint": "从 OpenRouter 或你已关联的服务商中最多选择三个评审。参赛者不可选。",
     "criteriaPlaceholder": "例如：佛学术语的准确性、对原文的忠实度以及清晰度。请说明如何处理平局。",
     "scriptHint": "保存后，请附上测试输入和非公开的参考答案。之后提交将按此方法评分。",
@@ -116,21 +116,21 @@
       "voting": "投票权限",
       "participation": "参与权限",
       "openVoting": "开放投票：所有已登录用户",
-      "openParticipation": "开放参与：所有已登录用户",
-      "team": "仅限指定审阅者",
-      "public": "发布后，所有人都能看到此评估及其进度和结果。",
-      "teamHint": "保存后，可在“审阅者”中按用户名或邮箱添加人员。",
+      "openParticipation": "开放参与：所有已登录用户。任何人都可以下载输入内容，不需要账户。",
+      "team": "仅限指定评分员",
+      "public": "发布后，所有人都能看到此测试及其进度和结果。",
+      "teamHint": "保存后，可在“评分员”中按用户名或邮箱添加人员。",
       "aiHint": "只有你和管理员可以启动 AI 评分运行并批准推理支出。"
     },
-    "saved": "评估已保存。",
+    "saved": "测试已保存。",
     "saveChanges": "保存更改",
     "saveDraft": "保存草稿",
-    "confirmDiscard": "放弃未保存的评估更改？",
+    "confirmDiscard": "放弃未保存的测试更改？",
     "gepa": "用 GEPA 改进提示词或技能",
     "errors": {
       "inputsCleared": "由于此任务读取输入的方式不同，输入已被清除。请重新添加。",
       "noTask": "请选择任务或输入新任务名称。",
-      "noMethod": "请选择一种评估方法。",
+      "noMethod": "请选择一种评分方式。",
       "validating": "请等待文件校验完成。",
       "scoringInputs": "请选择评分方法和类别，并添加两个 JSONL 文件。",
       "references": "请为每个问题提供参考答案。",
@@ -140,7 +140,7 @@
     },
     "source": {
       "title": "这些题目来自哪里？",
-      "hint": "可选。投票者可以看到，AI 永远看不到。请用本评估的语言填写。",
+      "hint": "可选。投票者可以看到，AI 永远看不到。请用本测试的语言填写。",
       "voter_notesHint": "在题目上方展示给投票者。",
       "traditionPlaceholder": "例如：格鲁派",
       "monasteryPlaceholder": "例如：哲蚌寺",
@@ -164,7 +164,7 @@
         "curriculum": "学校与课程"
       }
     },
-    "graders": "谁来评判回答",
+    "graders": "谁为回答评分",
     "instructionsHint": "列表中的每个 AI 都使用相同的指令或相同的技能。",
     "instructionsHintSkills": "列表中的每个 AI 都会收到这些指令，有技能的还会使用自己的技能。",
     "add": {
@@ -204,7 +204,7 @@
       "title": "附参考答案",
       "description": "相同内容，外加已采纳的人工参考答案。"
     },
-    "referenceHint": "每个已采纳的问题都需要参考答案。参考答案只提供给评审，不提供给被测试的模型。"
+    "referenceHint": "每个已采纳的问题都需要参考答案。参考答案只提供给评审，不提供给被测试的模型。运行之后，可以阅读问题的人也可以阅读参考答案。"
   },
   "scorer": {
     "label": "评分方法",
@@ -314,7 +314,7 @@
     "characters_one": "{{count, number}} 个字符",
     "characters_other": "{{count, number}} 个字符",
     "rawText": "待分段的原文",
-    "intro": "添加分段前的文本。每个段落按原样保留，评估员对每个段落投票一次。",
+    "intro": "添加分段前的文本。每个段落按原样保留，评分员对每个段落投票一次。",
     "paste": "粘贴段落",
     "filesHint": "一个 TXT 或 Markdown 文件即一个段落。如需在一个文件中放入多个段落，请用一行 <code>---</code> 分隔。每段最多 {{max, number}} 个字符。",
     "otherFormats": "其他文件格式",
@@ -358,7 +358,7 @@
     "comparisons": "比较次数",
     "battles": "比较次数",
     "judgeCalls": "评审调用",
-    "reviewerHours": "审阅工时",
+    "reviewerHours": "评分工时",
     "cost": "预估费用",
     "unavailable": "不可用",
     "responsesAi_one": "{{count, number}} 个模型回答。每个回答只生成一次并重复使用。比较次数上限在启动运行时设置。",
@@ -373,9 +373,9 @@
     "overTime": "需要更多审阅时间。请减少参赛者或采用更小的比较方案。",
     "overBoth": "超出预算，且需要更多审阅时间。请减少参赛者或采用更小的比较方案。",
     "budget": "可用预算（美元）",
-    "reviewers": "审阅者",
-    "hours": "每位审阅者可用时长（小时）",
-    "perReviewer": "若平均分配，每位审阅者约 {{battles, number}} 场比较、{{hours}} 小时。",
+    "reviewers": "评分员",
+    "hours": "每位评分员可用时长（小时）",
+    "perReviewer": "若平均分配，每位评分员约 {{battles, number}} 场比较、{{hours}} 小时。",
     "tokensPerAnswer_one": "每个回答 {{count}} 个 token",
     "tokensPerAnswer_other": "每个回答 {{count}} 个 token",
     "minutesPerBattle_one": "每场比较 {{count}} 分钟",
@@ -399,7 +399,7 @@
   "benchmark": {
     "attachedTitle": "已附上评分基准测试",
     "scoredWith": "提交将使用 {{scorer}} 评分。",
-    "connected": "评分方法和参考数据已关联到此评估。",
+    "connected": "评分方法和参考数据已关联到此测试。",
     "submit": "提交模型或技能",
     "details": "基准测试详情",
     "missingFiles": "请选择类别，并附上输入文件和参考答案文件。",
@@ -421,7 +421,7 @@
   },
   "predictions": {
     "title": "生成预测并评分",
-    "intro": "每次运行使用一种直接 API 配置。只有文本输入会发送给服务商。参考答案保持非公开。生成费用（包括部分结果）由评估的资金来源支付。",
+    "intro": "每次运行使用一种直接 API 配置。只有文本输入会发送给服务商。参考答案保持非公开。生成费用（包括部分结果）由测试的资金来源支付。",
     "models": "模型",
     "skills": "技能",
     "entryName": "条目名称",
@@ -449,7 +449,7 @@
   },
   "aiRun": {
     "title": "运行 AI 评分",
-    "publishFirst": "请先发布评估，并至少采纳一个问题或示例，然后再启动运行。",
+    "publishFirst": "请先发布测试，并至少采纳一个问题或示例，然后再启动运行。",
     "addCasesFirst": "请先添加问题或示例。至少需要一个已采纳的问题或输入，才能估算或启动 AI 评分。",
     "addCases": "添加问题或示例",
     "judgesHint": "从 OpenRouter 或你已关联的服务商中最多选择三个独立模型。参赛模型不可选。",
@@ -458,7 +458,7 @@
     "answerSet": "兼容的回答集",
     "findingRuns": "正在查找兼容的运行…",
     "chooseAnswerSet": "选择已保存的回答集",
-    "previousEvaluation": "之前的评估",
+    "previousEvaluation": "之前的测试",
     "answers_one": "{{count}} 个回答",
     "answers_other": "{{count}} 个回答",
     "withReferences": "附参考答案",
@@ -466,15 +466,15 @@
     "noAnswerSets": "目前还没有问题、模型设置和指令都相同的完整回答集。所有请求的回答都保存后才能复用。",
     "coverAll": "覆盖每个问题和模型",
     "coverAllHint": "让每个模型对每个问题各生成一个回答，再使用一组均衡的比较。",
-    "coverAllHintCount_one": "让每个模型对每个问题各生成一个回答，再使用一组均衡的比较。此评估共有 {{count, number}} 个问题与模型的组合。",
-    "coverAllHintCount_other": "让每个模型对每个问题各生成一个回答，再使用一组均衡的比较。此评估共有 {{count, number}} 个问题与模型的组合。",
+    "coverAllHintCount_one": "让每个模型对每个问题各生成一个回答，再使用一组均衡的比较。此测试共有 {{count, number}} 个问题与模型的组合。",
+    "coverAllHintCount_other": "让每个模型对每个问题各生成一个回答，再使用一组均衡的比较。此测试共有 {{count, number}} 个问题与模型的组合。",
     "maxSpend": "最高支出（美元）",
     "maxSpendHint": "此上限涵盖新的模型回答和 AI 评审。平台允许每次运行最多 {{amount}}。",
     "maxComparisons": "最大比较次数",
     "reusedPairs": "复用的运行会保留原有的比较配对。",
     "minimumPairs_one": "至少 {{count, number}} 次比较才能涵盖每个问题和模型。",
     "minimumPairs_other": "至少 {{count, number}} 次比较才能涵盖每个问题和模型。",
-    "comparisonHint": "一次比较是由你的评审评估的一对模型回答。",
+    "comparisonHint": "一次比较是由你的评审评分的一对模型回答。",
     "preparing": "正在准备费用估算…",
     "retryEstimate": "重新估算",
     "estimateTitle": "本次运行的预估费用",
@@ -494,7 +494,7 @@
     "criteriaVersion": "标准版本",
     "judges": "AI 评审",
     "recorded": "已记录的比较",
-    "withheld": "详细比较仅对此评估的团队开放。其排名和运行总计是公开的。",
+    "withheld": "详细比较仅对此测试的团队开放。其排名和运行总计是公开的。",
     "comparison": "比较 {{number}}",
     "input": "输入",
     "response": "回答 {{side}}",
@@ -534,7 +534,7 @@
     "cancelRequested": "已请求取消。请查看运行状态了解结果。"
   },
   "testCases": {
-    "intro": "添加一个有难度的问题、段落或更正。评估负责人会审阅每条贡献，然后再将其纳入新的测试集版本。",
+    "intro": "添加一个有难度的问题、段落或更正。测试负责人会审阅每条贡献，然后再将其纳入新版本。",
     "download": "下载输入",
     "howToContribute": "贡献方式",
     "input": "输入或问题",
@@ -557,7 +557,7 @@
     "notePlaceholder": "说明难点、出处，或当前测试中的不足。",
     "submitted": "你的贡献已提交审阅。",
     "submit": "提交审阅",
-    "teamOnly": "仅此评估的团队成员可以贡献。",
+    "teamOnly": "仅此测试的团队成员可以贡献。",
     "toReview": "待审阅的贡献",
     "yours": "你的贡献",
     "emptyTitle": "暂无贡献",
@@ -577,15 +577,15 @@
     "versions": "测试集版本",
     "version": "版本 {{version}}",
     "noVersions": "采纳一条贡献即可创建第一个测试集版本。",
-    "nextTitle": "创建下一个评估版本",
-    "nextIntro": "在新的评估中使用已审阅的输入，并获得全新的结果。当前评估及其分数仍然可用。",
+    "nextTitle": "创建下一个测试版本",
+    "nextIntro": "在新的测试中使用已审阅的输入，并获得全新的结果。当前测试及其分数仍然可用。",
     "nextScript": "评分器和参考答案会带入新的基准测试。发布新草稿后，今后的提交将按更新后的输入评分。",
     "creatingVersion": "正在创建版本…",
     "createVersion": "创建下一个版本",
     "errors": {
       "noFile": "请选择 JSONL、CSV 或文本文件。",
       "noInput": "请添加你想测试的输入或问题。",
-      "noReference": "此评估要求每一项都有参考答案。",
+      "noReference": "此测试要求每一项都有参考答案。",
       "invalidJson": "参考答案不是有效的 JSON。请更正，或改选纯文本。",
       "fileTooLarge": "请使用不超过 2 MB 的文件。"
     },
@@ -621,7 +621,7 @@
     "failed": "名称未能保存，请重试。"
   },
   "steps": {
-    "label": "创建评估的步骤",
+    "label": "创建测试的步骤",
     "stepOf": "第 {{step}} 步，共 {{count}} 步",
     "basics": "测试内容",
     "judging": "评判方式",
@@ -764,7 +764,7 @@
     "thinking": "思考中…",
     "startOver": "重新开始",
     "suggestionReady": "这是我的推荐。",
-    "noEvidence": "还没有类似评测的结果，因此按模型家族、价格和发布日期选择。",
+    "noEvidence": "还没有类似测试的结果，因此按模型家族、价格和发布日期选择。",
     "contestants": "建议的 AI",
     "judges": "AI 评审",
     "apply": "加入我的列表",
@@ -790,14 +790,14 @@
       "languages": "任务和语言相同的"
     },
     "reasons": {
-      "similar_rank_one": "在 {{count}} 个{{where}}评测中排名第 {{rank}} · {{samples}} 票",
-      "similar_rank_other": "在 {{count}} 个{{where}}评测中排名第 {{rank}} · {{samples}} 票",
-      "language_rank_one": "在 {{count}} 个相同输入语言的评测中排名第 {{rank}} · {{samples}} 票",
-      "language_rank_other": "在 {{count}} 个相同输入语言的评测中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_one": "在 {{count}} 个{{where}}测试中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_other": "在 {{count}} 个{{where}}测试中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_one": "在 {{count}} 个相同输入语言的测试中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_other": "在 {{count}} 个相同输入语言的测试中排名第 {{rank}} · {{samples}} 票",
       "specialist": "专为{{language}}打造",
       "cheapest": "价格最低：作为比较的基线",
       "newcomer": "新模型（{{date}} 加入），结果尚少",
-      "no_evidence": "在类似评测中还没有结果",
+      "no_evidence": "在类似测试中还没有结果",
       "independent_judge": "来自与所比较模型都不同的模型家族"
     },
     "sourceHint": "请自行填写，灰色文字只是示例。你填写的内容会保存到第 4 步。",
@@ -813,7 +813,7 @@
       "every": "所有 AI 都使用",
       "another": "换一个技能",
       "changeBelow": "你可以在列表中更改任何 AI 的技能。",
-      "shared": "使用 AI 评判时，所有 AI 使用同一个技能。我已把“{{section}}”切换到“{{button}}”：请在那里粘贴技能的链接。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。"
+      "shared": "使用 AI 评分时，所有 AI 使用同一个技能。我已把“{{section}}”切换到“{{button}}”：请在那里粘贴技能的链接。若要给每个 AI 使用不同技能，请在第 2 步选择人工评分。"
     }
   }
 }

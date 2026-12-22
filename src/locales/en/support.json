@@ -1,5 +1,5 @@
 {
-  "title": "Support evaluations",
+  "title": "Support testing",
   "offerSupport": "Offer inference support",
   "closeForm": "Close form",
   "signInAction": "offer support",
@@ -15,16 +15,16 @@
     "once": "One-time",
     "focus": "What would you like to support?",
     "focusOptions": {
-      "general": "General evaluation fund",
-      "translation": "Translation evaluations",
-      "buddhistKnowledge": "Buddhist knowledge evaluations",
-      "ocr": "OCR and transcription evaluations",
-      "specific": "A specific evaluation or language"
+      "general": "General fund for tests",
+      "translation": "Translation tests",
+      "buddhistKnowledge": "Buddhist knowledge tests",
+      "ocr": "OCR and transcription tests",
+      "specific": "A specific test or language"
     },
     "contact": "Contact email",
     "contactHint": "Visible to platform administrators, not published.",
     "note": "Organization or additional details (optional)",
-    "notePlaceholder": "Your organization, preferred language, or an evaluation you would like to support",
+    "notePlaceholder": "Your organization, preferred language, or a test you would like to support",
     "submit": "Record contribution interest"
   },
   "budgetForm": {

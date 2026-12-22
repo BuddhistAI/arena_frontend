@@ -33,7 +33,7 @@ describe("Skills administration", () => {
     expect(shown).toHaveAttribute("aria-checked", "true");
     expect(shown).toHaveTextContent("All users");
     expect(screen.getByRole("switch", { name: "Who can use draft" })).toHaveTextContent("Admins only");
-    expect(screen.getByText("2 evaluations")).toBeVisible();
+    expect(screen.getByText("2 tests")).toBeVisible();
     expect(screen.getByText("Not used")).toBeVisible();
 
     await user.click(shown);

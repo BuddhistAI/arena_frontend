@@ -1,18 +1,29 @@
 import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 
-// Where each address belongs in the top menu and in the Rank AI tab row (once called Evaluations)
-// (design: docs/designs/2026-12-20-first-principles-navigation.md, Header),
+// Where each address belongs in the top menu and in the tab row of Test AIs (once called Evaluations)
+// (designs: docs/designs/2026-12-20-first-principles-navigation.md, Header, and
+// docs/designs/2026-12-22-three-steps.md, Menu),
 // and the old addresses that now open another page ("Old addresses").
 
-export type MenuItem = "home" | "find" | "evaluations" | "tests" | "whatWorks";
-export type EvaluationTab = "browse" | "grade" | "create" | "help";
+export type MenuItem = "find" | "evaluations" | "tests";
+/** The three steps of BuddhistAI: an exam paper, a test with it, the results. */
+export type StepNumber = 1 | 2 | 3;
 
-export const MENU: { id: MenuItem; path: string; label: string }[] = [
-  { id: "home", path: "/", label: "site.menu.home" },
-  { id: "find", path: "/find", label: "site.menu.find" },
-  { id: "evaluations", path: "/evaluations", label: "site.menu.evaluations" },
-  { id: "tests", path: "/tests", label: "site.menu.tests" },
-  { id: "whatWorks", path: "/what-works", label: "site.menu.whatWorks" },
+export const STEPS: { number: StepNumber; path: string; label: string }[] = [
+  { number: 1, path: "/tests", label: "site.menu.tests" },
+  { number: 2, path: "/evaluations", label: "site.menu.evaluations" },
+  { number: 3, path: "/find", label: "site.menu.find" },
+];
+
+export type EvaluationTab = "browse" | "grade" | "create" | "help";
+/** "submit" shows the row of tabs with none marked: builders send answers there, they do not grade. */
+export type EvaluationPlace = EvaluationTab | "submit";
+
+/** The logo is the way to Home. The hint is one line under the name in the phone menu. */
+export const MENU: { id: MenuItem; path: string; label: string; hint: string }[] = [
+  { id: "find", path: "/find", label: "site.menu.find", hint: "site.menuHint.find" },
+  { id: "evaluations", path: "/evaluations", label: "site.menu.evaluations", hint: "site.menuHint.evaluations" },
+  { id: "tests", path: "/tests", label: "site.menu.tests", hint: "site.menuHint.tests" },
 ];
 
 export const EVALUATION_TABS: { id: EvaluationTab; path: string; label: string }[] = [
@@ -22,7 +33,7 @@ export const EVALUATION_TABS: { id: EvaluationTab; path: string; label: string }
   { id: "help", path: "/evaluations/help", label: "site.tabs.help" },
 ];
 
-/** Studio pages that belong to the administrators, not to Rank AI. */
+/** Studio pages that belong to the administrators, not to Test AIs. */
 export const ADMIN_ACTIONS = ["users", "funding", "names", "inbox"];
 
 const studioAction = (search: string) => new URLSearchParams(search).get("action") ?? "";
@@ -30,10 +41,8 @@ const studioAction = (search: string) => new URLSearchParams(search).get("action
 /** The menu item to mark as the current page, if any. */
 export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/") return "home";
   if (path === "/find") return "find";
   if (path === "/tests") return "tests";
-  if (path === "/what-works") return "whatWorks";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "evaluations";
   if (
     path === "/evaluations" || path.startsWith("/evaluations/") ||
@@ -44,21 +53,22 @@ export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   return null;
 }
 
-/** The tab of the Rank AI row to mark, or null when the page has no row. */
-export function activeEvaluationTab(pathname: string, search = ""): EvaluationTab | null {
+/** The tab of the Test AIs row to mark, or null when the page has no row.
+ * The first page of Test AIs has none: its cards and links do the same work. */
+export function activeEvaluationTab(pathname: string, search = ""): EvaluationPlace | null {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/evaluations" || path === "/leaderboards") return "browse";
-  if (path === "/evaluate") return "grade";
+  if (path === "/evaluations" || path === "/leaderboards") return new URLSearchParams(search).get("evaluation") ? "browse" : null;
+  if (path === "/evaluate") return new URLSearchParams(search).get("method") === "script" ? "submit" : "grade";
   if (path === "/evaluations/help") return "help";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "create";
   return null;
 }
 
-/** Find AI's address parameters: an old link to `/` that carried them goes to /find. */
+/** The address parameters of Best AI for your work: an old link to `/` that carried them goes to /find. */
 const FIND_PARAMS = ["task", "q", "method", "input_language", "output_language", "from", "to", "tag", "tags", "page", "prefer"];
 /** The old grading page at /benchmarks read these; a link with one of them
  * goes to /evaluate. Other keys (the catalog's kind, q and lineage, or a
- * tracking key such as fbclid or utm_source) open AI test papers, the page that
+ * tracking key such as fbclid or utm_source) open Exam papers for AI, the page that
  * /benchmarks became (design: docs/designs/2026-12-21-tests-page.md). */
 const OLD_GRADING_PARAMS = [
   "evaluation", "method", "task", "input_language", "output_language", "from", "to",
@@ -110,6 +120,7 @@ export interface FooterLinkItem {
 
 /** About, Partners and the other pages of the footer (and of the phone menu). */
 export const FOOTER_LINKS: FooterLinkItem[] = [
+  { label: "site.menu.whatWorks", to: "/what-works" },
   { label: "site.footer.about", to: "/about" },
   { label: "site.footer.partners", to: "/partners" },
   { label: "site.footer.support", to: "/support" },

@@ -1,11 +1,11 @@
 # BuddhistAI
 
-> BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist work, especially Buddhist Knowledge and Buddhist Translation, alongside project tasks such as OCR, transcription and TOC extraction. Anyone can create an evaluation, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
+> BuddhistAI (https://buddhistai.org) finds the best AI models and skills for Buddhist work, especially Buddhist Knowledge and Buddhist Translation, alongside project tasks such as OCR, transcription and TOC extraction. Anyone can create a test, and the results appear in public rankings. This file is for AI assistants. The website is a JavaScript app, so read the Markdown files below instead of the web pages.
 
-When planning an evaluation, use the current Studio instructions. The proposed scoring update is for testing only. Do not offer it as an available setting.
+When planning a test, use the current Studio instructions. The proposed scoring update is for testing only. Do not offer it as an available setting.
 
 - [How scoring works](https://buddhistai.org/llms/scoring.md) covers the choice of evidence for each task, how to read results and the rationale for the proposed update.
-- [Choose a method and prepare data](https://buddhistai.org/llms/evaluation-guide.md) explains current Human grading, AI grading and Rule-based grading options, file formats and validation steps.
+- [Choose a type of grading and prepare data](https://buddhistai.org/llms/evaluation-guide.md) explains current Human grading, AI grading and Rule-based grading options, file formats and validation steps.
 
 The most common mistake: in Human grading and AI grading, the person does NOT upload the answers that are compared. Each item is one input (for example one Tibetan source text), with an optional human reference (for example its published translation). The participant models write the answers that are compared. Only AI judges see the reference.
 
@@ -19,15 +19,15 @@ The most common mistake: in Human grading and AI grading, the person does NOT up
 
 - [User Constitution](https://buddhistai.org/llms/product-constitution.md): solution-independent user reality (environment, personas and stakeholder roles, primary jobs, urges, existing solutions and journeys, pains, joys, user wishes, real constraints and evidence) and success measures (job success, less pain, more joy); estimates are not measured results. Aligned with WeBuddhist Method v2026.12.5; no prescribed ideal experience or solution concepts; existing tools only as evidence of user behavior; attributed wishes are evidence, not requirements; distinguish what people say, intend and do, and separate observed evidence from team assumptions and AI hypotheses with confidence. For fresh-start thinking read it and solution-independent evidence, withhold explicit feature requests, proposed solutions, product and stack, retain underlying wishes and observed behaviour, and challenge assumptions or explore unrecognized needs for validation. For improving existing solutions, also consult current analytics and the separate Solution Journal in the repository.
 
-- [Terminology](https://buddhistai.org/llms/terminology.md): tasks, evaluations, grading methods, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
+- [Terminology](https://buddhistai.org/llms/terminology.md): tasks, exam papers, tests, types of grading, comparisons and benchmarks. Benchmarks may be used with all three grading methods.
 
-- [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes (form at https://buddhistai.org/report), getting help to plan an evaluation (https://buddhistai.org/evaluations/help), qualified evaluators and planned weekly findings and videos
+- [Community contributions](https://buddhistai.org/llms/community.md): reporting AI mistakes (form at https://buddhistai.org/report), getting help to plan a test (https://buddhistai.org/evaluations/help), qualified graders and planned weekly findings and videos
 - [Overview](https://buddhistai.org/llms/overview.md): what the site offers and how to read results
-- [Contributing in Studio](https://buddhistai.org/llms/platform.md): creating, publishing and running an evaluation in Studio
-- [Rule-based evaluations](https://buddhistai.org/llms/challenges.md): script-scored benchmarks, their inputs and downloads
+- [Contributing in Studio](https://buddhistai.org/llms/platform.md): creating, publishing and running a test in Studio
+- [Rule-based tests](https://buddhistai.org/llms/challenges.md): script-scored benchmarks, their inputs and downloads
 - [Submitting](https://buddhistai.org/llms/submitting.md): the predictions file and submission types
 - [Scorers](https://buddhistai.org/llms/scorers.md): every scorer, what it measures, and how to run it locally
-- [Creating a rule-based evaluation](https://buddhistai.org/llms/creating-a-challenge.md): the administration form for script benchmarks
+- [Creating a rule-based test](https://buddhistai.org/llms/creating-a-challenge.md): the administration form for script benchmarks
 - [Human grading](https://buddhistai.org/llms/arena.md): Human grading comparisons and Elo ratings
 - [API](https://buddhistai.org/llms/api.md): HTTP API, OpenAPI schema, authentication and planned direct integration for external AI assistants
 

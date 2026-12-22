@@ -55,7 +55,7 @@ const visit = (search: string) => {
 };
 const search = () => screen.getByTestId("search").textContent;
 const path = () => screen.getByTestId("path").textContent;
-const NOTICE = { name: "You have an unfinished question in another evaluation" };
+const NOTICE = { name: "You have an unfinished question in another test" };
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
@@ -130,7 +130,7 @@ it("still resumes the challenge's own open battle", async () => {
 it("sends /arena on its own to Grade responses", async () => {
   visit("");
   await waitFor(() => expect(path()).toBe("/evaluate"));
-  expect(screen.queryByRole("heading", { name: "My evaluations" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "My tests" })).not.toBeInTheDocument();
 });
 
 it("sends an evaluation the user may not vote in to Grade responses", async () => {
@@ -141,7 +141,7 @@ it("sends an evaluation the user may not vote in to Grade responses", async () =
 it("closes the evaluation back to Grade responses", async () => {
   open = null;
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Close and go back to Grade responses" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Close and go back to Grade answers" }));
   await waitFor(() => expect(path()).toBe("/evaluate"));
 });
 

@@ -5,13 +5,13 @@
     "loadingPage": "Loading page…",
     "loadingDashboard": "Loading…",
     "notFoundTitle": "Page not found",
-    "notFoundHint": "This link may have moved. Find evaluations, rankings, and resources from the navigation."
+    "notFoundHint": "This link may have moved. Find tests, rankings, and resources from the navigation."
   },
   "callback": {
     "processing": "Signing you in…",
     "failed": "Sign-in could not be completed",
     "failedHint": "Please return to the app and try signing in again.",
-    "returnLink": "Return to Find AI"
+    "returnLink": "Return to Best AI for your work"
   },
   "challengeStatus": {
     "active": "Active",
@@ -20,18 +20,18 @@
     "unknown": "unknown"
   },
   "shared": {
-    "viewLeaderboard": "View leaderboard"
+    "viewLeaderboard": "View results"
   },
   "home": {
-    "loading": "Loading evaluations...",
-    "loadErrorTitle": "Evaluations could not be loaded",
-    "loadError": "Failed to load evaluations. Please try again later.",
+    "loading": "Loading tests...",
+    "loadErrorTitle": "Tests could not be loaded",
+    "loadError": "Failed to load tests. Please try again later.",
     "generalCategory": "General",
     "created": "Created {{date}}",
     "board": "Board",
     "soon": "Soon",
     "closed": "Closed",
-    "challengeRepo": "Evaluation repo"
+    "challengeRepo": "Test repo"
   },
   "profile": {
     "loading": "Loading profile...",
@@ -59,9 +59,9 @@
       "failed": "Your activity could not be loaded.",
       "retry": "Try again",
       "votes": "Votes cast",
-      "challengesVotedIn": "Evaluations you voted in",
+      "challengesVotedIn": "Tests you voted in",
       "questionsAccepted": "Your questions accepted",
-      "evaluationsCreated": "Evaluations you set up"
+      "evaluationsCreated": "Tests you set up"
     }
   },
   "settings": {
@@ -74,7 +74,7 @@
     "signOutHint": "Sign out of your account on this device."
   },
   "mySubmissions": {
-    "unknownChallenge": "Unknown evaluation",
+    "unknownChallenge": "Unknown test",
     "statusLabel": "Status:",
     "status": {
       "all": "All",
@@ -90,7 +90,7 @@
     "loading": "Loading your submissions...",
     "loadErrorTitle": "Your submissions could not be loaded",
     "loadError": "Failed to load your submissions. Please try again later.",
-    "challenge": "Evaluation",
+    "challenge": "Test",
     "submissionId": "Submission ID: {{id}}...",
     "emptyTitle": "No submissions found",
     "emptyAll": "You haven't made any submissions yet.",
@@ -101,13 +101,13 @@
     "back": "Back to leaderboards",
     "loadErrorTitle": "The leaderboard could not be loaded",
     "loadFailedShort": "Failed to load leaderboard data.",
-    "challengeNotFound": "Evaluation not found.",
-    "challengeFallback": "Evaluation",
-    "challengesOption": "Evaluations",
+    "challengeNotFound": "Test not found.",
+    "challengeFallback": "Test",
+    "challengesOption": "Tests",
     "closeShare": "Close share modal",
     "lastUpdated": "Last updated",
     "noMatches": "No submissions match.",
-    "beFirstToSubmit": "Be the first to submit results to this evaluation.",
+    "beFirstToSubmit": "Be the first to submit results to this test.",
     "columns": {
       "rank": "Rank",
       "type": "Type",
@@ -121,12 +121,12 @@
   },
   "submission": {
     "failed": "Submission failed.",
-    "loading": "Loading evaluation details...",
-    "back": "Back to evaluations",
-    "loadErrorTitle": "The evaluation could not be loaded",
-    "loadError": "Failed to load evaluation details. Please try again later.",
+    "loading": "Loading test details...",
+    "back": "Back to tests",
+    "loadErrorTitle": "The test could not be loaded",
+    "loadError": "Failed to load test details. Please try again later.",
     "notAvailableTitle": "Submissions not available",
-    "notActive": "This evaluation is currently {{status}}.",
+    "notActive": "This test is currently {{status}}.",
     "statusInSentence": {
       "upcoming": "upcoming",
       "completed": "completed"
@@ -141,6 +141,7 @@
     },
     "executionModel": "Execution model",
     "executionModelHint": "Choose the model that generated this predictions file. Scoring runs the benchmark script without calling the model.",
+    "ownModelHint": "If your model is in the list, choose it. If it is your own model and not in the list, leave this empty. Write its instructions, if it has any, in the description.",
     "retryModels": "Retry loading models",
     "selectFromCatalogue": "Select a model from the catalogue.",
     "fileSizeKb": "{{size}} KB"
@@ -155,7 +156,7 @@
     }
   },
   "editChallenge": {
-    "replaceNote": "<strong>Note:</strong> Uploading a new ground truth file will replace the existing one and may affect existing submissions and evaluations."
+    "replaceNote": "<strong>Note:</strong> Uploading a new ground truth file will replace the existing one and may affect existing submissions and scores."
   },
   "segmentLabel": "Segment {{number}}",
   "errors": {
@@ -168,8 +169,8 @@
     "dailyLimit": "Daily Submission limit reached",
     "invalidValue": "Invalid value",
     "invalidFields": "Some fields are missing or invalid.",
-    "challengeNotFound": "Evaluation not found",
-    "fetchChallenges": "Failed to fetch evaluations",
+    "challengeNotFound": "Test not found",
+    "fetchChallenges": "Failed to fetch tests",
     "fetchUserSubmissions": "Failed to fetch user submissions",
     "submitUnreachable": "Could not reach the server to submit",
     "submitStatus": "Failed to submit (status {{status}})",
@@ -177,15 +178,15 @@
     "createCategory": "Failed to create category",
     "scorersStatus": "Failed to load scorers (status {{status}})",
     "preferredModelsStatus": "Failed to load preferred models (status {{status}})",
-    "createChallengeUnreachable": "Could not reach the server to create the evaluation",
-    "createChallengeStatus": "Failed to create evaluation (status {{status}})",
+    "createChallengeUnreachable": "Could not reach the server to create the test",
+    "createChallengeStatus": "Failed to create test (status {{status}})",
     "fetchSubmissions": "Failed to fetch submissions",
     "fetchMySubmissions": "Failed to fetch my submissions",
     "fetchSubmissionsStatus": "Failed to fetch submissions (status {{status}})",
     "deleteSubmission": "Failed to delete submission",
     "resyncStatus": "Failed to resync submission (status {{status}})",
-    "updateChallenge": "Failed to update evaluation",
-    "deleteChallenge": "Failed to delete evaluation",
+    "updateChallenge": "Failed to update test",
+    "deleteChallenge": "Failed to delete test",
     "uploadUnreachable": "Could not reach the server. Your file has not been submitted.",
     "uploadStatus": "Upload failed (status {{status}}).",
     "uploadIssue": "{{field}}: {{message}}",

@@ -1,6 +1,6 @@
 {
   "title": "Scholarly background",
-  "intro": "Optional. It helps evaluation managers choose reviewers for questions in your field. Your votes stay anonymous.",
+  "intro": "Optional. It helps the person who manages a test choose graders for questions in your field. Your votes stay anonymous.",
   "loading": "Loading your background…",
   "loadFailed": "Your background could not be loaded.",
   "retry": "Try again",
@@ -83,7 +83,7 @@
     "hint": "Topics you feel able to judge."
   },
   "share": {
-    "label": "Show my background to the managers of evaluations I review",
+    "label": "Show my background to the managers of tests I review",
     "hint": "Otherwise only you can see it."
   },
   "save": "Save background",

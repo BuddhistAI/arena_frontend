@@ -1,5 +1,5 @@
 {
-  "title": "支持评估",
+  "title": "支持测试",
   "offerSupport": "提供推理支持",
   "closeForm": "关闭表单",
   "signInAction": "提供支持",
@@ -15,16 +15,16 @@
     "once": "一次性",
     "focus": "你想支持哪方面？",
     "focusOptions": {
-      "general": "通用评估基金",
-      "translation": "翻译评估",
-      "buddhistKnowledge": "佛学知识评估",
-      "ocr": "OCR 与转写评估",
-      "specific": "特定的评估或语言"
+      "general": "通用测试基金",
+      "translation": "翻译测试",
+      "buddhistKnowledge": "佛学知识测试",
+      "ocr": "OCR 与转写测试",
+      "specific": "特定的测试或语言"
     },
     "contact": "联系邮箱",
     "contactHint": "平台管理员可见，不会公开。",
     "note": "机构或其他详情（可选）",
-    "notePlaceholder": "你的机构、偏好的语言，或你想支持的评估",
+    "notePlaceholder": "你的机构、偏好的语言，或你想支持的测试",
     "submit": "记录贡献意向"
   },
   "budgetForm": {

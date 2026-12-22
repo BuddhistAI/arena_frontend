@@ -29,7 +29,7 @@ function useAccountItems() {
   const isAdmin = currentUser?.data?.role === "admin";
   const items: { to: string; label: string; count?: number; countLabel?: string }[] = [
     { to: "/profile", label: t("navigation.profile") },
-    // The same names as the Rank AI tabs.
+    // The same names as the Test AIs tabs.
     { to: "/studio", label: t("site.tabs.create") },
     { to: "/evaluate", label: t("site.tabs.grade"), count: toGrade.length,
       countLabel: t("site.account.assignmentCount", { count: toGrade.length }) },
@@ -214,7 +214,11 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
       <div ref={panel} role="dialog" aria-modal="true" aria-label={t("site.header.menu")}
         className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto overscroll-contain bg-white p-4 shadow-xl dark:bg-neutral-900">
         <div className="mb-3 flex items-center justify-between">
-          <span className="font-display text-lg font-bold">BuddhistAI</span>
+          <Link to="/" onClick={onClose} aria-label={t("ui.sidebar.home")} aria-current={pathname === "/" ? "page" : undefined}
+            className="flex min-h-11 items-center gap-2 rounded-lg pr-2 font-display text-lg font-bold">
+            <img src="/logo.png" alt="" width="400" height="400" className="size-8 object-contain dark:invert" />
+            BuddhistAI
+          </Link>
           <button type="button" onClick={onClose} aria-label={t("common.close")}
             className="flex size-11 items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800">
             <X size={20} aria-hidden="true" />
@@ -227,8 +231,9 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
             {MENU.map((item) => (
               <li key={item.id}>
                 <Link to={item.path} onClick={onClose} aria-current={active === item.id ? "page" : undefined}
-                  className={`${MENU_ITEM} text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
-                  {t(item.label)}
+                  className={`${MENU_ITEM} !block text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
+                  <span className="block font-semibold">{t(item.label)}</span>
+                  <span className="block text-sm font-normal text-neutral-600 dark:text-neutral-400">{t(item.hint)}</span>
                 </Link>
               </li>
             ))}

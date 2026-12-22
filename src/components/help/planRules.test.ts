@@ -6,7 +6,7 @@ const base = { task: "translation", has_answers: "yes", graders: "unsure", mater
 describe("proposed plan", () => {
   it("uses rule-based grading for scanned pages and recordings with correct text", () => {
     const plan = proposePlan({ ...base, task: "ocr" });
-    expect(plan).toMatchObject({ approach: "script", method: "script", canContinue: true, firstStepKey: "site.help.first.ownScript" });
+    expect(plan).toMatchObject({ approach: "script", method: "script", access: "team", canContinue: true, firstStepKey: "site.help.first.ownScript" });
     expect(plan.notes).not.toContain("site.help.note.ruleBased");
   });
 

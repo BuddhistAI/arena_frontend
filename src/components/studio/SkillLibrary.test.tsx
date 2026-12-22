@@ -73,7 +73,7 @@ it("names a first skill after its file, and lets the user change it", async () =
   await waitFor(() => expect(api.uploadPackage.mock.calls[0][0].get("name")).toBe("My skill"));
 });
 
-it("sends only the chosen source, and Enter saves the skill rather than the evaluation", async () => {
+it("sends only the chosen source, and Enter saves the skill rather than the test", async () => {
   const user = userEvent.setup();
   const submit = show([]);
   await user.click(await screen.findByRole("button", { name: "Add a skill" }));

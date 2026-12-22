@@ -586,7 +586,7 @@ export default function Studio() {
           <PageHeading
             title={t("studio.title")}
           />
-          <SignInNotice action={action === "personal" ? "compare your Claude" : "contribute"} />
+          <SignInNotice action={action === "personal" ? "compare your Claude" : action === "create" ? "create an evaluation" : "contribute"} />
         </>
       ) : action === "personal" ? (
         <>

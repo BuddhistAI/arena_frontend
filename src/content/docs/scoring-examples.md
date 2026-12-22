@@ -2,7 +2,7 @@
 
 ### Choose what to measure
 
-In [Studio](/studio?action=create), choose one method per evaluation. If you need two kinds of evidence, run separate evaluations on the same items where supported. Keep the results side by side.
+In [Studio](/studio?action=create), choose one method per test. If you need two kinds of evidence, run separate tests on the same items where supported. Keep the results side by side.
 
 | Your task | A good first measure | What to check next |
 |---|---|---|
@@ -21,16 +21,16 @@ For a new task, write down one success and one plausible failure. Use a [scorer]
 
 - **Human grading** compares two anonymous answers. Assigned reviewers reflect the people you chose. Open voting reflects the preferences of participating readers. Check who voted before treating a result as expert advice.
 - **AI grading** compares two answers in a randomized order against your criteria. A trusted reference helps when available. Inspect the reasons, especially where the judge relies on its own knowledge.
-- **Elo** summarizes which participants tended to win within that evaluation. Higher is better. A rating of 1,200 does not mean 20% more accurate than 1,000. Check the number of votes, the opponents and examples of losses. Human and AI rankings are separate.
+- **Elo** summarizes which participants tended to win within that test. Higher is better. A rating of 1,200 does not mean 20% more accurate than 1,000. Check the number of votes, the opponents and examples of losses. Human and AI rankings are separate.
 - **Rule-based grading** uses the named scorer and its settings. Read the unit and direction. One exception worth checking is `gemba_da`. It runs through a script but asks an AI model to grade a translation.
 
-**Example.** A monastic exam asks students to choose an answer and explain their reasoning. For the first evaluation, request only the letter. A model that gets 18 of 20 choices right scores 90% on that paper. For a separate test of reasoning, ask for explanations. Include the passage, question and relevant tradition in `input`. Human voters cannot see a private reference or `metadata`. Share this instruction directly with the teachers.
+**Example.** A monastic exam asks students to choose an answer and explain their reasoning. For the first test, request only the letter. A model that gets 18 of 20 choices right scores 90% on that paper. For a separate test of reasoning, ask for explanations. Include the passage, question and relevant tradition in `input`. Human voters cannot see a private reference or `metadata`. Share this instruction directly with the teachers.
 
 > Check the conclusion against the passage. Then check whether the reason follows from it. Accept another reading if the student can support it from the text. Prefer the clearer explanation only when both are sound.
 
 If one answer gives a good reason and the other invents a quotation, prefer the supported answer. Choose **Tie** for equally good answers and **Both are poor** if neither meets the requirement. Tell the organizer about ambiguous questions. If a question asks how many precepts there are, whose vows does it mean?
 
-That second evaluation ranks fresh answers. To check the reasoning behind the original choices, you would need to collect the choice and explanation together.
+That second test ranks fresh answers. To check the reasoning behind the original choices, you would need to collect the choice and explanation together.
 
 ### Proposed update for fast comparison and detailed review
 
@@ -70,4 +70,4 @@ Keep expert judgments, reader preferences, AI judgments and script results separ
 
 Check that the examples match your language, tradition, audience and material. Compare the same versions on the same items. If the lead depends on one text or a few votes, report **too close to call** and test more examples. A useful conclusion names the task and the remaining risk, for example *“Best for a first transcription of these recordings. Check personal names before publication.”*
 
-[Prepare an evaluation](/docs#evaluation-guide) · [Read the proposed scoring rules and research](https://github.com/BuddhistAI/arena_frontend/blob/main/docs/designs/2026-12-20-scoring-buddhist-tasks.md)
+[Prepare a test](/docs#evaluation-guide) · [Read the proposed scoring rules and research](https://github.com/BuddhistAI/arena_frontend/blob/main/docs/designs/2026-12-20-scoring-buddhist-tasks.md)

@@ -165,8 +165,11 @@ export default function Partners() {
           ))}
         </ol>
         <p className={muted}>{t("partners.join.note")}</p>
-        <div>
-          <SmartLink to={DISCUSSIONS_URL} className={buttons.primary}>
+        <div className="flex flex-wrap gap-3">
+          <SmartLink to="/evaluations/help" className={buttons.primary}>
+            {t("partners.join.private")}
+          </SmartLink>
+          <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>
             {t("partners.join.button")}
           </SmartLink>
         </div>

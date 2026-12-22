@@ -2,7 +2,7 @@
 
 The Ground Truth is private, but the Scorer is not. Label a few Inputs yourself, then score your predictions against them with the exact code the Leaderboard uses.
 
-**1. Install the version the Evaluation uses.** Take `scorer.package_version` from the Evaluation's `challenge.json`, for example `0.3.2`:
+**1. Install the version the test uses.** Take `scorer.package_version` from the test's `challenge.json`, for example `0.3.2`:
 
 ```bash
 pip install "buddhist-eval @ git+https://github.com/BuddhistAI/buddhist-eval@v0.3.2"
@@ -10,7 +10,7 @@ pip install "buddhist-eval @ git+https://github.com/BuddhistAI/buddhist-eval@v0.
 
 Pin the version: a newer release can fix a bug or change text preparation, which would make your local score differ from the Leaderboard's.
 
-**2. Score.** Inputs, References and Predictions are dictionaries keyed by Input id. Pass the Evaluation's `scorer.params`:
+**2. Score.** Inputs, References and Predictions are dictionaries keyed by Input id. Pass the test's `scorer.params`:
 
 ```python
 from buddhist_eval import get_scorer

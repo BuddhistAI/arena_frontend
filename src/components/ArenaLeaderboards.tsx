@@ -3,6 +3,7 @@ import { useArenaLeaderboard } from "../hooks/useArenaLeaderboard";
 import type { ArenaChallenge } from "../types/arenaChallenge";
 import { arenaChallengeSummary, languageName } from "../utils/arena";
 import ArenaStatusBadge from "./ArenaStatusBadge";
+import { WithModelLogo } from "./platform/ModelName";
 import { cardClass } from "./arenaClasses";
 
 const cellClass = "py-2 pr-4";
@@ -61,13 +62,13 @@ const ArenaLeaderboard = ({ arenaChallenge }: { arenaChallenge: ArenaChallenge }
               {entries.map((entry, index) => (
                 <tr key={entry.arena_model_id} className="text-neutral-800 dark:text-neutral-200">
                   <td className={`${cellClass} text-neutral-500`}>{index + 1}</td>
-                  <td className={cellClass}>{entry.display_name}
+                  <td className={cellClass}><WithModelLogo name={entry.display_name} modelId={entry.configuration?.model_id ?? ""} method="human">{entry.display_name}
                     {entry.configuration && <div className="text-xs">
                       {entry.configuration.model_id} · {entry.configuration.skill_name ?? t("ui.configuration.baseline")} {entry.configuration.package_hash?.slice(0,12)} · {entry.configuration.harness}
                       <br />{entry.configuration.avg_cost_usd != null && `$${entry.configuration.avg_cost_usd.toFixed(5)} · `}
                       {t("ui.configuration.averages", { latency: entry.configuration.avg_latency_ms?.toFixed() ?? "", tokens: entry.configuration.avg_tokens?.toFixed() ?? "" })}
                     </div>}
-                  </td>
+                  </WithModelLogo></td>
                   <td className={`${cellClass} text-right font-mono`}>
                     {Math.round(entry.rating)}
                   </td>

@@ -1,6 +1,6 @@
 import { tagLabel } from "../components/platform/termNames";
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -35,6 +35,7 @@ import { EvaluationDownload } from "../components/platform/EvaluationDownload";
 import { EvaluationResultStatus } from "../components/platform/EvaluationResultStatus";
 import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
+import { WithModelLogo } from "../components/platform/ModelName";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -57,7 +58,6 @@ import {
   responseCostNote,
   discoveryScopeFromParams,
   rememberLanguageChange,
-  sentenceGap,
   clearRememberedLanguages,
   taskChoices,
   taskLabel,
@@ -71,7 +71,9 @@ import type {
   PlatformLeaderboard,
 } from "../types/platform";
 import { scriptLang } from "../lib/script";
+import { GradingCards } from "../components/platform/GradingCards";
 import YourEvaluations from "../components/platform/YourEvaluations";
+import { NextStep, StepCount, StepLine } from "../components/Steps";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -352,41 +354,43 @@ function ResultsTable({
                     {row.rank}
                   </td>
                   <td className="max-w-sm px-4 py-5 align-top">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="break-words font-semibold">
-                        {row.name}
-                      </span>
-                      {quality &&
-                        (row.configuration_id ?? row.model_id) === (quality.configuration_id ?? quality.model_id) &&
-                        (quality.submission_id ?? null) ===
-                          row.submission_id && (
-                          <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
-                            {t("platform.ranking.topPerforming")}
-                          </span>
-                        )}
-                      {value &&
-                        (row.configuration_id ?? row.model_id) === (value.configuration_id ?? value.model_id) &&
-                        (value.submission_id ?? null) === row.submission_id && (
-                          <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[10px] font-medium text-saffron-700 dark:bg-saffron-950 dark:text-saffron-300">
-                            {t("platform.ranking.bestValue")}
-                          </span>
-                        )}
-                    </div>
-                    {row.harness && <div className="text-xs">{row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}</div>}
-                    {row.skill_name ? (
-                      <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                        {t("platform.ranking.withSkill", { skill: row.skill_name })}
-                      </p>
-                    ) : row.skill_download_available ? (
-                      <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                        {t("platform.ranking.importedSkill")}
-                      </p>
-                    ) : null}
-                    {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
-                      <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
-                        {row.model_id}
-                      </p>
-                    )}
+                    <WithModelLogo name={row.name} modelId={row.model_id} method={leaderboard.method}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-words font-semibold">
+                          {row.name}
+                        </span>
+                        {quality &&
+                          (row.configuration_id ?? row.model_id) === (quality.configuration_id ?? quality.model_id) &&
+                          (quality.submission_id ?? null) ===
+                            row.submission_id && (
+                            <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
+                              {t("platform.ranking.topPerforming")}
+                            </span>
+                          )}
+                        {value &&
+                          (row.configuration_id ?? row.model_id) === (value.configuration_id ?? value.model_id) &&
+                          (value.submission_id ?? null) === row.submission_id && (
+                            <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[10px] font-medium text-saffron-700 dark:bg-saffron-950 dark:text-saffron-300">
+                              {t("platform.ranking.bestValue")}
+                            </span>
+                          )}
+                      </div>
+                      {row.harness && <div className="text-xs">{row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}</div>}
+                      {row.skill_name ? (
+                        <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                          {t("platform.ranking.withSkill", { skill: row.skill_name })}
+                        </p>
+                      ) : row.skill_download_available ? (
+                        <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                          {t("platform.ranking.importedSkill")}
+                        </p>
+                      ) : null}
+                      {row.model_id !== row.name && !UUID_IDENTIFIER.test(row.model_id) && (
+                        <p className="mt-1 break-all font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
+                          {row.model_id}
+                        </p>
+                      )}
+                    </WithModelLogo>
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
                     {formatScore(row.score, leaderboard.metric_label)}
@@ -540,7 +544,18 @@ export default function PlatformLeaderboards() {
   // Nothing chosen in the address. A language remembered from an earlier
   // visit filters the public list, but does not hide the person's own work.
   // A shared link to one card counts as a choice; opening a card here does not.
-  const [openedWithCard] = useState(() => params.has("card"));
+  // A link to a card or a task opens on the list; the types of grading follow it.
+  // Read again when a link opens this page anew (the menu, for example); the
+  // page's own filters replace the address, and its page buttons say so
+  // (samePage), so neither moves what the person is reading.
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const arrival = { key: location.key, card: params.has("card") || Boolean(requestedId), task: params.has("task") };
+  const [opened, setOpened] = useState(arrival);
+  const pageButton = navigationType === "PUSH" && location.state?.samePage;
+  if (navigationType !== "REPLACE" && location.key !== opened.key && !pageButton) setOpened(arrival);
+  const openedWithCard = opened.card;
+  const openedWithChoice = opened.card || opened.task;
   const browsingAll = !requestedId && !openedWithCard && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
     (params.get("method") ?? "all") === "all";
   const rows = useMemo(() => {
@@ -604,26 +619,19 @@ export default function PlatformLeaderboards() {
 
   return (
     <PlatformPage>
+      {!requestedId && <><StepLine current={2} className="mb-2 max-sm:hidden" /><StepCount current={2} /></>}
+      {/* One open test keeps its own button; the first page starts a new one. */}
       <PageHeading
-        title={t("platform.leaderboards.title")}
-        description={t("site.tabs.purpose")}
-        more={
-          <>
-            <Trans i18nKey="site.tabs.purposeMore" components={{
-              create: <Link className={MORE_LINK} to="/studio?action=create" />,
-              help: <Link className={MORE_LINK} to="/evaluations/help" />,
-              submit: <Link className={MORE_LINK} to="/evaluate?method=script" />,
-            }} />
-            {/* Hidden when the address opens an evaluation or a task: people often come from Find AI. */}
-            {!requestedId && !task && (
-              <>
-                {sentenceGap(t("site.tabs.purposeMore"))}
-                <Link to="/find" className={MORE_LINK}>{t("site.tabs.chooseInFind")}</Link>
-              </>
-            )}
-          </>
-        }
-        action={
+        title={t("site.menu.evaluations")}
+        description={t(requestedId ? "site.tabs.purpose" : "site.testAIs.intro")}
+        more={requestedId ? (
+          <Trans i18nKey="site.tabs.purposeMore" components={{
+            create: <Link className={MORE_LINK} to="/studio?action=create" />,
+            help: <Link className={MORE_LINK} to="/evaluations/help" />,
+            submit: <Link className={MORE_LINK} to="/evaluate?method=script" />,
+          }} />
+        ) : undefined}
+        action={requestedId ? (
           <Link
             className={`${s.secondaryButton} max-sm:!px-2 max-[370px]:!text-xs`}
             to={
@@ -635,10 +643,22 @@ export default function PlatformLeaderboards() {
             <Users size={17} className="max-[370px]:hidden" aria-hidden="true" />
             {t("platform.shared.evaluateAIs")}
           </Link>
-        }
+        ) : (
+          <Link className={s.secondaryButton} to="/studio?action=create">
+            <Plus size={17} aria-hidden="true" />
+            {t("site.common.createEvaluation")}
+          </Link>
+        )}
       />
       {/* Your own work first, while nothing is chosen or filtered. */}
       {browsingAll && <YourEvaluations />}
+      {!requestedId && !openedWithChoice && <GradingCards className="mb-8" />}
+      {!requestedId && (
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="text-xl font-semibold">{t("platform.leaderboards.title")}</h2>
+          <Link to="/evaluations/help" className={`${s.textButton} !px-0`}>{t("site.tabs.help")}</Link>
+        </div>
+      )}
       <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
       <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
@@ -1012,6 +1032,12 @@ export default function PlatformLeaderboards() {
           </QueryState>
         )}
       </QueryState>
+      {!requestedId && openedWithChoice && <GradingCards className="mt-8" />}
+      {!requestedId && (
+        <NextStep current={2} title={t("site.steps.next", { number: 3, name: t("site.menu.find") })} text={t("site.steps.toResults")}>
+          <Link to="/find" className={s.primaryButton}>{t("site.steps.seeResults")}</Link>
+        </NextStep>
+      )}
     </PlatformPage>
   );
 }

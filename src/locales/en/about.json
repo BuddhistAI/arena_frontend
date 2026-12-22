@@ -1,11 +1,11 @@
 {
   "title": "About BuddhistAI",
   "eyebrow": "About BuddhistAI · An open initiative for all Buddhist traditions",
-  "heading": "Evaluate AI for Buddhist tasks. Make AIs more reliable for Buddhism.",
+  "heading": "Test AI for Buddhist work. Make AIs more reliable for Buddhism.",
   "intro": "Many Buddhists now use an AI assistant, such as ChatGPT, Claude or Gemini. Some use a free plan. Many translators and editors pay for one. We test AI assistants on real Buddhist tasks and show which one works best for each task. We also help Buddhist communities find where AI gets the Dharma wrong, and fix it.",
   "free": "BuddhistAI is free and open. AI assistants can be free or paid. You do not need to be an AI expert to take part.",
   "cta": {
-    "find": "Find AI",
+    "find": "Best AI for your work",
     "examiners": "For monasteries and scholars",
     "faq": "Questions"
   },
@@ -44,18 +44,18 @@
     },
     "exams": {
       "label": "Exams",
-      "title": "AI test papers",
+      "title": "Exam papers for AI",
       "body": "A fixed set of test questions, texts or recordings, used to compare AI. Monastic exam papers are a good starting point."
     },
     "examiners": {
       "label": "Examiners",
       "title": "An AI judge, public votes, or named scholars",
-      "body": "Every ranking says who judged it. Named scholars, with public profiles, will judge what needs real knowledge (planned)."
+      "body": "Every ranking says who graded it. Named scholars, with public profiles, will grade what needs real knowledge (planned)."
     },
     "recommendation": {
       "label": "Recommendation",
-      "title": "Browse evaluations",
-      "body": "For each evaluation, the Top performance assistant, with a date. Best value (the cheapest of the AI tools close to the top) when the costs are confirmed."
+      "title": "All tests",
+      "body": "For each test, the Top performance assistant, with a date. Best value (the cheapest of the AI tools close to the top) when the costs are confirmed."
     },
     "gaps": {
       "label": "Report to training schools",
@@ -67,11 +67,11 @@
     "eyebrow": "Mission 1",
     "title": "Find the right AI for your Buddhist task",
     "body": "People ask the same questions again and again: which AI is best to write Tibetan, to translate, to read scanned pages? Teachers often announce a difficult text a few days before a teaching, and a translation team must prepare many pages. Some translators do not yet trust AI with a prayer text. We answer these questions once, in public, with tests on real Buddhist material.",
-    "tableLabel": "Evaluations and their status",
+    "tableLabel": "Tests and their status",
     "col": {
-      "evaluation": "Evaluation",
+      "evaluation": "Test",
       "material": "Test material",
-      "judge": "Who judged",
+      "judge": "Who graded",
       "status": "Status"
     },
     "rows": {
@@ -100,13 +100,13 @@
         "status": "In progress"
       }
     },
-    "tableNote": "Status checked on 18 Dec 2026. Browse evaluations always shows the current results.",
+    "tableNote": "Status checked on 18 Dec 2026. All tests always shows the current results.",
     "traditions": "We start with Tibetan material. We welcome exam papers, texts and recordings from Theravāda, East Asian and all other traditions.",
     "tellUs": "Tell us you are interested",
     "readTitle": "How to read a ranking",
     "readBody": "Each ranking has a date. We add new models as they come out, about once a month. Public votes come from people we do not know, so treat them as a first view, not a final answer. Rankings by named examiners will carry more weight; their public profiles are planned. There is no single best AI for everything: an AI that is good at Thai speech may be weak at Pāli.",
-    "judgedTitle": "Who judged this ranking",
-    "judgedBody": "Each evaluation judged by examiners will list every examiner, with a public profile: name, title, institution, tradition, years of study and positions held, and the number of answers each one reviewed. You can see who stands behind a ranking, and how much evidence it rests on. Public votes are counted separately, without names."
+    "judgedTitle": "Who graded the answers",
+    "judgedBody": "Each test graded by examiners will list every examiner, with a public profile: name, title, institution, tradition, years of study and positions held, and the number of answers each one graded. You can see who stands behind a ranking, and how much evidence it rests on. Public votes are counted separately, without names."
   },
   "mission2": {
     "eyebrow": "Mission 2",
@@ -165,7 +165,7 @@
     "canDo": "What you can do",
     "canDoItems": {
       "papers": "Share exam papers and model answers, which become tests.",
-      "judge": "Judge AI answers in an evaluation assigned to you.",
+      "judge": "Grade AI answers in a test assigned to you.",
       "write": "Write short, sourced articles on what AI gets wrong.",
       "retest": "Test again to see if the answers improved."
     },
@@ -173,42 +173,42 @@
     "rulesItems": {
       "own": "Each tradition is judged by its own texts and teachers, never by another tradition's standard.",
       "noJudge": "We do not decide which tradition is correct.",
-      "private": "Reference answers are not published, with one exception: after an AI grading run that used them, the people who may read the evaluation can read them.",
+      "private": "Reference answers are not published, with one exception: after an AI grading run that used them, the people who may read the test can read them.",
       "permission": "We ask your permission before we use a paper, and you can withdraw it.",
-      "named": "Examiners are named. Your public profile will show your name, title, institution, tradition, years of study and positions held, and it will be listed on each evaluation you judge (planned). This is what gives weight to the rankings. We choose examiners based on these profiles.",
+      "named": "Examiners are named. Your public profile will show your name, title, institution, tradition, years of study and positions held, and it will be listed on each test you grade (planned). This is what gives weight to the rankings. We choose examiners based on these profiles.",
       "anonymous": "If you prefer not to be named, you can still help through public voting, which is anonymous.",
       "credit": "We name your institution only when it agrees."
     },
     "impact": "Your impact",
     "impactBody": "You find where AI misrepresents your tradition, you find better tools for your own work, and your scholars use their knowledge for the benefit of many people.",
     "partnersNote": "Institutions that provide exam papers or choose examiners are listed on the Partners page.",
-    "today": "Today: evaluations can be assigned to named reviewers in Studio. Public examiner profiles and a sign-up form are planned.",
+    "today": "Today: tests can be assigned to named graders in Studio. Public examiner profiles and a sign-up form are planned.",
     "become": "Become an examiner",
-    "howEvaluation": "How an evaluation works",
+    "howEvaluation": "How a test works",
     "contactNote": "Until the sign-up form is ready, \"Become an examiner\" opens our community discussions on GitHub. Write a short message there, and we will help you choose a first subject.",
     "whatYouDo": "What you do:",
     "yourImpact": "Your impact:",
     "communities": {
       "title": "Communities, translators, teachers, researchers",
-      "do": "find the best AI for your task, or create an evaluation on your own texts, recordings or questions.",
+      "do": "find the best AI for your task, or create a test on your own texts, recordings or questions.",
       "impact": "your time and money go to an AI that works for your language and tradition.",
-      "link": "Find AI"
+      "link": "Best AI for your work"
     },
     "voters": {
       "title": "Anyone who knows a Buddhist language or subject",
-      "do": "vote in public evaluations.",
+      "do": "vote in public tests.",
       "impact": "a first view of which answers are better, before scholars review them.",
       "link": "Take part in voting"
     },
     "builders": {
       "title": "AI builders and translation groups",
-      "do": "create an evaluation in Studio that compares your model or skill with other models, and share methods that work.",
+      "do": "create a test in Studio that compares your model or skill with other models, and share methods that work.",
       "impact": "a fair, dated score on the same test as everyone else.",
       "link": "Open Studio"
     },
     "supporters": {
       "title": "Supporters",
-      "do": "help pay for running evaluations. Each run costs money, because the models have to be run.",
+      "do": "help pay for running tests. Each run costs money, because the models have to be run.",
       "impact": "free, independent results for every Buddhist community.",
       "link": "Support this work"
     }
@@ -250,7 +250,7 @@
       },
       "own": {
         "q": "Can we test AI on our own texts?",
-        "a": "Yes. Create an evaluation with your own questions, passages, recordings or reference translations, and compare the answers of different AI."
+        "a": "Yes. Create a test with your own questions, passages, recordings or reference translations, and compare the answers of different AI."
       },
       "replace": {
         "q": "Will AI replace Buddhist teachers?",
@@ -262,11 +262,11 @@
     "eyebrow": "Ready today, and planned",
     "ready": "Ready today",
     "readyItems": {
-      "ranked": "Ranked evaluations: speech to text, Buddhist knowledge, text recognition",
-      "dated": "A dated leaderboard for each evaluation",
-      "studio": "Studio: create an evaluation on your own material, or test your own AI setup",
-      "judging": "Public voting, AI judges, and evaluations assigned to named reviewers",
-      "value": "Best value: shown when the costs of an evaluation are confirmed.",
+      "ranked": "Ranked tests: speech to text, Buddhist knowledge, text recognition",
+      "dated": "A dated leaderboard for each test",
+      "studio": "Studio: create a test on your own material, or try your own AI setup",
+      "judging": "Public voting, AI judges, and tests assigned to named graders",
+      "value": "Best value: shown when the costs of a test are confirmed.",
       "resources": "Resources: Buddhist AI projects, tools, data, test sets and exam papers",
       "languages": "Interface in English, Tibetan and Chinese"
     },
@@ -274,7 +274,7 @@
     "plannedItems": {
       "scholars": "Scholars judging the Buddhist knowledge test",
       "translation": "Translation rankings",
-      "challenges": "More public evaluations that anyone can join",
+      "challenges": "More public tests that anyone can join",
       "gaps": "Training communities to fill gaps, and measuring how fast answers change"
     }
   }

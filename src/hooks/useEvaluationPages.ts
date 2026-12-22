@@ -58,7 +58,7 @@ export function useEvaluationPages(
       if (next > 1) updated.set(param, String(next));
       else updated.delete(param);
       return updated;
-    });
+    }, { state: { samePage: true } });
     top.current?.scrollIntoView?.({ block: "start" });
   }
 

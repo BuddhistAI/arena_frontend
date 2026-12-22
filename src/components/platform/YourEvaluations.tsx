@@ -23,7 +23,7 @@ const changed = (evaluation: ManagedEvaluation) => Date.parse(evaluation.updated
 const LINK = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300";
 
 /**
- * "Your evaluations" at the top of Browse evaluations, for a signed-in
+ * "Your tests" at the top of Test AIs, for a signed-in
  * person: the evaluations they were invited to grade and have not finished,
  * and the ones they created, last changed first. Known limits: an
  * administrator gets nothing to grade (they may grade every evaluation),
@@ -49,60 +49,54 @@ export default function YourEvaluations() {
   if (!toGrade.length && !mine.length) return null;
 
   return (
-    <>
-      <section aria-labelledby="your-evaluations" className="mb-8 space-y-5">
-        <h2 id="your-evaluations" className="text-xl font-semibold text-neutral-900 dark:text-neutral-50">
-          {t("site.yours.title")}
-        </h2>
-        {toGrade.length > 0 && (
-          <div>
-            <h3 id="yours-to-grade" className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
-              {t("site.yours.toGrade")}
-            </h3>
-            {/* On a phone only 2 cards, so "Created by you" stays near the top. */}
-            <div className="max-sm:[&_li:nth-child(n+3)]:hidden">
-              <AssignmentCards assignments={toGrade.slice(0, SHOW_TO_GRADE)} level={4} />
-            </div>
-            {toGrade.length > SHOW_ON_PHONE && (
-              <Link to="/evaluate" className={`${LINK} mt-1 ${toGrade.length > SHOW_TO_GRADE ? "" : "sm:hidden"}`}>
-                {t("site.yours.seeAllGrade")}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            )}
+    <section aria-labelledby="your-evaluations" className="mb-8 space-y-5">
+      <h2 id="your-evaluations" className="text-xl font-semibold text-neutral-900 dark:text-neutral-50">
+        {t("site.yours.title")}
+      </h2>
+      {toGrade.length > 0 && (
+        <div>
+          <h3 id="yours-to-grade" className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
+            {t("site.yours.toGrade")}
+          </h3>
+          {/* On a phone only 2 cards, so "Created by you" stays near the top. */}
+          <div className="max-sm:[&_li:nth-child(n+3)]:hidden">
+            <AssignmentCards assignments={toGrade.slice(0, SHOW_TO_GRADE)} level={4} />
           </div>
-        )}
-        {mine.length > 0 && (
-          <div>
-            <h3 id="yours-created" className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
-              {t("site.yours.created")}
-            </h3>
-            <ul className="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-900">
-              {mine.slice(0, SHOW_CREATED).map((evaluation) => (
-                <li key={evaluation.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-                  <Link to={evaluationLink("/studio", evaluation.id)} lang={scriptLang(evaluation.name)}
-                    className="flex min-h-11 min-w-0 items-center break-words font-medium text-primary-700 hover:underline dark:text-primary-300">
-                    {evaluation.name}
-                    {(evaluation.revision || 1) > 1 ? ` · v${evaluation.revision}` : ""}
-                  </Link>
-                  {STATUS_TONE[evaluation.status] && (
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONE[evaluation.status]}`}>
-                      {t(`studio.status.${evaluation.status}`)}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Link to="/studio" className={`${LINK} mt-1`}>
-              {t("site.yours.seeAllCreate")}
+          {toGrade.length > SHOW_ON_PHONE && (
+            <Link to="/evaluate" className={`${LINK} mt-1 ${toGrade.length > SHOW_TO_GRADE ? "" : "sm:hidden"}`}>
+              {t("site.yours.seeAllGrade")}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          </div>
-        )}
-      </section>
-      {/* Where the public list starts: a line and its name (its own headings follow). */}
-      <p className="mb-4 border-t border-neutral-300 pt-4 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
-        {t("platform.shared.allEvaluations")}
-      </p>
-    </>
+          )}
+        </div>
+      )}
+      {mine.length > 0 && (
+        <div>
+          <h3 id="yours-created" className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-300">
+            {t("site.yours.created")}
+          </h3>
+          <ul className="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-900">
+            {mine.slice(0, SHOW_CREATED).map((evaluation) => (
+              <li key={evaluation.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+                <Link to={evaluationLink("/studio", evaluation.id)} lang={scriptLang(evaluation.name)}
+                  className="flex min-h-11 min-w-0 items-center break-words font-medium text-primary-700 hover:underline dark:text-primary-300">
+                  {evaluation.name}
+                  {(evaluation.revision || 1) > 1 ? ` · v${evaluation.revision}` : ""}
+                </Link>
+                {STATUS_TONE[evaluation.status] && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONE[evaluation.status]}`}>
+                    {t(`studio.status.${evaluation.status}`)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Link to="/studio" className={`${LINK} mt-1`}>
+            {t("site.yours.seeAllCreate")}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+    </section>
   );
 }

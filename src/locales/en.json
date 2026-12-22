@@ -33,11 +33,11 @@
     "logout": "Sign out",
     "documentation": "Documentation",
     "docs": "Docs",
-    "arenaChallenges": "Evaluations"
+    "arenaChallenges": "Tests"
   },
   "leaderboards": {
     "title": "Leaderboards",
-    "subtitle": "Track the performance of models across all arena and evaluations",
+    "subtitle": "Track the performance of AIs across all tests",
     "arena": "Arena",
     "loadingLeaderboards": "Loading leaderboards...",
     "errorLoadingLeaderboards": "Leaderboards could not be loaded",
@@ -49,7 +49,7 @@
     "actions": "Actions",
     "viewAll": "View all",
     "noLeaderboardsAvailable": "No leaderboards available",
-    "checkBackLater": "Check back later when evaluations have submissions.",
+    "checkBackLater": "Check back later when tests have submissions.",
     "tableView": "Table view",
     "chartView": "Chart view",
     "deleteSubmission": "Delete submission",
@@ -57,12 +57,12 @@
     "submissionDeleted": "Submission deleted.",
     "submissionDeletedDesc": "The submission has been removed from the leaderboard.",
     "failedToDelete": "Failed to delete submission. Please try again.",
-    "noArenaChallenges": "No Evaluations yet."
+    "noArenaChallenges": "No tests yet."
   },
   "challenges": {
-    "title": "Rule-based evaluations",
-    "subtitle": "Discover and participate in evaluations. Submit model results and compare performance.",
-    "noChallenges": "No evaluations available at the moment.",
+    "title": "Rule-based tests",
+    "subtitle": "Discover and participate in tests. Submit model results and compare performance.",
+    "noChallenges": "No tests available at the moment.",
     "downloadDataset": "Download dataset",
     "downloadDatasetTitle": "Everything you need to run inference and submit: the Inputs, a sample submission, a README and any images or audio (zip)",
     "startDate": "Start date",
@@ -108,7 +108,7 @@
     "saveUsername": "Save",
     "savingUsername": "Saving...",
     "usernameSaved": "Username saved.",
-    "usernameHint": "Your submissions are published under this name on the leaderboard and in public evaluation repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with.",
+    "usernameHint": "Your submissions are published under this name on the leaderboard and in public test repos. Use 3 to 30 lowercase letters, digits, - or _. Submissions already published to a repo keep the name they were published with.",
     "webSearch": "Web search",
     "webSearchHint": "When you compare models, both may search the web before they answer. Turn this off to compare what the models know on their own.",
     "webSearchSaved": "Saved."
@@ -178,7 +178,7 @@
     "signOut": "Sign out",
     "pechaTools": "AI Tools",
     "find": "Find the best AI",
-    "evaluate": "Evaluate AIs",
+    "evaluate": "Test AIs",
     "leaderboards": "Leaderboards",
     "studio": "Studio",
     "resources": "Resources",
@@ -264,21 +264,21 @@
     "license": "License",
     "licenseHint": "How others may reuse your work.",
     "predictionsFile": "Predictions file (JSONL)",
-    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like the template Predictions File in the Evaluation Repo.",
+    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like the template Predictions File in the Test Repo.",
     "dropFile": "Drop your JSONL file here, or click to browse",
     "submit": "Submit",
     "submitting": "Submitting...",
     "loginToSubmit": "Sign in to submit",
-    "loginPrompt": "Sign in to submit to this evaluation.",
-    "publishedAs": "Published as @{{username}} on the Leaderboard and in the public Evaluation Repo.",
+    "loginPrompt": "Sign in to submit to this test.",
+    "publishedAs": "Published as @{{username}} on the Leaderboard and in the public Test Repo.",
     "changeUsername": "Change username",
     "loginConfirm": "You need to sign in to submit. Sign in now?",
     "accepted": "Submission accepted",
     "acceptedDesc": "It is being scored; its status updates below.",
     "line": "line {{line}}",
     "inputId": "id \"{{id}}\"",
-    "yourSubmissions": "Your submissions to this evaluation",
-    "noneYet": "You have not submitted to this Evaluation yet.",
+    "yourSubmissions": "Your submissions to this test",
+    "noneYet": "You have not submitted to this test yet.",
     "status": {
       "pending": "Pending",
       "processing": "Scoring",
@@ -287,7 +287,7 @@
     },
     "headlineMetric": "Headline metric",
     "scoringFailed": "Scoring failed",
-    "repoFolder": "View in the evaluation repo",
+    "repoFolder": "View in the test repo",
     "sync": {
       "pending": "Publishing",
       "synced": "Published",
@@ -300,10 +300,10 @@
     "resyncFailed": "Resync failed",
     "delete": "Delete",
     "deleting": "Deleting...",
-    "deleteConfirm": "Delete \"{{name}}\"? It is removed from the leaderboard and the Evaluation Repo and cannot be restored. Submissions cannot be edited: to correct one, delete it and submit again. It still counts toward today's limit of 10 Submissions.",
+    "deleteConfirm": "Delete \"{{name}}\"? It is removed from the leaderboard and the Test Repo and cannot be restored. Submissions cannot be edited: to correct one, delete it and submit again. It still counts toward today's limit of 10 Submissions.",
     "deleted": "Submission deleted",
     "deleteFailed": "Could not delete the Submission",
-    "limitReached": "You have reached today's limit of 10 Submissions to this Evaluation.",
+    "limitReached": "You have reached today's limit of 10 submissions to this test.",
     "limitResetsAt": "You can submit again from {{local}} your time ({{utc}} UTC)."
   },
   "submissionDetail": {
@@ -321,12 +321,12 @@
     "headlineMetric": "Headline metric",
     "details": "Details",
     "modelLink": "Model link",
-    "repoFolder": "Evaluation repo",
+    "repoFolder": "Test repo",
     "prompt": "Prompt",
     "copy": "Copy",
     "copied": "Copied",
     "copyFailed": "Could not copy the prompt",
-    "syncFailed": "Publishing to the Evaluation Repo failed.",
+    "syncFailed": "Publishing to the Test Repo failed.",
     "resyncQueued": "Resync queued"
   },
   "arenaLeaderboard": {
@@ -348,8 +348,8 @@
     "emptyTitle": "Which model translates better?",
     "emptyTitle_question_answer": "Which model answers better?",
     "emptyTitle_segmentation": "Which model segments better?",
-    "loadingArenaChallenges": "Loading Evaluations…",
-    "arenaChallenge": "Evaluation",
+    "loadingArenaChallenges": "Loading tests…",
+    "arenaChallenge": "Test",
     "questionAnswer": "Buddhist Knowledge",
     "questionAnswer_segmentation": "Segmentation",
     "inputText": "Text to translate",
@@ -412,11 +412,11 @@
     },
     "assignedToYou": "Assigned to you",
     "openToEveryone": "Open to everyone",
-    "presetHint": "The questions come with this evaluation. Press Next question for the next one.",
+    "presetHint": "The questions come with this test. Press Next question for the next one.",
     "nextQuestion": "Next question",
     "questionNumber": "Question {{number}}",
     "cards": {
-      "title": "My evaluations",
+      "title": "My tests",
       "subtitle": "Pick a subject and compare two anonymous answers, one blind comparison at a time.",
       "questions_one": "{{count}} question",
       "questions_other": "{{count}} questions",
@@ -424,7 +424,7 @@
       "all": "All arenas"
     },
     "elsewhere": {
-      "title": "You have an unfinished question in another evaluation",
+      "title": "You have an unfinished question in another test",
       "body": "It is in “{{name}}”. Vote on it or skip it before you start one here.",
       "bodyUnnamed": "Vote on it or skip it before you start one here.",
       "go": "Go to that question",
@@ -436,7 +436,7 @@
     "note": {
       "add": "Add note",
       "edit": "Edit note",
-      "title": "Evaluation note",
+      "title": "Test note",
       "question": "What stood out in these responses?",
       "placeholder": "Add a reason, correction, or text reference…",
       "hint": "Your note will be included with this vote.",
@@ -482,7 +482,7 @@
       "noVisibleAnswerHint": "The model completed the request without producing visible text. You can still vote on this response.",
       "expand": "Expand {{label}}",
       "close": "Close",
-      "closeArena": "Close and go back to Grade responses",
+      "closeArena": "Close and go back to Grade answers",
       "givenInEnglish": "Given to the models in English",
       "language": "Show the answers in",
       "tibetan": "Tibetan",
@@ -498,7 +498,7 @@
     },
     "assignments": {
       "title": "Your assignments",
-      "subtitle": "Evaluations you were invited to grade.",
+      "subtitle": "Tests you were invited to grade.",
       "start": "Start",
       "startIn": "Start grading {{name}}",
       "continue": "Continue",
@@ -513,11 +513,11 @@
     "startNext": "Go to the next question",
     "errors": {
       "signIn": "Sign in to vote.",
-      "closed": "This evaluation is closed. It takes no new votes.",
-      "notEvaluator": "Only evaluators the admin has added can vote here. Ask the admin to add you.",
-      "notEnoughModels": "This evaluation is not ready yet: it needs at least two AIs. Please tell the admin.",
+      "closed": "This test is closed. It takes no new votes.",
+      "notEvaluator": "Only graders the admin has added can vote here. Ask the admin to add you.",
+      "notEnoughModels": "This test is not ready yet: it needs at least two AIs. Please tell the admin.",
       "translating": "The questions are still being prepared. Try again in a minute.",
-      "noLongerAllowed": "You can no longer vote in this evaluation.",
+      "noLongerAllowed": "You can no longer vote in this test.",
       "notYours": "Only the person who started this comparison can vote on it or skip it.",
       "cannotVote": "This comparison can't take a vote: it isn't ready yet, or you already voted. Reload the page.",
       "cannotSkip": "This comparison can't be skipped: it was already voted on, skipped or failed. Reload the page."
@@ -560,7 +560,7 @@
       "skill": "Import a skill from GitHub"
     },
     "startingModels": "Starting participants",
-    "startingModelsHint": "Pick at least {{count}} from the list. They become this Evaluation's model pool, so Comparisons can start at once; you can add or remove participants later.",
+    "startingModelsHint": "Pick at least {{count}} from the list. They become this test's model pool, so comparisons can start at once; you can add or remove participants later.",
     "startingModelsChosen": "Chosen starting models",
     "selectModel": "Select",
     "selectedModel": "Selected",
@@ -587,11 +587,11 @@
     "sections": {
       "questions": {
         "title": "Questions",
-        "intro": "Upload the preset questions that new Comparisons in this Evaluation are given. Paste them or load a .txt or .jsonl file; each one is translated to English for the models."
+        "intro": "Upload the preset questions for new comparisons in this test. Paste them or load a .txt or .jsonl file. Each one is translated to English for the models."
       },
       "evaluators": {
-        "title": "assigned graders",
-        "intro": "Choose who can start Comparisons in this Evaluation, and assign assigned graders by username or email."
+        "title": "Graders",
+        "intro": "Choose who can start comparisons in this test, and add graders by username or email."
       }
     }
   },
@@ -615,16 +615,16 @@
     "split_paragraphs": "Questions separated by a blank line"
   },
   "arenaEvaluators": {
-    "title": "assigned graders",
-    "show": "assigned graders",
-    "hide": "Hide assigned graders",
+    "title": "Graders",
+    "show": "Graders",
+    "hide": "Hide graders",
     "access": {
       "open": "Open to everyone",
-      "evaluators": "Evaluators only"
+      "evaluators": "Graders only"
     },
     "createHint": {
       "open": "Any signed-in user can start Comparisons, as before.",
-      "evaluators": "Only the assigned graders you add after creating it, and admins, can start Comparisons. Everyone can still see its evaluation leaderboard."
+      "evaluators": "Only the graders you add after creating it, and admins, can start comparisons. Everyone can still see the leaderboard of the test."
     }
   }
 }

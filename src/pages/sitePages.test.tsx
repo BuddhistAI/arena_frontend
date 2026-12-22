@@ -41,14 +41,23 @@ beforeEach(() => {
 });
 
 describe("Home", () => {
-  it("opens with two doors: find AI, and improve AI for everyone", async () => {
+  it("opens with two ways in: the best AI, and testing AIs", async () => {
     page(<Landing />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Find the best AI for Buddhist work.");
-    expect(screen.getByRole("link", { name: /^Explore AI for Buddhist work/ })).toHaveAttribute("href", "/find");
-    expect(screen.getByRole("link", { name: "Take part in an evaluation" })).toHaveAttribute("href", "/evaluate");
+    expect(screen.getByRole("link", { name: "Find the best AI" })).toHaveAttribute("href", "/find");
+    expect(screen.getAllByRole("link", { name: "Help test AIs" })[0]).toHaveAttribute("href", "/evaluations");
     expect(screen.getByRole("link", { name: "Support the mission" })).toHaveAttribute("href", "#support");
     // The logo beside the headline is decoration: screen readers skip it.
     expect(screen.getByTestId("home-logo")).toHaveAttribute("alt", "");
+  });
+
+  it("shows the three steps in order, each with its page, and how many tests have results", async () => {
+    page(<Landing />);
+    const how = within(screen.getByRole("region", { name: "How it works: three steps" }));
+    expect(how.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
+      .toEqual(["1Exam papers for AI", "2Test AIs", "3Best AI for your work"]);
+    expect(how.getAllByRole("link").map((step) => step.getAttribute("href"))).toEqual(["/tests", "/evaluations", "/find"]);
+    expect(await how.findByText("1 test has results today.")).toBeInTheDocument();
   });
 
   it("offers the three kinds of Buddhist work, and says when one has no result yet", async () => {
@@ -116,7 +125,7 @@ describe("Report an AI mistake", () => {
   });
 });
 
-describe("Get help with an evaluation", () => {
+describe("Get help with a test", () => {
   it("proposes a plan by fixed rules and opens Studio with it", async () => {
     const user = userEvent.setup();
     page(<EvaluationHelp />, "/evaluations/help");
@@ -129,9 +138,9 @@ describe("Get help with an evaluation", () => {
     expect(await screen.findByRole("heading", { name: "Grading: AI grading, with your correct answers as the reference" })).toBeVisible();
     // Who can read the material is folded away, one click from the plan.
     const read = screen.getByText("Who can read your material");
-    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")")).not.toBeVisible();
+    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned graders only\")")).not.toBeVisible();
     await user.click(read);
-    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")")).toBeVisible();
+    expect(screen.getByText("AI grading, as the plan sets it (Studio: \"Assigned graders only\")")).toBeVisible();
     const studio = new URL(screen.getByRole("link", { name: /^Continue in Studio/ }).getAttribute("href")!, "https://example.org");
     expect(Object.fromEntries(studio.searchParams)).toMatchObject({ action: "create", task: "translation", method: "ai", access: "team", reference_mode: "reference" });
   });
@@ -140,11 +149,17 @@ describe("Get help with an evaluation", () => {
     const user = userEvent.setup();
     page(<EvaluationHelp />, "/evaluations/help");
     await user.type(await screen.findByLabelText("What do you want to find out?"), "A goal");
+    // No task is chosen for the person, and work that no task names has its own choice.
+    expect(screen.getByLabelText("Task")).toHaveValue("");
+    expect(screen.getByLabelText("Task")).toBeRequired();
+    await user.selectOptions(screen.getByLabelText("Task"), "My work is not in this list");
     await user.click(screen.getByRole("radio", { name: "My own material" }));
     await user.click(screen.getByRole("radio", { name: "No" }));
     await user.click(screen.getByRole("radio", { name: "I have qualified people" }));
     await user.click(screen.getByRole("button", { name: "See the proposed plan" }));
-    await user.click(await screen.findByRole("button", { name: /Ask the BuddhistAI team to help/ }));
+    const studio = new URL(screen.getByRole("link", { name: /^Continue in Studio/ }).getAttribute("href")!, "https://example.org");
+    expect(studio.searchParams.has("task")).toBe(false);
+    await user.click(await screen.findByRole("button", { name: /Sign in to ask the team/ }));
     expect(auth.login).toHaveBeenCalled();
     await waitFor(() => expect(window.sessionStorage.getItem("buddhistai.help-answers.v1")).toContain("A goal"));
   });

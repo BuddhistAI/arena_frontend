@@ -1,5 +1,5 @@
 {
-  "title": "支援評估",
+  "title": "支援測試",
   "offerSupport": "提供推論支援",
   "closeForm": "關閉表單",
   "signInAction": "提供支援",
@@ -15,16 +15,16 @@
     "once": "一次性",
     "focus": "你想支援哪方面？",
     "focusOptions": {
-      "general": "一般評估基金",
-      "translation": "翻譯評估",
-      "buddhistKnowledge": "佛學知識評估",
-      "ocr": "OCR 與轉寫評估",
-      "specific": "特定的評估或語言"
+      "general": "一般測試基金",
+      "translation": "翻譯測試",
+      "buddhistKnowledge": "佛學知識測試",
+      "ocr": "OCR 與轉寫測試",
+      "specific": "特定的測試或語言"
     },
     "contact": "聯絡電子郵件",
     "contactHint": "平台管理員可見，不會公開。",
     "note": "機構或其他詳細資料（選填）",
-    "notePlaceholder": "你的機構、偏好的語言，或你想支援的評估",
+    "notePlaceholder": "你的機構、偏好的語言，或你想支援的測試",
     "submit": "記錄貢獻意向"
   },
   "budgetForm": {

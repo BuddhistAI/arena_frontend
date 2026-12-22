@@ -1,23 +1,34 @@
-// AI test papers at /tests (once called Tests, and before that Benchmarks): exam papers and test sets as cards of one
-// size, in sections by task (design: docs/designs/2026-12-21-tests-page.md).
+// Exam papers for AI at /tests (once called Tests, and before that Benchmarks): question papers, and papers with an
+// answer key, as cards of one size (designs: docs/designs/2026-12-21-tests-page.md, docs/designs/2026-12-22-three-steps.md).
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Search } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { ChevronRight, Plus, Search } from "lucide-react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { Section, SmartLink } from "../components/about/AboutUI";
 import { KNOWLEDGE_BASE_TEST_SETS_URL, card, h3, muted, softCard } from "../components/about/aboutStyles";
 import { formStyles, safeExternalUrl } from "../components/studio/formUtils";
 import { useIsAdmin } from "../hooks/useCommunity";
-import { SECTIONS, SECTION_ANCHOR, paperStudioLink, sectionOf, type SectionId } from "../data/testSets/sections";
+import {
+  KEY_SECTIONS,
+  SECTION_ANCHOR,
+  WITH_KEY_ANCHOR,
+  newPaperLink,
+  paperStudioLink,
+  sectionOf,
+  setStudioLink,
+  type SectionId,
+} from "../data/testSets/sections";
+import { NextStep, StepCount, StepLine } from "../components/Steps";
 import {
   EXAM_PAPERS,
   LINEAGES,
-  PARTNERS,
   TEST_SETS,
   type ExamPaper,
   type TestSet,
 } from "../data/testSets";
 
+/** Two rows of cards first, then more. */
+const PAPER_START = 6;
 const PAPER_STEP = 12;
 
 /** A text link in the header, as tall as a button for a finger. */
@@ -91,10 +102,11 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
   const traditions = set.traditions.map(label.tradition).join(", ");
   const lineage = lineageOf(set);
   const parts = set.kind === "combined" ? TEST_SETS.filter((part) => part.buddhistbench) : [];
+  const studio = setStudioLink(set);
   return (
     <li className={`${card} h-full gap-3`}>
       <div>
-        <h3 className={h3}>{url ? <SmartLink to={url}>{set.name}</SmartLink> : set.name}</h3>
+        <h4 className={h3}>{url ? <SmartLink to={url}>{set.name}</SmartLink> : set.name}</h4>
         <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">
           {set.languages?.join(", ")}
         </p>
@@ -115,6 +127,12 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
             {t("testSets.papers.showThese")}
           </button>
         )}
+        {studio && (
+          <div>
+            <SmartLink to={studio} className={formStyles.secondary}>{t("testSets.card.testWith")}</SmartLink>
+            <p className="mt-1.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("testSets.card.testWithHint")}</p>
+          </div>
+        )}
         <details className="group">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-primary-300 [&::-webkit-details-marker]:hidden">
             <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden="true" />
@@ -131,7 +149,7 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
           </dl>
           {parts.length > 0 && (
             <>
-              <h4 className="mt-2 text-sm font-semibold">{t("testSets.bench.partsTitle")}</h4>
+              <h5 className="mt-2 text-sm font-semibold">{t("testSets.bench.partsTitle")}</h5>
               <ul className="mt-1 space-y-1 text-sm">
                 {parts.map((part) => (
                   <li key={part.name}>
@@ -169,13 +187,13 @@ function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
       </p>
       {paper.subject ? (
         <>
-          <h4 className={h3}>{paper.subject}</h4>
+          <h3 className={h3}>{paper.subject}</h3>
           {paper.title && <p lang="bo" className="font-bo line-clamp-2 text-base leading-7">{paper.title}</p>}
         </>
       ) : paper.title ? (
-        <h4 lang="bo" className={`${h3} font-bo line-clamp-2 font-normal leading-8`}>{paper.title}</h4>
+        <h3 lang="bo" className={`${h3} font-bo line-clamp-2 font-normal leading-8`}>{paper.title}</h3>
       ) : (
-        <h4 className={`${h3} text-neutral-500 dark:text-neutral-400`}>{t("testSets.papers.noTitle")}</h4>
+        <h3 className={`${h3} text-neutral-500 dark:text-neutral-400`}>{t("testSets.papers.noTitle")}</h3>
       )}
       {institution && <p className="text-sm leading-6" lang={institution === paper.institution_bo ? "bo" : undefined}>{institution}</p>}
       {years && <p className={muted}>{years}</p>}
@@ -192,26 +210,17 @@ function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
   );
 }
 
-function SectionCount({ sets, papers }: { sets: number; papers?: number }) {
-  const { t } = useTranslation();
-  return (
-    <p className={muted}>
-      {[sets ? t("testSets.sets.count", { count: sets }) : null, papers ? t("testSets.papers.count", { count: papers }) : null].filter(Boolean).join(" · ")}
-    </p>
-  );
-}
-
-function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers: ExamPaper[]; searching: boolean; team: boolean }) {
+function QuestionPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers: ExamPaper[]; searching: boolean; team: boolean }) {
   const { t } = useTranslation();
   const label = useLabels();
   const [params, setParams] = useSearchParams();
   const lineage = params.get("lineage") || "all";
-  const [limit, setLimit] = useState(PAPER_STEP);
+  const [limit, setLimit] = useState(PAPER_START);
   // A search looks in every lineage.
   const inLineage = papers.filter((paper) => searching || lineage === "all" || paper.lineage === lineage);
   const shown = searching ? inLineage : inLineage.slice(0, limit);
   const select = (value: string, move = false) => {
-    setLimit(PAPER_STEP);
+    setLimit(PAPER_START);
     setParams((current) => {
       const next = new URLSearchParams(current);
       if (value === "all") next.delete("lineage");
@@ -224,33 +233,28 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
   };
   return (
     <Section id={SECTION_ANCHOR.exam} title={t("testSets.sections.exam")}>
-      <SectionCount sets={sets.length} papers={papers.length} />
-      {sets.length > 0 && (
-        <ul className={grid}>
-          {sets.map((set) => <TestSetCard key={set.name} set={set} onShowPapers={(id) => select(id, true)} />)}
-        </ul>
-      )}
+      <p className={`${muted} -mt-3`}>{t("testSets.sections.examText")}</p>
       {papers.length > 0 && (
         <div id="papers-we-hold" className="flex scroll-mt-6 flex-col gap-4">
-          <h3 className={`${h3} text-xl`}>{t("testSets.papers.held")}</h3>
-          <p className={muted}>{t("testSets.papers.notPublic")}</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t("testSets.papers.lineageLabel")}>
+          <p className={muted}>{t("testSets.papers.count", { count: papers.length })} · {t("testSets.papers.notPublic")}</p>
+          {/* On phones one row that scrolls sideways, so the first paper stays near the top. */}
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={t("testSets.papers.lineageLabel")}>
             {!searching && LINEAGES.map(({ lineage: id }) => {
               const count = papers.filter((paper) => paper.lineage === id).length;
               if (!count) return null;
               return (
                 <button key={id} type="button" aria-pressed={lineage === id} onClick={() => select(lineage === id ? "all" : id)}
-                  className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${lineage === id ? "border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-neutral-950" : "border-neutral-200 bg-white hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900"}`}>
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors ${lineage === id ? "border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-neutral-950" : "border-neutral-200 bg-white hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900"}`}>
                   {label.lineage(id)} {count}
                 </button>
               );
             })}
             {!searching && lineage !== "all" && (
-              <button type="button" className={formStyles.quiet} onClick={() => select("all")}>{t("testSets.papers.all")}</button>
+              <button type="button" className={`${formStyles.quiet} shrink-0 whitespace-nowrap`} onClick={() => select("all")}>{t("testSets.papers.all")}</button>
             )}
           </div>
           {team && <p className="rounded-lg bg-primary-50 px-3 py-2 text-sm leading-6 dark:bg-primary-950/40">{t("testSets.papers.team")}</p>}
-          <ul className={grid} aria-label={t("testSets.papers.held")}>
+          <ul className={grid} aria-label={t("testSets.sections.exam")}>
             {shown.map((paper) => <PaperCard key={paper.id} paper={paper} team={team} />)}
           </ul>
           {shown.length < inLineage.length && (
@@ -262,6 +266,93 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
           )}
         </div>
       )}
+      {!team && (
+        <p className="text-sm leading-6">
+          {t("testSets.papers.notOpen")}{" "}
+          <SmartLink to="/partners#join">{t("site.tests.sharePapers")}</SmartLink>
+        </p>
+      )}
+      {sets.length > 0 && (
+        <>
+          <h3 className={`${h3} text-xl`}>{t("testSets.papers.collections")}</h3>
+          <ul className={grid}>
+            {sets.map((set) => <TestSetCard key={set.name} set={set} onShowPapers={(id) => select(id, true)} />)}
+          </ul>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function WithAnswerKey({ sets }: { sets: TestSet[] }) {
+  const { t } = useTranslation();
+  return (
+    <Section id={WITH_KEY_ANCHOR} title={<span className="flex flex-wrap items-center gap-3">{t("testSets.sections.withKey")} <Pill tone="lapis">{t("testSets.sections.benchmark")}</Pill></span>}>
+      <p className={`${muted} -mt-3`}>{t("testSets.sections.withKeyText")}</p>
+      {KEY_SECTIONS.map((id) => {
+        const part = sets.filter((set) => sectionOf(set) === id);
+        if (!part.length) return null;
+        return (
+          <div key={id} id={SECTION_ANCHOR[id]} className="flex scroll-mt-6 flex-col gap-4 pt-2">
+            <h3 className={`${h3} flex items-baseline gap-2 text-xl`}>
+              {t(`testSets.sections.${id}`)}
+              <span className={`${muted} font-normal`}>{t("testSets.sets.count", { count: part.length })}</span>
+            </h3>
+            <ul className={grid}>
+              {part.map((set) => <TestSetCard key={set.name} set={set} />)}
+            </ul>
+          </div>
+        );
+      })}
+    </Section>
+  );
+}
+
+/** The kinds of answers of a paper with an answer key: who checks them, and the task Studio starts with. */
+const ANSWER_KINDS = [
+  { method: "ai", text: "testSets.create.writtenText", kinds: [
+    { task: "question_answer", label: "testSets.create.written" }, { task: "translation", label: "testSets.create.translations" },
+  ] },
+  { method: "script", text: "testSets.create.exactText", kinds: [
+    { task: "question_answer", label: "testSets.create.exact" }, { task: "ocr", label: "testSets.create.pages" },
+    { task: "transcription", label: "testSets.create.recordings" },
+  ] },
+] as const;
+
+function CreatePaper() {
+  const { t } = useTranslation();
+  return (
+    <Section id="create" title={t("testSets.create.title")}>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className={`${card} h-full gap-2`}>
+          <h3 className={h3}>{t("testSets.create.questions")}</h3>
+          <p className={muted}>{t("testSets.create.questionsText")}</p>
+          <div className="mt-auto pt-2">
+            <SmartLink to={newPaperLink("human", "question_answer")} className={formStyles.primary}>{t("testSets.create.start")}</SmartLink>
+          </div>
+        </div>
+        <div className={`${card} h-full gap-2`}>
+          <h3 className={`${h3} flex flex-wrap items-center gap-2`}>{t("testSets.create.withKey")} <Pill tone="lapis">{t("testSets.sections.benchmark")}</Pill></h3>
+          <p className={muted}>{t("testSets.create.withKeyText")}</p>
+          {ANSWER_KINDS.map(({ method, text, kinds }) => (
+            <div key={method}>
+              <ul className="flex flex-wrap gap-x-5">
+                {kinds.map(({ task, label }) => (
+                  <li key={label}>
+                    <SmartLink to={newPaperLink(method, task)} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">{t(label)}</SmartLink>
+                  </li>
+                ))}
+              </ul>
+              <p className={muted}>{t(text)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="max-w-3xl text-sm leading-6">{t("testSets.create.after")}</p>
+      <p className="flex flex-wrap gap-x-5 text-sm">
+        <SmartLink to="/evaluations/help" className={headerLink}>{t("site.tabs.help")}</SmartLink>
+        <SmartLink to="/partners#join" className={headerLink}>{t("testSets.create.list")}</SmartLink>
+      </p>
     </Section>
   );
 }
@@ -284,7 +375,8 @@ export default function TestSets() {
     .sort((a, b) => stageRank(a.use) - stageRank(b.use));
   const papers = EXAM_PAPERS.filter((paper) => matches([paper.id, paper.title, paper.subject, paper.institution,
     paper.institution_bo, paper.lineage, label.lineage(paper.lineage), paper.year_of_study, paper.exam_year]));
-  const bySection = (id: SectionId) => sets.filter((set) => sectionOf(set) === id);
+  const collections = sets.filter((set) => sectionOf(set) === "exam");
+  const withKey = sets.filter((set) => sectionOf(set) !== "exam");
   const setQuery = (value: string) => setParams((current) => {
     const next = new URLSearchParams(current);
     if (value) next.set("q", value);
@@ -292,28 +384,42 @@ export default function TestSets() {
     return next;
   }, { replace: true });
 
-  // An old link with `kind` opens the page at its section.
+  // An old link with `kind` opens the page at its section; a link from another
+  // page can name a part of this one, such as #create.
   const kind = params.get("kind");
+  const { hash } = useLocation();
   useEffect(() => {
     const section = kind ? KIND_SECTION[kind] : undefined;
     if (section) document.getElementById(SECTION_ANCHOR[section])?.scrollIntoView?.({ block: "start" });
   }, [kind]);
+  // On its own, so that a search, which drops the hash, does not move the page.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: "start" });
+  }, [hash]);
 
-  const visible = SECTIONS.filter((id) => (id === "exam" ? bySection(id).length + papers.length : bySection(id).length) > 0);
+  const questionPapers = collections.length + papers.length > 0;
+  const parts = [
+    ...(questionPapers ? [{ anchor: SECTION_ANCHOR.exam, label: "testSets.sections.exam" }] : []),
+    ...(withKey.length ? [{ anchor: WITH_KEY_ANCHOR, label: "testSets.sections.withKey" }] : []),
+  ];
   return (
     <div className="page-frame mx-auto w-full max-w-6xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
-      <header className="mb-4 flex flex-col gap-3 pb-4 pt-2 sm:mb-0 sm:pb-6">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.tests.title")}</h1>
-        {/* On phones the section names below say what the page holds. */}
+      <StepLine current={1} className="max-sm:hidden" />
+      <header className="mb-1 flex flex-col gap-3 pb-2 pt-1 sm:mb-0 sm:pb-6">
+        <div>
+          <StepCount current={1} />
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.tests.title")}</h1>
+        </div>
+        {/* On phones the two section names below say what the page holds. */}
         <p className="hidden max-w-3xl text-base leading-relaxed text-neutral-600 sm:block dark:text-neutral-400">{t("site.tests.intro")}</p>
         <div className="flex flex-wrap gap-2">
-          <SmartLink to="/studio?action=create" className={formStyles.primary}>{t("site.tests.createOwn")}</SmartLink>
-          <SmartLink to="/partners" className={formStyles.secondary}>{t("site.tests.sharePapers")}</SmartLink>
+          <a href="#create" className={formStyles.primary}><Plus size={17} aria-hidden="true" />{t("site.steps.createPaper")}</a>
+          {/* On phones this link is under the question papers. */}
+          <SmartLink to="/partners#join" className={`${formStyles.secondary} max-sm:hidden`}>{t("site.tests.sharePapers")}</SmartLink>
         </div>
-        <p className="flex flex-wrap items-center gap-x-5 text-sm">
+        <p className="hidden items-center gap-x-5 text-sm sm:flex sm:flex-wrap">
           <SmartLink to="/evaluations/help" className={headerLink}>{t("site.tabs.help")}</SmartLink>
-          {/* Grade responses is also in the Rank AI tabs and the menu. */}
-          <span className="hidden text-neutral-600 sm:inline dark:text-neutral-400">
+          <span className="text-neutral-600 dark:text-neutral-400">
             {t("site.tests.oldBookmark")}{" "}
             <SmartLink to="/evaluate" className={headerLink}>{t("site.tabs.grade")}</SmartLink>
           </span>
@@ -322,11 +428,11 @@ export default function TestSets() {
 
       {/* On phones one row that scrolls sideways and runs to the screen edge,
           so a cut button shows that more follow. */}
-      <nav aria-label={t("testSets.sections.label")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        {visible.map((id) => (
-          <a key={id} href={`#${SECTION_ANCHOR[id]}`}
+      <nav aria-label={t("testSets.sections.label")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3 pt-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-4">
+        {parts.map(({ anchor, label: name }) => (
+          <a key={anchor} href={`#${anchor}`}
             className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-neutral-200 bg-white px-4 text-sm font-medium hover:border-primary-300 dark:border-neutral-700 dark:bg-neutral-900">
-            {t(`testSets.sections.${id}`)}
+            {t(name)}
           </a>
         ))}
       </nav>
@@ -339,21 +445,15 @@ export default function TestSets() {
       <p className="sr-only" aria-live="polite">
         {terms.length > 0 && t("testSets.search.found", { count: sets.length + papers.length })}
       </p>
-      {visible.length === 0 && (
+      {parts.length === 0 && (
         <div className={`${softCard} mt-6 items-start`}>
           <p className={muted}>{t("testSets.search.empty")}</p>
           <button type="button" className={formStyles.secondary} onClick={() => setQuery("")}>{t("testSets.search.clear")}</button>
         </div>
       )}
-      {visible.includes("exam") && <ExamPapers sets={bySection("exam")} papers={papers} searching={terms.length > 0} team={team} />}
-      {SECTIONS.filter((id) => id !== "exam" && visible.includes(id)).map((id) => (
-        <Section key={id} id={SECTION_ANCHOR[id]} title={t(`testSets.sections.${id}`)}>
-          <SectionCount sets={bySection(id).length} />
-          <ul className={grid}>
-            {bySection(id).map((set) => <TestSetCard key={set.name} set={set} />)}
-          </ul>
-        </Section>
-      ))}
+      {questionPapers && <QuestionPapers sets={collections} papers={papers} searching={terms.length > 0} team={team} />}
+      {withKey.length > 0 && <WithAnswerKey sets={withKey} />}
+      <CreatePaper />
 
       <Section>
         <div className={`${softCard} sm:flex-row sm:items-center sm:justify-between`}>
@@ -362,7 +462,7 @@ export default function TestSets() {
             <p className={muted}>{t("testSets.partners.body")}</p>
           </div>
           <SmartLink to="/partners" className={formStyles.primary}>
-            {t("testSets.partners.link")} ({PARTNERS.length})
+            {t("testSets.partners.link")}
           </SmartLink>
         </div>
         {/* Also in the footer; here at the end, so the tests come first. */}
@@ -372,6 +472,9 @@ export default function TestSets() {
           <SmartLink to={KNOWLEDGE_BASE_TEST_SETS_URL}>{t("testSets.sourceLink")}</SmartLink>
         </p>
       </Section>
+      <NextStep current={1} title={t("site.steps.next", { number: 2, name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
+        <SmartLink to="/evaluations" className={formStyles.primary}>{t("site.menu.evaluations")}</SmartLink>
+      </NextStep>
     </div>
   );
 }

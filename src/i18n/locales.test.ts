@@ -41,6 +41,34 @@ describe("UI locales", () => {
   });
 });
 
+// A key that code asks for and no file has shows as "site.menu.home" on the page.
+describe("keys in the code", () => {
+  const code = import.meta.glob<string>(["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}", "!../test/**"], { query: "?raw", import: "default", eager: true });
+  it("are all in the English files", () => {
+    const known = Object.keys(english);
+    const missing = Object.entries(code).flatMap(([file, text]) =>
+      [...text.matchAll(/\bt\(\s*"([\w-]+(?:\.[\w-]+)+)"/g)].map((match) => match[1])
+        .filter((key) => !(key in english) && !known.some((name) => name.startsWith(`${key}_`) || name.startsWith(`${key}.`)))
+        .map((key) => `${file}: ${key}`));
+    expect(missing).toEqual([]);
+  });
+});
+
+// NT, 2026-12-22: "evaluation" became "test", and the pages have new names
+// (docs/designs/2026-12-22-three-steps.md). Old words must not come back.
+describe("words of the three steps", () => {
+  const OLD: Record<string, RegExp> = {
+    en: /evaluat|Rank AI|AI test papers/i,
+    bo: /དཔྱད་ཞིབ/,
+    "zh-Hans": /评估|评测/,
+    "zh-Hant": /評估|評測/,
+  };
+  it.each(UI_LANGUAGES)("$code has no old word", ({ code }) => {
+    const strings = flatten(stringsFor(code) ?? {});
+    expect(Object.keys(strings).filter((key) => OLD[code].test(strings[key]))).toEqual([]);
+  });
+});
+
 describe("detectLanguage", () => {
   it("prefers the saved language", () => {
     expect(detectLanguage("bo", ["zh-CN"])).toBe("bo");

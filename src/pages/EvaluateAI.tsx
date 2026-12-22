@@ -82,7 +82,7 @@ function ParticipationAction({
         className={s.primaryButton}
         onClick={() => login(false)}
       >
-        {method === "human" ? t("platform.evaluate.signInToVote") : t("platform.evaluate.signInToContribute")}
+        {t(method === "human" ? "platform.evaluate.signInToVote" : method === "script" ? "platform.evaluate.signInToSubmit" : "platform.evaluate.signInToContribute")}
       </button>
     );
   if (!evaluation.can_participate && !evaluation.can_manage)
@@ -298,10 +298,12 @@ export default function EvaluateAI() {
   const { isAuthenticated } = useAuth();
   // Voting by people is what most visitors come for, so it is the default;
   // AI voting and script scoring are one choice under "More filters".
-  const methodChosen = params.get("method") && method !== "human" ? 1 : 0;
+  // "Submit your AI's answers" (method=script) is a page of its own, not a filter.
+  const methodChosen = params.get("method") === "ai" ? 1 : 0;
   const extraFilters = (scope.input_language ? 1 : 0) + (scope.output_language ? 1 : 0) +
     scope.tags.length + methodChosen;
-  const [filtersOpen, setFiltersOpen] = useState(extraFilters > 0);
+  // The heading already names the type of grading, so it alone opens no panel.
+  const [filtersOpen, setFiltersOpen] = useState(extraFilters > methodChosen);
   const filtersId = useId();
   const hasFilters = hasScopeFilters(scope) || Boolean(query || task || methodChosen);
   const me = useMyAssignments();
@@ -327,14 +329,14 @@ export default function EvaluateAI() {
 
   function clearFilters() {
     clearRememberedLanguages();
-    setParams({}, { replace: true });
+    setParams(method === "script" ? { method } : {}, { replace: true });
   }
 
   return (
     <PlatformPage>
       <PageHeading
-        title={t("platform.shared.evaluateAIs")}
-        description={t("platform.evaluate.subtitle")}
+        title={t(method === "script" ? "site.testAIs.script.button" : "platform.shared.evaluateAIs")}
+        description={t(method === "script" ? "site.testAIs.submitText" : "platform.evaluate.subtitle")}
         action={
           <Link
             className={s.secondaryButton}
@@ -346,11 +348,11 @@ export default function EvaluateAI() {
           </Link>
         }
       />
-      <p className="-mt-2 mb-4 text-sm">
+      {method !== "script" && <p className="-mt-2 mb-4 text-sm">
         <Link to="/about#examiners" className="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
           {t("site.common.scholars")}
         </Link>
-      </p>
+      </p>}
       {isAuthenticated && method === "human" && !focusedId && !hasFilters && (
         <>
           <MyAssignments />
@@ -358,7 +360,7 @@ export default function EvaluateAI() {
         </>
       )}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("platform.tasks.label")}>
-        {PRIMARY_TASKS.map(id => (
+        {(method === "script" ? [...PRIMARY_TASKS, "ocr", "transcription"] : PRIMARY_TASKS).map(id => (
           <button key={id} type="button" aria-pressed={task === id}
             className={task === id ? s.primaryButton : s.secondaryButton}
             onClick={() => updateParam("task", task === id ? "" : id)}>
@@ -532,8 +534,10 @@ export default function EvaluateAI() {
                     {t("platform.shared.allEvaluations")}
                   </button>
                 )}
+                {/* A builder whose kind of work has no test yet: the team can help to start one. */}
+                {method === "script" && <Link className={s.primaryButton} to="/evaluations/help">{t("site.tabs.help")}</Link>}
                 <Link
-                  className={awaitingAssignment ? s.secondaryButton : s.primaryButton}
+                  className={awaitingAssignment || method === "script" ? s.secondaryButton : s.primaryButton}
                   to={createEvaluationLink(scope, task)}
                 >
                   <Plus size={17} aria-hidden="true" />

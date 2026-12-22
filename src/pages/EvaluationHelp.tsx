@@ -52,6 +52,9 @@ function save(value: Saved | null) {
   }
 }
 
+/** Work that no task of the list names; the team reads the person's own words. */
+const OTHER_TASK = "other";
+
 /** The rows of "Who can read your material" for an approach. */
 const READ_ROWS: Record<Plan["approach"], string[]> = {
   human_own: ["humanOwn"],
@@ -178,7 +181,7 @@ export default function EvaluationHelp() {
     setPlanShown(false);
   };
   const tasks = taskChoices(options.data?.tasks);
-  const task = answers.task || tasks[0]?.id || "";
+  const task = answers.task;
   const guide = taskGuide(task);
   const languages = languageChoices(options.data?.languages, [answers.input_language ?? "", answers.output_language ?? ""]);
   const current: HelpAnswers = {
@@ -188,13 +191,14 @@ export default function EvaluationHelp() {
     limit_usd: limit !== "" && Number.isFinite(Number(limit)) ? Number(limit) : undefined,
   };
   const plan = proposePlan(current);
-  const studio = studioLink(current, plan);
+  const studio = studioLink({ ...current, task: task === OTHER_TASK ? "" : task }, plan);
+  const taskName = task === OTHER_TASK ? t("site.help.otherTask") : taskLabel(task);
 
   const planText = () => {
     const lines = [
       t("site.help.copy.heading"),
       `${t("site.help.goal")}: ${current.goal}`,
-      `${t("site.help.task")}: ${taskLabel(task)}`,
+      `${t("site.help.task")}: ${taskName}`,
       current.input_language ? `${t("site.help.inputLanguage")}: ${platformLanguageName(current.input_language)}` : "",
       current.output_language ? `${t("site.help.outputLanguage")}: ${platformLanguageName(current.output_language)}` : "",
       `${t("site.help.material")}: ${t(`site.help.materialKind.${current.material_kind}`)}`,
@@ -275,8 +279,10 @@ export default function EvaluationHelp() {
                   value={answers.goal} onChange={(event) => set("goal", event.target.value)} />
               </Field>
               <Field label={t("site.help.task")} htmlFor="help-task">
-                <select id="help-task" className={formStyles.input} value={task} onChange={(event) => set("task", event.target.value)}>
-                  {tasks.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                <select id="help-task" required className={formStyles.input} value={task} onChange={(event) => set("task", event.target.value)}>
+                  <option value="" disabled>{t("site.help.chooseTask")}</option>
+                  {tasks.filter((option) => option.id !== OTHER_TASK).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                  <option value={OTHER_TASK}>{t("site.help.otherTask")}</option>
                 </select>
               </Field>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -370,7 +376,7 @@ export default function EvaluationHelp() {
                     </button>
                     <button type="button" className={formStyles.secondary} disabled={send.isPending} onClick={ask}>
                       {!isAuthenticated && <LogIn className="size-4" aria-hidden />}
-                      {send.isPending ? t("site.common.sending") : t("site.help.actions.ask")}
+                      {send.isPending ? t("site.common.sending") : t(isAuthenticated ? "site.help.actions.ask" : "site.help.actions.askSignIn")}
                     </button>
                     <button type="button" className={formStyles.quiet}
                       onClick={() => { setPlanShown(false); document.getElementById("help-goal")?.focus(); }}>
