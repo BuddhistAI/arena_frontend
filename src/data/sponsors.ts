@@ -13,6 +13,5 @@ export const SPONSORS_AND_PARTNERS: Sponsor[] = [
   { name: "Buddha Educational Foundation", url: "https://www.budaedu.org/", logo: "/partners/budaedu.png" },
   { name: "Italian Buddhist Union", url: "https://unionebuddhistaitaliana.it/en/", logo: "/partners/ubi.png" },
   { name: "Khyentse Foundation", url: "https://khyentsefoundation.org/", logo: "/partners/khyentse-foundation.svg" },
-  { name: "OpenPecha", url: "https://openpecha.org/", logo: "/partners/openpecha.png" },
   { name: "WeBuddhist", url: "https://webuddhist.com/", logo: "/partners/webuddhist.webp", role: "running" },
 ];

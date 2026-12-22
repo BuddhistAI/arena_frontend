@@ -218,7 +218,7 @@ function SponsorsAndPartners() {
   return (
     <section aria-labelledby="sponsors-title">
       <h2 id="sponsors-title" className={h2}>{t("site.home.supporters.title")}</h2>
-      <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {SPONSORS_AND_PARTNERS.map(({ name, url, logo, role }) => (
           <li key={name} className={`${ui.card} overflow-hidden transition-colors hover:border-primary-400`}>
             <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col text-center text-sm font-medium">
