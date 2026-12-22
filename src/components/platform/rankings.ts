@@ -26,10 +26,11 @@ export const sameAnswer = (a: Pick<Recommendation, "configuration_id" | "model_i
 /** The GEMBA score comes from a program that asks an AI model for the grades. */
 export const isGemba = (metric: string | undefined) => /gemba/i.test(metric ?? "");
 
-/** Who judged a test's results, in one of four forms. */
-export function judgedBy(evaluation: Evaluation): string {
-  const method = rankingMethod(evaluation);
-  if (method === "ai" || isGemba(evaluation.top_performing?.metric_label)) return "site.find.card.judgedAi";
+/** Who judged a test's results, in one of four forms. ``results`` are those on
+ *  the page, when they can be others than those the rankings use. */
+export function judgedBy(evaluation: Evaluation, results?: { method: EvaluationMethod; metric_label: string }): string {
+  const method = results?.method ?? rankingMethod(evaluation);
+  if (method === "ai" || isGemba((results ?? evaluation.top_performing)?.metric_label)) return "site.find.card.judgedAi";
   if (method === "script") return "site.find.card.judgedScript";
   return evaluation.participant_access === "team" ? "site.find.card.judgedInvited" : "site.find.card.judgedOpen";
 }
@@ -42,11 +43,12 @@ export const isTranscription = (task: string) => task === "ocr" || task === "tra
 export const transcriptionKind = (task: string) => (task === "ocr" ? "site.find.scanned" : "site.find.recorded");
 
 /** The language a test's results are in: of the AI's answer, or of the
- *  material for a transcription. "" when the test does not record it. */
+ *  material for a transcription. "" when the test does not record it. The
+ *  language of the original says nothing about that of a translation. */
 export function resultLanguage(evaluation: Pick<Evaluation, "task" | "input_language" | "output_language">): string {
   const input = evaluation.input_language ?? "";
   const output = evaluation.output_language === "same" ? "" : evaluation.output_language ?? "";
-  return isTranscription(evaluation.task) ? input || output : output || input;
+  return isTranscription(evaluation.task) ? input || output : evaluation.task === "translation" ? output : output || input;
 }
 
 /** The site's language as a test records it: both Chinese scripts are "zh". */
@@ -152,12 +154,14 @@ export interface ChartScale {
   start: string;
   /** How to read the numbers. */
   note: string;
-  /** What a number from comparisons does not say, in one sentence; "" for other results. */
-  preference: string;
+  /** What the numbers do not say, in words that always stand beside them; "" when they say it themselves. */
+  caution: string;
   /** Which differences say nothing, in words; "" for one AI. */
   chance: string;
   /** The number to write at a bar. */
   text: (score: number) => string;
+  /** The number of the best AI in full words: "81 wins in 100 comparisons (estimate)". */
+  headline: (score: number) => string;
   /** The number with its meaning, "81 wins in 100"; "" when it is the test's own score. */
   meaning: (score: number) => string;
   /** How far the best is ahead of number 2, in words; "" when a score is missing. */
@@ -218,12 +222,15 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     higherIsBetter: right || higherIsBetter,
     start: drawable && start > 0 ? i18n.t("site.find.chart.start", { start: formatNumber(start, 1) }) : "",
     note: join(
-      right || wins ? i18n.t(`site.find.chart.rightHow.${kind}`) : /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : "",
+      right || wins ? i18n.t(`site.find.chart.rightHow.${kind}`) : "",
       drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : ""),
-    preference: wins ? i18n.t("site.find.chart.preference") : "",
+    caution: wins ? i18n.t("site.find.chart.preference") : unit ? "" : /accuracy/i.test(metric) ? i18n.t("site.find.best.accuracy")
+      : join(i18n.t("site.find.best.compareOnly"), /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : ""),
     // With very few comparisons nearly every difference can be chance: the page says "Early result".
     chance: known.length < 2 ? "" : margin && margin < 50 ? i18n.t("site.find.chart.chanceUnder", { margin: formatNumber(Math.ceil(margin), 0) }) : i18n.t("site.find.chart.chance"),
     text: (score) => (Number.isFinite(score) ? number(shown(score)) : formatScore(score, metric)),
+    headline: (score) => (!Number.isFinite(score) ? "" : right || wins ? i18n.t(`site.find.best.${kind}`, { value: number(shown(score)) })
+      : `${number(shown(score))} · ${unit ? i18n.t(`site.find.chart.${unit}`) : metric}`),
     meaning: (score) => ((right || wins) && Number.isFinite(score) && shown(score) >= 0 ? i18n.t(`site.find.chart.${wins ? "winsOf" : "rightOf"}`, { count: Number(shown(score).toFixed(digits)), value: number(shown(score)) }) : ""),
     lead: (first, second) => {
       const gap = apart(first, second);

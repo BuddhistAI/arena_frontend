@@ -135,7 +135,7 @@ export function ResultOfTheDay({ kinds }: {
             <span className="block">{[...new Set(shown.tests.map((test) => t(judgedBy(test))))].join(" · ")}</span>
           </p>
           <InfoTip about={scale.metric}>
-            {[scale.note, scale.preference, scale.chance,
+            {[scale.note, scale.caution, scale.chance,
               shown.tests.length > 1 || summaryOf(main)?.evaluated_at ? datesOf(shown.tests, t) : ""]
               .filter(Boolean).map((line) => <span key={line} className="block">{line}</span>)}
           </InfoTip>
