@@ -70,10 +70,13 @@ export default function ScorerPicker({
   value,
   onChange,
   disabled,
+  only,
 }: {
   value: ScorerChoice | null;
   onChange: (value: ScorerChoice | null) => void;
   disabled?: boolean;
+  /** The one method an exam paper can use; its settings can still be changed. */
+  only?: string;
 }) {
   const scorers = useScorers();
   const { t } = useTranslation();
@@ -103,8 +106,8 @@ export default function ScorerPicker({
             }
             className={formStyles.input}
           >
-            <option value="">{t("studioSetup.scorer.choose")}</option>
-            {scorers.data?.map((item) => (
+            {!only && <option value="">{t("studioSetup.scorer.choose")}</option>}
+            {scorers.data?.filter((item) => !only || item.name === only).map((item) => (
               <option key={item.name} value={item.name}>
                 {item.label}
               </option>
