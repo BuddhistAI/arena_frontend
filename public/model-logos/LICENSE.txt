@@ -4,6 +4,9 @@ The .svg files are copied unchanged from Lobe Icons, package
 @lobehub/icons-static-svg 1.107.0 (https://github.com/lobehub/lobe-icons).
 openpecha.png is copied from the BuddhistAI homepage
 (https://github.com/BuddhistAI/buddhistai.github.io).
+monlam.png and mitra.png were given to BuddhistAI for this page. mitra.png is
+the bear's head from the MITRA logo, because the full logo cannot be read at
+this size.
 
 Each logo is a trademark of its owner. It names the maker of a model, and does
 not mean that the maker supports BuddhistAI.

@@ -11,7 +11,7 @@ export function ModelLogo({ name, modelId, method }: { name: string; modelId: st
   const maker = modelMaker(name, modelId, method);
   if (maker) {
     return <img src={`/model-logos/${maker.logo}`} alt="" width={20} height={20} decoding="async"
-      className={`size-5 shrink-0 object-contain ${maker.mono ? "dark:invert" : ""}`} />;
+      className={`size-5 shrink-0 object-contain ${maker.mono ? "dark:invert" : ""} ${maker.tile ? "dark:rounded-sm dark:bg-white" : ""}`} />;
   }
   const letter = Array.from(name.trim())[0]?.toUpperCase();
   return <span aria-hidden="true" className="inline-flex size-5 shrink-0 select-none items-center justify-center rounded bg-neutral-200 text-[11px] font-semibold leading-none text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">

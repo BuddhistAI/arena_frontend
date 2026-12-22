@@ -24,10 +24,16 @@ describe("the logo of a model", () => {
     expect(logo("My own model", "openai/gpt-5", "script")).toBeNull();
   });
 
+  it("shows the team that trained a model, not the maker of its base model", () => {
+    expect(logo("Mitra-Qwen", "6e75ce3c-6a9e-4106-a0c3-5fc90bf69e0f", "script")).toBe("mitra.png");
+    expect(logo("MITRA Qwen 3.5", "buddhist-nlp/mitra-qwen35-it")).toBe("mitra.png");
+    expect(logo("Monlam STT V4", "none", "script")).toBe("monlam.png");
+    expect(logo("Monlam Whisper", "none", "script")).toBe("monlam.png");
+    expect(logo("OP-Monlam-STT-wav2vec", "none", "script")).toBe("openpecha.png");
+  });
+
   it("never guesses the maker", () => {
-    // MITRA trained this model; Qwen made only the base model.
-    expect(logo("Mitra-Qwen", "6e75ce3c-6a9e-4106-a0c3-5fc90bf69e0f", "script")).toBeNull();
-    expect(logo("MITRA Qwen 3.5", "buddhist-nlp/mitra-qwen35-it")).toBeNull();
+    expect(logo("Monlamite", "none", "script")).toBeNull();
     expect(logo("Claudette", "none", "script")).toBeNull();
     // Open models that other teams train further.
     for (const name of ["Gemma-SEA-LION-v4-27B-IT", "GPT-J-6B", "GPT-NeoX-20B", "Qwen2.5-7B Tibetan", "Whisper-small Tibetan", "Llama 3 for Pali", "openai/whisper-small Tibetan", "Google Gemma 3 Tibetan"])
@@ -37,7 +43,7 @@ describe("the logo of a model", () => {
 
   it("has a file for each maker, and no file without a maker", () => {
     const files = readdirSync("public/model-logos").filter((file) => file !== "LICENSE.txt");
-    const ids: Record<string, string> = { mistral: "mistralai", kimi: "moonshotai", zai: "z-ai", grok: "x-ai", nova: "amazon", ibm: "ibm-granite", xiaomimimo: "xiaomi", ai2: "allenai", arcee: "arcee-ai", reka: "rekaai" };
+    const ids: Record<string, string> = { mistral: "mistralai", kimi: "moonshotai", zai: "z-ai", grok: "x-ai", nova: "amazon", ibm: "ibm-granite", xiaomimimo: "xiaomi", ai2: "allenai", mitra: "buddhist-nlp", arcee: "arcee-ai", reka: "rekaai" };
     for (const file of files) {
       const maker = file.replace(/\.\w+$/, "");
       expect(logo("x", `${ids[maker] ?? maker}/x`), file).toBe(file);
