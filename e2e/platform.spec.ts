@@ -252,8 +252,8 @@ test("on a phone the menu opens and closes by keyboard, and Best AI for your wor
   await page.goto("/find");
   // The row of tasks is wider than the phone and scrolls sideways; the tab in use is in sight.
   const tasks = page.getByRole("navigation", { name: "What do you need AI to do?" });
-  await tasks.getByRole("link", { name: "Transcription" }).click();
-  await expect(tasks.getByRole("link", { name: "Transcription" })).toBeInViewport({ ratio: 1 });
+  await tasks.getByRole("link", { name: /^Image transcription/ }).click();
+  await expect(tasks.getByRole("link", { name: /^Image transcription/ })).toBeInViewport({ ratio: 1 });
   await tasks.getByRole("link", { name: "Overview" }).click();
   await expect(tasks.getByRole("link", { name: "Overview" })).toBeInViewport({ ratio: 1 });
   const menu = page.getByRole("button", { name: "Menu", exact: true });
@@ -313,7 +313,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your Buddhist work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/^People graded the answers\. Everyone could take part\./)).toBeVisible();
+  await expect(page.getByText(/^Graded by everyone/).first()).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: /^Grade answers/ }).click();
@@ -337,11 +337,11 @@ test("Best AI for your work opens a task's tab and keeps the choice after a relo
   await page.reload();
   await expect(translation).toHaveAttribute("aria-current", "true");
   await expect(languageButton(page)).toHaveAttribute("value", "bo");
-  // Transcription asks for both kinds by default, as two tasks in one request.
-  list = asked("ocr,transcription");
-  await tasks.getByRole("link", { name: "Transcription" }).click();
+  // Images and speech each have a tab.
+  list = asked("ocr");
+  await tasks.getByRole("link", { name: /^Image transcription/ }).click();
   await list;
-  await expect(page.getByRole("button", { name: "Both", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(tasks.getByRole("link", { name: /^Image transcription/ })).toHaveAttribute("aria-current", "true");
   // The language of recordings and pages is a choice of its own.
   await expect(languageButton(page)).toHaveAttribute("value", "en");
   await pickLanguage(page, "Tibetan");
@@ -350,7 +350,7 @@ test("Best AI for your work opens a task's tab and keeps the choice after a relo
   await page.getByLabel("Type of grading", { exact: true }).selectOption("ai");
   await page.getByRole("button", { name: "Clear filters" }).first().click();
   await expect(page).not.toHaveURL(/method=/);
-  await expect(page).toHaveURL(/task=ocr&task=transcription&input_language=bo$/);
+  await expect(page).toHaveURL(/task=ocr&input_language=bo$/);
   await page.goBack();
   await expect(translation).toHaveAttribute("aria-current", "true");
   await tasks.getByRole("link", { name: "Overview" }).click();

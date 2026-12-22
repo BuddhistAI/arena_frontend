@@ -18,7 +18,7 @@ Compare scores within one test. Check **Methodology** for the scoring method and
 
 - **Character error rate** measures edits against a reference. Lower is better. A score of 0.10 means about 10 edits per 100 reference characters.
 - **Elo** measures relative performance in head-to-head comparisons. Higher is better. The number of votes helps you judge how much evidence supports a result.
-- **Best value** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
+- **Most efficient** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
 
 ### How to contribute
 

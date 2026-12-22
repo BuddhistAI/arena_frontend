@@ -3,14 +3,16 @@ import { Link, type To } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { useTaskRankings, type TaskRanking } from "../../hooks/useTaskRankings";
+import { scriptLang } from "../../lib/script";
 import type { Evaluation } from "../../types/platform";
 import { coversOf, isOpen, summaryOf, taskAndLanguage, whatIsTested } from "./aboutTests";
+import { ShortName } from "./ModelName";
 import { OtherLanguages } from "./OtherLanguages";
 import { platformStyles as s } from "./platformStyles";
 import { votesOf } from "./plainScore";
 import { ScoreNotes, Unsettled } from "./RankingCards";
 import { rankingMethod } from "./rankings";
-import { boardScale, drawnRows, isOfKind, type Kind } from "./taskRanking";
+import { boardScale, drawnRows, efficientIn, isOfKind, type Kind } from "./taskRanking";
 import { LoadingBars, TopBars } from "./TopBars";
 
 /** The best AIs of a kind of work in Overview. */
@@ -52,6 +54,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
     </article>
   );
   const { board, tests, error, retry } = ranking;
+  const { value } = efficientIn(ranking);
   const method = rankingMethod(main);
   const scale = board && boardScale(board);
   const rows = board ? drawnRows(board) : [];
@@ -72,7 +75,11 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
             : <LoadingBars />}
       </div>
       <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} reference={ranking.reference} />}
+        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} />}
+        {scale && <p>
+          <span className="font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}: </span>
+          {value ? <span lang={scriptLang(value.name)}><ShortName name={value.name} modelId={value.model_id} method={method} /></span> : t("site.find.best.toDecide")}
+        </p>}
         <Unsettled evaluation={tests.find(isOpen) ?? main} early={tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
       </div>
       <Link to={link} onClick={onOpen} className={OPEN}>

@@ -1,13 +1,14 @@
 import { useDeferredValue, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
-import { BookOpen, ChevronDown, Languages, LayoutGrid, ScanText, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
 import { useRankedTasks } from "../hooks/useCommunity";
 import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
 import { MainRanking, RankingCard } from "../components/platform/RankingCards";
 import { LanguagePicker } from "../components/platform/LanguagePicker";
 import { OverviewPanel } from "../components/platform/OverviewPanel";
+import { TaskTabs } from "../components/platform/TaskTabs";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { NextStep } from "../components/Steps";
 import { platformStyles as s } from "../components/platform/platformStyles";
@@ -23,8 +24,8 @@ import {
   taskLabel,
 } from "../components/platform/platformUtils";
 import { OtherLanguages } from "../components/platform/OtherLanguages";
-import { PRESETS, isPresetTask, presetOf } from "../components/platform/presets";
-import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, isTranscription, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
+import { presetOf } from "../components/platform/presets";
+import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
 import { KINDS, gradedWithoutAnswers, isOfKind, languagesInAddress, testsOfOneRanking, type Kind } from "../components/platform/taskRanking";
 import { useTaskRankings } from "../hooks/useTaskRankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
@@ -34,22 +35,8 @@ const MOST_TESTS = 100;
 /** Small rankings shown at first in each part of the page. */
 const CARDS_AT_FIRST = 12;
 
-/** The kinds of transcription; "Both" is the default. */
-const TRANSCRIPTION_KINDS = [
-  { tasks: ["ocr", "transcription"], label: "site.find.both" },
-  { tasks: ["ocr"], label: "site.find.scanned" },
-  { tasks: ["transcription"], label: "site.find.recorded" },
-];
-
-const sameTasks = (a: string[], b: string[]) => a.length === b.length && a.every((task) => b.includes(task));
-
 /** The addresses' names for the languages; the short ones are from old links. */
 const LANGUAGE_PARAMS = ["input_language", "output_language", "from", "to"];
-
-const TAB = "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white";
-const TAB_ON = "aria-[current=true]:bg-primary-100 aria-[current=true]:text-primary-800 dark:aria-[current=true]:bg-primary-950 dark:aria-[current=true]:text-primary-200";
-const OVERVIEW = { id: "overview", tasks: [] as string[], label: "site.find.overview" };
-const TAB_ICONS: Record<string, LucideIcon> = { overview: LayoutGrid, knowledge: BookOpen, translation: Languages, transcription: ScanText };
 
 const INLINE_LINK = "font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300";
 
@@ -96,7 +83,7 @@ const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURI
 
 /** Tests side by side as small rankings, after those that lead as large ones.
  *  In Overview, the leading ones stand in the panel above. */
-function Rankings({ evaluations, leads, overview = false }: { evaluations: Evaluation[]; leads: Evaluation[][]; overview?: boolean }) {
+function Rankings({ evaluations, leads, overview = false, titled = true }: { evaluations: Evaluation[]; leads: Evaluation[][]; overview?: boolean; /** The title of the page names the kind of work. */ titled?: boolean }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -115,7 +102,7 @@ function Rankings({ evaluations, leads, overview = false }: { evaluations: Evalu
     <div className="space-y-4">
       {!overview && large.map((ranking) => (
         <QueryErrorBoundary key={ranking.tests[0].id}>
-          <MainRanking ranking={ranking} titled={large.length === 1 && !isTranscription(ranking.tests[0].task)} whatWorks={whatWorksLink(ranking.tests[0].task)} />
+          <MainRanking ranking={ranking} titled={titled && large.length === 1} whatWorks={whatWorksLink(ranking.tests[0].task)} />
         </QueryErrorBoundary>
       ))}
       {shown.length > 0 && (
@@ -156,6 +143,8 @@ export default function FindAI() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const scope = scopeFromParams(params);
   const transcription = preset?.id === "transcription";
+  // An old link, or the card on Home: scanned pages and recordings on one page.
+  const bothKinds = transcription && new Set(tasks).size > 1;
   const languageKey = transcription ? "input_language" : "output_language";
   const otherKey = transcription ? "output_language" : "input_language";
   const inAddress = (key: "input_language" | "output_language") => params.has(key) || params.has(key === "input_language" ? "from" : "to");
@@ -198,6 +187,8 @@ export default function FindAI() {
   const list = usePlatformEvaluationPage(filters, 1, MOST_TESTS, "discovery");
   const items = byTask(list.data?.items ?? []);
   const total = list.data?.total ?? 0;
+  // What stands on this page has results, also when the list of tasks is older.
+  const withResults = ranked.data && [...ranked.data.items, ...items].map(({ task }) => task);
   const empty = list.isSuccess && items.length === 0;
   // Why the list is empty: tests still collecting results (b), tests of the
   // task that the filters hide (a), or no test at all (c).
@@ -231,11 +222,7 @@ export default function FindAI() {
   const rest = overview ? listed.filter((test) => !leads.some((lead) => lead.length === 1 && lead[0] === test)) : [];
 
   const languages = languageChoices(options.data?.languages, [choice.language, choice.from, material]);
-  const moreTasks = (ranked.data?.items ?? [])
-    .filter((item) => !isPresetTask(item.task))
-    .map((item) => ({ id: item.task, label: taskLabel(item.task) }));
-  if (otherTask && !moreTasks.some((item) => item.id === otherTask)) moreTasks.push({ id: otherTask, label: taskLabel(otherTask) });
-  const selection = transcription && tasks.length === 1 ? t(transcriptionKind(tasks[0])) : preset ? t(preset.label) : otherTask ? taskLabel(otherTask) : t("site.find.allTasks");
+  const selection = transcription && !bothKinds ? t(transcriptionKind(tasks[0])) : preset ? t(preset.label) : otherTask ? taskLabel(otherTask) : t("site.find.allTasks");
 
   // The words for the chosen languages, whole sentences in every language.
   const names = { language: platformLanguageName(choice.language), from: platformLanguageName(choice.from) };
@@ -272,6 +259,7 @@ export default function FindAI() {
     });
   }
 
+  const notHereParams = () => { const next = tabParams([]); next.set("not_here", "1"); return next; };
   /** The address of a tab: the same language of the answers and filters, for another task. */
   function tabParams(taskIds: string[]) {
     const next = new URLSearchParams(params);
@@ -308,15 +296,7 @@ export default function FindAI() {
     if (target === "translation") next.set("input_language", "");
     return { pathname: "/find", search: String(next) };
   }
-  // The tab in use is in sight when the row is wider than the screen.
   const tabRow = useRef<HTMLDivElement>(null);
-  const tabInUse = notHere ? "not_here" : tasks.join();
-  useEffect(() => {
-    const row = tabRow.current;
-    const tab = row?.querySelector<HTMLElement>("[aria-current=true]");
-    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
-  }, [tabInUse, locale]);
-
   const results = useRef<HTMLDivElement>(null);
   const clearFilters = () => {
     update((next) => ["tag", "tags", "q", "method", ...(preset ? [] : ["input_language"])].forEach((key) => next.delete(key)));
@@ -406,7 +386,7 @@ export default function FindAI() {
         onChange={(code) => setLanguages({ [key]: code })} />
     );
   };
-  const heading = overview ? "overview" : translation ? "translation" : transcription ? "transcription" : "topic";
+  const heading = overview ? "overview" : translation ? "translation" : bothKinds ? "transcription" : "topic";
   return (
     <PlatformPage>
       <header className="mb-1 pb-3">
@@ -415,35 +395,10 @@ export default function FindAI() {
         <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")} <Link to="/#how-it-works" className="whitespace-nowrap font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300">{t("site.find.howWeTest")}</Link></p>
       </header>
 
-      {/* Edge to edge on phones, so a cut-off name shows that the row goes on. */}
-      <nav aria-label={t("site.find.need")} className="mb-4 max-sm:-mx-4">
-        <div ref={tabRow} className="relative flex scroll-mt-20 gap-1 overflow-x-auto [scrollbar-width:none] max-sm:px-4 [&::-webkit-scrollbar]:hidden">
-          {[OVERVIEW, ...PRESETS].map((tab) => {
-            const Icon = TAB_ICONS[tab.id];
-            return <Link key={tab.id} to={{ pathname: "/find", search: String(tabParams(tab.tasks)) }}
-              aria-current={!notHere && (tab.tasks.length ? preset?.id === tab.id : !tasks.length)} className={`${TAB} ${TAB_ON}`}>
-              <Icon size={16} aria-hidden="true" />
-              {t(tab.label)}
-            </Link>;
-          })}
-          <select aria-label={t("site.find.moreTasks")} aria-current={notHere || Boolean(otherTask)}
-            className={`${TAB} ${TAB_ON} max-w-56 cursor-pointer bg-transparent pr-2 dark:[&>option]:bg-neutral-900`}
-            value={notHere ? "__not_here" : otherTask}
-            onChange={(event) => {
-              const value = event.target.value;
-              const other = value === "__not_here";
-              const next = tabParams(value && !other ? [value] : []);
-              if (other) next.set("not_here", "1");
-              setParams(next);
-            }}>
-            <option value="">{t("site.find.moreTasks")}</option>
-            {moreTasks.map((task) => <option key={task.id} value={task.id}>{task.label}</option>)}
-            <option value="__not_here">{t("site.find.notHere")}</option>
-          </select>
-        </div>
-      </nav>
+      <TaskTabs withResults={withResults} chosen={tasks} notHere={notHere} row={tabRow} linkOf={(ids) => ({ pathname: "/find", search: String(tabParams(ids)) })}
+        notHereLink={{ pathname: "/find", search: String(notHereParams()) }} />
 
-      {!notHere && (fields || transcription) && (
+      {!notHere && (fields || bothKinds) && (
         <section aria-label={t("site.find.filtersLabel")} className="mb-4 sm:mb-5">
           <div className="flex items-start justify-between gap-3">
             <h2 className="min-w-0 py-1.5 font-display text-xl/8 font-bold tracking-tight text-neutral-950 sm:text-2xl/8 [&:lang(bo)]:leading-10 dark:text-neutral-50">
@@ -462,17 +417,6 @@ export default function FindAI() {
               )}
             </button>
           </div>
-          {transcription && (
-            <div role="group" aria-label={t("site.find.transcriptionKind")} className="mt-2 flex flex-wrap gap-2">
-              {TRANSCRIPTION_KINDS.map((option) => (
-                <button key={option.label} type="button" aria-pressed={sameTasks(option.tasks, tasks)}
-                  onClick={() => update((next) => { next.delete("task"); option.tasks.forEach((task) => next.append("task", task)); })}
-                  className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm text-neutral-700 aria-pressed:border-primary-600 aria-pressed:bg-primary-50 aria-pressed:font-medium aria-pressed:text-primary-800 dark:border-neutral-600 dark:text-neutral-200 dark:aria-pressed:border-primary-400 dark:aria-pressed:bg-primary-950/40 dark:aria-pressed:text-primary-200">
-                  {t(option.label)}
-                </button>
-              ))}
-            </div>
-          )}
           <div id={filtersId} hidden={!fields || !filtersOpen} className={`${s.card} mt-3 p-4`}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -534,12 +478,12 @@ export default function FindAI() {
               {matching.length > 0 && (
                 // The title above says the same.
                 <section aria-label={t(`site.find.results.${pair}`, names)}>
-                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
+                  <Rankings key={tasks.join()} titled={!bothKinds} evaluations={matching} leads={leads} />
                 </section>
               )}
               {missing.map((kind) => (
                 <section key={kind.id} aria-label={kind.label ? t(kind.label) : selection} className={`${s.card} p-4 sm:p-6`}>
-                  {transcription && <h3 className="mb-1 font-display text-xl/7 font-bold [&:lang(bo)]:leading-9">{t(kind.label)}</h3>}
+                  {bothKinds && <h3 className="mb-1 font-display text-xl/7 font-bold [&:lang(bo)]:leading-9">{t(kind.label)}</h3>}
                   <OtherLanguages message={none} tests={othersOf(kind)} linkOf={(test) => (test ? kindLink(kind, test) : allLanguages(kind))} onOpen={openTab} />
                 </section>
               ))}

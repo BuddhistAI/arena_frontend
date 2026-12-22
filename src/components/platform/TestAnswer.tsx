@@ -9,10 +9,10 @@ import { formatDate } from "../studio/formUtils";
 import { inSentences, itemKind, whatIsTested, whoGraded } from "./aboutTests";
 import { votesOf } from "./plainScore";
 import { platformStyles as s } from "./platformStyles";
-import { AlsoBestValue, BestAI, Unsettled, ValueAI } from "./RankingCards";
+import { BestAI, EfficientAI, Unsettled } from "./RankingCards";
 import { RankingChart } from "./RankingChart";
 import { sameAnswer } from "./rankings";
-import { boardOf, boardScale, drawnRows, valueIn } from "./taskRanking";
+import { boardOf, boardScale, cautionsOf, drawnRows, valueIn } from "./taskRanking";
 
 // The top of the page of a test: what it is, and which AI did best (design:
 // docs/designs/2026-12-22-language-in-the-title.md, section 5). All of it
@@ -72,7 +72,6 @@ export function TestAnswer({ evaluation, leaderboard, runId, onLatest, onQuestio
   const costsConfirmed = leaderboard.candidate_cost_complete !== false && !leaderboard.cost_note && !evaluation.cost_note;
   const { value, noValue } = older || few ? { value: null, noValue: "" } : valueIn(evaluation, board, method,
     { costsConfirmed, outdated: Boolean(evaluation.top_performing && !sameAnswer(evaluation.top_performing, first)) });
-  const same = Boolean(value && sameAnswer(value, first));
   const marks = <Unsettled evaluation={{ ...evaluation, top_performing: null, methods: [method], result_summary: summary }} early={votesOf(method, first.sample_count).early} />;
   return (
     <div className={`${s.card} mb-4 p-4 sm:p-6`}>
@@ -85,17 +84,13 @@ export function TestAnswer({ evaluation, leaderboard, runId, onLatest, onQuestio
           <button type="button" className={`${s.textButton} !px-0`} onClick={onLatest}>{t("platform.leaderboards.showLatest")}</button>
         </p>
       )}
-      {same && <AlsoBestValue />}
-      {value && !same && (
-        <div className="mt-4">
-          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-saffron-800 dark:text-saffron-200"><Wallet size={14} aria-hidden="true" />{t("site.find.bestValue")}</p>
-          <ValueAI method={method} value={value} best={first} scale={scale} costShown={costsConfirmed} />
-        </div>
-      )}
-      {noValue && <p className="mt-2 text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(`site.find.card.noValue${noValue}`)}</p>}
+      <div className="mt-4">
+        <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-saffron-800 dark:text-saffron-200"><Wallet size={14} aria-hidden="true" />{t("site.find.bestValue")}</p>
+        <EfficientAI method={method} value={value} best={first} scale={scale} costShown={costsConfirmed} reason={noValue} />
+      </div>
       {board.rows.length > 1 && (
         <div className="mt-5">
-          <RankingChart explained name={evaluation.name} board={board} total={board.rows.length} method={method} costShown={costsConfirmed} value={value} />
+          <RankingChart name={evaluation.name} board={board} total={board.rows.length} method={method} costShown={costsConfirmed} value={value} metricShown={few} />
         </div>
       )}
       {kind !== "question" ? (
@@ -107,7 +102,10 @@ export function TestAnswer({ evaluation, leaderboard, runId, onLatest, onQuestio
         </Part>
       )}
       <Part title={t("site.find.best.score")}>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">{scale.note || t(method === "script" ? "platform.leaderboards.readScript" : "platform.leaderboards.readElo")}</p>
+        <div className="mt-1 max-w-3xl space-y-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+          <p>{scale.note || t(method === "script" ? "platform.leaderboards.readScript" : "platform.leaderboards.readElo")}</p>
+          {cautionsOf(board, t).map((text) => <p key={text}>{text}</p>)}
+        </div>
       </Part>
     </div>
   );

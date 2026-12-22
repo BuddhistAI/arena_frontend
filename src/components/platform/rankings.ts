@@ -40,7 +40,7 @@ export function judgedBy(evaluation: Evaluation, results?: { method: EvaluationM
 /** A transcription is in the language of the pages or the recording. */
 export const isTranscription = (task: string) => task === "ocr" || task === "transcription";
 /** The name of a kind of transcription: what goes in, in plain words. */
-export const transcriptionKind = (task: string) => (task === "ocr" ? "site.find.scanned" : "site.find.recorded");
+export const transcriptionKind = (task: string) => (task === "ocr" ? "platform.tasks.ocr" : "platform.tasks.transcription");
 
 /** The language a test's results are in: of the AI's answer, or of the
  *  material for a transcription. "" when the test does not record it. The
@@ -148,6 +148,8 @@ export const WINS = "wins";
 export interface ChartScale {
   /** What the numbers are, in words: "Characters right, out of 100". */
   metric: string;
+  /** The line of the best AI already says what the numbers are. */
+  plain: boolean;
   /** False when the shorter bar is the better one. */
   higherIsBetter: boolean;
   /** Where the bars start, in words; "" when they start at zero. */
@@ -166,6 +168,8 @@ export interface ChartScale {
   meaning: (score: number) => string;
   /** How far the best is ahead of number 2, in words; "" when a score is missing. */
   lead: (first: number, second: number) => string;
+  /** The same, shorter, after the number itself: "6 more than number 2". */
+  ahead: (first: number, second: number) => string;
   /** How far an AI is below the best, in words; "" for the best and when a score is missing. */
   below: (score: number, best: number) => string;
   /** The mistakes behind what is right out of 100; "" for other results. */
@@ -219,6 +223,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
   const kind = wins ? WINS : right ? unit : "other";
   return {
     metric: right || wins ? i18n.t(`site.find.chart.right.${kind}`) : unit ? i18n.t(`site.find.chart.${unit}`) : metric,
+    plain: right || wins,
     higherIsBetter: right || higherIsBetter,
     start: drawable && start > 0 ? i18n.t("site.find.chart.start", { start: formatNumber(start, 1) }) : "",
     note: join(
@@ -238,6 +243,10 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
       const words = gap ? i18n.t(`site.find.card.lead.${kind}`, { count: gap, gap: number(gap) }) : i18n.t("site.find.card.lead.same");
       // Pages and recordings differ, so less than 1 in 100 says little, whatever the number of items.
       return gap && gap < (margin ?? (right ? 1 : 0)) ? i18n.t("site.find.card.lead.chance", { lead: words }) : words;
+    },
+    ahead: (first, second) => {
+      const gap = apart(first, second);
+      return gap === null ? "" : !gap ? i18n.t("site.find.card.lead.same") : i18n.t(kind === "other" ? "site.find.card.lead.other" : "site.find.best.ahead", { gap: number(gap) });
     },
     below: (score, best) => {
       const gap = apart(score, best);

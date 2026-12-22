@@ -1,5 +1,5 @@
 // The (i) button (design: docs/designs/2026-12-22-papers-and-tests.md, 1).
-// A tap opens one or two sentences (more only for how a number is made) under the line, in the page, so it covers
+// A tap opens a few sentences under the line, in the page, so it covers
 // nothing and works on a phone. Put it in a parent with "flex flex-wrap
 // items-center", next to the words it explains. Never use it for cost, who
 // can see something, a missing permission, or what cannot be undone.
@@ -24,9 +24,9 @@ export function InfoTip({ about, children }: { about: string; children: ReactNod
       >
         <Info size={18} aria-hidden="true" />
       </button>
-      <p id={id} hidden={!open} className="mb-2 mt-1 basis-full rounded-lg bg-primary-50 px-3 py-2 text-sm font-normal leading-6 text-neutral-800 dark:bg-primary-950/40 dark:text-neutral-200">
+      <div id={id} hidden={!open} className="mb-2 mt-1 basis-full rounded-lg bg-primary-50 px-3 py-2 text-sm font-normal leading-6 text-neutral-800 dark:bg-primary-950/40 dark:text-neutral-200">
         {children}
-      </p>
+      </div>
     </>
   );
 }

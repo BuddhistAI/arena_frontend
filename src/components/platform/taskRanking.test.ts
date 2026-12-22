@@ -3,7 +3,7 @@ import "../../i18n";
 import type { Evaluation, PlatformLeaderboard } from "../../types/platform";
 import { evaluationFixture } from "../../test/platformFixtures";
 import type { RankingRow } from "./RankingChart";
-import { boardOf, boardScale, combine, gradedWithoutAnswers, testsOfOneRanking } from "./taskRanking";
+import { boardOf, boardScale, combine, gradedWithoutAnswers, rangeOf, testsOfOneRanking } from "./taskRanking";
 
 const test = (id: string, change: Partial<Evaluation> = {}): Evaluation =>
   ({ ...evaluationFixture, id, name: id, tags: [], task: "question_answer", input_language: "en", output_language: "en", ...change });
@@ -39,6 +39,18 @@ describe("the numbers of one test", () => {
     const fewest = boardScale(boardOf(elo({ a: 1200, b: 1000 }, 5), test("t")));
     expect(fewest.chance).toBe("A small difference can be chance");
     expect(fewest.lead(76, 24)).toMatch(/\(this can be chance\)$/);
+  });
+
+  it("says from where to where a number can move by chance, and never past 0 or 100", () => {
+    const board = boardOf(elo({ a: 2000, b: 1000 }, 50), test("t"));
+    expect(rangeOf(board, board.rows[0])!.high).toBe(100);
+    expect(rangeOf(board, board.rows[0])!.low).toBeCloseTo(board.rows[0].score - 13.9, 1);
+    expect(rangeOf(board, board.rows[1])!.low).toBe(0);
+    const unknown = boardOf(elo({ a: 1100, b: 1060 }, null), test("t"));
+    expect(rangeOf(unknown, unknown.rows[0])).toBeNull();
+    // An error rate does not say how many tests it comes from.
+    const errors = boardOf(cer({ a: 0.1, b: 0.3 }), test("t"));
+    expect(rangeOf(errors, errors.rows[0])).toBeNull();
   });
 
   it("gives no number of right characters to an AI with more than 100 mistakes", () => {
@@ -120,6 +132,7 @@ describe("the average of several tests", () => {
     expect(recounted).toBe(true);
     // Two tests say more than one.
     expect(board.margin).toBeCloseTo(1.96 * Math.sqrt(5000 / 100));
+    expect(board.ranges![0]).toBeCloseTo(1.96 * Math.sqrt(2500 / 100));
   });
 
   it("counts each tradition the same, however many tests it has", () => {

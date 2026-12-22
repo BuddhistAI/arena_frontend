@@ -141,7 +141,7 @@ describe("Home", () => {
     expect(now.getByText(/^From a test with 50 questions/)).toBeVisible();
     expect(now.getByRole("link", { name: "See which AIs did best" })).toHaveAttribute("href", expect.stringContaining("evaluation=k"));
     expect(now.getByRole("link", { name: "Knowledge test" })).toBeVisible();
-    expect(now.getByText(/^(Buddhist Translation|Scanned pages|Recordings): no result yet$/)).toBeVisible();
+    expect(now.getByText(/^(Buddhist Translation|Image transcription \(OCR\)|Speech transcription \(STT\)): no result yet$/)).toBeVisible();
     expect(now.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
   });
 

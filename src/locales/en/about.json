@@ -55,7 +55,7 @@
     "recommendation": {
       "label": "Recommendation",
       "title": "All tests",
-      "body": "For each test, the Top performance assistant, with a date. Best value (the cheapest of the AI tools close to the top) when the costs are confirmed."
+      "body": "For each test, the AI with the best performance, with a date, and the most efficient AI (the cheapest of the AI tools close to the top) when the costs are confirmed."
     },
     "gaps": {
       "label": "Report to training schools",
@@ -265,7 +265,7 @@
       "dated": "A dated leaderboard for each test",
       "studio": "Tests on your own material, and a comparison of your own Claude",
       "judging": "Grading by everyone, by AI judges, and by invited named graders",
-      "value": "Best value: shown when the costs of a test are confirmed.",
+      "value": "Most efficient: shown when the costs of a test are confirmed.",
       "resources": "Resources: Buddhist AI projects, tools, data, test sets and exam papers",
       "languages": "Interface in English, Tibetan and Chinese"
     },
