@@ -6,7 +6,7 @@ import { usePlatformLeaderboard } from "../../hooks/usePlatform";
 import { scriptLang } from "../../lib/script";
 import { runOf, type TaskRanking } from "../../hooks/useTaskRankings";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
-import { coversOf, dateOf, isOpen, resultsLink, summaryOf, taskAndLanguage } from "./aboutTests";
+import { coversOf, dateOf, datesOf, isOpen, resultsLink, summaryOf, taskAndLanguage } from "./aboutTests";
 import { ModelLogo, ShortName } from "./ModelName";
 import { errorUnit, votesOf } from "./plainScore";
 import { QueryState } from "./PlatformUI";
@@ -87,7 +87,7 @@ export function ScoreNotes({ tests, scale, rows }: { tests: Evaluation[]; scale:
       </p>
       {scale.preference && <p>{scale.preference}</p>}
       {second && <p>{scale.lead(first.score, second.score)}</p>}
-      <p>{[...new Set(tests.map((test) => t(judgedBy(test)))), tests.length > 1 ? t("site.find.count", { count: tests.length }) : dateOf(tests[0], t)].join(" · ")}</p>
+      <p>{[...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · ")}</p>
     </>
   );
 }

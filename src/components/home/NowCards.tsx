@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
@@ -9,7 +9,7 @@ import type { Evaluation } from "../../types/platform";
 import { formatDate } from "../studio/formUtils";
 import { resultsLink, summaryOf } from "../platform/aboutTests";
 import { evaluationLink, platformLanguageName } from "../platform/platformUtils";
-import { rankingMethod } from "../platform/rankings";
+import { rankingMethod, siteLanguage } from "../platform/rankings";
 import { ui } from "../ui/styles";
 import { dayNumber, needsOf, newsOf, plainQuestions, questionTest, turn, type Need } from "./homeContent";
 
@@ -31,16 +31,18 @@ const LEAD = "mt-2 font-display text-lg/7 font-bold text-neutral-950 [overflow-w
 const TEXT = "mt-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300";
 
 function QuestionCard({ test, day }: { test: Evaluation; day: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const samples = useSampleQuestions(test.id, rankingMethod(test), runOf(test) ?? null);
   const question = turn(plainQuestions(samples.data?.items), day);
   if (!question) return null;
   const count = summaryOf(test)?.entry_count;
+  const language = test.input_language && siteLanguage(test.input_language);
+  const other = language && language !== siteLanguage(i18n.resolvedLanguage ?? i18n.language);
   return (
     <Card title={t("site.home.today.question")} to={resultsLink(test)} link={t("site.home.today.questionLink")}>
       <p lang={scriptLang(question)} className={`${LEAD} line-clamp-6`}>{question}</p>
       <p className={TEXT}>
-        {[t("site.home.today.questionOf", { count: samples.data!.case_count }), count ? t("platform.find.compared", { count }) : ""].filter(Boolean).join(" · ")}
+        {[other ? platformLanguageName(language) : "", t("site.home.today.questionOf", { count: samples.data!.case_count }), count ? t("platform.find.compared", { count }) : ""].filter(Boolean).join(" · ")}
       </p>
     </Card>
   );
@@ -72,13 +74,14 @@ function NeedCard({ need }: { need: Need }) {
       <p lang={scriptLang(need.test.name)} className={TEXT}>{need.test.name}</p>
     </Card>
   );
+  const test = need.id === "noResult" ? need.test : undefined;
   return (
-    <Card tone="help" title={t("site.home.today.help")} to="/tests#create" link={t("site.steps.createPaper")}>
+    <Card tone="help" title={t("site.home.today.help")} to={test ? evaluationLink("/evaluations", test.id) : "/tests#create"} link={t(test ? "platform.shared.openEvaluation" : "site.steps.createPaper")}>
       <p className={LEAD}>
         {need.id === "noResult" ? t("site.home.today.noResult", { work: t(need.kind.label) })
           : t("site.home.today.noLanguage", { work: t(need.kind.label), language: platformLanguageName(need.language) })}
       </p>
-      <p className={TEXT}>{t("site.home.today.noResultText")}</p>
+      <p className={TEXT}>{test ? t("site.home.today.noResultTest", { name: test.name }) : t("site.home.today.noResultText")}</p>
     </Card>
   );
 }
@@ -87,7 +90,8 @@ function NeedCard({ need }: { need: Need }) {
 export function NowCards({ tests, complete }: { tests: Evaluation[]; complete: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const day = dayNumber();
+  // The day the page was opened: nothing changes while a person reads.
+  const [day] = useState(() => dayNumber());
   const test = questionTest(tests, locale);
   const need = turn(needsOf(tests, locale, complete), day);
   if (!tests.length) return null;

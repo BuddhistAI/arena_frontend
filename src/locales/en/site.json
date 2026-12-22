@@ -77,8 +77,8 @@
     },
     "how": {
       "title": "How it works: three steps",
-      "count_one": "{{count}} test has results today.",
-      "count_other": "{{count}} tests have results today.",
+      "count_one": "{{count}} test has results so far.",
+      "count_other": "{{count}} tests have results so far.",
       "paper": "Someone shares an exam paper from real Buddhist work: only the questions, or questions with an answer key (a benchmark).",
       "paperLink": "Choose or create an exam paper",
       "test": "AIs answer the exam paper. Then people, an AI judge or a computer program grade the answers. You can help grade.",
@@ -131,6 +131,7 @@
       "ranking": "See the full ranking",
       "first": "Number 1: {{name}}",
       "ahead": "{{first}} is ahead of {{second}}",
+      "same": "{{names}}: same result",
       "question": "Question of the day",
       "questionLink": "See which AIs did best",
       "questionOf_one": "From a test with {{count}} question",
@@ -143,7 +144,8 @@
       "gradeTitle": "A test needs people to grade AI answers",
       "noResult": "{{work}}: no result yet",
       "noLanguage": "{{work}}: no result in {{language}} yet",
-      "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them."
+      "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them.",
+      "noResultTest": "There is a test for it, without results yet: {{name}}"
     }
   },
   "find": {
@@ -302,7 +304,8 @@
       "help": "See how to help",
       "failed": "These results did not load.",
       "all_one": "See the ranking of {{count}} AI",
-      "all_other": "See the ranking of {{count}} AIs"
+      "all_other": "See the ranking of {{count}} AIs",
+      "latest": "{{count}} tests, the latest: {{date}}"
     },
     "filteredHere": "No result with these filters."
   },

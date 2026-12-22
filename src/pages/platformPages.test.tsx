@@ -428,6 +428,13 @@ describe("Best AI for your work", () => {
     it("keeps the place of every kind of work when a filter hides its results", async () => {
       page(<FindAI />, "/find?tag=Madhyamaka");
       expect((await column("Recordings")).getByText("No result with these filters.")).toBeVisible();
+      cleanup();
+      // With a filter nobody can say that a language has no results at all.
+      vi.mocked(platformApi.discovery).mockResolvedValue({ items: [ocr], total: 1 });
+      page(<FindAI />, "/find?tag=Madhyamaka");
+      const pages = await column("Scanned pages");
+      expect(pages.getByText("No results in this language with these filters.")).toBeVisible();
+      expect(pages.queryByText(/marked as English/)).not.toBeInTheDocument();
     });
 
     it("says when a kind of work has results in another language only, or in none that is stated", async () => {

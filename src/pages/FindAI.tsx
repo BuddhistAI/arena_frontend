@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BookOpen, ChevronDown, Languages, LayoutGrid, ScanText, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
@@ -278,7 +278,9 @@ export default function FindAI() {
     return next;
   }
   /** From a link far down in Overview: the tab starts at its top, also for the keyboard. */
-  function openTab() {
+  function openTab(event: MouseEvent) {
+    // The link opens somewhere else: this page stays as it is.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     tabRow.current?.scrollIntoView?.({ block: "start" });
     results.current?.focus({ preventScroll: true });
   }
@@ -508,6 +510,7 @@ export default function FindAI() {
               {overview ? <>
                 <OverviewPanel kinds={kinds} leads={leads} language={choice.language} linkOf={kindLink}
                   empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.home.work.noResult" : ""}
+                  noneMarked={filtersOn > 0 ? "site.find.filteredNone" : allLoaded ? "site.find.noneMarked.one" : ""}
                   onOpen={openTab} />
                 {rest.length > 0 && (
                   <section aria-labelledby="find-rest" className="pt-3">

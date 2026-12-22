@@ -54,6 +54,7 @@ describe("Home", () => {
 
   it("shows a result of the day beside the title, and another one on request", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 22, 12) });
+    auth.isAuthenticated = true;
     const stt = { ...evaluationFixture, id: "stt", task: "transcription", input_language: "bo", output_language: "bo" };
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [stt], total: 1 });
     vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "script", metric_label: "Character Error Rate (CER)", higher_is_better: false,
@@ -69,7 +70,26 @@ describe("Home", () => {
     expect(result.getByRole("link", { name: "See the full ranking" })).toHaveAttribute("href", "/find?task=transcription&input_language=bo");
     // Everyone sees the same: nothing is asked for as the signed-in person.
     expect(vi.mocked(platformApi.leaderboard).mock.calls.every(([, , , signedIn]) => signedIn === false)).toBe(true);
+    expect(vi.mocked(platformApi.evaluations).mock.calls.some((call) => call.includes(false))).toBe(true);
     vi.useRealTimers();
+  });
+
+  it("names all the AIs that share the best result", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluationFixture], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: leaderboardFixture.rows.map((row, index) => ({ ...row, score: index < 2 ? 1100 : 900 })) });
+    page(<Landing />);
+    const result = within(screen.getByRole("region", { name: "Result of the day" }));
+    expect(await result.findByText(/^Test model \w+, Test model \w+: same result$/)).toBeVisible();
+    expect(result.queryByText(/^Number 1/)).not.toBeInTheDocument();
+  });
+
+  it("leaves out a result that does not load", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluationFixture, { ...evaluationFixture, id: "ocr", task: "ocr" }], total: 2 });
+    vi.mocked(platformApi.leaderboard).mockImplementation(async (id) => { if (id === "ocr") throw new Error("down"); return leaderboardFixture; });
+    page(<Landing />);
+    const result = within(screen.getByRole("region", { name: "Result of the day" }));
+    expect(await result.findByText(/^Number 1: /, {}, { timeout: 5000 })).toBeVisible();
+    expect(result.queryByRole("button", { name: "Show another result" })).not.toBeInTheDocument();
   });
 
   it("shows the logo, and no empty cards, when there is no result or no answer", async () => {
@@ -105,7 +125,7 @@ describe("Home", () => {
     expect(how.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
       .toEqual(["1Exam papers for AI", "2Test AIs", "3Best AI for your work"]);
     expect(how.getAllByRole("link").map((step) => step.getAttribute("href"))).toEqual(["/tests", "/evaluations", "/find"]);
-    expect(await how.findByText("1 test has results today.")).toBeInTheDocument();
+    expect(await how.findByText("1 test has results so far.")).toBeInTheDocument();
   });
 
   it("offers the three kinds of Buddhist work, and says when one has no result yet", async () => {

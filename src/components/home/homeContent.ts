@@ -22,11 +22,11 @@ const hasResult = (test: Evaluation) => test.can_view_results && Boolean(test.to
 export const kindsWithResults = (tests: Evaluation[], locale: string) =>
   KINDS.map((kind) => ({
     kind,
-    tests: leadOf(tests.filter((test) => test.status === "published" && hasResult(test) && isOfKind(kind, test)), { language: siteLanguage(locale), from: "" }),
+    tests: leadOf(tests.filter((test) => hasResult(test) && isOfKind(kind, test)), { language: siteLanguage(locale), from: "" }),
   })).filter((entry) => entry.tests.length);
 
-/** The assistants that many people know. Submitted names are typed by people, so a name must start with it. */
-const ASSISTANT = /^(?:[^:]{1,40}: )?(?:chatgpt|gpt-\d|claude|gemini|grok|copilot)(?![a-z])/i;
+/** The assistants that many people know. Submitted names are typed by people, so a name must start with it, or with its maker. */
+const ASSISTANT = /^(?:[^:]{1,40}: )?(?:(?:openai|anthropic|google|xai|microsoft) )?(?:gpt[- ]?\d|(?:chatgpt|claude|gemini|grok|copilot)(?![a-z]))/i;
 /** So many more right out of 100 is a clear difference. */
 const CLEAR = 10;
 
@@ -40,8 +40,24 @@ export function assistantAndOther(board: Board): [RankingRow, RankingRow] | null
   if (board.higherIsBetter || !errorUnit(board.metric) || rows.some(({ score }) => !(score >= 0 && score <= 1))) return null;
   const assistant = rows.find(({ name }) => ASSISTANT.test(name));
   const other = rows.find(({ name }) => !ASSISTANT.test(name));
-  if (!assistant || !other || Math.abs(assistant.score - other.score) * 100 < CLEAR) return null;
+  if (!assistant || !other || Math.round(Math.abs(assistant.score - other.score) * 1000) / 10 < CLEAR) return null;
   return assistant.score < other.score ? [assistant, other] : [other, assistant];
+}
+
+export type Fact =
+  | { id: "ahead"; work: string; rows: [RankingRow, RankingRow] }
+  | { id: "first"; work: string; rows: RankingRow[] };
+
+/** The facts about the kinds of work, each once: they go through the kinds of
+ *  work first, then through the kinds of facts. */
+export function factsOf(boards: { work: string; board: Board }[]): Fact[] {
+  return [
+    ...boards.flatMap(({ work, board }): Fact[] => {
+      const rows = assistantAndOther(board);
+      return rows ? [{ id: "ahead", work, rows }] : [];
+    }),
+    ...boards.map(({ work, board }): Fact => ({ id: "first", work, rows: drawnRows(board).slice(0, 3) })),
+  ];
 }
 
 export interface News {
@@ -74,21 +90,25 @@ export function newsOf(tests: Evaluation[], most = 3): News[] {
 
 export type Need =
   | { id: "grade"; test: Evaluation }
-  | { id: "noResult"; kind: Kind }
+  /** ``test``: there is a test already, without results. */
+  | { id: "noResult"; kind: Kind; test?: Evaluation }
   | { id: "noLanguage"; kind: Kind; language: string };
 
 /** What is missing. ``complete``: ``tests`` are all the public tests; else nobody knows what has no result. */
 export function needsOf(tests: Evaluation[], locale: string, complete: boolean): Need[] {
   const waiting = tests.filter((test) => isPublic(test) && test.arena_id && test.can_participate && test.methods.includes("human")
     && test.result_summary?.method === "human" && ["not_started", "in_progress"].includes(test.result_summary.status));
-  const ranked = tests.filter((test) => test.status === "published" && hasResult(test));
+  const ranked = tests.filter(hasResult);
+  // Results that only a team can see are results: then nothing is said about the kind of work.
+  const known = (kind: Kind) => complete && !tests.some((test) => isOfKind(kind, test) && !test.can_view_results);
   const language = siteLanguage(locale);
   const knowledge = ranked.filter((test) => isOfKind(KINDS[0], test));
   return [
     ...waiting.map((test): Need => ({ id: "grade", test })),
-    ...(complete ? KINDS.filter((kind) => !ranked.some((test) => isOfKind(kind, test))).map((kind): Need => ({ id: "noResult", kind })) : []),
+    ...KINDS.filter((kind) => known(kind) && !ranked.some((test) => isOfKind(kind, test)))
+      .map((kind): Need => ({ id: "noResult", kind, test: tests.find((test) => isPublic(test) && isOfKind(kind, test)) })),
     // A test that does not state its language may be in this one.
-    ...(complete && knowledge.length && knowledge.every(resultLanguage) && !byLanguage(knowledge, { language, from: "" }).matching.length
+    ...(known(KINDS[0]) && knowledge.length && knowledge.every(resultLanguage) && !byLanguage(knowledge, { language, from: "" }).matching.length
       ? [{ id: "noLanguage", kind: KINDS[0], language } as Need] : []),
   ];
 }

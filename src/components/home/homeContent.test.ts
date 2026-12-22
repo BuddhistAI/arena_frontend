@@ -3,7 +3,7 @@ import "../../i18n";
 import { evaluationFixture, leaderboardFixture, unrankedHumanEvaluationFixture } from "../../test/platformFixtures";
 import type { Evaluation } from "../../types/platform";
 import type { Board } from "../platform/taskRanking";
-import { assistantAndOther, dayNumber, kindsWithResults, needsOf, newsOf, plainQuestions, questionTest, turn } from "./homeContent";
+import { assistantAndOther, dayNumber, factsOf, kindsWithResults, needsOf, newsOf, plainQuestions, questionTest, turn } from "./homeContent";
 
 const row = leaderboardFixture.rows[2];
 const board = (metric: string, rows: [string, number][]): Board => ({
@@ -29,6 +29,20 @@ describe("a known assistant beside the best other AI", () => {
   it("puts the better one first, whichever it is", () => {
     expect(names(CER, [["Monlam", 0.23], ["OP-Monlam", 0.25], ["Gemini 3.5 transcribe", 0.62]])).toEqual(["Monlam", "Gemini 3.5 transcribe"]);
     expect(names(CER, [["Gemini 3.5 transcribe", 0.1], ["Claude", 0.12], ["Monlam", 0.3]])).toEqual(["Gemini 3.5 transcribe", "Monlam"]);
+  });
+  it("knows the assistants by the names that people give them", () => {
+    for (const name of ["ChatGPT", "GPT-4o", "GPT 5", "gpt-4o-transcribe", "OpenAI GPT-6", "Google Gemini 4", "openai: gpt-6.2", "Claude Opus 5"])
+      expect(names(CER, [["Monlam", 0.2], [name, 0.6]])).toEqual(["Monlam", name]);
+    for (const name of ["Google Vision", "Claudette", "TibetanGPT-2"]) expect(names(CER, [["Monlam", 0.2], [name, 0.6]])).toBeNull();
+  });
+  it("goes through every fact once", () => {
+    const pages = board(CER, [["Yigzin", 0.03], ["Mitra", 0.07], ["Google Vision", 0.22], ["Gemini 3", 0.39]]);
+    const knowledge = { ...board("wins", [["Gemini 4", 81], ["GPT-6.2", 75]]), higherIsBetter: true };
+    expect(factsOf([{ work: "knowledge", board: knowledge }, { work: "ocr", board: pages }]).map(({ id, work, rows }) => [id, work, rows.length]))
+      .toEqual([["ahead", "ocr", 2], ["first", "knowledge", 2], ["first", "ocr", 3]]);
+  });
+  it("counts exactly 10 more right out of 100", () => {
+    expect(names(CER, [["Monlam", 0.2], ["Gemini", 0.3]])).toEqual(["Monlam", "Gemini"]);
   });
   it("is no fact when the two are close, when one is missing, or for other numbers", () => {
     expect(names(CER, [["Monlam", 0.23], ["Gemini", 0.3]])).toBeNull();
@@ -63,6 +77,13 @@ describe("what is missing", () => {
   it("names kinds of work without results only when it knows all the tests", () => {
     expect(ids([done("a")], "en", true)).toEqual(["noResult knowledge", "noResult ocr", "noResult transcription"]);
     expect(ids([done("a")], "en", false)).toEqual([]);
+  });
+  it("says nothing of a kind of work with results that only a team can see", () => {
+    expect(ids([done("a"), done("b", { task: "ocr", can_view_results: false, top_performing: null })], "en", true)).toEqual(["noResult knowledge", "noResult transcription"]);
+  });
+  it("names the test that a kind of work has already", () => {
+    const paper = done("paper", { task: "ocr", top_performing: null, result_summary: null as never });
+    expect(needsOf([done("a"), paper], "en", true)).toContainEqual(expect.objectContaining({ id: "noResult", test: paper }));
   });
   it("names a language without knowledge results, unless a test may be in it", () => {
     const knowledge = done("k", { task: "question_answer", input_language: "en", output_language: "en" });

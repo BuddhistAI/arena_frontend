@@ -34,6 +34,13 @@ export const dateOf = (evaluation: Evaluation, t: TFunction) => {
   const date = summaryOf(evaluation)?.evaluated_at;
   return date ? t("site.find.card.date", { date: formatDate(date) }) : t("site.find.card.noDate");
 };
+/** The date of a ranking: with several tests, how many they are and the newest date. */
+export function datesOf(tests: Evaluation[], t: TFunction): string {
+  const time = (test: Evaluation) => Date.parse(summaryOf(test)?.evaluated_at ?? "") || 0;
+  const newest = tests.reduce((latest, test) => (time(test) > time(latest) ? test : latest));
+  if (tests.length < 2) return dateOf(newest, t);
+  return time(newest) ? t("site.find.columns.latest", { count: tests.length, date: dateOf(newest, t) }) : t("site.find.count", { count: tests.length });
+}
 
 /** What a ranking covers, traditions first: it is not about all of Buddhism. A tag can also repeat the task. */
 export function coversOf(tests: Evaluation[], languages: readonly string[]): string[] {

@@ -9,10 +9,10 @@ import { votesOf } from "../platform/plainScore";
 import type { RankingRow } from "../platform/RankingChart";
 import { ScoreNotes, Unsettled } from "../platform/RankingCards";
 import { rankingMethod } from "../platform/rankings";
-import { boardScale, drawnRows, languagesInAddress } from "../platform/taskRanking";
+import { boardScale, languagesInAddress } from "../platform/taskRanking";
 import { EmptyBars, TopBars } from "../platform/TopBars";
 import { ui } from "../ui/styles";
-import { assistantAndOther, dayNumber, type kindsWithResults } from "./homeContent";
+import { dayNumber, factsOf, turn, type kindsWithResults } from "./homeContent";
 
 const KICKER = "text-xs font-semibold uppercase tracking-wide text-primary-800 dark:text-primary-200";
 
@@ -28,51 +28,56 @@ export function ResultOfTheDay({ kinds, fallback }: {
   fallback: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation();
-  const [more, setMore] = useState(0);
-  const step = dayNumber() + more;
-  // First through the kinds of work, then through the kinds of facts. Only this result is loaded.
-  const today = kinds?.length ? kinds[step % kinds.length] : undefined;
-  const [ranking] = useTaskRankings(today ? [today.tests] : [], true);
-  if ((kinds && !today) || ranking?.error) return fallback;
+  // The day the page was opened, and one more for each "Show another result".
+  const [step, setStep] = useState(() => dayNumber());
+  const rankings = useTaskRankings(kinds?.map(({ tests }) => tests) ?? [], true);
+  const loading = !kinds || rankings.some(({ board, error }) => !board && !error);
+  // A ranking that does not load is left out; the others stand.
+  const loaded = (kinds ?? []).flatMap(({ kind }, index) => {
+    const { board, tests } = rankings[index];
+    return board ? [{ work: kind.id, kind, board, tests }] : [];
+  });
+  const facts = loading ? [] : factsOf(loaded);
+  const fact = turn(facts, step);
+  if (!loading && !fact) return fallback;
 
-  const board = ranking?.board;
-  const main = ranking?.tests[0];
-  const pair = board && assistantAndOther(board);
-  const compared = Math.floor(step / (kinds?.length ?? 1)) % 2 === 0 ? pair : null;
-  const rows = compared ?? (board ? drawnRows(board).slice(0, 3) : []);
-  const scale = board && boardScale(board);
+  const shown = loaded.find(({ work }) => work === fact?.work);
+  const main = shown?.tests[0];
+  const scale = shown && boardScale(shown.board);
   const method = main && rankingMethod(main);
   const name = (row: RankingRow) => row.name.slice(makerInName(row.name, row.model_id, method!).length);
   const [work, language] = main ? taskAndLanguage(main, t) : ["", ""];
-  const hasMore = Boolean(kinds && (kinds.length > 1 || pair));
+  // All with the best number: none of them is number 1 alone.
+  const best = fact && scale ? fact.rows.filter((row) => scale.text(row.score) === scale.text(fact.rows[0].score)) : [];
   return (
     <section aria-labelledby="result-of-the-day" className={`${ui.card} p-5 sm:p-6`}>
       <h2 id="result-of-the-day" className={KICKER}>{t("site.home.today.result")}</h2>
-      {!main || !scale || !method ? (
+      {!fact || !shown || !main || !scale || !method ? (
         <div className="mt-24" role="status"><EmptyBars loading /><span className="sr-only">{t("platform.state.loading")}</span><div className="h-32" /></div>
       ) : <>
         {/* After "Show another result" the new one is read out. */}
-        <div aria-live={more ? "polite" : "off"} className="min-h-22">
+        <div aria-live="polite" className="min-h-22">
           <p className="mt-2 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-            {[work, ...coversOf(ranking.tests, i18n.languages), language].join(" · ")}
+            {[work, ...coversOf(shown.tests, i18n.languages), language].join(" · ")}
           </p>
           <p className="mt-1 font-display text-xl/7 font-bold text-neutral-950 [overflow-wrap:anywhere] [&:lang(bo)]:leading-10 dark:text-neutral-50">
-            {compared ? t("site.home.today.ahead", { first: name(compared[0]), second: name(compared[1]) })
-              : t("site.home.today.first", { name: name(rows[0]) })}
+            {fact.id === "ahead" ? t("site.home.today.ahead", { first: name(fact.rows[0]), second: name(fact.rows[1]) })
+              : best.length > 1 ? t("site.home.today.same", { names: best.map(name).join(", ") })
+                : t("site.home.today.first", { name: name(fact.rows[0]) })}
           </p>
         </div>
-        <div className="mt-4"><TopBars name={work} rows={rows} scale={scale} method={method} /></div>
+        <div className="mt-4"><TopBars name={work} rows={fact.rows} scale={scale} method={method} /></div>
         <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-          <ScoreNotes tests={ranking.tests} scale={scale} rows={compared ? [] : rows} />
-          <Unsettled evaluation={ranking.tests.find(isOpen) ?? main} early={ranking.tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
+          <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" ? fact.rows : []} />
+          <Unsettled evaluation={shown.tests.find(isOpen) ?? main} early={shown.tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
         </div>
       </>}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
-        {today && <Link to={`/find?${new URLSearchParams([...today.kind.tasks.map((task) => ["task", task]), ...languagesInAddress(today.tests[0])])}`}
+        {shown && main && <Link to={`/find?${new URLSearchParams([...shown.kind.tasks.map((task) => ["task", task]), ...languagesInAddress(main)])}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
           {t("site.home.today.ranking")}<ArrowRight size={16} aria-hidden="true" />
         </Link>}
-        {hasMore && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setMore(more + 1)}>
+        {facts.length > 1 && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setStep(step + 1)}>
           <RefreshCw size={16} aria-hidden="true" />{t("site.home.today.another")}
         </button>}
       </div>

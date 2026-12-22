@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { Link, type To } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
@@ -19,13 +20,14 @@ const OPEN = "inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-
 /** The rows of all columns line up: title, what it covers, bars, what the numbers are, link. */
 const COLUMN = "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-0 p-4 sm:p-5";
 
-function Column({ kind, ranking, language, linkOf, empty, onOpen }: {
+function Column({ kind, ranking, language, noneMarked, linkOf, empty, onOpen }: {
   kind: Kind;
   ranking?: TaskRanking;
   language: string;
+  noneMarked: string;
   linkOf: (kind: Kind, test?: Evaluation) => To;
   empty: string;
-  onOpen: () => void;
+  onOpen: (event: MouseEvent) => void;
 }) {
   const { t, i18n } = useTranslation();
   const titleId = `overview-${kind.id}`;
@@ -61,8 +63,8 @@ function Column({ kind, ranking, language, linkOf, empty, onOpen }: {
       {title}
       <p className="mt-1 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
         {[...coversOf(tests, i18n.languages), own].join(" · ")}
-        {language && stated.toLowerCase() !== language.toLowerCase() && (
-          <span className="block">{t("site.find.noneMarked.one", { marked: platformLanguageName(language) })}</span>
+        {language && noneMarked && stated.toLowerCase() !== language.toLowerCase() && (
+          <span className="block">{t(noneMarked, { marked: platformLanguageName(language) })}</span>
         )}
       </p>
       <div className="mt-1 min-w-0 sm:mt-5">
@@ -90,17 +92,19 @@ function Column({ kind, ranking, language, linkOf, empty, onOpen }: {
  * Overview: the main kinds of work side by side, with the best AIs of each.
  * There is no overall score: no AI took all the tests.
  */
-export function OverviewPanel({ kinds, leads, language, linkOf, empty, onOpen }: {
+export function OverviewPanel({ kinds, leads, language, noneMarked, linkOf, empty, onOpen }: {
   kinds: Kind[];
   /** The tests that lead the kinds of work that have results. */
   leads: Evaluation[][];
   /** The language chosen for the results; "" for all. */
   language: string;
+  /** What to say of results in another language only; "" when that is not known. */
+  noneMarked: string;
   linkOf: (kind: Kind, test?: Evaluation) => To;
   /** What to say of a kind of work without results. */
   empty: string;
   /** After a link: the page stays, so the keyboard goes on at the results. */
-  onOpen: () => void;
+  onOpen: (event: MouseEvent) => void;
 }) {
   const { t } = useTranslation();
   const rankings = useTaskRankings(leads);
@@ -112,7 +116,7 @@ export function OverviewPanel({ kinds, leads, language, linkOf, empty, onOpen }:
       <div className="sharp-grid grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
         {kinds.map((kind) => (
           <Column key={kind.id} kind={kind} ranking={rankings.find(({ tests }) => isOfKind(kind, tests[0]))}
-            language={language} linkOf={linkOf} empty={empty} onOpen={onOpen} />
+            language={language} noneMarked={noneMarked} linkOf={linkOf} empty={empty} onOpen={onOpen} />
         ))}
       </div>
     </section>
