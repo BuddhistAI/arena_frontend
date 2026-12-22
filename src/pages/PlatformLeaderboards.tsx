@@ -36,7 +36,7 @@ import { EvaluationResultStatus } from "../components/platform/EvaluationResultS
 import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
-import { isGemba } from "../components/platform/rankings";
+import { isGemba, rightOf100 } from "../components/platform/rankings";
 import { RankingChart } from "../components/platform/RankingChart";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
@@ -276,6 +276,15 @@ function ResultsTable({
     );
   }
 
+  function right(score: number) {
+    const value = rightOf100(score, leaderboard.metric_label, leaderboard.higher_is_better);
+    return value === null ? null : (
+      <span className="mt-1 block font-sans text-xs font-normal text-neutral-600 dark:text-neutral-400">
+        {t("site.find.chart.rightOf", { value: new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value) })}
+      </span>
+    );
+  }
+
   // A program that asks an AI for the grades is not graded by rules.
   const grading = leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method);
   return (
@@ -409,6 +418,8 @@ function ResultsTable({
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
                     {formatScore(row.score, leaderboard.metric_label)}
+                    {/* The number at its bar, where that is not the score itself. */}
+                    {right(row.score)}
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
                     {row.sample_count === null ? (

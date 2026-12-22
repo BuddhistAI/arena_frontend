@@ -145,13 +145,17 @@ export interface ChartScale {
   metric: string;
   /** False when the shorter bar is the better one. */
   higherIsBetter: boolean;
-  /** How to read the numbers, and where the bars start; "" when they need no words. */
+  /** Where the bars start, in words; "" when they start at zero. */
+  start: string;
+  /** How to read the numbers. */
   note: string;
   /** The number to write at a bar. */
   text: (score: number) => string;
-  /** How far apart two results are, as the numbers at their bars are; "" when they show the same number. */
-  gap: (a: number, b: number) => string;
-  /** The mistakes behind an accuracy; "" for other results. */
+  /** How far the best is ahead of number 2, in words; "" when a score is missing. */
+  lead: (first: number, second: number) => string;
+  /** How far an AI is below the best, in words; "" for the best and when a score is missing. */
+  below: (score: number, best: number) => string;
+  /** The mistakes behind what is right out of 100; "" for other results. */
   mistakes: (score: number) => string;
   /** A bar's length in percent; null when no honest bar can be drawn. */
   length: (score: number) => number | null;
@@ -161,65 +165,74 @@ export interface ChartScale {
 
 const isElo = (metric: string) => /elo/i.test(metric);
 
-/** The name of what a test measures; an Elo rating in the site's language. */
-const metricName = (metric: string) => (isElo(metric) ? i18n.t("site.find.chart.elo") : metric);
-
 const formatNumber = (value: number, digits: number, least = 0) =>
   new Intl.NumberFormat(i18n.language, { minimumFractionDigits: least, maximumFractionDigits: digits }).format(value);
 
-/** The lines of a scale: where it starts, then round numbers up to ``most``. */
-function ticksOf(start: number, most: number) {
-  const about = (most - start) / 4;
-  const size = 10 ** Math.floor(Math.log10(about));
-  const step = ([1, 2, 5].find((round) => round * size >= about) ?? 10) * size;
-  const values = [start];
-  // Not one right above the start, where the two numbers would touch.
-  for (let n = Math.ceil((start + step / 2) / step); n * step <= most; n += 1) values.push(n * step);
-  const digits = Math.max(0, -Math.floor(Math.log10(step)));
-  return values.map((value) => ({ text: formatNumber(value, digits), length: ((value - start) / (most - start)) * 100 }));
-}
+/** What an error rate says is right out of 100, for a reader who does not know
+ *  error rates; null for other results, and with more than 100 mistakes. */
+export const rightOf100 = (score: number, metric: string, higherIsBetter: boolean): number | null =>
+  !higherIsBetter && errorUnit(metric) && Number.isFinite(score) && score >= 0 && score <= 1 ? 100 - score * 100 : null;
 
 /**
  * How to draw a ranking's scores. An error rate is turned into what is right
  * out of 100, so that the best AI has the longest bar, unless an AI made more
- * than 100 mistakes. Bars start at zero, apart from two kinds of numbers: an
- * Elo rating has no natural zero, and bars for 97 and 88 right out of 100 look
- * the same from zero. Theirs start at a round number so far under the lowest
- * that no bar is less than half of the longest, and the note says so.
+ * than 100 mistakes; the scale then goes up to 100, so that it also shows how
+ * much is missing. Bars start at zero, apart from two kinds of numbers: an Elo
+ * rating has no natural zero, and bars for 97 and 88 right out of 100 look the
+ * same from zero. Theirs start so far under the lowest number that it has at
+ * least half the length of the best, and the chart says so.
  */
 export function chartScale(scores: number[], metric: string, higherIsBetter: boolean): ChartScale {
   const unit = higherIsBetter ? null : errorUnit(metric);
   const given = scores.filter(Number.isFinite);
-  const right = Boolean(unit) && given.every((score) => score >= 0 && score <= 1);
+  const right = Boolean(unit) && given.every((score) => rightOf100(score, metric, higherIsBetter) !== null);
   const elo = isElo(metric);
   /** The number at the bar, from the server's score. */
   const shown = (score: number) => (right ? 100 - score * 100 : unit ? score * 100 : score);
-  const digits = elo ? 0 : unit ? 1 : 4;
   const known = given.map(shown);
+  // One digit for what is right, two when an AI with mistakes would show 100.
+  const digits = elo ? 0 : !unit ? 4 : right && known.some((value) => value < 100 && value >= 99.95) ? 2 : 1;
   const most = Math.max(...known);
   const least = Math.min(...known);
-  const round = elo ? 50 : 5;
-  const under = least - (most - least || (elo ? 50 : least));
-  const start = elo ? Math.floor(under / round) * round : right ? Math.max(0, Math.floor(under / round) * round) : 0;
-  const drawable = known.length > 0 && least >= start && most > start;
+  const top = right ? 100 : most;
+  const from = elo ? least - Math.max(most - least, 50) : right && most > least ? least - Math.max(most - least, top - most, 5) : 0;
+  const drawable = known.length > 0 && least >= 0 && top > 0;
+  // Four lines or so, at round numbers, the first where the bars start.
+  const about = (top - Math.max(0, from)) / 4;
+  const size = 10 ** Math.floor(Math.log10(about));
+  const step = ([1, 2, 2.5, 5].find((round) => round * size >= about) ?? 10) * size;
+  const start = Math.floor(Math.max(0, from) / step) * step;
+  const length = (value: number) => ((value - start) / (top - start)) * 100;
+  const lines = drawable ? Array.from({ length: Math.floor((top - start) / step + 1e-9) + 1 }, (_, n) => start + n * step) : [];
   const join = (...parts: string[]) => parts.filter(Boolean).reduce((a, b) => (a ? `${a}${sentenceGap(a)}${b}` : b), "");
-  const rounded = (score: number) => Number(shown(score).toFixed(digits));
+  const number = (value: number) => formatNumber(value, digits, unit ? 1 : 0);
+  /** The difference of two numbers as they stand at their bars; null when one is missing. */
+  const apart = (a: number, b: number) => (Number.isFinite(a) && Number.isFinite(b) ? Math.abs(Number(shown(a).toFixed(digits)) - Number(shown(b).toFixed(digits))) : null);
+  const kind = elo ? "points" : right ? "right" : "other";
   return {
-    metric: right ? i18n.t(`site.find.chart.right.${unit}`) : unit ? i18n.t(`site.find.chart.${unit}`) : metricName(metric),
+    metric: right ? i18n.t(`site.find.chart.right.${unit}`) : unit ? i18n.t(`site.find.chart.${unit}`) : elo ? i18n.t("site.find.chart.elo") : metric,
     higherIsBetter: right || higherIsBetter,
+    start: drawable && start > 0 ? i18n.t("site.find.chart.start", { start: formatNumber(start, 1) }) : "",
     note: join(
       elo ? i18n.t("site.find.chart.eloHow") : right ? i18n.t(`site.find.chart.rightHow.${unit}`)
         : /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : "",
-      drawable && start > 0 ? i18n.t("site.find.chart.start", { start: formatNumber(start, 0) }) : "",
-      drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : ""),
-    text: (score) => (Number.isFinite(score) ? formatNumber(shown(score), digits, unit ? 1 : 0) : formatScore(score, metric)),
-    gap: (a, b) => {
-      const gap = Math.abs(rounded(a) - rounded(b));
-      return gap > 0 && Number.isFinite(gap) ? formatNumber(gap, digits, unit ? 1 : 0) : "";
+      drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : "",
+      known.length > 1 ? i18n.t("site.find.chart.chance") : ""),
+    text: (score) => (Number.isFinite(score) ? number(shown(score)) : formatScore(score, metric)),
+    lead: (first, second) => {
+      const gap = apart(first, second);
+      return gap === null ? "" : gap ? i18n.t(`site.find.card.lead.${kind}`, { gap: number(gap) }) : i18n.t("site.find.card.lead.same");
     },
-    mistakes: (score) => (right && unit && Number.isFinite(score)
-      ? i18n.t(`platform.find.mistakesPer100.${unit}`, { count: score * 100, value: formatNumber(score * 100, 1) }) : ""),
-    length: (score) => (drawable && Number.isFinite(score) ? ((shown(score) - start) / (most - start)) * 100 : null),
-    ticks: drawable ? ticksOf(start, most) : [],
+    below: (score, best) => {
+      const gap = apart(score, best);
+      return gap ? i18n.t(`site.find.card.below.${elo ? "points" : "other"}`, { gap: number(gap) }) : "";
+    },
+    mistakes: (score) => {
+      if (!right || !unit || !Number.isFinite(score)) return "";
+      const count = Number((score * 100).toFixed(digits));
+      return i18n.t(`platform.find.mistakesPer100.${unit}`, { count, value: formatNumber(count, digits) });
+    },
+    length: (score) => (drawable && Number.isFinite(score) ? length(shown(score)) : null),
+    ticks: lines.map((value) => ({ text: formatNumber(value, step < 1 ? 2 : 1), length: length(value) })),
   };
 }

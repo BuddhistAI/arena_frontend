@@ -43,7 +43,8 @@ export function RankingChart({ name, rows: all, total = all.length, loading = fa
   rows: RankingRow[];
   /** How many AIs the ranking has, when ``rows`` holds only the best. */
   total?: number;
-  /** The other rows are on their way: their places are kept, so nothing jumps. */
+  /** The other rows are on their way. The scale depends on them, so the bars
+   *  wait too; their places are kept, so nothing jumps. */
   loading?: boolean;
   metric: string;
   higherIsBetter: boolean;
@@ -52,26 +53,32 @@ export function RankingChart({ name, rows: all, total = all.length, loading = fa
   /** The Best value, when the page shows one: its bar has that color. */
   value?: Recommendation | null;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rows = [...all].sort((a, b) => a.rank - b.rank).slice(0, MAX_BARS);
-  const waiting = loading ? Math.max(0, Math.min(MAX_BARS, total) - rows.length) : 0;
+  const pending = loading && total > rows.length;
+  const waiting = pending ? Math.min(MAX_BARS, total) - rows.length : 0;
   const scale = chartScale(rows.map((row) => row.score), metric, higherIsBetter);
+  const ticks = pending ? [] : scale.ticks;
   const bars = rows.length + waiting;
   // Room for the number above the tallest bar.
   const height = (percent: number) => `calc((100% - 1.75rem) * ${percent / 100})`;
+  const isValue = (row: RankingRow, index: number) => Boolean(index && value && sameAnswer(row, value));
   const color = (row: RankingRow, index: number) =>
     index === 0 ? "bg-primary-600 dark:bg-primary-300"
-      : value && sameAnswer(row, value) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
+      : isValue(row, index) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
+  const bar = "w-3/5 max-w-28 shrink-0 rounded-t-sm";
   return (
     <div>
       <p className="mb-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
-        {" · "}{t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}
-        {!loading && total > rows.length && ` · ${t("site.find.chart.best", { shown: rows.length, total })}`}
+        {pending ? t("platform.state.updating") : <>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
+          {["", t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter"), scale.start,
+            total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].filter((part, index) => !index || part).join(" · ")}
+        </>}
       </p>
       <div className="relative [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
-          {scale.ticks.map((tick) => (
+          {ticks.map((tick) => (
             <span key={tick.text} style={{ bottom: height(tick.length) }}
               className="absolute inset-x-0 flex translate-y-1/2 items-center gap-1.5 text-xs tabular-nums text-neutral-600 dark:text-neutral-400">
               <span className="w-9 shrink-0">{tick.text}</span>
@@ -81,7 +88,7 @@ export function RankingChart({ name, rows: all, total = all.length, loading = fa
         </div>
         <ol aria-label={t("site.find.chart.label", { name })} tabIndex={0}
           style={{ "--bar": bars > FEW_BARS ? "4.75rem" : "4rem" } as CSSProperties}
-          className={`relative flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500 ${scale.ticks.length ? "ml-10" : ""}`}>
+          className="relative ml-10 flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500">
           {rows.map((row, index) => {
             const length = scale.length(row.score);
             const details = [
@@ -97,25 +104,32 @@ export function RankingChart({ name, rows: all, total = all.length, loading = fa
                   <span className={`min-w-0 max-w-32 [overflow-wrap:anywhere] ${index === 0 ? "font-semibold" : ""}`}>
                     <span>{row.name}</span>
                     <WithSkill row={row} />
+                    {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
                   </span>
                 </span>
                 <span className="flex h-(--plot) flex-col items-center justify-end gap-1">
-                  <span className={`text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${index === 0 ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
-                  {length !== null && <span aria-hidden="true" style={{ height: height(length) }}
-                    className={`min-h-0.5 w-3/5 max-w-20 shrink-0 rounded-t-sm ${color(row, index)}`} />}
+                  {pending ? <span aria-hidden="true" className={`h-1/3 animate-pulse bg-neutral-200 dark:bg-neutral-700 ${bar}`} /> : <>
+                    {/* The color of the panel behind the number keeps the lines of the scale off it. */}
+                    <span className={`bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${index === 0 ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
+                    {length !== null && <span aria-hidden="true" data-bar style={{ height: height(length) }}
+                      className={`relative min-h-0.5 ${bar} ${color(row, index)}`}>
+                      {/* A cut near the foot: the bar does not start at zero. */}
+                      {scale.start && length > 15 && <span className="absolute inset-x-0 bottom-2 h-1 -skew-y-6 bg-(--surface)" />}
+                    </span>}
+                  </>}
                 </span>
-                <BarDetails lines={details} place={index === 0 ? "left-0" : index === bars - 1 ? "right-0" : "left-1/2 -translate-x-1/2"} />
+                <BarDetails lines={pending ? [] : details} place={index === 0 ? "left-0" : index === bars - 1 ? "right-0" : "left-1/2 -translate-x-1/2"} />
               </li>
             );
           })}
           {Array.from({ length: waiting }, (_, index) => (
             <li key={index} aria-hidden="true" className="flex h-(--plot) min-w-(--bar) flex-1 items-end justify-center lg:min-w-16">
-              <span className="h-1/3 w-3/5 max-w-20 animate-pulse rounded-t-sm bg-neutral-100 dark:bg-neutral-800" />
+              <span className={`h-1/3 animate-pulse bg-neutral-200 dark:bg-neutral-700 ${bar}`} />
             </li>
           ))}
         </ol>
       </div>
-      {scale.note && <p className="mt-3 max-w-3xl text-xs leading-5 text-neutral-600 dark:text-neutral-400">{scale.note}</p>}
+      {!pending && scale.note && <p className="mt-3 max-w-3xl text-xs leading-5 text-neutral-600 dark:text-neutral-400">{scale.note}</p>}
     </div>
   );
 }

@@ -170,7 +170,8 @@ describe("Best AI for your work", () => {
     const picks = () => panel.getAllByText(/^(Top performance|Best value)$/).map((label) => label.textContent);
     expect(picks()).toEqual(["Top performance", "Best value"]);
     // The rating stands at its bar, with what it means; a pick has its votes.
-    expect(panel.getAllByText(/^(\d+ ahead of number 2 · )?40 comparisons · \$0\.0\d+ for one answer$/)).toHaveLength(2);
+    expect(await panel.findByText(/^\d+ points ahead of number 2 · 40 comparisons · \$0\.0\d+ for one answer$/)).toBeVisible();
+    expect(panel.getByText(/^\d+ points below number 1 · 40 comparisons · \$0\.0\d+ for one answer$/)).toBeVisible();
     expect(panel.getByText("The cheapest of the AIs close to the top.")).toBeVisible();
     cleanup();
     // A small ranking has its Best value too.
@@ -213,7 +214,7 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&tag=Madhyamaka");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(panel.getAllByText("With the skill Test translation skill")[0]).toBeVisible();
-    expect(await panel.findByText(/ahead of number 2 · 40 comparisons/)).toBeVisible();
+    expect(await panel.findByText(/points ahead of number 2 · 40 comparisons/)).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Translation from Tibetan into English" })).toBeVisible();
     // Context filters the list; a language only decides what comes first.
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ tags: ["Madhyamaka"], input_language: undefined }), expect.any(AbortSignal), false);
@@ -224,9 +225,11 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
         ...evaluationFixture, top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
       }], total: 1 });
+      vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method,
+        rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: 1 })) });
       page(<FindAI />, "/find?task=translation");
       expect(await screen.findByText(/ahead of number 2 · 1 comparison · /)).toBeInTheDocument();
-      expect(screen.getByText("Early result")).toBeInTheDocument();
+      expect(screen.getByText(/^Early result/)).toBeInTheDocument();
       expect(screen.queryByText(/1 vote/)).not.toBeInTheDocument();
     });
 
@@ -234,10 +237,12 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
       ...evaluationFixture, best_value: null, top_performing: { ...evaluationFixture.top_performing!, sample_count: null },
     }], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture,
+      rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: null })) });
     page(<FindAI />, "/find?task=translation");
-    expect(await screen.findByText(/Vote count not reported/)).toBeInTheDocument();
+    expect(await screen.findByText(/ahead of number 2 · Vote count not reported/)).toBeInTheDocument();
     expect(screen.queryByText(/\d+ votes?$/)).not.toBeInTheDocument();
-    expect(screen.queryByText("Early result")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Early result/)).not.toBeInTheDocument();
   });
 
   it("shows what is right in place of an error rate, and does not call scored examples votes", async () => {
@@ -253,14 +258,14 @@ describe("Best AI for your work", () => {
     const bars = () => within(panel.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }));
     expect(await bars().findByText("30.0")).toBeVisible();
     expect(bars().getByText("77.1")).toBeVisible();
-    expect(panel.getByText("8.1 ahead of number 2")).toBeVisible();
+    expect(panel.getByText("8.1 more right out of 100 than number 2")).toBeVisible();
     expect(panel.getByText("Characters right, out of 100")).toBeVisible();
-    expect(panel.getByText("This is 100 minus the mistakes per 100 characters.")).toBeVisible();
+    expect(panel.getByText(/^This is 100 minus the mistakes per 100 characters\./)).toBeVisible();
     expect(panel.getByText("Best value: we have no cost data for this kind of test.")).toBeVisible();
     expect(panel.getByText(/^Language not stated/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Submit your AI's answers" })).toHaveAttribute("href", "/evaluate?method=script");
     expect(panel.queryByText(/votes?|comparison/)).not.toBeInTheDocument();
-    expect(panel.queryByText("Early result")).not.toBeInTheDocument();
+    expect(panel.queryByText(/^Early result/)).not.toBeInTheDocument();
     cleanup();
     // More than 100 mistakes in 100 characters: less than nothing is right, so it shows the mistakes.
     vi.mocked(platformApi.leaderboard).mockResolvedValue(board([0.229, 0.31, 1.2]));
@@ -268,7 +273,7 @@ describe("Best AI for your work", () => {
     panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(await bars().findByText("120.0")).toBeVisible();
     expect(panel.getByText("Mistakes per 100 characters")).toBeVisible();
-    expect(panel.getByText("Fewer is better, so a shorter bar is better.")).toBeVisible();
+    expect(panel.getByText(/^Fewer is better, so a shorter bar is better\./)).toBeVisible();
   });
 
   it("leads a task with the test that compares the most AIs, and draws all of them as bars", async () => {
@@ -280,7 +285,7 @@ describe("Best AI for your work", () => {
     await waitFor(() => expect(bars.getAllByRole("listitem")).toHaveLength(15));
     expect(bars.getAllByRole("listitem")[0]).toHaveTextContent("Test model Alpha");
     // An Elo rating has no zero, and the chart says where its bars start.
-    expect(panel.getByText(/The bars start at \d+, not at zero\./)).toBeVisible();
+    expect(panel.getByText(/Bars start at \d+, not at zero/)).toBeVisible();
     expect(panel.queryByText(/^Best \d+ of/)).not.toBeInTheDocument();
     expect(panel.getByRole("link", { name: "See the full results" })).toHaveAttribute("href", expect.stringContaining(`evaluation=${blindAiEvaluationFixture.id}`));
     // The other test of the task follows as a small ranking.
@@ -299,6 +304,16 @@ describe("Best AI for your work", () => {
     await waitFor(() => expect(bars.getAllByRole("listitem")).toHaveLength(3));
     // It says that the others are missing.
     expect(await screen.findByText(/Best 3 of 8 AIs/)).toBeVisible();
+  });
+
+  it("takes the best AI from the whole ranking when that is newer than the list, and then shows no Best value", async () => {
+    const [alpha, beta, gamma] = leaderboardFixture.rows;
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, rows: [{ ...beta, rank: 1, score: 1300 }, { ...alpha, rank: 2, score: 1290 }, gamma] });
+    page(<FindAI />, "/find?task=translation");
+    const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
+    expect(await panel.findByText(/^10 points ahead of number 2 · /)).toBeVisible();
+    expect(panel.getByText("Top performance").parentElement).toHaveTextContent("Test model Beta");
+    expect(panel.queryByText("Best value")).not.toBeInTheDocument();
   });
 
   it("shows no Best value and no cost when the full ranking says that costs are not confirmed", async () => {

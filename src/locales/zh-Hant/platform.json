@@ -181,7 +181,7 @@
     "voteCountMissing": "未回報票數",
     "basedOnVotes_one": "依據 {{count, number}} 票",
     "basedOnVotes_other": "依據 {{count, number}} 票",
-    "earlyResult": "初步結果",
+    "earlyResult": "初步結果，仍可能變化",
     "fewVotes": "目前票數較少，排名可能會變動。",
     "importedSkill": "搭配匯入的技能",
     "withSkill": "搭配 {{skill}}",

@@ -102,8 +102,8 @@ test("every main ranking has upright bars, best first, on a phone and a computer
     for (const [width, height] of [[360, 740], [1280, 900]]) {
       await page.setViewportSize({ width, height });
       // A person sees the first bar without scrolling.
-      await expect(bars.nth(0).locator("[class*=bg-primary]")).toBeInViewport({ ratio: 0.5 });
-      const boxes = await bars.locator("span[aria-hidden=true][class*=rounded-t]").evaluateAll((marks) =>
+      await expect(bars.nth(0).locator("[data-bar]")).toBeInViewport({ ratio: 0.5 });
+      const boxes = await bars.locator("[data-bar]").evaluateAll((marks) =>
         marks.map((mark) => { const box = mark.getBoundingClientRect(); return { left: box.left, height: box.height, bottom: Math.round(box.bottom) }; }));
       expect(boxes).toHaveLength(3);
       expect(boxes[1].left).toBeGreaterThan(boxes[0].left);
@@ -422,7 +422,7 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 3 })).toContainText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
-  await expect(cards.nth(2).getByText("Voting open · Early result", { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText("Voting open · Early result, can still change", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await cards.nth(1).getByRole("link", { name: blindAiEvaluationFixture.name, exact: true }).click();

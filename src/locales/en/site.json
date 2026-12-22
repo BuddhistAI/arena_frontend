@@ -184,10 +184,10 @@
       "syllables": "Mistakes per 100 syllables",
       "fewer": "Fewer is better, so a shorter bar is better.",
       "lower": "Lower is better, so a shorter bar is better.",
-      "start": "The bars start at {{start}}, not at zero.",
+      "start": "Bars start at {{start}}, not at zero",
       "best": "Best {{shown}} of {{total}} AIs",
-      "elo": "Elo rating",
-      "eloHow": "An AI that wins more comparisons has a higher number and a taller bar. A small difference can be chance.",
+      "elo": "Wins in comparisons (Elo rating)",
+      "eloHow": "A grader picks the better of two answers, many times. An AI that wins more has a higher number. The number does not say that its answers are correct.",
       "bleuHow": "BLEU compares words with a reference translation.",
       "right": {
         "characters": "Characters right, out of 100",
@@ -198,7 +198,9 @@
         "characters": "This is 100 minus the mistakes per 100 characters.",
         "words": "This is 100 minus the mistakes per 100 words.",
         "syllables": "This is 100 minus the mistakes per 100 syllables."
-      }
+      },
+      "chance": "A small difference can be chance.",
+      "rightOf": "{{value}} right out of 100"
     },
     "card": {
       "context": "Context",
@@ -217,8 +219,16 @@
       "noValueScript": "Best value: we have no cost data for this kind of test.",
       "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough comparisons and known costs.",
       "valueRule": "The cheapest of the AIs close to the top.",
-      "lead": "{{gap}} ahead of number 2",
-      "leadSame": "Same result as number 2"
+      "lead": {
+        "points": "{{gap}} points ahead of number 2",
+        "right": "{{gap}} more right out of 100 than number 2",
+        "other": "{{gap}} ahead of number 2",
+        "same": "Same result as number 2"
+      },
+      "below": {
+        "points": "{{gap}} points below number 1",
+        "other": "{{gap}} below number 1"
+      }
     },
     "note": {
       "title": "How to read these results",

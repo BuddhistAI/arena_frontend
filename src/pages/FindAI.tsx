@@ -362,8 +362,8 @@ export default function FindAI() {
   // Without any test of the task, a language or a filter changes nothing. Open filters stay: a person may be typing.
   const fields = !(empty && filtersOn === 0 && !filtersOpen && taskOnly.data?.total === 0);
   const languageField = (id: string, label: string, value: string, change: (value: string) => void) => (
-    <div className="min-w-0 max-w-64 flex-1 basis-24">
-      <label htmlFor={id} className={s.label}>{t(label)}</label>
+    <div className="min-w-0 max-w-64 flex-1 basis-24 lg:flex lg:max-w-96 lg:items-center lg:gap-3">
+      <label htmlFor={id} className={`${s.label} lg:!mb-0 lg:shrink-0`}>{t(label)}</label>
       <select id={id} className={`${s.input} max-sm:!px-2`} value={value} onChange={(event) => change(event.target.value)}>
         <option value="">{t("platform.languages.all")}</option>
         {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
@@ -482,7 +482,7 @@ export default function FindAI() {
         <QueryState loading={list.isPending} error={list.error ?? (empty ? collecting.error ?? taskOnly.error : null)}
           onRetry={() => { void list.refetch(); void options.refetch(); if (empty) { void collecting.refetch(); void taskOnly.refetch(); } }}>
           {items.length ? (
-            <div className={`transition-opacity ${matching.length ? "space-y-6" : "space-y-4"} ${list.isPlaceholderData ? "opacity-50" : ""}`}>
+            <div className={`transition-opacity ${matching.length ? "space-y-6" : "space-y-2"} ${list.isPlaceholderData ? "opacity-50" : ""}`}>
               {matching.length > 0 ? (
                 <section aria-labelledby="find-matching">
                   <h2 id="find-matching" className="mb-3 text-lg font-semibold">{t(`site.find.results.${pair}`, names)}</h2>
@@ -492,15 +492,13 @@ export default function FindAI() {
                 <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
                   {/* Without a filter, or in a longer list, there may be results in the language. */}
                   {filtersOn > 0 || allLoaded ? t(filtersOn ? "site.find.filteredNone" : unstated ? `site.find.noneMarked.${pair === "pair" ? "pair" : "one"}` : `site.find.none.${pair}`,
-                      { ...names, marked: names.language || names.from }) : t("site.find.others")}{" "}
-                  {filtersOn ? <button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button>
-                    : <Link to="/evaluations/help" className={INLINE_LINK}>{t("site.tabs.help")}</Link>}
+                      { ...names, marked: names.language || names.from }) : t("site.find.others")}
+                  {filtersOn > 0 && <>{" "}<button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button></>}
                 </p>
               )}
               {others.length > 0 && (
                 <section aria-labelledby="find-others">
-                  {/* With nothing above it, the line above says the same. */}
-                  <h2 id="find-others" className={matching.length ? "mb-3 text-lg font-semibold" : "sr-only"}>{t("site.find.otherResults")}</h2>
+                  <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
                   <Rankings key={tasks.join()} evaluations={others} leads={leads} />
                 </section>
               )}
