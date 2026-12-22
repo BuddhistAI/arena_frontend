@@ -456,6 +456,8 @@ export default function EvaluationSetupForm({
     code === "same" ? t("studioSetup.setup.sameAsInput") : languages.find((item) => item.code === code)?.label ?? code;
   const participants = configured ? selected.length : models.length;
   const questionCount = paper?.question_count ?? inputs.preview?.count ?? 0;
+  // How a program scores the answers of this paper, and why it cannot.
+  const paperScoring = paper?.grading.gemba ? "gemba" : paper?.grading.program ? "program" : null;
   const review: { step: number; text: string; done: boolean }[] = [
     {
       step: 1,
@@ -467,7 +469,7 @@ export default function EvaluationSetupForm({
       text: oneGrading(methods)
         ? `${methods.map(methodLabel).join(" · ")} · ${needsModels
           ? t("studioSetup.steps.review.participants", { count: participants })
-          : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
+          : paperScoring ? t(`papers.start.${paperScoring}`) : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
         : t("studioSetup.setup.errors.noMethod"),
       done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer)),
     },
