@@ -2,7 +2,7 @@ import "../../i18n";
 import { beforeEach, describe, expect, it } from "vitest";
 import { evaluationFixture } from "../../test/platformFixtures";
 import type { Evaluation } from "../../types/platform";
-import { byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
+import { WINS, byLanguage, byTask, chartScale, judgedBy, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage } from "./rankings";
 
 const test = (id: string, more: Partial<Evaluation> = {}): Evaluation => ({ ...evaluationFixture, id, ...more });
 const compared = (entry_count: number, case_count: number, evaluated_at: string | null = null) => ({
@@ -88,7 +88,7 @@ describe("the bars of a ranking", () => {
     expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters. A small difference can be chance.");
     expect(scale.start).toBe("");
     expect(scale.text(0.229)).toBe("77.1");
-    expect(scale.lead(0.229, 0.31)).toBe("8.1 more right out of 100 than number 2");
+    expect(scale.lead(0.229, 0.31)).toBe("8.1 more characters right in 100 than number 2");
     expect(scale.lead(0.229, 0.2291)).toBe("Same result as number 2");
     expect(scale.lead(0.229, Number.NaN)).toBe("");
     expect(scale.mistakes(0.229)).toBe("About 22.9 mistakes per 100 characters");
@@ -124,23 +124,20 @@ describe("the bars of a ranking", () => {
     expect(scale.mistakes(0.6)).toBe("");
   });
 
-  it("starts an Elo rating at a round number under the lowest, and says so", () => {
-    const scale = chartScale([1120.4, 1000], "Elo rating", true);
-    expect(scale.metric).toBe("Wins in comparisons (Elo rating)");
-    expect(scale.start).toBe("Bars start at 800, not at zero");
-    expect(scale.text(1120.4)).toBe("1,120");
-    expect(scale.lead(1120.4, 1000)).toBe("120 points ahead of number 2");
-    expect(scale.below(1000, 1120.4)).toBe("120 points below number 1");
-    expect(scale.below(1120.4, 1120.4)).toBe("");
-    expect(scale.length(1120.4)).toBe(100);
-    // The start is so far down that no bar is less than half of the longest.
-    expect(scale.length(1000)).toBeGreaterThanOrEqual(50);
-    expect(scale.ticks.map((tick) => tick.text)).toEqual(["800", "900", "1,000", "1,100"]);
-    const close = chartScale([1060, 1056], "Elo rating", true);
-    expect(close.length(1056)).toBeGreaterThan(90);
-    // One AI, or equal ones, still get a bar. A wide gap starts at zero, never under it.
-    expect(chartScale([1000], "Elo rating", true).length(1000)).toBe(100);
-    expect(chartScale([1250, 600], "Elo rating", true)).toMatchObject({ start: "" });
+  it("draws wins on a scale from 0 to 100, in whole numbers", () => {
+    const scale = chartScale([80.5, 75.1, 22.6], WINS, true);
+    expect(scale.metric).toBe("Wins in 100 comparisons");
+    expect(scale.start).toBe("");
+    expect(scale.text(80.5)).toBe("81");
+    expect(scale.meaning(80.5)).toBe("81 wins in 100");
+    expect(scale.length(80.5)).toBeCloseTo(80.5);
+    expect(scale.ticks.map((tick) => tick.text)).toEqual(["0", "25", "50", "75", "100"]);
+    // The numbers at the bars, so that the reader can check.
+    expect(scale.lead(80.5, 75.1)).toBe("6 more wins in 100 than number 2");
+    expect(scale.lead(75.4, 75.1)).toBe("Same result as number 2");
+    expect(scale.below(75.1, 80.5)).toBe("6 fewer wins in 100 than number 1");
+    expect(scale.below(80.5, 80.5)).toBe("");
+    expect(chartScale([4.2, 3], "Score", true).meaning(4.2)).toBe("");
   });
 
   it("draws no bar where it would mislead", () => {
@@ -155,6 +152,8 @@ describe("the bars of a ranking", () => {
 
   it("keeps small scales readable", () => {
     expect(chartScale([0.82, 0.4], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.25", "0.5", "0.75"]);
+    // A small step keeps all its digits.
+    expect(chartScale([0.09, 0.05], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.025", "0.05", "0.075"]);
     expect(chartScale([12, 40], "Seconds", false).note).toBe("Lower is better, so a shorter bar is better. A small difference can be chance.");
   });
 });

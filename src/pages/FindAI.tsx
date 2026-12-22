@@ -21,7 +21,9 @@ import {
   taskLabel,
 } from "../components/platform/platformUtils";
 import { PRESETS, isPresetTask, presetOf, type Preset } from "../components/platform/presets";
-import { byLanguage, byTask, forgetChoice, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
+import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
+import { testsOfOneRanking } from "../components/platform/taskRanking";
+import { useTaskRankings } from "../hooks/useTaskRankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 
 /** The server's longest list. Every test in it is on the page. */
@@ -90,26 +92,28 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
 const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 
 /** Tests side by side as small rankings, after those that lead as large ones. */
-function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Evaluation[] }) {
+function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Evaluation[][] }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   // The button goes away, so the keyboard goes on at the first new card.
   useEffect(() => { if (all) grid.current?.children[CARDS_AT_FIRST]?.querySelector("a")?.focus(); }, [all]);
-  const large = leads.filter((lead) => evaluations.includes(lead));
-  const small = evaluations.filter((evaluation) => !large.includes(evaluation));
+  const large = useTaskRankings(leads.filter(([main]) => evaluations.includes(main)));
+  // The tests of an average come first, each with its own results.
+  const counted = large.filter(({ tests }) => tests.length > 1).flatMap(({ tests }) => tests);
+  const small = [...counted, ...evaluations.filter((evaluation) => !large.some(({ tests }) => tests.includes(evaluation)))];
   const shown = all ? small : small.slice(0, CARDS_AT_FIRST);
   return (
     <div className="space-y-4">
-      {large.map((lead) => (
-        <QueryErrorBoundary key={lead.id}>
-          <MainRanking evaluation={lead} whatWorks={whatWorksLink(lead.task)} />
+      {large.map((ranking) => (
+        <QueryErrorBoundary key={ranking.tests[0].id}>
+          <MainRanking ranking={ranking} whatWorks={whatWorksLink(ranking.tests[0].task)} />
         </QueryErrorBoundary>
       ))}
       {shown.length > 0 && (
         <div ref={grid} className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((evaluation) => (
-            <QueryErrorBoundary key={evaluation.id}><RankingCard evaluation={evaluation} /></QueryErrorBoundary>
+            <QueryErrorBoundary key={evaluation.id}><RankingCard evaluation={evaluation} counts={counted.includes(evaluation)} /></QueryErrorBoundary>
           ))}
         </div>
       )}
@@ -204,14 +208,12 @@ export default function FindAI() {
     id === "transcription" ? all.filter((task) => !tasks.length || tasks.includes(task)).map((task) => [task]) : [all]);
   const leads = (otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task))))
     .map((tests) => byLanguage(tests, choice))
-    .map((tests) => mainTest(tests.matching.length ? tests.matching : tests.closest))
-    .filter((evaluation) => evaluation !== undefined);
+    .map((tests) => testsOfOneRanking(tests.matching.length ? tests.matching : tests.closest))
+    .filter((tests) => tests.length);
   const allLoaded = list.isSuccess && total <= items.length;
   // Overview says which of the main tasks have no results: in the language, or in any when it has none at all.
-  // A test without a recorded language may be in it, so its task is not called a gap.
-  const gapsIn = matching.length ? items.filter((evaluation) => matching.includes(evaluation) || !resultLanguage(evaluation)) : items;
   const gaps = !tasks.length && !filtersOn && allLoaded
-    ? PRESETS.filter((task) => !gapsIn.some((evaluation) => presetOf([evaluation.task]) === task)) : [];
+    ? PRESETS.filter((task) => !(matching.length ? matching : items).some((evaluation) => presetOf([evaluation.task]) === task)) : [];
 
   const languages = languageChoices(options.data?.languages, [choice.language, choice.from, material]);
   const moreTasks = (ranked.data?.items ?? [])
@@ -374,7 +376,7 @@ export default function FindAI() {
   return (
     <PlatformPage>
       <StepLine current={3} className="mb-2 max-sm:hidden" />
-      <header className="mb-1 pb-3 sm:mb-3 sm:pb-6">
+      <header className="mb-1 pb-3">
         <StepCount current={3} />
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
         <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")}</p>
@@ -482,13 +484,8 @@ export default function FindAI() {
         <QueryState loading={list.isPending} error={list.error ?? (empty ? collecting.error ?? taskOnly.error : null)}
           onRetry={() => { void list.refetch(); void options.refetch(); if (empty) { void collecting.refetch(); void taskOnly.refetch(); } }}>
           {items.length ? (
-            <div className={`transition-opacity ${matching.length ? "space-y-6" : "space-y-2"} ${list.isPlaceholderData ? "opacity-50" : ""}`}>
-              {matching.length > 0 ? (
-                <section aria-labelledby="find-matching">
-                  <h2 id="find-matching" className="mb-3 text-lg font-semibold">{t(`site.find.results.${pair}`, names)}</h2>
-                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
-                </section>
-              ) : (
+            <div className={`transition-opacity space-y-4 ${list.isPlaceholderData ? "opacity-50" : ""}`}>
+              {!matching.length && (
                 <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
                   {/* Without a filter, or in a longer list, there may be results in the language. */}
                   {filtersOn > 0 || allLoaded ? t(filtersOn ? "site.find.filteredNone" : unstated ? `site.find.noneMarked.${pair === "pair" ? "pair" : "one"}` : `site.find.none.${pair}`,
@@ -496,25 +493,28 @@ export default function FindAI() {
                   {filtersOn > 0 && <>{" "}<button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button></>}
                 </p>
               )}
+              {gaps.length > 0 && (
+                <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+                  {matching.length && choice.language ? t("site.find.gapsIn", names) : t("site.find.gaps")}
+                  {gaps.map((task) => (
+                    <Link key={task.id} to={{ pathname: "/find", search: String(gapParams(task)) }}
+                      onClick={() => results.current?.focus({ preventScroll: true })}
+                      className={`${INLINE_LINK} relative ml-3 inline-block after:absolute after:-inset-x-1.5 after:-inset-y-2.5`}>{t(task.label)}</Link>
+                  ))}
+                </p>
+              )}
+              {matching.length > 0 && (
+                <section aria-labelledby="find-matching">
+                  {/* The language field above shows the same. */}
+                  <h2 id="find-matching" className="sr-only">{t(`site.find.results.${pair}`, names)}</h2>
+                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
+                </section>
+              )}
               {others.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
                   <Rankings key={tasks.join()} evaluations={others} leads={leads} />
                 </section>
-              )}
-              {gaps.length > 0 && (
-                <p className="flex flex-wrap items-center gap-x-4 text-sm text-neutral-700 dark:text-neutral-300">
-                  {matching.length && choice.language ? t("site.find.gapsIn", names) : t("site.find.gaps")}
-                  {gaps.map((task) => (
-                    <Link key={task.id} to={{ pathname: "/find", search: String(gapParams(task)) }}
-                      onClick={() => {
-                        // The line stands at the end of a long list; the tab starts at its top.
-                        document.getElementById("main-content")?.scrollTo?.(0, 0);
-                        results.current?.focus({ preventScroll: true });
-                      }}
-                      className={`${INLINE_LINK} inline-flex min-h-11 items-center`}>{t(task.label)}</Link>
-                  ))}
-                </p>
               )}
               {total > items.length && <Link to={`/evaluations?${taskQuery}`} className={s.secondaryButton}>{t("site.tabs.browse")}</Link>}
             </div>

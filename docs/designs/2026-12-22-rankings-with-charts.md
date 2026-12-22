@@ -1,5 +1,5 @@
 ---
-title: "Best AI for your work: a large bar chart in every main ranking"
+title: "Best AI for your work: one large bar chart for each kind of work"
 date: 2026-12-22
 author: Claude, requested by NT (ngawangtrinley)
 journeys: [find-and-use-a-skill, understand-the-field]
@@ -7,11 +7,11 @@ pages: [/find, /evaluations?evaluation=…]
 state: draft
 ---
 
-# Best AI for your work: a large bar chart in every main ranking
+# Best AI for your work: one large bar chart for each kind of work
 
 ## Problem
 
-NT, 2026-12-22, after the rankings of [the earlier design](2026-12-22-task-rankings.md) went live: "I want the leaderboard to look like the leaderboard of AI arena https://arena.ai/leaderboard with the bar charts".
+NT, 2026-12-22, after the rankings of [the earlier design](2026-12-22-task-rankings.md) went live: "I want the leaderboard to look like the leaderboard of AI arena https://arena.ai/leaderboard with the bar charts". Later the same day: "it's really easy to see who is the best. But that means we need to have a single ranking or maybe put an average of all scores on Buddhist knowledge for example."
 
 What differs from arena.ai today:
 
@@ -23,6 +23,7 @@ What differs from arena.ai today:
 ## Decided by NT
 
 - The look of arena.ai's leaderboard, with the bar charts.
+- One ranking for each kind of work, with the rules in section 4.
 - From before: our colors, words and logo stay; results first; language filters stay and start at the language of the site; Best value only where costs are confirmed; numbers are never made up.
 
 ## Change
@@ -35,8 +36,8 @@ Each tab has an icon. The tab in use is a filled box. Names, order and addresses
 
 One wide white panel, in this order at every width:
 
-1. **What it is:** the task and the language in large words, the name of the test under it.
-2. **The picks**, side by side on a computer with thin lines between them: *Top performance*, *Best value* where there is one, and *About this test* (who graded, when, how many items and AIs, and why there is no Best value). The names of the AIs are large. One line says how far the best AI is ahead of number 2, and how far the Best value is below number 1.
+1. **What it is:** the task in large words, and beside it what the ranking covers (traditions, topics, language).
+2. **The picks**, side by side on a computer with thin lines between them: *Top performance*, *Best value* where there is one, and *About this test* (its name, who graded, when, how many items and AIs, and why there is no Best value). The names of the AIs are large. One line says how far the best AI is ahead of number 2, and how far the Best value is below number 1.
 3. **The chart** over the full width: upright bars, best first, at most 15, with the number above each bar and the logo and name under it. Thin lines with numbers at the left show the scale.
 4. The button to the full results.
 
@@ -44,29 +45,49 @@ On a phone *Best value* and *About this test* come after the chart, so that the 
 
 Colors: strong blue for the best AI, orange for the Best value, light blue for the others. They are the colors of the two picks above. The names and numbers are text, and the words "Best value" stand under its bar, so nothing depends on color.
 
-While the full ranking is loading, the names of the first three AIs are there and the bars are grey. The scale depends on all AIs, so nothing is drawn that would change a moment later. When the full ranking is newer than the list, its best AI is shown, and no Best value.
+When the full ranking is newer than the list, its best AI is shown, and no Best value.
 
-### 3. The best AI has the tallest bar
+### 3. The numbers go from 0 to 100, and the best AI has the tallest bar
 
-Error rates are shown as **characters right, out of 100**: 100 minus the mistakes per 100 characters. This is how accuracy is usually given for scanned pages. The same for words and syllables. A line under the chart says how the number is made. The picks, the small rankings and the chart use the same number. If an AI in the chart made more than 100 mistakes per 100 characters, the number would be under zero; then the ranking shows mistakes, as before, and says that a shorter bar is better.
+**Error rates** are shown as **characters right, out of 100**: 100 minus the mistakes per 100 characters. This is how accuracy is usually given for scanned pages. The same for words and syllables. The scorer splits Tibetan into syllables also for a "word error rate", so Tibetan results say syllables. If an AI in the chart made more than 100 mistakes per 100 characters, the number would be under zero; then the ranking shows mistakes, as before, and says that a shorter bar is better. (A small ranking knows only its best three AIs, so it can still show what is right.)
 
-An axis that starts at zero hides the difference between 97 and 88: the bars look the same. So for accuracy the bars start at a round number, by the rule we already use for Elo ratings: no bar is less than half of the longest. The line above the bars says so ("Bars start at 70, not at zero"), the numbers at the left show it, and each bar has a cut near its foot. A small difference must not look large, so the scale is never very narrow, and the line under the chart says "A small difference can be chance."
+**Results of comparisons** (Elo ratings) are shown as **wins in 100 comparisons** with the other AIs of the test. A number like 1,166 has no meaning outside its test, and two reviewers could not tell if 90 points is much. We calculate the wins from the ratings with the formula the ratings are made with (400 points = 10 wins to 1), as the average over all the other AIs. The order stays the same, 50 is the average of the test, and the bars can start at zero. The line under the chart says how the number is made, and that it does not say that the answers are correct.
 
-"Elo rating" says nothing to most readers. The chart is named "Wins in comparisons (Elo rating)", and the line under it says that a grader picks the better of two answers, and that the number does not say that the answers are correct.
+**How large must a difference be?** With 50 comparisons for each AI, two AIs can be about 20 wins apart by chance (95%: 1.96 × √(2 × 0.25 / 50)). The chart says so, and the line of the best AI says "this can be chance" when its lead is smaller. Error rates come without the results of each item, so there the chart only says "A small difference can be chance."
 
-arena.ai draws a margin of error on each bar. We have none from the server, so we draw none.
+An axis that starts at zero hides the difference between 97 and 88 characters right: the bars look the same. So these bars start at a round number, by the rule that no bar is less than half of the longest. The line above the bars says so ("Bars start at 70, not at zero"), the numbers at the left show it, and each bar has a cut near its foot.
 
-### 4. Overview
+The page of one test has the same chart above its table. The table keeps the rating or the error rate and adds the number of the chart below it ("81 wins in 100", "97.9 right out of 100"), so that the two do not seem to disagree.
 
-Overview starts with the large rankings too: one for Buddhist Knowledge, one for Buddhist Translation, one for scanned pages and one for recordings, where there are results. The other tests follow as small rankings. There is still no overall ranking of all tasks: that number would be made up.
+### 4. One ranking for a kind of work
 
-### 5. The page of one test
+NT asked for a single ranking, "or maybe put an average of all scores on Buddhist knowledge for example", and agreed (2026-12-22, "Yup go ahead") to these rules:
 
-The tab "Leaderboard" of a test has the same chart above its table. The table keeps the error rate and adds the number of the chart below it ("97.9 right out of 100"), so that the two do not seem to disagree.
+1. **One score from 0 to 100** for each kind of work, in one large chart.
+2. **The same scale before averaging.** Elo ratings are never averaged: each test gives wins in 100 comparisons first.
+3. **Only AIs that took all the tests that count** are ranked. Wins are calculated again among these AIs.
+4. **Each tradition counts the same**, however many tests it has. The traditions come from the context tags of the tests. A school counts for its tradition: Geluk is Tibetan Buddhism.
+5. **Each test stands below the chart** with its own results, and says "Counts in the score above".
+6. **The chart says what it covers:** traditions, topics and language stand beside its title, for example "Tibetan Buddhism · Geluk · English".
+
+Which tests count together:
+
+- Tests in the same language (translation: the same two languages). A test that does not state its language stays alone, because it may be in another one.
+- Tests graded in the same way: people, an AI or a computer program, with the same kind of number. "75 wins in 100" and "97.9 characters right" do not measure the same thing, so their average would mislead.
+- An AI that grades without the correct answers does not count when another test is graded by an AI that has them. The two Knowledge tests of today use the same 50 questions, 15 AIs and 400 pairs of answers; only the grading differs. Counting both would count the same questions twice.
+- A test that shares too few AIs with the main test stays out when the ranking would lose more than half of its AIs. The main test is the one that compares the most AIs.
+
+With one test that counts, the ranking is that test. That is the case for every kind of work today. The average starts by itself when a second test fits. An average has no Best value and no cost, because the cost of an answer differs between tests; they stand with each test.
+
+While results are loading, the places of the bars are grey: the scale depends on all of them. If they cannot be loaded, there is no chart, and a button to try again.
+
+### 5. Overview
+
+Overview starts with the large rankings too: one for Buddhist Knowledge, one for Buddhist Translation, one for scanned pages and one for recordings, where there are results. The other tests follow as small rankings. There is still no overall ranking of all tasks: that number would be made up. The main tasks without results in the language are named above the first chart, not at the end of the page.
 
 ### 6. Less text above the results
 
-The box "No results are marked as English yet. Here are the other results we have." becomes one plain line.
+The box "No results are marked as English yet. Here are the other results we have." becomes one plain line. The heading "Results in English" is only for screen readers: the language field above says the same. Names of AIs drop the name of the maker ("Google: Gemini" is "Gemini"), because the logo stands beside them.
 
 ## What does not change
 
@@ -75,7 +96,13 @@ The server, the scores, the ranks, who may see what, the filters, the empty stat
 ## Tests
 
 - Overview shows a chart for each main kind of work that has results, and every test once.
-- Error rates: numbers, direction, where the bars start; more than 100 mistakes; Elo as before.
+- Numbers: error rates, more than 100 mistakes, syllables in Tibetan, wins from Elo ratings, when a lead can be chance.
+- The average: only shared AIs, wins calculated again among them, equal traditions, which tests count, no Best value.
 - At most 15 bars. The Best value has its own color only when it is shown as a pick.
 - First phone screen at 360 × 640 in English and Tibetan. No page wider than the screen.
-- Accessibility check, light and dark, four languages.
+- Accessibility check of the ranking and of the page of one test, light and dark, four languages.
+
+## Reviews
+
+- **Round 1** (code, translator, funder and project lead): no Blocker, 9 Major. Fixed: the bars wait for the whole ranking; the best AI comes from the whole ranking; where the bars start stands above them; the lead has a unit; plain name for Elo ratings; the table shows the number of the chart; "Best value" stands under its bar.
+- **Round 2** (the same three views, new reviewers): no Blocker, 2 Major. Fixed: Elo ratings became wins in 100 (section 3); Tibetan says syllables. Also the main tasks without results moved to the top.

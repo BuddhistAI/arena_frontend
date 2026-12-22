@@ -1,3 +1,4 @@
+import type { ReferenceMode } from "./contributions";
 /** Public platform data. Recommendations always belong to one evaluation and method. */
 export type EvaluationMethod = "human" | "ai" | "script";
 /** Client-side filter only; API requests always use a concrete method. */
@@ -167,6 +168,8 @@ export interface Evaluation {
   question_count: number;
   dataset_case_count?: number | null;
   dataset_version?: number | null;
+  /** "reference" when the AI that grades sees the correct answers. */
+  reference_mode?: ReferenceMode;
   battle_count: number;
   created_at: string;
   updated_at: string;

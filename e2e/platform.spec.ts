@@ -418,7 +418,7 @@ test("completed public studies keep their real dates and appear above newer ongo
 
   await page.goto("/find");
   const cards = page.getByRole("article");
-  await expect(cards.nth(0).getByRole("heading", { level: 3 })).toContainText(referenceAiEvaluationFixture.name);
+  await expect(cards.nth(0)).toHaveAccessibleName(referenceAiEvaluationFixture.name);
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 3 })).toContainText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
@@ -455,13 +455,19 @@ test("an old guides link opens What works, and Studio explains sign-in without r
   await expect(page).toHaveURL(/\/studio$/);
 });
 
-for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"]] as const) {
+for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"], ["zh-Hans", "light"], ["zh-Hant", "dark"]] as const) {
   test(`a ranking has no serious accessibility violations (${language}, ${scheme})`, async ({ page }) => {
     await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
     await page.goto("/find?task=translation");
     await expect(page.locator("article ol").first().getByRole("listitem")).toHaveCount(3);
-    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+    const violations = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze())
+      .violations.filter(item => item.impact === "critical" || item.impact === "serious");
+    expect(await violations()).toEqual([]);
+    expect(await fitsTheScreen(page)).toBe(true);
+    // The page of one test has the same chart, above its table.
+    await page.goto(`/evaluations?evaluation=${evaluationFixture.id}&method=human`);
+    await expect(page.locator("ol:has([data-bar])").getByRole("listitem")).toHaveCount(3);
+    expect(await violations()).toEqual([]);
     expect(await fitsTheScreen(page)).toBe(true);
   });
 }

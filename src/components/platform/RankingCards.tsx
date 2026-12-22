@@ -4,21 +4,25 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ArrowRight, Info, Trophy, Wallet, type LucideIcon } from "lucide-react";
 import { usePlatformLeaderboard } from "../../hooks/usePlatform";
+import { nameWithoutMaker } from "../../data/modelMakers";
 import { scriptLang } from "../../lib/script";
-import type { Evaluation, RankingPreview, Recommendation } from "../../types/platform";
+import { runOf, type TaskRanking } from "../../hooks/useTaskRankings";
+import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
 import { formatDate } from "../studio/formUtils";
 import { ModelLogo } from "./ModelName";
 import { errorUnit, votesOf } from "./plainScore";
+import { QueryState } from "./PlatformUI";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink, formatCost, languageSummary, platformLanguageName, statusLabel, taskLabel } from "./platformUtils";
 import { RankingChart, WithSkill, type RankingRow } from "./RankingChart";
-import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, transcriptionKind } from "./rankings";
-import { tagLabel } from "./termNames";
+import { WINS, bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, transcriptionKind } from "./rankings";
+import { boardOf, boardScale, drawnRows, type Board } from "./taskRanking";
+import { foldName, tagLabel } from "./termNames";
 
 const ranked = (evaluation: Evaluation) => (evaluation.can_view_results ? evaluation.top_performing : null);
 
 /** The best AIs that came with the list. An older server sends only the first. */
-function previewOf(evaluation: Evaluation): Pick<RankingPreview, "metric_label" | "higher_is_better" | "run_id"> & { rows: RankingRow[] } {
+function previewOf(evaluation: Evaluation): Pick<PlatformLeaderboard, "metric_label" | "higher_is_better"> & { rows: RankingRow[] } {
   const method = rankingMethod(evaluation);
   if (evaluation.ranking_preview?.method === method && evaluation.ranking_preview.rows.length) return evaluation.ranking_preview;
   const top = evaluation.top_performing;
@@ -27,9 +31,8 @@ function previewOf(evaluation: Evaluation): Pick<RankingPreview, "metric_label" 
 }
 
 const resultsLink = (evaluation: Evaluation) => {
-  const method = rankingMethod(evaluation);
-  const run = evaluation.ranking_preview?.method === method ? evaluation.ranking_preview.run_id : null;
-  return evaluationLink("/evaluations", evaluation.id, { method, ...(run ? { run_id: run } : {}) });
+  const run = runOf(evaluation);
+  return evaluationLink("/evaluations", evaluation.id, { method: rankingMethod(evaluation), ...(run ? { run_id: run } : {}) });
 };
 
 /** The task and the language of a test. A transcription is named by its
@@ -118,66 +121,66 @@ const BESIDE = "max-lg:order-last lg:border-l lg:border-neutral-200 lg:pl-6 dark
 const LINE = "mt-1 text-sm text-neutral-700 dark:text-neutral-300";
 
 /** The name of a picked AI, large, with its logo and its skill. */
-function PickedName({ evaluation, pick }: { evaluation: Evaluation; pick: Recommendation }) {
+function PickedName({ method, pick }: { method: EvaluationMethod; pick: Recommendation }) {
   return (
     <>
       <p lang={scriptLang(pick.name)} className="flex items-start gap-2.5 font-display text-2xl/7 font-bold tracking-tight text-neutral-950 lg:text-3xl/9 dark:text-neutral-50">
-        <ModelLogo name={pick.name} modelId={pick.model_id} method={rankingMethod(evaluation)} className="mt-0.5 !size-6 lg:mt-1 lg:!size-7" />
-        <span className="min-w-0 [overflow-wrap:anywhere]">{pick.name}</span>
+        <ModelLogo name={pick.name} modelId={pick.model_id} method={method} className="mt-0.5 !size-6 lg:mt-1 lg:!size-7" />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{nameWithoutMaker(pick.name, pick.model_id)}</span>
       </p>
       <WithSkill row={pick} className="mt-1 text-sm" />
     </>
   );
 }
 
-/** The ranking that leads a task: its picks, and every AI as a bar. */
-export function MainRanking({ evaluation, whatWorks }: {
-  evaluation: Evaluation;
+/** The ranking that leads a kind of work: its picks, and every AI as a bar. */
+export function MainRanking({ ranking: { tests, board, costShown, error, retry }, whatWorks }: {
+  ranking: TaskRanking;
   /** Where people share how they use AI for this task. */
   whatWorks: string;
 }) {
   const { t } = useTranslation();
-  const method = rankingMethod(evaluation);
-  const preview = previewOf(evaluation);
-  const full = usePlatformLeaderboard(evaluation.id, method, evaluation.can_view_results, method === "ai" ? preview.run_id : null);
-  const listed = ranked(evaluation);
+  const [main] = tests;
+  const single = tests.length === 1;
+  const listed = ranked(main);
   if (!listed) return null;
-  // The list's first three stand in until the whole ranking is here, and
-  // stay if it cannot be loaded.
-  const board = full.data?.rows.length ? full.data : preview;
-  const [first, second] = [...board.rows].sort((a, b) => a.rank - b.rank);
+  const method = rankingMethod(main);
+  const [first, second] = board ? drawnRows(board) : [];
   // The whole ranking can be newer than the list: then its best AI counts,
   // and the list's Best value may be out of date.
-  const newer = Boolean(full.data?.rows.length) && !sameAnswer(first, listed);
-  /** A pick with the numbers of the ranking drawn below it. */
-  const current = (pick: Recommendation): Recommendation => ({ ...pick, ...board.rows.find((row) => sameAnswer(row, pick)) });
-  const top: Recommendation = newer ? { ...listed, ...first } : current(listed);
-  const costShown = !evaluation.cost_note && !full.data?.cost_note && full.data?.candidate_cost_complete !== false;
-  const listedValue = costShown && !newer ? bestValueOf(evaluation) : null;
-  const value = listedValue && current(listedValue);
-  const same = Boolean(value && sameAnswer(top, value));
-  const noValue = !costShown ? "site.find.card.noValueCost" : method === "script" ? "site.find.card.noValueScript" : "site.find.card.noValueRule";
-  const votes = votesOf(method, top.sample_count);
-  const scale = chartScale(board.rows.map((row) => row.score), board.metric_label, board.higher_is_better);
-  const lead = second && !full.isPending ? scale.lead(first.score, second.score) : "";
+  const newer = Boolean(first) && !sameAnswer(first, listed);
+  // The best AI of one test is known before all its results are here.
+  const top: Recommendation | null = !first ? (single ? listed : null) : { ...listed, ...first };
+  const picked = costShown && !newer ? bestValueOf(main) : null;
+  const value = picked && { ...picked, ...board?.rows.find((row) => sameAnswer(row, picked)) };
+  const same = Boolean(top && value && sameAnswer(top, value));
+  const noValue = !board || value ? "" : !single ? "Tests" : !costShown ? "Cost" : method === "script" ? "Script" : newer ? "" : "Rule";
+  const votes = votesOf(method, top?.sample_count);
+  const scale = board && boardScale(board);
   const cost = (pick: Recommendation) => (costShown && pick.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(pick.avg_cost_usd) }) : "");
-  const [task, language] = taskAndLanguage(evaluation, t);
-  const titleId = `ranking-${evaluation.id}`;
+  const [task, language] = taskAndLanguage(main, t);
+  // What the ranking covers: it is not about all of Buddhism.
+  const covers = [...new Set(tests.flatMap((test) => test.tags.map((tag) => tagLabel(tag, test.tag_names?.[tag]))))]
+    .filter((tag) => foldName(tag) !== foldName(task)).slice(0, 6);
+  const counted = main.result_summary?.method === method ? main.result_summary.entry_count ?? 0 : 0;
+  const titleId = `ranking-${main.id}`;
   return (
     <article aria-labelledby={titleId} className={`${s.card} p-4 sm:p-6`}>
       <h3 className="font-display text-xl/7 font-bold text-neutral-950 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3 [&:lang(bo)]:leading-9 dark:text-neutral-50">
-        <span>{task}</span>{" "}
+        <span id={single ? undefined : titleId}>{task}</span>{" "}
         <span className="block break-words font-sans text-sm font-normal text-neutral-600 dark:text-neutral-400">
-          {language} · <span id={titleId} lang={scriptLang(evaluation.name)}>{evaluation.name}</span>
+          {[...covers, language].join(" · ")}
         </span>
       </h3>
       <div className={`mt-4 grid gap-x-6 gap-y-5 lg:gap-y-6 ${value && !same ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
         <Part label={t("site.find.topPerformance")} icon={Trophy} tone={TOP}>
-          <PickedName evaluation={evaluation} pick={top} />
-          <p className={`${LINE} flex flex-wrap items-center gap-x-2`}>
-            <span>{[lead, votes.text, cost(top)].filter(Boolean).join(" · ")}</span>
-            <Unsettled evaluation={evaluation} early={votes.early} />
-          </p>
+          {top && <>
+            <PickedName method={method} pick={top} />
+            <p className={`${LINE} flex flex-wrap items-center gap-x-2`}>
+              <span>{[scale && second && scale.lead(first.score, second.score), votes.text, cost(top)].filter(Boolean).join(" · ")}</span>
+              <Unsettled evaluation={main} early={votes.early} />
+            </p>
+          </>}
           {same && (
             <p className={`mt-1 flex items-center gap-1.5 text-sm font-medium ${VALUE}`}>
               <Wallet size={14} aria-hidden="true" />
@@ -187,26 +190,32 @@ export function MainRanking({ evaluation, whatWorks }: {
         </Part>
         {value && !same && (
           <Part label={t("site.find.bestValue")} icon={Wallet} tone={VALUE} className={BESIDE}>
-            <PickedName evaluation={evaluation} pick={value} />
-            <p className={LINE}>{[scale.below(value.score, top.score), votesOf(method, value.sample_count).text, cost(value)].filter(Boolean).join(" · ")}</p>
+            <PickedName method={method} pick={value} />
+            <p className={LINE}>{[scale?.below(value.score, first.score), votesOf(method, value.sample_count).text, cost(value)].filter(Boolean).join(" · ")}</p>
             <p className="mt-0.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("site.find.card.valueRule")}</p>
           </Part>
         )}
-        <Part label={t("site.find.aboutTest")} icon={Info} tone="text-neutral-600 dark:text-neutral-400" className={BESIDE}>
-          <Evidence evaluation={evaluation} />
-          {!value && <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(noValue)}</p>}
-          <Tags evaluation={evaluation} />
+        <Part label={t(single ? "site.find.aboutTest" : "site.find.aboutScore")} icon={Info} tone="text-neutral-600 dark:text-neutral-400" className={BESIDE}>
+          {single ? <>
+            <p id={titleId} lang={scriptLang(main.name)} className="break-words text-sm font-medium text-neutral-900 dark:text-neutral-100">{main.name}</p>
+            <Evidence evaluation={main} />
+          </> : (
+            <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("site.find.card.average", { count: tests.length, ais: board?.rows.length ?? "…" })}</p>
+          )}
+          {noValue && <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(`site.find.card.noValue${noValue}`)}</p>}
         </Part>
         <div className="min-w-0 lg:col-span-full">
-          <RankingChart name={evaluation.name} rows={board.rows} total={Math.max(board.rows.length, evaluation.result_summary?.method === method ? evaluation.result_summary.entry_count ?? 0 : 0)}
-            loading={full.isPending} metric={board.metric_label} higherIsBetter={board.higher_is_better} method={method} costShown={costShown} value={value} />
+          {error ? <QueryState loading={false} error={error} onRetry={retry} /> : (
+            <RankingChart name={single ? main.name : task} board={board} total={single || !board ? Math.max(board?.rows.length ?? 1, counted) : board.rows.length}
+              method={method} costShown={costShown} value={value} />
+          )}
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-        <Link to={resultsLink(evaluation)} className={s.secondaryButton}>
+        {single && <Link to={resultsLink(main)} className={s.secondaryButton}>
           {t("site.find.fullResults")}
           <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        </Link>}
         <Link to={whatWorks} className={`${s.textButton} !px-0`}>{t("site.find.learnOthers")}</Link>
       </div>
     </article>
@@ -215,14 +224,25 @@ export function MainRanking({ evaluation, whatWorks }: {
 
 /** One test as a small ranking: its best three AIs. The whole card opens the
  *  full results, with the questions, the method and the Best value rule. */
-export function RankingCard({ evaluation }: { evaluation: Evaluation }) {
+export function RankingCard({ evaluation, counts = false }: {
+  evaluation: Evaluation;
+  /** It is one of the tests in the average of a large ranking. */
+  counts?: boolean;
+}) {
   const { t } = useTranslation();
   const method = rankingMethod(evaluation);
   const top = ranked(evaluation);
-  const { rows: all, metric_label, higher_is_better } = previewOf(evaluation);
-  const rows = top ? [...all].sort((a, b) => a.rank - b.rank).slice(0, 3) : [];
+  const preview = previewOf(evaluation);
+  // What an Elo rating means depends on all the AIs of the test: the names
+  // come with the list, their numbers with the whole ranking.
+  const elo = /elo/i.test(preview.metric_label);
+  const full = usePlatformLeaderboard(evaluation.id, method, Boolean(top) && elo, runOf(evaluation));
+  const board: Board = elo && !full.data?.rows.length
+    ? { metric: WINS, higherIsBetter: true, margin: null, rows: preview.rows.map((row) => ({ ...row, score: NaN })) }
+    : boardOf(full.data?.rows.length ? full.data : preview, evaluation);
   // Numbers only: bars of three AIs beside those of another test would look like one scale.
-  const scale = chartScale(rows.map((row) => row.score), metric_label, higher_is_better);
+  const rows = top ? drawnRows(board).slice(0, 3) : [];
+  const scale = chartScale(rows.map((row) => row.score), board.metric, board.higherIsBetter);
   const value = bestValueOf(evaluation);
   const same = Boolean(top && value && sameAnswer(top, value));
   const early = Boolean(top && votesOf(method, top.sample_count).early);
@@ -250,10 +270,10 @@ export function RankingCard({ evaluation }: { evaluation: Evaluation }) {
                 className={`grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-start gap-x-2 text-sm/5 text-neutral-900 dark:text-neutral-100 ${index === 0 ? "font-semibold" : ""}`}>
                 <ModelLogo name={row.name} modelId={row.model_id} method={method} />
                 <span lang={scriptLang(row.name)} className="min-w-0 break-words">
-                  <span>{row.name}</span>
+                  <span>{nameWithoutMaker(row.name, row.model_id)}</span>
                   <WithSkill row={row} />
                 </span>
-                <span className="tabular-nums">{scale.text(row.score)}</span>
+                <span className="tabular-nums">{full.isLoading ? "…" : scale.text(row.score)}</span>
               </li>
             ))}
           </ol>
@@ -264,7 +284,7 @@ export function RankingCard({ evaluation }: { evaluation: Evaluation }) {
                 <span className="font-semibold">{t("site.find.bestValue")}</span>
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <ModelLogo name={value.name} modelId={value.model_id} method={method} />
-                  <span lang={scriptLang(value.name)} className="min-w-0 break-words text-neutral-800 dark:text-neutral-200">{value.name}</span>
+                  <span lang={scriptLang(value.name)} className="min-w-0 break-words text-neutral-800 dark:text-neutral-200">{nameWithoutMaker(value.name, value.model_id)}</span>
                 </span>
                 {value.avg_cost_usd != null && <span className="text-neutral-600 dark:text-neutral-400">{t("site.find.card.cost", { cost: formatCost(value.avg_cost_usd) })}</span>}
               </>)}
@@ -278,6 +298,7 @@ export function RankingCard({ evaluation }: { evaluation: Evaluation }) {
         </p>
       )}
       <Tags evaluation={evaluation} />
+      {counts && <p className="mt-3 text-xs font-medium text-primary-800 dark:text-primary-200">{t("site.find.card.counts")}</p>}
       <div className="mt-auto flex items-end justify-between gap-3 pt-3">
         <Evidence evaluation={evaluation} shown={rows.length} />
         <ArrowRight size={15} aria-hidden="true"

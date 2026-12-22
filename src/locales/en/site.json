@@ -186,21 +186,24 @@
       "lower": "Lower is better, so a shorter bar is better.",
       "start": "Bars start at {{start}}, not at zero",
       "best": "Best {{shown}} of {{total}} AIs",
-      "elo": "Wins in comparisons (Elo rating)",
-      "eloHow": "A grader picks the better of two answers, many times. An AI that wins more has a higher number. The number does not say that its answers are correct.",
       "bleuHow": "BLEU compares words with a reference translation.",
       "right": {
         "characters": "Characters right, out of 100",
         "words": "Words right, out of 100",
-        "syllables": "Syllables right, out of 100"
+        "syllables": "Syllables right, out of 100",
+        "wins": "Wins in 100 comparisons"
       },
       "rightHow": {
         "characters": "This is 100 minus the mistakes per 100 characters.",
         "words": "This is 100 minus the mistakes per 100 words.",
-        "syllables": "This is 100 minus the mistakes per 100 syllables."
+        "syllables": "This is 100 minus the mistakes per 100 syllables.",
+        "wins": "A grader sees the answers of two AIs and picks the better one. The number says how many of 100 comparisons with the other AIs an AI would win. 50 is average. It does not say that the answers are correct."
       },
       "chance": "A small difference can be chance.",
-      "rightOf": "{{value}} right out of 100"
+      "rightOf": "{{value}} right out of 100",
+      "winsOf_one": "{{value}} win in 100",
+      "winsOf_other": "{{value}} wins in 100",
+      "chanceUnder": "With so few comparisons, a difference of less than about {{margin}} can be chance."
     },
     "card": {
       "context": "Context",
@@ -220,15 +223,26 @@
       "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough comparisons and known costs.",
       "valueRule": "The cheapest of the AIs close to the top.",
       "lead": {
-        "points": "{{gap}} points ahead of number 2",
-        "right": "{{gap}} more right out of 100 than number 2",
+        "wins_one": "{{gap}} more win in 100 than number 2",
+        "wins_other": "{{gap}} more wins in 100 than number 2",
+        "characters": "{{gap}} more characters right in 100 than number 2",
+        "words": "{{gap}} more words right in 100 than number 2",
+        "syllables": "{{gap}} more syllables right in 100 than number 2",
         "other": "{{gap}} ahead of number 2",
-        "same": "Same result as number 2"
+        "same": "Same result as number 2",
+        "chance": "{{lead}} (this can be chance)"
       },
       "below": {
-        "points": "{{gap}} points below number 1",
+        "wins_one": "{{gap}} fewer win in 100 than number 1",
+        "wins_other": "{{gap}} fewer wins in 100 than number 1",
+        "characters": "{{gap}} fewer characters right in 100 than number 1",
+        "words": "{{gap}} fewer words right in 100 than number 1",
+        "syllables": "{{gap}} fewer syllables right in 100 than number 1",
         "other": "{{gap}} below number 1"
-      }
+      },
+      "average": "The average of {{count}} tests. Each tradition counts the same. Only AIs that took all the tests are ranked: {{ais}}.",
+      "noValueTests": "Best value stands with each test below.",
+      "counts": "Counts in the score above"
     },
     "note": {
       "title": "How to read these results",
@@ -239,7 +253,7 @@
       "p4": "Best value is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
-      "p7": "An Elo rating comes from comparing answers two at a time. It is not a percentage, and we do not know the margin of error.",
+      "p7": "In tests with comparisons, the number says how many of 100 comparisons with the other AIs an AI would win. We calculate it from the Elo rating. It depends on which AIs took the test.",
       "p8": "\"Early result\" means few comparisons so far. The ranking may change.",
       "p9": "AI builders can submit answers to tests graded by a computer program. In other tests, the owner of the test chooses the AIs."
     },
@@ -247,14 +261,15 @@
     "filteredNone": "No results in this language with these filters.",
     "others": "Here are the other results we have.",
     "gaps": "No results yet:",
-    "gapsIn": "No results in {{language}} yet:",
+    "gapsIn": "No results are marked as {{language}} yet:",
     "teamOnly": "Only the team can see the results of the tests for {{selection}}.",
     "noResult": "No results yet for {{selection}}.",
     "noneMarked": {
       "one": "No results are marked as {{marked}} yet.",
       "pair": "No results are marked with both languages yet."
     },
-    "aboutTest": "About this test"
+    "aboutTest": "About this test",
+    "aboutScore": "About this score"
   },
   "studio": {
     "subtitle": "Create and manage your tests."

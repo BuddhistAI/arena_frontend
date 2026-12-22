@@ -1,4 +1,4 @@
-import { hashKey, useQuery } from "@tanstack/react-query";
+import { hashKey, queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { useAuth } from "../auth/use-auth-hook";
 import i18n from "i18next";
 import { platformApi } from "../api/platform";
@@ -107,14 +107,15 @@ export function usePlatformEvaluation(
   });
 }
 
-export function usePlatformLeaderboard(
-  id: string | null,
-  method: EvaluationMethod,
-  enabled = true,
-  runId?: string | null,
-) {
-  const viewer = useViewer();
-  return useQuery({
+interface LeaderboardRequest {
+  id: string | null;
+  method: EvaluationMethod;
+  runId?: string | null;
+  enabled?: boolean;
+}
+
+const leaderboardQuery = (viewer: ReturnType<typeof useViewer>, { id, method, runId, enabled = true }: LeaderboardRequest) =>
+  queryOptions({
     queryKey: [
       ...platformKeys.all,
       viewer.key,
@@ -136,6 +137,20 @@ export function usePlatformLeaderboard(
     enabled: viewer.ready && enabled && !!id,
     staleTime: 30_000,
   });
+
+export function usePlatformLeaderboard(
+  id: string | null,
+  method: EvaluationMethod,
+  enabled = true,
+  runId?: string | null,
+) {
+  return useQuery(leaderboardQuery(useViewer(), { id, method, runId, enabled }));
+}
+
+/** The rankings of several tests, in the order of ``requests``. */
+export function usePlatformLeaderboards(requests: LeaderboardRequest[]) {
+  const viewer = useViewer();
+  return useQueries({ queries: requests.map((request) => leaderboardQuery(viewer, request)) });
 }
 
 /** Open evaluations the signed-in person has voted in, to pick up again. */
