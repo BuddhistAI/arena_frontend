@@ -83,11 +83,8 @@ export function languageChoices(
   for (const code of selected)
     if (code && code !== "same" && !labels.has(code)) labels.set(code, code);
   return [...labels]
-    // The backend labels a code it has no name for with the code itself.
-    .map(([code, label]) => ({
-      code,
-      label: label === code ? platformLanguageName(code) : label,
-    }))
+    // The backend's names are English; the app's are in the site's language.
+    .map(([code, label]) => ({ code, label: getLanguageName(code) ?? label }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

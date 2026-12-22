@@ -1,53 +1,32 @@
-import { useDeferredValue, useId, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BookOpen, ChevronDown, Languages, ScanText, Search, SlidersHorizontal, Trophy, Wallet } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
-import { useEvaluationPages } from "../hooks/useEvaluationPages";
 import { useRankedTasks } from "../hooks/useCommunity";
-import {
-  ContextTagPicker,
-  PlatformPage,
-  QueryState,
-  ResultsFilters,
-} from "../components/platform/PlatformUI";
-import { ModelLogo } from "../components/platform/ModelName";
-import { Pagination } from "../components/platform/Pagination";
+import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
+import { MainRanking, RankingCard } from "../components/platform/RankingCards";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { NextStep, StepCount, StepLine } from "../components/Steps";
 import { platformStyles as s } from "../components/platform/platformStyles";
-import { plainScore } from "../components/platform/plainScore";
-import { tagLabel } from "../components/platform/termNames";
 import {
   closeEvaluationCard,
-  evaluationLink,
-  formatCost,
-  formatScore,
   languageChoices,
-  languageSummary,
   methodFrom,
   methodLabel,
-  discoveryScopeFromParams,
-  rememberLanguages,
-  clearRememberedLanguages,
   platformLanguageName,
+  rememberLanguages,
+  scopeFromParams,
   taskLabel,
 } from "../components/platform/platformUtils";
-import { PRESETS, isPresetTask, presetOf, type Preset, type PresetId } from "../components/platform/presets";
-import type { Evaluation, EvaluationFilters, Recommendation } from "../types/platform";
-import { scriptLang } from "../lib/script";
-import { formatDate } from "../components/studio/formUtils";
+import { PRESETS, isPresetTask, presetOf } from "../components/platform/presets";
+import { byLanguage, byTask, mainTest, rememberChoice, rememberedChoice, siteLanguage, type LanguageChoice } from "../components/platform/rankings";
+import type { Evaluation, EvaluationFilters } from "../types/platform";
 
-/** Enough cards to fill two columns evenly. */
-const CARDS_PER_PAGE = 12;
-
-const PRESET_ICONS: Record<PresetId, typeof BookOpen> = {
-  knowledge: BookOpen,
-  translation: Languages,
-  transcription: ScanText,
-};
-
-type LanguageField = "input" | "output";
+/** The server's longest list. Every test in it is on the page. */
+const MOST_TESTS = 100;
+/** Small rankings shown at first in each part of the page. */
+const CARDS_AT_FIRST = 12;
 
 /** The kinds of transcription; "Both" is the default. */
 const TRANSCRIPTION_KINDS = [
@@ -58,202 +37,30 @@ const TRANSCRIPTION_KINDS = [
 
 const sameTasks = (a: string[], b: string[]) => a.length === b.length && a.every((task) => b.includes(task));
 
-/** The language fields a choice shows; a hidden one never filters. */
-function languageFields(preset: Preset | undefined): LanguageField[] {
-  if (preset?.id === "knowledge") return ["output"];
-  if (preset?.id === "transcription") return ["input"];
-  return ["input", "output"];
-}
+/** The addresses' names for the languages; the short ones are from old links. */
+const LANGUAGE_PARAMS = ["input_language", "output_language", "from", "to"];
 
-/** The labels of the language fields, by choice. */
-function fieldLabel(field: LanguageField, preset: Preset | undefined): string {
-  if (preset?.id === "knowledge") return "site.find.languageAnswers";
-  if (preset?.id === "translation") return field === "input" ? "site.find.from" : "site.find.to";
-  if (preset?.id === "transcription") return "site.find.language";
-  return field === "input" ? "site.find.languageMaterial" : "site.find.languageResult";
-}
-
-const sameAnswer = (a: Recommendation, b: Recommendation) =>
-  a.configuration_id && b.configuration_id
-    ? a.configuration_id === b.configuration_id
-    : a.model_id === b.model_id && (a.skill_name ?? null) === (b.skill_name ?? null);
-
-/** The Best value to show. Never one, or a cost, while the costs of the
- *  run are not confirmed, and never one from another method's results. */
-function bestValueOf(evaluation: Evaluation, method: Evaluation["methods"][number]): Recommendation | null {
-  return evaluation.can_view_results && !evaluation.cost_note && evaluation.best_value?.method === method
-    ? evaluation.best_value : null;
-}
-
-const cardMethod = (evaluation: Evaluation) => evaluation.top_performing?.method ?? evaluation.methods[0] ?? "human";
-
-/** Who judged an evaluation's results, in one of four forms. */
-function judgedBy(evaluation: Evaluation, method: Evaluation["methods"][number]): string {
-  if (method === "ai") return "site.find.card.judgedAi";
-  if (method === "script") return "site.find.card.judgedScript";
-  return evaluation.participant_access === "team" ? "site.find.card.judgedInvited" : "site.find.card.judgedOpen";
-}
-
-/** One AI of a card: Top performance or Best value, with its result and cost. */
-function Pick({ kind, pick, method, metric, direction, costShown, large }: {
-  kind: "top" | "value";
-  pick: Recommendation;
-  method: Evaluation["methods"][number];
-  metric?: string;
-  direction?: boolean;
-  costShown: boolean;
-  large: boolean;
-}) {
-  const { t } = useTranslation();
-  // "Voted best" fits only the Top performance; the Best value shows its own
-  // rating and vote count.
-  const score = kind === "value" && method !== "script"
-    ? {
-        text: [
-          t("platform.find.scoreWithMetric", { metric: pick.metric_label, score: formatScore(pick.score, pick.metric_label) }),
-          pick.sample_count == null ? t("platform.ranking.voteCountMissing") : t("platform.status.votes", { count: pick.sample_count }),
-        ].join(" · "),
-        early: false,
-      }
-    : plainScore({ method, metric: pick.metric_label, score: pick.score, votes: pick.sample_count });
-  // For votes the line above counts them; the rating stands here, to compare it with the Best value's.
-  const rating = metric && method !== "script" ? t("platform.find.scoreWithMetric", { metric, score: formatScore(pick.score, metric) }) : metric;
-  const Icon = kind === "top" ? Trophy : Wallet;
-  return (
-    <div className={large ? "" : "text-sm"}>
-      <p className={`flex items-center gap-1.5 font-semibold ${kind === "top" ? "text-primary-800 dark:text-primary-200" : "text-saffron-800 dark:text-saffron-200"} ${large ? "text-xs uppercase tracking-wide" : "text-xs"}`}>
-        <Icon size={14} aria-hidden="true" />
-        {t(kind === "top" ? "site.find.topPerformance" : "site.find.bestValue")}
-      </p>
-      <p lang={scriptLang(pick.name)} className={`mt-1 flex items-start gap-2 font-medium text-neutral-950 dark:text-neutral-50 ${large ? "text-base/5" : "text-sm/5"}`}>
-        <ModelLogo name={pick.name} modelId={pick.model_id} method={method} />
-        <span className="min-w-0 break-words">{pick.name}</span>
-      </p>
-      {pick.skill_name && <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("site.find.card.withSkill", { name: pick.skill_name })}</p>}
-      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-neutral-700 dark:text-neutral-300">
-        <span>{score.text}</span>
-        {score.early && (
-          <span className="rounded-full bg-saffron-50 px-2 py-0.5 font-medium text-saffron-800 dark:bg-saffron-950/40 dark:text-saffron-300">
-            {t("platform.ranking.earlyResult")}
-          </span>
-        )}
-      </p>
-      {costShown && pick.avg_cost_usd != null && (
-        <p className="text-xs text-neutral-700 dark:text-neutral-300">{t("site.find.card.cost", { cost: formatCost(pick.avg_cost_usd) })}</p>
-      )}
-      {metric && large && (
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          {direction === undefined ? rating : t(direction ? "site.find.card.higherBetter" : "site.find.card.lowerBetter", { metric: rating })}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
- * One evaluation: what it tests, who judged it and when, the Top performance
- * and the Best value (or why there is none). The whole card opens the full
- * results, with the questions, the method and the Best value rule.
- */
-function EvaluationCard({ evaluation, preferValue }: { evaluation: Evaluation; preferValue: boolean }) {
-  const { t } = useTranslation();
-  const method = cardMethod(evaluation);
-  const top = evaluation.can_view_results ? evaluation.top_performing : null;
-  const value = bestValueOf(evaluation, method);
-  const preview = evaluation.ranking_preview?.method === method ? evaluation.ranking_preview : null;
-  const summary = evaluation.result_summary?.method === method ? evaluation.result_summary : null;
-  const href = evaluationLink("/evaluations", evaluation.id, {
-    method, ...(preview?.run_id ? { run_id: preview.run_id } : {}),
-  });
-  const titleId = `evaluation-${evaluation.id}`;
-  const costShown = !evaluation.cost_note;
-  const same = Boolean(top && value && sameAnswer(top, value));
-  const items = summary?.case_count ?? evaluation.dataset_case_count ?? evaluation.question_count;
-  const valueReason = evaluation.cost_note
-    ? "site.find.card.noValueCost"
-    : method === "script" ? "site.find.card.noValueScript" : "site.find.card.noValueRule";
-  const topBlock = top && (
-    <Pick kind="top" pick={top} method={method} metric={preview?.metric_label ?? top.metric_label}
-      direction={preview?.higher_is_better} costShown={costShown} large={!preferValue || !value || same} />
-  );
-  const valueBlock = value && !same
-    ? <Pick kind="value" pick={value} method={method} costShown={costShown} large={preferValue} />
-    : !same && <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(valueReason)}</p>;
-  return (
-    <article aria-labelledby={titleId}
-      className="group relative flex flex-col p-5 transition-colors focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary-500 hover:bg-neutral-50 dark:hover:bg-neutral-800">
-      <p className="sharp-label mb-1.5 text-neutral-500 dark:text-neutral-400">
-        {taskLabel(evaluation.task, evaluation.task_names)}
-        {(evaluation.input_language || evaluation.output_language) && <> · {languageSummary(evaluation)}</>}
-      </p>
-      <h3 id={titleId} lang={scriptLang(evaluation.name)}
-        className="line-clamp-2 break-words text-base font-semibold leading-snug text-neutral-950 dark:text-neutral-50">
-        {/* The link covers the card, so the whole card opens the results. */}
-        <Link to={href} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
-          {evaluation.name}
-        </Link>
-      </h3>
-      {evaluation.tags.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1" aria-label={t("site.find.card.context")}>
-          {evaluation.tags.slice(0, 4).map((tag) => (
-            <li key={tag} className="rounded-md border border-neutral-200 px-1.5 py-0.5 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-              {tagLabel(tag, evaluation.tag_names?.[tag])}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {t(judgedBy(evaluation, method))}
-        {" · "}
-        {summary?.evaluated_at
-          ? t("site.find.card.date", { date: formatDate(summary.evaluated_at) })
-          : t("site.find.card.noDate")}
-        {items ? <>{" · "}{t("site.find.card.items", { count: items })}</> : null}
-        {summary && summary.entry_count > 0 && <>{" · "}{t("platform.find.compared", { count: summary.entry_count })}</>}
-      </p>
-      {top ? (
-        <div className="mt-3 space-y-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
-          {preferValue && value && !same ? <>{valueBlock}{topBlock}</> : <>{topBlock}{valueBlock}</>}
-          {same && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-saffron-800 dark:text-saffron-200">
-              <Wallet size={14} aria-hidden="true" />
-              {t("site.find.card.alsoValue")}
-            </p>
-          )}
-        </div>
-      ) : (
-        <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
-          {evaluation.can_view_results ? t("platform.ranking.noRankedResults") : t("platform.shared.teamResults")}
-        </p>
-      )}
-      <ArrowRight size={15} aria-hidden="true"
-        className="ml-auto mt-3 shrink-0 text-primary-600 transition-transform group-hover:translate-x-0.5 dark:text-primary-300" />
-    </article>
-  );
-}
+const TAB = "flex min-h-12 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white";
+const TAB_ON = "aria-[current=true]:border-primary-600 aria-[current=true]:text-primary-800 dark:aria-[current=true]:border-primary-400 dark:aria-[current=true]:text-primary-200";
 
 const NOTE_POINTS = [1, 2, 3, 4, 5, 6].map((n) => `site.find.note.p${n}`);
 
-/** Below 1024 px the note comes before the cards, so it is folded to its most
- * important point and a button; from 1024 px it is whole in the side column. */
+/** The most important point, and a button for the others. */
 function ReadingNote() {
   const { t } = useTranslation();
   const [whole, setWhole] = useState(false);
   return (
-    <aside aria-labelledby="reading-note" className="text-sm leading-6 lg:rounded-xl lg:border lg:border-neutral-200 lg:bg-neutral-50 lg:p-5 dark:lg:border-neutral-700 dark:lg:bg-neutral-900">
-      <h2 id="reading-note" className="hidden font-semibold lg:block">{t("site.find.note.title")}</h2>
-      {/* Folded: the most important point, then the note's title as a button
-          in the same line of text, so the fold costs no extra line. */}
-      <p className="text-neutral-700 lg:hidden dark:text-neutral-300">
+    <aside aria-label={t("site.find.note.title")} className="mt-5 text-sm leading-6">
+      <p className="text-neutral-700 dark:text-neutral-300">
         {!whole && <>{t("site.find.note.p2")}{" "}</>}
         <button type="button" aria-expanded={whole} aria-controls="reading-note-text" onClick={() => setWhole(!whole)}
-          className="relative inline-flex items-center gap-0.5 whitespace-nowrap font-medium text-primary-700 underline-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 hover:underline dark:text-primary-300">
+          className="relative inline-flex items-center gap-0.5 font-medium text-primary-700 underline-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 hover:underline dark:text-primary-300">
           {t("site.find.note.title")}
           <ChevronDown size={16} aria-hidden="true" className={whole ? "rotate-180" : ""} />
         </button>
       </p>
-      <div id="reading-note-text" className={whole ? "" : "hidden lg:block"}>
-        <ul className="list-disc space-y-1 pl-5 text-neutral-700 lg:mt-2 dark:text-neutral-300">
+      <div id="reading-note-text" className={whole ? "" : "hidden"}>
+        <ul className="list-disc space-y-1 pl-5 text-neutral-700 dark:text-neutral-300">
           {NOTE_POINTS.map((key) => <li key={key}>{t(key)}</li>)}
         </ul>
         <Link to="/about#read-a-ranking" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
@@ -274,74 +81,96 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
   );
 }
 
-export default function FindAI() {
+/** Tests side by side as small rankings; with ``lead``, one of them large and first. */
+function Rankings({ evaluations, lead }: { evaluations: Evaluation[]; lead?: Evaluation }) {
   const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const small = evaluations.filter((evaluation) => evaluation !== lead);
+  const shown = all ? small : small.slice(0, CARDS_AT_FIRST);
+  return (
+    <div className="space-y-4">
+      {lead && <QueryErrorBoundary key={lead.id}><MainRanking evaluation={lead} /></QueryErrorBoundary>}
+      {shown.length > 0 && (
+        <div className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((evaluation) => (
+            <QueryErrorBoundary key={evaluation.id}><RankingCard evaluation={evaluation} /></QueryErrorBoundary>
+          ))}
+        </div>
+      )}
+      {shown.length < small.length && (
+        <button type="button" className={s.secondaryButton} onClick={() => setAll(true)}>
+          {t("site.find.showMore", { count: small.length - shown.length })}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default function FindAI() {
+  const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const tasks = params.getAll("task").filter(Boolean);
   const preset = presetOf(tasks);
-  const otherTask = !preset && tasks.length === 1 ? tasks[0] : "";
-  const fields = languageFields(preset);
-  const base = discoveryScopeFromParams(params);
-  const scope = {
-    input_language: fields.includes("input") ? base.input_language : "",
-    output_language: fields.includes("output") ? (base.output_language === "same" ? base.input_language : base.output_language) : "",
-    tags: base.tags,
+  const otherTask = !preset && tasks.length ? tasks[0] : "";
+  const translation = preset?.id === "translation";
+  const [notHere, setNotHere] = useState(false);
+
+  // The language of the results: what the address says, else what the person
+  // chose here before, else the language of the site. It never hides a test:
+  // the others stand under those that match.
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const scope = scopeFromParams(params);
+  const languageKey = preset?.id === "transcription" ? "input_language" : "output_language";
+  const inAddress = (key: string) => params.has(key) || params.has(key === "input_language" ? "from" : "to");
+  const resolved = { ...scope, output_language: scope.output_language === "same" ? scope.input_language : scope.output_language };
+  const remembered = rememberedChoice(locale);
+  const choice: LanguageChoice = {
+    language: inAddress(languageKey) ? resolved[languageKey] : remembered?.language ?? siteLanguage(locale),
+    from: !translation ? "" : inAddress("input_language") ? resolved.input_language : remembered?.from ?? "",
   };
+
+  // Everything else filters the list. The three main tasks need no filter for the material.
+  const material = preset ? "" : scope.input_language;
   const query = params.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
   const method = params.get("method");
-  const preferValue = params.get("prefer") === "value";
-  const [notHere, setNotHere] = useState(false);
-  const options = usePlatformOptions();
-  const ranked = useRankedTasks();
   const filters: Omit<EvaluationFilters, "limit" | "offset"> = {
-    input_language: scope.input_language || undefined,
-    output_language: scope.output_language || undefined,
+    input_language: material || undefined,
     tags: scope.tags,
     task: tasks.length ? tasks : undefined,
     q: deferredQuery || undefined,
     method: method ? methodFrom(method) : undefined,
   };
-  const rankings = useEvaluationPages(filters, { source: "discovery", onLeavePage: closeEvaluationCard, pageSize: CARDS_PER_PAGE });
-  const { items, total } = rankings;
-  const empty = !rankings.loading && !rankings.error && items.length === 0;
-  // Why the list is empty: evaluations still collecting results (b), results
-  // for the task with other filters (a), or no evaluation at all (c).
-  const collecting = usePlatformEvaluationPage({ ...filters, unranked_only: true }, 1, 100, "evaluations", empty);
+  const filtersOn = scope.tags.length + (method ? 1 : 0) + (query ? 1 : 0) + (material ? 1 : 0);
+  const [filtersOpen, setFiltersOpen] = useState(filtersOn > 0);
+  const filtersId = useId();
+
+  const options = usePlatformOptions();
+  const ranked = useRankedTasks();
+  const list = usePlatformEvaluationPage(filters, 1, MOST_TESTS, "discovery");
+  const items = byTask(list.data?.items ?? []);
+  const total = list.data?.total ?? 0;
+  const empty = list.isSuccess && items.length === 0;
+  // Why the list is empty: tests still collecting results (b), results for
+  // the task with other filters (a), or no test at all (c).
+  const collecting = usePlatformEvaluationPage({ ...filters, unranked_only: true }, 1, MOST_TESTS, "evaluations", empty);
   const taskOnly = usePlatformEvaluationPage({ task: filters.task }, 1, 1, "discovery", empty);
   const stillCollecting = empty ? (collecting.data?.items ?? []).filter((evaluation) => evaluation.status === "published") : [];
-  const otherFilters = Boolean(scope.input_language || scope.output_language || scope.tags.length || query || method);
-  const extraFilters = scope.tags.length + (method ? 1 : 0);
-  const [filtersOpen, setFiltersOpen] = useState(extraFilters > 0);
-  const filtersId = useId();
-  const languages = languageChoices(options.data?.languages, [scope.input_language, scope.output_language]);
+
+  const { matching, others } = byLanguage(items, choice);
+  // One large ranking leads a task; Overview shows them all in one size.
+  const lead = tasks.length ? mainTest(matching.length ? matching : others) : undefined;
+
+  const languages = languageChoices(options.data?.languages, [choice.language, choice.from, material]);
   const moreTasks = (ranked.data?.items ?? [])
     .filter((item) => !isPresetTask(item.task))
     .map((item) => ({ id: item.task, label: taskLabel(item.task) }));
   if (otherTask && !moreTasks.some((item) => item.id === otherTask)) moreTasks.push({ id: otherTask, label: taskLabel(otherTask) });
+  const selection = preset ? t(preset.label) : otherTask ? taskLabel(otherTask) : t("site.find.allTasks");
 
-  const choiceLabel = preset ? t(preset.label) : otherTask ? taskLabel(otherTask) : t("site.find.allTasks");
-  // What the folded panel applies, in words, from what really filters the
-  // list: remembered languages count, a field the task hides does not.
-  const languageName = (code: string) => platformLanguageName(code);
-  const onlyLanguage = fields.length === 1 ? scope[fields[0] === "input" ? "input_language" : "output_language"] : "";
-  const languageWords = fields.length === 1
-    ? (onlyLanguage ? languageName(onlyLanguage) : "")
-    : scope.input_language && scope.output_language
-      ? t("site.find.fromTo", { from: languageName(scope.input_language), to: languageName(scope.output_language) })
-      : scope.input_language ? t("site.find.fromOnly", { language: languageName(scope.input_language) })
-        : scope.output_language ? t("site.find.toOnly", { language: languageName(scope.output_language) }) : "";
-  // The empty boxes name the choice in the same words as the panel's button.
-  const selection = languageWords ? `${choiceLabel}, ${languageWords}` : choiceLabel;
-  const kind = preset?.id === "transcription" ? TRANSCRIPTION_KINDS.find((option) => sameTasks(option.tasks, tasks)) : undefined;
-  const summary = [
-    languageWords || t("platform.languages.all"),
-    kind && kind !== TRANSCRIPTION_KINDS[0] ? t(kind.label) : "",
-    preferValue ? t("site.find.bestValue") : "",
-    query ? t("platform.filters.quoted", { query }) : "",
-    ...scope.tags.map((tag) => tagLabel(tag, options.data?.tag_terms?.[tag]?.names)),
-    method ? methodLabel(methodFrom(method)) : "",
-  ].filter(Boolean);
+  // The words for the chosen languages, whole sentences in every language.
+  const names = { language: platformLanguageName(choice.language), from: platformLanguageName(choice.from) };
+  const pair = choice.from && choice.language ? "pair" : choice.from ? "from" : !choice.language ? "all" : translation ? "into" : "in";
 
   function update(change: (next: URLSearchParams) => void) {
     // A new choice leaves "My task is not here" for the results.
@@ -350,68 +179,64 @@ export default function FindAI() {
       const next = new URLSearchParams(current);
       change(next);
       next.delete("page");
+      next.delete("prefer");
       closeEvaluationCard(next);
       return next;
     }, { replace: true });
   }
-  function choose(taskIds: string[]) {
-    setNotHere(false);
-    const nextPreset = presetOf(taskIds);
-    const visible = languageFields(nextPreset);
-    update((next) => {
-      next.delete("task");
-      taskIds.forEach((task) => next.append("task", task));
-      // A hidden field never filters, and is not filled from remembered ones.
-      if (!visible.includes("input")) { next.delete("input_language"); next.delete("from"); }
-      if (!visible.includes("output")) { next.delete("output_language"); next.delete("to"); }
-      for (const field of visible) {
-        const key = field === "input" ? "input_language" : "output_language";
-        const value = field === "input" ? scope.input_language : scope.output_language;
-        if (!next.has(key)) next.set(key, value);
-      }
-    });
-  }
-  function setLanguage(field: LanguageField, value: string) {
-    const key = field === "input" ? "input_language" : "output_language";
-    update((next) => {
-      next.set(key, value);
-      next.delete(field === "input" ? "from" : "to");
-      // Keep the other visible field as it is shown, so one change does not
-      // bring back a remembered language.
-      for (const other of fields) {
-        const otherKey = other === "input" ? "input_language" : "output_language";
-        if (!next.has(otherKey)) next.set(otherKey, other === "input" ? scope.input_language : scope.output_language);
-      }
-    });
-    if (fields.length === 2) rememberLanguages({ ...scope, [key]: value });
-  }
   const setParam = (key: string, value: string) => update((next) => (value ? next.set(key, value) : next.delete(key)));
-  // Clears what the panel holds and keeps the task: "Show all tasks" clears that.
-  const clearAll = () => {
-    clearRememberedLanguages();
-    update((next) => {
-      ["input_language", "output_language"].forEach((key) => next.set(key, ""));
-      ["from", "to", "tag", "tags", "q", "method", "prefer"].forEach((key) => next.delete(key));
+
+  function setLanguages(next: LanguageChoice) {
+    rememberChoice(locale, next);
+    // The two languages of a translation also filter the list on Test AIs.
+    if (translation) rememberLanguages({ input_language: next.from, output_language: next.language });
+    update((address) => {
+      LANGUAGE_PARAMS.forEach((key) => { if (translation || key !== "input_language" || languageKey === key) address.delete(key); });
+      address.set(languageKey, next.language);
+      if (translation) address.set("input_language", next.from);
     });
-  };
+  }
+
+  /** The address of a tab: the same languages and filters, for another task. */
+  function tabParams(taskIds: string[]) {
+    const next = new URLSearchParams(params);
+    ["task", "page", "prefer", ...LANGUAGE_PARAMS].forEach((key) => next.delete(key));
+    closeEvaluationCard(next);
+    taskIds.forEach((task) => next.append("task", task));
+    if (inAddress(languageKey)) next.set(presetOf(taskIds)?.id === "transcription" ? "input_language" : "output_language", choice.language);
+    return next;
+  }
+  // The tab in use is in sight when the row is wider than the screen.
+  const tabRow = useRef<HTMLDivElement>(null);
+  const tabInUse = notHere ? "" : tasks.join();
+  useEffect(() => {
+    const row = tabRow.current;
+    const tab = row?.querySelector<HTMLElement>("[aria-current=true]");
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [tabInUse]);
+
+  const clearFilters = () => update((next) => {
+    ["tag", "tags", "q", "method"].forEach((key) => next.delete(key));
+    if (!preset) { next.delete("input_language"); next.delete("from"); }
+  });
 
   const gradeOpen = stillCollecting.some((evaluation) => evaluation.methods.includes("human") && evaluation.participant_access === "public");
   // Grade answers and All tests filter by one task.
   const taskQuery = new URLSearchParams(tasks.slice(0, 1).map((task) => ["task", task]));
   const whatWorksLink = `/what-works${tasks.length === 1 ? `?task=${encodeURIComponent(tasks[0])}` : preset ? `?task=${encodeURIComponent(preset.tasks[0])}` : ""}`;
-  // A new evaluation starts with the task and languages chosen here.
+  // A new test starts with the task and languages chosen here.
+  const input = preset?.id === "transcription" ? choice.language : translation ? choice.from : material;
   const createLink = `/studio?${new URLSearchParams([
     ["action", "create"],
     ...(tasks.length === 1 ? [["task", tasks[0]]] : []),
-    ...(scope.input_language ? [["input_language", scope.input_language]] : []),
-    ...(scope.output_language ? [["output_language", scope.output_language]] : []),
+    ...(input ? [["input_language", input]] : []),
+    ...(choice.language ? [["output_language", choice.language]] : []),
   ])}`;
   const waysForward = (
     <>
       <Link to="/evaluations/help" className={s.primaryButton}>{t("site.tabs.help")}</Link>
       <Link to={createLink} className={s.secondaryButton}>{t("site.common.createEvaluation")}</Link>
       <Link to={whatWorksLink} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>
-      {tasks.length > 0 && <button type="button" className={s.textButton} onClick={() => choose([])}>{t("site.find.showAllTasks")}</button>}
     </>
   );
 
@@ -432,21 +257,10 @@ export default function FindAI() {
             <Link to={whatWorksLink} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>
           </>} />
       );
-    } else if (otherFilters && (taskOnly.data?.total ?? 0) > 0) {
+    } else if (filtersOn > 0 && (taskOnly.data?.total ?? 0) > 0) {
       emptyState = (
         <EmptyBox title={t("site.find.noFilterMatch", { selection })}
-          actions={<>
-            <button type="button" className={s.primaryButton} onClick={() => update((next) => { ["input_language", "output_language", "from", "to"].forEach((key) => next.set(key, "")); clearRememberedLanguages(); })}>
-              {t("site.find.showAllLanguages")}
-            </button>
-            <button type="button" className={s.secondaryButton} onClick={() => update((next) => {
-              ["input_language", "output_language", "from", "to", "tag", "tags", "q", "method"].forEach((key) => next.set(key, ""));
-              ["tag", "tags", "q", "method"].forEach((key) => next.delete(key));
-              clearRememberedLanguages();
-            })}>
-              {t("site.find.clearFilters")}
-            </button>
-          </>} />
+          actions={<button type="button" className={s.primaryButton} onClick={clearFilters}>{t("site.find.clearFilters")}</button>} />
       );
     } else {
       boxLeadsOn = true;
@@ -454,176 +268,147 @@ export default function FindAI() {
     }
   }
 
+  const languageField = (id: string, label: string, value: string, change: (value: string) => void) => (
+    <div className="min-w-0 max-w-64 flex-1 basis-24">
+      <label htmlFor={id} className={s.label}>{t(label)}</label>
+      <select id={id} className={`${s.input} max-sm:!px-2`} value={value} onChange={(event) => change(event.target.value)}>
+        <option value="">{t("platform.languages.all")}</option>
+        {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
+      </select>
+    </div>
+  );
+
   return (
     <PlatformPage>
       <StepLine current={3} className="mb-2 max-sm:hidden" />
-      <header className="mb-3 pb-3 sm:mb-6 sm:pb-6">
+      <header className="mb-1 pb-3 sm:mb-3 sm:pb-6">
         <StepCount current={3} />
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
         <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")}</p>
       </header>
 
-      <section aria-labelledby="find-need" className="mb-2 lg:mb-5">
-        <h2 id="find-need" className="mb-2 text-base font-semibold sm:mb-3">{t("site.find.need")}</h2>
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-labelledby="find-need">
-          {PRESETS.map((item) => {
-            const Icon = PRESET_ICONS[item.id];
-            const selected = preset?.id === item.id;
-            return (
-              <button key={item.id} type="button" aria-pressed={selected}
-                onClick={() => choose(selected ? [] : item.tasks)}
-                className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors sm:min-h-14 sm:p-3 ${selected ? "border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/30" : "border-neutral-200 bg-white hover:border-primary-400 dark:border-neutral-700 dark:bg-neutral-900"}`}>
-                {/* No icon on phones, so the names fit on one line. */}
-                <Icon className="hidden size-5 shrink-0 text-primary-700 sm:block dark:text-primary-300" aria-hidden="true" />
-                <span className="text-sm font-semibold sm:text-base">{t(item.label)}</span>
-              </button>
-            );
-          })}
-          <div>
-            <label htmlFor="more-tasks" className="sr-only">{t("site.find.moreTasks")}</label>
-            <select id="more-tasks"
-              className={`${s.input} !h-full min-h-12 rounded-xl !text-sm font-semibold sm:min-h-14 sm:!text-base ${otherTask || notHere ? "!border-primary-600 !bg-primary-50 dark:!border-primary-400 dark:!bg-primary-900/30" : ""}`}
-              value={notHere ? "__not_here" : otherTask}
-              onChange={(event) => {
-                if (event.target.value === "__not_here") { choose([]); setNotHere(true); }
-                else choose(event.target.value ? [event.target.value] : []);
-              }}>
-              <option value="">{t("site.find.moreTasks")}</option>
-              {moreTasks.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-              <option value="__not_here">{t("site.find.notHere")}</option>
-            </select>
-          </div>
+      {/* Edge to edge on phones, so a cut-off name shows that the row goes on. */}
+      <nav aria-label={t("site.find.need")} className="mb-4 max-sm:-mx-4">
+        <div ref={tabRow} className="relative flex overflow-x-auto border-b border-neutral-300 [scrollbar-width:none] max-sm:px-1 dark:border-neutral-600 [&::-webkit-scrollbar]:hidden">
+          {[{ id: "overview", tasks: [] as string[], label: "site.find.overview" }, ...PRESETS].map((tab) => (
+            <Link key={tab.id} to={{ pathname: "/find", search: String(tabParams(tab.tasks)) }} onClick={() => setNotHere(false)}
+              aria-current={!notHere && (tab.tasks.length ? preset?.id === tab.id : !tasks.length)} className={`${TAB} ${TAB_ON}`}>
+              {t(tab.label)}
+            </Link>
+          ))}
+          <select aria-label={t("site.find.moreTasks")} aria-current={notHere || Boolean(otherTask)}
+            className={`${TAB} ${TAB_ON} max-w-56 cursor-pointer bg-transparent pr-2 dark:[&>option]:bg-neutral-900`}
+            value={notHere ? "__not_here" : otherTask}
+            onChange={(event) => {
+              const value = event.target.value;
+              const other = value === "__not_here";
+              setNotHere(other);
+              setParams(tabParams(value && !other ? [value] : []));
+            }}>
+            <option value="">{t("site.find.moreTasks")}</option>
+            {moreTasks.map((task) => <option key={task.id} value={task.id}>{task.label}</option>)}
+            <option value="__not_here">{t("site.find.notHere")}</option>
+          </select>
         </div>
-      </section>
+      </nav>
 
-      {/* Below 1024 px everything but the task folds under one button that
-          says what is applied; from 1024 px it all shows, as before. */}
-      <section aria-label={t("site.find.filtersLabel")} className="mb-3 lg:mb-6">
-        <ResultsFilters breakpoint="lg" scope={scope} title={t("site.find.filtersLabel")} summary={summary}
-          done={notHere || rankings.loading || rankings.changing || rankings.error || query !== deferredQuery
-            ? undefined : t("site.find.showCount", { count: total })}>
-          <div className="space-y-4">
-            {preset?.id === "transcription" && (
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t("site.find.transcriptionKind")}>
-                {TRANSCRIPTION_KINDS.map((option) => {
-                  const selected = sameTasks(option.tasks, tasks);
-                  return (
-                    <button key={option.label} type="button" aria-pressed={selected} onClick={() => choose(option.tasks)}
-                      className={`min-h-11 rounded-full border px-4 text-sm font-medium ${selected ? "border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-neutral-950" : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200"}`}>
-                      {t(option.label)}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className="flex flex-wrap items-end gap-3">
-              {fields.map((field) => (
-                <div key={field} className="min-w-40 flex-1 sm:flex-none">
-                  <label htmlFor={`find-${field}`} className={s.label}>{t(fieldLabel(field, preset))}</label>
-                  <select id={`find-${field}`} className={`${s.input} sm:w-56`}
-                    value={field === "input" ? scope.input_language : scope.output_language}
-                    onChange={(event) => setLanguage(field, event.target.value)}>
-                    <option value="">{t("platform.languages.all")}</option>
-                    {languages.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
-                  </select>
-                </div>
+      {!notHere && (
+        <section aria-label={t("site.find.filtersLabel")} className="mb-5">
+          <div className="flex items-end gap-2 sm:gap-3">
+            {translation && languageField("find-from", "site.find.from", choice.from, (from) => setLanguages({ ...choice, from }))}
+            {languageField("find-language", translation ? "site.find.to" : "site.find.language", choice.language, (language) => setLanguages({ ...choice, language }))}
+            <button type="button" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
+              className={`${s.secondaryButton} shrink-0 ${translation ? "max-sm:!px-3" : ""}`}>
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              {/* Beside two language fields, a phone has room for the sign only. */}
+              <span className={translation ? "max-sm:sr-only" : ""}>{t("platform.find.moreFilters")}</span>
+              {filtersOn > 0 && (
+                <span className="rounded-full bg-primary-600 px-1.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
+                  <span aria-hidden="true">{filtersOn}</span>
+                  <span className="sr-only">{t("platform.find.filtersOn", { count: filtersOn })}</span>
+                </span>
+              )}
+            </button>
+          </div>
+          {preset?.id === "transcription" && (
+            <div role="group" aria-label={t("site.find.transcriptionKind")} className="mt-3 flex flex-wrap gap-2">
+              {TRANSCRIPTION_KINDS.map((option) => (
+                <button key={option.label} type="button" aria-pressed={sameTasks(option.tasks, tasks)}
+                  onClick={() => update((next) => { next.delete("task"); option.tasks.forEach((task) => next.append("task", task)); })}
+                  className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm text-neutral-700 aria-pressed:border-primary-600 aria-pressed:bg-primary-50 aria-pressed:font-medium aria-pressed:text-primary-800 dark:border-neutral-600 dark:text-neutral-200 dark:aria-pressed:border-primary-400 dark:aria-pressed:bg-primary-950/40 dark:aria-pressed:text-primary-200">
+                  {t(option.label)}
+                </button>
               ))}
-              <div className="relative min-w-0 flex-1 basis-full sm:basis-60">
-                <label htmlFor="find-search" className="sr-only">{t("platform.find.searchLabel")}</label>
-                <Search size={18} className="pointer-events-none absolute left-3 top-3.5 text-neutral-500" aria-hidden="true" />
-                <input id="find-search" type="search" className={`${s.input} pl-10`} placeholder={t("site.find.search")}
-                  value={query} onChange={(event) => setParam("q", event.target.value)} />
-              </div>
-              {/* Below 1024 px context and method are in the panel already. */}
-              <button type="button" className={`${s.secondaryButton} shrink-0 max-lg:hidden`} aria-expanded={filtersOpen}
-                aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}>
-                <SlidersHorizontal size={16} aria-hidden="true" />
-                {t("platform.find.moreFilters")}
-                {extraFilters > 0 && (
-                  <span className="rounded-full bg-primary-600 px-1.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
-                    <span aria-hidden="true">{extraFilters}</span>
-                    <span className="sr-only">{t("platform.find.filtersOn", { count: extraFilters })}</span>
-                  </span>
-                )}
-              </button>
             </div>
-            <div id={filtersId} className={`${s.card} grid gap-3 p-3 sm:grid-cols-2 sm:p-4 ${filtersOpen ? "" : "lg:hidden"}`}>
-              <ContextTagPicker value={scope.tags} options={options.data?.tags ?? []}
-                onChange={(tags) => update((next) => { next.delete("tag"); next.delete("tags"); tags.forEach((tag) => next.append("tag", tag)); })} />
+          )}
+          <div id={filtersId} hidden={!filtersOpen} className={`${s.card} mt-3 p-4`}>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor={`${filtersId}-method`} className={s.label}>{t("platform.methods.tabsLabel")}</label>
-                <select id={`${filtersId}-method`} className={s.input} value={method ?? ""}
-                  onChange={(event) => setParam("method", event.target.value)}>
+                <label htmlFor="find-search" className={s.label}>{t("site.find.search")}</label>
+                <div className="relative">
+                  <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                  <input id="find-search" type="search" className={`${s.input} !pl-9`} value={query} onChange={(event) => setParam("q", event.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="find-method" className={s.label}>{t("platform.methods.tabsLabel")}</label>
+                <select id="find-method" className={s.input} value={method ?? ""} onChange={(event) => setParam("method", event.target.value)}>
                   <option value="">{t("platform.methods.allMethods")}</option>
                   <option value="human">{methodLabel("human")}</option>
                   <option value="ai">{methodLabel("ai")}</option>
                   <option value="script">{methodLabel("script")}</option>
                 </select>
               </div>
-            </div>
-            <div role="group" aria-labelledby="find-matters">
-              <h2 id="find-matters" className="mb-2 text-base font-semibold">{t("site.find.matters")}</h2>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <div className="inline-flex rounded-lg border border-neutral-300 p-1 dark:border-neutral-600">
-                  {[["", "site.find.topPerformance"], ["value", "site.find.bestValue"]].map(([value, label]) => (
-                    <button key={label} type="button" aria-pressed={preferValue === (value === "value")}
-                      onClick={() => setParam("prefer", value)}
-                      className="min-h-11 rounded-md px-4 text-sm font-medium text-neutral-700 aria-pressed:bg-primary-600 aria-pressed:text-white dark:text-neutral-200 dark:aria-pressed:bg-primary-400 dark:aria-pressed:text-neutral-950">
-                      {t(label)}
-                    </button>
-                  ))}
+              {!preset && (
+                <div>
+                  <label htmlFor="find-material" className={s.label}>{t("site.find.languageMaterial")}</label>
+                  <select id="find-material" className={s.input} value={material}
+                    onChange={(event) => update((next) => { next.delete("from"); if (event.target.value) next.set("input_language", event.target.value); else next.delete("input_language"); })}>
+                    <option value="">{t("platform.languages.all")}</option>
+                    {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
+                  </select>
                 </div>
-                <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                  {t(preferValue ? "site.find.valueHint" : "site.find.topHint")}
-                </p>
-              </div>
+              )}
+              <ContextTagPicker value={scope.tags} options={options.data?.tags ?? []}
+                onChange={(tags) => update((next) => { next.delete("tag"); next.delete("tags"); tags.forEach((tag) => next.append("tag", tag)); })} />
             </div>
+            {filtersOn > 0 && <button type="button" className={`${s.textButton} mt-3 !px-0`} onClick={clearFilters}>{t("platform.filters.clear")}</button>}
           </div>
-        </ResultsFilters>
-      </section>
+        </section>
+      )}
 
-      {/* Phone: note, then cards. Wide screen: cards on the left, the note on the right. */}
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr] lg:gap-6">
-        <div className="lg:col-start-2 lg:row-start-1">
-          <ReadingNote />
-        </div>
-        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <div ref={rankings.top} className="mb-3 flex scroll-mt-6 flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 className="text-lg font-semibold">{t("site.find.evidence")}</h2>
-            {!rankings.loading && total > 0 && <span className="text-sm text-neutral-500 dark:text-neutral-400">{t("site.find.count", { count: total })}</span>}
-            {/* One group, so the two buttons wrap together. */}
-            {(tasks.length > 0 || notHere || otherFilters || preferValue) && (
-              <span className="flex gap-x-4">
-                {(tasks.length > 0 || notHere) && <button type="button" className={`${s.textButton} !px-0`} onClick={() => choose([])}>{t("site.find.showAllTasks")}</button>}
-                {(otherFilters || preferValue) && <button type="button" className={`${s.textButton} !px-0`} onClick={clearAll}>{t("platform.filters.clear")}</button>}
-              </span>
-            )}
-          </div>
-          <p role="status" aria-live="polite" className="sr-only">
-            {rankings.loading || rankings.isFetching ? t("platform.state.updating") : t("site.find.count", { count: total })}
-          </p>
-          {preferValue && items.length > 0 && !items.some((evaluation) => bestValueOf(evaluation, cardMethod(evaluation))) && (
-            <p className="mb-3 rounded-lg bg-saffron-50 px-3 py-2 text-sm dark:bg-saffron-950/30">{t("site.find.noValueOnPage")}</p>
-          )}
-          {notHere ? emptyState : (
-            <QueryState loading={rankings.loading} error={rankings.error}
-              onRetry={() => { void rankings.refetch(); void options.refetch(); }}>
-              {items.length ? (
-                <>
-                  <div className={`sharp-grid sm:grid-cols-2 transition-opacity ${rankings.changing ? "opacity-50" : ""}`} aria-busy={rankings.changing}>
-                    {items.map((evaluation) => (
-                      <QueryErrorBoundary key={evaluation.id}>
-                        <EvaluationCard evaluation={evaluation} preferValue={preferValue} />
-                      </QueryErrorBoundary>
-                    ))}
-                  </div>
-                  <Pagination label={t("platform.find.pagesLabel")} {...rankings.pagination} />
-                </>
-              ) : emptyState ?? <QueryState loading>{null}</QueryState>}
-            </QueryState>
-          )}
-        </div>
-      </div>
+      <p role="status" aria-live="polite" className="sr-only">
+        {list.isPending || list.isFetching ? t("platform.state.updating") : t("site.find.count", { count: total })}
+      </p>
+      {notHere ? emptyState : (
+        <QueryState loading={list.isPending} error={list.error} onRetry={() => { void list.refetch(); void options.refetch(); }}>
+          {items.length ? (
+            <div className={`transition-opacity ${matching.length ? "space-y-6" : "space-y-4"} ${list.isPlaceholderData ? "opacity-50" : ""}`}>
+              {matching.length > 0 ? (
+                <section aria-labelledby="find-matching">
+                  <h2 id="find-matching" className="mb-3 text-lg font-semibold">{t(`site.find.results.${pair}`, names)}</h2>
+                  <Rankings evaluations={matching} lead={lead} />
+                </section>
+              ) : (
+                <p className="border-l-4 border-saffron-500 bg-saffron-50 px-3 py-2 text-sm leading-6 dark:bg-saffron-950/30">
+                  <strong className="font-semibold">{t(`site.find.none.${pair}`, names)}</strong>{" "}
+                  {t("site.find.closest")}{" "}
+                  <Link to={createLink} className="font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300">{t("site.common.createEvaluation")}</Link>
+                </p>
+              )}
+              {others.length > 0 && (
+                <section aria-labelledby="find-others">
+                  {/* With nothing above it, the line above says the same. */}
+                  <h2 id="find-others" className={matching.length ? "mb-3 text-lg font-semibold" : "sr-only"}>{t("site.find.otherLanguages")}</h2>
+                  <Rankings evaluations={others} lead={matching.length ? undefined : lead} />
+                </section>
+              )}
+              {total > items.length && <Link to={`/evaluations?${taskQuery}`} className={s.secondaryButton}>{t("site.tabs.browse")}</Link>}
+            </div>
+          ) : emptyState ?? <QueryState loading>{null}</QueryState>}
+        </QueryState>
+      )}
+      {items.length > 0 && !notHere && <ReadingNote />}
 
       {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
         <Link to="/tests#create" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>

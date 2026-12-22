@@ -174,9 +174,9 @@
     "votesProgressDetail": "The model with the fewest votes has {{least, number}}. Each model needs {{count, number}} for a final ranking."
   },
   "ranking": {
-    "topPerforming": "Top performing",
+    "topPerforming": "Top performance",
     "bestValue": "Best value",
-    "topPerformingIn": "Top performing in {{name}}",
+    "topPerformingIn": "Top performance in {{name}}",
     "bestValueIn": "Best value in {{name}}",
     "voteCountMissing": "Vote count not reported",
     "basedOnVotes_one": "Based on {{count, number}} vote",
@@ -194,7 +194,7 @@
     "scoredExamplesTop_other": "{{count, number}} scored examples for the top model",
     "evaluationDetails": "Test details",
     "contextTags": "Context · {{tags}}",
-    "scriptRecommendation": "Top performing is the highest-ranked submission under this test’s scoring rule. A best-value pick needs comparable measured costs, which uploaded predictions do not yet provide.",
+    "scriptRecommendation": "Top performance is the highest-ranked submission under this test’s scoring rule. A best-value pick needs comparable measured costs, which uploaded predictions do not yet provide.",
     "model": "Model",
     "modelAndSkill": "Model + skill",
     "higherIsBetter": "Higher is better",

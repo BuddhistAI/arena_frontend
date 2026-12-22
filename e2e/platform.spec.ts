@@ -39,10 +39,9 @@ test.beforeEach(async ({ page }) => {
 
 async function openFilters(page: Page) {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  // Best AI for your work folds all but the task under "Languages and filters" below
-  // 1024 px and keeps context and method behind "More filters" above; the
-  // other pages fold their filters on phones.
-  const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters|Languages and filters)/ });
+  // Best AI for your work keeps all but the task and language behind "More
+  // filters"; the other pages fold their filters on phones.
+  const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters)/ });
   if (await button.isVisible() && await button.getAttribute("aria-expanded") === "false") {
     await button.click();
   }
@@ -69,8 +68,10 @@ for (const language of ["en", "bo"]) {
   test(`on a small phone the first result is on the first screen (${language})`, async ({ page }) => {
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto("/find");
-    await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
+    for (const address of ["/find", "/find?task=translation"]) {
+      await page.goto(address);
+      await expect(page.getByRole("article").getByText("Test model Alpha", { exact: true }).first()).toBeInViewport({ ratio: 1 });
+    }
     await page.goto("/tests");
     await expect(page.getByRole("heading", { level: 3 }).first()).toBeInViewport();
     // Test AIs opens with the three types of grading; people can start with
@@ -83,12 +84,6 @@ for (const language of ["en", "bo"]) {
     // A test that a card of Best AI for your work opens shows at once.
     await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
     await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
-    // Below 1024 px context and method sit in the panel; no second fold.
-    if (language !== "en") return;
-    await page.goto("/find");
-    await page.getByRole("button", { name: /^Languages and filters/ }).click();
-    await expect(page.getByLabel("Type of grading", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^More filters/ })).toBeHidden();
   });
 }
 
@@ -99,20 +94,40 @@ test("on the smallest phone a test opened from a link shows at once in Tibetan",
   await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
 });
 
-test("from 1024 px Best AI for your work shows its languages and filters without a fold", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/find");
-  await expect(page.getByLabel("Language of the material", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Languages and filters/ })).toBeHidden();
-  await expect(page.getByRole("button", { name: /^More filters/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How to read these results" })).toBeVisible();
+test("a task shows every AI as a bar: lying on a phone, upright on a computer", async ({ page }) => {
+  await page.goto("/find?task=translation");
+  const bars = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem");
+  await expect(bars).toHaveCount(3);
+  for (const [width, upright] of [[360, false], [1280, true]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const [first, second] = [await bars.nth(0).boundingBox(), await bars.nth(1).boundingBox()];
+    expect(second!.x > first!.x).toBe(upright);
+    expect(second!.y > first!.y).toBe(!upright);
+    // The best AI has the longest bar, and the last one still has a bar.
+    const lengths = await bars.locator("span[aria-hidden=true][class*=bg-primary]").evaluateAll((marks, vertical) =>
+      marks.map((mark) => { const box = mark.getBoundingClientRect(); return vertical ? box.height : box.width; }), upright);
+    expect(lengths).toHaveLength(3);
+    expect(lengths[0]).toBeGreaterThan(lengths[1]);
+    expect(lengths[1]).toBeGreaterThan(lengths[2]);
+    expect(lengths[2]).toBeGreaterThan(5);
+    expect(await fitsTheScreen(page)).toBe(true);
+  }
+  // Pointing at a bar shows what is behind it; the full results hold it for everyone.
+  await bars.nth(0).hover();
+  await expect(bars.nth(0).getByText("40 votes", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "See the full results" }).click();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
 });
 
 test("on a phone the menu opens and closes by keyboard, and Best AI for your work fits the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/find");
-  for (const name of [/^Buddhist Knowledge/, /^Buddhist Translation/, /^Transcription/])
-    await expect(page.getByRole("button", { name })).toBeVisible();
+  // The row of tasks is wider than the phone and scrolls sideways; the tab in use is in sight.
+  const tasks = page.getByRole("navigation", { name: "What do you need AI to do?" });
+  await tasks.getByRole("link", { name: "Transcription" }).click();
+  await expect(tasks.getByRole("link", { name: "Transcription" })).toBeInViewport({ ratio: 1 });
+  await tasks.getByRole("link", { name: "Overview" }).click();
+  await expect(tasks.getByRole("link", { name: "Overview" })).toBeInViewport({ ratio: 1 });
   const menu = page.getByRole("button", { name: "Menu", exact: true });
   await menu.focus();
   await menu.press("Enter");
@@ -130,17 +145,12 @@ test("on a phone the menu opens and closes by keyboard, and Best AI for your wor
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(menu).toBeFocused();
-  // Below 1024 px one button folds languages, search, context and method.
   await openFilters(page);
   await page.getByLabel("Type of grading", { exact: true }).selectOption("ai");
-  // The closing button says how many evaluations the choices leave.
-  await page.getByRole("button", { name: "Show 1 test", exact: true }).click();
-  const filters = page.getByRole("button", { name: /^Languages and filters/ });
-  await expect(filters).toBeFocused();
-  await expect(filters).toHaveAttribute("aria-expanded", "false");
-  await expect(filters).toHaveAccessibleName(/AI grading/);
+  const filters = page.getByRole("button", { name: /^More filters/ });
+  await expect(filters).toHaveAccessibleName(/1 filter on$/);
   await filters.click();
-  await expect(page.getByLabel("Type of grading", { exact: true })).toHaveValue("ai");
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
   const first = page.getByText("Test model Alpha", { exact: true });
   await first.scrollIntoViewIfNeeded();
   await expect(first).toBeInViewport();
@@ -175,7 +185,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
-  await expect(page.getByText("Voted best by people · 40 votes", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Graded by public votes · /)).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
   await page.getByRole("region", { name: "Three types of grading" }).getByRole("link", { name: "Grade answers" }).click();
@@ -185,49 +195,52 @@ test("public discovery remains usable without authentication", async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test("Best AI for your work filters by a preset task and keeps the choice after a reload", async ({ page }) => {
-  await page.goto("/find?input_language=en");
-  const translation = page.getByRole("button", { name: /^Buddhist Translation/ });
-  const filtered = page.waitForRequest(request => {
+test("Best AI for your work opens a task's tab and keeps the choice after a reload", async ({ page }) => {
+  await page.goto("/find?output_language=bo");
+  const tasks = page.getByRole("navigation", { name: "What do you need AI to do?" });
+  const translation = tasks.getByRole("link", { name: "Buddhist Translation" });
+  const asked = (tasksAsked: string) => page.waitForRequest(request => {
     const url = new URL(request.url());
-    return url.pathname.endsWith("/platform/discovery") &&
-      url.searchParams.getAll("task").join() === "translation" &&
-      url.searchParams.get("input_language") === "en";
+    return url.pathname.endsWith("/platform/discovery") && url.searchParams.getAll("task").join() === tasksAsked;
   });
+  let list = asked("translation");
   await translation.click();
-  await filtered;
+  await list;
   await page.reload();
-  await expect(translation).toHaveAttribute("aria-pressed", "true");
-  await openFilters(page);
-  await expect(page.getByLabel("From", { exact: true })).toHaveValue("en");
+  await expect(translation).toHaveAttribute("aria-current", "true");
+  await expect(page.getByLabel("Into", { exact: true })).toHaveValue("bo");
   // Transcription asks for both kinds by default, as two tasks in one request.
-  const both = page.waitForRequest(request => new URL(request.url()).searchParams.getAll("task").join() === "ocr,transcription");
-  await page.getByRole("button", { name: /^Transcription/ }).click();
-  await both;
+  list = asked("ocr,transcription");
+  await tasks.getByRole("link", { name: "Transcription" }).click();
+  await list;
   await expect(page.getByRole("button", { name: "Both", exact: true })).toHaveAttribute("aria-pressed", "true");
-  // Clear filters clears the panel and keeps the task; Show all tasks clears the task.
-  await page.getByRole("button", { name: "Clear filters" }).first().click();
-  await expect(page.getByRole("button", { name: /^Transcription/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page).not.toHaveURL(/input_language=en/);
-  await page.getByRole("button", { name: "Show all tasks" }).first().click();
-  await expect(translation).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByLabel("Language", { exact: true })).toHaveValue("bo");
+  // Clear filters keeps the task and the language; Back returns to the tab before.
+  await openFilters(page);
+  await page.getByLabel("Type of grading", { exact: true }).selectOption("ai");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).not.toHaveURL(/method=/);
+  await expect(page).toHaveURL(/task=ocr&task=transcription&input_language=bo$/);
+  await page.goBack();
+  await expect(translation).toHaveAttribute("aria-current", "true");
+  await tasks.getByRole("link", { name: "Overview" }).click();
   await expect(page).not.toHaveURL(/task=/);
 });
 
 test("language and context filters survive refresh", async ({ page }) => {
   await page.goto("/find");
+  await page.getByLabel("Language", { exact: true }).selectOption("bo");
   await openFilters(page);
   await page.getByLabel("Language of the material", { exact: true }).selectOption("en");
-  await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
   await page.getByRole("button", { name: "Context", exact: true }).click();
   await page.getByRole("button", { name: "Madhyamaka", exact: true }).click();
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search context tags" }).press("Escape");
   await expect(page).toHaveURL(/tag=Madhyamaka/);
   await page.reload();
-  await openFilters(page);
+  await expect(page.getByLabel("Language", { exact: true })).toHaveValue("bo");
+  // A filter that is on opens the panel by itself.
   await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("en");
-  await expect(page.getByLabel("Language of the result", { exact: true })).toHaveValue("en");
   await expect(page.getByRole("button", { name: "Remove Madhyamaka" })).toBeVisible();
 });
 
@@ -464,10 +477,10 @@ test("a shared workflow can be read and downloaded on desktop and phones", async
 });
 
 test("language preferences persist across navigation and reload, but deep links override them", async ({ page }) => {
-  await page.goto("/find");
-  await openFilters(page);
-  await page.getByLabel("Language of the material", { exact: true }).selectOption("bo");
-  await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
+  await page.goto("/find?task=translation");
+  await page.getByLabel("From", { exact: true }).selectOption("bo");
+  await expect(page).toHaveURL(/input_language=bo/);
+  await page.getByLabel("Into", { exact: true }).selectOption("en");
   await navigate(page, "Test AIs");
   // Wait for the new page: the first page's own "More filters" button must not be the one clicked.
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
@@ -488,12 +501,9 @@ test("language preferences persist across navigation and reload, but deep links 
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
   await navigate(page, "Best AI for your work");
   await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
-  await openFilters(page);
-  await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("");
-  await expect(page.getByLabel("Language of the result", { exact: true })).toHaveValue("");
-  await page.reload();
-  await openFilters(page);
-  await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("");
+  // Its own choice stays, because it only decides what comes first.
+  await page.getByRole("navigation", { name: "What do you need AI to do?" }).getByRole("link", { name: "Buddhist Translation" }).click();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("bo");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
@@ -622,7 +632,7 @@ test("the header marks the current page, and every page stays reachable from the
 test("old addresses open their new pages", async ({ page }) => {
   await page.goto("/?task=translation&input_language=bo");
   await expect(page).toHaveURL(/\/find\?task=translation&input_language=bo$/);
-  await expect(page.getByRole("button", { name: /^Buddhist Translation/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: "Buddhist Translation" })).toHaveAttribute("aria-current", "true");
   await page.goto("/resources/test-sets");
   await expect(page).toHaveURL(/\/tests$/);
   await expect(page.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeVisible();

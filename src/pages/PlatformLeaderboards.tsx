@@ -390,6 +390,17 @@ function ResultsTable({
                           {row.model_id}
                         </p>
                       )}
+                      {/* On phones these columns start off the screen. */}
+                      <p aria-hidden="true" className="mt-1.5 text-xs text-neutral-600 sm:hidden dark:text-neutral-400">
+                        {[
+                          row.sample_count === null ? "" : t(leaderboard.method === "script" ? "site.find.card.items" : "platform.status.votes", { count: row.sample_count }),
+                          costUnavailable || row.avg_cost_usd === null ? "" : t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }),
+                        ].filter(Boolean).join(" · ")}
+                      </p>
+                      {(row.skill_name || row.skill_download_available) && (
+                        <EvaluationDownload evaluationId={evaluation.id} record={row} label={t("platform.shared.skill")}
+                          className="mt-2 whitespace-nowrap !px-2.5 !py-1.5 !text-xs sm:!hidden" />
+                      )}
                     </WithModelLogo>
                   </td>
                   <td className="px-4 py-5 text-right align-top font-mono font-semibold tabular-nums">
@@ -659,7 +670,9 @@ export default function PlatformLeaderboards() {
           <Link to="/evaluations/help" className={`${s.textButton} !px-0`}>{t("site.tabs.help")}</Link>
         </div>
       )}
-      <div className={requestedId && !inlineEvidenceLink ? "hidden sm:block" : undefined}>
+      {/* The filters are for the list; with one test open they would push its
+          ranking down. They come back when they are why the test does not show. */}
+      {(!requestedId || inlineEvidenceLink || (!selected && !requestedEvaluation.isPending)) &&
       <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
           value={scope}
@@ -717,8 +730,7 @@ export default function PlatformLeaderboards() {
             {task ? t("platform.filters.clear") : t("platform.filters.clearScope")}
           </button>
         )}
-      </ResultsFilters>
-      </div>
+      </ResultsFilters>}
       {requestedId && !inlineEvidenceLink && (
         <button
           type="button"

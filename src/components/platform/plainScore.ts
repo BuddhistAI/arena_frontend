@@ -3,7 +3,7 @@ import type { EvaluationMethod } from "../../types/platform";
 import { formatScore } from "./platformUtils";
 
 /** What an error rate counts mistakes in, read from the scorer's label. */
-function errorUnit(metric: string): "characters" | "words" | "syllables" | null {
+export function errorUnit(metric: string): "characters" | "words" | "syllables" | null {
   if (/character error rate|\bcer\b/i.test(metric)) return "characters";
   if (/word error rate|\bwer\b/i.test(metric)) return "words";
   if (/syllable error rate|\bser\b/i.test(metric)) return "syllables";
