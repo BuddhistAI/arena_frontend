@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
 import { errorUnit } from "./plainScore";
 import type { RankingRow } from "./RankingChart";
@@ -15,6 +16,8 @@ export interface Board {
   rows: RankingRow[];
   /** A smaller difference can be chance; null when nothing tells how small. */
   margin: number | null;
+  /** For each row, how far its number can move by chance, up and down (95%); null when nothing tells it. */
+  ranges?: (number | null)[];
 }
 
 type Scored = Pick<PlatformLeaderboard, "metric_label" | "higher_is_better" | "reference_mode" | "answer_set_hash"> & { rows: RankingRow[] };
@@ -37,6 +40,8 @@ const winsOf = (rating: number, ratings: number[]) =>
  *  rating a little, so many of them do not make it more exact than 7 wins. */
 const variance = (comparisons: number) => Math.max(5000 / comparisons, 14.4);
 const marginOf = (sum: number) => (Number.isFinite(sum) && sum > 0 ? 1.96 * Math.sqrt(sum) : null);
+/** The variance of one result: half of that of a difference of two. */
+const ownVariance = (row: RankingRow) => (row.sample_count ? variance(row.sample_count) / 2 : NaN);
 
 /** The whole ranking of one test. */
 export function boardOf({ metric_label, higher_is_better, rows }: Scored, test: Tested): Board {
@@ -48,6 +53,7 @@ export function boardOf({ metric_label, higher_is_better, rows }: Scored, test: 
     higherIsBetter: true,
     rows: rows.map((row) => ({ ...row, score: winsOf(row.score, ratings) })),
     margin: marginOf(variance(Math.min(...rows.map((row) => row.sample_count ?? NaN)))),
+    ranges: rows.map((row) => marginOf(ownVariance(row))),
   };
 }
 
@@ -60,7 +66,7 @@ export function valueIn(evaluation: Evaluation, board: Board, method: Evaluation
 }): { value: Recommendation | null; noValue: string } {
   const picked = costsConfirmed && !outdated ? bestValueOf(evaluation) : null;
   const value = picked?.method === method ? { ...picked, ...board.rows.find((row) => sameAnswer(row, picked)) } : null;
-  return { value, noValue: value ? "" : !costsConfirmed ? "Cost" : method === "script" ? "Script" : outdated ? "" : "Rule" };
+  return { value, noValue: value ? "" : method === "script" ? "Script" : !costsConfirmed ? "Cost" : outdated ? "" : "Rule" };
 }
 
 // ------------------------------------------------------------ several tests
@@ -111,8 +117,11 @@ export interface Kind {
   tasks: string[];
   label: string;
 }
+const ORDER = ["knowledge", "transcription", "ocr", "translation"];
+/** In the order of the tabs. */
 export const KINDS: Kind[] = PRESETS.flatMap<Kind>(({ id, tasks, label }) =>
-  id === "transcription" ? tasks.map((task) => ({ id: task, preset: id, tasks: [task], label: transcriptionKind(task) })) : [{ id, preset: id, tasks, label }]);
+  id === "transcription" ? tasks.map((task) => ({ id: task, preset: id, tasks: [task], label: transcriptionKind(task) })) : [{ id, preset: id, tasks, label }])
+  .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export const isOfKind = ({ tasks }: Pick<Kind, "tasks">, { task }: Pick<Evaluation, "task">) =>
   tasks.includes(task === "qa" ? "question_answer" : task);
@@ -143,9 +152,16 @@ const traditionOf = (tag: string, { tag_names }: Evaluation) =>
   TRADITIONS.get(foldName(tag)) ?? TRADITIONS.get(foldName(tag_names?.[tag]?.en ?? ""));
 export const traditionsOf = (test: Evaluation) => [...new Set(test.tags.flatMap((tag) => traditionOf(tag, test) ?? []))];
 
+/** The name of a tradition that is a tag itself, and that ``tag``, a school, is part of. */
+const partOf = (tag: string, test: Evaluation) => {
+  const tradition = traditionOf(tag, test);
+  const own = (other: string) => [other, test.tag_names?.[other]?.en ?? ""].some((name) => tradition && foldName(name) === foldName(tradition));
+  return tradition && !own(tag) ? test.tags.find(own) : undefined;
+};
+
 /** What tests are about, their traditions first: they decide how much a test counts. */
 export const tagsOf = (tests: Evaluation[]) =>
-  tests.flatMap((test) => test.tags.map((tag) => ({ tag, names: test.tag_names?.[tag], tradition: Boolean(traditionOf(tag, test)) })))
+  tests.flatMap((test) => test.tags.map((tag) => ({ tag, names: test.tag_names?.[tag], partOf: partOf(tag, test), tradition: Boolean(traditionOf(tag, test)) })))
     .sort((a, b) => Number(b.tradition) - Number(a.tradition));
 
 export interface TestResult {
@@ -194,18 +210,22 @@ export function combine(results: TestResult[]): {
     total + 1 / new Set(traditions.flat()).size / traditions.filter((others) => others.includes(tradition)).length, 0));
   const sum = (value: (board: Board) => number) => boards.reduce((total, board, index) => total + weights[index] * value(board), 0);
   const { metric, higherIsBetter } = boards[0];
-  const rows = shared.map((_, index): RankingRow => ({
-    ...boards[0].rows[index],
-    score: sum((board) => board.rows[index].score),
-    sample_count: boards.reduce((total, board) => total + (board.rows[index].sample_count ?? NaN), 0) || null,
-    // Answers of different tests have different lengths: their costs are no average.
-    avg_cost_usd: null,
-  })).sort((a, b) => (higherIsBetter ? b.score - a.score : a.score - b.score)).map((row, index) => ({ ...row, rank: index + 1 }));
+  const ranked = shared.map((_, index): { row: RankingRow; range: number | null } => ({
+    range: metric === WINS ? marginOf(boards.reduce((total, board, n) => total + weights[n] ** 2 * ownVariance(board.rows[index]), 0)) : null,
+    row: {
+      ...boards[0].rows[index],
+      score: sum((board) => board.rows[index].score),
+      sample_count: boards.reduce((total, board) => total + (board.rows[index].sample_count ?? NaN), 0) || null,
+      // Answers of different tests have different lengths: their costs are no average.
+      avg_cost_usd: null,
+    },
+  })).sort((a, b) => (higherIsBetter ? b.row.score - a.row.score : a.row.score - b.row.score));
+  const rows = ranked.map(({ row }, index) => ({ ...row, rank: index + 1 }));
   return {
     tests: counted.map(({ test }) => test),
     recounted: metric === WINS && counted.some(({ leaderboard }) => leaderboard.rows.length > rows.length),
     board: {
-      metric, higherIsBetter, rows,
+      metric, higherIsBetter, rows, ranges: ranked.map(({ range }) => range),
       margin: marginOf(boards.reduce((total, board, index) => total + ((board.margin ?? NaN) / 1.96 * weights[index]) ** 2, 0)),
     },
   };
@@ -222,3 +242,40 @@ export const drawnRows = ({ rows }: Pick<Board, "rows">) => [...rows].sort((a, b
 /** The scale of a chart: the same for its bars and for every number beside it. */
 export const boardScale = (board: Board) =>
   chartScale(drawnRows(board).map((row) => row.score), board.metric, board.higherIsBetter, board.margin);
+
+/** Whether the chart shows how far the numbers can move by chance. */
+export const hasRanges = (board: Board) => Boolean(board.ranges?.some(Boolean));
+
+/** No number needs the note about chance beside the lines. */
+export const allHaveRanges = (board: Board) => Boolean(board.ranges?.length) && !board.ranges!.includes(null);
+
+/** From where to where the number of a row can move by chance; null without a range. */
+export function rangeOf(board: Board, row: RankingRow): { low: number; high: number } | null {
+  const range = board.ranges?.[board.rows.indexOf(row)];
+  return range ? { low: Math.max(0, row.score - range), high: Math.min(100, row.score + range) } : null;
+}
+
+/** What the number of the best AI does not say, and what the thin lines are. */
+export function cautionsOf(board: Board, t: TFunction): string[] {
+  const scale = boardScale(board);
+  return [
+    board.rows.length < 2 ? "" : scale.caution,
+    hasRanges(board) ? t("site.find.chart.rangeHow") : "",
+    allHaveRanges(board) || !scale.chance ? "" : `${scale.chance}${t("site.find.about.end")}`,
+  ].filter(Boolean);
+}
+
+/** The most efficient AI of a ranking, or why none can be named (a part of a
+ *  key; "" while nothing can be said). */
+export function efficientIn({ tests, board, costsConfirmed }: { tests: Evaluation[]; board: Board | null; costsConfirmed: boolean }): { value: Recommendation | null; reason: string } {
+  if (!board) return { value: null, reason: "" };
+  const [main] = tests;
+  const method = rankingMethod(main);
+  if (tests.length > 1) return { value: null, reason: method === "script" ? "Script" : tests.some(bestValueOf) ? "Tests" : !costsConfirmed ? "Cost" : "Rule" };
+  // The whole ranking can be newer than the list: then its best AI counts,
+  // and the pick that came with the list may be out of date.
+  const [first] = drawnRows(board);
+  const outdated = Boolean(first && main.top_performing) && !sameAnswer(first, main.top_performing!);
+  const { value, noValue } = valueIn(main, board, method, { costsConfirmed, outdated });
+  return { value, reason: noValue };
+}

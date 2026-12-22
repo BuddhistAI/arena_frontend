@@ -50,6 +50,22 @@ export function coversOf(tests: Evaluation[], languages: readonly string[]): str
     .map(({ tag, names }) => tagLabel(tag, names)))].slice(0, 6);
 }
 
+/** The same for one test in words: a school stands in brackets after its tradition. */
+function topicsOf(test: Evaluation, languages: readonly string[], t: TFunction): string {
+  const covers = coversOf([test], languages);
+  const tags = tagsOf([test]).map(({ tag, names, partOf }) => ({ tag, label: tagLabel(tag, names), partOf }));
+  const labelOf = (tag?: string) => tags.find((other) => other.tag === tag)?.label;
+  const parentOf = (label: string) => {
+    const parent = labelOf(tags.find((other) => other.label === label)?.partOf);
+    return parent && covers.includes(parent) ? parent : undefined;
+  };
+  const gap = t("site.find.about.gap");
+  return covers.filter((label) => !parentOf(label)).map((label) => {
+    const schools = covers.filter((other) => parentOf(other) === label);
+    return schools.length ? t("site.find.about.schools", { tradition: label, schools: schools.join(gap) }) : label;
+  }).join(gap);
+}
+
 // --------------------------------------------- one sentence about a test
 // (design: docs/designs/2026-12-22-language-in-the-title.md, section 3)
 
@@ -67,7 +83,7 @@ export const itemKind = (task: string): ItemKind =>
 export function whatIsTested(test: Evaluation, t: TFunction, languages: readonly string[], items = itemCount(test)): string {
   const kind = itemKind(test.task);
   const task = taskLabel(test.task, test.task_names);
-  const topics = coversOf([test], languages).join(t("site.find.about.gap"));
+  const topics = topicsOf(test, languages, t);
   const language = resultLanguage(test);
   const from = kind === "ocr" || kind === "transcription" ? "" : test.input_language ?? "";
   const names = { language: platformLanguageName(language), from: platformLanguageName(from) };

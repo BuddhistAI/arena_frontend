@@ -28,10 +28,10 @@ const rows = (...scores: number[]) => scores.map((score, index) => ({ ...leaderb
 const chart = () => screen.queryByRole("list", { name: /^Ranking: / });
 
 describe("the top of the page of a test", () => {
-  it("names the best AI, how far it is ahead, the Best value and what the number does not say", () => {
+  it("names the best AI, how far it is ahead, the most efficient AI and what the number does not say", () => {
     show({}, {});
     expect(screen.getByRole("heading", { name: "Which AI did best?" })).toBeVisible();
-    expect(screen.getByText(/^\d+ wins in 100 comparisons \(estimate\) · \d+ more wins in 100 than number 2 \(this can be chance\) · compared 40 times · \$/)).toBeVisible();
+    expect(screen.getByText(/^\d+ wins in 100 comparisons, \d+ more than number 2 · \$/)).toBeVisible();
     expect(screen.getByText("Shows which answers were preferred, not how many are correct.")).toBeVisible();
     expect(screen.getByText(/^\d+ fewer wins in 100 than number 1 .* for one answer$/)).toBeVisible();
     // The text on the number stands once, open.
@@ -47,7 +47,7 @@ describe("the top of the page of a test", () => {
     expect(screen.getAllByText("AI 4")).toHaveLength(1);
     show({ top_performing: null, best_value: null }, { result_summary: { ...evaluationFixture.result_summary!, status: "in_progress", least_votes: 3, minimum_votes_per_model: 10 } });
     expect(screen.getByText("No best AI yet: some AIs have too few votes.")).toBeVisible();
-    expect(screen.queryByText(/wins in 100 comparisons \(estimate\) ·/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\d+ wins in 100 comparisons/)).not.toBeInTheDocument();
     expect(chart()).toBeVisible();
   });
 
@@ -63,7 +63,7 @@ describe("the top of the page of a test", () => {
       { method: "ai", run_id: "old", reference_mode: "reference", result_summary: { ...evaluationFixture.result_summary!, method: "ai", status: "completed", case_count: 12, evaluated_at: "2026-10-02T00:00:00Z" } }, "old");
     expect(screen.getByText(/^12 passages to translate .* An AI graded the answers\. The AI that graded had reference translations to compare with\.$/)).toBeVisible();
     expect(screen.getByText("Oct 2, 2026 · 3 AIs compared")).toBeVisible();
-    expect(screen.queryByText("Best value")).not.toBeInTheDocument();
+    expect(screen.getByText("To be decided")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Show latest results" }));
     expect(onLatest).toHaveBeenCalled();
   });

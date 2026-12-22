@@ -2,11 +2,10 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { scriptLang } from "../../lib/script";
 import type { EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
-import { InfoTip } from "../ui/InfoTip";
 import { ModelLogo, ShortName } from "./ModelName";
 import { formatCost } from "./platformUtils";
 import { sameAnswer } from "./rankings";
-import { boardScale, drawnRows, MAX_BARS, type Board } from "./taskRanking";
+import { allHaveRanges, boardScale, drawnRows, hasRanges, MAX_BARS, rangeOf, type Board } from "./taskRanking";
 
 /** So few bars fit a phone without moving the row sideways. */
 const FEW_BARS = 4;
@@ -40,7 +39,7 @@ function BarDetails({ lines, place }: { lines: string[]; place: string }) {
  * A ranking as upright bars, best first, with the scale at the left. When the
  * bars need more width than there is, the row moves sideways, not the page.
  */
-export function RankingChart({ name, board, total, method, costShown, value, explained = false }: {
+export function RankingChart({ name, board, total, method, costShown, value, metricShown = false }: {
   /** The name of the ranking. */
   name: string;
   /** Null while the results are loading. The scale depends on all of them, so
@@ -52,8 +51,8 @@ export function RankingChart({ name, board, total, method, costShown, value, exp
   costShown: boolean;
   /** The Best value, when the page shows one: its bar has that color. */
   value?: Recommendation | null;
-  /** The page says elsewhere how the numbers are made: no (i) here. */
-  explained?: boolean;
+  /** Nothing above the chart says what the numbers are. */
+  metricShown?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const rows = board ? drawnRows(board) : [];
@@ -72,17 +71,21 @@ export function RankingChart({ name, board, total, method, costShown, value, exp
   return (
     // On a phone, what stands above the bars moves them off the first screen.
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
-      <div className="mb-1.5 flex min-w-0 flex-wrap items-center text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {/* Room for the (i) in the same line. */}
-        <p className="max-w-[calc(100%-2.75rem)]">{!scale ? t("platform.state.loading") : <>
-          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
-          {/* Upright bars show by themselves that higher is better; a phone has no room to say it. */}
-          <span className={scale.higherIsBetter ? "max-sm:hidden" : ""}> · {t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}</span>
-          {[scale.start, total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].map((part) => part && ` · ${part}`)}
-        </>}</p>
-        {scale?.note && !explained && <InfoTip about={scale.metric}>{scale.note}</InfoTip>}
-      </div>
-      {scale?.chance && <p className="text-xs leading-5 text-neutral-900 max-lg:order-1 max-lg:mt-3 dark:text-neutral-100">{scale.chance}</p>}
+      {/* Only what a person needs to not read the bars wrongly. On a phone it
+          stands under them, unless the bars themselves would mislead without it. */}
+      <p className={`text-xs leading-5 text-neutral-600 lg:col-span-full dark:text-neutral-400 ${scale?.start || scale?.higherIsBetter === false ? "mb-1.5" : "max-sm:order-last max-sm:mt-2 sm:mb-1.5"}`}>
+        {!board || !scale ? t("platform.state.loading") : <>
+          <span className={scale.plain && !metricShown ? "sr-only" : "font-semibold text-neutral-900 dark:text-neutral-100"}>{scale.metric}{t("site.find.about.end")} </span>
+          {hasRanges(board) && <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-1.5 border-y border-neutral-500 align-[-1px] dark:border-neutral-400"><span className="mx-auto block h-full w-px bg-neutral-500 dark:bg-neutral-400" /></span>}
+          {[
+            hasRanges(board) ? t("site.find.chart.range") : "",
+            allHaveRanges(board) ? "" : scale.chance,
+            scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter"),
+            scale.start,
+            total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : "",
+          ].filter(Boolean).join(" · ")}
+        </>}
+      </p>
       <div className="relative lg:col-span-full [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
           {scale?.ticks.map((tick) => (
@@ -98,8 +101,13 @@ export function RankingChart({ name, board, total, method, costShown, value, exp
           className="relative ml-10 flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500">
           {scale && rows.map((row, index) => {
             const length = scale.length(row.score);
+            const range = board && rangeOf(board, row);
+            const low = range && scale.length(range.low);
+            const high = range && scale.length(range.high);
+            const between = range ? t("site.find.chart.between", { low: scale.text(range.low), high: scale.text(range.high) }) : "";
             const details = [
               scale.mistakes(row.score),
+              between,
               row.sample_count == null ? "" : t(method === "script" ? "site.find.card.items" : "platform.status.comparisons", { count: row.sample_count }),
               costShown && row.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }) : "",
             ].filter(Boolean);
@@ -114,14 +122,23 @@ export function RankingChart({ name, board, total, method, costShown, value, exp
                     {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
                   </span>
                 </span>
-                <span className="flex h-(--plot) flex-col items-center justify-end gap-1">
-                  {/* The color of the panel behind the number keeps the lines of the scale off it. */}
-                  <span className={`bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${isBest(row) ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
+                <span className="relative block h-(--plot)">
                   {length !== null && <span aria-hidden="true" data-bar style={{ height: height(length) }}
-                    className={`relative min-h-0.5 ${bar} ${color(row, index)}`}>
+                    className={`absolute bottom-0 left-1/2 min-h-0.5 -translate-x-1/2 ${bar} ${color(row, index)}`}>
                     {/* A cut near the foot: the bar does not start at zero. */}
                     {scale.start && length > 15 && <span className="absolute inset-x-0 bottom-2 h-1 -skew-y-6 bg-(--surface)" />}
                   </span>}
+                  {range && low !== null && high !== null && length !== null && <>
+                    {/* Two parts: one in front of the bar, one above it. */}
+                    <span aria-hidden="true" style={{ bottom: height(low), height: height(length - low) }}
+                      className="absolute left-1/2 w-2 -translate-x-1/2 border-b border-white dark:border-neutral-950"><span className="mx-auto block h-full w-px bg-white dark:bg-neutral-950" /></span>
+                    <span aria-hidden="true" data-range style={{ bottom: height(length), height: height(high - length) }}
+                      className="absolute left-1/2 w-2 -translate-x-1/2 border-t border-neutral-500 dark:border-neutral-400"><span className="mx-auto block h-full w-px bg-neutral-500 dark:bg-neutral-400" /></span>
+                  </>}
+                  {/* The color of the panel behind the number keeps the lines of the scale off it. */}
+                  <span style={{ bottom: `calc(${height(high ?? length ?? 0)} + 0.25rem)` }}
+                    className={`absolute left-1/2 -translate-x-1/2 bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${isBest(row) ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
+                  {between && <span className="sr-only">{between}</span>}
                 </span>
                 <BarDetails lines={details} place={index === 0 ? "left-0" : index === bars - 1 ? "right-0" : "left-1/2 -translate-x-1/2"} />
               </li>

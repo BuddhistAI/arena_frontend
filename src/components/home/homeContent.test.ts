@@ -40,7 +40,7 @@ describe("what is missing", () => {
     expect(ids([{ ...waiting, participant_access: "team" }, { ...waiting, can_participate: false }], "en", false)).toEqual([]);
   });
   it("names kinds of work without results only when it knows all the tests", () => {
-    expect(ids([done("a")], "en", true)).toEqual(["noResult knowledge", "noResult ocr", "noResult transcription"]);
+    expect(ids([done("a")], "en", true)).toEqual(["noResult knowledge", "noResult transcription", "noResult ocr"]);
     expect(ids([done("a")], "en", false)).toEqual([]);
   });
   it("says nothing of a kind of work with results that only a team can see", () => {

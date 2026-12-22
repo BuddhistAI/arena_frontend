@@ -142,14 +142,9 @@
     "howWeTest": "我們如何測試",
     "subtitle": "看看在你的任務和語言的測試中，哪個 AI 表現最好。",
     "need": "你需要 AI 做什麼？",
-    "moreTasks": "更多任務",
     "notHere": "我的任務不在這裡",
     "notHereTitle": "你的任務暫時不在列表中",
     "notHereText": "你可以獲取幫助，我們會給出方案；也可以用自己的工作建立測試。",
-    "transcriptionKind": "轉寫類型",
-    "both": "兩者",
-    "scanned": "掃描頁面",
-    "recorded": "錄音",
     "filtersLabel": "語言和篩選",
     "languageMaterial": "資料的語言",
     "from": "原文語言",
@@ -217,7 +212,10 @@
       "winsOf_one": "100 次中勝出 {{value}} 次",
       "winsOf_other": "100 次中勝出 {{value}} 次",
       "chanceUnder": "小於約 {{margin}} 的差距可能只是偶然",
-      "preference": "表示評分時更喜歡哪些回答，不表示有多少回答是正確的。"
+      "preference": "表示評分時更喜歡哪些回答，不表示有多少回答是正確的。",
+      "range": "細線：數字可能因偶然而變動的範圍",
+      "rangeHow": "細線表示一個數字可能因偶然而變動多少（95%）。兩條細線稍有重疊時，差距仍可能是真實的。",
+      "between": "在 {{low}} 和 {{high}} 之間"
     },
     "card": {
       "context": "背景",
@@ -229,15 +227,8 @@
       "noDate": "未記錄日期",
       "items_one": "{{count, number}} 項",
       "items_other": "{{count, number}} 項",
-      "compared_one": "比較了 {{count, number}} 次",
-      "compared_other": "比較了 {{count, number}} 次",
       "withSkill": "使用技能 {{name}}",
       "cost": "每個回答 {{cost}}",
-      "alsoValue": "同時也是最佳性價比",
-      "noValueCost": "最佳性價比：費用尚未確認。",
-      "noValueScript": "最佳性價比：此類測試沒有費用記錄。",
-      "noValueRule": "還沒有最佳性價比：需要兩個接近最佳的 AI，並有足夠的比較次數和已知的費用。",
-      "valueRule": "接近最佳的 AI 中最便宜的一個。",
       "lead": {
         "wins_one": "每 100 次比第 2 名多勝出 {{gap}} 次",
         "wins_other": "每 100 次比第 2 名多勝出 {{gap}} 次",
@@ -260,7 +251,6 @@
       "traditions": "每個傳統所佔的比重相同。",
       "averageHow": "只對參加了所有這些測試的 {{count}} 個 AI 排名。",
       "recounted": "勝出次數在這些 AI 之間重新計算，因此可能與每項測試中的數字不同。",
-      "noValueTests": "最佳性價比請看下面的每項測試。",
       "counts": "計入「{{task}}」的分數",
       "noAnswers": "未計入「{{task}}」的排名：評分的 AI 沒有正確答案可參照。"
     },
@@ -282,7 +272,6 @@
     "others": "以下是我們現有的其他結果。",
     "teamOnly": "{{selection}}的測試結果只有團隊可以看到。",
     "noResult": "{{selection}}還沒有結果。",
-    "aboutScore": "關於此分數",
     "columns": {
       "title": "每類工作中最好的 AI",
       "apart": "每類工作都有自己的測試。請不要在它們之間比較數字。",
@@ -373,11 +362,12 @@
         "no": "評分的 AI 沒有正確答案可參照。",
         "yesTranslation": "評分的 AI 有參考譯文可以比較。",
         "noTranslation": "評分的 AI 沒有參考譯文。"
-      }
+      },
+      "schools": "{{tradition}}（{{schools}}）"
     },
     "best": {
       "title": "哪個 AI 表現最好？",
-      "wins": "100 次比較中勝出 {{value}} 次（估計）",
+      "wins": "100 次比較中勝出 {{value}} 次",
       "characters": "每 100 個字元中 {{value}} 個正確",
       "words": "每 100 個詞中 {{value}} 個正確",
       "syllables": "每 100 個音節中 {{value}} 個正確",
@@ -397,7 +387,19 @@
         "transcription": "查看這項測試的錄音",
         "other": "查看這項測試的內容"
       },
-      "score": "這個分數說明什麼"
+      "score": "這個分數說明什麼",
+      "line": "{{score}}，{{place}}",
+      "ahead": "比第 2 名多 {{gap}}",
+      "toDecide": "待定",
+      "both": "它也是表現最佳的 AI",
+      "whyCost": "費用尚未確認",
+      "whyScript": "此類測試沒有費用記錄",
+      "whyRule": "需要兩個接近最佳的 AI，並有足夠的比較次數和已知的費用",
+      "whyTests": "請看下面的每項測試"
+    },
+    "tabs": {
+      "none": "還沒有結果",
+      "noneYet": "還沒有結果："
     }
   },
   "tests": {

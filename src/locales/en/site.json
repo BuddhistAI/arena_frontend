@@ -142,22 +142,17 @@
     "howWeTest": "How we test",
     "subtitle": "See which AI did best in tests of your task and language.",
     "need": "What do you need AI to do?",
-    "moreTasks": "More tasks",
     "notHere": "My task is not here",
     "notHereTitle": "Your task is not in the list yet",
     "notHereText": "Get help and we propose a plan, or create a test with your own work.",
-    "transcriptionKind": "Kind of transcription",
-    "both": "Both",
-    "scanned": "Scanned pages",
-    "recorded": "Recordings",
     "filtersLabel": "Languages and filters",
     "languageMaterial": "Language of the material",
     "from": "From",
     "to": "Into",
     "language": "Language",
     "search": "Search tests",
-    "topPerformance": "Top performance",
-    "bestValue": "Best value",
+    "topPerformance": "Best performance",
+    "bestValue": "Most efficient",
     "count_one": "{{count}} test",
     "count_other": "{{count}} tests",
     "allTasks": "All tasks",
@@ -217,7 +212,10 @@
       "winsOf_one": "{{value}} win in 100",
       "winsOf_other": "{{value}} wins in 100",
       "chanceUnder": "A difference of less than about {{margin}} can be chance",
-      "preference": "Shows which answers were preferred, not how many are correct."
+      "preference": "Shows which answers were preferred, not how many are correct.",
+      "range": "Thin line: how far a number can move by chance",
+      "rangeHow": "The thin lines show how far a number can move by chance (95%). Two lines can overlap a little and the difference can still be real.",
+      "between": "Between {{low}} and {{high}}"
     },
     "card": {
       "context": "Context",
@@ -229,15 +227,8 @@
       "noDate": "Date not recorded",
       "items_one": "{{count, number}} item",
       "items_other": "{{count, number}} items",
-      "compared_one": "compared {{count, number}} time",
-      "compared_other": "compared {{count, number}} times",
       "withSkill": "With the skill {{name}}",
       "cost": "{{cost}} for one answer",
-      "alsoValue": "Also the Best value",
-      "noValueCost": "Best value: costs not confirmed yet.",
-      "noValueScript": "Best value: we have no cost data for this kind of test.",
-      "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough comparisons and known costs.",
-      "valueRule": "The cheapest of the AIs close to the top.",
       "lead": {
         "wins_one": "{{gap}} more win in 100 than number 2",
         "wins_other": "{{gap}} more wins in 100 than number 2",
@@ -260,7 +251,6 @@
       "traditions": "Each tradition counts the same.",
       "averageHow": "Only AIs that took all these tests are ranked: {{count}}.",
       "recounted": "Their wins are calculated again among these AIs, so they can differ from the numbers in each test.",
-      "noValueTests": "Best value stands with each test below.",
       "counts": "Counts in the score for {{task}}",
       "noAnswers": "Not in the ranking for {{task}}: the AI that graded did not have the correct answers."
     },
@@ -268,9 +258,9 @@
       "title": "How to read these results",
       "howToRead": "How to read a ranking",
       "p1": "Each test has its own questions and its own scale. Do not compare numbers between tests.",
-      "p2": "Top performance is the best AI in one test, or on average in several. A small difference can be chance, and the best AI can still be wrong.",
+      "p2": "Best performance is the best AI in one test, or on average in several. A small difference can be chance, and the best AI can still be wrong.",
       "p3": "Check who graded. Grades from everyone show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
-      "p4": "Best value is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
+      "p4": "Most efficient is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
       "p7": "In tests with comparisons, the number is an estimate: how many of 100 comparisons with the other AIs an AI would win. A tie counts as half a win. When both answers are poor, neither wins; the number does not show how often. We calculate it from the Elo rating. It depends on which AIs took the test.",
@@ -282,7 +272,6 @@
     "others": "Here are the other results we have.",
     "teamOnly": "Only the team can see the results of the tests for {{selection}}.",
     "noResult": "No results yet for {{selection}}.",
-    "aboutScore": "About this score",
     "columns": {
       "title": "The best AIs for each kind of work",
       "apart": "Each kind of work has its own test. Do not compare numbers between them.",
@@ -373,11 +362,12 @@
         "no": "The AI that graded did not have the correct answers.",
         "yesTranslation": "The AI that graded had reference translations to compare with.",
         "noTranslation": "The AI that graded did not have reference translations."
-      }
+      },
+      "schools": "{{tradition}} ({{schools}})"
     },
     "best": {
       "title": "Which AI did best?",
-      "wins": "{{value}} wins in 100 comparisons (estimate)",
+      "wins": "{{value}} wins in 100 comparisons",
       "characters": "{{value}} characters right, out of 100",
       "words": "{{value}} words right, out of 100",
       "syllables": "{{value}} syllables right, out of 100",
@@ -397,7 +387,19 @@
         "transcription": "See the recordings of this test",
         "other": "See the items of this test"
       },
-      "score": "What the score tells you"
+      "score": "What the score tells you",
+      "line": "{{score}}, {{place}}",
+      "ahead": "{{gap}} more than number 2",
+      "toDecide": "To be decided",
+      "both": "It is also the best AI",
+      "whyCost": "Costs not confirmed yet",
+      "whyScript": "No cost data for this kind of test",
+      "whyRule": "Needs two AIs close to the top, with enough comparisons and known costs",
+      "whyTests": "See each test below"
+    },
+    "tabs": {
+      "none": "no results yet",
+      "noneYet": "No results yet:"
     }
   },
   "tests": {

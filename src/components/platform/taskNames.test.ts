@@ -39,13 +39,13 @@ it("offers every task to choose from, but only tasks in use to filter by", () =>
     { id: "question_answer", label: "Buddhist Knowledge", built_in: true, in_use: true },
     { id: "align_pali", label: "align pali", built_in: false, in_use: true },
   ];
-  expect(taskChoices(tasks).map((task) => task.label)).toEqual(["Buddhist Knowledge", "align pali", "Text recognition"]);
+  expect(taskChoices(tasks).map((task) => task.label)).toEqual(["Buddhist Knowledge", "align pali", "Image transcription (OCR)"]);
   expect(taskChoices(tasks, { inUseOnly: true }).map((task) => task.id)).toEqual(["question_answer", "align_pali"]);
   expect(taskChoices([
     { id: "ocr", label: "OCR", in_use: true },
     { id: "translation", label: "Translation", in_use: false },
     { id: "question_answer", label: "Q&A", in_use: false },
-  ], { inUseOnly: true }).map(task => task.label)).toEqual(["Buddhist Knowledge", "Buddhist Translation", "Text recognition"]);
+  ], { inUseOnly: true }).map(task => task.label)).toEqual(["Buddhist Knowledge", "Buddhist Translation", "Image transcription (OCR)"]);
   // An older server says nothing about use: keep everything.
   expect(taskChoices([{ id: "ocr", label: "OCR" }], { inUseOnly: true })).toHaveLength(1);
 });
