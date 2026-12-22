@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Swords, X } from "lucide-react";
+import { ArrowRight, Scale, X } from "lucide-react";
 import ArenaAccessBadge from "../components/ArenaAccessBadge";
 import BattleComposer, { type ComposerLock } from "../components/BattleComposer";
 import BattleView from "../components/BattleView";
@@ -20,11 +20,11 @@ import type { ArenaChallenge, ArenaWording } from "../types/arenaChallenge";
 import { arenaChallengeSummary } from "../utils/arena";
 import { scriptLang } from "../lib/script";
 
-// Human voting at /arena?arena=<id>, opened from Evaluate AIs or Studio:
+// Human voting at /arena?arena=<id>, opened from Grade responses or Studio:
 // the Arena Challenge as a chat. Type a text at the bottom, or press Next
 // question where it has preset questions, and each Battle joins the thread
 // in between. /arena on its own, or with an Arena Challenge the user may not
-// battle in, goes to Evaluate AIs. The current Battle's id is kept in the URL (?battle=), so a
+// battle in, goes to Grade responses. The current Battle's id is kept in the URL (?battle=), so a
 // refresh comes back to it; without one, the page opens the user's Open
 // Battle, if any. An Arena Challenge only ever shows its own Battles: while
 // the Open Battle is in another one, a notice offers to go there or skip it.
@@ -37,7 +37,7 @@ const Arena = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const battleId = searchParams.get("battle");
   const arenaId = searchParams.get("arena");
-  // Set by the Start and Continue buttons of Evaluate AIs: open the next
+  // Set by the Start and Continue buttons of Grade responses: open the next
   // preset question at once. Dropped as soon as a Battle is shown, so a
   // refresh never starts another.
   const startRequested = searchParams.get("start") === "1";
@@ -176,7 +176,7 @@ const Arena = () => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [thread.length, currentStatus]);
 
-  // Nothing to vote in here: Evaluate AIs lists the evaluations.
+  // Nothing to vote in here: Grade responses lists the evaluations.
   if (arenaId === null && battleId === null) return <Navigate to="/evaluate" replace />;
   if (!inArena && arenaChallenges.isLoading)
     return (
@@ -243,7 +243,7 @@ const Arena = () => {
           ) : thread.length === 0 ? (
             <div className="flex flex-col items-center text-center gap-3 pt-16 lg:pt-24">
               <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-neutral-800 flex items-center justify-center">
-                <Swords className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <Scale className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
                 {t("arena.emptyTitle", { context })}

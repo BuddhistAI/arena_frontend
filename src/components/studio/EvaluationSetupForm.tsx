@@ -83,7 +83,7 @@ export default function EvaluationSetupForm({
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
-  // "name" and "rubric" come from an exam paper on the Tests page.
+  // "name" and "rubric" come from an exam paper on the AI test papers page.
   const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || "");
   const [description, setDescription] = useState(evaluation?.description || "");
   const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});

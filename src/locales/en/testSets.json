@@ -3,9 +3,9 @@
   "eyebrow": "Resources",
   "intro": "Every test set we know that can test AI on Buddhist tasks, and the monastic exam papers we hold. Partners can see what exists, what we use and what is still missing.",
   "back": "All resources",
-  "cardTitle": "Tests: test sets and exam papers",
+  "cardTitle": "AI test papers: test sets and exam papers",
   "cardBody": "{{sets}} test sets and {{papers}} monastic exam papers: what exists, what we use, and what is missing.",
-  "cardLink": "Open Tests",
+  "cardLink": "Open AI test papers",
   "bench": {
     "partsTitle": "Parts",
     "state": {

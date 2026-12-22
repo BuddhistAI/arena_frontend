@@ -26,7 +26,7 @@ describe("top menu", () => {
   });
 });
 
-describe("Evaluations tabs", () => {
+describe("Rank AI tabs", () => {
   it.each([
     ["/evaluations", "", "browse"],
     ["/leaderboards", "", "browse"],
@@ -37,7 +37,7 @@ describe("Evaluations tabs", () => {
     expect(activeEvaluationTab(path, search)).toBe(tab);
   });
 
-  it("has no tab row on administration pages and outside Evaluations", () => {
+  it("has no tab row on administration pages and outside Rank AI", () => {
     expect(activeEvaluationTab("/studio", "?action=funding")).toBeNull();
     expect(activeEvaluationTab("/find")).toBeNull();
     expect(activeEvaluationTab("/arena")).toBeNull();
@@ -52,11 +52,11 @@ describe("old addresses", () => {
     // The old grading page lived at /benchmarks with its filters.
     ["/benchmarks", "?method=human", "/evaluate?method=human"],
     ["/benchmarks", "?task=translation", "/evaluate?task=translation"],
-    // Test sets moved to Tests (once called Benchmarks), workflows and guides to What works.
+    // Test sets moved to AI test papers (once Tests, before that Benchmarks), workflows and guides to What works.
     ["/resources/test-sets", "?kind=exam-papers", "/tests?kind=exam-papers"],
     ["/benchmarks", "", "/tests"],
     ["/benchmarks", "?kind=exam-papers&q=geshe&lineage=gelug", "/tests?kind=exam-papers&q=geshe&lineage=gelug"],
-    // A link shared on Facebook or with tracking keys opens Tests, not grading.
+    // A link shared on Facebook or with tracking keys opens AI test papers, not grading.
     ["/benchmarks", "?fbclid=abc&utm_source=newsletter", "/tests?fbclid=abc&utm_source=newsletter"],
     ["/resources", "?type=workflows&resource=abc", "/what-works?type=workflows&resource=abc"],
     ["/resources", "?type=guides&q=GEPA", "/what-works?type=guides&q=GEPA"],

@@ -1,6 +1,6 @@
 import { useAuth0 } from "../hooks/useAuth0";
 import ProtectedRoute from "../components/ProtectedRoute";
-import { User, Mail, Calendar, Shield, Trophy, Vote, Swords, MessageSquarePlus, FlaskConical } from "lucide-react";
+import { User, Mail, Calendar, Shield, Trophy, Vote, Scale, MessageSquarePlus, FlaskConical } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import ProfilePhoto from "../components/ProfilePhoto";
@@ -153,7 +153,7 @@ function ActivitySummary() {
         ) : (
           <dl className="space-y-3">
             <Count icon={<Vote className="w-5 h-5" aria-hidden />} label={t("pages.profile.activity.votes")} value={number(activity.data.votes)} />
-            <Count icon={<Swords className="w-5 h-5" aria-hidden />} label={t("pages.profile.activity.challengesVotedIn")} value={number(activity.data.challenges_voted_in)} />
+            <Count icon={<Scale className="w-5 h-5" aria-hidden />} label={t("pages.profile.activity.challengesVotedIn")} value={number(activity.data.challenges_voted_in)} />
             <Count icon={<MessageSquarePlus className="w-5 h-5" aria-hidden />} label={t("pages.profile.activity.questionsAccepted")} value={number(activity.data.questions_accepted)} />
             <Count icon={<FlaskConical className="w-5 h-5" aria-hidden />} label={t("pages.profile.activity.evaluationsCreated")} value={number(activity.data.evaluations_created)} />
           </dl>

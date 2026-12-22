@@ -44,7 +44,7 @@
     },
     "exams": {
       "label": "Exams",
-      "title": "Tests",
+      "title": "AI test papers",
       "body": "A fixed set of test questions, texts or recordings, used to compare AI. Monastic exam papers are a good starting point."
     },
     "examiners": {

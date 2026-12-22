@@ -127,21 +127,21 @@ it("still resumes the challenge's own open battle", async () => {
   expect(search()).toBe("?arena=seg&battle=seg-battle");
 });
 
-it("sends /arena on its own to Evaluate AIs", async () => {
+it("sends /arena on its own to Grade responses", async () => {
   visit("");
   await waitFor(() => expect(path()).toBe("/evaluate"));
   expect(screen.queryByRole("heading", { name: "My evaluations" })).not.toBeInTheDocument();
 });
 
-it("sends an evaluation the user may not vote in to Evaluate AIs", async () => {
+it("sends an evaluation the user may not vote in to Grade responses", async () => {
   visit("?arena=unknown");
   await waitFor(() => expect(path()).toBe("/evaluate"));
 });
 
-it("closes the evaluation back to Evaluate AIs", async () => {
+it("closes the evaluation back to Grade responses", async () => {
   open = null;
   visit("?arena=seg");
-  await userEvent.click(await screen.findByRole("button", { name: "Close and go back to Evaluate AIs" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Close and go back to Grade responses" }));
   await waitFor(() => expect(path()).toBe("/evaluate"));
 });
 

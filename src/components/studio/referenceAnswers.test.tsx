@@ -86,7 +86,7 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
 });
 
-describe("an exam paper of the Tests page", () => {
+describe("an exam paper of the AI test papers page", () => {
   it("starts Studio with its name, the chosen grading, the examiner criteria and assigned reviewers only", async () => {
     const user = userEvent.setup();
     page(paperStudioLink("ai", "Exam paper BB-001: Bodhicaryāvatāra").split("?")[1]);
