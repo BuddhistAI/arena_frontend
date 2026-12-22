@@ -9,6 +9,7 @@ import PaperPage from "./PaperPage";
 import StartTest from "./StartTest";
 import Studio from "./Studio";
 import { contributionsApi } from "../api/contributions";
+import { testPath } from "../components/papers/kinds";
 import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
 import { LetAIsAnswer } from "../components/studio/LetAIsAnswer";
@@ -187,6 +188,12 @@ describe("Start a test", () => {
   });
 });
 
+it("opens the short form for a paper that only a program can grade", () => {
+  const { grading } = paperFixture();
+  expect(testPath({ id: "a", grading })).toBe("/studio?action=create&source=skill&paper=a");
+  expect(testPath({ id: "a", grading: { ...grading, human: false, ai: false, program: true } })).toBe("/evaluations/new?paper=a");
+});
+
 describe("Test a skill", () => {
   beforeEach(() => {
     vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
@@ -269,7 +276,7 @@ describe("A paper's page", () => {
     expect(await screen.findByText("Your paper is saved.")).toBeVisible();
     expect(screen.getByText("Trust")).toBeVisible();
     expect(screen.getByRole("link", { name: "First test" })).toHaveAttribute("href", "/studio?evaluation=t1");
-    expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/evaluations/new?paper=test-paper");
+    expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/studio?action=create&source=skill&paper=test-paper");
     await user.click(screen.getByText("Change this paper"));
     await user.click(screen.getByRole("button", { name: "Delete the paper" }));
     expect(remove).not.toHaveBeenCalled();

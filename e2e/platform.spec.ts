@@ -957,7 +957,14 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
     await expect(main.getByText("What is karma?")).toBeVisible();
     await passes();
 
-    await main.locator('a[href="/evaluations/new?paper=my-paper"]').first().click();
+    // Test opens the longer form: the paper is chosen, so three steps are left.
+    await main.locator('a[href="/studio?action=create&source=skill&paper=my-paper"]').first().click();
+    await expect(main.locator('[data-step="2"]')).toBeVisible();
+    await expect(main.locator('[data-step="1"], [data-step="4"]')).toHaveCount(0);
+    await passes();
+
+    // People and an AI judge together are chosen on the short form.
+    await page.goto("/evaluations/new?paper=my-paper");
     await expect(main.getByText("Test two").first()).toBeVisible();
     await main.locator('label:has(input[value="ai"])').click();
     await passes();

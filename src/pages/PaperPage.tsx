@@ -6,7 +6,7 @@ import { ArrowLeft, FlaskConical, Globe2, LockKeyhole, Pencil, Trash2 } from "lu
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
-import { canTest, kindIcon, paperLanguages, startTestPath } from "../components/papers/kinds";
+import { canTest, kindIcon, paperLanguages, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
 import { SharingFields, sharingFields, sharingOf } from "../components/papers/SharingFields";
 import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -175,7 +175,7 @@ export default function PaperPage() {
             <>
               {params.get("saved") === "1" && <div className="mb-4"><FormFeedback success={t("papers.page.saved")} /></div>}
               <PageHeading title={paper.name} action={canTest(paper)
-                ? <Link to={startTestPath(paper.id)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
+                ? <Link to={testPath(paper)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
                 : <span className="text-sm font-medium">{t("papers.onlyMaker")}</span>} />
               <Facts paper={paper} />
               <div className="max-w-3xl space-y-8">
