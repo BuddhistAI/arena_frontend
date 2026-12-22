@@ -842,6 +842,11 @@ export default function EvaluationSetupForm({
             );
           })}
         </div>
+        {script && paperScoring && (
+          <div className="mt-4 space-y-2 text-sm leading-6">
+            <p><b className="font-semibold">{t(`papers.start.${paperScoring}`)}.</b> {t(`papers.start.${paperScoring}Text`)}</p>
+          </div>
+        )}
       </section>
       </div>
 
