@@ -6,6 +6,8 @@ export interface ModelMaker {
   logo: string;
   /** One black shape: turned white on a dark page. */
   mono?: boolean;
+  /** Dark lines with no background: on a white tile on a dark page. */
+  tile?: boolean;
   /** The first part of a model ID, before the "/". */
   ids: string[];
   /** How the names of the maker's own services start. Never a model that
@@ -14,8 +16,9 @@ export interface ModelMaker {
   names?: RegExp;
 }
 
-/** The makers' own models that others can train further. */
-const OPEN_MODEL = /^(?!op-monlam).*(whisper|gpt-oss|gemma)/;
+/** The makers' own models that others can train further. A name that starts
+ * with the team that trained it further is that team's model. */
+const OPEN_MODEL = /^(?!op-monlam|monlam|mitra).*(whisper|gpt-oss|gemma)/;
 
 const MAKERS: ModelMaker[] = [
   { logo: "openai.svg", mono: true, ids: ["openai"], names: /^(openai|chatgpt|gpt[- ]?[3-9]o?|o[1-9])(?![a-z])/ },
@@ -53,6 +56,9 @@ const MAKERS: ModelMaker[] = [
   { logo: "assemblyai.svg", ids: ["assemblyai"], names: /^assemblyai(?![a-z])/ },
   // "OP-Monlam-Whisper-small" and others: OpenPecha's own Tibetan models.
   { logo: "openpecha.png", ids: ["openpecha"], names: /^(openpecha|op-monlam)(?![a-z])/ },
+  { logo: "monlam.png", ids: ["monlam"], names: /^monlam(?![a-z])/ },
+  // "Mitra-Qwen": MITRA trained it, Qwen made only the base model.
+  { logo: "mitra.png", tile: true, ids: ["buddhist-nlp"], names: /^mitra(?![a-z])/ },
 ];
 
 /**
