@@ -22,9 +22,10 @@ import {
   scopeFromParams,
   taskLabel,
 } from "../components/platform/platformUtils";
+import { OtherLanguages } from "../components/platform/OtherLanguages";
 import { PRESETS, isPresetTask, presetOf } from "../components/platform/presets";
 import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, isTranscription, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
-import { KINDS, gradedWithoutAnswers, isOfKind, languagesInAddress, leadOf, type Kind } from "../components/platform/taskRanking";
+import { KINDS, gradedWithoutAnswers, isOfKind, languagesInAddress, testsOfOneRanking, type Kind } from "../components/platform/taskRanking";
 import { useTaskRankings } from "../hooks/useTaskRankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 
@@ -208,19 +209,26 @@ export default function FindAI() {
   const teamOnly = unranked.some((evaluation) => !evaluation.can_view_results);
 
   const { matching, others } = byLanguage(items, choice);
-  // One large ranking leads a task, in the language or else among the other
-  // results. Pages and recordings need different AIs, so each has its own.
+  // One large ranking leads a task, always in the chosen language. Pages and recordings need different AIs, so each has its own.
   // Overview has them side by side in one panel; other tasks are small there.
   const overview = !tasks.length && !notHere;
   const kinds = KINDS.filter((kind) => !preset || (kind.preset === preset.id && (preset.id !== "transcription" || tasks.includes(kind.id))));
-  const leads = (otherTask ? [items] : kinds.map((kind) => items.filter((test) => isOfKind(kind, test))))
-    .map((tests) => leadOf(tests, choice))
+  const leads = (otherTask ? [matching] : kinds.map((kind) => matching.filter((test) => isOfKind(kind, test))))
+    .map(testsOfOneRanking)
     // "Other" is no kind of work: its tests have nothing in common.
     .map((tests) => (otherTask === "other" ? tests.slice(0, 1) : tests))
     .filter((tests) => tests.length);
   const allLoaded = list.isSuccess && total <= items.length;
+  // A kind of work without results in the language links to those in other
+  // languages (NT, 2026-12-22: numbers of another language are confusing there).
+  const inKind = (kind: Pick<Kind, "tasks">) => (test: Evaluation) => Boolean(otherTask) || isOfKind(kind, test);
+  const othersOf = (kind: Pick<Kind, "tasks">) => (matching.some(inKind(kind)) ? [] : others.filter(inKind(kind)));
+  const missing = (otherTask ? [{ id: otherTask, label: "", tasks: [otherTask] }] : kinds).filter((kind) => othersOf(kind).length);
+  const linked = missing.flatMap(othersOf);
+  const listed = items.filter((test) => !linked.includes(test));
+  const otherResults = others.filter((test) => !linked.includes(test));
   // In Overview, what the panel does not show; an average has its tests here.
-  const rest = overview ? items.filter((test) => !leads.some((lead) => lead.length === 1 && lead[0] === test)) : [];
+  const rest = overview ? listed.filter((test) => !leads.some((lead) => lead.length === 1 && lead[0] === test)) : [];
 
   const languages = languageChoices(options.data?.languages, [choice.language, choice.from, material]);
   const moreTasks = (ranked.data?.items ?? [])
@@ -231,9 +239,9 @@ export default function FindAI() {
 
   // The words for the chosen languages, whole sentences in every language.
   const names = { language: platformLanguageName(choice.language), from: platformLanguageName(choice.from) };
-  // A test without a stated language may be in the language: then only say what is marked.
-  const unstated = items.some((evaluation) => !resultLanguage(evaluation) || (choice.from && !evaluation.input_language));
   const pair = choice.from && choice.language ? "pair" : choice.from ? "from" : !choice.language ? "all" : translation ? "into" : "in";
+  // With a filter on, or in a longer list, there may be results in the language.
+  const none = t(filtersOn ? "site.find.filteredNone" : allLoaded ? `site.find.none.${pair}` : "site.find.others", names);
 
   function update(change: (next: URLSearchParams) => void) {
     setParams((current) => {
@@ -286,9 +294,18 @@ export default function FindAI() {
     results.current?.focus({ preventScroll: true });
   }
   /** The tab of a kind of work, at the ranking that Overview shows of it. */
-  function kindLink(kind: Kind, test?: Evaluation) {
+  function kindLink(kind: Pick<Kind, "tasks">, test?: Evaluation) {
     const next = tabParams(kind.tasks);
     if (test) languagesInAddress(test).forEach(([key, value]) => next.set(key, value));
+    return { pathname: "/find", search: String(next) };
+  }
+  /** The tab of a kind of work, with the results in all languages. */
+  function allLanguages(kind: Pick<Kind, "tasks">) {
+    const next = tabParams(kind.tasks);
+    LANGUAGE_PARAMS.forEach((key) => next.delete(key));
+    const target = presetOf(kind.tasks)?.id;
+    next.set(target === "transcription" ? "input_language" : "output_language", "");
+    if (target === "translation") next.set("input_language", "");
     return { pathname: "/find", search: String(next) };
   }
   // The tab in use is in sight when the row is wider than the screen.
@@ -384,7 +401,7 @@ export default function FindAI() {
     return (
       <LanguagePicker key={key} id={key === "from" ? "find-from" : "find-language"} value={choice[key]} languages={languages}
         label={(language) => t(`site.find.heading.${!translation ? "change" : key === "from" ? "changeFrom" : "changeTo"}`, { language })}
-        counts={countsFor(key)} narrowed={filtersOn > 0 || other} seeOthers={!overview && Boolean(choice[key]) && matching.length > 0}
+        counts={countsFor(key)} narrowed={filtersOn > 0 || other} seeOthers={!overview && Boolean(choice[key]) && otherResults.some((test) => !(key === "from" ? test.input_language : resultLanguage(test)))}
         note={overview && known && items.some(({ task }) => task === "translation") ? t("site.find.picker.translation") : undefined}
         onChange={(code) => setLanguages({ [key]: code })} />
     );
@@ -504,23 +521,15 @@ export default function FindAI() {
           onRetry={() => { void list.refetch(); void options.refetch(); if (empty) { void collecting.refetch(); void taskOnly.refetch(); } }}>
           {items.length ? (
             <div className={`transition-opacity space-y-4 ${list.isPlaceholderData ? "opacity-50" : ""}`}>
-              {!matching.length && (!overview || filtersOn > 0) && (
-                <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-                  {/* Without a filter, or in a longer list, there may be results in the language. */}
-                  {filtersOn > 0 || allLoaded ? t(filtersOn ? "site.find.filteredNone" : unstated ? `site.find.noneMarked.${pair === "pair" ? "pair" : "one"}` : `site.find.none.${pair}`,
-                      { ...names, marked: names.language || names.from }) : t("site.find.others")}
-                  {filtersOn > 0 && <>{" "}<button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button></>}
-                </p>
-              )}
+              {!matching.length && filtersOn > 0 && <button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button>}
               {overview ? <>
-                <OverviewPanel kinds={kinds} leads={leads} language={choice.language} linkOf={kindLink}
+                <OverviewPanel kinds={kinds} leads={leads} othersOf={othersOf} none={none} linkOf={(kind, test) => (test || !othersOf(kind).length ? kindLink(kind, test) : allLanguages(kind))}
                   empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.find.columns.none" : ""}
-                  noneMarked={filtersOn > 0 ? "site.find.filteredNone" : allLoaded ? "site.find.noneMarked.one" : ""}
                   onOpen={openTab} />
                 {rest.length > 0 && (
                   <section aria-labelledby="find-rest" className="pt-3">
                     <h2 id="find-rest" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                    <Rankings overview evaluations={items} leads={leads} />
+                    <Rankings overview evaluations={listed} leads={leads} />
                   </section>
                 )}
               </> : <>
@@ -530,10 +539,16 @@ export default function FindAI() {
                   <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
                 </section>
               )}
-              {others.length > 0 && (
+              {missing.map((kind) => (
+                <section key={kind.id} aria-label={kind.label ? t(kind.label) : selection} className={`${s.card} p-4 sm:p-6`}>
+                  {transcription && <h3 className="mb-1 font-display text-xl/7 font-bold [&:lang(bo)]:leading-9">{t(kind.label)}</h3>}
+                  <OtherLanguages message={none} tests={othersOf(kind)} linkOf={(test) => (test ? kindLink(kind, test) : allLanguages(kind))} onOpen={openTab} />
+                </section>
+              ))}
+              {otherResults.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={others} leads={leads} />
+                  <Rankings key={tasks.join()} evaluations={otherResults} leads={leads} />
                 </section>
               )}
               </>}
@@ -543,7 +558,7 @@ export default function FindAI() {
         </QueryState>
       )}
       </div>
-      {items.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 && !overview ? "p1" : "p2"}`} />}
+      {leads.length + otherResults.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 && !overview ? "p1" : "p2"}`} />}
 
       {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
         <Link to="/tests/new" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
