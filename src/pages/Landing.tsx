@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  AlertTriangle, ArrowRight, BookOpen, CirclePlus, Cpu, Handshake, Landmark, Languages, LifeBuoy, Lightbulb, PenLine, Scale, ScanText, Users,
+  AlertTriangle, ArrowRight, BookOpen, CirclePlus, Cpu, FilePenLine, Handshake, Landmark, Languages, LifeBuoy, Lightbulb, PenLine, RefreshCw, Scale, ScanText, Users,
   type LucideIcon,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { GROUPS, gapsApi } from "../api/gaps";
 import { useAuth } from "../auth/use-auth-hook";
 import { useMyAssignments } from "../hooks/useMyAssignments";
 import { usePlatformEvaluationPage } from "../hooks/usePlatform";
@@ -198,6 +200,7 @@ const TAKE_PART: { to: string; icon: LucideIcon; label: string; text: string }[]
   { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks", text: "site.home.learn.whatWorks" },
   { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow", text: "site.home.learn.share" },
   { to: "/about#examiners", icon: Landmark, label: "site.common.scholars", text: "site.home.contribute.scholars" },
+  { to: "/gaps", icon: FilePenLine, label: "gaps.home.tile", text: "gaps.home.tileText" },
 ];
 
 function TakePart() {
@@ -208,6 +211,44 @@ function TakePart() {
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} text={t(item.text)} />)}
       </ul>
+    </section>
+  );
+}
+
+/** Improve AI together (design: docs/designs/2026-12-23-improve-ai-together.md):
+ *  find a mistake, write facts with sources, test again. One compact band,
+ *  not a second copy of "How it works". Counts only from 3 public gaps. */
+function ImproveTogether() {
+  const { t } = useTranslation();
+  const gaps = useQuery({ queryKey: ["platform", "gaps"], queryFn: gapsApi.list, staleTime: 60_000 });
+  const counts = gaps.data && gaps.data.total >= 3
+    ? GROUPS.filter((status) => gaps.data.counts[status] > 0).map((status) => `${gaps.data.counts[status]} ${t(`gaps.status.${status}`)}`).join(" · ")
+    : "";
+  const steps: { icon: LucideIcon; title: string; text: string; to?: string; link?: string }[] = [
+    { icon: AlertTriangle, title: "gaps.home.find", text: "gaps.home.findText", to: "/report", link: "site.header.report" },
+    { icon: FilePenLine, title: "gaps.home.write", text: "gaps.home.writeText", to: "/gaps", link: "gaps.home.writeLink" },
+    { icon: RefreshCw, title: "gaps.home.test", text: "gaps.home.testText" },
+  ];
+  return (
+    <section aria-labelledby="improve-title" className="rounded-2xl border border-saffron-300 p-5 sm:p-6 dark:border-saffron-800">
+      <h2 id="improve-title" className={h2}>{t("gaps.home.title")}</h2>
+      <ol className="mt-4 grid gap-5 md:grid-cols-3">
+        {steps.map(({ icon: Icon, title, text, to, link: label }, index) => (
+          <li key={title} className="flex gap-3">
+            <Icon className="mt-0.5 size-6 shrink-0 text-saffron-700 dark:text-saffron-300" aria-hidden="true" />
+            <div className="min-w-0">
+              <h3 className="font-semibold"><span className="sr-only">{index + 1}. </span>{t(title)}</h3>
+              <p className={muted}>{t(text)}</p>
+              {to && label && (
+                <Link to={to} className={`${link} mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm`}>
+                  {t(label)}<ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {counts && <p className="mt-3 text-sm font-medium">{t("gaps.home.counts", { list: counts })}</p>}
     </section>
   );
 }
@@ -297,15 +338,9 @@ export default function Landing() {
         <WorkCards />
         <NowCards tests={tests} complete={list.isSuccess && list.data.total <= tests.length} />
         <ThreeSteps />
+        <ImproveTogether />
         <SupportSection />
         <TakePart />
-        <section className="flex flex-col items-start gap-4 rounded-2xl border border-saffron-300 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-saffron-800">
-          <p className="flex items-center gap-3 text-base font-medium">
-            <AlertTriangle className="size-5 shrink-0 text-saffron-600 dark:text-saffron-300" aria-hidden="true" />
-            {t("site.home.reportStrip")}
-          </p>
-          <Link to="/report" className={ui.secondary}>{t("site.header.report")}</Link>
-        </section>
         <SponsorsAndPartners />
       </div>
     </div>
