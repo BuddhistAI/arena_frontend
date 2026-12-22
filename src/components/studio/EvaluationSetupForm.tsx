@@ -40,6 +40,8 @@ import { rowsToJsonl } from "./questionRows";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
+import { paperPath } from "../papers/kinds";
+import type { Paper } from "../../types/papers";
 import { gradedByBoth, oneGrading } from "./nextStep";
 import { taskGuide } from "./taskGuide";
 import type { SourceDetails, TermNames } from "../../types/platform";
@@ -54,6 +56,8 @@ const METHODS = [
 interface SetupProps {
   evaluation?: ManagedEvaluation;
   preset?: URLSearchParams;
+  /** The exam paper a new test is made from: its questions, kind of work and languages are used. */
+  paper?: Paper;
   onSaved: (evaluation: ManagedEvaluation) => void;
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -75,6 +79,7 @@ function inputFiles(inputs: InitialInputs) {
 export default function EvaluationSetupForm({
   evaluation,
   preset,
+  paper,
   onSaved,
   onCancel,
   onDirtyChange,
@@ -85,15 +90,15 @@ export default function EvaluationSetupForm({
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
   // "name" and "rubric" come from an exam paper on the Exam papers for AI page.
-  const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || "");
+  const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || paper?.name || "");
   const [description, setDescription] = useState(evaluation?.description || "");
   const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
   const [selectedTask, setSelectedTask] = useState(
-    evaluation?.task || preset?.get("task") || "",
+    evaluation?.task || paper?.task || preset?.get("task") || "",
   );
   // A new task's names, by UI language; null while choosing an existing task.
   const [customTask, setCustomTask] = useState<TermNames | null>(
-    !evaluation && preset?.get("new_task") === "1" ? {} : null,
+    !evaluation && !paper && preset?.get("new_task") === "1" ? {} : null,
   );
   const [editingTaskNames, setEditingTaskNames] = useState(false);
   // Every task, the app's own ones by their names in the UI language.
@@ -117,10 +122,10 @@ export default function EvaluationSetupForm({
   const taskNames = taskOption?.names ?? evaluation?.task_names ?? knownNames("task", existingTask) ?? {};
   const missingTaskNames = UI_LANGUAGE_CODES.filter((code) => !taskNames[code]);
   const [inputLanguage, setInputLanguage] = useState(
-    evaluation?.input_language || preset?.get("input_language") || "bo",
+    evaluation?.input_language || paper?.input_language || preset?.get("input_language") || "bo",
   );
   const [outputLanguage, setOutputLanguage] = useState(
-    evaluation?.output_language ||
+    evaluation?.output_language || paper?.output_language ||
       preset?.get("output_language") ||
       (["question_answer", "transcription"].includes(taskGuide(task).key) || !taskGuide(task).outputLanguage ? "same" : "en"),
   );
@@ -145,13 +150,13 @@ export default function EvaluationSetupForm({
   const [methodChosen, setMethodChosen] = useState(Boolean(presetMethod && !guide.unavailable.includes(presetMethod)));
   const [methods, setMethods] = useState<EvaluationMethod[]>(
     evaluation ? (evaluation.status === "draft" && !oneGrading(evaluation.methods) ? [] : evaluation.methods) : [
-      presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
+      paper ? "human" : presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
   // "access" and "reference_mode" come from Get help with an evaluation.
   const presetAccess = preset?.get("access") === "team" ? "team" : preset?.get("access") === "public" ? "public" : undefined;
   const [participantAccess, setParticipantAccess] = useState(
-    evaluation?.participant_access || presetAccess || "public",
+    evaluation?.participant_access || presetAccess || (paper ? "team" : "public"),
   );
   const [source, setSource] = useState<"prompt" | "skill">(
     evaluation?.skill_url || preset?.get("source") === "skill"
@@ -280,6 +285,7 @@ export default function EvaluationSetupForm({
     outputLanguage,
   ]);
   const draft: EvaluationDraft = {
+    ...(paper && { paper_id: paper.id }),
     name: name.trim(),
     description: description.trim(),
     source_details: compactSourceDetails(sourceDetails),
@@ -444,7 +450,7 @@ export default function EvaluationSetupForm({
   const languageName = (code: string) =>
     code === "same" ? t("studioSetup.setup.sameAsInput") : languages.find((item) => item.code === code)?.label ?? code;
   const participants = configured ? selected.length : models.length;
-  const questionCount = inputs.preview?.count ?? 0;
+  const questionCount = paper?.question_count ?? inputs.preview?.count ?? 0;
   const review: { step: number; text: string; done: boolean }[] = [
     {
       step: 1,
@@ -550,7 +556,7 @@ export default function EvaluationSetupForm({
                 {customTask === null
                   ? <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
                   : <span className="text-sm font-medium" id="evaluation-task-heading">{t("studioSetup.setup.task")}</span>}
-                {!locked && (
+                {!locked && !paper && (
                   <button
                     type="button"
                     className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
@@ -610,7 +616,7 @@ export default function EvaluationSetupForm({
                 <select
                   id="evaluation-task"
                   value={existingTask}
-                  disabled={locked}
+                  disabled={locked || Boolean(paper)}
                   required
                   onChange={(event) => {
                     setSelectedTask(event.target.value);
@@ -657,7 +663,7 @@ export default function EvaluationSetupForm({
               <select
                 id="evaluation-input-language"
                 value={inputLanguage}
-                disabled={locked}
+                disabled={locked || Boolean(paper)}
                 onChange={(event) => setInputLanguage(event.target.value)}
                 className={formStyles.input}
               >
@@ -672,7 +678,7 @@ export default function EvaluationSetupForm({
               <select
                 id="evaluation-output-language"
                 value={outputLanguage}
-                disabled={locked}
+                disabled={locked || Boolean(paper)}
                 onChange={(event) => setOutputLanguage(event.target.value)}
                 className={formStyles.input}
               >
@@ -765,7 +771,7 @@ export default function EvaluationSetupForm({
           role={methodsLocked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
-          {METHODS.map((method) => {
+          {METHODS.filter(({ id }) => !paper || (id !== "script" && paper.grading[id])).map((method) => {
             // In the steps, a method this task cannot use yet stays in view, greyed, with the reason.
             const unavailable = guided && guide.unavailable.includes(method.id);
             return (
@@ -975,12 +981,12 @@ export default function EvaluationSetupForm({
         {methods.includes("ai") && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
             <PartHeading n={locked ? undefined : 4}>{t("studioSetup.setup.graders")}</PartHeading>
-            <ReferenceModePicker
+            {(!paper || paper.grading.key_for_judge) && <ReferenceModePicker
               value={referenceMode}
               onChange={setReferenceMode}
               disabled={locked}
-            />
-            {guided && !script && referenceMode === "reference" && (
+            />}
+            {guided && !paper && !script && referenceMode === "reference" && (
               <ReferenceStatus kind={kind} preview={inputs.preview} busy={inputs.busy} onGo={() => goTo(4)} />
             )}
             <ModelPicker
@@ -1036,7 +1042,14 @@ export default function EvaluationSetupForm({
       </div>}
 
       <div data-step="4" hidden={hiddenUnless(4)} className="space-y-6">
-      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
+      {paper && <section className={formStyles.card} aria-labelledby="evaluation-paper-title">
+        {heading("evaluation-paper-title", t(`studioSetup.taskGuide.${guide.key}.items`))}
+        <p className="text-sm leading-6">
+          <Link to={paperPath(paper.id)} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("papers.answers.fromPaper", { name: paper.name })}</Link>
+          {` · ${t("papers.questions", { count: paper.question_count })} · ${t("papers.page.version", { version: paper.version })}`}
+        </p>
+      </section>}
+      {!paper && (!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
         aria-labelledby={guided ? "evaluation-inputs-title" : undefined}>
         {guided && <div className="-mb-2">{heading("evaluation-inputs-title", t(`studioSetup.taskGuide.${guide.key}.items`),
           script ? t(`studioSetup.taskGuide.${guide.key}.scoreHint`)
@@ -1085,6 +1098,11 @@ export default function EvaluationSetupForm({
         <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
           {t("studioSetup.setup.access.public")}
         </p>
+        {paper?.access === "private" && participantAccess === "public" && (
+          <p className="mt-3 rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">
+            <b>{t("papers.start.privatePaper")} </b>{t("papers.start.everyoneText")}
+          </p>
+        )}
         {participantAccess === "team" && (
           <p className={formStyles.hint}>{t("studioSetup.setup.access.teamHint")}</p>
         )}
