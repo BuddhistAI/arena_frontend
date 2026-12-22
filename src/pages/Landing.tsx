@@ -46,69 +46,73 @@ function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIco
     <li className={`${ui.card} relative flex items-start gap-4 p-4 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
       <IconTile icon={icon} tone={tone} />
       <div className="min-w-0">
-        <h3 className="font-semibold leading-6">
-          <Link to={to} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
-        </h3>
-        <p className={`${muted} [&:lang(bo)]:mt-1`}>{text}</p>
+          <h3 className="font-semibold leading-6">
+            <Link to={to} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
+          </h3>
+          <p className={`${muted} [&:lang(bo)]:mt-1`}>{text}</p>
+        </div>
+      </li>
+    );
+  }
+
+  function AssignmentsLine() {
+    const { t } = useTranslation();
+    const { isAuthenticated } = useAuth();
+    const { toGrade } = useMyAssignments();
+    if (!isAuthenticated || !toGrade.length) return null;
+    return (
+      <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-neutral-900 dark:border-primary-800 dark:bg-primary-900 dark:text-neutral-100">
+        <span>{t("site.home.assigned", { count: toGrade.length })}</span>
+        <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
+      </p>
+    );
+  }
+
+  const HOW: Record<StepNumber, { text: string; link: string }> = {
+    1: { text: "site.home.how.paper", link: "site.home.how.paperLink" },
+    2: { text: "site.home.how.test", link: "site.steps.helpTest" },
+    3: { text: "site.home.how.result", link: "site.steps.seeResults" },
+  };
+
+  /** The whole site in three steps, each with its page. */
+  function ThreeSteps() {
+    const { t } = useTranslation();
+    const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
+    return (
+      <section aria-labelledby="how-title" className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
+        {/* The whole logo, big: a caliper measures the wheel of the Dharma, with AI at its center. */}
+        <img src="/logo-large.svg" alt="BuddhistAI" width="1008" height="862" loading="lazy" className="mx-auto h-auto w-full max-w-72 sm:max-w-96 lg:max-w-none dark:invert" />
+        <div className="min-w-0">
+        <h2 id="how-title" className={h2}>{t("site.home.how.title")}</h2>
+        <ol className={`${ui.card} mt-5 grid divide-y divide-neutral-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-neutral-700`}>
+          {STEPS.map(({ number, id, path, label }) => {
+            const Icon = MENU_ICONS[id];
+            return (
+              <li key={number} className="relative flex flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <Icon size={32} strokeWidth={1.5} aria-hidden="true" className={number === 3 ? "text-primary-700 dark:text-primary-300" : "text-saffron-700 dark:text-saffron-300"} />
+                  <StepNumberMark number={number} />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">{t(label)}</h3>
+                <p className="mb-2 mt-1 text-sm leading-6 text-neutral-700 md:pr-3 dark:text-neutral-300">{t(HOW[number].text)}</p>
+                <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
+                  {t(HOW[number].link)}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                {/* The arrow to the next step, on the line between the two. */}
+                {number < 3 && (
+                  <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-neutral-200 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-neutral-700 dark:bg-neutral-900">
+                    <ArrowRight size={14} className="rotate-90 md:rotate-0" />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {results.isSuccess && results.data.total > 0 && (
+          <p className="mt-3 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
+        )}
       </div>
-    </li>
-  );
-}
-
-function AssignmentsLine() {
-  const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
-  const { toGrade } = useMyAssignments();
-  if (!isAuthenticated || !toGrade.length) return null;
-  return (
-    <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-neutral-900 dark:border-primary-800 dark:bg-primary-900 dark:text-neutral-100">
-      <span>{t("site.home.assigned", { count: toGrade.length })}</span>
-      <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
-    </p>
-  );
-}
-
-const HOW: Record<StepNumber, { text: string; link: string }> = {
-  1: { text: "site.home.how.paper", link: "site.home.how.paperLink" },
-  2: { text: "site.home.how.test", link: "site.steps.helpTest" },
-  3: { text: "site.home.how.result", link: "site.steps.seeResults" },
-};
-
-/** The whole site in three steps, each with its page. */
-function ThreeSteps() {
-  const { t } = useTranslation();
-  const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
-  return (
-    <section aria-labelledby="how-title">
-      <h2 id="how-title" className={h2}>{t("site.home.how.title")}</h2>
-      <ol className={`${ui.card} mt-5 grid divide-y divide-neutral-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-neutral-700`}>
-        {STEPS.map(({ number, id, path, label }) => {
-          const Icon = MENU_ICONS[id];
-          return (
-            <li key={number} className="relative flex flex-col p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <Icon size={32} strokeWidth={1.5} aria-hidden="true" className={number === 3 ? "text-primary-700 dark:text-primary-300" : "text-saffron-700 dark:text-saffron-300"} />
-                <StepNumberMark number={number} />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold">{t(label)}</h3>
-              <p className="mb-2 mt-1 text-sm leading-6 text-neutral-700 md:pr-3 dark:text-neutral-300">{t(HOW[number].text)}</p>
-              <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
-                {t(HOW[number].link)}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              {/* The arrow to the next step, on the line between the two. */}
-              {number < 3 && (
-                <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-neutral-200 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-neutral-700 dark:bg-neutral-900">
-                  <ArrowRight size={14} className="rotate-90 md:rotate-0" />
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {results.isSuccess && results.data.total > 0 && (
-        <p className="mt-3 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
-      )}
     </section>
   );
 }
