@@ -81,7 +81,7 @@ for (const language of ["en", "bo"]) {
   test(`on a small phone the first result is on the first screen (${language})`, async ({ page }) => {
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.setViewportSize({ width: 360, height: 640 });
-    for (const address of ["/find", "/find?task=translation"]) {
+    for (const address of ["/find?output_language=en", "/find?task=translation&output_language=en"]) {
       await page.goto(address);
       await expect(page.getByRole("article").getByText("Test model Alpha", { exact: true }).first()).toBeInViewport({ ratio: 1 });
     }
@@ -137,10 +137,10 @@ for (const language of ["en", "bo", "zh-Hans", "zh-Hant"]) {
   test(`on a small phone the first bar stays on the first screen, and the list of languages on the screen (${language})`, async ({ page }) => {
     await page.addInitScript((code) => window.localStorage.setItem("i18nextLng", code), language);
     await page.setViewportSize({ width: 360, height: 640 });
-    for (const address of ["/find", "/find?task=translation&input_language=bo&output_language=en"]) {
+    for (const address of ["/find?output_language=en", "/find?task=translation&input_language=bo&output_language=en"]) {
       await page.goto(address);
       // Overview shows its first bar at once, a tab the name of the best AI.
-      await expect(address === "/find" ? page.locator("[data-bar]").first()
+      await expect(!address.includes("task=") ? page.locator("[data-bar]").first()
         : page.getByRole("article").getByText("Test model Alpha", { exact: true }).first()).toBeInViewport({ ratio: 1 });
       for (const key of ["from", "language"] as const) {
         if (!(await languageButton(page, key).count())) continue;
@@ -576,12 +576,20 @@ test("an old guides link opens What works, and Your tests explains sign-in witho
 for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"], ["zh-Hans", "light"], ["zh-Hant", "dark"]] as const) {
   test(`a ranking has no serious accessibility violations (${language}, ${scheme})`, async ({ page }) => {
     await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
-    await page.goto("/find?task=translation");
+    await page.goto("/find?task=translation&output_language=en");
     await expect(page.locator("article ol").first().getByRole("listitem")).toHaveCount(3);
     const violations = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze())
       .violations.filter(item => item.impact === "critical" || item.impact === "serious");
     expect(await violations()).toEqual([]);
     expect(await fitsTheScreen(page)).toBe(true);
+    // Without results in the language there are no bars, only links to the others.
+    for (const address of ["/find?output_language=th", "/find?task=translation&output_language=th"]) {
+      await page.goto(address);
+      await expect(page.locator('main a[href*="input_language=bo"][href*="output_language=en"]')).toBeVisible();
+      await expect(page.locator("[data-bar]")).toHaveCount(0);
+      expect(await violations()).toEqual([]);
+      expect(await fitsTheScreen(page)).toBe(true);
+    }
     // The page of one test has the same chart, above its table.
     await page.goto(`/evaluations?evaluation=${evaluationFixture.id}&method=human`);
     await expect(page.locator("ol:has([data-bar])").getByRole("listitem")).toHaveCount(3);

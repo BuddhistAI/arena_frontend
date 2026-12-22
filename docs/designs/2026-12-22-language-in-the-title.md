@@ -41,7 +41,7 @@ Under the tabs, one line is the title of the results. The language in it is a bu
 
 What a language does stays the same: it starts at the language of the site, it is remembered, it stands in the address, and it never hides a test.
 
-When no result matches the language, the line that says so stands directly under the title ("No results are marked as Tibetan yet."), as today, and what follows has the heading "Other results", each with its own language. In Overview, where a column can show a result in another language, that column says so above its sentence, as today.
+When a kind of work has no result in the chosen language, it shows no numbers of another language (NT, 2026-12-22: "this is confusing"). It says "No results in Tibetan yet." and has a link for each other language: "See English results". Tests that state no language have the link "See results with no language stated". This holds for a column of Overview and for the tab of a kind of work. When there are results in the language, tests in other languages stay below them, under "Other results". Until then, the closest result in another language stood in that place.
 
 ### 2. Languages with results come first
 

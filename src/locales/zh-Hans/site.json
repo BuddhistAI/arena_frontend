@@ -282,14 +282,12 @@
     "others": "以下是我们现有的其他结果。",
     "teamOnly": "{{selection}}的测试结果只有团队可以看到。",
     "noResult": "{{selection}}还没有结果。",
-    "noneMarked": {
-      "one": "还没有标明为{{marked}}的结果。",
-      "pair": "还没有同时标明这两种语言的结果。"
-    },
     "aboutScore": "关于此分数",
     "columns": {
       "title": "每类工作中最好的 AI",
       "apart": "每类工作都有自己的测试。请不要在它们之间比较数字。",
+      "see": "查看{{language}}的结果",
+      "unstated": "查看未说明语言的结果",
       "help": "看看如何帮助",
       "failed": "这些结果没有加载出来。",
       "all_one": "查看 {{count}} 个 AI 的排名",

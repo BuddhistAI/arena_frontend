@@ -282,14 +282,12 @@
     "others": "Here are the other results we have.",
     "teamOnly": "Only the team can see the results of the tests for {{selection}}.",
     "noResult": "No results yet for {{selection}}.",
-    "noneMarked": {
-      "one": "No results are marked as {{marked}} yet.",
-      "pair": "No results are marked with both languages yet."
-    },
     "aboutScore": "About this score",
     "columns": {
       "title": "The best AIs for each kind of work",
       "apart": "Each kind of work has its own test. Do not compare numbers between them.",
+      "see": "See {{language}} results",
+      "unstated": "See results with no language stated",
       "help": "See how to help",
       "failed": "These results did not load.",
       "all_one": "See the ranking of {{count}} AI",
