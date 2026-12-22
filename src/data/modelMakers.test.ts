@@ -36,6 +36,7 @@ describe("the logo of a model", () => {
   it("shows the team that trained a model, not the maker of its base model", () => {
     expect(logo("Mitra-Qwen", "6e75ce3c-6a9e-4106-a0c3-5fc90bf69e0f", "script")).toBe("mitra.png");
     expect(logo("MITRA Qwen 3.5", "buddhist-nlp/mitra-qwen35-it")).toBe("mitra.png");
+    expect(logo("Yigzin-v1", "none", "script")).toBe("bdrc.png");
     expect(logo("Monlam STT V4", "none", "script")).toBe("monlam.png");
     expect(logo("Monlam Whisper", "none", "script")).toBe("monlam.png");
     expect(logo("OP-Monlam-STT-wav2vec", "none", "script")).toBe("openpecha.png");

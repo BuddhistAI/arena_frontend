@@ -124,8 +124,8 @@ function SignInButton({ className = "" }: { className?: string }) {
   );
 }
 
-// "Report an AI mistake": a tinted button, so it stands out without looking like an alarm.
-const REPORT = "min-h-11 items-center gap-2 rounded-lg bg-saffron-50 text-sm font-semibold text-saffron-800 ring-1 ring-inset ring-saffron-200 hover:bg-saffron-100 aria-[current=page]:ring-saffron-600 dark:bg-saffron-950 dark:text-saffron-200 dark:ring-saffron-800 dark:hover:bg-saffron-900 dark:aria-[current=page]:ring-saffron-400";
+// "Report an AI mistake": like the menu items, with its own icon color.
+const REPORT = "min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200 [&>svg]:shrink-0 [&>svg]:text-saffron-700 dark:[&>svg]:text-saffron-300";
 
 const MENU_ITEM = "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800";
 
@@ -243,7 +243,7 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
           </ul>
         </nav>
         <Link to="/report" onClick={onClose} aria-current={pathname === "/report" ? "page" : undefined}
-          className={`mt-3 inline-flex justify-center px-4 ${REPORT}`}>
+          className={`mt-3 flex ${REPORT}`}>
           <AlertTriangle size={16} aria-hidden="true" />
           {t("site.header.report")}
         </Link>
@@ -301,7 +301,7 @@ export default function TopNav() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <Link to="/report" aria-current={pathname === "/report" ? "page" : undefined}
-            className={`hidden whitespace-nowrap px-3 md:inline-flex ${REPORT}`}>
+            className={`hidden whitespace-nowrap md:inline-flex ${REPORT}`}>
             <AlertTriangle size={16} aria-hidden="true" />
             {t("site.header.report")}
           </Link>
