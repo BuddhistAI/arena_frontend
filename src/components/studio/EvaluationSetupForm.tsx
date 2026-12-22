@@ -470,7 +470,7 @@ export default function EvaluationSetupForm({
       done: complete[1],
     },
     {
-      step: 3,
+      step: shownSteps.includes(3) ? 3 : 2,
       text: oneGrading(methods)
         ? `${methods.map(methodLabel).join(" · ")} · ${needsModels
           ? t("studioSetup.steps.review.participants", { count: participants })
