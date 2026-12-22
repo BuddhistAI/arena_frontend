@@ -14,8 +14,9 @@ import { QueryState } from "../platform/PlatformUI";
 import { Pagination } from "../platform/Pagination";
 import { FormFeedback } from "./FormUI";
 import { formStyles, formatDate, safeExternalUrl } from "./formUtils";
+import GapsAdmin, { type GapDraft } from "./GapsAdmin";
 
-type Kind = "reports" | "help" | "gifts";
+type Kind = "reports" | "help" | "gifts" | "gaps";
 const PAGE = 20;
 
 const REPORT_STATUSES: ReportStatus[] = ["new", "read", "kept", "not_usable"];
@@ -79,6 +80,7 @@ function Item({ title, meta, children }: { title: string; meta: string; children
 }
 
 type ListProps = { page: number; onPage: (page: number) => void };
+type ReportProps = ListProps & { onMakeGap: (draft: GapDraft) => void };
 
 /** Pages of 20, below the list, as on the other Studio lists. */
 function Pager({ total, page, onPage }: { total: number; page: number; onPage: (page: number) => void }) {
@@ -87,7 +89,7 @@ function Pager({ total, page, onPage }: { total: number; page: number; onPage: (
   return <Pagination label={t("site.account.inbox")} page={page} pageSize={PAGE} total={total} onChange={onPage} />;
 }
 
-function Reports({ page, onPage }: ListProps) {
+function Reports({ page, onPage, onMakeGap }: ReportProps) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const list = useQuery({ queryKey: ["platform", "inbox", "reports", page], queryFn: () => communityApi.reports(undefined, (page - 1) * PAGE) });
@@ -116,6 +118,10 @@ function Reports({ page, onPage }: ListProps) {
               <div className="flex flex-wrap items-end gap-3">
                 <StatusSelect id={`report-${item.reference}`} value={item.status} statuses={REPORT_STATUSES} prefix="site.inbox.reportStatus"
                   disabled={update.isPending} onChange={(status) => update.mutate({ ref: item.reference, status })} />
+                <button type="button" className={formStyles.secondary}
+                  onClick={() => onMakeGap({ task: item.task, language: item.language, report: item.reference })}>
+                  {t("gaps.admin.fromReport")}
+                </button>
                 <button type="button" className={formStyles.secondary} disabled={remove.isPending}
                   onClick={() => { if (window.confirm(t("site.inbox.confirmDelete", { reference: item.reference }))) remove.mutate(item.reference); }}>
                   {t("site.inbox.delete")}
@@ -272,9 +278,11 @@ function Gifts({ page, onPage }: ListProps) {
 export default function CommunityInbox() {
   const { t } = useTranslation();
   const [kind, setKind] = useState<Kind>("reports");
-  const [pages, setPages] = useState<Record<Kind, number>>({ reports: 1, help: 1, gifts: 1 });
+  const [pages, setPages] = useState<Record<Kind, number>>({ reports: 1, help: 1, gifts: 1, gaps: 1 });
+  const [gapDraft, setGapDraft] = useState<GapDraft | undefined>();
+  const makeGap = (draft: GapDraft) => { setGapDraft(draft); setKind("gaps"); };
   const summary = useQuery({ queryKey: ["platform", "inbox-summary"], queryFn: communityApi.inboxSummary, retry: false });
-  const totals = { reports: summary.data?.reports ?? 0, help: summary.data?.help_requests ?? 0, gifts: summary.data?.gifts ?? 0 };
+  const totals = { reports: summary.data?.reports ?? 0, help: summary.data?.help_requests ?? 0, gifts: summary.data?.gifts ?? 0, gaps: 0 };
   const page = pages[kind];
   const onPage = (next: number) => setPages((current) => ({ ...current, [kind]: next }));
   return (
@@ -282,18 +290,19 @@ export default function CommunityInbox() {
       <h2 id="inbox-title" className="text-xl font-semibold">{t("site.account.inbox")}</h2>
       <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{t("site.inbox.intro")}</p>
       <div role="tablist" aria-label={t("site.account.inbox")} className="my-4 flex flex-wrap gap-2">
-        {(["reports", "help", "gifts"] as const).map((id) => (
+        {(["reports", "help", "gifts", "gaps"] as const).map((id) => (
           <button key={id} type="button" role="tab" aria-selected={kind === id} onClick={() => setKind(id)}
             className={kind === id ? formStyles.primary : formStyles.secondary}>
-            {t(`site.inbox.${id === "help" ? "helpRequests" : id}`)}
+            {id === "gaps" ? t("gaps.admin.tab") : t(`site.inbox.${id === "help" ? "helpRequests" : id}`)}
             {totals[id] > 0 && <span className="rounded-full bg-white/20 px-2 text-xs">{t("site.inbox.newCount", { count: totals[id] })}</span>}
           </button>
         ))}
       </div>
       <div role="tabpanel">
-        {kind === "reports" ? <Reports page={page} onPage={onPage} />
+        {kind === "reports" ? <Reports page={page} onPage={onPage} onMakeGap={makeGap} />
           : kind === "help" ? <HelpRequests page={page} onPage={onPage} />
-          : <Gifts page={page} onPage={onPage} />}
+          : kind === "gifts" ? <Gifts page={page} onPage={onPage} />
+          : <GapsAdmin key={gapDraft?.report ?? "list"} start={gapDraft} onStarted={() => setGapDraft(undefined)} />}
       </div>
     </section>
   );

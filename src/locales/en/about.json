@@ -141,8 +141,7 @@
     "trainTitle": "So future models learn it",
     "trainBody": "Publish texts and teachings openly, with the community's permission, so the next models may learn them. Many Buddhist books are already in the models, and nobody can say what the next ones will use.",
     "ownTitle": "Each tradition fills its own gaps",
-    "ownBody": "The people who hold the knowledge do the judging and the writing. We build the tools, train and support people, and measure whether it worked. We cannot promise that AI makers will use these sources, or how fast answers will change. That is why step 5 tests again and publishes the result. This work is starting now.",
-    "tellGap": "Tell us about a gap"
+    "ownBody": "The people who hold the knowledge do the judging and the writing. We build the tools, train and support people, and measure whether it worked. We cannot promise that AI makers will use these sources, or how fast answers will change. That is why step 5 tests again and publishes the result. This work is starting now."
   },
   "roles": {
     "eyebrow": "Your role",

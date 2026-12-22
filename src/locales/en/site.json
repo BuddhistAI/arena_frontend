@@ -112,7 +112,6 @@
       "help": "Describe your goal and get a proposed plan.",
       "scholars": "How monasteries and scholars can grade AI answers."
     },
-    "reportStrip": "Did an AI give a misleading answer or translation?",
     "today": {
       "title": "Now on BuddhistAI",
       "result": "Result of the day",
@@ -348,7 +347,7 @@
     "email": "Your email (optional)",
     "emailHint": "Only the team sees it, to ask you about this report.",
     "consent": "I may share this text. It has no private or restricted material.",
-    "privacy": "We do not publish your report or your email. After a check, the team may use your question in a public test, without your name.",
+    "privacy": "We do not publish your report or your email. After a check, the team may use your question in a public test, without your name. Or the team may describe the mistake in its own words in the public list of gaps, without your name.",
     "signedIn": "You are signed in. The report is linked to your account.",
     "send": "Send report",
     "notSent": "Your report was not sent. Your text is still here. Try again.",

@@ -60,6 +60,10 @@ export default function ReportMistake() {
           <p className="text-base">{t("site.report.reference", { reference: mutation.data.reference })}</p>
           <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("site.report.after")}</p>
           <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+            {t("gaps.reportAfter")}{" "}
+            <Link to="/gaps" className="font-medium text-primary-700 underline dark:text-primary-300">{t("gaps.menu")}</Link>
+          </p>
+          <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
             {t("site.report.delete")}{" "}
             <a href={DISCUSSIONS_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-700 underline dark:text-primary-300">
               {t("site.footer.discussions")}
