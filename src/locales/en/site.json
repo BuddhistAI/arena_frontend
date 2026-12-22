@@ -189,7 +189,6 @@
       "fewer": "Fewer is better, so a shorter bar is better.",
       "lower": "Lower is better, so a shorter bar is better.",
       "start": "Bars start at {{start}}, not at zero",
-      "best": "Best {{shown}} of {{total}} AIs",
       "bleuHow": "BLEU compares words with a reference translation.",
       "right": {
         "characters": "Characters right, out of 100",
@@ -209,8 +208,7 @@
       "winsOf_other": "{{value}} wins in 100",
       "chanceUnder": "A difference of less than about {{margin}} can be chance",
       "preference": "Shows which answers were preferred, not how many are correct.",
-      "range": "Range by chance",
-      "rangeHow": "How far a number can move by chance (95%).",
+      "rangeHow": "Thin lines: how far a number can move by chance (95%).",
       "between": "Between {{low}} and {{high}}"
     },
     "card": {
@@ -341,7 +339,7 @@
       "whyRule": "Not enough data yet",
       "whyTests": "See each test below",
       "how": {
-        "wins": "The AI whose answers were preferred most often. This does not mean that they are correct.",
+        "wins": "The AI that wins most often when answers are compared. This does not mean that its answers are correct.",
         "characters": "The AI with the most characters right.",
         "words": "The AI with the most words right.",
         "syllables": "The AI with the most syllables right.",
@@ -353,8 +351,7 @@
       "below": "{{gap}} below number 1"
     },
     "tabs": {
-      "none": "no results yet",
-      "noneYet": "No results yet:"
+      "none": "no results yet"
     },
     "howToRead": "How to read a ranking"
   },

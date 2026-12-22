@@ -2,11 +2,10 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { scriptLang } from "../../lib/script";
 import type { EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
-import { InfoTip } from "../ui/InfoTip";
 import { ModelLogo, ShortName } from "./ModelName";
 import { formatCost } from "./platformUtils";
-import { sameAnswer } from "./rankings";
-import { allHaveRanges, boardScale, drawnRows, hasRanges, MAX_BARS, rangeOf, type Board } from "./taskRanking";
+import { barNames, sameAnswer } from "./rankings";
+import { boardScale, drawnRows, MAX_BARS, rangeOf, type Board } from "./taskRanking";
 
 /** So few bars fit a phone without moving the row sideways. */
 const FEW_BARS = 4;
@@ -57,6 +56,7 @@ export function RankingChart({ name, board, total, method, costShown, value, met
 }) {
   const { t, i18n } = useTranslation();
   const rows = board ? drawnRows(board) : [];
+  const labels = barNames(rows.map(({ name }) => name));
   const waiting = board ? 0 : Math.min(MAX_BARS, total);
   const scale = board && boardScale(board);
   const bars = rows.length + waiting;
@@ -70,39 +70,24 @@ export function RankingChart({ name, board, total, method, costShown, value, met
       : isValue(row, index) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
   const bar = "w-3/5 max-w-28 shrink-0 rounded-t-sm";
   return (
-    // On a phone, what stands above the bars moves them off the first screen.
-    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
-      {/* Only what a person needs to not read the bars wrongly. On a phone it
-          stands under them, unless the bars themselves would mislead without it. */}
-      <div className={`flex flex-wrap items-center text-xs leading-5 text-neutral-600 lg:col-span-full dark:text-neutral-400 ${scale?.start || scale?.higherIsBetter === false ? "mb-1.5" : "max-sm:order-last max-sm:mt-2 sm:mb-1.5"}`}>
-        {!board || !scale ? t("platform.state.loading") : <>
-          <span className={scale.plain && !metricShown ? "sr-only" : "mr-1.5 font-semibold text-neutral-900 dark:text-neutral-100"}>{scale.metric}{t("site.find.about.end")} </span>
-          <span className="mr-3 empty:hidden">{[
-            scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter"),
-            scale.start,
-            allHaveRanges(board) ? "" : scale.chance,
-            total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : "",
-          ].filter(Boolean).join(" · ")}</span>
-          {hasRanges(board) && <>
-            <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-1.5 border-y border-neutral-500 dark:border-neutral-400"><span className="mx-auto block h-full w-px bg-neutral-500 dark:bg-neutral-400" /></span>
-            {t("site.find.chart.range")}
-            <InfoTip about={t("site.find.chart.range")}>{t("site.find.chart.rangeHow")}</InfoTip>
-          </>}
-        </>}
-      </div>
-      <div className="relative lg:col-span-full [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
+    <div>
+      {/* The title and the picks say what the usual numbers are. */}
+      <p className={!scale || (scale.plain && !metricShown) ? "sr-only" : "mb-2 text-xs leading-5 text-neutral-600 dark:text-neutral-400"}>
+        {!scale ? t("platform.state.loading") : [scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}
+      </p>
+      <div className="relative [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
           {scale?.ticks.map((tick) => (
             <span key={tick.length} style={{ bottom: height(tick.length) }}
               className="absolute inset-x-0 flex translate-y-1/2 items-center gap-1.5 text-xs tabular-nums text-neutral-600 dark:text-neutral-400">
-              <span className="w-9 shrink-0">{tick.text}</span>
-              <span className={`h-px flex-1 ${tick.length ? "bg-neutral-200 dark:bg-neutral-700" : "bg-neutral-400 dark:bg-neutral-500"}`} />
+              <span className="w-7 shrink-0">{tick.text}</span>
+              <span className={`h-px flex-1 ${tick.length ? "bg-neutral-100 dark:bg-neutral-800" : "bg-neutral-300 dark:bg-neutral-600"}`} />
             </span>
           ))}
         </div>
         <ol aria-label={t("site.find.chart.label", { name })} tabIndex={0}
           style={{ "--bar": bars > FEW_BARS ? "4.75rem" : "4rem" } as CSSProperties}
-          className="relative ml-10 flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500">
+          className="relative ml-8 flex overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary-500">
           {scale && rows.map((row, index) => {
             const length = scale.length(row.score);
             const range = board && rangeOf(board, row);
@@ -110,6 +95,7 @@ export function RankingChart({ name, board, total, method, costShown, value, met
             const high = range && scale.length(range.high);
             const between = range ? t("site.find.chart.between", { low: scale.text(range.low), high: scale.text(range.high) }) : "";
             const details = [
+              labels[index] === row.name ? "" : row.name,
               scale.mistakes(row.score),
               between,
               row.sample_count == null ? "" : t(method === "script" ? "site.find.card.items" : "platform.status.comparisons", { count: row.sample_count }),
@@ -118,10 +104,12 @@ export function RankingChart({ name, board, total, method, costShown, value, met
             return (
               <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`}
                 className="group/bar relative flex min-w-(--bar) flex-1 flex-col lg:min-w-16">
-                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 pb-1 pt-2.5 text-center tracking-tight text-xs/4 text-neutral-900 dark:text-neutral-100">
+                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 pb-1 pt-2.5 text-center tracking-[-0.03em] text-xs/4 text-neutral-900 dark:text-neutral-100">
                   <ModelLogo name={row.name} modelId={row.model_id} method={method} />
                   <span data-bar-name className={`min-w-0 max-w-full ${hasLongWord(row) ? "break-words" : ""} ${isBest(row) ? "font-semibold" : ""}`}>
-                    <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
+                    {/* A short name to look at, the whole one to listen to. */}
+                    <span aria-hidden={labels[index] === row.name ? undefined : true}><ShortName name={labels[index]} modelId={row.model_id} method={method} /></span>
+                    {labels[index] !== row.name && <span className="sr-only">{row.name}</span>}
                     <WithSkill row={row} />
                     {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
                   </span>

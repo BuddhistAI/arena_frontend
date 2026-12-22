@@ -266,3 +266,14 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     ticks: lines.map((value) => ({ text: formatNumber(value, Math.max(1, 1 - Math.floor(Math.log10(step)))), length: length(value) })),
   };
 }
+
+/** Names short enough to stand under a bar: without "Preview" or a build
+ *  number at the end, and with spaces to break the line at. Names that would
+ *  become the same stay whole. */
+export function barNames(names: string[]): string[] {
+  const short = names.map((name) => {
+    const less = name.replace(/([\s-](preview|\d{4,8}))+$/i, "").trim() || name;
+    return (less.match(/-/g) ?? []).length > 1 ? less.replace(/-/g, " ") : less;
+  });
+  return short.map((name, index) => (short.indexOf(name) === short.lastIndexOf(name) ? name : names[index]));
+}

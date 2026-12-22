@@ -86,7 +86,7 @@ export function InfoTip({ about, children, className = "" }: {
         onBlur={(event) => { if (!bubble.current?.contains(event.relatedTarget)) leave(); }}
         className={`-my-3 -mx-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full align-middle text-neutral-500 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 aria-expanded:text-primary-700 dark:text-neutral-400 dark:hover:text-primary-300 dark:aria-expanded:text-primary-300 ${className}`}
       >
-        <Info size={16} aria-hidden="true" />
+        <Info size={13} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <span
         ref={bubble}

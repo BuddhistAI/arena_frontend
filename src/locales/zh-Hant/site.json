@@ -189,7 +189,6 @@
       "fewer": "越少越好，所以長條越短越好。",
       "lower": "越低越好，所以長條越短越好。",
       "start": "長條從 {{start}} 開始，不是從零開始",
-      "best": "{{total}} 個 AI 中的前 {{shown}} 名",
       "bleuHow": "BLEU 把用詞與參考譯文比較。",
       "right": {
         "characters": "每 100 個字元中正確的字元數",
@@ -209,8 +208,7 @@
       "winsOf_other": "100 次中勝出 {{value}} 次",
       "chanceUnder": "小於約 {{margin}} 的差距可能只是偶然",
       "preference": "表示評分時更喜歡哪些回答，不表示有多少回答是正確的。",
-      "range": "偶然變動範圍",
-      "rangeHow": "數字可能因偶然而變動多少（95%）。",
+      "rangeHow": "細線：數字可能因偶然而變動多少（95%）。",
       "between": "在 {{low}} 和 {{high}} 之間"
     },
     "card": {
@@ -341,7 +339,7 @@
       "whyRule": "資料還不夠",
       "whyTests": "請看下面的每項測試",
       "how": {
-        "wins": "回答最常被選為較好的 AI。這不表示回答一定正確。",
+        "wins": "比較回答時勝出最多的 AI。這不表示它的回答一定正確。",
         "characters": "正確字元最多的 AI。",
         "words": "正確詞最多的 AI。",
         "syllables": "正確音節最多的 AI。",
@@ -353,8 +351,7 @@
       "below": "比第 1 名低 {{gap}}"
     },
     "tabs": {
-      "none": "還沒有結果",
-      "noneYet": "還沒有結果："
+      "none": "還沒有結果"
     },
     "howToRead": "如何閱讀排名"
   },

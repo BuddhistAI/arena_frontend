@@ -76,14 +76,13 @@ export const itemKind = (task: string): ItemKind =>
 
 /** What a test is, in a few words: "50 questions", "English", "Tibetan
  *  Buddhism (Geluk)". A part that is missing is left out, but not the language:
- *  people choose by it. ``language`` is false where the page says it already. */
-export function testFacts(test: Evaluation, t: TFunction, languages: readonly string[],
-  { language = true, items = itemCount(test) }: { language?: boolean; items?: number | null } = {}): string[] {
+ *  people choose by it. */
+export function testFacts(test: Evaluation, t: TFunction, languages: readonly string[], items = itemCount(test)): string[] {
   const kind = itemKind(test.task);
   const task = taskLabel(test.task, test.task_names);
   return [
     items ? t(`site.find.about.items.${kind}`, { count: items, task }) : kind === "other" ? task : "",
-    language || !resultLanguage(test) ? taskAndLanguage(test, t)[1] : "",
+    taskAndLanguage(test, t)[1],
     topicsOf(test, languages, t),
   ].filter(Boolean);
 }

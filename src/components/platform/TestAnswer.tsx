@@ -30,7 +30,7 @@ export function TestFacts({ evaluation, leaderboard }: {
   const graded = results ? t(judgedBy(evaluation, results)) : "";
   const note = results ? gradingNote(evaluation, t, { results, reference: results.reference_mode }) : "";
   const date = results ? (summary?.evaluated_at ? formatDate(summary.evaluated_at) : t("site.find.card.noDate")) : "";
-  const facts = testFacts(evaluation, t, i18n.languages, { items: summary?.case_count ?? undefined });
+  const facts = testFacts(evaluation, t, i18n.languages, summary?.case_count ?? undefined);
   return (
     <div className="text-sm text-neutral-600 dark:text-neutral-400">
       {/* In the line, so that the sign never stands alone on the next one. */}
@@ -70,7 +70,7 @@ export function TestAnswer({ evaluation, leaderboard, runId, onLatest, onQuestio
   return (
     <div className={`${s.card} mb-4 p-4 sm:p-6`}>
       <h3 className="sr-only">{t("site.find.best.title")}</h3>
-      <Picks scale={scale} reason={noValue}
+      <Picks board={board} reason={noValue}
         best={few ? <div className="flex flex-wrap items-center gap-2 text-base">{t("site.find.best.few")}{marks}</div>
           : <BestAI method={method} board={board} costShown={costsConfirmed && !older} marks={marks} />}
         efficient={<EfficientAI method={method} value={value} best={first} scale={scale} costShown={costsConfirmed} reason={noValue} />} />
@@ -81,7 +81,7 @@ export function TestAnswer({ evaluation, leaderboard, runId, onLatest, onQuestio
         </p>
       )}
       {board.rows.length > 1 && (
-        <div className="mt-5">
+        <div className="mt-6 sm:mt-10">
           <RankingChart name={evaluation.name} board={board} total={board.rows.length} method={method} costShown={costsConfirmed} value={value} metricShown={few} />
         </div>
       )}

@@ -5,7 +5,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
 import { useRankedTasks } from "../hooks/useCommunity";
 import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
-import { MainRanking, RankingCard } from "../components/platform/RankingCards";
+import { AboutRanking, MainRanking, RankingCard } from "../components/platform/RankingCards";
 import { LanguagePicker } from "../components/platform/LanguagePicker";
 import { OverviewPanel } from "../components/platform/OverviewPanel";
 import { TaskTabs } from "../components/platform/TaskTabs";
@@ -24,7 +24,6 @@ import {
   scopeFromParams,
   taskLabel,
 } from "../components/platform/platformUtils";
-import { itemKind } from "../components/platform/aboutTests";
 import { OtherLanguages } from "../components/platform/OtherLanguages";
 import { presetOf } from "../components/platform/presets";
 import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
@@ -56,7 +55,7 @@ const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURI
 
 /** Tests side by side as small rankings, after those that lead as large ones.
  *  In Overview, the leading ones stand in the panel above. */
-function Rankings({ evaluations, leads, languageShown, overview = false, titled = true }: { evaluations: Evaluation[]; leads: Evaluation[][]; languageShown: (test: Evaluation) => boolean; overview?: boolean; /** The title of the page names the kind of work. */ titled?: boolean }) {
+function Rankings({ evaluations, leads, overview = false, titled = true }: { evaluations: Evaluation[]; leads: Evaluation[][]; overview?: boolean; /** The title of the page names the kind of work. */ titled?: boolean }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -75,7 +74,7 @@ function Rankings({ evaluations, leads, languageShown, overview = false, titled 
     <div className="space-y-4">
       {!overview && large.map((ranking) => (
         <QueryErrorBoundary key={ranking.tests[0].id}>
-          <MainRanking ranking={ranking} titled={titled && large.length === 1} languageShown={languageShown} />
+          <MainRanking ranking={ranking} titled={titled && large.length === 1} />
         </QueryErrorBoundary>
       ))}
       {shown.length > 0 && (
@@ -201,8 +200,6 @@ export default function FindAI() {
   const names = { language: platformLanguageName(choice.language), from: platformLanguageName(choice.from) };
   const pair = choice.from && choice.language ? "pair" : choice.from ? "from" : !choice.language ? "all" : translation ? "into" : "in";
   // With a filter on, or in a longer list, there may be results in the language.
-  /** Whether a test must say its language: the title of the page does not. */
-  const languageShown = (test: Evaluation) => !choice.language || (itemKind(test.task) === "translation" && !choice.from);
   const none = t(filtersOn ? "site.find.filteredNone" : allLoaded ? `site.find.none.${pair}` : "site.find.others", names);
 
   function update(change: (next: URLSearchParams) => void) {
@@ -361,6 +358,8 @@ export default function FindAI() {
         onChange={(code) => setLanguages({ [key]: code })} />
     );
   };
+  // One ranking under the title: the (i) about its test stands there.
+  const [titleLead, second] = overview || bothKinds || list.isPlaceholderData ? [] : leads.filter(([main]) => matching.includes(main));
   const heading = overview ? "overview" : translation ? "translation" : bothKinds ? "transcription" : "topic";
   return (
     <PlatformPage>
@@ -375,17 +374,20 @@ export default function FindAI() {
       {!notHere && (fields || bothKinds) && (
         <section aria-label={t("site.find.filtersLabel")} className="mb-4 sm:mb-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-center">
-              <h2 className="min-w-0 py-1.5 font-display text-xl/8 font-bold tracking-tight text-neutral-950 sm:text-2xl/8 [&:lang(bo)]:leading-10 dark:text-neutral-50">
+            {/* The (i) stands in the line, never alone under the title. */}
+            <div className="min-w-0 py-1.5 text-xl/8 sm:text-2xl/8 [&:lang(bo)]:leading-10">
+              <h2 className="inline font-display font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
                 {fields ? <Trans i18nKey={`site.find.heading.${heading}`} values={{ topic: selection }} components={{ lang: picker("language"), from: picker("from") }} /> : selection}
               </h2>
+              {" "}
               {overview && <InfoTip about={t("site.find.columns.title")}>{t("site.find.columns.apart")}</InfoTip>}
+              {titleLead && !second && <AboutRanking title={selection} tests={titleLead} />}
             </div>
             <button type="button" hidden={!fields} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
-              className={`${s.secondaryButton} shrink-0 max-sm:!px-3`}>
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              {/* Beside the title, a phone has room for the sign only. */}
-              <span className="max-sm:sr-only">{t("site.find.filters")}</span>
+              title={t("site.find.filters")}
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg text-neutral-600 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 [&[hidden]]:hidden dark:text-neutral-400 dark:hover:text-primary-300">
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              <span className="sr-only">{t("site.find.filters")}</span>
               {filtersOn > 0 && (
                 <span className="rounded-full bg-primary-600 px-1.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
                   <span aria-hidden="true">{filtersOn}</span>
@@ -442,20 +444,20 @@ export default function FindAI() {
             <div className={`transition-opacity space-y-4 ${list.isPlaceholderData ? "opacity-50" : ""}`}>
               {!matching.length && filtersOn > 0 && <button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button>}
               {overview ? <>
-                <OverviewPanel kinds={kinds} leads={leads} languageShown={languageShown} othersOf={othersOf} none={none} linkOf={(kind, test) => (test || !othersOf(kind).length ? kindLink(kind, test) : allLanguages(kind))}
+                <OverviewPanel kinds={kinds} leads={leads} othersOf={othersOf} none={none} linkOf={(kind, test) => (test || !othersOf(kind).length ? kindLink(kind, test) : allLanguages(kind))}
                   empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.find.columns.none" : ""}
                   onOpen={openTab} />
                 {rest.length > 0 && (
                   <section aria-labelledby="find-rest" className="pt-3">
                     <h2 id="find-rest" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                    <Rankings overview evaluations={listed} leads={leads} languageShown={languageShown} />
+                    <Rankings overview evaluations={listed} leads={leads} />
                   </section>
                 )}
               </> : <>
               {matching.length > 0 && (
                 // The title above says the same.
                 <section aria-label={t(`site.find.results.${pair}`, names)}>
-                  <Rankings key={tasks.join()} titled={!bothKinds} evaluations={matching} leads={leads} languageShown={languageShown} />
+                  <Rankings key={tasks.join()} titled={!bothKinds} evaluations={matching} leads={leads} />
                 </section>
               )}
               {missing.map((kind) => (
@@ -467,7 +469,7 @@ export default function FindAI() {
               {otherResults.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={otherResults} leads={leads} languageShown={languageShown} />
+                  <Rankings key={tasks.join()} evaluations={otherResults} leads={leads} />
                 </section>
               )}
               </>}
@@ -484,13 +486,13 @@ export default function FindAI() {
         <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
       </NextStep>}
 
-      <nav aria-label={t("site.find.endLinks")} className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <nav aria-label={t("site.find.endLinks")} className="mt-4 flex flex-wrap gap-x-6">
         {/* Only where a computer program grades can people submit answers. */}
-        {items.some((evaluation) => evaluation.methods.includes("script")) && <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={s.secondaryButton}>{t("site.testAIs.script.button")}</Link>}
-        <Link to="/#how-it-works" className={s.secondaryButton}>{t("site.find.howWeTest")}</Link>
-        <Link to="/about#read-a-ranking" className={s.secondaryButton}>{t("site.find.howToRead")}</Link>
+        {items.some((evaluation) => evaluation.methods.includes("script")) && <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={`${s.textButton} !px-0`}>{t("site.testAIs.script.button")}</Link>}
+        <Link to="/#how-it-works" className={`${s.textButton} !px-0`}>{t("site.find.howWeTest")}</Link>
+        <Link to="/about#read-a-ranking" className={`${s.textButton} !px-0`}>{t("site.find.howToRead")}</Link>
         {/* An empty box has this link among its buttons. */}
-        {!boxLeadsOn && <Link to={whatWorks} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>}
+        {!boxLeadsOn && <Link to={whatWorks} className={`${s.textButton} !px-0`}>{t("site.find.seeWhatWorks")}</Link>}
       </nav>
     </PlatformPage>
   );

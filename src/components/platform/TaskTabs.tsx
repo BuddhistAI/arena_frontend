@@ -77,7 +77,6 @@ export function TaskTabs({ withResults, chosen, notHere, linkOf, notHereLink, ro
           {t("site.find.overview")}
         </Link>
         {first.map((task) => tabOf(task, WITH))}
-        {empty.length > 0 && <span aria-hidden="true" className="ml-2 flex shrink-0 items-center whitespace-nowrap border-l border-neutral-300 pl-4 pr-1 text-sm text-neutral-600 dark:border-neutral-600 dark:text-neutral-400">{t("site.find.tabs.noneYet")}</span>}
         {empty.map((task) => tabOf(task, WITHOUT))}
         <Link to={notHereLink} aria-current={notHere} className={`${TAB} ${WITH}`}>{t("site.find.notHere")}</Link>
       </div>

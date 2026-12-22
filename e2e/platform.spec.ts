@@ -128,7 +128,7 @@ test("every main ranking has upright bars, best first, on a phone and a computer
   const first = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem").first();
   await first.hover();
   await expect(first.getByText("40 comparisons", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "See the full results" }).click();
+  await page.getByRole("link", { name: "Full results" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
   await expect(page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem")).toHaveCount(3);
 });
@@ -213,7 +213,7 @@ test("on a phone a ranking of many AIs moves sideways, by touch and by keyboard,
   await page.goto("/find?task=translation");
   const row = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` });
   await expect(row.getByRole("listitem")).toHaveCount(15);
-  await expect(page.getByText(/Best 15 of 18 AIs/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "All 18 AIs" })).toBeVisible();
   await row.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
@@ -313,6 +313,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your Buddhist work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "More about: Buddhist Translation" }).click();
   await expect(page.getByText(/^Graded by everyone/).first()).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();

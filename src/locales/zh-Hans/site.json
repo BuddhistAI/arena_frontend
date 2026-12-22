@@ -189,7 +189,6 @@
       "fewer": "越少越好，所以条形越短越好。",
       "lower": "越低越好，所以条形越短越好。",
       "start": "条形从 {{start}} 开始，不是从零开始",
-      "best": "{{total}} 个 AI 中的前 {{shown}} 名",
       "bleuHow": "BLEU 把用词与参考译文比较。",
       "right": {
         "characters": "每 100 个字符中正确的字符数",
@@ -209,8 +208,7 @@
       "winsOf_other": "100 次中胜出 {{value}} 次",
       "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然",
       "preference": "表示评分时更喜欢哪些回答，不表示有多少回答是正确的。",
-      "range": "偶然变动范围",
-      "rangeHow": "数字可能因偶然而变动多少（95%）。",
+      "rangeHow": "细线：数字可能因偶然而变动多少（95%）。",
       "between": "在 {{low}} 和 {{high}} 之间"
     },
     "card": {
@@ -341,7 +339,7 @@
       "whyRule": "数据还不够",
       "whyTests": "请看下面的每项测试",
       "how": {
-        "wins": "回答最常被选为较好的 AI。这不表示回答一定正确。",
+        "wins": "比较回答时胜出最多的 AI。这不表示它的回答一定正确。",
         "characters": "正确字符最多的 AI。",
         "words": "正确词最多的 AI。",
         "syllables": "正确音节最多的 AI。",
@@ -353,8 +351,7 @@
       "below": "比第 1 名低 {{gap}}"
     },
     "tabs": {
-      "none": "还没有结果",
-      "noneYet": "还没有结果："
+      "none": "还没有结果"
     },
     "howToRead": "如何阅读排名"
   },
