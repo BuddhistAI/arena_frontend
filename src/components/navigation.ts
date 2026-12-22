@@ -1,3 +1,4 @@
+import { FileText, FlaskConical, Trophy, type LucideIcon } from "lucide-react";
 import { kindOfTask } from "./papers/kinds";
 import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 
@@ -11,10 +12,13 @@ export type MenuItem = "find" | "evaluations" | "tests";
 /** The three steps of BuddhistAI: an exam paper, a test with it, the results. */
 export type StepNumber = 1 | 2 | 3;
 
-export const STEPS: { number: StepNumber; path: string; label: string }[] = [
-  { number: 1, path: "/tests", label: "site.menu.tests" },
-  { number: 2, path: "/evaluations", label: "site.menu.evaluations" },
-  { number: 3, path: "/find", label: "site.menu.find" },
+/** One icon for each page of the menu, always beside its name. */
+export const MENU_ICONS: Record<MenuItem, LucideIcon> = { find: Trophy, evaluations: FlaskConical, tests: FileText };
+
+export const STEPS: { number: StepNumber; id: MenuItem; path: string; label: string }[] = [
+  { number: 1, id: "tests", path: "/tests", label: "site.menu.tests" },
+  { number: 2, id: "evaluations", path: "/evaluations", label: "site.menu.evaluations" },
+  { number: 3, id: "find", path: "/find", label: "site.menu.find" },
 ];
 
 export type EvaluationTab = "browse" | "grade" | "create" | "help";
@@ -22,10 +26,10 @@ export type EvaluationTab = "browse" | "grade" | "create" | "help";
 export type EvaluationPlace = EvaluationTab | "submit";
 
 /** The logo is the way to Home. The hint is one line under the name in the phone menu. */
-export const MENU: { id: MenuItem; path: string; label: string; hint: string }[] = [
-  { id: "find", path: "/find", label: "site.menu.find", hint: "site.menuHint.find" },
-  { id: "evaluations", path: "/evaluations", label: "site.menu.evaluations", hint: "site.menuHint.evaluations" },
-  { id: "tests", path: "/tests", label: "site.menu.tests", hint: "site.menuHint.tests" },
+export const MENU: { id: MenuItem; icon: LucideIcon; path: string; label: string; hint: string }[] = [
+  { id: "find", icon: MENU_ICONS.find, path: "/find", label: "site.menu.find", hint: "site.menuHint.find" },
+  { id: "evaluations", icon: MENU_ICONS.evaluations, path: "/evaluations", label: "site.menu.evaluations", hint: "site.menuHint.evaluations" },
+  { id: "tests", icon: MENU_ICONS.tests, path: "/tests", label: "site.menu.tests", hint: "site.menuHint.tests" },
 ];
 
 export const EVALUATION_TABS: { id: EvaluationTab; path: string; label: string }[] = [

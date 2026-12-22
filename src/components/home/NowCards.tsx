@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, HandHeart, MessageCircleQuestion, Newspaper, type LucideIcon } from "lucide-react";
 import { useSampleQuestions } from "../../hooks/usePlatform";
 import { runOf } from "../../hooks/useTaskRankings";
 import { scriptLang } from "../../lib/script";
@@ -15,10 +15,10 @@ import { dayNumber, needsOf, newsOf, plainQuestions, questionTest, turn, type Ne
 
 const LINK = "font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300";
 
-function Card({ title, tone = "", children, to, link }: { title: string; tone?: "help" | ""; children: ReactNode; to: string; link: string }) {
+function Card({ title, icon: Icon, tone = "", children, to, link }: { title: string; icon: LucideIcon; tone?: "help" | ""; children: ReactNode; to: string; link: string }) {
   return (
     <li className={`${ui.card} flex flex-col p-5 ${tone ? "!border-saffron-300 dark:!border-saffron-800" : ""}`}>
-      <h3 className={`text-xs font-semibold uppercase tracking-wide ${tone ? "text-saffron-800 dark:text-saffron-200" : "text-primary-800 dark:text-primary-200"}`}>{title}</h3>
+      <h3 className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${tone ? "text-saffron-800 dark:text-saffron-200" : "text-primary-800 dark:text-primary-200"}`}><Icon size={18} aria-hidden="true" className="shrink-0" />{title}</h3>
       {children}
       <Link to={to} className={`${LINK} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-2 text-sm`}>
         {link}<ArrowRight size={16} aria-hidden="true" className="shrink-0" />
@@ -39,7 +39,7 @@ function QuestionCard({ test, day }: { test: Evaluation; day: number }) {
   const language = test.input_language && siteLanguage(test.input_language);
   const other = language && language !== siteLanguage(i18n.resolvedLanguage ?? i18n.language);
   return (
-    <Card title={t("site.home.today.question")} to={resultsLink(test)} link={t("site.home.today.questionLink")}>
+    <Card icon={MessageCircleQuestion} title={t("site.home.today.question")} to={resultsLink(test)} link={t("site.home.today.questionLink")}>
       <p lang={scriptLang(question)} className={`${LEAD} line-clamp-6`}>{question}</p>
       <p className={TEXT}>
         {[other ? platformLanguageName(language) : "", t("site.home.today.questionOf", { count: samples.data!.case_count }), count ? t("platform.find.compared", { count }) : ""].filter(Boolean).join(" · ")}
@@ -53,7 +53,7 @@ function NewsCard({ tests }: { tests: Evaluation[] }) {
   const news = newsOf(tests);
   if (!news.length) return null;
   return (
-    <Card title={t("site.home.today.new")} to="/evaluations" link={t("site.home.today.newLink")}>
+    <Card icon={Newspaper} title={t("site.home.today.new")} to="/evaluations" link={t("site.home.today.newLink")}>
       <ul className="mt-2 space-y-3">
         {news.map(({ test, kind, date }) => (
           <li key={test.id} className="text-sm leading-6">
@@ -69,7 +69,7 @@ function NewsCard({ tests }: { tests: Evaluation[] }) {
 function NeedCard({ need }: { need: Need }) {
   const { t } = useTranslation();
   if (need.id === "grade") return (
-    <Card tone="help" title={t("site.home.today.help")} to={evaluationLink("/evaluate", need.test.id)} link={t("site.tabs.grade")}>
+    <Card icon={HandHeart} tone="help" title={t("site.home.today.help")} to={evaluationLink("/evaluate", need.test.id)} link={t("site.tabs.grade")}>
       <p className={LEAD}>{t("site.home.today.gradeTitle")}</p>
       <p lang={scriptLang(need.test.name)} className={TEXT}>{need.test.name}</p>
     </Card>
@@ -78,7 +78,7 @@ function NeedCard({ need }: { need: Need }) {
   // Visitors can only look at a test that a team has for itself: another exam paper helps more.
   const open = test?.participant_access === "public";
   return (
-    <Card tone="help" title={t("site.home.today.help")} to={test && open ? evaluationLink("/evaluations", test.id) : "/tests/new"} link={t(open ? "platform.shared.openEvaluation" : "site.steps.createPaper")}>
+    <Card icon={HandHeart} tone="help" title={t("site.home.today.help")} to={test && open ? evaluationLink("/evaluations", test.id) : "/tests/new"} link={t(open ? "platform.shared.openEvaluation" : "site.steps.createPaper")}>
       <p className={LEAD}>
         {need.id === "noResult" ? t("site.home.today.noResult", { work: t(need.kind.label) })
           : t("site.home.today.noLanguage", { work: t(need.kind.label), language: platformLanguageName(need.language) })}
