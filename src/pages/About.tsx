@@ -1,40 +1,16 @@
+// About BuddhistAI: the short answer, then one line for each thing to read more
+// about, closed until a person opens it (design: docs/designs/2026-12-22-less-text.md).
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Badge,
-  Eyebrow,
-  HeroPage,
-  Section,
-  SmartLink,
-} from "../components/about/AboutUI";
-import {
-  DISCUSSIONS_URL,
-  GITHUB_URL,
-  body,
-  buttons,
-  card,
-  h3,
-  muted,
-  softCard,
-} from "../components/about/aboutStyles";
+import { Link } from "react-router-dom";
+import { Badge, Eyebrow, Fold, HeroPage, SmartLink } from "../components/about/AboutUI";
+import { DISCUSSIONS_URL, GITHUB_URL, buttons, card, h2, h3, muted } from "../components/about/aboutStyles";
 
-const AGENCY = [
-  "clients",
-  "jobs",
-  "candidates",
-  "exams",
-  "examiners",
-  "recommendation",
-  "gaps",
-] as const;
-const EVALUATIONS = ["speech", "knowledge", "ocr", "translation"] as const;
+const AGENCY = ["clients", "jobs", "candidates", "exams", "examiners", "recommendation", "gaps"] as const;
 const GAP_STEPS = ["build", "run", "find", "fill", "again"] as const;
-const FAQ = ["care", "learn", "favour", "improve", "own", "replace"] as const;
-const AUDIENCES = [
-  { key: "communities", to: "/find" },
-  { key: "voters", to: "/evaluate?method=human" },
-  { key: "builders", to: "/studio" },
-  { key: "supporters", to: "/support" },
-] as const;
+const FAQ = ["learn", "favour", "improve", "own", "replace"] as const;
+const RULES = ["own", "noJudge", "private", "permission", "named", "anonymous", "credit"] as const;
+const PLANNED = ["scholars", "translation", "challenges", "gaps"] as const;
 
 // Names as they appear on the Support and Partners pages and on GitHub.
 const CONTRIBUTORS = [
@@ -53,340 +29,131 @@ const SUPPORTERS = [
   "Buddha Educational Foundation",
 ];
 
+const strong = "font-semibold text-neutral-900 dark:text-neutral-100";
+
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className={`${muted} list-disc space-y-1 pl-5`}>
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
+    <ul className={`${muted} max-w-3xl list-disc space-y-1 pl-5`}>
+      {items.map((item) => <li key={item}>{item}</li>)}
     </ul>
+  );
+}
+
+/** Names and what they mean, one under the other. */
+function Meanings({ items }: { items: { name: ReactNode; text: ReactNode }[] }) {
+  return (
+    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      {items.map(({ name, text }, index) => (
+        <div key={index}>
+          <dt className={strong}>{name}</dt>
+          <dd className={muted}>{text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 export default function About() {
   const { t } = useTranslation();
-  const list = (prefix: string, keys: readonly string[]) =>
-    keys.map((key) => t(`${prefix}.${key}`));
   return (
     <HeroPage>
-      <header className="flex flex-col gap-5 pb-12 pt-4 sm:pt-8">
-        <h1 className="max-w-[24ch] font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+      <header className="flex flex-col gap-5 pb-8 pt-4 sm:pt-8">
+        <h1 className="max-w-[24ch] font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl [&:lang(bo)]:leading-[1.6]">
           {t("about.heading")}
         </h1>
-        <p className="max-w-3xl text-lg leading-8 text-neutral-800 dark:text-neutral-200">
-          {t("about.intro")}
-        </p>
+        <p className="max-w-3xl text-lg leading-8 text-neutral-800 dark:text-neutral-200">{t("about.intro")}</p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <SmartLink to="/find" className={buttons.primary}>
-            {t("about.cta.find")}
-          </SmartLink>
-          <SmartLink to="#examiners" className={buttons.outline}>
-            {t("about.cta.examiners")}
-          </SmartLink>
-          <SmartLink to="#faq" className={buttons.quiet}>
-            {t("about.cta.faq")}
-          </SmartLink>
+          <SmartLink to="/find" className={buttons.primary}>{t("about.cta.find")}</SmartLink>
+          <Link to="#examiners" className={buttons.outline}>{t("about.cta.examiners")}</Link>
         </div>
-        <p className={muted}>{t("about.free")}</p>
       </header>
 
-      <Section eyebrow={t("about.why.eyebrow")} title={t("about.why.title")}>
-        <p className={body}>{t("about.why.body")}</p>
-        <div className="sharp-grid md:grid-cols-2">
-          <div className={`${card} border-red-300 p-6 dark:border-red-800`}>
-            <Eyebrow tone="risk">{t("about.why.riskLabel")}</Eyebrow>
-            <h3 className={`${h3} text-xl`}>{t("about.why.riskTitle")}</h3>
-            <p className={muted}>{t("about.why.riskBody")}</p>
-          </div>
-          <div className={`${card} border-green-300 p-6 dark:border-green-800`}>
-            <Eyebrow tone="good">{t("about.why.hopeLabel")}</Eyebrow>
-            <h3 className={`${h3} text-xl`}>{t("about.why.hopeTitle")}</h3>
-            <p className={muted}>{t("about.why.hopeBody")}</p>
-          </div>
-        </div>
-        <p className={muted}>{t("about.why.teachers")}</p>
-      </Section>
-
-      <Section eyebrow={t("about.how.eyebrow")} title={t("about.how.title")}>
-        <p className={body}>{t("about.how.body")}</p>
-        <div className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
-          {AGENCY.map((key) => (
-            <div key={key} className={card}>
-              <Eyebrow tone="neutral">{t(`about.how.${key}.label`)}</Eyebrow>
-              <h3 className={h3}>
-                {t(`about.how.${key}.title`)}{" "}
-                {key === "gaps" && <Badge>{t("about.starting")}</Badge>}
-              </h3>
-              <p className={muted}>{t(`about.how.${key}.body`)}</p>
+      <div className="border-t border-neutral-200 dark:border-neutral-700">
+        <Fold title={t("about.why.title")}>
+          <div className="sharp-grid md:grid-cols-2">
+            <div className={`${card} border-red-300 dark:border-red-800`}>
+              <Eyebrow tone="risk">{t("about.why.riskLabel")}</Eyebrow>
+              <h3 className={h3}>{t("about.why.riskTitle")}</h3>
+              <p className={muted}>{t("about.why.riskBody")}</p>
             </div>
-          ))}
-        </div>
-      </Section>
+            <div className={`${card} border-green-300 dark:border-green-800`}>
+              <Eyebrow tone="good">{t("about.why.hopeLabel")}</Eyebrow>
+              <h3 className={h3}>{t("about.why.hopeTitle")}</h3>
+              <p className={muted}>{t("about.why.hopeBody")}</p>
+            </div>
+          </div>
+        </Fold>
 
-      <Section eyebrow={t("about.mission1.eyebrow")} title={t("about.mission1.title")}>
-        <p className={body}>{t("about.mission1.body")}</p>
-        <div
-          className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
-          role="region"
-          aria-label={t("about.mission1.tableLabel")}
-          tabIndex={0}
-        >
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm leading-6">
-            <thead className="bg-neutral-100 dark:bg-neutral-800">
-              <tr>
-                {(["evaluation", "material", "judge", "status"] as const).map((col) => (
-                  <th key={col} scope="col" className="px-4 py-2.5 font-semibold">
-                    {t(`about.mission1.col.${col}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {EVALUATIONS.map((row) => (
-                <tr key={row} className="border-t border-neutral-200 align-top dark:border-neutral-700">
-                  <th scope="row" className="px-4 py-3 font-semibold">
-                    {t(`about.mission1.rows.${row}.evaluation`)}
-                  </th>
-                  <td className="px-4 py-3">{t(`about.mission1.rows.${row}.material`)}</td>
-                  <td className="px-4 py-3">{t(`about.mission1.rows.${row}.judge`)}</td>
-                  <td className="px-4 py-3">
-                    {row === "translation" ? (
-                      <Badge>{t(`about.mission1.rows.${row}.status`)}</Badge>
-                    ) : (
-                      t(`about.mission1.rows.${row}.status`)
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={`${muted} text-xs`}>
-          {t("about.mission1.tableNote")}{" "}
-          <SmartLink to="/evaluations">{t("site.tabs.browse")}</SmartLink>
-        </p>
-        <p className={muted}>
-          {t("about.mission1.traditions")}{" "}
-          <SmartLink to="#examiners">{t("about.mission1.tellUs")}</SmartLink>
-        </p>
-        <div id="read-a-ranking" className={`${softCard} scroll-mt-6`}>
-          <h3 className={h3}>{t("about.mission1.readTitle")}</h3>
-          <p className={muted}>{t("about.mission1.readBody")}</p>
-        </div>
-        <div className={card}>
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h3 className={h3}>{t("about.mission1.judgedTitle")}</h3>
-            <Badge>{t("about.planned")}</Badge>
-          </div>
-          <p className={muted}>{t("about.mission1.judgedBody")}</p>
-        </div>
-        <div>
-          <SmartLink to="/find" className={buttons.primary}>
-            {t("about.cta.find")}
-          </SmartLink>
-        </div>
-      </Section>
+        <Fold title={t("about.how.title")}>
+          <Meanings items={AGENCY.map((key) => ({
+            name: <>{t(`about.how.${key}.label`)}: {t(`about.how.${key}.title`)} {key === "gaps" && <Badge>{t("about.starting")}</Badge>}</>,
+            text: t(`about.how.${key}.body`),
+          }))} />
+        </Fold>
 
-      <Section eyebrow={t("about.mission2.eyebrow")} title={t("about.mission2.title")}>
-        <p className={body}>{t("about.mission2.body")}</p>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {GAP_STEPS.map((step, index) => (
-            <li key={step} className={`${card} p-4`}>
-              <span
-                aria-hidden
-                className={`font-display text-2xl font-extrabold ${index < 3 ? "text-primary-600 dark:text-primary-300" : "text-green-700 dark:text-green-400"}`}
-              >
-                {index + 1}
-              </span>
-              <h3 className={h3}>{t(`about.mission2.steps.${step}.title`)}</h3>
-              <p className={muted}>{t(`about.mission2.steps.${step}.body`)}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className={`${card} border-2 border-green-600 p-6 dark:border-green-500`}>
-            <Eyebrow tone="good">{t("about.mission2.searchLabel")}</Eyebrow>
-            <h3 className={`${h3} text-xl`}>{t("about.mission2.searchTitle")}</h3>
-            <p className={muted}>{t("about.mission2.searchBody")}</p>
-          </div>
-          <div className={`${card} p-6`}>
-            <Eyebrow tone="neutral">{t("about.mission2.trainLabel")}</Eyebrow>
-            <h3 className={`${h3} text-xl`}>{t("about.mission2.trainTitle")}</h3>
-            <p className={muted}>{t("about.mission2.trainBody")}</p>
-          </div>
-        </div>
-        <div className={softCard}>
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h3 className={h3}>{t("about.mission2.ownTitle")}</h3>
-            <Badge>{t("about.planned")}</Badge>
-          </div>
-          <p className={muted}>{t("about.mission2.ownBody")}</p>
-        </div>
-        <div>
-          <SmartLink to="/gaps" className={buttons.outline}>
-            {t("gaps.home.writeLink")}
-          </SmartLink>
-        </div>
-      </Section>
+        <Fold id="read-a-ranking" title={t("about.mission1.readTitle")}>
+          <p className={`${muted} max-w-3xl`}>{t("about.mission1.readBody")}</p>
+        </Fold>
 
-      <Section eyebrow={t("about.roles.eyebrow")} title={t("about.roles.title")}>
-        <div
-          id="examiners"
-          className={`${card} scroll-mt-6 gap-4 border-2 border-primary-600 p-6 sm:p-8 dark:border-primary-400`}
-        >
-          <Eyebrow tone="lapis">{t("about.roles.examinersLabel")}</Eyebrow>
-          <h3 className="font-display text-2xl font-extrabold">{t("about.roles.examinersTitle")}</h3>
-          <p className={body}>{t("about.roles.examinersBody")}</p>
-          <div className="grid gap-3 md:grid-cols-3">
-            {(["step1", "step2", "step3"] as const).map((step) => (
-              <div key={step} className="flex flex-col gap-1 rounded-xl bg-primary-50 p-4 dark:bg-primary-900/40">
-                <span className="font-display text-lg font-extrabold text-primary-700 dark:text-primary-300">
-                  {t(`about.roles.${step}.title`)}
-                </span>
-                <p className={muted}>{t(`about.roles.${step}.body`)}</p>
-              </div>
+        <Fold title={t("about.mission2.title")}>
+          <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
+            {GAP_STEPS.map((step, index) => (
+              <li key={step}>
+                <p className={strong}>{index + 1}. {t(`about.mission2.steps.${step}.title`)}</p>
+                <p className={muted}>{t(`about.mission2.steps.${step}.body`)}</p>
+              </li>
             ))}
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="flex flex-col gap-2">
-              <h4 className={`${h3} text-base`}>{t("about.roles.canDo")}</h4>
-              <Bullets items={list("about.roles.canDoItems", ["papers", "judge", "write", "retest"])} />
-            </div>
-            <div className="flex flex-col gap-2">
-              <h4 className={`${h3} text-base`}>{t("about.roles.rules")}</h4>
-              <Bullets
-                items={list("about.roles.rulesItems", [
-                  "own",
-                  "noJudge",
-                  "private",
-                  "permission",
-                  "named",
-                  "anonymous",
-                  "credit",
-                ])}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <h4 className={`${h3} text-base`}>{t("about.roles.impact")}</h4>
-              <p className={muted}>{t("about.roles.impactBody")}</p>
-            </div>
-          </div>
-          <p className={muted}>
-            <SmartLink to="/partners">{t("about.roles.partnersNote")}</SmartLink>
-          </p>
-          <p className={muted}>{t("about.roles.today")}</p>
+          </ol>
+          <Meanings items={[
+            { name: t("about.mission2.searchTitle"), text: t("about.mission2.searchBody") },
+            { name: t("about.mission2.trainTitle"), text: t("about.mission2.trainBody") },
+          ]} />
+          <SmartLink to="/gaps" className={buttons.outline}>{t("gaps.home.writeLink")}</SmartLink>
+        </Fold>
+
+        <Fold id="examiners" title={t("about.cta.examiners")}>
+          <p className={`${muted} max-w-3xl`}>{t("about.roles.examinersBody")}</p>
+          <ol className="grid gap-x-6 gap-y-4 md:grid-cols-3">
+            {(["step1", "step2", "step3"] as const).map((step) => (
+              <li key={step}>
+                <p className={strong}>{t(`about.roles.${step}.title`)}</p>
+                <p className={muted}>{t(`about.roles.${step}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 className={h3}>{t("about.roles.rules")}</h3>
+          <Bullets items={RULES.map((key) => t(`about.roles.rulesItems.${key}`))} />
+          <p className={`${muted} max-w-3xl`}>{t("about.roles.today")} {t("about.roles.contactNote")}</p>
           <div className="flex flex-wrap gap-3">
-            <SmartLink to={DISCUSSIONS_URL} className={buttons.primary}>
-              {t("about.roles.become")}
-            </SmartLink>
-            <SmartLink to="/docs" className={buttons.outline}>
-              {t("about.roles.howEvaluation")}
-            </SmartLink>
+            <SmartLink to={DISCUSSIONS_URL} className={buttons.primary}>{t("about.roles.become")}</SmartLink>
+            <SmartLink to="/docs#arena" className={buttons.outline}>{t("about.roles.howEvaluation")}</SmartLink>
           </div>
-          <p className={`${muted} text-xs`}>{t("about.roles.contactNote")}</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {AUDIENCES.map(({ key, to }) => (
-            <div key={key} id={key === "supporters" ? "support" : undefined} className={card}>
-              <h3 className={h3}>{t(`about.roles.${key}.title`)}</h3>
-              <p className={muted}>
-                <b className="text-neutral-900 dark:text-neutral-100">{t("about.roles.whatYouDo")}</b>{" "}
-                {t(`about.roles.${key}.do`)}
-              </p>
-              <p className={muted}>
-                <b className="text-neutral-900 dark:text-neutral-100">{t("about.roles.yourImpact")}</b>{" "}
-                {t(`about.roles.${key}.impact`)}
-              </p>
-              <SmartLink
-                to={to}
-                className={
-                  key === "supporters"
-                    ? "mt-auto font-semibold text-saffron-700 hover:underline dark:text-saffron-300"
-                    : "mt-auto font-medium text-primary-700 hover:underline dark:text-primary-300"
-                }
-              >
-                {t(`about.roles.${key}.link`)}
-              </SmartLink>
-            </div>
-          ))}
-        </div>
-      </Section>
+        </Fold>
 
-      <Section eyebrow={t("about.who.eyebrow")} title={t("about.who.title")}>
-        <p className={body}>{t("about.who.body")}</p>
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className={card}>
-            <h3 className={h3}>{t("about.who.contributors")}</h3>
-            <p className={muted}>{[...CONTRIBUTORS, "WeBuddhist"].join(" · ")}</p>
-            <SmartLink to={GITHUB_URL} className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:underline dark:text-primary-300">
-              {t("about.who.contributorsNote")}
-            </SmartLink>
-          </div>
-          <div className={card}>
-            <h3 className={h3}>{t("about.who.supporters")}</h3>
-            <p className={muted}>{SUPPORTERS.join(" · ")}</p>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400">
-              <SmartLink to="/support">{t("sidebar.support")}</SmartLink>
-              {" · "}
-              <SmartLink to="/partners">{t("sidebar.partners")}</SmartLink>
-            </p>
-          </div>
-          <div className={card}>
-            <h3 className={h3}>{t("about.who.daily")}</h3>
-            <p className={muted}>{t("about.who.dailyBody")}</p>
-            <p className="text-xs">
-              <SmartLink to="/partners">{t("about.who.dailyNote")}</SmartLink>
-            </p>
-          </div>
-        </div>
-        <p className={muted}>
-          <b className="text-neutral-900 dark:text-neutral-100">{t("about.who.contact")}</b>{" "}
-          <SmartLink to={DISCUSSIONS_URL}>{t("about.who.discussions")}</SmartLink>
-          {" · "}
-          <SmartLink to={GITHUB_URL}>{t("about.who.github")}</SmartLink>
-        </p>
-      </Section>
+        <Fold title={t("about.who.title")}>
+          <Meanings items={[
+            { name: t("about.who.contributors"), text: <>{[...CONTRIBUTORS, "WeBuddhist"].join(" · ")}<br /><SmartLink to={GITHUB_URL}>{t("about.who.contributorsNote")}</SmartLink></> },
+            { name: t("about.who.supporters"), text: <>{SUPPORTERS.join(" · ")}<br /><SmartLink to="/partners">{t("sidebar.partners")}</SmartLink></> },
+            { name: t("about.who.daily"), text: t("about.who.dailyBody") },
+            { name: t("about.who.contact"), text: <SmartLink to={DISCUSSIONS_URL}>{t("about.who.discussions")}</SmartLink> },
+          ]} />
+        </Fold>
 
-      <Section id="faq" eyebrow={t("about.faq.eyebrow")} title={t("about.faq.title")}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <Fold title={t("about.status.planned")}>
+          <Bullets items={PLANNED.map((key) => t(`about.status.plannedItems.${key}`))} />
+        </Fold>
+      </div>
+
+      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-6 pt-10">
+        <h2 id="faq-title" className={h2}>{t("about.faq.title")}</h2>
+        <div className="mt-4 border-t border-neutral-200 dark:border-neutral-700">
           {FAQ.map((key) => (
-            <div key={key} className={card}>
-              <h3 className={h3}>{t(`about.faq.items.${key}.q`)}</h3>
-              <p className={muted}>{t(`about.faq.items.${key}.a`)}</p>
-            </div>
+            <Fold key={key} level={3} title={t(`about.faq.items.${key}.q`)}>
+              <p className={`${muted} max-w-3xl`}>{t(`about.faq.items.${key}.a`)}</p>
+            </Fold>
           ))}
         </div>
-      </Section>
-
-      <Section eyebrow={t("about.status.eyebrow")}>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className={card}>
-            <h3 className={`${h3} text-green-700 dark:text-green-400`}>{t("about.status.ready")}</h3>
-            <Bullets
-              items={list("about.status.readyItems", [
-                "ranked",
-                "dated",
-                "studio",
-                "judging",
-                "value",
-                "resources",
-                "languages",
-              ])}
-            />
-          </div>
-          <div className={card}>
-            <h3 className={`${h3} text-saffron-700 dark:text-saffron-300`}>{t("about.status.planned")}</h3>
-            <Bullets
-              items={list("about.status.plannedItems", [
-                "scholars",
-                "translation",
-                "challenges",
-                "gaps",
-              ])}
-            />
-          </div>
-        </div>
-      </Section>
+      </section>
     </HeroPage>
   );
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Building2 } from "lucide-react";
+import { Building2, FileText, GraduationCap, HandCoins } from "lucide-react";
 import {
   Badge,
   Eyebrow,
@@ -17,6 +17,8 @@ import {
 } from "../components/about/aboutStyles";
 import { safeExternalUrl } from "../components/studio/formUtils";
 import { PARTNERS, type Partner } from "../data/testSets";
+
+const icon = "size-7 text-primary-700 dark:text-primary-300";
 
 const ROLE_TONE: Record<string, "lapis" | "good" | "planned" | "neutral"> = {
   papers: "lapis",
@@ -86,38 +88,35 @@ export default function Partners() {
   const others = PARTNERS.filter((partner) => !isExamPartner(partner));
   return (
     <HeroPage>
-      <header className="flex flex-col gap-5 pb-12 pt-4 sm:pt-8">
+      <header className="flex flex-col gap-5 pb-8 pt-4 sm:pt-8">
         <Eyebrow>{t("partners.title")}</Eyebrow>
-        <h1 className="max-w-[18ch] font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-[18ch] font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl [&:lang(bo)]:leading-[1.6]">
           {t("partners.heading")}
         </h1>
-        <p className="max-w-3xl text-lg leading-8 text-neutral-800 dark:text-neutral-200">
-          {t("partners.intro")}
-        </p>
-        <div className="flex flex-wrap gap-3 pt-1">
-          <SmartLink to="#join" className={buttons.primary}>
-            {t("partners.become")}
-          </SmartLink>
-          <SmartLink to="/about" className={buttons.outline}>
-            {t("partners.about")}
-          </SmartLink>
+        <p className="max-w-3xl text-lg leading-8 text-neutral-800 dark:text-neutral-200">{t("partners.intro")}</p>
+        <div className="pt-1">
+          <SmartLink to="#join" className={buttons.primary}>{t("partners.become")}</SmartLink>
         </div>
       </header>
 
       <Section eyebrow={t("partners.what.eyebrow")}>
-        <div className="sharp-grid md:grid-cols-2">
-          <div className={`${card} p-6`}>
-            <Badge tone="lapis">{t("partners.roles.papers")}</Badge>
-            <h3 className={`${h3} text-xl`}>{t("partners.what.papersTitle")}</h3>
+        <div className="sharp-grid md:grid-cols-3">
+          <div className={card}>
+            <FileText className={icon} aria-hidden />
+            <h3 className={h3}>{t("partners.what.papersTitle")}</h3>
             <p className={muted}>{t("partners.what.papersBody")}</p>
           </div>
-          <div className={`${card} p-6`}>
-            <Badge tone="good">{t("partners.roles.examiners")}</Badge>
-            <h3 className={`${h3} text-xl`}>{t("partners.what.examinersTitle")}</h3>
+          <div className={card}>
+            <GraduationCap className={icon} aria-hidden />
+            <h3 className={h3}>{t("partners.what.examinersTitle")}</h3>
             <p className={muted}>{t("partners.what.examinersBody")}</p>
           </div>
+          <div id="fund" className={`${card} scroll-mt-6`}>
+            <HandCoins className={icon} aria-hidden />
+            <h3 className={h3}>{t("partners.what.fundTitle")}</h3>
+            <p className={muted}>{t("partners.what.fundBody")}</p>
+          </div>
         </div>
-        <p className={muted}>{t("partners.what.other")}</p>
       </Section>
 
       <Section id="list" eyebrow={t("partners.list.eyebrow")}>
@@ -144,34 +143,21 @@ export default function Partners() {
         </p>
       </Section>
 
-      <Section id="fund" eyebrow={t("site.partners.fundEyebrow")} title={t("site.partners.fundTitle")}>
-        <p className={`${muted} max-w-3xl`}>{t("site.partners.fundBody")}</p>
-        <div>
-          <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>
-            {t("partners.join.button")}
-          </SmartLink>
-        </div>
-      </Section>
-
-      <Section id="join" eyebrow={t("partners.join.eyebrow")} title={t("partners.join.title")}>
-        <ol className="sharp-grid sm:grid-cols-2 lg:grid-cols-4">
+      <Section id="join" title={t("partners.become")}>
+        <ol className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["step1", "step2", "step3", "step4"] as const).map((step) => (
-            <li key={step} className={`${card} p-4`}>
-              <span className="font-display text-lg font-extrabold text-primary-700 dark:text-primary-300">
-                {t(`partners.join.${step}.title`)}
-              </span>
-              <p className={muted}>{t(`partners.join.${step}.body`)}</p>
-            </li>
+            <li key={step} className="font-semibold">{t(`partners.join.${step}.title`)}</li>
           ))}
         </ol>
-        <p className={muted}>{t("partners.join.note")}</p>
-        <div className="flex flex-wrap gap-3">
-          <SmartLink to="/evaluations/help" className={buttons.primary}>
-            {t("partners.join.private")}
-          </SmartLink>
-          <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>
-            {t("partners.join.button")}
-          </SmartLink>
+        <div className="sharp-grid sm:grid-cols-2">
+          <div className={`${card} items-start`}>
+            <SmartLink to="/evaluations/help" className={buttons.primary}>{t("partners.join.private")}</SmartLink>
+            <p className={muted}>{t("partners.join.privateNote")}</p>
+          </div>
+          <div className={`${card} items-start`}>
+            <SmartLink to={DISCUSSIONS_URL} className={buttons.outline}>{t("partners.join.button")}</SmartLink>
+            <p className={muted}>{t("partners.join.publicNote")}</p>
+          </div>
         </div>
       </Section>
     </HeroPage>

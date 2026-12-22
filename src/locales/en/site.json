@@ -61,7 +61,6 @@
   "home": {
     "title": "Find the best AI for Buddhist work.",
     "titleAccent": "Improve AI for everyone.",
-    "intro": "Everyday AI tools, such as ChatGPT and Gemini, can misunderstand the Dharma, invent information or mistranslate teachings.",
     "introStrong": "BuddhistAI brings Buddhist communities together to test AI and share what works.",
     "assigned_one": "{{count}} test is waiting for your grades.",
     "assigned_other": "{{count}} tests are waiting for your grades.",
@@ -70,12 +69,10 @@
       "support": "Support the mission"
     },
     "how": {
-      "title": "How it works: three steps",
-      "count_one": "{{count}} test has results so far.",
-      "count_other": "{{count}} tests have results so far.",
+      "title": "How it works",
       "paper": "Questions from real Buddhist work, with or without the correct answers.",
       "paperLink": "Choose or create an exam paper",
-      "test": "AIs answer the paper. People, an AI judge or a program grade the answers.",
+      "test": "AIs answer the exam paper. People, an AI judge or a program grade the answers.",
       "result": "See which AI did best in each test, and who graded it."
     },
     "work": {
@@ -86,31 +83,17 @@
     },
     "support": {
       "title": "Help make authentic Dharma available to everyone who uses AI",
-      "text": "Running AI models and paying qualified graders costs money. Your support pays for both. The results of public tests are free for everyone.",
+      "text": "Running AI models and paying qualified graders costs money. Your support pays for both.",
       "button": "Support the project",
       "testing": "Fund AI testing",
-      "testingText": "Running AI models on real Buddhist questions and texts.",
       "graders": "Fund human graders",
-      "gradersText": "The time of Buddhist scholars and qualified graders.",
       "partner": "Become a partner",
-      "partnerText": "Exam papers, expertise, resources or a grant, as an institution.",
-      "howItWorks": "How this works, and what is planned",
       "budget": "See the reported budget"
     },
     "supporters": {
       "title": "Sponsors and partners",
       "sponsors": "Sponsors",
       "donors": "Donors"
-    },
-    "learn": {
-      "whatWorks": "Methods that people share for Buddhist work with AI.",
-      "share": "Write a post about your own method."
-    },
-    "contribute": {
-      "grade": "Grade AI answers in your language and tradition.",
-      "create": "Test AI tools on your own material.",
-      "help": "Describe your goal and get a proposed plan.",
-      "scholars": "How monasteries and scholars can grade AI answers."
     },
     "today": {
       "title": "Now on BuddhistAI",
@@ -411,8 +394,7 @@
   },
   "whatWorks": {
     "title": "What works",
-    "intro": "How other people use AI for Buddhist work: their steps, results and lessons.",
-    "disclosure": "Shared by community members. BuddhistAI checks that a post is clear and safe to share, not that its results are right.",
+    "disclosure": "Shared by community members. BuddhistAI does not check that the results are right.",
     "disclosureShort": "Shared by a community member. Not tested by BuddhistAI.",
     "allPosts": "All posts",
     "search": "Search posts",
@@ -435,13 +417,12 @@
   },
   "report": {
     "intro": "No account needed. Write in any language.",
-    "whatHappens": "A person from the team reads each report.",
     "task": "What did you ask the AI to do?",
     "other": "Other",
     "aiName": "Which AI gave the answer? (optional)",
     "aiNameHint": "For example: ChatGPT, free plan",
     "language": "Language (optional)",
-    "languageHint": "For a translation: from which language, to which language",
+    "languageHint": "For example: Tibetan to English",
     "question": "Your question, or the passage you gave",
     "answer": "The answer of the AI",
     "problem": "What seems wrong, and why?",
@@ -450,7 +431,7 @@
     "email": "Your email (optional)",
     "emailHint": "Only the team sees it, to ask you about this report.",
     "consent": "I may share this text. It has no private or restricted material.",
-    "privacy": "We do not publish your report or your email. After a check, the team may use your question in a public test, without your name. Or the team may describe the mistake in its own words in the public list of gaps, without your name.",
+    "privacy": "We do not publish your report or your email. We may use your question in a public test, or describe the mistake in the public list of gaps, always without your name.",
     "signedIn": "You are signed in. The report is linked to your account.",
     "send": "Send report",
     "notSent": "Your report was not sent. Your text is still here. Try again.",
@@ -462,7 +443,7 @@
     "another": "Report another mistake"
   },
   "help": {
-    "intro": "Describe your goal and get a proposed plan. Nothing runs before you start it.",
+    "intro": "Nothing runs before you start it.",
     "pays": {
       "title": "Who pays?",
       "text": "This website never charges a card. For each test you choose how the AI answers are paid: by this site within a limit, with your own provider key, or by a sponsorship from the team. The test's page shows the cost first and stops at your limit. Grading by people costs nothing; an AI judge adds to the cost.",
@@ -549,9 +530,9 @@
       "always": "After you start the test, its name and results are public, and the task, languages, grading, AI tools and instructions cannot change."
     },
     "first": {
-      "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). \"Create a paper\" shows the format.",
+      "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). \"Create an exam paper\" shows the format.",
       "ownScript": "Prepare two files with the same ids: your inputs and the correct text. For pages or recordings, also a ZIP of the files. Docs, \"Data format for rule-based grading\", shows the format.",
-      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and add it to a paper like your own material. If the paper is not public, ask the BuddhistAI team first.",
+      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and add it to an exam paper like your own material. If the exam paper is not public, ask the BuddhistAI team first.",
       "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The \"Exam papers for AI\" page shows what other people use."
     },
     "plan": {
@@ -559,7 +540,7 @@
       "approach": "Grading",
       "firstStep": "First step",
       "nextSteps": "Next steps",
-      "steps": "Create the paper. Choose at least two AIs. Check the cost. Start the test. Invite graders or let the AIs answer. Read the results.",
+      "steps": "Create the exam paper. Choose at least two AIs. Check the cost. Start the test. Invite graders or let the AIs answer. Read the results.",
       "costTitle": "Cost",
       "cost": "Cost depends on the number of items, the number of AI tools, and AI grading if you use it.",
       "limit": "Your limit: {{amount}}. On the test's page, set it as \"Maximum spend for this run\".",
@@ -568,8 +549,8 @@
       "decisions": "The material, what makes a good answer, the AIs, who may read and grade, when to start, and the spending. Do not use questions from an exam that is still in use."
     },
     "actions": {
-      "account": "You need an account to create a paper or to ask the team. Your answers are kept while you sign in. After that, press \"Ask the BuddhistAI team to help\" to send your request.",
-      "studio": "Create the paper",
+      "account": "You need an account to create an exam paper or to ask the team. Your answers are kept while you sign in. After that, press \"Ask the BuddhistAI team to help\" to send your request.",
+      "studio": "Create the exam paper",
       "studioNote": "The kind of answers and the languages are filled in. Copy the plan to keep the rest: you choose who grades when you start the test.",
       "copy": "Copy the plan",
       "ask": "Ask the BuddhistAI team to help",
@@ -587,7 +568,7 @@
       "step1": "A person from the team reads your request.",
       "step2": "They write to the email of your account ({{email}}).",
       "step3": "You agree on the plan and the cost together. The team can advise, check the format of your file and grant a sponsorship for the AI costs.",
-      "step4": "You make the paper and start the test in your own account, with their help, so both stay yours. Nothing runs before you start it.",
+      "step4": "You make the exam paper and start the test in your own account, with their help, so both stay yours. Nothing runs before you start it.",
       "step5": "The results appear under Your tests and All tests.",
       "wait": "We do not promise a waiting time. You see the status under \"Your requests\" at the end of this page.",
       "another": "Start a new request"
@@ -633,11 +614,6 @@
     "notSaved": "Your choice was not saved. Try again.",
     "tooMany": "Too many gifts were started. Try again later.",
     "budgetNote": "This budget shows only the account that pays for running AI models (inference). Card gifts are not shown here yet."
-  },
-  "partners": {
-    "fundEyebrow": "Fund the work",
-    "fundTitle": "Fund the work as an institution",
-    "fundBody": "A foundation or an institution can fund the cost of running AI models and the time of qualified graders, by a grant or a bank transfer. Write to us, and we agree the purpose, the reporting and how you are credited."
   },
   "inbox": {
     "intro": "Mistake reports, help requests and card gifts. Newest first. The server sends no email: check this page.",
@@ -698,12 +674,10 @@
   },
   "steps": {
     "next": "Next: {{name}}",
-    "toTest": "Test AIs with an exam paper.",
-    "toResults": "When a public test has enough grades, its results appear in Best AI for your work.",
     "seeResults": "See the results",
     "notHere": "Your work is not here yet?",
     "notHereText": "Create an exam paper from your own work, or help finish a test.",
-    "createPaper": "Create a paper",
+    "createPaper": "Create an exam paper",
     "helpTest": "Help test AIs"
   },
   "testAIs": {

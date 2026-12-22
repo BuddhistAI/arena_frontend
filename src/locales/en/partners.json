@@ -1,16 +1,16 @@
 {
   "title": "Partners",
   "heading": "The institutions that set the standard",
-  "intro": "Monastic universities, examination offices, monasteries, temples, shedras and Buddhist universities take part in BuddhistAI as partners. They share their exam papers, choose the examiners, or both. AI is then tested with the same exams, the same standards and the same examiners as their own students. This is what makes the results trustworthy.",
+  "intro": "Monasteries, shedras and Buddhist universities can share their exam papers and choose the examiners. AI then takes the same exams as their own students.",
   "become": "Become a partner",
-  "about": "About BuddhistAI",
   "what": {
     "eyebrow": "What partners do",
     "papersTitle": "Share exam papers",
-    "papersBody": "Give access to exam papers and correct answers. They are used to test AIs. The correct answers are not published, with one exception: after an AI grading run that used them, the people who may read the test can read them. The partner decides what may be used.",
+    "papersBody": "You decide what may be used. The correct answers are not published, with one exception: after an AI grading run that used them, the people who may read the test can read them.",
     "examinersTitle": "Choose the examiners",
-    "examinersBody": "Propose qualified scholars to grade AI answers. Each examiner will have a public profile, listed on every test they grade (planned).",
-    "other": "Partners can also give data or tools, or funding or compute. Each partner card shows its roles."
+    "examinersBody": "Your scholars grade AI answers. Public examiner profiles are planned.",
+    "fundTitle": "Fund the work",
+    "fundBody": "Pay for AI models and graders, by a grant or a bank transfer."
   },
   "roles": {
     "papers": "Exam papers",
@@ -36,30 +36,25 @@
     "website": "Website",
     "logoAlt": "{{name}} logo",
     "examTitle": "Exam partners",
-    "examEmpty": "No exam partner is listed yet. We list an institution as a partner only after it agrees in writing. Conversations with examination offices and monastic colleges have started.",
+    "examEmpty": "No exam partner is listed yet. We list an institution as a partner only after it agrees in writing.",
     "source": "Anyone can see this list and its history on"
   },
   "join": {
-    "eyebrow": "Become a partner",
-    "title": "Start with what your institution already does",
     "step1": {
-      "title": "1 · Talk with us",
-      "body": "We agree what you share, what stays private and how you are credited."
+      "title": "1 · Talk with us"
     },
     "step2": {
-      "title": "2 · Choose a subject",
-      "body": "An exam or a subject that you already teach."
+      "title": "2 · Choose a subject"
     },
     "step3": {
-      "title": "3 · Name examiners",
-      "body": "Your scholars judge AI answers by your own standard."
+      "title": "3 · Name examiners"
     },
     "step4": {
-      "title": "4 · See the results",
-      "body": "Your partner card and the rankings show your work."
+      "title": "4 · See the results"
     },
-    "note": "A partner form is planned. Until then, there are two ways. In private: answer the questions of \"Get help with a test\", sign in, and press \"Ask the BuddhistAI team to help\". In public: write in our community discussions on GitHub. Everyone can read them, and you need a GitHub account.",
     "button": "Write in public on GitHub",
-    "private": "Write to the team in private"
+    "private": "Write to the team in private",
+    "privateNote": "Answer the questions, sign in, and press \"Ask the BuddhistAI team to help\".",
+    "publicNote": "Everyone can read it. You need a GitHub account."
   }
 }

@@ -1,32 +1,22 @@
 {
-  "title": "About BuddhistAI",
-  "eyebrow": "About BuddhistAI · An open initiative for all Buddhist traditions",
   "heading": "Test AI for Buddhist work. Make AIs more reliable for Buddhism.",
-  "intro": "Many Buddhists now use an AI assistant, such as ChatGPT, Claude or Gemini. Some use a free plan. Many translators and editors pay for one. We test AI assistants on real Buddhist tasks and show which one works best for each task. We also help Buddhist communities find where AI gets the Dharma wrong, and fix it.",
-  "free": "BuddhistAI is free and open. AI assistants can be free or paid. You do not need to be an AI expert to take part.",
+  "intro": "We test AI assistants on real Buddhist work and show which one works best for each kind of work. We also help Buddhist communities find where AI gets the Dharma wrong, and fix it.",
   "cta": {
     "find": "Best AI for your work",
-    "examiners": "For monasteries and scholars",
-    "faq": "Questions"
+    "examiners": "For monasteries and scholars"
   },
-  "planned": "Planned",
   "starting": "Starting",
   "why": {
-    "eyebrow": "Why this matters",
     "title": "AI is changing how people learn about Buddhism",
-    "body": "People ask AI for information and advice. Even people who never use AI see videos, posts and news that AI helps to make. We cannot stop this change. But together we can help people meet authentic and reliable Buddhist teachings.",
     "riskLabel": "The risk",
     "riskTitle": "AI can spread wrong understandings",
     "riskBody": "AI can mix up traditions, mistranslate texts or invent quotations. People who are new to Buddhism may trust these answers. Errors can travel fast, in many languages.",
     "hopeLabel": "The hope",
     "hopeTitle": "AI can bring authentic Dharma to more people",
-    "hopeBody": "With reliable sources, AI can help people find authentic teachings in their own language, wherever they live, and point them to reliable resources and qualified teachers.",
-    "teachers": "AI does not replace Buddhist teachers. It can help with information and practical work. It is not a substitute for a teacher, for ethical judgement or for the teacher and student relationship."
+    "hopeBody": "With reliable sources, AI can help people find authentic teachings in their own language, wherever they live, and point them to reliable resources and qualified teachers."
   },
   "how": {
-    "eyebrow": "How we work",
     "title": "Think of us as a recruitment agency for AI assistants",
-    "body": "An AI is like a student who has read many books but still has gaps. Before you hire it for your work, it should pass an exam. A recruitment agency does this for its clients: it learns what they need, tests the candidates and recommends the best ones. It also tells training schools which skills are missing. BuddhistAI does this for Buddhist communities. The testing works today. The work on gaps is starting.",
     "clients": {
       "label": "Clients",
       "title": "The people we serve",
@@ -64,54 +54,11 @@
     }
   },
   "mission1": {
-    "eyebrow": "Mission 1",
-    "title": "Find the right AI for your Buddhist task",
-    "body": "People ask the same questions again and again: which AI is best to write Tibetan, to translate, to read scanned pages? Teachers often announce a difficult text a few days before a teaching, and a translation team must prepare many pages. Some translators do not yet trust AI with a prayer text. We answer these questions once, in public, with tests on real Buddhist material.",
-    "tableLabel": "Tests and their status",
-    "col": {
-      "evaluation": "Test",
-      "material": "Test material",
-      "judge": "Who graded",
-      "status": "Status"
-    },
-    "rows": {
-      "speech": {
-        "evaluation": "Tibetan teachings, speech to text",
-        "material": "1,665 recordings of Tibetan teachers. Hard on purpose: strong accents, older speakers.",
-        "judge": "A computer program (error rate)",
-        "status": "Ranked, 15 Dec 2026"
-      },
-      "knowledge": {
-        "evaluation": "Buddhist knowledge",
-        "material": "50 questions from Geshe degree examination papers",
-        "judge": "An AI judge. Scholars: planned",
-        "status": "Ranked, 15 Dec 2026"
-      },
-      "ocr": {
-        "evaluation": "Tibetan text recognition (OCR)",
-        "material": "Scanned Tibetan pages",
-        "judge": "A computer program (error rate)",
-        "status": "Ranked (date not recorded)"
-      },
-      "translation": {
-        "evaluation": "Buddhist Translation",
-        "material": "Models, and skills from translation groups",
-        "judge": "To be decided",
-        "status": "In progress"
-      }
-    },
-    "tableNote": "Status checked on 18 Dec 2026. All tests always shows the current results.",
-    "traditions": "We start with Tibetan material. We welcome exam papers, texts and recordings from Theravāda, East Asian and all other traditions.",
-    "tellUs": "Tell us you are interested",
     "readTitle": "How to read a ranking",
-    "readBody": "Each ranking has a date. We add new models as they come out, about once a month. Public votes come from people we do not know, so treat them as a first view, not a final answer. Rankings by named examiners will carry more weight; their public profiles are planned. There is no single best AI for everything: an AI that is good at Thai speech may be weak at Pāli.",
-    "judgedTitle": "Who graded the answers",
-    "judgedBody": "Each test graded by examiners will list every examiner, with a public profile: name, title, institution, tradition, years of study and positions held, and the number of answers each one graded. You can see who stands behind a ranking, and how much evidence it rests on. Public votes are counted separately, without names."
+    "readBody": "Each ranking has a date. We add new models as they come out, about once a month. Public votes come from people we do not know, so treat them as a first view, not a final answer. Rankings by named examiners will carry more weight; their public profiles are planned. There is no single best AI for everything: an AI that is good at Thai speech may be weak at Pāli."
   },
   "mission2": {
-    "eyebrow": "Mission 2",
     "title": "Find the gaps, and help the communities who hold the knowledge fill them",
-    "body": "A gap is something that all or most AI models get wrong. For example, a teacher asked AI about the Lamdre of the Sakya tradition, and got answers about the Lamrim, from another tradition. A good agency tells training schools which skills are missing. We do the same, in five steps:",
     "steps": {
       "build": {
         "title": "Build tests",
@@ -134,20 +81,12 @@
         "body": "See if the answers improved, and share the result."
       }
     },
-    "searchLabel": "Our first choice · like new tools for today's workers",
     "searchTitle": "So AI finds it when it answers",
     "searchBody": "Many AI assistants search the web before they answer. Short articles on one topic, dense with facts and with good sources, help them answer correctly. Wikipedia is often the best place, following its rules, and in several languages. Such articles may also be used to train future models.",
-    "trainLabel": "Slower · like a new course for new workers",
     "trainTitle": "So future models learn it",
-    "trainBody": "Publish texts and teachings openly, with the community's permission, so the next models may learn them. Many Buddhist books are already in the models, and nobody can say what the next ones will use.",
-    "ownTitle": "Each tradition fills its own gaps",
-    "ownBody": "The people who hold the knowledge do the judging and the writing. We build the tools, train and support people, and measure whether it worked. We cannot promise that AI makers will use these sources, or how fast answers will change. That is why step 5 tests again and publishes the result. This work is starting now."
+    "trainBody": "Publish texts and teachings openly, with the community's permission, so the next models may learn them. Many Buddhist books are already in the models, and nobody can say what the next ones will use."
   },
   "roles": {
-    "eyebrow": "Your role",
-    "title": "Who does what, and what changes because of it",
-    "examinersLabel": "For monasteries, shedras, Buddhist universities and scholars",
-    "examinersTitle": "Examiners and gap-fillers",
     "examinersBody": "Your work is like the exam office of a large monastery, which writes the exam papers and grades the answers every year. Here, the students are AI assistants. Your knowledge of the Dharma matters most. You do not need technical skills: we give the technical support.",
     "step1": {
       "title": "1 · Choose a subject",
@@ -161,74 +100,32 @@
       "title": "3 · Review AI answers",
       "body": "See two answers without the AI's name, and choose the better one, a tie, or \"both are poor\"."
     },
-    "canDo": "What you can do",
-    "canDoItems": {
-      "papers": "Share exam papers and model answers, which become tests.",
-      "judge": "Grade AI answers in a test assigned to you.",
-      "write": "Write short, sourced articles on what AI gets wrong.",
-      "retest": "Test again to see if the answers improved."
-    },
     "rules": "How we work",
     "rulesItems": {
       "own": "Each tradition is graded by its own texts and teachers, never by another tradition's standard.",
       "noJudge": "We do not decide which tradition is correct.",
       "private": "Reference answers are not published, with one exception: after an AI grading run that used them, the people who may read the test can read them.",
-      "permission": "We ask your permission before we use a paper, and you can withdraw it.",
+      "permission": "We ask your permission before we use an exam paper, and you can withdraw it.",
       "named": "Examiners are named. Your public profile will show your name, title, institution, tradition, years of study and positions held, and it will be listed on each test you grade (planned). This is what gives weight to the rankings. We choose examiners based on these profiles.",
       "anonymous": "If you prefer not to be named, you can still help: grading in open tests is anonymous.",
       "credit": "We name your institution only when it agrees."
     },
-    "impact": "Your impact",
-    "impactBody": "You find where AI misrepresents your tradition, you find better tools for your own work, and your scholars use their knowledge for the benefit of many people.",
-    "partnersNote": "Institutions that provide exam papers or choose examiners are listed on the Partners page.",
     "today": "Today: the person who makes a test can invite named graders. Public examiner profiles and a sign-up form are planned.",
     "become": "Become an examiner",
     "howEvaluation": "How a test works",
-    "contactNote": "Until the sign-up form is ready, \"Become an examiner\" opens our community discussions on GitHub. Write a short message there, and we will help you choose a first subject.",
-    "whatYouDo": "What you do:",
-    "yourImpact": "Your impact:",
-    "communities": {
-      "title": "Communities, translators, teachers, researchers",
-      "do": "find the best AI for your task, or create a test on your own texts, recordings or questions.",
-      "impact": "your time and money go to an AI that works for your language and tradition.",
-      "link": "Best AI for your work"
-    },
-    "voters": {
-      "title": "Anyone who knows a Buddhist language or subject",
-      "do": "grade answers in open tests.",
-      "impact": "a first view of which answers are better, before scholars review them.",
-      "link": "Grade answers"
-    },
-    "builders": {
-      "title": "AI builders and translation groups",
-      "do": "start a test that compares your model or skill with other models, and share methods that work.",
-      "impact": "a fair, dated score on the same test as everyone else.",
-      "link": "Your tests"
-    },
-    "supporters": {
-      "title": "Supporters",
-      "do": "help pay for running tests. Each run costs money, because the models have to be run.",
-      "impact": "free, independent results for every Buddhist community.",
-      "link": "Support this work"
-    }
+    "contactNote": "Until the sign-up form is ready, \"Become an examiner\" opens our community discussions on GitHub. Write a short message there, and we will help you choose a first subject."
   },
   "who": {
-    "eyebrow": "Who runs BuddhistAI",
-    "title": "An open project that belongs to everyone who takes part",
-    "body": "BuddhistAI is an open, shared resource for the Buddhist community. The code is free to use (MIT license). Test data keeps the license that its authors choose. Monastics, scholars, translators and technology specialists work on it together, and we plan the work in public on GitHub. Any organization can join.",
+    "title": "Who runs BuddhistAI",
     "contributors": "Contributors",
     "contributorsNote": "See everyone who contributes on GitHub.",
     "supporters": "Supporters",
-    "supportersNote": "As listed on the Support and Partners pages.",
     "daily": "Day-to-day work",
     "dailyBody": "WeBuddhist is the executing partner: it does the day-to-day work with the contributors.",
-    "dailyNote": "See the Partners page.",
     "contact": "Contact:",
-    "github": "GitHub",
     "discussions": "Community discussions"
   },
   "faq": {
-    "eyebrow": "Questions",
     "title": "Frequently asked questions",
     "items": {
       "care": {
@@ -258,17 +155,6 @@
     }
   },
   "status": {
-    "eyebrow": "Ready today, and planned",
-    "ready": "Ready today",
-    "readyItems": {
-      "ranked": "Ranked tests: speech to text, Buddhist knowledge, text recognition",
-      "dated": "A dated leaderboard for each test",
-      "studio": "Tests on your own material, and a comparison of your own Claude",
-      "judging": "Grading by everyone, by AI judges, and by invited named graders",
-      "value": "Most efficient: shown when the costs of a test are confirmed.",
-      "resources": "Resources: Buddhist AI projects, tools, data, test sets and exam papers",
-      "languages": "Interface in English, Tibetan and Chinese"
-    },
     "planned": "Planned",
     "plannedItems": {
       "scholars": "Scholars judging the Buddhist knowledge test",

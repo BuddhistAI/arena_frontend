@@ -171,8 +171,8 @@ export default function TestSets() {
           <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={TEST_SETS_DATA_URL}>{t("testSets.sourceLink")}</SmartLink></span>
         </p>
       </div>
-      <NextStep title={t("site.steps.next", { name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
-        <SmartLink to="/evaluations" className={s.primary}>{t("site.menu.evaluations")}</SmartLink>
+      <NextStep title={t("site.steps.next", { name: t("site.menu.evaluations") })}>
+        <SmartLink to="/evaluations/new" className={s.primary}>{t("papers.tests.start")}</SmartLink>
       </NextStep>
     </div>
   );

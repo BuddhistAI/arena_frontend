@@ -612,7 +612,7 @@ for (const [path, heading] of [
   ["/evaluate?method=script", "Send your AI's answers"],
   ["/evaluations/help", "Get help with a test"],
   ["/tests", "Exam papers for AI"],
-  ["/tests/new", "Create a paper"],
+  ["/tests/new", "Create an exam paper"],
   ["/tests/paper/shared-paper", "Shared synthetic questions"],
   ["/evaluations/new", "Start a test"],
   ["/what-works", "What works"],
@@ -699,12 +699,13 @@ test("same-model configurations retain distinct names, versions and usage", asyn
 
 test("a visitor walks the three steps, from an exam paper to the results", async ({ page }) => {
   await page.goto("/");
-  const how = page.getByRole("region", { name: "How it works: three steps" });
+  const how = page.getByRole("region", { name: "How it works" });
   await expect(how.getByRole("listitem")).toHaveCount(3);
   await how.getByRole("link", { name: "Choose or create an exam paper" }).click();
   await expect(page).toHaveURL(/\/tests$/);
   await expect(page.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeVisible();
-  await page.getByRole("region", { name: "Next: Test AIs" }).getByRole("link", { name: "Test AIs" }).click();
+  await expect(page.getByRole("region", { name: "Next: Test AIs" }).getByRole("link", { name: "Start a test" })).toHaveAttribute("href", "/evaluations/new");
+  await page.goto("/evaluations");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: /^Start a test/ })).toHaveAttribute("href", "/evaluations/new");
@@ -717,9 +718,9 @@ test("a visitor walks the three steps, from an exam paper to the results", async
   await expect(how.getByRole("heading", { level: 2 })).toBeInViewport();
   await page.goBack();
   // The way back to step 1, for people whose work has no test yet.
-  await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create a paper" }).click();
+  await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create an exam paper" }).click();
   await expect(page).toHaveURL(/\/tests\/new$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Create a paper" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 1, name: "Create an exam paper" })).toBeInViewport();
 });
 
 test("a test opened from a result shows that test first, with its way to grade", async ({ page }) => {
@@ -860,7 +861,7 @@ test("a project team gets a proposed plan and can create its paper", async ({ pa
   await page.getByRole("radio", { name: "I have qualified people" }).check();
   await page.getByRole("button", { name: "See the proposed plan" }).click();
   await expect(page.getByRole("heading", { name: "Grading: Human grading by your graders" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Create the paper/ })).toHaveAttribute("href", /^\/tests\/new\?kind=translations/);
+  await expect(page.getByRole("link", { name: /^Create the exam paper/ })).toHaveAttribute("href", /^\/tests\/new\?kind=translations/);
   expect(await fitsTheScreen(page)).toBe(true);
 });
 

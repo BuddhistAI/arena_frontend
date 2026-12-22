@@ -41,7 +41,6 @@ import {
   rememberLanguageChange,
   clearRememberedLanguages,
   taskChoices,
-  PRIMARY_TASKS,
   taskLabel,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
@@ -178,14 +177,15 @@ function EvaluationCard({
           {evaluation.description}
         </p>
       )}
-      <EvaluationResultStatus
+      {/* Without a record there is nothing to say about the results. */}
+      {(summary?.method === method || !evaluation.can_view_results) && <EvaluationResultStatus
         task={evaluation.task}
-        summary={summary ?? evaluation.result_summary}
+        summary={summary}
         method={method}
         canViewResults={evaluation.can_view_results}
         className="mt-3"
         inlineEvidence
-      />
+      />}
       {!summary?.case_count && (
         <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
           {evaluation.dataset_case_count || evaluation.question_count
@@ -324,7 +324,7 @@ export default function EvaluateAI() {
     <PlatformPage>
       <PageHeading
         title={t(method === "script" ? "site.testAIs.script.button" : "platform.shared.evaluateAIs")}
-        description={t(method === "script" ? "site.testAIs.submitText" : "platform.evaluate.subtitle")}
+        description={method === "script" ? t("site.testAIs.submitText") : undefined}
         action={
           <Link
             className={s.secondaryButton}
@@ -346,15 +346,6 @@ export default function EvaluateAI() {
           <ContinueVoting />
         </>
       )}
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("platform.tasks.label")}>
-        {(method === "script" ? [...PRIMARY_TASKS, "ocr", "transcription"] : PRIMARY_TASKS).map(id => (
-          <button key={id} type="button" aria-pressed={task === id}
-            className={task === id ? s.primaryButton : s.secondaryButton}
-            onClick={() => updateParam("task", task === id ? "" : id)}>
-            {taskLabel(id)}
-          </button>
-        ))}
-      </div>
       <div className="mb-5 space-y-3">
         {/* One row: search, the task, more filters. A dropdown, not a row of
             buttons, so many tasks never push the evaluations down. */}

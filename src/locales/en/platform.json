@@ -281,7 +281,6 @@
     "suggestCase_question": "Suggest a question",
     "suggestCase_example": "Suggest an example",
     "suggestCase_passage": "Suggest a passage",
-    "subtitle": "Pick a test and compare AI answers.",
     "continueVoting": "Continue grading",
     "vote": "Grade",
     "voteIn": "Grade in {{name}}",

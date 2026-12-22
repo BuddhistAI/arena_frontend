@@ -306,8 +306,8 @@ export default function EvaluationHelp() {
               <Choice name="material_kind" legend={t("site.help.material")} value={answers.material_kind}
                 onChange={(value) => set("material_kind", value)}
                 options={(["own", "benchmark", "none"] as const).map((id) => ({ id, label: t(`site.help.materialKind.${id}`) }))} />
-              <Field label={t("site.help.describe")} htmlFor="help-material" hint={t("site.help.describeHint")}>
-                <textarea id="help-material" maxLength={3000} rows={3} className={formStyles.input}
+              <Field label={t("site.help.describe")} htmlFor="help-material">
+                <textarea id="help-material" maxLength={3000} rows={3} placeholder={t("site.help.describeHint")} className={formStyles.input}
                   value={answers.material ?? ""} onChange={(event) => set("material", event.target.value)} />
               </Field>
               <Choice name="has_answers" legend={t("site.help.answers")} value={answers.has_answers}

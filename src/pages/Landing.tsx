@@ -13,6 +13,7 @@ import { useRankedTasks, useSupportSummary } from "../hooks/useCommunity";
 import { PRESETS, presetLink, type PresetId } from "../components/platform/presets";
 import { MENU_ICONS, STEPS, type StepNumber } from "../components/navigation";
 import { StepNumberMark } from "../components/Steps";
+import { InfoTip } from "../components/ui/InfoTip";
 import { ui } from "../components/ui/styles";
 import { NowCards } from "../components/home/NowCards";
 import { ResultOfTheDay } from "../components/home/ResultOfTheDay";
@@ -40,16 +41,15 @@ function IconTile({ icon: Icon, tone = "blue" }: { icon: LucideIcon; tone?: "blu
   );
 }
 
-/** A card that is one large link: icon, name, one line. */
-function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIcon; title: string; text: string; tone?: "blue" | "gold" }) {
+/** A card that is one large link: an icon and a name that says it all. */
+function LinkTile({ to, icon, title, tone }: { to: string; icon: LucideIcon; title: string; tone?: "blue" | "gold" }) {
   return (
-    <li className={`${ui.card} relative flex items-start gap-4 p-4 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
+    <li className={`${ui.card} relative flex items-center gap-4 p-4 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
       <IconTile icon={icon} tone={tone} />
       <div className="min-w-0">
           <h3 className="font-semibold leading-6">
             <Link to={to} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
           </h3>
-          <p className={`${muted} [&:lang(bo)]:mt-1`}>{text}</p>
         </div>
       </li>
     );
@@ -77,8 +77,7 @@ function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIco
   /** The whole site in three steps, each with its page. */
   function ThreeSteps() {
     const { t } = useTranslation();
-    const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
-    return (
+      return (
       <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-6 grid items-center gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
         {/* The whole logo, big: a caliper measures the wheel of the Dharma, with AI at its center. */}
         <img src="/logo-large.svg" alt="BuddhistAI" width="1008" height="862" loading="lazy" className="mx-auto h-auto w-full max-w-72 sm:max-w-96 lg:max-w-none dark:invert" />
@@ -93,8 +92,10 @@ function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIco
                   <Icon size={32} strokeWidth={1.5} aria-hidden="true" className={number === 3 ? "text-primary-700 dark:text-primary-300" : "text-saffron-700 dark:text-saffron-300"} />
                   <StepNumberMark number={number} />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold">{t(label)}</h3>
-                <p className="mb-2 mt-1 text-sm leading-6 text-neutral-700 md:pr-3 dark:text-neutral-300">{t(HOW[number].text)}</p>
+                <div className="mt-4 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold">{t(label)}</h3>
+                  <InfoTip about={t(label)}>{t(HOW[number].text)}</InfoTip>
+                </div>
                 <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
                   {t(HOW[number].link)}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -109,9 +110,6 @@ function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIco
             );
           })}
         </ol>
-        {results.isSuccess && results.data.total > 0 && (
-          <p className="mt-3 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
-        )}
       </div>
     </section>
   );
@@ -165,21 +163,19 @@ function SupportSection() {
   const give = (fund?: string) => (gifts ? `/support${fund ? `?fund=${fund}` : ""}#give` : "/support?contribute=1");
   const donors = support.data?.supporters?.map((supporter) => supporter.name) ?? [];
   const cards = [
-    { to: give("testing"), icon: Cpu, title: "site.home.support.testing", text: "site.home.support.testingText" },
-    { to: give("graders"), icon: Users, title: "site.home.support.graders", text: "site.home.support.gradersText" },
-    { to: "/partners", icon: Handshake, title: "site.home.support.partner", text: "site.home.support.partnerText" },
+    { to: give("testing"), icon: Cpu, title: "site.home.support.testing" },
+    { to: give("graders"), icon: Users, title: "site.home.support.graders" },
+    { to: "/partners", icon: Handshake, title: "site.home.support.partner" },
   ];
   return (
     <section id="support" aria-labelledby="support-title" className="scroll-mt-6 rounded-2xl border border-saffron-200 bg-saffron-50 p-5 sm:p-8 dark:border-saffron-800 dark:bg-saffron-950/60">
       <h2 id="support-title" className={h2}>{t("site.home.support.title")}</h2>
-      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.intro")}</p>
-      <p className="mt-2 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
+      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
       <Link to={give()} className={`${ui.primary} mt-5`}>{t("site.home.support.button")}</Link>
       <ul className="mt-6 grid gap-4 lg:grid-cols-3">
-        {cards.map((card) => <LinkTile key={card.title} to={card.to} icon={card.icon} title={t(card.title)} text={t(card.text)} tone="gold" />)}
+        {cards.map((card) => <LinkTile key={card.title} to={card.to} icon={card.icon} title={t(card.title)} tone="gold" />)}
       </ul>
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link to="/about" className={link}>{t("site.home.support.howItWorks")}</Link>
         <Link to="/support#budget" className={link}>{t("site.home.support.budget")}</Link>
       </div>
       {donors.length > 0 && (
@@ -197,14 +193,14 @@ function SupportSection() {
 }
 
 /** What a person can do or learn here, beyond the three steps. */
-const TAKE_PART: { to: string; icon: LucideIcon; label: string; text: string }[] = [
-  { to: "/evaluate", icon: Scale, label: "site.tabs.grade", text: "site.home.contribute.grade" },
-  { to: "/evaluations/new", icon: CirclePlus, label: "site.common.createEvaluation", text: "site.home.contribute.create" },
-  { to: "/evaluations/help", icon: LifeBuoy, label: "site.tabs.help", text: "site.home.contribute.help" },
-  { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks", text: "site.home.learn.whatWorks" },
-  { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow", text: "site.home.learn.share" },
-  { to: "/about#examiners", icon: Landmark, label: "site.common.scholars", text: "site.home.contribute.scholars" },
-  { to: "/gaps", icon: FilePenLine, label: "gaps.home.tile", text: "gaps.home.tileText" },
+const TAKE_PART: { to: string; icon: LucideIcon; label: string }[] = [
+  { to: "/evaluate", icon: Scale, label: "site.tabs.grade" },
+  { to: "/evaluations/new", icon: CirclePlus, label: "site.common.createEvaluation" },
+  { to: "/evaluations/help", icon: LifeBuoy, label: "site.tabs.help" },
+  { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks" },
+  { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow" },
+  { to: "/about#examiners", icon: Landmark, label: "site.common.scholars" },
+  { to: "/gaps", icon: FilePenLine, label: "gaps.home.tile" },
 ];
 
 function TakePart() {
@@ -213,7 +209,7 @@ function TakePart() {
     <section aria-labelledby="part-title">
       <h2 id="part-title" className={h2}>{t("site.home.takePart")}</h2>
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} text={t(item.text)} />)}
+        {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} />)}
       </ul>
     </section>
   );
@@ -228,10 +224,10 @@ function ImproveTogether() {
   const counts = gaps.data && gaps.data.total >= 3
     ? GROUPS.filter((status) => gaps.data.counts[status] > 0).map((status) => `${gaps.data.counts[status]} ${t(`gaps.status.${status}`)}`).join(" · ")
     : "";
-  const steps: { icon: LucideIcon; title: string; text: string; to?: string; link?: string }[] = [
-    { icon: AlertTriangle, title: "gaps.home.find", text: "gaps.home.findText", to: "/report", link: "site.header.report" },
+  const steps: { icon: LucideIcon; title: string; text?: string; to?: string; link?: string }[] = [
+    { icon: AlertTriangle, title: "gaps.home.find", to: "/report", link: "site.header.report" },
     { icon: FilePenLine, title: "gaps.home.write", text: "gaps.home.writeText", to: "/gaps", link: "gaps.home.writeLink" },
-    { icon: RefreshCw, title: "gaps.home.test", text: "gaps.home.testText" },
+    { icon: RefreshCw, title: "gaps.home.test" },
   ];
   return (
     <section aria-labelledby="improve-title" className="rounded-2xl border border-saffron-300 p-5 sm:p-6 dark:border-saffron-800">
@@ -241,8 +237,10 @@ function ImproveTogether() {
           <li key={title} className="flex gap-3">
             <Icon className="mt-0.5 size-6 shrink-0 text-saffron-700 dark:text-saffron-300" aria-hidden="true" />
             <div className="min-w-0">
-              <h3 className="font-semibold"><span className="sr-only">{index + 1}. </span>{t(title)}</h3>
-              <p className={muted}>{t(text)}</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold"><span className="sr-only">{index + 1}. </span>{t(title)}</h3>
+                {text && <InfoTip about={t(title)}>{t(text)}</InfoTip>}
+              </div>
               {to && label && (
                 <Link to={to} className={`${link} mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm`}>
                   {t(label)}<ArrowRight size={16} aria-hidden="true" />
