@@ -18,7 +18,10 @@ const VERDICT_TOKENS = 150;
 const CHARACTERS_PER_TOKEN = 2;
 const AVERAGE_QUESTION = 300;
 
+/** Chrome has no names for these, and gives back the code. */
+const ENGLISH_NAMES: Record<string, string> = { bo: "Tibetan", dz: "Dzongkha", pi: "Pali" };
 const english = (code: string) => {
+  if (ENGLISH_NAMES[code]) return ENGLISH_NAMES[code];
   try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? platformLanguageName(code); } catch { return platformLanguageName(code); }
 };
 
