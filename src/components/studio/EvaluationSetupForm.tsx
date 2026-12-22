@@ -1038,6 +1038,7 @@ export default function EvaluationSetupForm({
               value={scorer}
               onChange={setScorer}
               disabled={locked || Boolean(evaluation?.benchmark_id)}
+              only={!evaluation && paper ? "gemba_da" : undefined}
             />
             {evaluation && !evaluation.benchmark_id && (
               <p className={formStyles.hint}>
