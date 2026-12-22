@@ -11,6 +11,7 @@ import { useAuth } from "../auth/use-auth-hook";
 import ModelCombobox from "../components/ModelCombobox";
 import { CheckCard, ChoiceCards, type Choice } from "../components/papers/ChoiceCards";
 import ChoosePaper from "../components/papers/ChoosePaper";
+import { skillTestPath } from "../components/papers/kinds";
 import {
   FIRST_AIS, MAX_ANSWERS, OWN_LIMIT_USD, SITE_LIMIT_USD, defaultCriteria, defaultPrompt, testCost,
 } from "../components/papers/testDefaults";
@@ -152,7 +153,7 @@ function TestForm({ paper }: { paper: Paper }) {
             )}
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
               {!adding && chosen.length < 20 && <button type="button" className={s.secondary} onClick={() => setAdding(true)}><Plus size={17} aria-hidden="true" />{t("papers.start.add")}</button>}
-              <Link to="/studio?action=create&source=skill" className={s.quiet}>{t("papers.start.skill")}</Link>
+              {grading.human && <Link to={skillTestPath(paper.id)} className={s.quiet}>{t("papers.start.skill")}</Link>}
             </div>
             {adding && (
               <div className="mt-2">

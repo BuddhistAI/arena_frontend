@@ -40,3 +40,5 @@ export const canTest = ({ grading }: Pick<Paper, "grading">) =>
 
 export const paperPath = (id: string) => `/tests/paper/${encodeURIComponent(id)}`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;
+/** The longer form, which can also give the AIs a skill. */
+export const skillTestPath = (id: string) => `/studio?${new URLSearchParams({ action: "create", source: "skill", paper: id })}`;

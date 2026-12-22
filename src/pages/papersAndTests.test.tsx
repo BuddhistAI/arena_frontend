@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CreatePaper from "./CreatePaper";
 import PaperPage from "./PaperPage";
 import StartTest from "./StartTest";
+import Studio from "./Studio";
 import { contributionsApi } from "../api/contributions";
 import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
@@ -29,6 +30,7 @@ function page(route: string) {
           <Route path="/tests/new" element={<CreatePaper />} />
           <Route path="/tests/paper/:id" element={<PaperPage />} />
           <Route path="/evaluations/new" element={<StartTest />} />
+          <Route path="/studio" element={<Studio />} />
           <Route path="*" element={null} />
         </Routes>
       </MemoryRouter>
@@ -182,6 +184,74 @@ describe("Start a test", () => {
     page("/evaluations/new");
     expect(await screen.findByText("You need a paper first.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+  });
+});
+
+describe("Test a skill", () => {
+  beforeEach(() => {
+    vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+    vi.spyOn(contributionsApi, "harnesses").mockResolvedValue([]);
+  });
+
+  it("keeps the paper chosen on Start a test", async () => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture()]);
+    page("/evaluations/new?paper=test-paper");
+    expect(await screen.findByRole("link", { name: "Test a skill" })).toHaveAttribute("href", "/studio?action=create&source=skill&paper=test-paper");
+  });
+
+  it("asks for a paper first, and only offers those people can grade", async () => {
+    const user = userEvent.setup();
+    const paper = paperFixture({ owned: true });
+    const program = paperFixture({ id: "letters", name: "Letters", kind: "letters", owned: true, grading: { ...paper.grading, human: false, ai: false, program: true, key_for_judge: false } });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper, program]);
+    page("/studio?action=create&source=skill");
+    const choice = await screen.findByLabelText("Exam paper");
+    expect(within(choice).queryByRole("option", { name: "Letters" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Test name")).not.toBeInTheDocument();
+    await user.selectOptions(choice, paper.name);
+    expect(await screen.findByLabelText("Test name")).toHaveValue(paper.name);
+    expect(Object.fromEntries(address().searchParams)).toEqual({ action: "create", source: "skill", paper: paper.id });
+  });
+
+  it("says why a paper that a program grades cannot be used", async () => {
+    const { grading } = paperFixture();
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ grading: { ...grading, human: false, ai: false, program: true } })]);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    expect(await screen.findByRole("alert")).toHaveTextContent("cannot test a skill");
+    expect(screen.queryByLabelText("Test name")).not.toBeInTheDocument();
+  });
+
+  it("takes the questions, the task and the languages from the paper, and invites people only", async () => {
+    const user = userEvent.setup();
+    const paper = paperFixture({ owned: true });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper]);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    // What is tested and the questions come from the paper: only three steps are left.
+    const steps = await screen.findAllByRole("button", { name: /^Step \d of/ });
+    expect(steps.map((step) => step.textContent)).toEqual([
+      expect.stringContaining("Step 1 of 3"), expect.stringContaining("Step 2 of 3"), expect.stringContaining("Step 3 of 3"),
+    ]);
+    expect(steps[0]).toHaveAttribute("aria-current", "step");
+    expect(document.querySelector('[data-step="1"], [data-step="4"], input[type="file"]')).toBeNull();
+    expect(screen.queryByLabelText("Task")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByLabelText("Prompt")).toHaveValue("Answer the question in English. Give only the answer.");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(steps[2]).toHaveAttribute("aria-current", "step");
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Test name")).toBeVisible();
+    expect(screen.getByLabelText("Test name")).toHaveValue(paper.name);
+    // The estimate counts the questions of the paper.
+    const review = within(screen.getByRole("region", { name: "Review" }));
+    expect(review.getAllByText(new RegExp(`^${paper.question_count} questions`)).length).toBeGreaterThan(1);
+    expect(review.getAllByRole("button", { name: /^Change/ })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({
+      paper_id: paper.id, methods: ["human"], task: paper.task, input_language: paper.input_language, output_language: paper.output_language, participant_access: "team",
+    });
   });
 });
 

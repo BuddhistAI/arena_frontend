@@ -11,11 +11,12 @@ import Studio from "./Studio";
 import EvaluationSetupForm from "../components/studio/EvaluationSetupForm";
 import TestCasesPanel from "../components/studio/TestCasesPanel";
 import { contributionsApi } from "../api/contributions";
+import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
 import { challengeApi } from "../api/challenge";
 import type { Scorer } from "../types/challenge";
 import type { EvaluationMember, FundingSummary, ManagedEvaluation, ResourceEntry } from "../types/contributions";
-import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
+import { evaluationFixture, optionsFixture, paperFixture } from "../test/platformFixtures";
 
 const auth = vi.hoisted(() => ({
   isAuthenticated: false, isLoading: false,
@@ -205,15 +206,17 @@ describe("Your tests", () => {
       id: "uploaded-cases", evaluation_id: managed.id, status: "pending", created_at: "2026-01-01T00:00:00Z",
     });
     const user = userEvent.setup();
-    page(<Studio />, "/studio?action=create&task=question_answer&input_language=en&output_language=same&tag=Madhyamaka");
-    await user.type(screen.getByLabelText("Test name"), "Shared Buddhist questions");
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ owned: true })]);
+    page(<Studio />, "/studio?action=create&source=skill&paper=test-paper&tag=Madhyamaka");
+    await user.click(await screen.findByRole("button", { name: "Next" }));
     const picker = await findSearch(user);
     await user.type(picker, "test/alpha{Enter}");
     await user.type(picker, "test/beta{Enter}");
+    await user.clear(screen.getByLabelText("Prompt"));
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
-    await goToStep(user, 5);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.clear(screen.getByLabelText("Test name"));
+    await user.type(screen.getByLabelText("Test name"), "Shared Buddhist questions");
     await user.selectOptions(screen.getByRole("combobox", { name: "Who can grade" }), "team");
     await user.click(screen.getByRole("button", { name: "Save draft" }));
 
@@ -223,7 +226,7 @@ describe("Your tests", () => {
     expect(screen.getByRole("button", { name: /^Questions/ })).toHaveAttribute("aria-current", "page");
 
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
-      name: "Shared Buddhist questions", input_language: "en", output_language: "en", tags: ["Madhyamaka"],
+      paper_id: "test-paper", name: "Shared Buddhist questions", input_language: "en", output_language: "en", tags: ["Madhyamaka"],
       model_ids: ["test/alpha", "test/beta"], methods: ["human"],
       participant_access: "team", result_visibility: "public",
       prompt: "Answer in English and keep Buddhist terms precise.",
@@ -579,7 +582,10 @@ it("cancels creation without saving and lets the user decline discard", async ()
   const user = userEvent.setup();
   const create = vi.spyOn(contributionsApi, "createEvaluation");
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-  page(<Studio />, "/studio?action=create");
+  vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ owned: true })]);
+  page(<Studio />, "/studio?action=create&source=skill&paper=test-paper");
+  await user.click(await screen.findByRole("button", { name: /^Step 3 of 3/ }));
+  await user.clear(screen.getByLabelText("Test name"));
   await user.type(screen.getByLabelText("Test name"), "Not saved");
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.getByLabelText("Test name")).toHaveValue("Not saved");
