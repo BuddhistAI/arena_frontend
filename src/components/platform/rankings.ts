@@ -152,6 +152,8 @@ export interface ChartScale {
   start: string;
   /** How to read the numbers. */
   note: string;
+  /** Which differences say nothing, in words; "" for one AI. */
+  chance: string;
   /** The number to write at a bar. */
   text: (score: number) => string;
   /** The number with its meaning, "81 wins in 100"; "" when it is the test's own score. */
@@ -212,10 +214,11 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     start: drawable && start > 0 ? i18n.t("site.find.chart.start", { start: formatNumber(start, 1) }) : "",
     note: join(
       right || wins ? i18n.t(`site.find.chart.rightHow.${kind}`) : /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : "",
-      drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : "",
-      known.length < 2 ? "" : margin ? i18n.t("site.find.chart.chanceUnder", { margin: formatNumber(Math.ceil(margin), 0) }) : i18n.t("site.find.chart.chance")),
+      drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : ""),
+    // With very few comparisons nearly every difference can be chance: the page says "Early result".
+    chance: known.length < 2 ? "" : margin && margin < 50 ? i18n.t("site.find.chart.chanceUnder", { margin: formatNumber(Math.ceil(margin), 0) }) : i18n.t("site.find.chart.chance"),
     text: (score) => (Number.isFinite(score) ? number(shown(score)) : formatScore(score, metric)),
-    meaning: (score) => ((right || wins) && Number.isFinite(score) ? i18n.t(`site.find.chart.${wins ? "winsOf" : "rightOf"}`, { count: Number(shown(score).toFixed(digits)), value: number(shown(score)) }) : ""),
+    meaning: (score) => ((right || wins) && Number.isFinite(score) && shown(score) >= 0 ? i18n.t(`site.find.chart.${wins ? "winsOf" : "rightOf"}`, { count: Number(shown(score).toFixed(digits)), value: number(shown(score)) }) : ""),
     lead: (first, second) => {
       const gap = apart(first, second);
       if (gap === null) return "";

@@ -205,7 +205,7 @@
     "fullRankingRegion": "完整排名；可横向滚动",
     "fullRankingCaption": "{{name}} 完整排名",
     "scoredExamples": "已评分示例",
-    "votes": "票数",
+    "comparisons": "比较次数",
     "noRankedResults": "尚无排名结果",
     "noRankedResultsSentence": "尚无排名结果。"
   },

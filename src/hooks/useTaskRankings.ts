@@ -8,8 +8,10 @@ export interface TaskRanking {
   tests: Evaluation[];
   /** Null until the results of all the tests are here. */
   board: Board | null;
-  /** The costs are of one test, and confirmed. */
-  costShown: boolean;
+  /** See ``combine``. */
+  recounted: boolean;
+  /** The costs of every test are known to be complete. */
+  costsConfirmed: boolean;
   error: Error | null;
   retry: () => void;
 }
@@ -28,9 +30,10 @@ export function useTaskRankings(groups: Evaluation[][]): TaskRanking[] {
     const retry = () => own.filter((answer) => answer.error).forEach((answer) => void answer.refetch());
     const loaded = own.flatMap(({ data }, index) => (data ? [{ test: group[index], leaderboard: data }] : []));
     // Without one of its tests, an average would be another number.
-    if (loaded.length < group.length) return { tests: group, board: null, costShown: false, error, retry };
-    const { tests, board } = combine(loaded);
-    const { cost_note, candidate_cost_complete } = loaded[0].leaderboard;
-    return { tests, board, costShown: tests.length === 1 && !tests[0].cost_note && !cost_note && candidate_cost_complete !== false, error: null, retry };
+    if (loaded.length < group.length) return { tests: group, board: null, recounted: false, costsConfirmed: false, error, retry };
+    const { tests, board, recounted } = combine(loaded);
+    const costsConfirmed = loaded.every(({ test, leaderboard }) =>
+      !tests.includes(test) || (!test.cost_note && !leaderboard.cost_note && leaderboard.candidate_cost_complete !== false));
+    return { tests, board, recounted, costsConfirmed, error: null, retry };
   });
 }

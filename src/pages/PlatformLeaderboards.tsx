@@ -239,7 +239,7 @@ function ResultsTable({
     ? t("platform.ranking.higherIsBetter")
     : t("platform.ranking.lowerIsBetter");
   const sampleLabel =
-    leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.votes");
+    leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.comparisons");
 
   function heading(key: SortKey, title: string, note?: string, right = false) {
     const active = sort === key;

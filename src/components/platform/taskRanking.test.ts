@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../../i18n";
-import type { Evaluation } from "../../types/platform";
+import type { Evaluation, PlatformLeaderboard } from "../../types/platform";
 import { evaluationFixture } from "../../test/platformFixtures";
 import type { RankingRow } from "./RankingChart";
-import { boardOf, boardScale, combine, testsOfOneRanking } from "./taskRanking";
+import { boardOf, boardScale, combine, gradedWithoutAnswers, testsOfOneRanking } from "./taskRanking";
 
 const test = (id: string, change: Partial<Evaluation> = {}): Evaluation =>
   ({ ...evaluationFixture, id, name: id, tags: [], task: "question_answer", input_language: "en", output_language: "en", ...change });
@@ -27,12 +27,22 @@ describe("the numbers of one test", () => {
 
   it("says how large a difference must be, from the number of comparisons", () => {
     const few = boardScale(boardOf(elo({ a: 1100, b: 1060, c: 700 }), test("t")));
-    expect(few.metric).toBe("Wins in 100 comparisons");
-    expect(few.note).toMatch(/a difference of less than about 20 can be chance\.$/);
+    expect(few.metric).toBe("Wins in 100 comparisons (estimate)");
+    expect(few.chance).toBe("A difference of less than about 20 can be chance");
     expect(few.lead(76, 71)).toBe("5 more wins in 100 than number 2 (this can be chance)");
     expect(few.lead(76, 50)).toBe("26 more wins in 100 than number 2");
     expect(boardOf(elo({ a: 1100, b: 1060 }, null), test("t")).margin).toBeNull();
-    expect(boardScale(boardOf(elo({ a: 1100, b: 1060 }, null), test("t"))).note).toMatch(/A small difference can be chance\.$/);
+    expect(boardScale(boardOf(elo({ a: 1100, b: 1060 }, null), test("t"))).chance).toBe("A small difference can be chance");
+    // With 5 comparisons, "less than about 62" would say nothing on a scale to 100. The lead still says it.
+    const fewest = boardScale(boardOf(elo({ a: 1200, b: 1000 }, 5), test("t")));
+    expect(fewest.chance).toBe("A small difference can be chance");
+    expect(fewest.lead(76, 24)).toMatch(/\(this can be chance\)$/);
+  });
+
+  it("gives no number of right characters to an AI with more than 100 mistakes", () => {
+    const board = boardOf(cer({ a: 0.02, b: 0.5 }), test("t"));
+    expect(boardScale(board).meaning(0.5)).toBe("50.0 right out of 100");
+    expect(boardScale(board).meaning(1.2)).toBe("");
   });
 
   it("counts syllables in Tibetan, where the scorer does", () => {
@@ -51,6 +61,21 @@ describe("which tests make one ranking", () => {
     expect(ids([ai("without", "blind"), ai("with", "reference")])).toEqual(["with"]);
     expect(ids([ai("without", "blind")])).toEqual(["without"]);
     expect(ids([ai("without", "blind", { output_language: "bo" }), ai("with", "reference")])).toHaveLength(1);
+    expect(gradedWithoutAnswers([ai("without", "blind"), ai("with", "reference"), ai("tibetan", "blind", { output_language: "bo" }), test("people")]).map(({ id }) => id)).toEqual(["without"]);
+  });
+
+  it("counts one version of a test, the one that compares the most", () => {
+    const version = (id: string, parent_id: string | null, entry_count: number) =>
+      test(id, { parent_id, result_summary: { ...evaluationFixture.result_summary!, entry_count } });
+    expect(ids([version("v1", null, 5), version("v2", "v1", 9), version("v3", "v2", 7)])).toEqual(["v2"]);
+    expect(ids([version("v2", "v1", 9), version("v1", null, 15), test("other")])).toEqual(["v1", "other"]);
+  });
+
+  it("does not mix tests that state their tradition with others", () => {
+    expect(ids([test("a", { tags: ["Geluk"] }), test("b", { tags: ["Ethics"] }), test("c", { tags: ["Theravāda"] })])).toEqual(["a", "c"]);
+    expect(ids([test("a", { tags: ["Ethics"] }), test("b")])).toEqual(["a", "b"]);
+    // A tag can have a name in another language as its key.
+    expect(ids([test("a", { tags: ["Geluk"] }), test("b", { tags: ["格鲁派"], tag_names: { 格鲁派: { en: "Geluk" } } })])).toEqual(["a", "b"]);
   });
 
   it("takes only tests in the same languages and graded in the same way", () => {
@@ -85,11 +110,12 @@ describe("the average of several tests", () => {
   });
 
   it("never averages Elo ratings: it compares the same AIs again in each test", () => {
-    const { board } = combine([
+    const { board, recounted } = combine([
       { test: test("one"), leaderboard: elo({ a: 1400, b: 1000, x: 100 }) },
       { test: test("two"), leaderboard: elo({ b: 5400, a: 5000 }) },
     ]);
     expect(scores(board)).toEqual({ a: 50, b: 50 });
+    expect(recounted).toBe(true);
     // Two tests say more than one.
     expect(board.margin).toBeCloseTo(1.96 * Math.sqrt(5000 / 100));
   });
@@ -101,6 +127,16 @@ describe("the average of several tests", () => {
       { test: test("theravada", { tags: ["Theravāda"] }), leaderboard: cer({ a: 0.5, b: 0.1 }) },
     ]);
     expect(Object.fromEntries(board.rows.map((row) => [row.name, Math.round(row.score * 100)]))).toEqual({ b: 20, a: 30 });
+  });
+
+  it("leaves out a test that grades answers that already count, or whose AI had other help", () => {
+    const count = (change: Partial<PlatformLeaderboard>) => combine([
+      { test: test("main"), leaderboard: { ...elo({ a: 1100, b: 1000 }), reference_mode: "reference", answer_set_hash: "one" } },
+      { test: test("other"), leaderboard: { ...elo({ a: 1100, b: 1000 }), reference_mode: "reference", answer_set_hash: "two", ...change } },
+    ]).tests.length;
+    expect(count({})).toBe(2);
+    expect(count({ answer_set_hash: "one" })).toBe(1);
+    expect(count({ reference_mode: "blind" })).toBe(1);
   });
 
   it("leaves out a test that would cost the ranking more than half of its AIs", () => {

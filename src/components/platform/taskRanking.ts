@@ -16,7 +16,7 @@ export interface Board {
   margin: number | null;
 }
 
-type Scored = Pick<PlatformLeaderboard, "metric_label" | "higher_is_better"> & { rows: RankingRow[] };
+type Scored = Pick<PlatformLeaderboard, "metric_label" | "higher_is_better" | "reference_mode" | "answer_set_hash"> & { rows: RankingRow[] };
 type Tested = Pick<Evaluation, "task" | "input_language" | "output_language">;
 
 const isElo = (metric: string) => /elo/i.test(metric);
@@ -26,8 +26,8 @@ const metricOf = (metric: string, test: Tested) =>
   errorUnit(metric) === "words" && /^bo\b/.test(resultLanguage(test)) ? "Syllable Error Rate" : metric;
 
 /** An Elo rating as wins in 100 comparisons, on average over the other AIs in
- *  ``ratings``: the expected result the ratings are made from. The rating
- *  itself has no meaning outside its test. */
+ *  ``ratings``: the result that the ratings expect, where a tie is half a win.
+ *  The rating itself has no meaning outside its test. */
 const winsOf = (rating: number, ratings: number[]) =>
   (100 * (ratings.reduce((sum, other) => sum + 1 / (1 + 10 ** ((other - rating) / 400)), 0) - 0.5)) / (ratings.length - 1);
 
@@ -59,19 +59,35 @@ const languagesOf = (test: Evaluation) =>
   [resultLanguage(test), test.task === "translation" ? test.input_language : ""].join();
 const judgedByAI = (test: Evaluation) => test.top_performing?.method === "ai";
 
+/** The tests of a kind of work that were graded by an AI without the correct
+ *  answers, beside one in the same languages whose AI had them. */
+export function gradedWithoutAnswers(tests: Evaluation[]): Evaluation[] {
+  const withAnswers = tests.filter((test) => judgedByAI(test) && test.reference_mode === "reference");
+  return tests.filter((test) => judgedByAI(test) && test.reference_mode !== "reference"
+    && withAnswers.some((other) => languagesOf(other) === languagesOf(test)));
+}
+
 /**
  * The tests of one kind of work that can be one ranking, the main one first:
- * the same languages, graded in the same way. An AI that grades without the correct
- * answers does not count beside one that has them.
+ * the same languages, graded in the same way. Of the versions of a test only
+ * one counts, and not one that was graded without the correct answers.
  */
 export function testsOfOneRanking(tests: Evaluation[]): Evaluation[] {
-  const withAnswers = tests.filter((test) => judgedByAI(test) && test.reference_mode === "reference");
-  const counting = tests.filter((test) => test.can_view_results && test.top_performing
-    && !(judgedByAI(test) && test.reference_mode !== "reference" && withAnswers.some((other) => languagesOf(other) === languagesOf(test))));
+  const without = gradedWithoutAnswers(tests);
+  const firstVersion = (test: Evaluation): string => {
+    const parent = tests.find(({ id }) => id === test.parent_id);
+    return parent ? firstVersion(parent) : test.parent_id ?? test.id;
+  };
+  const versions = new Map<string, Evaluation[]>();
+  for (const test of tests.filter((test) => !without.includes(test)))
+    versions.set(firstVersion(test), [...(versions.get(firstVersion(test)) ?? []), test]);
+  const counting = [...versions.values()].flatMap((same) => mainTest(same) ?? []);
   const main = mainTest(counting);
-  // A test that does not state its language may be in another one.
+  // A test that does not state its language may be in another one; without
+  // its tradition, nobody knows how much it should count.
   return !main ? [] : [main, ...(resultLanguage(main) ? counting : [])
-    .filter((test) => test !== main && gradingOf(test) === gradingOf(main) && languagesOf(test) === languagesOf(main))];
+    .filter((test) => test !== main && gradingOf(test) === gradingOf(main) && languagesOf(test) === languagesOf(main)
+      && !traditionOf(test) === !traditionOf(main))];
 }
 
 const TIBETAN = "Tibetan Buddhism";
@@ -80,12 +96,13 @@ const EAST_ASIAN = "East Asian Buddhism";
 const TRADITIONS = new Map(Object.entries({
   "Early Buddhism": "Early Buddhism", "Theravada": "Theravada", [EAST_ASIAN]: EAST_ASIAN, [TIBETAN]: TIBETAN,
   Geluk: TIBETAN, Gelug: TIBETAN, Kagyu: TIBETAN, Nyingma: TIBETAN, Sakya: TIBETAN, Jonang: TIBETAN,
+  Dzogchen: TIBETAN, Mahamudra: TIBETAN,
   Chan: EAST_ASIAN, Zen: EAST_ASIAN, "Pure Land": EAST_ASIAN,
 }).map(([tag, tradition]) => [foldName(tag), tradition]));
 
 /** Tests about the same tradition have the same key; "" when it is not stated. */
-const traditionOf = (test: Evaluation) =>
-  [...new Set(test.tags.flatMap((tag) => TRADITIONS.get(foldName(tag)) ?? []))].sort().join();
+const traditionOf = ({ tags, tag_names }: Evaluation) =>
+  [...new Set(tags.flatMap((tag) => TRADITIONS.get(foldName(tag)) ?? TRADITIONS.get(foldName(tag_names?.[tag]?.en ?? "")) ?? []))].sort().join();
 
 export interface TestResult {
   test: Evaluation;
@@ -99,9 +116,15 @@ const nameOf = (row: RankingRow) => foldName(`${row.name}|${row.skill_name ?? ""
  * One ranking from the results of several tests, the main one first: the
  * average, where each tradition counts the same, of the AIs that took all of
  * them. A test that shares too few AIs with the main one stays out: with it,
- * the ranking would lose more than half of its AIs.
+ * the ranking would lose more than half of its AIs. So does one that grades
+ * answers that already count, or whose AI judge had other help.
  */
-export function combine(results: TestResult[]): { tests: Evaluation[]; board: Board } {
+export function combine(results: TestResult[]): {
+  tests: Evaluation[];
+  board: Board;
+  /** The numbers in a test are not those that were averaged: there, the AIs were compared with others too. */
+  recounted: boolean;
+} {
   const [main, ...others] = results;
   const rowsOf = new Map(results.map((result) => [result, new Map([...result.leaderboard.rows].reverse().map((row) => [nameOf(row), row]))]));
   let shared = [...rowsOf.get(main)!.keys()].reverse();
@@ -111,11 +134,13 @@ export function combine(results: TestResult[]): { tests: Evaluation[]; board: Bo
   const mostShared = new Map(others.map((result) => [result, both(result).length]));
   for (const result of others.sort((a, b) => mostShared.get(b)! - mostShared.get(a)!)) {
     const left = both(result);
-    if (left.length < least) continue;
+    const { reference_mode, answer_set_hash } = result.leaderboard;
+    const sameAnswers = answer_set_hash && counted.some(({ leaderboard }) => leaderboard.answer_set_hash === answer_set_hash);
+    if (left.length < least || sameAnswers || reference_mode !== main.leaderboard.reference_mode) continue;
     shared = left;
     counted.push(result);
   }
-  if (counted.length === 1) return { tests: [main.test], board: boardOf(main.leaderboard, main.test) };
+  if (counted.length === 1) return { tests: [main.test], board: boardOf(main.leaderboard, main.test), recounted: false };
 
   const boards = counted.map(({ leaderboard, test }, index) =>
     boardOf({ ...leaderboard, rows: shared.map((name) => rowsOf.get(counted[index])!.get(name)!) }, test));
@@ -133,6 +158,7 @@ export function combine(results: TestResult[]): { tests: Evaluation[]; board: Bo
   })).sort((a, b) => (higherIsBetter ? b.score - a.score : a.score - b.score)).map((row, index) => ({ ...row, rank: index + 1 }));
   return {
     tests: counted.map(({ test }) => test),
+    recounted: metric === WINS && counted.some(({ leaderboard }) => leaderboard.rows.length > rows.length),
     board: {
       metric, higherIsBetter, rows,
       margin: marginOf(boards.reduce((total, board, index) => total + ((board.margin ?? NaN) / 1.96 * weights[index]) ** 2, 0)),

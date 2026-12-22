@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { modelMaker } from "../../data/modelMakers";
+import { makerInName, modelMaker } from "../../data/modelMakers";
 import type { EvaluationMethod } from "../../types/platform";
 
 /**
@@ -17,6 +17,12 @@ export function ModelLogo({ name, modelId, method, className = "" }: { name: str
   return <span aria-hidden="true" className={`inline-flex size-5 shrink-0 select-none items-center justify-center rounded bg-neutral-200 text-[11px] font-semibold leading-none text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200 ${className}`}>
     {letter}
   </span>;
+}
+
+/** The name of a model right beside its logo: the logo shows the maker, so only a screen reader needs its name. */
+export function ShortName({ name, modelId, method }: { name: string; modelId: string; method: EvaluationMethod }) {
+  const maker = makerInName(name, modelId, method);
+  return <>{maker && <span className="sr-only">{maker}</span>}{name.slice(maker.length)}</>;
 }
 
 /** A model's logo, with its name and the lines about it beside the logo. */

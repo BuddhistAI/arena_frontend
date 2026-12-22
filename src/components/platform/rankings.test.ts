@@ -85,7 +85,7 @@ describe("the bars of a ranking", () => {
     const scale = chartScale([0.229, 0.31, 0.61], "Character Error Rate (CER)", false);
     expect(scale.metric).toBe("Characters right, out of 100");
     expect(scale.higherIsBetter).toBe(true);
-    expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters. A small difference can be chance.");
+    expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters.");
     expect(scale.start).toBe("");
     expect(scale.text(0.229)).toBe("77.1");
     expect(scale.lead(0.229, 0.31)).toBe("8.1 more characters right in 100 than number 2");
@@ -117,7 +117,7 @@ describe("the bars of a ranking", () => {
     const scale = chartScale([0.6, 1.2], "Character Error Rate (CER)", false);
     expect(scale.metric).toBe("Mistakes per 100 characters");
     expect(scale.higherIsBetter).toBe(false);
-    expect(scale.note).toBe("Fewer is better, so a shorter bar is better. A small difference can be chance.");
+    expect(scale.note).toBe("Fewer is better, so a shorter bar is better.");
     expect(scale.text(0.6)).toBe("60.0");
     expect(scale.lead(0.6, 1.2)).toBe("60.0 ahead of number 2");
     expect(scale.length(0.6)).toBeCloseTo(50);
@@ -126,7 +126,7 @@ describe("the bars of a ranking", () => {
 
   it("draws wins on a scale from 0 to 100, in whole numbers", () => {
     const scale = chartScale([80.5, 75.1, 22.6], WINS, true);
-    expect(scale.metric).toBe("Wins in 100 comparisons");
+    expect(scale.metric).toBe("Wins in 100 comparisons (estimate)");
     expect(scale.start).toBe("");
     expect(scale.text(80.5)).toBe("81");
     expect(scale.meaning(80.5)).toBe("81 wins in 100");
@@ -154,7 +154,7 @@ describe("the bars of a ranking", () => {
     expect(chartScale([0.82, 0.4], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.25", "0.5", "0.75"]);
     // A small step keeps all its digits.
     expect(chartScale([0.09, 0.05], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.025", "0.05", "0.075"]);
-    expect(chartScale([12, 40], "Seconds", false).note).toBe("Lower is better, so a shorter bar is better. A small difference can be chance.");
+    expect(chartScale([12, 40], "Seconds", false).note).toBe("Lower is better, so a shorter bar is better.");
   });
 });
 

@@ -22,7 +22,7 @@ import {
 } from "../components/platform/platformUtils";
 import { PRESETS, isPresetTask, presetOf, type Preset } from "../components/platform/presets";
 import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
-import { testsOfOneRanking } from "../components/platform/taskRanking";
+import { gradedWithoutAnswers, testsOfOneRanking } from "../components/platform/taskRanking";
 import { useTaskRankings } from "../hooks/useTaskRankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 
@@ -92,7 +92,12 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
 const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 
 /** Tests side by side as small rankings, after those that lead as large ones. */
-function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Evaluation[][] }) {
+function Rankings({ evaluations, leads, withoutAnswers }: {
+  evaluations: Evaluation[];
+  leads: Evaluation[][];
+  /** Tests that lead nothing, because the AI that graded them had no correct answers. */
+  withoutAnswers: Evaluation[];
+}) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -100,7 +105,10 @@ function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Ev
   useEffect(() => { if (all) grid.current?.children[CARDS_AT_FIRST]?.querySelector("a")?.focus(); }, [all]);
   const large = useTaskRankings(leads.filter(([main]) => evaluations.includes(main)));
   // The tests of an average come first, each with its own results.
-  const counted = large.filter(({ tests }) => tests.length > 1).flatMap(({ tests }) => tests);
+  const averages = large.filter(({ tests }) => tests.length > 1);
+  const counted = averages.flatMap(({ tests }) => tests);
+  const partOf = (evaluation: Evaluation) => averages.some(({ tests, board }) => board && tests.includes(evaluation)) ? "counts"
+    : withoutAnswers.includes(evaluation) ? "noAnswers" : undefined;
   const small = [...counted, ...evaluations.filter((evaluation) => !large.some(({ tests }) => tests.includes(evaluation)))];
   const shown = all ? small : small.slice(0, CARDS_AT_FIRST);
   return (
@@ -113,7 +121,7 @@ function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Ev
       {shown.length > 0 && (
         <div ref={grid} className="sharp-grid sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((evaluation) => (
-            <QueryErrorBoundary key={evaluation.id}><RankingCard evaluation={evaluation} counts={counted.includes(evaluation)} /></QueryErrorBoundary>
+            <QueryErrorBoundary key={evaluation.id}><RankingCard evaluation={evaluation} part={partOf(evaluation)} /></QueryErrorBoundary>
           ))}
         </div>
       )}
@@ -206,14 +214,18 @@ export default function FindAI() {
   // Overview has them for all the main tasks; other tasks are small there.
   const kinds = (preset ? [preset] : PRESETS).flatMap(({ id, tasks: all }) =>
     id === "transcription" ? all.filter((task) => !tasks.length || tasks.includes(task)).map((task) => [task]) : [all]);
-  const leads = (otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task))))
+  const groups = otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task)));
+  const withoutAnswers = groups.flatMap(gradedWithoutAnswers);
+  const leads = groups
     .map((tests) => byLanguage(tests, choice))
     .map((tests) => testsOfOneRanking(tests.matching.length ? tests.matching : tests.closest))
     .filter((tests) => tests.length);
   const allLoaded = list.isSuccess && total <= items.length;
-  // Overview says which of the main tasks have no results: in the language, or in any when it has none at all.
-  const gaps = !tasks.length && !filtersOn && allLoaded
-    ? PRESETS.filter((task) => !(matching.length ? matching : items).some((evaluation) => presetOf([evaluation.task]) === task)) : [];
+  // Overview says which of the main tasks have no results at all, and which have none in the language.
+  const without = (tests: Evaluation[]) => PRESETS.filter((task) => !tests.some((evaluation) => presetOf([evaluation.task]) === task));
+  const gapsAnywhere = !tasks.length && !filtersOn && allLoaded ? without(items) : [];
+  const gapsHere = !tasks.length && !filtersOn && allLoaded && matching.length && choice.language
+    ? without(matching).filter((task) => !gapsAnywhere.includes(task)) : [];
 
   const languages = languageChoices(options.data?.languages, [choice.language, choice.from, material]);
   const moreTasks = (ranked.data?.items ?? [])
@@ -493,27 +505,29 @@ export default function FindAI() {
                   {filtersOn > 0 && <>{" "}<button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button></>}
                 </p>
               )}
-              {gaps.length > 0 && (
-                <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-                  {matching.length && choice.language ? t("site.find.gapsIn", names) : t("site.find.gaps")}
-                  {gaps.map((task) => (
-                    <Link key={task.id} to={{ pathname: "/find", search: String(gapParams(task)) }}
-                      onClick={() => results.current?.focus({ preventScroll: true })}
-                      className={`${INLINE_LINK} relative ml-3 inline-block after:absolute after:-inset-x-1.5 after:-inset-y-2.5`}>{t(task.label)}</Link>
-                  ))}
-                </p>
-              )}
+              {gapsAnywhere.length + gapsHere.length > 0 && <div className="space-y-1.5">
+                {[{ words: "site.find.gaps", gaps: gapsAnywhere }, { words: "site.find.gapsIn", gaps: gapsHere }].map(({ words, gaps }) => gaps.length > 0 && (
+                  <p key={words} className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+                    {t(words, names)}
+                    {gaps.map((task) => (
+                      <Link key={task.id} to={{ pathname: "/find", search: String(gapParams(task)) }}
+                        onClick={() => results.current?.focus({ preventScroll: true })}
+                        className={`${INLINE_LINK} relative ml-3 inline-block after:absolute after:-inset-x-1.5 after:-inset-y-2.5`}>{t(task.label)}</Link>
+                    ))}
+                  </p>
+                ))}
+              </div>}
               {matching.length > 0 && (
                 <section aria-labelledby="find-matching">
                   {/* The language field above shows the same. */}
                   <h2 id="find-matching" className="sr-only">{t(`site.find.results.${pair}`, names)}</h2>
-                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
+                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} withoutAnswers={withoutAnswers} />
                 </section>
               )}
               {others.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={others} leads={leads} />
+                  <Rankings key={tasks.join()} evaluations={others} leads={leads} withoutAnswers={withoutAnswers} />
                 </section>
               )}
               {total > items.length && <Link to={`/evaluations?${taskQuery}`} className={s.secondaryButton}>{t("site.tabs.browse")}</Link>}

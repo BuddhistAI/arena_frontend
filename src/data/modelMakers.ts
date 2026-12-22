@@ -79,7 +79,7 @@ export function modelMaker(name: string, modelId: string, method: EvaluationMeth
   return MAKERS.find((maker) => maker.names?.test(start)) ?? null;
 }
 
-/** A model's name without its maker, "Google: Gemini" as "Gemini", where the
- *  maker's logo stands beside it. */
-export const nameWithoutMaker = (name: string, modelId: string) =>
-  modelId.includes("/") ? name.replace(/^[^:]{1,40}: (?=\S)/, "") : name;
+/** The maker at the start of a model's name, "Google: " in "Google: Gemini",
+ *  when the maker's logo can say it; "" otherwise. */
+export const makerInName = (name: string, modelId: string, method: EvaluationMethod) =>
+  (modelMaker(name, modelId, method) && /^[^:]{1,40}: (?=\S)/.exec(name)?.[0]) || "";

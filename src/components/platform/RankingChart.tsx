@@ -1,9 +1,8 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { nameWithoutMaker } from "../../data/modelMakers";
 import { scriptLang } from "../../lib/script";
 import type { EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
-import { ModelLogo } from "./ModelName";
+import { ModelLogo, ShortName } from "./ModelName";
 import { formatCost } from "./platformUtils";
 import { sameAnswer } from "./rankings";
 import { boardScale, drawnRows, MAX_BARS, type Board } from "./taskRanking";
@@ -63,15 +62,18 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
       : isValue(row, index) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
   const bar = "w-3/5 max-w-28 shrink-0 rounded-t-sm";
   return (
-    <div>
-      <p className="mb-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+    // On a phone, what stands above the bars moves them off the first screen.
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
+      <p className="mb-1.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
         {!scale ? t("platform.state.loading") : <>
           <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
-          {["", t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter"), scale.start,
-            total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].filter((part, index) => !index || part).join(" · ")}
+          {/* Upright bars show by themselves that higher is better; a phone has no room to say it. */}
+          <span className={scale.higherIsBetter ? "max-sm:hidden" : ""}> · {t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}</span>
+          {[scale.start, total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].map((part) => part && ` · ${part}`)}
         </>}
       </p>
-      <div className="relative [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
+      {scale?.chance && <p className="text-xs leading-5 text-neutral-900 max-lg:order-1 max-lg:mt-3 dark:text-neutral-100">{scale.chance}</p>}
+      <div className="relative lg:col-span-full [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
           {scale?.ticks.map((tick) => (
             <span key={tick.length} style={{ bottom: height(tick.length) }}
@@ -97,7 +99,7 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
                 <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 px-1 pb-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:text-neutral-100">
                   <ModelLogo name={row.name} modelId={row.model_id} method={method} />
                   <span className={`min-w-0 max-w-32 [overflow-wrap:anywhere] ${index === 0 ? "font-semibold" : ""}`}>
-                    <span>{nameWithoutMaker(row.name, row.model_id)}</span>
+                    <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
                     <WithSkill row={row} />
                     {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
                   </span>
@@ -122,7 +124,7 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
           ))}
         </ol>
       </div>
-      {scale?.note && <p className="mt-3 max-w-3xl text-xs leading-5 text-neutral-600 dark:text-neutral-400">{scale.note}</p>}
+      {scale?.note && <p className="order-1 mt-1 max-w-3xl text-xs leading-5 text-neutral-600 lg:col-span-full lg:mt-3 dark:text-neutral-400">{scale.note}</p>}
     </div>
   );
 }

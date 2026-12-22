@@ -1,14 +1,15 @@
 import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { modelMaker, nameWithoutMaker } from "./modelMakers";
+import { makerInName, modelMaker } from "./modelMakers";
 
 const logo = (name: string, id: string, method: "human" | "ai" | "script" = "ai") => modelMaker(name, id, method)?.logo ?? null;
 
-it("leaves the maker out of a name beside its logo", () => {
-  expect(nameWithoutMaker("Google: Gemini 4 Neon", "google/gemini-4-neon")).toBe("Gemini 4 Neon");
-  expect(nameWithoutMaker("Claude Sonnet 5.5", "anthropic/claude-sonnet-5.5")).toBe("Claude Sonnet 5.5");
+it("finds the maker in a name only when a logo can stand for it", () => {
+  expect(makerInName("Google: Gemini 4 Neon", "google/gemini-4-neon", "ai")).toBe("Google: ");
+  expect(makerInName("Claude Sonnet 5.5", "anthropic/claude-sonnet-5.5", "ai")).toBe("");
+  expect(makerInName("TheDrummer: Cydonia", "thedrummer/cydonia", "ai")).toBe("");
   // A submitted name is as its team wrote it.
-  expect(nameWithoutMaker("Our team: OCR v2", "2c7bf218-7186-48da-a2fb-18879bed0817")).toBe("Our team: OCR v2");
+  expect(makerInName("Our team: Whisper", "openai/whisper", "script")).toBe("");
 });
 
 describe("the logo of a model", () => {
