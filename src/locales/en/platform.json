@@ -245,7 +245,6 @@
       "syllables_one": "About {{value}} mistake per 100 syllables",
       "syllables_other": "About {{value}} mistakes per 100 syllables"
     },
-    "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "{{count, number}} AI compared",
     "compared_other": "{{count, number}} AIs compared",
     "taskLabel": "Task",

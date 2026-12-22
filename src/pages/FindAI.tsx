@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, ChevronDown, Languages, LayoutGrid, ScanText, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
 import { useRankedTasks } from "../hooks/useCommunity";
 import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -41,8 +41,10 @@ const sameTasks = (a: string[], b: string[]) => a.length === b.length && a.every
 /** The addresses' names for the languages; the short ones are from old links. */
 const LANGUAGE_PARAMS = ["input_language", "output_language", "from", "to"];
 
-const TAB = "flex min-h-12 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white";
-const TAB_ON = "aria-[current=true]:border-primary-600 aria-[current=true]:text-primary-800 dark:aria-[current=true]:border-primary-400 dark:aria-[current=true]:text-primary-200";
+const TAB = "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white";
+const TAB_ON = "aria-[current=true]:bg-primary-100 aria-[current=true]:text-primary-800 dark:aria-[current=true]:bg-primary-950 dark:aria-[current=true]:text-primary-200";
+const OVERVIEW = { id: "overview", tasks: [] as string[], label: "site.find.overview" };
+const TAB_ICONS: Record<string, LucideIcon> = { overview: LayoutGrid, knowledge: BookOpen, translation: Languages, transcription: ScanText };
 
 const INLINE_LINK = "font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300";
 
@@ -87,8 +89,8 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
 /** Where people share how they use AI for a task. */
 const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 
-/** Tests side by side as small rankings, after those that lead as large ones; with ``kinds``, each says its kind of transcription. */
-function Rankings({ evaluations, leads, kinds }: { evaluations: Evaluation[]; leads: Evaluation[]; kinds: boolean }) {
+/** Tests side by side as small rankings, after those that lead as large ones. */
+function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Evaluation[] }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -101,8 +103,6 @@ function Rankings({ evaluations, leads, kinds }: { evaluations: Evaluation[]; le
     <div className="space-y-4">
       {large.map((lead) => (
         <QueryErrorBoundary key={lead.id}>
-          {/* Pages and recordings need different AIs. */}
-          {kinds && <p className="!mb-2 font-semibold">{t(transcriptionKind(lead.task))}</p>}
           <MainRanking evaluation={lead} whatWorks={whatWorksLink(lead.task)} />
         </QueryErrorBoundary>
       ))}
@@ -197,13 +197,15 @@ export default function FindAI() {
   const teamOnly = unranked.some((evaluation) => !evaluation.can_view_results);
 
   const { matching, others } = byLanguage(items, choice);
-  // One large ranking leads a task, and one each kind of transcription, in the
-  // language or else among the other results. Overview shows them all in one size.
-  const leads = (transcription ? tasks.map((task) => items.filter((evaluation) => evaluation.task === task)) : tasks.length ? [items] : [])
+  // One large ranking leads a task, in the language or else among the other
+  // results. Pages and recordings need different AIs, so each has its own.
+  // Overview has them for all the main tasks; other tasks are small there.
+  const kinds = (preset ? [preset] : PRESETS).flatMap(({ id, tasks: all }) =>
+    id === "transcription" ? all.filter((task) => !tasks.length || tasks.includes(task)).map((task) => [task]) : [all]);
+  const leads = (otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task))))
     .map((tests) => byLanguage(tests, choice))
     .map((tests) => mainTest(tests.matching.length ? tests.matching : tests.closest))
     .filter((evaluation) => evaluation !== undefined);
-  const kinds = transcription && tasks.length > 1;
   const allLoaded = list.isSuccess && total <= items.length;
   // Overview says which of the main tasks have no results: in the language, or in any when it has none at all.
   // A test without a recorded language may be in it, so its task is not called a gap.
@@ -380,13 +382,15 @@ export default function FindAI() {
 
       {/* Edge to edge on phones, so a cut-off name shows that the row goes on. */}
       <nav aria-label={t("site.find.need")} className="mb-4 max-sm:-mx-4">
-        <div ref={tabRow} className="relative flex overflow-x-auto border-b border-neutral-300 [scrollbar-width:none] max-sm:px-1 dark:border-neutral-600 [&::-webkit-scrollbar]:hidden">
-          {[{ id: "overview", tasks: [] as string[], label: "site.find.overview" }, ...PRESETS].map((tab) => (
-            <Link key={tab.id} to={{ pathname: "/find", search: String(tabParams(tab.tasks)) }}
+        <div ref={tabRow} className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] max-sm:px-4 [&::-webkit-scrollbar]:hidden">
+          {[OVERVIEW, ...PRESETS].map((tab) => {
+            const Icon = TAB_ICONS[tab.id];
+            return <Link key={tab.id} to={{ pathname: "/find", search: String(tabParams(tab.tasks)) }}
               aria-current={!notHere && (tab.tasks.length ? preset?.id === tab.id : !tasks.length)} className={`${TAB} ${TAB_ON}`}>
+              <Icon size={16} aria-hidden="true" />
               {t(tab.label)}
-            </Link>
-          ))}
+            </Link>;
+          })}
           <select aria-label={t("site.find.moreTasks")} aria-current={notHere || Boolean(otherTask)}
             className={`${TAB} ${TAB_ON} max-w-56 cursor-pointer bg-transparent pr-2 dark:[&>option]:bg-neutral-900`}
             value={notHere ? "__not_here" : otherTask}
@@ -482,14 +486,13 @@ export default function FindAI() {
               {matching.length > 0 ? (
                 <section aria-labelledby="find-matching">
                   <h2 id="find-matching" className="mb-3 text-lg font-semibold">{t(`site.find.results.${pair}`, names)}</h2>
-                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} kinds={kinds} />
+                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
                 </section>
               ) : (
-                <p className="border-l-4 border-saffron-500 bg-saffron-50 px-3 py-2 text-sm leading-6 dark:bg-saffron-950/30">
+                <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
                   {/* Without a filter, or in a longer list, there may be results in the language. */}
-                  {(filtersOn > 0 || allLoaded) && <><strong className="font-semibold">{t(filtersOn ? "site.find.filteredNone" : unstated ? `site.find.noneMarked.${pair === "pair" ? "pair" : "one"}` : `site.find.none.${pair}`,
-                      { ...names, marked: names.language || names.from })}</strong>{" "}</>}
-                  {t("site.find.others")}{" "}
+                  {filtersOn > 0 || allLoaded ? t(filtersOn ? "site.find.filteredNone" : unstated ? `site.find.noneMarked.${pair === "pair" ? "pair" : "one"}` : `site.find.none.${pair}`,
+                      { ...names, marked: names.language || names.from }) : t("site.find.others")}{" "}
                   {filtersOn ? <button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button>
                     : <Link to="/evaluations/help" className={INLINE_LINK}>{t("site.tabs.help")}</Link>}
                 </p>
@@ -498,7 +501,7 @@ export default function FindAI() {
                 <section aria-labelledby="find-others">
                   {/* With nothing above it, the line above says the same. */}
                   <h2 id="find-others" className={matching.length ? "mb-3 text-lg font-semibold" : "sr-only"}>{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={others} leads={leads} kinds={kinds} />
+                  <Rankings key={tasks.join()} evaluations={others} leads={leads} />
                 </section>
               )}
               {gaps.length > 0 && (

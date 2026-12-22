@@ -81,21 +81,45 @@ describe("the order of the tests", () => {
 });
 
 describe("the bars of a ranking", () => {
-  it("draws an error rate from zero, in mistakes per 100", () => {
-    const scale = chartScale([0.1295, 0.259], "Character Error Rate (CER)", false);
+  it("turns an error rate into what is right out of 100, so the best AI has the longest bar", () => {
+    const scale = chartScale([0.229, 0.31, 0.61], "Character Error Rate (CER)", false);
+    expect(scale.metric).toBe("Characters right, out of 100");
+    expect(scale.higherIsBetter).toBe(true);
+    expect(scale.note).toBe("This is 100 minus the mistakes per 100 characters.");
+    expect(scale.text(0.229)).toBe("77.1");
+    expect(scale.gap(0.229, 0.31)).toBe("8.1");
+    expect(scale.gap(0.229, 0.2291)).toBe("");
+    expect(scale.mistakes(0.229)).toBe("About 22.9 mistakes per 100 characters");
+    expect(scale.length(0.229)).toBe(100);
+    expect(scale.length(0.61)).toBeCloseTo((39 / 77.1) * 100);
+    expect(scale.ticks.map((tick) => tick.text)).toEqual(["0", "20", "40", "60"]);
+    // Bars for 97.9 and 88 look the same from zero, so they start higher, and the note says so.
+    const close = chartScale([0.021, 0.12], "CER", false);
+    expect(close.note).toContain("The bars start at 75, not at zero.");
+    expect(close.ticks[0]).toEqual({ text: "75", length: 0 });
+    expect(close.length(0.12)).toBeGreaterThanOrEqual(50);
+    // One AI has nothing to be told apart from.
+    expect(chartScale([0.021], "CER", false).ticks[0].text).toBe("0");
+  });
+
+  it("shows the mistakes when an AI made more than 100", () => {
+    const scale = chartScale([0.6, 1.2], "Character Error Rate (CER)", false);
     expect(scale.metric).toBe("Mistakes per 100 characters");
+    expect(scale.higherIsBetter).toBe(false);
     expect(scale.note).toBe("Fewer is better, so a shorter bar is better.");
-    expect(scale.text(0.1295)).toBe("13.0");
-    expect(scale.length(0.1295)).toBeCloseTo(50);
-    expect(scale.length(0.259)).toBe(100);
+    expect(scale.text(0.6)).toBe("60.0");
+    expect(scale.length(0.6)).toBeCloseTo(50);
+    expect(scale.mistakes(0.6)).toBe("");
   });
 
   it("starts an Elo rating at a round number under the lowest, and says so", () => {
-    const scale = chartScale([1120, 1000], "Elo rating", true);
-    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance. The bars start at 850, not at zero.");
-    expect(scale.length(1120)).toBe(100);
+    const scale = chartScale([1120.4, 1000], "Elo rating", true);
+    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a taller bar. A small difference can be chance. The bars start at 850, not at zero.");
+    expect(scale.text(1120.4)).toBe("1,120");
+    expect(scale.length(1120.4)).toBe(100);
     // The start is so far down that no bar is less than half of the longest.
     expect(scale.length(1000)).toBeGreaterThanOrEqual(50);
+    expect(scale.ticks.map((tick) => tick.text)).toEqual(["850", "900", "1,000", "1,100"]);
     // One AI, or equal ones, still get a bar.
     expect(chartScale([1000], "Elo rating", true).length(1000)).toBe(100);
   });
@@ -103,11 +127,16 @@ describe("the bars of a ranking", () => {
   it("draws no bar where it would mislead", () => {
     const negative = chartScale([-2, 5], "Score", true);
     expect(negative.length(5)).toBeNull();
-    // Without bars, the note speaks of the numbers only.
-    expect(negative.note).toBe("Higher is better");
+    expect(negative.ticks).toEqual([]);
+    expect(negative.note).toBe("");
     expect(chartScale([], "Score", true).length(5)).toBeNull();
-    expect(chartScale([0, 0], "Word Error Rate", false).length(0)).toBeNull();
+    expect(chartScale([1, 1], "Word Error Rate", false).length(1)).toBeNull();
     expect(chartScale([4, Number.NaN], "Score", true).length(Number.NaN)).toBeNull();
+  });
+
+  it("keeps small scales readable", () => {
+    expect(chartScale([0.82, 0.4], "F1", true).ticks.map((tick) => tick.text)).toEqual(["0", "0.5"]);
+    expect(chartScale([12, 40], "Seconds", false).note).toBe("Lower is better, so a shorter bar is better.");
   });
 });
 

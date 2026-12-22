@@ -37,6 +37,7 @@ import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
 import { isGemba } from "../components/platform/rankings";
+import { RankingChart } from "../components/platform/RankingChart";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -863,6 +864,12 @@ export default function PlatformLeaderboards() {
           >
             {leaderboard.data && leaderboard.data.rows.length ? (
               <>
+                {/* The whole ranking, whatever a person searches or sorts in the table. */}
+                <div className={`${s.card} mb-4 p-4 sm:p-6`}>
+                  <RankingChart name={selected.name} rows={leaderboard.data.rows} metric={leaderboard.data.metric_label}
+                    higherIsBetter={leaderboard.data.higher_is_better} method={leaderboard.data.method}
+                    costShown={leaderboard.data.candidate_cost_complete !== false && !leaderboard.data.cost_note} />
+                </div>
                 <div className="mb-4 flex flex-wrap items-center gap-3">
                   <div className="relative min-w-52 flex-1">
                     <Search

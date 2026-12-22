@@ -245,7 +245,6 @@
       "syllables_one": "ཚེག་བར་ 100 ནང་ནོར་འཁྲུལ་ {{value}} ཙམ།",
       "syllables_other": "ཚེག་བར་ 100 ནང་ནོར་འཁྲུལ་ {{value}} ཙམ།"
     },
-    "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "རིག་ནུས་ {{count, number}} བསྡུར་ཡོད།",
     "compared_other": "རིག་ནུས་ {{count, number}} བསྡུར་ཡོད།",
     "taskLabel": "ལས་འགན།",

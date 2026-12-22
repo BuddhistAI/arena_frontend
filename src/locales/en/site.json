@@ -184,12 +184,21 @@
       "syllables": "Mistakes per 100 syllables",
       "fewer": "Fewer is better, so a shorter bar is better.",
       "lower": "Lower is better, so a shorter bar is better.",
-      "higher": "Higher is better, so a longer bar is better.",
       "start": "The bars start at {{start}}, not at zero.",
       "best": "Best {{shown}} of {{total}} AIs",
       "elo": "Elo rating",
-      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance.",
-      "bleuHow": "BLEU compares words with a reference translation."
+      "eloHow": "An AI that wins more comparisons has a higher number and a taller bar. A small difference can be chance.",
+      "bleuHow": "BLEU compares words with a reference translation.",
+      "right": {
+        "characters": "Characters right, out of 100",
+        "words": "Words right, out of 100",
+        "syllables": "Syllables right, out of 100"
+      },
+      "rightHow": {
+        "characters": "This is 100 minus the mistakes per 100 characters.",
+        "words": "This is 100 minus the mistakes per 100 words.",
+        "syllables": "This is 100 minus the mistakes per 100 syllables."
+      }
     },
     "card": {
       "context": "Context",
@@ -207,7 +216,9 @@
       "noValueCost": "Best value: costs not confirmed yet.",
       "noValueScript": "Best value: we have no cost data for this kind of test.",
       "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough comparisons and known costs.",
-      "valueRule": "The cheapest of the AIs close to the top."
+      "valueRule": "The cheapest of the AIs close to the top.",
+      "lead": "{{gap}} ahead of number 2",
+      "leadSame": "Same result as number 2"
     },
     "note": {
       "title": "How to read these results",
@@ -232,7 +243,8 @@
     "noneMarked": {
       "one": "No results are marked as {{marked}} yet.",
       "pair": "No results are marked with both languages yet."
-    }
+    },
+    "aboutTest": "About this test"
   },
   "studio": {
     "subtitle": "Create and manage your tests."

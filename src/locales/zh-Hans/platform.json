@@ -245,7 +245,6 @@
       "syllables_one": "每 100 个音节约 {{value}} 处错误",
       "syllables_other": "每 100 个音节约 {{value}} 处错误"
     },
-    "scoreWithMetric": "{{metric}} {{score}}",
     "compared_one": "已比较 {{count, number}} 个 AI",
     "compared_other": "已比较 {{count, number}} 个 AI",
     "taskLabel": "任务",
