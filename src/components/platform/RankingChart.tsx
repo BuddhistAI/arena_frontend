@@ -71,8 +71,9 @@ export function RankingChart({ name, board, total, method, costShown, value, met
   return (
     // On a phone, what stands above the bars moves them off the first screen.
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
-      {/* Only what a person needs to not read the bars wrongly. */}
-      <p className="mb-1.5 text-xs leading-5 text-neutral-600 lg:col-span-full dark:text-neutral-400">
+      {/* Only what a person needs to not read the bars wrongly. On a phone it
+          stands under them, unless the bars themselves would mislead without it. */}
+      <p className={`text-xs leading-5 text-neutral-600 lg:col-span-full dark:text-neutral-400 ${scale?.start || scale?.higherIsBetter === false ? "mb-1.5" : "max-sm:order-last max-sm:mt-2 sm:mb-1.5"}`}>
         {!board || !scale ? t("platform.state.loading") : <>
           <span className={scale.plain && !metricShown ? "sr-only" : "font-semibold text-neutral-900 dark:text-neutral-100"}>{scale.metric}{t("site.find.about.end")} </span>
           {hasRanges(board) && <span aria-hidden="true" className="mr-1.5 inline-block h-3 w-1.5 border-y border-neutral-500 align-[-1px] dark:border-neutral-400"><span className="mx-auto block h-full w-px bg-neutral-500 dark:bg-neutral-400" /></span>}
