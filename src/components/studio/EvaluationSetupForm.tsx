@@ -845,6 +845,9 @@ export default function EvaluationSetupForm({
         {script && paperScoring && (
           <div className="mt-4 space-y-2 text-sm leading-6">
             <p><b className="font-semibold">{t(`papers.start.${paperScoring}`)}.</b> {t(`papers.start.${paperScoring}Text`)}</p>
+            {paperScoring === "gemba" && (
+              <p className="rounded-lg bg-saffron-50 px-3 py-2 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">{t("papers.start.gembaCost")}</p>
+            )}
           </div>
         )}
       </section>
