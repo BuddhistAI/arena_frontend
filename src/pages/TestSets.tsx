@@ -7,7 +7,11 @@ import { useSearchParams } from "react-router-dom";
 import { Section, SmartLink } from "../components/about/AboutUI";
 import { KNOWLEDGE_BASE_TEST_SETS_URL, card, h3, muted, softCard } from "../components/about/aboutStyles";
 import { formStyles, safeExternalUrl } from "../components/studio/formUtils";
+import type { PaperSummary } from "../api/examPapers";
+import { COLLECTIONS } from "../data/testSets/collections";
 import { useIsAdmin } from "../hooks/useCommunity";
+import { useExamPapers } from "../hooks/useExamPapers";
+import { usePaperName } from "../hooks/usePaperName";
 import { SECTIONS, SECTION_ANCHOR, paperStudioLink, sectionOf, type SectionId } from "../data/testSets/sections";
 import {
   EXAM_PAPERS,
@@ -150,18 +154,61 @@ function TestSetCard({ set, onShowPapers }: { set: TestSet; onShowPapers?: (line
   );
 }
 
-function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
+/** What the team knows about the papers' questions: undefined while loading. */
+type Questions = Map<string, PaperSummary> | undefined;
+
+function TestAi({ name, papers }: { name: string; papers: string[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SmartLink to={paperStudioLink("human", name, papers)} className={formStyles.primary}>{t("testSets.papers.gradePeople")}</SmartLink>
+      <SmartLink to={paperStudioLink("ai", name, papers)} className={formStyles.secondary}>{t("testSets.papers.gradeAi")}</SmartLink>
+    </>
+  );
+}
+
+/** One card for each college or monastery, with all its papers together. */
+function Collections({ questions, onShow }: { questions: Map<string, PaperSummary>; onShow: (institution: string) => void }) {
+  const { t, i18n } = useTranslation();
+  const collections = COLLECTIONS.map((collection) => {
+    const ready = collection.papers.filter((paper) => questions.has(paper.id)).map((paper) => paper.id);
+    return { ...collection, ready, count: ready.reduce((sum, id) => sum + questions.get(id)!.question_count, 0) };
+  }).sort((a, b) => b.count - a.count);
+  return (
+    <div className="flex flex-col gap-4">
+      <h3 className={`${h3} text-xl`}>{t("testSets.collections.title")}</h3>
+      <ul className={grid} aria-label={t("testSets.collections.title")}>
+        {collections.map(({ institution, institution_bo, papers, ready, count }) => {
+          const name = i18n.language === "bo" ? institution_bo || institution : institution;
+          return (
+            <li key={institution} className={`${card} h-full gap-2`}>
+              <h4 className={h3}>{name}</h4>
+              <p className={muted}>
+                {[t("testSets.papers.count", { count: papers.length }),
+                  ready.length ? t("testSets.collections.ready", { count: ready.length }) : t("testSets.collections.none"),
+                  ready.length ? t("testSets.papers.questions", { count }) : null].filter(Boolean).join(" · ")}
+              </p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                {ready.length > 0 && <TestAi name={t("testSets.collections.evalName", { name, count: ready.length })} papers={ready} />}
+                <button type="button" className={formStyles.secondary} onClick={() => onShow(institution)}>{t("testSets.collections.show")}</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function PaperCard({ paper, team, questions }: { paper: ExamPaper; team: boolean; questions: Questions }) {
   const { t, i18n } = useTranslation();
   const label = useLabels();
+  const { evaluationName } = usePaperName();
+  const held = questions?.get(paper.id);
   const tibetanFirst = i18n.language === "bo";
   const institution = tibetanFirst ? paper.institution_bo || paper.institution : paper.institution || paper.institution_bo;
   const years = [paper.year_of_study, paper.exam_year ? t("testSets.papers.examYear", { year: paper.exam_year }) : null, team && paper.format ? label.format(paper.format) : null]
     .filter(Boolean).join(" · ");
-  const name = paper.subject
-    ? t("testSets.papers.evalName", { id: paper.id, subject: paper.subject })
-    : paper.title
-      ? t("testSets.papers.evalName", { id: paper.id, subject: paper.title })
-      : t("testSets.papers.evalNameLineage", { id: paper.id, lineage: label.lineage(paper.lineage) });
   return (
     <li className={`${card} h-full gap-2`}>
       <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
@@ -182,10 +229,18 @@ function PaperCard({ paper, team }: { paper: ExamPaper; team: boolean }) {
       {team && paper.note && (
         <p className="rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">{paper.note}</p>
       )}
-      {team && !paper.note && (
+      {held && (
+        <p className="text-sm font-medium">
+          {t("testSets.papers.questions", { count: held.question_count })}{!held.checked && ` · ${t("testSets.papers.unchecked")}`}
+        </p>
+      )}
+      {/* No buttons until we know whether the paper has questions. */}
+      {team && !paper.note && questions && (
         <div className="mt-auto flex flex-wrap gap-2 pt-2">
-          <SmartLink to={paperStudioLink("human", name)} className={formStyles.primary}>{t("testSets.papers.gradePeople")}</SmartLink>
-          <SmartLink to={paperStudioLink("ai", name)} className={formStyles.secondary}>{t("testSets.papers.gradeAi")}</SmartLink>
+          {held && <TestAi name={evaluationName(paper)} papers={[paper.id]} />}
+          <SmartLink to={`/tests/papers/${paper.id}`} className={held ? formStyles.quiet : formStyles.secondary}>
+            {t(held ? "testSets.papers.editQuestions" : "testSets.papers.addQuestions")}
+          </SmartLink>
         </div>
       )}
     </li>
@@ -204,6 +259,8 @@ function SectionCount({ sets, papers }: { sets: number; papers?: number }) {
 function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers: ExamPaper[]; searching: boolean; team: boolean }) {
   const { t } = useTranslation();
   const label = useLabels();
+  const list = useExamPapers(team);
+  const questions: Questions = team && list.data ? new Map(list.data.map((item) => [item.paper_id, item])) : undefined;
   const [params, setParams] = useSearchParams();
   const lineage = params.get("lineage") || "all";
   const [limit, setLimit] = useState(PAPER_STEP);
@@ -222,6 +279,15 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
     }, { replace: true });
     if (move) document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
+  const showCollection = (institution: string) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("lineage");
+      next.set("q", institution);
+      return next;
+    }, { replace: true });
+    document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  };
   return (
     <Section id={SECTION_ANCHOR.exam} title={t("testSets.sections.exam")}>
       <SectionCount sets={sets.length} papers={papers.length} />
@@ -230,6 +296,13 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
           {sets.map((set) => <TestSetCard key={set.name} set={set} onShowPapers={(id) => select(id, true)} />)}
         </ul>
       )}
+      {team && list.isError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+          <p>{t("testSets.papers.loadError")}</p>
+          <button type="button" className={formStyles.secondary} onClick={() => void list.refetch()}>{t("testSets.questions.retry")}</button>
+        </div>
+      )}
+      {questions && !searching && <Collections questions={questions} onShow={showCollection} />}
       {papers.length > 0 && (
         <div id="papers-we-hold" className="flex scroll-mt-6 flex-col gap-4">
           <h3 className={`${h3} text-xl`}>{t("testSets.papers.held")}</h3>
@@ -251,7 +324,7 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
           </div>
           {team && <p className="rounded-lg bg-primary-50 px-3 py-2 text-sm leading-6 dark:bg-primary-950/40">{t("testSets.papers.team")}</p>}
           <ul className={grid} aria-label={t("testSets.papers.held")}>
-            {shown.map((paper) => <PaperCard key={paper.id} paper={paper} team={team} />)}
+            {shown.map((paper) => <PaperCard key={paper.id} paper={paper} team={team} questions={questions} />)}
           </ul>
           {shown.length < inLineage.length && (
             <div>

@@ -8,6 +8,7 @@ export const docSections = [
   { id: "terminology", titleKey: "docsPage.sections.terminology", files: ["terminology.md"] },
   { id: "scoring", titleKey: "docsPage.sections.scoring", files: ["scoring.md", "scoring-examples.md"] },
   { id: "evaluation-guide", titleKey: "docsPage.sections.evaluationGuide", files: ["evaluation-guide.md"] },
+  { id: "exam-papers-to-benchmark", titleKey: "docsPage.sections.examPapersToBenchmark", files: ["exam-papers-to-benchmark.md"] },
   { id: "platform", titleKey: "docsPage.sections.platform", files: ["platform.md"] },
   { id: "challenges", titleKey: "docsPage.sections.challenges", files: ["challenges.md"] },
   { id: "submitting", titleKey: "docsPage.sections.submitting", files: ["submitting.md"] },

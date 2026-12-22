@@ -3,6 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { contributionsApi, type QuestionPreview } from "../../api/contributions";
 import { useCategories } from "../../hooks/useChallenges";
 import { formStyles as s, errorText, type CaseKind } from "./formUtils";
+import type { UsedPaper } from "../../api/examPapers";
+import { ChosenPapers, PaperPicker } from "./PaperPicker";
 import type { Passage } from "./passages";
 import { parsePastedPairs, parseQuestionFile, type QuestionRow } from "./questionRows";
 import { ReferencePreview, SampleDownloads } from "./ReferencePreview";
@@ -16,6 +18,10 @@ export interface InitialInputs {
   rows?: QuestionRow[];
   // The raw texts of a segmentation evaluation, already in `file`.
   passages?: Passage[];
+  // Exam papers whose questions are used, in `rows` as the server gave them;
+  // the server reads the questions itself when the draft is saved.
+  papers?: UsedPaper[];
+  repeated?: number;
   category?: string;
   references?: File;
   media?: File;
@@ -110,11 +116,13 @@ function ReferenceInputs({ kind, value, change, upload }: {
   </>;
 }
 
-export default function CreationInputs({ kind, script, value, change, reference, titled = true }: {
+export default function CreationInputs({ kind, script, value, change, reference, titled = true, onPapers }: {
   kind: CaseKind; script: boolean; value: InitialInputs;
   change: (value: InitialInputs) => void; reference: boolean;
   /** False where the page already names the inputs above this box. */
   titled?: boolean;
+  /** Set where the person may use the questions of exam papers. */
+  onPapers?: (ids: string[]) => void;
 }) {
   const { t } = useTranslation();
   const [revision, reset] = useState(0);
@@ -138,7 +146,9 @@ export default function CreationInputs({ kind, script, value, change, reference,
     {titled && <h3 className="text-lg font-semibold">{t("studioSetup.cases.title", { context: kind })}</h3>}
     {script ? <ScoringInputs value={value} change={change} /> : reference
       ? <ReferenceInputs kind={kind} value={value} change={change} upload={file => void preview(file)} />
+      : value.papers ? <ChosenPapers value={value} />
       : <>
+      {onPapers && !value.file && !value.text?.trim() && !value.busy && <PaperPicker onChoose={onPapers} />}
       {!value.file && <label className={s.label}>{t("studioSetup.cases.paste", { context: kind })}
         <textarea className={s.input} rows={3} value={value.text || ""} onChange={e => {
           const text = e.target.value;
@@ -164,7 +174,7 @@ export default function CreationInputs({ kind, script, value, change, reference,
       {value.error && <p role="alert">{value.error}</p>}
       {value.file && value.error && <button type="button" className={s.secondary} onClick={() => void preview(value.file)}>{t("studioSetup.creationInputs.retryPreview")}</button>}
     </>}
-    {(value.file || value.text || value.references || value.media || value.category) &&
+    {(value.file || value.text || value.papers || value.references || value.media || value.category) &&
       <button type="button" className={s.quiet} onClick={() => {
         request.current++; change({}); reset(n => n+1);
       }}>{t("studioSetup.creationInputs.clear")}</button>}

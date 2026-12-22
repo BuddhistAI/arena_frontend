@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { contributionsApi } from "../../api/contributions";
 import { useAuth } from "../../auth/use-auth-hook";
+import { useIsAdmin } from "../../hooks/useCommunity";
 import { usePlatformOptions } from "../../hooks/usePlatform";
 import type {
   EvaluationDraft,
@@ -31,12 +32,14 @@ import type {
 import { ContextTagPicker } from "../platform/PlatformUI";
 import DictationField from "./DictationField";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
-import { caseKind, formStyles } from "./formUtils";
+import { caseKind, errorText, formStyles } from "./formUtils";
 import ModelAssistant, { type AssistantChoice } from "./ModelAssistant";
 import ModelPicker from "./ModelPicker";
 import ReferenceModePicker from "./ReferenceModePicker";
 import ReferenceStatus from "./ReferenceStatus";
 import { rowsToJsonl } from "./questionRows";
+import { examPapersApi } from "../../api/examPapers";
+import { sharedSource } from "../../data/testSets/collections";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
@@ -61,7 +64,8 @@ interface SetupProps {
 
 function inputFiles(inputs: InitialInputs) {
   const files = new FormData();
-  if (inputs.file) files.set("inputs_file", inputs.file);
+  if (inputs.papers) files.set("exam_papers", inputs.papers.map((paper) => `${paper.id}:${paper.version}`).join(","));
+  else if (inputs.file) files.set("inputs_file", inputs.file);
   // Questions pasted with their reference answers go as JSONL, one object each.
   else if (inputs.rows) files.set("inputs_file", new Blob([rowsToJsonl(inputs.rows)], { type: "application/jsonl" }), "questions.jsonl");
   else files.set("inputs_file", new Blob([inputs.text ?? ""], { type: "text/plain" }), "questions.txt");
@@ -177,7 +181,7 @@ export default function EvaluationSetupForm({
   const formRef = useRef<HTMLFormElement>(null);
   const hiddenUnless = (n: number) => guided && step !== n;
   const script = methods.includes("script");
-  const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media ||
+  const hasInputs = Boolean(inputs.file || inputs.text?.trim() || inputs.references || inputs.media || inputs.papers ||
     inputs.busy || inputs.error);
   const kind = caseKind(task);
   // Passages and one-line examples are read differently, so inputs added for
@@ -195,12 +199,49 @@ export default function EvaluationSetupForm({
     }
     const nextScript = method === "script";
     if (!hasInputs) return;
-    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task))) {
+    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task)) || (inputs.papers && next !== "question_answer")) {
       setInputs({});
       setLocalError(t("studioSetup.setup.errors.inputsCleared"));
     }
   };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
+  // Exam papers: only administrators may use their questions, and only the
+  // team and its reviewers may read them, whatever the grading method.
+  const isAdmin = useIsAdmin();
+  const papersFit = task === "question_answer" && !script && !(methods.includes("ai") && referenceMode === "reference");
+  const teamOnly = Boolean(inputs.papers || evaluation?.exam_papers?.length);
+  const papersRequest = useRef(0);
+  const choosePapers = async (ids: string[]) => {
+    const current = ++papersRequest.current;
+    setInputs({ busy: true });
+    try {
+      const { cases, papers, repeated } = await examPapersApi.combined(ids);
+      if (current !== papersRequest.current) return;
+      setInputs({
+        papers, repeated, rows: cases.map(({ input }) => ({ input })),
+        preview: { count: cases.length, input_chars: cases.reduce((sum, item) => sum + item.input.length, 0), references: 0, reference_chars: 0 },
+      });
+      setParticipantAccess("team");
+      const shared = Object.fromEntries(Object.entries(sharedSource(ids)).filter(([, value]) => value));
+      // What the person wrote stays.
+      setSourceDetails((details) => ({ ...shared, ...(compactSourceDetails(details) ?? {}) }));
+    } catch (error) {
+      if (current === papersRequest.current) setInputs({ error: errorText(error) });
+    }
+  };
+  const changeInputs = (value: InitialInputs) => {
+    papersRequest.current++;
+    setLocalError(null);
+    setInputs(value);
+  };
+  // "papers" comes from an exam paper or a collection on the Tests page.
+  const presetPapers = evaluation ? null : preset?.get("papers");
+  const presetLoaded = useRef(false);
+  useEffect(() => {
+    if (!presetPapers || !isAdmin || presetLoaded.current) return;
+    presetLoaded.current = true;
+    void choosePapers(presetPapers.split(","));
+  }, [presetPapers, isAdmin]);
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
     evaluation?.configurations ?? evaluation?.model_ids?.map(baseline) ?? [],
@@ -973,7 +1014,14 @@ export default function EvaluationSetupForm({
             <PartHeading n={locked ? undefined : 4}>{t("studioSetup.setup.graders")}</PartHeading>
             <ReferenceModePicker
               value={referenceMode}
-              onChange={setReferenceMode}
+              onChange={(mode) => {
+                // The papers have no correct answers yet.
+                if (mode === "reference" && inputs.papers) {
+                  setInputs({});
+                  setLocalError(t("studioSetup.papers.noAnswers"));
+                }
+                setReferenceMode(mode);
+              }}
               disabled={locked}
             />
             {guided && !script && referenceMode === "reference" && (
@@ -1044,7 +1092,7 @@ export default function EvaluationSetupForm({
               value={inputs} change={next => { setLocalError(null); setInputs(next); }} />
           : <CreationInputs titled={!guided} key={script ? "script" : "voting"} kind={kind} script={script}
               reference={methods.includes("ai") && referenceMode === "reference"}
-              value={inputs} change={next => { setLocalError(null); setInputs(next); }} />)}
+              value={inputs} change={changeInputs} onPapers={isAdmin && papersFit ? ids => void choosePapers(ids) : undefined} />)}
         {!guided && !script && <PlanEstimate draft={draft} preview={evaluation?.question_preview ?? inputs.preview} kind={kind}
           models={modelCatalog.data?.models ?? []} count={evaluation?.question_preview?.count ?? inputs.preview?.count ?? 0} />}
       </section>}
@@ -1068,6 +1116,7 @@ export default function EvaluationSetupForm({
             <select
               id="evaluation-participant-access"
               value={participantAccess}
+              disabled={teamOnly}
               onChange={(event) =>
                 setParticipantAccess(event.target.value as "public" | "team")
               }
@@ -1081,6 +1130,7 @@ export default function EvaluationSetupForm({
         <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
           {t("studioSetup.setup.access.public")}
         </p>
+        {teamOnly && <p className={formStyles.hint}>{t("studioSetup.papers.private")}</p>}
         {participantAccess === "team" && (
           <p className={formStyles.hint}>{t("studioSetup.setup.access.teamHint")}</p>
         )}

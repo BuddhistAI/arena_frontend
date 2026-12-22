@@ -166,6 +166,8 @@ export interface Evaluation {
   can_view_results: boolean;
   question_count: number;
   dataset_case_count?: number | null;
+  /** The exam papers its questions come from; only its managers get this. */
+  exam_papers?: { id: string; version: number }[] | null;
   dataset_version?: number | null;
   battle_count: number;
   created_at: string;

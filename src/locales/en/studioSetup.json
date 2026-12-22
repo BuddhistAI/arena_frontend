@@ -815,5 +815,18 @@
       "changeBelow": "You can change the skill of any AI in your list.",
       "shared": "With AI grading, all AIs follow the same skill. I switched “{{section}}” to “{{button}}”: paste the skill’s link there. To give each AI its own skill, choose human grading in step 2."
     }
+  },
+  "papers": {
+    "use": "Use exam papers",
+    "none": "No exam paper has questions yet. Add them on the Tests page.",
+    "noCollege": "{{lineage}}, college not known",
+    "add": "Use these questions",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "unchecked": "Not checked against the original paper: {{papers}}.",
+    "repeated_one": "{{count}} repeated question is used only once.",
+    "repeated_other": "{{count}} repeated questions are used only once.",
+    "private": "The questions stay with the team and your reviewers. The name, the description, \"Where the questions come from\" and the results are public after you publish.",
+    "noAnswers": "The exam papers were removed: they have no correct answers yet, so they work only with a blind comparison."
   }
 }

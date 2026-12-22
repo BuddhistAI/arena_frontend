@@ -13,6 +13,7 @@ import overview from "../content/docs/overview.md?raw";
 import scoring from "../content/docs/scoring.md?raw";
 import scoringExamples from "../content/docs/scoring-examples.md?raw";
 import evaluationGuide from "../content/docs/evaluation-guide.md?raw";
+import examPapersToBenchmark from "../content/docs/exam-papers-to-benchmark.md?raw";
 import platform from "../content/docs/platform.md?raw";
 import challenges from "../content/docs/challenges.md?raw";
 import submitting from "../content/docs/submitting.md?raw";
@@ -46,6 +47,7 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
     </>
   ),
   "evaluation-guide": <DocsMarkdown text={evaluationGuide} />,
+  "exam-papers-to-benchmark": <DocsMarkdown text={examPapersToBenchmark} />,
   platform: <DocsMarkdown text={platform} />,
   challenges: <DocsMarkdown text={challenges} />,
   submitting: <DocsMarkdown text={submitting} />,

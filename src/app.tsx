@@ -37,6 +37,7 @@ const Support = lazy(() => import("./pages/Support"));
 const About = lazy(() => import("./pages/About"));
 const Partners = lazy(() => import("./pages/Partners"));
 const TestSets = lazy(() => import("./pages/TestSets"));
+const PaperQuestions = lazy(() => import("./pages/PaperQuestions"));
 const WhatWorks = lazy(() => import("./pages/WhatWorks"));
 const ReportMistake = lazy(() => import("./pages/ReportMistake"));
 const EvaluationHelp = lazy(() => import("./pages/EvaluationHelp"));
@@ -146,6 +147,7 @@ const App = () => {
                       <Route path="/studio" element={<Studio />} />
                       <Route path="/report" element={<ReportMistake />} />
                       <Route path="/tests" element={<TestSets />} />
+                      <Route path="/tests/papers/:paperId" element={<PaperQuestions />} />
                       <Route path="/benchmarks" element={<Navigate to={`/tests${location.search}`} replace />} />
                       <Route path="/what-works" element={<WhatWorks />} />
                       <Route path="/resources" element={<Resources />} />

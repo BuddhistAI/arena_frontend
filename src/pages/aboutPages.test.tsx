@@ -1,4 +1,5 @@
 import "../i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -7,16 +8,18 @@ import type { ReactNode } from "react";
 import About from "./About";
 import Partners from "./Partners";
 import TestSets from "./TestSets";
+import { examPapersApi } from "../api/examPapers";
+import { COLLECTIONS } from "../data/testSets/collections";
 import { EXAM_PAPERS, LINEAGES, PARTNERS, TEST_SETS } from "../data/testSets";
 
 // The Tests page shows the team's buttons to administrators only.
 const role = vi.hoisted(() => ({ value: "user" }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true }) }));
 vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: role.value } } }) }));
-afterEach(() => { role.value = "user"; });
+afterEach(() => { role.value = "user"; vi.restoreAllMocks(); });
 
 const page = (children: ReactNode, route = "/") =>
-  render(<MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>);
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[route]}>{children}</MemoryRouter></QueryClientProvider>);
 
 describe("About page", () => {
   it("leads with the mission and links to the two doors", () => {
@@ -85,25 +88,62 @@ describe("Tests page", () => {
     expect(papers()).toHaveLength(12);
   });
 
-  it("gives only the team the Test AI buttons, with assigned reviewers only, and none on a paper with a note", () => {
+  it("shows visitors no questions and no team buttons, and does not ask for them", () => {
+    const list = vi.spyOn(examPapersApi, "list");
     page(<TestSets />, "/tests");
-    expect(screen.queryByRole("link", { name: "Test AI, graded by people" })).not.toBeInTheDocument();
-    cleanup();
+    expect(screen.queryByRole("link", { name: /^(Test AI|Add questions|Edit questions)/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Collections" })).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it("lets the team add questions, and test AI only with papers that have questions", async () => {
     role.value = "admin";
+    const [first] = EXAM_PAPERS;
+    vi.spyOn(examPapersApi, "list").mockResolvedValue([
+      { paper_id: first.id, version: 2, question_count: 12, checked: false, updated_at: "2026-12-22T00:00:00Z" },
+    ]);
     page(<TestSets />, "/tests");
-    const first = EXAM_PAPERS[0];
-    const people = new URL(screen.getAllByRole("link", { name: "Test AI, graded by people" })[0].getAttribute("href")!, "https://example.org");
-    expect(Object.fromEntries(people.searchParams)).toMatchObject({ action: "create", task: "question_answer", method: "human", access: "team", reference_mode: "blind", name: `Exam paper ${first.id}: ${first.subject}` });
-    const ai = new URL(screen.getAllByRole("link", { name: "Test AI, graded by an AI" })[0].getAttribute("href")!, "https://example.org");
-    expect(ai.searchParams.get("access")).toBe("team");
+    const card = within(papers()[0]);
+    expect(await card.findByText("12 questions · Not checked")).toBeInTheDocument();
+    const people = new URL(card.getByRole("link", { name: "Test AI, graded by people" }).getAttribute("href")!, "https://example.org");
+    expect(Object.fromEntries(people.searchParams)).toMatchObject({ action: "create", task: "question_answer", method: "human", access: "team", reference_mode: "blind", papers: first.id, name: `Exam paper ${first.id}: ${first.subject}` });
+    const ai = new URL(card.getByRole("link", { name: "Test AI, graded by an AI" }).getAttribute("href")!, "https://example.org");
     expect(ai.searchParams.get("rubric")).toMatch(/^You are an examiner/);
-    expect(screen.getAllByRole("link", { name: "Test AI, graded by people" })).toHaveLength(EXAM_PAPERS.slice(0, 12).filter((paper) => !paper.note).length);
-    // A paper with a note (for example photos not yet sorted) shows the note to the team, and no buttons.
+    expect(card.getByRole("link", { name: "Edit questions" })).toHaveAttribute("href", `/tests/papers/${first.id}`);
+    // A paper without questions can only get them.
+    const other = EXAM_PAPERS.slice(1, 12).findIndex((paper) => !paper.note) + 1;
+    expect(within(papers()[other]).getByRole("link", { name: "Add questions" })).toBeInTheDocument();
+    expect(within(papers()[other]).queryByRole("link", { name: /^Test AI/ })).not.toBeInTheDocument();
+    // A paper with a note (for example photos not yet sorted) has no buttons.
     cleanup();
     const noted = EXAM_PAPERS.find((paper) => paper.note)!;
     page(<TestSets />, `/tests?q=${noted.id}`);
-    expect(papers()).toHaveLength(1);
     expect(within(papers()[0]).getByText(noted.note!)).toBeInTheDocument();
-    expect(within(papers()[0]).queryByRole("link", { name: /^Test AI/ })).not.toBeInTheDocument();
+    expect(within(papers()[0]).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("starts an evaluation from all papers of a college that have questions, and shows its papers", async () => {
+    role.value = "admin";
+    const user = userEvent.setup();
+    const college = COLLECTIONS.find((group) => group.papers.length > 2)!;
+    const ready = college.papers.slice(0, 2).map((paper) => paper.id);
+    vi.spyOn(examPapersApi, "list").mockResolvedValue(ready.map((paper_id) => ({ paper_id, version: 1, question_count: 12, checked: true, updated_at: "2026-12-22T00:00:00Z" })));
+    page(<TestSets />, "/tests");
+    // The college with the most questions comes first.
+    const [card] = within(await screen.findByRole("list", { name: "Collections" })).getAllByRole("listitem");
+    expect(within(card).getByText(`${college.papers.length} papers · 2 with questions · 24 questions`)).toBeInTheDocument();
+    const link = new URL(within(card).getByRole("link", { name: "Test AI, graded by people" }).getAttribute("href")!, "https://example.org");
+    expect(link.searchParams.get("papers")).toBe(ready.join(","));
+    expect(link.searchParams.get("name")).toBe(`${college.institution}: 2 exam papers`);
+    await user.click(within(card).getByRole("button", { name: "Show papers" }));
+    expect(papers()).toHaveLength(college.papers.length);
+  });
+
+  it("says when the list of questions does not load, and offers no wrong button", async () => {
+    role.value = "admin";
+    vi.spyOn(examPapersApi, "list").mockRejectedValue(new Error("offline"));
+    page(<TestSets />, "/tests");
+    expect(await screen.findByRole("alert", undefined, { timeout: 4000 })).toHaveTextContent("We could not load which papers have questions.");
+    expect(screen.queryByRole("link", { name: "Add questions" })).not.toBeInTheDocument();
   });
 });

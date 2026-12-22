@@ -32,7 +32,7 @@ export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return "home";
   if (path === "/find") return "find";
-  if (path === "/tests") return "tests";
+  if (path === "/tests" || path.startsWith("/tests/")) return "tests";
   if (path === "/what-works") return "whatWorks";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "evaluations";
   if (

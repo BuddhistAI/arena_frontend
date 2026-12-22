@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import EvaluationSetupForm from "./EvaluationSetupForm";
 import { contributionsApi } from "../../api/contributions";
+import { examPapersApi } from "../../api/examPapers";
 import { platformApi } from "../../api/platform";
 import type { ManagedEvaluation } from "../../types/contributions";
 import { evaluationFixture, optionsFixture } from "../../test/platformFixtures";
@@ -18,7 +19,8 @@ const auth = vi.hoisted(() => ({
   login: vi.fn(), getToken: vi.fn(), logout: vi.fn(), error: null,
 }));
 vi.mock("../../auth/use-auth-hook", () => ({ useAuth: () => auth }));
-vi.mock("../../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: "user", username: "test-owner" } }, isLoading: false }) }));
+const role = vi.hoisted(() => ({ value: "user" }));
+vi.mock("../../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: role.value, username: "test-owner" } }, isLoading: false }) }));
 
 describe("reading questions with reference answers", () => {
   it("reads two pasted spreadsheet columns, with quoted line breaks and a header row", () => {
@@ -78,6 +80,7 @@ const blobText = (blob: Blob) => new Promise<string>((resolve, reject) => {
 });
 
 beforeEach(() => {
+  role.value = "user";
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
@@ -89,7 +92,7 @@ beforeEach(() => {
 describe("an exam paper of the Tests page", () => {
   it("starts Studio with its name, the chosen grading, the examiner criteria and assigned reviewers only", async () => {
     const user = userEvent.setup();
-    page(paperStudioLink("ai", "Exam paper BB-001: Bodhicaryāvatāra").split("?")[1]);
+    page(paperStudioLink("ai", "Exam paper BB-001: Bodhicaryāvatāra", ["BB-001"]).split("?")[1]);
     expect(await screen.findByLabelText("Evaluation name")).toHaveValue("Exam paper BB-001: Bodhicaryāvatāra");
     await goToStep(user, 3);
     expect((document.getElementById("evaluation-rubric") as HTMLTextAreaElement).value).toMatch(/^You are an examiner at a Tibetan Buddhist monastic college\./);
@@ -103,8 +106,8 @@ describe("an exam paper of the Tests page", () => {
 
   it("always asks for assigned reviewers only and no correct answers", () => {
     for (const method of ["human", "ai"] as const) {
-      const params = new URLSearchParams(paperStudioLink(method, "Exam paper BB-002 (Nyingma)").split("?")[1]);
-      expect(Object.fromEntries(params)).toMatchObject({ action: "create", task: "question_answer", input_language: "bo", method, access: "team", reference_mode: "blind", name: "Exam paper BB-002 (Nyingma)" });
+      const params = new URLSearchParams(paperStudioLink(method, "Exam paper BB-002 (Nyingma)", ["BB-002"]).split("?")[1]);
+      expect(Object.fromEntries(params)).toMatchObject({ action: "create", task: "question_answer", input_language: "bo", method, access: "team", reference_mode: "blind", name: "Exam paper BB-002 (Nyingma)", papers: "BB-002" });
       expect(params.has("rubric")).toBe(method === "ai");
     }
   });
@@ -175,5 +178,42 @@ describe("the create form with reference answers", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("number 2");
     await goToStep(user, 3);
     expect(screen.getByText("1 of 2 questions have no reference answer yet.")).toBeVisible();
+  });
+});
+
+describe("the questions of exam papers", () => {
+  const combined = {
+    cases: [{ id: "a", input: "First made-up question" }, { id: "b", input: "Second made-up question" }],
+    papers: [{ id: "BB-089", version: 2, checked: false }, { id: "BB-090", version: 1, checked: true }],
+    repeated: 1,
+  };
+
+  it("fill the questions step for the team, keep access closed, and send the papers instead of a file", async () => {
+    role.value = "admin";
+    vi.spyOn(examPapersApi, "combined").mockResolvedValue(combined);
+    const create = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
+    const user = userEvent.setup();
+    page(paperStudioLink("human", "Dzongsar: 2 exam papers", ["BB-089", "BB-090"]).split("?")[1]);
+    await goToStep(user, 4);
+    expect(await screen.findByText("2 questions · 2 papers")).toBeInTheDocument();
+    expect(screen.getByText("Not checked against the original paper: BB-089.")).toBeInTheDocument();
+    expect(screen.getByText("1 repeated question is used only once.")).toBeInTheDocument();
+    expect(screen.getByText("First made-up question")).toBeInTheDocument();
+    await goToStep(user, 5);
+    expect(screen.getByDisplayValue("Assigned reviewers only")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    const files = create.mock.calls[0][1] as FormData;
+    expect(files.get("exam_papers")).toBe("BB-089:2,BB-090:1");
+    expect(files.has("inputs_file")).toBe(false);
+  });
+
+  it("are not loaded for a person outside the team", async () => {
+    const load = vi.spyOn(examPapersApi, "combined");
+    const user = userEvent.setup();
+    page(paperStudioLink("human", "Dzongsar: 2 exam papers", ["BB-089"]).split("?")[1]);
+    await goToStep(user, 4);
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.queryByText("Use exam papers")).not.toBeInTheDocument();
   });
 });

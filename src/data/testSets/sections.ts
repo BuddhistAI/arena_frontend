@@ -23,12 +23,12 @@ export function sectionOf(set: TestSet): SectionId {
   return "other";
 }
 
-/** The Studio address that starts an evaluation of one paper. Access stays
- * "team": Studio opens to everyone when the key is missing. */
-export function paperStudioLink(method: "human" | "ai", name: string): string {
+/** The Studio address that starts an evaluation of these papers, with their
+ * questions. Access stays "team": Studio opens to everyone when the key is missing. */
+export function paperStudioLink(method: "human" | "ai", name: string, papers: string[]): string {
   const params = new URLSearchParams({
     action: "create", task: "question_answer", input_language: "bo", method,
-    access: "team", reference_mode: "blind", name,
+    access: "team", reference_mode: "blind", name, papers: papers.join(","),
   });
   if (method === "ai") params.set("rubric", EXAM_RUBRIC);
   return `/studio?${params}`;

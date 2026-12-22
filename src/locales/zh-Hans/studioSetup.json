@@ -815,5 +815,18 @@
       "changeBelow": "你可以在列表中更改任何 AI 的技能。",
       "shared": "使用 AI 评判时，所有 AI 使用同一个技能。我已把“{{section}}”切换到“{{button}}”：请在那里粘贴技能的链接。若要给每个 AI 使用不同技能，请在第 2 步选择人工评判。"
     }
+  },
+  "papers": {
+    "use": "使用试卷",
+    "none": "还没有试卷包含问题。请在“测试”页面添加。",
+    "noCollege": "{{lineage}}，学院不详",
+    "add": "使用这些问题",
+    "more_one": "还有 {{count}} 个",
+    "more_other": "还有 {{count}} 个",
+    "unchecked": "尚未与原试卷核对：{{papers}}。",
+    "repeated_one": "{{count}} 个重复的问题只使用一次。",
+    "repeated_other": "{{count}} 个重复的问题只使用一次。",
+    "private": "问题只供团队和您的审阅者查看。发布后，名称、说明、问题来源和结果是公开的。",
+    "noAnswers": "试卷已移除：它们还没有正确答案，只能用于盲比。"
   }
 }

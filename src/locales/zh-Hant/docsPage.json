@@ -17,7 +17,8 @@
     "arena": "人工評分",
     "api": "API",
     "terminology": "術語",
-    "community": "社群與貢獻"
+    "community": "社群與貢獻",
+    "examPapersToBenchmark": "從試卷到基準"
   },
   "scorers": {
     "loading": "正在載入評分器...",

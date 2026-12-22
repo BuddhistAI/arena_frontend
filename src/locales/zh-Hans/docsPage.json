@@ -17,7 +17,8 @@
     "arena": "人工评分",
     "api": "API",
     "terminology": "术语",
-    "community": "社区与贡献"
+    "community": "社区与贡献",
+    "examPapersToBenchmark": "从试卷到基准"
   },
   "scorers": {
     "loading": "正在加载评分器...",

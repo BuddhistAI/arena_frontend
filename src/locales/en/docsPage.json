@@ -17,7 +17,8 @@
     "arena": "Human grading",
     "api": "API",
     "terminology": "Terminology",
-    "community": "Community and contributions"
+    "community": "Community and contributions",
+    "examPapersToBenchmark": "From exam papers to a benchmark"
   },
   "scorers": {
     "loading": "Loading the scorers…",

@@ -61,6 +61,8 @@ export interface ManagedEvaluation
   updated_at?: string;
   dataset_version?: number | null;
   dataset_case_count?: number | null;
+  /** The exam papers its questions come from; only its managers get this. */
+  exam_papers?: { id: string; version: number }[] | null;
   question_preview?: { count: number; input_chars: number; references: number; reference_chars: number };
   benchmark_dataset_version?: number | null;
   revision?: number;
