@@ -53,9 +53,20 @@ export interface PaperTest {
   can_participate: boolean;
 }
 
+export interface PaperVersion {
+  version: number;
+  question_count: number;
+  has_key: boolean;
+  /** What changed, in the owner's words. */
+  note: string;
+  created_at: string;
+}
+
 export interface PaperDetail extends Paper {
   questions: PaperQuestion[];
   tests: PaperTest[];
+  /** Newest first; empty for other people, and until the questions are replaced once. */
+  versions?: PaperVersion[];
 }
 
 export interface PaperSetup {

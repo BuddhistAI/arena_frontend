@@ -314,6 +314,38 @@ describe("A paper's page", () => {
     expect(remove).toHaveBeenCalledWith("test-paper");
   });
 
+  it("lists the versions once the questions were replaced, and opens an older one", async () => {
+    const user = userEvent.setup();
+    const row = { question_count: 1, has_key: false, note: "", created_at: "2026-12-20T10:00:00" };
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ version: 2, versions: [{ ...row, version: 2, note: "Clearer words" }, { ...row, version: 1 }] }));
+    const read = vi.spyOn(papersApi, "version").mockResolvedValue({ version: 1, questions: [{ id: "q1", input: "The first words", answer: null }] });
+    const replace = vi.spyOn(papersApi, "replaceQuestions").mockResolvedValue(paperFixture());
+    page("/tests/paper/test-paper");
+    const versions = within(await screen.findByRole("region", { name: "Versions" }));
+    expect(versions.getByText("Clearer words")).toBeVisible();
+    expect(versions.getAllByRole("button")).toHaveLength(1);
+    expect(read).not.toHaveBeenCalled();
+    await user.click(versions.getByRole("button", { name: "Show version 1" }));
+    expect(await versions.findByText("The first words")).toBeVisible();
+    expect(read).toHaveBeenCalledWith("test-paper", 1);
+    await user.click(versions.getByRole("button", { name: "Hide version 1" }));
+    expect(versions.queryByText("The first words")).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Change this paper"));
+    await user.type(screen.getByLabelText("One on each line"), "New question");
+    await user.type(screen.getByLabelText("What changed? (optional)"), "One question");
+    await user.click(screen.getByRole("button", { name: "Replace them" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    expect(replace.mock.calls[0][3]).toBe("One question");
+  });
+
+  it("shows no versions of a paper that never changed", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ versions: [] }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("Trust")).toBeVisible();
+    expect(screen.queryByText("Versions")).not.toBeInTheDocument();
+  });
+
   it("tells other people that the correct answers are private, and lets them change nothing", async () => {
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ owned: false, can_manage: false, access: "public", publisher: "test-maker", questions: [{ id: "q1", input: "What is refuge?" }], tests: [] }));
     page("/tests/paper/test-paper");

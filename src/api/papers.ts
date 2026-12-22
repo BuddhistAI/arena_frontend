@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { Paper, PaperChanges, PaperDetail, PaperSetup } from "../types/papers";
+import type { Paper, PaperChanges, PaperDetail, PaperQuestion, PaperSetup } from "../types/papers";
 import { json, upload } from "./contributions";
 
 const address = (id: string) => `/papers/${encodeURIComponent(id)}`;
@@ -22,7 +22,12 @@ export const papersApi = {
     return upload<Paper>("/papers", data);
   },
   change: (id: string, changes: PaperChanges) => json<Paper>(address(id), "PATCH", changes),
-  replaceQuestions: (id: string, questions: File, media?: File) =>
-    upload<Paper>(`${address(id)}/questions`, files(questions, media)),
+  replaceQuestions: (id: string, questions: File, media?: File, note = "") => {
+    const data = files(questions, media);
+    if (note) data.set("note", note);
+    return upload<Paper>(`${address(id)}/questions`, data);
+  },
+  version: (id: string, version: number) =>
+    json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),
 };
