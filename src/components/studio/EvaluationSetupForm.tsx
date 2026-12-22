@@ -172,7 +172,7 @@ export default function EvaluationSetupForm({
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
     evaluation?.reference_mode || (preset?.get("reference_mode") === "reference" ? "reference" : "blind"),
   );
-  const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
+  const [scorer, setScorer] = useState(evaluation?.scorer ?? (paper?.grading.gemba ? { name: "gemba_da", params: {} } : null));
   const [localError, setLocalError] = useState<string | null>(null);
   const [inputs, setInputs] = useState<InitialInputs>({});
   // A new evaluation is made in five short steps, one question each; its
@@ -311,6 +311,7 @@ export default function EvaluationSetupForm({
       needsModels && !configured && source === "skill" ? skillUrl.trim() || null : null,
     rubric: methods.includes("ai") ? rubric.trim() || null : null,
     ...(methods.includes("script") && {
+      // Null with a paper that a program grades: the server chooses the program.
       scorer: scorer && {
         name: scorer.name,
         params: Object.fromEntries(
