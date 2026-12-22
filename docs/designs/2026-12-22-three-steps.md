@@ -7,6 +7,8 @@ pages: [top menu and phone menu (all pages), Home (/), /find, /evaluations, /eva
 state: reviewed
 ---
 
+> Changes on 2026-12-23 (NT): the step bar on the three pages is removed. It repeated the menu in the opposite order and looked like a form to finish. "How it works" on Home stays, and /find links to it as "How we test". The title of /find is "Best AI for your Buddhist work"; the menu keeps "Best AI for your work".
+
 # Three steps: Exam papers for AI, Test AIs, Best AI for your work
 
 ## Problem

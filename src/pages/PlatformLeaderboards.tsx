@@ -74,7 +74,7 @@ import { scriptLang } from "../lib/script";
 import OpenTests from "../components/platform/OpenTests";
 import { TestActions } from "../components/platform/TestActions";
 import YourEvaluations from "../components/platform/YourEvaluations";
-import { NextStep, StepCount, StepLine } from "../components/Steps";
+import { NextStep } from "../components/Steps";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -632,7 +632,6 @@ export default function PlatformLeaderboards() {
 
   return (
     <PlatformPage>
-      {!requestedId && <><StepLine current={2} className="mb-2 max-sm:hidden" /><StepCount current={2} /></>}
       {/* One open test keeps its own button; the first page starts a new one. */}
       <PageHeading
         title={t("site.menu.evaluations")}
@@ -1048,7 +1047,7 @@ export default function PlatformLeaderboards() {
         </p>
       )}
       {!requestedId && (
-        <NextStep current={2} title={t("site.steps.next", { number: 3, name: t("site.menu.find") })} text={t("site.steps.toResults")}>
+        <NextStep title={t("site.steps.next", { name: t("site.menu.find") })} text={t("site.steps.toResults")}>
           <Link to="/find" className={s.primaryButton}>{t("site.steps.seeResults")}</Link>
         </NextStep>
       )}

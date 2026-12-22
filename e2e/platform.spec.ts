@@ -91,9 +91,6 @@ for (const language of ["en", "bo"]) {
     await page.goto("/evaluations");
     await expect(page.locator('main a[href="/evaluations/new"]').first()).toBeInViewport({ ratio: 1 });
     await expect(page.locator('main a[href="/evaluate"]').first()).toBeInViewport({ ratio: 1 });
-    // The step line stands at the end, so it does not push the first result down.
-    await expect(page.locator("[aria-current=step]:visible")).toHaveCount(1);
-    await expect(page.locator("[aria-current=step]:visible")).not.toBeInViewport();
     // A test that a card of Best AI for your work opens shows at once.
     await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
     await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
@@ -314,7 +311,7 @@ test("public discovery remains usable without authentication", async ({ page }) 
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
-  await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best AI for your Buddhist work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/^People graded the answers\. Everyone could take part\./)).toBeVisible();
   await navigate(page, "Test AIs");
@@ -664,7 +661,7 @@ test("language preferences persist across navigation and reload, but deep links 
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
   await navigate(page, "Best AI for your work");
-  await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best AI for your Buddhist work" })).toBeVisible();
   // Its own choice stays, because it only decides what comes first.
   await page.getByRole("navigation", { name: "What do you need AI to do?" }).getByRole("link", { name: "Buddhist Translation" }).click();
   await expect(languageButton(page, "from")).toHaveAttribute("value", "bo");
@@ -698,19 +695,19 @@ test("a visitor walks the three steps, from an exam paper to the results", async
   await expect(how.getByRole("listitem")).toHaveCount(3);
   await how.getByRole("link", { name: "Choose or create an exam paper" }).click();
   await expect(page).toHaveURL(/\/tests$/);
-  const step = page.locator("[aria-current=step]:visible");
-  await expect(step).toHaveText(/Exam papers for AI/);
-  await page.getByRole("region", { name: "Next: step 2, Test AIs" }).getByRole("link", { name: "Test AIs" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeVisible();
+  await page.getByRole("region", { name: "Next: Test AIs" }).getByRole("link", { name: "Test AIs" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
-  await expect(step).toHaveText(/Test AIs/);
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: /^Start a test/ })).toHaveAttribute("href", "/evaluations/new");
   await expect(main.getByRole("link", { name: /^Grade answers/ })).toHaveAttribute("href", "/evaluate");
   // Grading is the main action, so it stands first.
   await expect(main.getByRole("link", { name: /^(Grade answers|Start a test)/ })).toHaveText([/^Grade answers/, /^Start a test/]);
-  await page.getByRole("region", { name: /^Next: step 3/ }).getByRole("link", { name: "See the results" }).click();
+  await page.getByRole("region", { name: /^Next: Best AI/ }).getByRole("link", { name: "See the results" }).click();
   await expect(page).toHaveURL(/\/find$/);
-  await expect(step).toHaveText(/Best AI for your work/);
+  await page.getByRole("link", { name: "How we test" }).filter({ visible: true }).click();
+  await expect(how.getByRole("heading", { level: 2 })).toBeInViewport();
+  await page.goBack();
   // The way back to step 1, for people whose work has no test yet.
   await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create a paper" }).click();
   await expect(page).toHaveURL(/\/tests\/new$/);
@@ -723,7 +720,6 @@ test("a test opened from a result shows that test first, with its way to grade",
   await expect(page.getByRole("main").getByRole("link", { name: "Grade answers" }).last()).toHaveAttribute("href", new RegExp(`evaluation=${evaluationFixture.id}`));
   // The general parts of Test AIs stay out of the way of one result.
   await expect(page.getByRole("link", { name: /^Start a test/ })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "The three steps" })).toHaveCount(0);
 });
 
 test("results show the logo of each model's maker, or the first letter of the name", async ({ page }) => {
