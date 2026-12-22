@@ -1,5 +1,5 @@
 // The (i) button (design: docs/designs/2026-12-22-papers-and-tests.md, 1).
-// A tap opens one or two sentences under the line, in the page, so it covers
+// A tap opens one or two sentences (more only for how a number is made) under the line, in the page, so it covers
 // nothing and works on a phone. Put it in a parent with "flex flex-wrap
 // items-center", next to the words it explains. Never use it for cost, who
 // can see something, a missing permission, or what cannot be undone.

@@ -1,8 +1,8 @@
-import type { Evaluation, PlatformLeaderboard } from "../../types/platform";
+import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
 import { errorUnit } from "./plainScore";
 import type { RankingRow } from "./RankingChart";
 import { PRESETS, type PresetId } from "./presets";
-import { byLanguage, chartScale, isTranscription, mainTest, rankingMethod, resultLanguage, transcriptionKind, WINS, type LanguageChoice } from "./rankings";
+import { bestValueOf, byLanguage, chartScale, isTranscription, mainTest, rankingMethod, resultLanguage, sameAnswer, transcriptionKind, WINS, type LanguageChoice } from "./rankings";
 import { foldName } from "./termNames";
 
 // One ranking for a kind of work, from one test or the average of several
@@ -49,6 +49,18 @@ export function boardOf({ metric_label, higher_is_better, rows }: Scored, test: 
     rows: rows.map((row) => ({ ...row, score: winsOf(row.score, ratings) })),
     margin: marginOf(variance(Math.min(...rows.map((row) => row.sample_count ?? NaN)))),
   };
+}
+
+/** The Best value of a test with its place in the ranking that is shown, or
+ *  why there is none (a part of a key), or nothing to say. */
+export function valueIn(evaluation: Evaluation, board: Board, method: EvaluationMethod, { costsConfirmed, outdated }: {
+  costsConfirmed: boolean;
+  /** The ranking is not the one that the Best value was picked from. */
+  outdated: boolean;
+}): { value: Recommendation | null; noValue: string } {
+  const picked = costsConfirmed && !outdated ? bestValueOf(evaluation) : null;
+  const value = picked?.method === method ? { ...picked, ...board.rows.find((row) => sameAnswer(row, picked)) } : null;
+  return { value, noValue: value ? "" : !costsConfirmed ? "Cost" : method === "script" ? "Script" : outdated ? "" : "Rule" };
 }
 
 // ------------------------------------------------------------ several tests

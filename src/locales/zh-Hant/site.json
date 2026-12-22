@@ -285,7 +285,6 @@
       "one": "還沒有標明為{{marked}}的結果。",
       "pair": "還沒有同時標明這兩種語言的結果。"
     },
-    "aboutTest": "關於此測試",
     "aboutScore": "關於此分數",
     "columns": {
       "title": "每類工作中最好的 AI",
@@ -297,7 +296,110 @@
       "latest": "{{count}} 個測試的平均，最近一次：{{date}}",
       "none": "還沒有公開的結果。"
     },
-    "filteredHere": "沒有符合這些篩選條件的結果。"
+    "filteredHere": "沒有符合這些篩選條件的結果。",
+    "heading": {
+      "overview": "<lang/>的結果",
+      "topic": "{{topic}}：<lang/>",
+      "translation": "{{topic}}：從<from/>譯成<lang/>",
+      "transcription": "<lang/>的轉錄",
+      "all": "所有語言",
+      "change": "{{language}}。更改語言",
+      "changeFrom": "{{language}}。更改原文語言",
+      "changeTo": "{{language}}。更改譯文語言"
+    },
+    "picker": {
+      "search": "搜尋語言",
+      "all": "所有語言",
+      "with": "有結果",
+      "without": "沒有標明的結果",
+      "withoutHere": "按這些選擇沒有標明的結果",
+      "count_one": "{{count}} 項測試",
+      "count_other": "{{count}} 項測試",
+      "unstated_one": "有 {{count}} 項測試沒有說明語言。",
+      "unstated_other": "有 {{count}} 項測試沒有說明語言。",
+      "under": "請看「其他結果」。",
+      "translation": "對於翻譯，這裡按譯文的語言計算。",
+      "none": "沒有找到語言。"
+    },
+    "filters": "篩選",
+    "about": {
+      "items": {
+        "question_one": "{{count, number}} 道問題",
+        "question_other": "{{count, number}} 道問題",
+        "translation_one": "{{count, number}} 段要翻譯的文字",
+        "translation_other": "{{count, number}} 段要翻譯的文字",
+        "ocr_one": "{{count, number}} 張要轉成文字的掃描頁",
+        "ocr_other": "{{count, number}} 張要轉成文字的掃描頁",
+        "transcription_one": "{{count, number}} 段要寫成文字的錄音",
+        "transcription_other": "{{count, number}} 段要寫成文字的錄音",
+        "other_one": "{{task}}：{{count, number}} 項",
+        "other_other": "{{task}}：{{count, number}} 項"
+      },
+      "noCount": {
+        "question": "問題",
+        "translation": "要翻譯的文字",
+        "ocr": "要轉成文字的掃描頁",
+        "transcription": "要寫成文字的錄音",
+        "other": "{{task}}"
+      },
+      "language": {
+        "one": "，語言為{{language}}",
+        "pair": "，從{{from}}譯成{{language}}",
+        "into": "，譯成{{language}}",
+        "from": "，從{{from}}翻譯",
+        "answers": "，材料為{{from}}，回答為{{language}}",
+        "question": "，語言為{{language}}"
+      },
+      "topics": "，主題為{{topics}}",
+      "gap": "、",
+      "end": "。",
+      "noLanguage": {
+        "one": "未說明語言。",
+        "from": "未說明原文語言。",
+        "into": "未說明譯文語言。"
+      },
+      "alsoTopics": "主題：{{topics}}。",
+      "who": {
+        "ai": "由一個 AI 為回答評分。",
+        "script": "由電腦程式為回答評分。",
+        "scriptText": "由電腦程式把文字與正確的文字比較。",
+        "scriptTranslation": "由電腦程式把譯文與參考譯文比較。",
+        "open": "由人為回答評分，所有人都可以參加。",
+        "openNow": "正在由人為回答評分，所有人都可以參加。",
+        "invited": "由受邀的人為回答評分。",
+        "invitedNow": "正在由受邀的人為回答評分。"
+      },
+      "help": {
+        "yes": "評分的 AI 有正確答案可參照。",
+        "no": "評分的 AI 沒有正確答案可參照。",
+        "yesTranslation": "評分的 AI 有參考譯文可以比較。",
+        "noTranslation": "評分的 AI 沒有參考譯文。"
+      }
+    },
+    "best": {
+      "title": "哪個 AI 表現最好？",
+      "wins": "100 次比較中勝出 {{value}} 次（估計）",
+      "characters": "每 100 個字元中 {{value}} 個正確",
+      "words": "每 100 個詞中 {{value}} 個正確",
+      "syllables": "每 100 個音節中 {{value}} 個正確",
+      "same": "它們的結果相同。",
+      "more": "另外 {{count}} 個",
+      "one": "只有一個 AI 參加了這項測試。",
+      "few": "還沒有最好的 AI：有些 AI 的票數太少。",
+      "compareOnly": "這個數字只能用來比較這項測試中的 AI。它不表示有多少回答是正確的。",
+      "accuracy": "這是正確回答所佔的比例。",
+      "sameValue": "結果相同",
+      "selectedRun": "您看到的是選定的一次結果。",
+      "example": "問題範例",
+      "questions": "查看問題",
+      "items": {
+        "translation": "查看這項測試的文字",
+        "ocr": "查看這項測試的掃描頁",
+        "transcription": "查看這項測試的錄音",
+        "other": "查看這項測試的內容"
+      },
+      "score": "這個分數說明什麼"
+    }
   },
   "tests": {
     "title": "AI 試卷",

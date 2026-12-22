@@ -20,9 +20,9 @@ export function TopBars({ name, rows, scale, method }: { name: string; rows: Ran
         const best = scale.text(row.score) === scale.text(rows[0].score);
         return (
           <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`} className="flex min-w-0 max-w-40 flex-1 flex-col">
-            <span lang={scriptLang(row.name)} className="order-2 flex flex-col items-center gap-1.5 border-t border-neutral-400 px-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:border-neutral-500 dark:text-neutral-100">
+            <span lang={scriptLang(row.name)} className="order-2 flex flex-col items-center gap-1.5 border-t border-neutral-400 px-0.5 pt-2.5 text-center text-xs/4 text-neutral-900 dark:border-neutral-500 dark:text-neutral-100">
               <ModelLogo name={row.name} modelId={row.model_id} method={method} />
-              <span className={`min-w-0 max-w-full [overflow-wrap:anywhere] ${best ? "font-semibold" : ""}`}>
+              <span className={`min-w-0 max-w-full break-words ${best ? "font-semibold" : ""}`}>
                 <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
                 <WithSkill row={row} />
               </span>

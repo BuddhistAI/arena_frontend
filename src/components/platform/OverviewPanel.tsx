@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { useTaskRankings, type TaskRanking } from "../../hooks/useTaskRankings";
 import type { Evaluation } from "../../types/platform";
-import { coversOf, isOpen, summaryOf, taskAndLanguage } from "./aboutTests";
+import { coversOf, isOpen, summaryOf, taskAndLanguage, whatIsTested } from "./aboutTests";
 import { platformLanguageName } from "./platformUtils";
 import { platformStyles as s } from "./platformStyles";
 import { votesOf } from "./plainScore";
@@ -62,10 +62,10 @@ function Column({ kind, ranking, language, noneMarked, linkOf, empty, onOpen }: 
     <article aria-labelledby={titleId} className={COLUMN}>
       {title}
       <p className="mt-1 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {[...coversOf(tests, i18n.languages), own].join(" · ")}
         {language && noneMarked && stated.toLowerCase() !== language.toLowerCase() && (
-          <span className="block">{t(noneMarked, { marked: platformLanguageName(language) })}</span>
+          <span className="block font-medium text-neutral-900 dark:text-neutral-100">{t(noneMarked, { marked: platformLanguageName(language) })}</span>
         )}
+        {tests.length > 1 ? [...coversOf(tests, i18n.languages), own].join(" · ") : whatIsTested(main, t, i18n.languages)}
       </p>
       <div className="mt-1 min-w-0 sm:mt-5">
         {error ? <div role="alert" className="text-sm">
@@ -76,7 +76,7 @@ function Column({ kind, ranking, language, noneMarked, linkOf, empty, onOpen }: 
             : <EmptyBars loading />}
       </div>
       <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} />}
+        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} reference={ranking.reference} />}
         <Unsettled evaluation={tests.find(isOpen) ?? main} early={tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
       </div>
       <Link to={link} onClick={onOpen} className={OPEN}>

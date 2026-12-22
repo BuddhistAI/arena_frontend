@@ -1,11 +1,12 @@
 import { useDeferredValue, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { BookOpen, ChevronDown, Languages, LayoutGrid, ScanText, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
 import { useRankedTasks } from "../hooks/useCommunity";
 import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
 import { MainRanking, RankingCard } from "../components/platform/RankingCards";
+import { LanguagePicker } from "../components/platform/LanguagePicker";
 import { OverviewPanel } from "../components/platform/OverviewPanel";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { NextStep, StepCount, StepLine } from "../components/Steps";
@@ -22,7 +23,7 @@ import {
   taskLabel,
 } from "../components/platform/platformUtils";
 import { PRESETS, isPresetTask, presetOf } from "../components/platform/presets";
-import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
+import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, isTranscription, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
 import { KINDS, gradedWithoutAnswers, isOfKind, languagesInAddress, leadOf, type Kind } from "../components/platform/taskRanking";
 import { useTaskRankings } from "../hooks/useTaskRankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
@@ -113,7 +114,7 @@ function Rankings({ evaluations, leads, overview = false }: { evaluations: Evalu
     <div className="space-y-4">
       {!overview && large.map((ranking) => (
         <QueryErrorBoundary key={ranking.tests[0].id}>
-          <MainRanking ranking={ranking} whatWorks={whatWorksLink(ranking.tests[0].task)} />
+          <MainRanking ranking={ranking} titled={large.length === 1 && !isTranscription(ranking.tests[0].task)} whatWorks={whatWorksLink(ranking.tests[0].task)} />
         </QueryErrorBoundary>
       ))}
       {shown.length > 0 && (
@@ -368,16 +369,27 @@ export default function FindAI() {
 
   // Without any test of the task, a language or a filter changes nothing. Open filters stay: a person may be typing.
   const fields = !(empty && filtersOn === 0 && !filtersOpen && taskOnly.data?.total === 0);
-  const languageField = (id: string, label: string, value: string, change: (value: string) => void) => (
-    <div className="min-w-0 max-w-64 flex-1 basis-24 lg:flex lg:max-w-96 lg:items-center lg:gap-3">
-      <label htmlFor={id} className={`${s.label} lg:!mb-0 lg:shrink-0`}>{t(label)}</label>
-      <select id={id} className={`${s.input} max-sm:!px-2`} value={value} onChange={(event) => change(event.target.value)}>
-        <option value="">{t("platform.languages.all")}</option>
-        {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
-      </select>
-    </div>
-  );
-
+  // How many tests stand in each language. Only when all of them are here.
+  const known = allLoaded && !list.isPlaceholderData && !notHere;
+  const countsFor = (key: keyof LanguageChoice) => {
+    if (!known) return undefined;
+    const stated = (test: Evaluation) => (key === "from" ? test.input_language : resultLanguage(test));
+    return {
+      tests: new Map(languages.map(({ code }) => [code, byLanguage(items, { ...choice, [key]: code }).matching.length])),
+      unstated: byLanguage(items, { ...choice, [key]: "" }).matching.filter((test) => !stated(test)).length,
+    };
+  };
+  const picker = (key: keyof LanguageChoice) => {
+    const other = translation && Boolean(key === "from" ? choice.language : choice.from);
+    return (
+      <LanguagePicker key={key} id={key === "from" ? "find-from" : "find-language"} value={choice[key]} languages={languages}
+        label={(language) => t(`site.find.heading.${!translation ? "change" : key === "from" ? "changeFrom" : "changeTo"}`, { language })}
+        counts={countsFor(key)} narrowed={filtersOn > 0 || other} seeOthers={!overview && Boolean(choice[key]) && matching.length > 0}
+        note={overview && known && items.some(({ task }) => task === "translation") ? t("site.find.picker.translation") : undefined}
+        onChange={(code) => setLanguages({ [key]: code })} />
+    );
+  };
+  const heading = overview ? "overview" : translation ? "translation" : transcription ? "transcription" : "topic";
   return (
     <PlatformPage>
       <StepLine current={3} className="mb-2 max-sm:hidden" />
@@ -417,15 +429,16 @@ export default function FindAI() {
       </nav>
 
       {!notHere && (fields || transcription) && (
-        <section aria-label={t("site.find.filtersLabel")} className="mb-5">
-          <div hidden={!fields} className="mb-3 flex items-end gap-2 sm:gap-3">
-            {translation && languageField("find-from", "site.find.from", choice.from, (from) => setLanguages({ from }))}
-            {languageField("find-language", translation ? "site.find.to" : transcription ? "site.find.languageMaterial" : "site.find.language", choice.language, (language) => setLanguages({ language }))}
-            <button type="button" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
-              className={`${s.secondaryButton} shrink-0 ${translation ? "max-sm:!px-3" : ""}`}>
+        <section aria-label={t("site.find.filtersLabel")} className="mb-4 sm:mb-5">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="min-w-0 py-1.5 font-display text-xl/8 font-bold tracking-tight text-neutral-950 sm:text-2xl/8 [&:lang(bo)]:leading-10 dark:text-neutral-50">
+              {fields ? <Trans i18nKey={`site.find.heading.${heading}`} values={{ topic: selection }} components={{ lang: picker("language"), from: picker("from") }} /> : selection}
+            </h2>
+            <button type="button" hidden={!fields} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
+              className={`${s.secondaryButton} shrink-0 max-sm:!px-3`}>
               <SlidersHorizontal size={16} aria-hidden="true" />
-              {/* Beside two language fields, a phone has room for the sign only. */}
-              <span className={translation ? "max-sm:sr-only" : ""}>{t("platform.find.moreFilters")}</span>
+              {/* Beside the title, a phone has room for the sign only. */}
+              <span className="max-sm:sr-only">{t("site.find.filters")}</span>
               {filtersOn > 0 && (
                 <span className="rounded-full bg-primary-600 px-1.5 text-xs font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">
                   <span aria-hidden="true">{filtersOn}</span>
@@ -435,7 +448,7 @@ export default function FindAI() {
             </button>
           </div>
           {transcription && (
-            <div role="group" aria-label={t("site.find.transcriptionKind")} className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("site.find.transcriptionKind")} className="mt-2 flex flex-wrap gap-2">
               {TRANSCRIPTION_KINDS.map((option) => (
                 <button key={option.label} type="button" aria-pressed={sameTasks(option.tasks, tasks)}
                   onClick={() => update((next) => { next.delete("task"); option.tasks.forEach((task) => next.append("task", task)); })}
@@ -512,9 +525,8 @@ export default function FindAI() {
                 )}
               </> : <>
               {matching.length > 0 && (
-                <section aria-labelledby="find-matching">
-                  {/* The language field above shows the same. */}
-                  <h2 id="find-matching" className="sr-only">{t(`site.find.results.${pair}`, names)}</h2>
+                // The title above says the same.
+                <section aria-label={t(`site.find.results.${pair}`, names)}>
                   <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
                 </section>
               )}

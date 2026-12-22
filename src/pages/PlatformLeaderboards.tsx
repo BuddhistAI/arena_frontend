@@ -1,4 +1,3 @@
-import { tagLabel } from "../components/platform/termNames";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -38,7 +37,7 @@ import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
 import { isGemba } from "../components/platform/rankings";
 import { boardOf, boardScale } from "../components/platform/taskRanking";
-import { RankingChart } from "../components/platform/RankingChart";
+import { TestAnswer, TestFacts } from "../components/platform/TestAnswer";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -55,7 +54,6 @@ import {
   hasScopeFilters,
   scopeFromParams,
   incompleteCostNote,
-  languageSummary,
   methodLabel,
   responseCostNote,
   discoveryScopeFromParams,
@@ -291,15 +289,11 @@ function ResultsTable({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{grading}
-          </p>
           <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
             summary={leaderboard.result_summary}
             method={leaderboard.method}
             canViewResults={evaluation.can_view_results}
-            className="mt-3"
           />
         </div>
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -763,8 +757,9 @@ export default function PlatformLeaderboards() {
         }
       />}
       {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
-        <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
-        <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
+        <h2 lang={scriptLang(selected.name)} className="mb-1 break-words text-xl font-semibold">{selected.name}</h2>
+        <TestFacts evaluation={selected} leaderboard={method === "all" ? undefined : leaderboard.data} />
+        <div className="mt-3 flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
           <DetailTabs tab={tab} label={caseLabel(selected)}
             count={leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count}
             onSelect={choice => updateParams({ tab: choice === "leaderboard" ? null : choice }, true)} />
@@ -872,10 +867,8 @@ export default function PlatformLeaderboards() {
             {leaderboard.data && leaderboard.data.rows.length ? (
               <>
                 {/* The whole ranking, whatever a person searches or sorts in the table. */}
-                <div className={`${s.card} mb-4 p-4 sm:p-6`}>
-                  <RankingChart name={selected.name} board={boardOf(leaderboard.data, selected)} total={leaderboard.data.rows.length} method={leaderboard.data.method}
-                    costShown={leaderboard.data.candidate_cost_complete !== false && !leaderboard.data.cost_note} />
-                </div>
+                <TestAnswer evaluation={selected} leaderboard={leaderboard.data} runId={runId}
+                  onLatest={() => updateParams({ run_id: null }, true)} onQuestions={() => updateParams({ tab: "questions" }, true)} />
                 <div className="mb-4 flex flex-wrap items-center gap-3">
                   <div className="relative min-w-52 flex-1">
                     <Search
@@ -894,11 +887,6 @@ export default function PlatformLeaderboards() {
                       }
                     />
                   </div>
-                  {selected.tags.map((tag) => (
-                    <span className={s.pill} key={tag}>
-                      {tagLabel(tag, selected.tag_names?.[tag])}
-                    </span>
-                  ))}
                 </div>
                 <ResultsTable
                   evaluation={
@@ -939,15 +927,6 @@ export default function PlatformLeaderboards() {
                         )}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {runId && (
-                        <button
-                          type="button"
-                          className={`${s.textButton} !px-2 !py-1 !text-xs`}
-                          onClick={() => updateParams({ run_id: null }, true)}
-                        >
-                          {t("platform.leaderboards.showLatest")}
-                        </button>
-                      )}
                       <Link
                         className={`${s.textButton} !px-2 !py-1 !text-xs`}
                         to={evaluationLink("/studio", selected.id, {
@@ -1011,11 +990,12 @@ export default function PlatformLeaderboards() {
                         </div>
                       )}
                     <p lang={scriptLang(leaderboard.data.description)}>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
-                    <p>
+                    {/* Without words of its own for its numbers, a test has this text above already. */}
+                    {boardScale(boardOf(leaderboard.data, selected)).note && <p>
                       {leaderboard.data.method === "script"
                         ? t("platform.leaderboards.readScript")
                         : t("platform.leaderboards.readElo")}
-                    </p>
+                    </p>}
                     <p>
                       {t("platform.leaderboards.costTerms")}
                     </p>

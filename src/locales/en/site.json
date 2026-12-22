@@ -285,7 +285,6 @@
       "one": "No results are marked as {{marked}} yet.",
       "pair": "No results are marked with both languages yet."
     },
-    "aboutTest": "About this test",
     "aboutScore": "About this score",
     "columns": {
       "title": "The best AIs for each kind of work",
@@ -297,7 +296,110 @@
       "latest": "Average of {{count}} tests, the latest: {{date}}",
       "none": "No public result yet."
     },
-    "filteredHere": "No result with these filters."
+    "filteredHere": "No result with these filters.",
+    "heading": {
+      "overview": "Results in <lang/>",
+      "topic": "{{topic}} in <lang/>",
+      "translation": "{{topic}} from <from/> into <lang/>",
+      "transcription": "Transcription of <lang/>",
+      "all": "all languages",
+      "change": "{{language}}. Change the language",
+      "changeFrom": "{{language}}. Change the language to translate from",
+      "changeTo": "{{language}}. Change the language to translate into"
+    },
+    "picker": {
+      "search": "Search languages",
+      "all": "All languages",
+      "with": "With results",
+      "without": "No results marked",
+      "withoutHere": "No results marked with these choices",
+      "count_one": "{{count}} test",
+      "count_other": "{{count}} tests",
+      "unstated_one": "{{count}} test does not state its language.",
+      "unstated_other": "{{count}} tests do not state their language.",
+      "under": "See “Other results”.",
+      "translation": "For translation, this counts the language that AI translates into.",
+      "none": "No language found."
+    },
+    "filters": "Filters",
+    "about": {
+      "items": {
+        "question_one": "{{count, number}} question",
+        "question_other": "{{count, number}} questions",
+        "translation_one": "{{count, number}} passage to translate",
+        "translation_other": "{{count, number}} passages to translate",
+        "ocr_one": "{{count, number}} scanned page to turn into text",
+        "ocr_other": "{{count, number}} scanned pages to turn into text",
+        "transcription_one": "{{count, number}} recording to write down",
+        "transcription_other": "{{count, number}} recordings to write down",
+        "other_one": "{{task}}: {{count, number}} item",
+        "other_other": "{{task}}: {{count, number}} items"
+      },
+      "noCount": {
+        "question": "Questions",
+        "translation": "Passages to translate",
+        "ocr": "Scanned pages to turn into text",
+        "transcription": "Recordings to write down",
+        "other": "{{task}}"
+      },
+      "language": {
+        "one": ", in {{language}}",
+        "question": " in {{language}}",
+        "pair": " from {{from}} into {{language}}",
+        "into": " into {{language}}",
+        "from": " from {{from}}",
+        "answers": " in {{from}}, with answers in {{language}}"
+      },
+      "topics": ", about {{topics}}",
+      "gap": ", ",
+      "end": ".",
+      "noLanguage": {
+        "one": "Language not stated.",
+        "from": "The language of the original is not stated.",
+        "into": "The language of the translation is not stated."
+      },
+      "alsoTopics": "Topics: {{topics}}.",
+      "who": {
+        "ai": "An AI graded the answers.",
+        "script": "A computer program graded the answers.",
+        "scriptText": "A computer program compared the texts with the correct ones.",
+        "scriptTranslation": "A computer program compared the translations with reference translations.",
+        "open": "People graded the answers. Everyone could take part.",
+        "openNow": "People grade the answers. Everyone can take part.",
+        "invited": "Invited people graded the answers.",
+        "invitedNow": "Invited people grade the answers."
+      },
+      "help": {
+        "yes": "The AI that graded had the correct answers.",
+        "no": "The AI that graded did not have the correct answers.",
+        "yesTranslation": "The AI that graded had reference translations to compare with.",
+        "noTranslation": "The AI that graded did not have reference translations."
+      }
+    },
+    "best": {
+      "title": "Which AI did best?",
+      "wins": "{{value}} wins in 100 comparisons (estimate)",
+      "characters": "{{value}} characters right, out of 100",
+      "words": "{{value}} words right, out of 100",
+      "syllables": "{{value}} syllables right, out of 100",
+      "same": "They have the same result.",
+      "more": "and {{count}} more",
+      "one": "Only one AI took this test.",
+      "few": "No best AI yet: some AIs have too few votes.",
+      "compareOnly": "Use this number only to compare the AIs in this test. It does not say how many answers are correct.",
+      "accuracy": "This is the share of the answers that are correct.",
+      "sameValue": "same result",
+      "selectedRun": "You see one selected run.",
+      "example": "Example question",
+      "questions": "See the questions",
+      "items": {
+        "translation": "See the passages of this test",
+        "ocr": "See the pages of this test",
+        "transcription": "See the recordings of this test",
+        "other": "See the items of this test"
+      },
+      "score": "What the score tells you"
+    }
   },
   "tests": {
     "title": "Exam papers for AI",

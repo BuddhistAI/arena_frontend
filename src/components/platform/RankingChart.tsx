@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { scriptLang } from "../../lib/script";
 import type { EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
+import { InfoTip } from "../ui/InfoTip";
 import { ModelLogo, ShortName } from "./ModelName";
 import { formatCost } from "./platformUtils";
 import { sameAnswer } from "./rankings";
@@ -36,7 +37,7 @@ function BarDetails({ lines, place }: { lines: string[]; place: string }) {
  * A ranking as upright bars, best first, with the scale at the left. When the
  * bars need more width than there is, the row moves sideways, not the page.
  */
-export function RankingChart({ name, board, total, method, costShown, value }: {
+export function RankingChart({ name, board, total, method, costShown, value, explained = false }: {
   /** The name of the ranking. */
   name: string;
   /** Null while the results are loading. The scale depends on all of them, so
@@ -48,6 +49,8 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
   costShown: boolean;
   /** The Best value, when the page shows one: its bar has that color. */
   value?: Recommendation | null;
+  /** The page says elsewhere how the numbers are made: no (i) here. */
+  explained?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const rows = board ? drawnRows(board) : [];
@@ -56,22 +59,26 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
   const bars = rows.length + waiting;
   // Room for the number above the tallest bar.
   const height = (percent: number) => `calc((100% - 1.75rem) * ${percent / 100})`;
+  // AIs with the same number are all the best.
+  const isBest = (row: RankingRow) => Boolean(scale) && scale!.text(row.score) === scale!.text(rows[0].score);
   const isValue = (row: RankingRow, index: number) => Boolean(index && value && sameAnswer(row, value));
   const color = (row: RankingRow, index: number) =>
-    index === 0 ? "bg-primary-600 dark:bg-primary-300"
+    isBest(row) ? "bg-primary-600 dark:bg-primary-300"
       : isValue(row, index) ? "bg-saffron-500 dark:bg-saffron-400" : "bg-primary-400 dark:bg-primary-500";
   const bar = "w-3/5 max-w-28 shrink-0 rounded-t-sm";
   return (
     // On a phone, what stands above the bars moves them off the first screen.
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6">
-      <p className="mb-1.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-        {!scale ? t("platform.state.loading") : <>
+      <div className="mb-1.5 flex min-w-0 flex-wrap items-center text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+        {/* Room for the (i) in the same line. */}
+        <p className="max-w-[calc(100%-2.75rem)]">{!scale ? t("platform.state.loading") : <>
           <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{scale.metric}</span>
           {/* Upright bars show by themselves that higher is better; a phone has no room to say it. */}
           <span className={scale.higherIsBetter ? "max-sm:hidden" : ""}> · {t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}</span>
           {[scale.start, total > rows.length ? t("site.find.chart.best", { shown: rows.length, total }) : ""].map((part) => part && ` · ${part}`)}
-        </>}
-      </p>
+        </>}</p>
+        {scale?.note && !explained && <InfoTip about={scale.metric}>{scale.note}</InfoTip>}
+      </div>
       {scale?.chance && <p className="text-xs leading-5 text-neutral-900 max-lg:order-1 max-lg:mt-3 dark:text-neutral-100">{scale.chance}</p>}
       <div className="relative lg:col-span-full [--plot:9.5rem] sm:[--plot:13rem] lg:[--plot:16rem]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-(--plot)">
@@ -96,9 +103,9 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
             return (
               <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`}
                 className="group/bar relative flex min-w-(--bar) flex-1 flex-col lg:min-w-16">
-                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 px-1 pb-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:text-neutral-100">
+                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 px-0.5 pb-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:text-neutral-100">
                   <ModelLogo name={row.name} modelId={row.model_id} method={method} />
-                  <span className={`min-w-0 max-w-32 [overflow-wrap:anywhere] ${index === 0 ? "font-semibold" : ""}`}>
+                  <span className={`min-w-0 max-w-full break-words ${isBest(row) ? "font-semibold" : ""}`}>
                     <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
                     <WithSkill row={row} />
                     {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
@@ -106,7 +113,7 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
                 </span>
                 <span className="flex h-(--plot) flex-col items-center justify-end gap-1">
                   {/* The color of the panel behind the number keeps the lines of the scale off it. */}
-                  <span className={`bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${index === 0 ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
+                  <span className={`bg-(--surface) px-1 text-sm tabular-nums text-neutral-900 dark:text-neutral-100 ${isBest(row) ? "font-semibold" : ""}`}>{scale.text(row.score)}</span>
                   {length !== null && <span aria-hidden="true" data-bar style={{ height: height(length) }}
                     className={`relative min-h-0.5 ${bar} ${color(row, index)}`}>
                     {/* A cut near the foot: the bar does not start at zero. */}
@@ -124,7 +131,6 @@ export function RankingChart({ name, board, total, method, costShown, value }: {
           ))}
         </ol>
       </div>
-      {scale?.note && <p className="order-1 mt-1 max-w-3xl text-xs leading-5 text-neutral-600 lg:col-span-full lg:mt-3 dark:text-neutral-400">{scale.note}</p>}
     </div>
   );
 }
