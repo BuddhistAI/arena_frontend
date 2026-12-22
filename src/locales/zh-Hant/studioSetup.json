@@ -98,7 +98,7 @@
     "catalogueUnavailable": "模型目錄無法使用。請重新整理後再試。",
     "models": "要比較的模型",
     "modelsHint": "請至少選擇兩個 AI。",
-    "sharedSkillNote": "使用 AI 評分時，所有 AI 使用相同的指示或技能，在下方第 3 部分設定。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評分。",
+    "sharedSkillNote": "使用 AI 評分時，所有 AI 使用相同的指示或技能，在下方第 3 部分設定。若要給每個 AI 使用不同技能，請在「由誰評分」中選擇人工評分。",
     "instructions": "給 AI 的指示",
     "instructionsSource": "指示來源",
     "writeInstructions": "撰寫指示",
@@ -772,7 +772,7 @@
     "applied_one": "已將 {{count}} 個 AI 加入你的清單。",
     "applied_other": "已將 {{count}} 個 AI 加入你的清單。",
     "appliedJudges": "已將 {{models}} 個 AI 加入你的清單，並將 {{judges}} 個評審加入第 4 部分。",
-    "sourceSaved": "題目來源已儲存到第 4 步。",
+    "sourceSaved": "題目來源已隨測試儲存。",
     "filledNote": "模型助手根據你的對話填寫了其中一些內容。開始之前請檢查。",
     "include": "包含 {{name}}",
     "price": "每百萬 token：輸入 ${{input}} · 輸出 ${{output}}",
@@ -800,7 +800,7 @@
       "no_evidence": "在類似測試中還沒有結果",
       "independent_judge": "來自與所比較模型都不同的模型家族"
     },
-    "sourceHint": "請自行填寫，灰色文字只是範例。你填寫的內容會儲存到第 4 步。",
+    "sourceHint": "請自行填寫，灰色文字只是範例。你填寫的內容會隨測試儲存。",
     "skipSource": "略過",
     "saveSource": "儲存並繼續",
     "skill": {
@@ -813,7 +813,7 @@
       "every": "所有 AI 都使用",
       "another": "換一個技能",
       "changeBelow": "你可以在清單中更改任何 AI 的技能。",
-      "shared": "使用 AI 評分時，所有 AI 使用同一個技能。我已把「{{section}}」切換到「{{button}}」：請在那裡貼上技能的連結。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評分。"
+      "shared": "使用 AI 評分時，所有 AI 使用同一個技能。我已把「{{section}}」切換到「{{button}}」：請在那裡貼上技能的連結。若要給每個 AI 使用不同技能，請在「由誰評分」中選擇人工評分。"
     }
   }
 }

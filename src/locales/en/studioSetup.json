@@ -98,7 +98,7 @@
     "catalogueUnavailable": "Model catalogue unavailable. Refresh to retry.",
     "models": "Models to compare",
     "modelsHint": "Choose at least two AIs.",
-    "sharedSkillNote": "With AI grading, all AIs follow the same instructions or skill, set in part 3 below. To give each AI its own skill, choose human grading in step 2.",
+    "sharedSkillNote": "With AI grading, all AIs follow the same instructions or skill, set in part 3 below. To give each AI its own skill, choose human grading under “Who grades”.",
     "instructions": "Instructions for the AIs",
     "instructionsSource": "Instructions source",
     "writeInstructions": "Write instructions",
@@ -772,7 +772,7 @@
     "applied_one": "Added {{count}} AI to your list.",
     "applied_other": "Added {{count}} AIs to your list.",
     "appliedJudges": "Added {{models}} AIs to your list and {{judges}} judges to part 4.",
-    "sourceSaved": "Saved where the questions come from to step 4.",
+    "sourceSaved": "Saved where the questions come from with the test.",
     "filledNote": "The model assistant filled in some of these from your chat. Check them before you start.",
     "include": "Include {{name}}",
     "price": "${{input}} in · ${{output}} out per million tokens",
@@ -800,7 +800,7 @@
       "no_evidence": "No results in similar tests yet",
       "independent_judge": "From a model family that none of the compared models belong to"
     },
-    "sourceHint": "Type your own; the grey text is only an example. Anything you add is saved to step 4.",
+    "sourceHint": "Type your own; the grey text is only an example. Anything you add is saved with the test.",
     "skipSource": "Skip",
     "saveSource": "Save and continue",
     "skill": {
@@ -813,7 +813,7 @@
       "every": "Every AI uses it",
       "another": "Use a different skill",
       "changeBelow": "You can change the skill of any AI in your list.",
-      "shared": "With AI grading, all AIs follow the same skill. I switched “{{section}}” to “{{button}}”: paste the skill’s link there. To give each AI its own skill, choose human grading in step 2."
+      "shared": "With AI grading, all AIs follow the same skill. I switched “{{section}}” to “{{button}}”: paste the skill’s link there. To give each AI its own skill, choose human grading under “Who grades”."
     }
   }
 }

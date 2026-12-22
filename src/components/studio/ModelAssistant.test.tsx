@@ -78,7 +78,7 @@ describe("model assistant", () => {
     });
     // No budget, cost or goal questions anywhere.
     expect(screen.queryByText(/budget|what matters most/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Saved where the questions come from to step 4.");
+    expect(screen.getByRole("status")).toHaveTextContent("Saved where the questions come from with the test.");
   });
 
   it("suggests at once when step 4 already has the source, and sends follow-ups as chat", async () => {
