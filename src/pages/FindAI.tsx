@@ -509,7 +509,7 @@ export default function FindAI() {
               )}
               {overview ? <>
                 <OverviewPanel kinds={kinds} leads={leads} language={choice.language} linkOf={kindLink}
-                  empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.home.work.noResult" : ""}
+                  empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.find.columns.none" : ""}
                   noneMarked={filtersOn > 0 ? "site.find.filteredNone" : allLoaded ? "site.find.noneMarked.one" : ""}
                   onOpen={openTab} />
                 {rest.length > 0 && (

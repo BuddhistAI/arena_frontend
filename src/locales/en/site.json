@@ -131,6 +131,7 @@
       "ranking": "See the full ranking",
       "first": "Number 1: {{name}}",
       "ahead": "{{first}} is ahead of {{second}}",
+      "places": "Number {{first}} and number {{second}} of {{total}} AIs",
       "same": "{{names}}: same result",
       "question": "Question of the day",
       "questionLink": "See which AIs did best",
@@ -145,7 +146,8 @@
       "noResult": "{{work}}: no result yet",
       "noLanguage": "{{work}}: no result in {{language}} yet",
       "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them.",
-      "noResultTest": "There is a test for it, without results yet: {{name}}"
+      "noResultTest": "There is a test for it, without results yet: {{name}}",
+      "noResultTeam": "A team has a test for it, without results yet: {{name}}. You can share another exam paper."
     }
   },
   "find": {
@@ -305,7 +307,8 @@
       "failed": "These results did not load.",
       "all_one": "See the ranking of {{count}} AI",
       "all_other": "See the ranking of {{count}} AIs",
-      "latest": "{{count}} tests, the latest: {{date}}"
+      "latest": "{{count}} tests, the latest: {{date}}",
+      "none": "No public result yet."
     },
     "filteredHere": "No result with these filters."
   },

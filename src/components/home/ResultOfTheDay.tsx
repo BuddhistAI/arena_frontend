@@ -34,16 +34,18 @@ export function ResultOfTheDay({ kinds, fallback }: {
   // The fact in sight stays until the person asks for another, whatever loads again behind it.
   const [chosen, setChosen] = useState("");
   const rankings = useTaskRankings(kinds?.map(({ tests }) => tests) ?? [], true);
-  const loading = !chosen && (!kinds || rankings.some(({ board, error }) => !board && !error));
+  const waits = (index: number) => !rankings[index].board && !rankings[index].error;
+  const loading = !kinds || (!chosen && kinds.some((_, index) => waits(index)));
   // A ranking that does not load is left out; the others stand.
   const loaded = (kinds ?? []).flatMap(({ kind }, index) => {
     const { board, tests } = rankings[index];
     return board ? [{ work: kind.id, kind, board, tests }] : [];
   });
   const facts = loading ? [] : factsOf(loaded);
-  const fact = facts.find((one) => keyOf(one) === chosen) ?? turn(facts, day);
-  if (fact && !chosen) setChosen(keyOf(fact));
-  if (!loading && !fact) return fallback;
+  const again = loading || kinds.some(({ kind }, index) => chosen.endsWith(` ${kind.id}`) && waits(index));
+  const fact = again ? undefined : facts.find((one) => keyOf(one) === chosen) ?? turn(facts, day);
+  if (fact && keyOf(fact) !== chosen) setChosen(keyOf(fact));
+  if (!again && !fact) return fallback;
 
   const shown = loaded.find(({ work }) => work === fact?.work);
   const main = shown?.tests[0];
@@ -76,6 +78,8 @@ export function ResultOfTheDay({ kinds, fallback }: {
         <div className="mt-4"><TopBars name={work} rows={fact.rows} scale={scale} method={method} /></div>
         <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
           <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" && best.length < 2 ? fact.rows : []} />
+          {fact.id === "ahead" ? <p>{t("site.home.today.places", { first: fact.rows[0].rank, second: fact.rows[1].rank, total: shown.board.rows.length })}</p>
+            : !scale.preference && best.length < 2 && <p>{t("site.find.chart.chance")}</p>}
           <Unsettled evaluation={shown.tests.find(isOpen) ?? main} early={shown.tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
         </div>
       </>}
@@ -84,7 +88,7 @@ export function ResultOfTheDay({ kinds, fallback }: {
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
           {t("site.home.today.ranking")}<ArrowRight size={16} aria-hidden="true" />
         </Link>}
-        {facts.length > 1 && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setChosen(keyOf(facts[(facts.indexOf(fact!) + 1) % facts.length]))}>
+        {facts.length > 1 && <button type="button" className={`${ui.quiet} -mx-3`} onClick={() => setChosen(keyOf(facts[(facts.findIndex((one) => keyOf(one) === chosen) + 1) % facts.length]))}>
           <RefreshCw size={16} aria-hidden="true" />{t("site.home.today.another")}
         </button>}
       </div>

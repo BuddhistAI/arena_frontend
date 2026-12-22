@@ -131,6 +131,7 @@
       "ranking": "查看完整排名",
       "first": "第一名：{{name}}",
       "ahead": "{{first}} 領先於 {{second}}",
+      "places": "{{total}} 個 AI 中的第 {{first}} 名和第 {{second}} 名",
       "same": "{{names}}：結果相同",
       "question": "今日問題",
       "questionLink": "看看哪些 AI 表現最好",
@@ -145,7 +146,8 @@
       "noResult": "{{work}}：還沒有結果",
       "noLanguage": "{{work}}：還沒有{{language}}的結果",
       "noResultText": "你有自己工作中的問題或文本嗎？可以用它們做一份試卷。",
-      "noResultTest": "已有一個測試，但還沒有結果：{{name}}"
+      "noResultTest": "已有一個測試，但還沒有結果：{{name}}",
+      "noResultTeam": "有一個團隊的測試，但還沒有結果：{{name}}。你可以分享另一份試卷。"
     }
   },
   "find": {
@@ -305,7 +307,8 @@
       "failed": "這些結果沒有載入。",
       "all_one": "查看 {{count}} 個 AI 的排名",
       "all_other": "查看 {{count}} 個 AI 的排名",
-      "latest": "{{count}} 個測試，最近一次：{{date}}"
+      "latest": "{{count}} 個測試，最近一次：{{date}}",
+      "none": "還沒有公開的結果。"
     },
     "filteredHere": "沒有符合這些篩選條件的結果。"
   },

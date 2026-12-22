@@ -62,10 +62,13 @@ describe("Home", () => {
     page(<Landing />);
     const result = within(screen.getByRole("region", { name: "Result of the day" }));
     const headlines = [];
+    const places = [];
     for (let count = 0; count < 2; count++) {
       headlines.push((await result.findByText(/^Number 1: |is ahead of/)).textContent);
+      places.push(result.queryByText("Number 1 and number 3 of 3 AIs") ? "places" : result.getByText("A small difference can be chance").textContent);
       await userEvent.click(result.getByRole("button", { name: "Show another result" }));
     }
+    expect(places.sort()).toEqual(["A small difference can be chance", "places"]);
     expect(headlines.sort()).toEqual(["Monlam is ahead of Gemini 3.5 transcribe", "Number 1: Monlam"]);
     expect(result.getByRole("link", { name: "See the full ranking" })).toHaveAttribute("href", "/find?task=transcription&input_language=bo");
     // Everyone sees the same: nothing is asked for as the signed-in person.

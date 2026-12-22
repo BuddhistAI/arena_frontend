@@ -418,7 +418,7 @@ describe("Best AI for your work", () => {
     it("shows what has no result, and how to help", async () => {
       page(<FindAI />, "/find");
       const knowledge = await column("Buddhist Knowledge");
-      expect(knowledge.getByText("No result yet.")).toBeVisible();
+      expect(knowledge.getByText("No public result yet.")).toBeVisible();
       expect(knowledge.queryByRole("listitem")).not.toBeInTheDocument();
       expect(knowledge.getByRole("link", { name: "See how to help" })).toHaveAttribute("href", "/find?task=question_answer");
       await userEvent.click(knowledge.getByRole("link", { name: "See how to help" }));

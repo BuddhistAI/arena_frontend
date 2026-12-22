@@ -83,7 +83,7 @@ function NeedCard({ need }: { need: Need }) {
         {need.id === "noResult" ? t("site.home.today.noResult", { work: t(need.kind.label) })
           : t("site.home.today.noLanguage", { work: t(need.kind.label), language: platformLanguageName(need.language) })}
       </p>
-      <p className={TEXT}>{test ? t("site.home.today.noResultTest", { name: test.name }) : t("site.home.today.noResultText")}</p>
+      <p className={TEXT}>{test ? t(open ? "site.home.today.noResultTest" : "site.home.today.noResultTeam", { name: test.name }) : t("site.home.today.noResultText")}</p>
     </Card>
   );
 }
