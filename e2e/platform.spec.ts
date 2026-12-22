@@ -635,6 +635,8 @@ test("a visitor walks the three steps, from an exam paper to the results", async
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: /^Start a test/ })).toHaveAttribute("href", "/evaluations/new");
   await expect(main.getByRole("link", { name: /^Grade answers/ })).toHaveAttribute("href", "/evaluate");
+  // Grading is the main action, so it stands first.
+  await expect(main.getByRole("link", { name: /^(Grade answers|Start a test)/ })).toHaveText([/^Grade answers/, /^Start a test/]);
   await page.getByRole("region", { name: /^Next: step 3/ }).getByRole("link", { name: "See the results" }).click();
   await expect(page).toHaveURL(/\/find$/);
   await expect(step).toHaveText(/Best AI for your work/);
