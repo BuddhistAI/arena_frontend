@@ -56,21 +56,28 @@ describe("Home", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 22, 12) });
     auth.isAuthenticated = true;
     const stt = { ...evaluationFixture, id: "stt", task: "transcription", input_language: "bo", output_language: "bo" };
-    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [stt], total: 1 });
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [stt, { ...stt, id: "ocr", task: "ocr", input_language: "", output_language: "" }], total: 2 });
     vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "script", metric_label: "Character Error Rate (CER)", higher_is_better: false,
-      rows: ["Monlam", "OP-Monlam", "Gemini 3.5 transcribe"].map((name, index) => ({ ...leaderboardFixture.rows[2], rank: index + 1, name, model_id: name, score: [0.23, 0.25, 0.62][index] })) });
+      rows: ["Monlam", "OP-Monlam", "Gemini 3.5 transcribe", "Four", "Five", "Six"].map((name, index) => ({ ...leaderboardFixture.rows[2], rank: index + 1, name, model_id: name, score: [0.23, 0.25, 0.62, 0.7, 0.8, 0.9][index] })) });
     page(<Landing />);
     const result = within(screen.getByRole("region", { name: "Result of the day" }));
-    const headlines = [];
-    const places = [];
+    const links = [];
     for (let count = 0; count < 2; count++) {
-      headlines.push((await result.findByText(/^Number 1: |is ahead of/)).textContent);
-      places.push(result.queryByText("Number 1 and number 3 of 3 AIs") ? "places" : result.getByText("A small difference can be chance").textContent);
+      expect(await result.findByText("Number 1: Monlam")).toBeVisible();
+      expect(result.getByText(/^77(?:\.0)?$/)).toBeVisible();
+      expect(result.getByText("2.0 more characters right in 100 than number 2")).toBeVisible();
+      // The next four; the full ranking has them all.
+      expect(result.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+        expect.stringContaining("75"), expect.stringContaining("38"), expect.stringContaining("30"), expect.stringContaining("20")]);
+      expect(result.queryByText(/not stated|not recorded/)).not.toBeInTheDocument();
+      links.push(result.getByRole("link", { name: "See the full ranking" }).getAttribute("href"));
       await userEvent.click(result.getByRole("button", { name: "Show another result" }));
     }
-    expect(places.sort()).toEqual(["A small difference can be chance", "places"]);
-    expect(headlines.sort()).toEqual(["Monlam is ahead of Gemini 3.5 transcribe", "Number 1: Monlam"]);
-    expect(result.getByRole("link", { name: "See the full ranking" })).toHaveAttribute("href", "/find?task=transcription&input_language=bo");
+    expect(links.sort()).toEqual(["/find?task=ocr&input_language=", "/find?task=transcription&input_language=bo"]);
+    const more = result.getByRole("button", { name: /Characters right, out of 100/ });
+    expect(result.getByText("A small difference can be chance")).not.toBeVisible();
+    await userEvent.click(more);
+    expect(result.getByText("A small difference can be chance")).toBeVisible();
     // Everyone sees the same: nothing is asked for as the signed-in person.
     expect(vi.mocked(platformApi.leaderboard).mock.calls.every(([, , , signedIn]) => signedIn === false)).toBe(true);
     expect(vi.mocked(platformApi.evaluations).mock.calls.some((call) => call.includes(false))).toBe(true);
@@ -84,6 +91,14 @@ describe("Home", () => {
     const result = within(screen.getByRole("region", { name: "Result of the day" }));
     expect(await result.findByText(/^Test model \w+, Test model \w+: same result$/)).toBeVisible();
     expect(result.queryByText(/^Number 1/)).not.toBeInTheDocument();
+  });
+
+  it("says in sight that number 1 can be chance", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [evaluationFixture], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "script", metric_label: "Character Error Rate (CER)", higher_is_better: false,
+      rows: leaderboardFixture.rows.map((row, index) => ({ ...row, score: [0.2, 0.205, 0.5][index] })) });
+    page(<Landing />);
+    expect(await within(screen.getByRole("region", { name: "Result of the day" })).findByText(/\(this can be chance\)$/)).toBeVisible();
   });
 
   it("names the skill that the best AI worked with", async () => {
