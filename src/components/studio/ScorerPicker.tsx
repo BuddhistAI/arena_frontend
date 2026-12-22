@@ -71,12 +71,15 @@ export default function ScorerPicker({
   onChange,
   disabled,
   only,
+  hidden = [],
 }: {
   value: ScorerChoice | null;
   onChange: (value: ScorerChoice | null) => void;
   disabled?: boolean;
   /** The one method an exam paper can use; its settings can still be changed. */
   only?: string;
+  /** Settings that the exam paper already decides. */
+  hidden?: string[];
 }) {
   const scorers = useScorers();
   const { t } = useTranslation();
@@ -125,7 +128,7 @@ export default function ScorerPicker({
               {scorerExplanations[scorer.name]?.replace(/`/g, "")}
             </p>
             <div className="grid gap-4 empty:hidden sm:grid-cols-2">
-              {Object.entries(scorer.parameter_schema.properties ?? {}).map(
+              {Object.entries(scorer.parameter_schema.properties ?? {}).filter(([name]) => !hidden.includes(name)).map(
                 ([name, spec]) => (
                   <Field
                     key={name}
