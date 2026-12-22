@@ -9,7 +9,7 @@ import {
 } from "../components/about/AboutUI";
 import {
   DISCUSSIONS_URL,
-  KNOWLEDGE_BASE_TEST_SETS_URL,
+  TEST_SETS_DATA_URL,
   buttons,
   card,
   h3,
@@ -140,7 +140,7 @@ export default function Partners() {
         )}
         <p className="text-xs text-neutral-600 dark:text-neutral-400">
           {t("partners.list.source")}{" "}
-          <SmartLink to={KNOWLEDGE_BASE_TEST_SETS_URL}>GitHub</SmartLink>
+          <SmartLink to={TEST_SETS_DATA_URL}>GitHub</SmartLink>
         </p>
       </Section>
 

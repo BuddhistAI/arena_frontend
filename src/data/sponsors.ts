@@ -1,16 +1,20 @@
 export interface Sponsor {
   name: string;
   url: string;
-  /** Served by this site. Without a file, the card shows the name only. */
-  logo?: string;
+  /** Served by this site (public/partners/). */
+  logo: string;
+  /** Height in pixels. Wide logos are lower and compact ones higher, so that
+   *  all look the same size. */
+  height: number;
 }
 
-/** Organizations that support or run BuddhistAI, in alphabetical order. Never
- *  ranked or sized by amount. Add one only after the project owner confirms it. */
-export const SPONSORS_AND_PARTNERS: Sponsor[] = [
-  { name: "Buddha Educational Foundation", url: "https://www.budaedu.org/", logo: "/partners/budaedu.png" },
-  { name: "Italian Buddhist Union", url: "https://unionebuddhistaitaliana.it/en/", logo: "/partners/ubi.png" },
-  { name: "Khyentse Foundation", url: "https://khyentsefoundation.org/" },
-  { name: "OpenPecha", url: "https://openpecha.org/", logo: "/partners/openpecha.png" },
-  { name: "WeBuddhist", url: "https://webuddhist.com/" },
+/** Organizations that support BuddhistAI, in alphabetical order. Never ranked
+ *  or sized by amount. Add one only after the project owner confirms it. */
+export const SPONSORS: Sponsor[] = [
+  { name: "Buddha Educational Foundation", url: "https://www.budaedu.org/", logo: "/partners/budaedu.png", height: 42 },
+  { name: "Italian Buddhist Union", url: "https://unionebuddhistaitaliana.it/en/", logo: "/partners/ubi.png", height: 60 },
+  { name: "Khyentse Foundation", url: "https://khyentsefoundation.org/", logo: "/partners/khyentse-foundation.svg", height: 40 },
 ];
+
+/** The partner that does the day-to-day work. */
+export const EXECUTING_PARTNER: Sponsor = { name: "WeBuddhist", url: "https://webuddhist.com/", logo: "/partners/webuddhist.webp", height: 38 };

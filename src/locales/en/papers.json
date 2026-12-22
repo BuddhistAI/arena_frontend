@@ -33,7 +33,7 @@
     "ready": "Ready to use",
     "known": "Other known papers",
     "waiting": "Waiting for permission",
-    "waitingText": "Monastic exam papers. We may not use them yet. Permission: not started.",
+    "waitingText": "Monastic exam papers. The named institutions are not our partners. We may not use the papers yet. Permission: not started.",
     "showAll": "Show all {{count}}",
     "showFewer": "Show fewer",
     "test": "Test",
