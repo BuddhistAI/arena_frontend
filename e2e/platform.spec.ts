@@ -767,6 +767,7 @@ test("a funder chooses a purpose, gets a reference and opens the payment page", 
   } }));
   await page.goto("/");
   await expect(page.getByText("Synthetic donor")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sponsors and partners" }).getByRole("link", { name: "Buddha Educational Foundation" })).toHaveAttribute("href", "https://www.budaedu.org/");
   await page.getByRole("link", { name: /^Fund human graders/ }).click();
   await expect(page).toHaveURL(/\/support\?fund=graders#give$/);
   await expect(page.getByRole("radio", { name: /^Human graders/ })).toBeChecked();

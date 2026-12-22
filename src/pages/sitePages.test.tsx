@@ -172,11 +172,12 @@ describe("Home", () => {
     expect(work.getByRole("link", { name: "More tasks" })).toHaveAttribute("href", "/find");
   });
 
-  it("names supporters and partners only from the server, and links to giving and the budget", async () => {
+  it("names donors only from the server, lists the sponsors and partners, and links to giving and the budget", async () => {
     page(<Landing />);
     const section = within(screen.getByRole("region", { name: /^Help make authentic Dharma available/ }));
     expect(await section.findByText("Test donor")).toBeVisible();
-    expect(section.getByText("Test sponsor")).toBeVisible();
+    const sponsors = within(screen.getByRole("region", { name: "Sponsors and partners" }));
+    expect(sponsors.getByRole("link", { name: "Buddha Educational Foundation" })).toHaveAttribute("href", "https://www.budaedu.org/");
     expect(section.getByRole("link", { name: /^Fund AI testing/ })).toHaveAttribute("href", "/support?fund=testing#give");
     expect(section.getByRole("link", { name: "See the reported budget" })).toHaveAttribute("href", "/support#budget");
   });
