@@ -80,9 +80,13 @@ export const itemKind = (task: string): ItemKind =>
 export function testFacts(test: Evaluation, t: TFunction, languages: readonly string[], items = itemCount(test)): string[] {
   const kind = itemKind(test.task);
   const task = taskLabel(test.task, test.task_names);
+  const { input_language: from, output_language: to } = test;
+  // With one of the two languages of a translation missing, say which one.
+  const half = kind === "translation" && Boolean(from) !== Boolean(to);
+  const side = (code: string) => code ? platformLanguageName(code) : t("site.find.notRecorded");
   return [
     items ? t(`site.find.about.items.${kind}`, { count: items, task }) : kind === "other" ? task : "",
-    taskAndLanguage(test, t)[1],
+    half ? `${side(from)} → ${side(to)}` : taskAndLanguage(test, t)[1],
     topicsOf(test, languages, t),
   ].filter(Boolean);
 }

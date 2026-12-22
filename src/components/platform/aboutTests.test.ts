@@ -17,8 +17,8 @@ describe("the words about a test", () => {
     [{ task: "question_answer", input_language: "bo", output_language: "en", dataset_case_count: 1 }, "1 question · Tibetan → English"],
     [{ task: "question_answer", input_language: "", output_language: "" }, "Language not stated"],
     [{ task: "translation", input_language: "bo", output_language: "en", dataset_case_count: 17, tags: ["Prayer"] }, "17 passages · Tibetan → English · Prayer"],
-    [{ task: "translation", input_language: "", output_language: "en" }, "English"],
-    [{ task: "translation", input_language: "bo", output_language: "" }, "Language not stated"],
+    [{ task: "translation", input_language: "", output_language: "en" }, "Language not stated → English"],
+    [{ task: "translation", input_language: "bo", output_language: "" }, "Tibetan → Language not stated"],
     // A transcription has one language, whatever else is recorded.
     [{ task: "transcription", input_language: "bo", output_language: "en", dataset_case_count: 1665 }, "1,665 recordings · Tibetan"],
     [{ task: "ocr", input_language: "", output_language: "" }, "Language not stated"],
