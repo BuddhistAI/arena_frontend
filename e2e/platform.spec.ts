@@ -39,7 +39,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openFilters(page: Page) {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  // Find AI folds all but the task under "Languages and filters" below
+  // Best AI for your work folds all but the task under "Languages and filters" below
   // 1024 px and keeps context and method behind "More filters" above; the
   // other pages fold their filters on phones.
   const button = page.getByRole("button", { name: /^(Search & filters|Filters|More filters|Languages and filters)/ });
@@ -52,12 +52,13 @@ async function openFilters(page: Page) {
 async function navigate(page: Page, name: string) {
   const mobile = page.getByRole("button", { name: "Menu", exact: true });
   if (await mobile.isVisible()) await mobile.click();
-  await page.getByRole("navigation", { name: "Main menu", exact: true }).getByRole("link", { name, exact: true }).click();
+  // In the phone menu the link's name may be followed by its hint.
+  await page.getByRole("navigation", { name: "Main menu", exact: true }).getByRole("link", { name }).click();
 }
 
-/** Opens a tab of the Rank AI row. */
+/** Opens a tab of the Test AIs row. */
 async function evaluationsTab(page: Page, name: string) {
-  await page.getByRole("navigation", { name: "Rank AI", exact: true }).getByRole("link", { name, exact: true }).click();
+  await page.getByRole("navigation", { name: "Test AIs", exact: true }).getByRole("link", { name, exact: true }).click();
 }
 
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -72,35 +73,33 @@ for (const language of ["en", "bo"]) {
     await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
     await page.goto("/tests");
     await expect(page.getByRole("heading", { level: 3 }).first()).toBeInViewport();
-    // Rank AI: the line under the heading says what an evaluation is, and the
-    // first evaluation still shows.
+    // Test AIs opens with the three types of grading; people can start with
+    // human grading without scrolling.
     await page.goto("/evaluations");
-    await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
-    // The same for an evaluation that a Find AI card opens.
+    await expect(page.locator('main a[href="/evaluate"].text-white').first()).toBeInViewport({ ratio: 1 });
+    // The step line stands at the end, so it does not push the first result down.
+    await expect(page.locator("[aria-current=step]:visible")).toHaveCount(1);
+    await expect(page.locator("[aria-current=step]:visible")).not.toBeInViewport();
+    // A test that a card of Best AI for your work opens shows at once.
     await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
     await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
-    await page.goto("/evaluations");
-    if (language === "en") {
-      await expect(page.getByText("An evaluation tests AI tools on Buddhist work and ranks them by their results.")).toBeVisible();
-      await expect(page.getByRole("link", { name: "submit their answers" })).toBeHidden();
-    }
     // Below 1024 px context and method sit in the panel; no second fold.
     if (language !== "en") return;
     await page.goto("/find");
     await page.getByRole("button", { name: /^Languages and filters/ }).click();
-    await expect(page.getByLabel("Evaluation method", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Type of grading", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^More filters/ })).toBeHidden();
   });
 }
 
-test("on the smallest phone Rank AI still shows the first evaluation in Tibetan", async ({ page }) => {
+test("on the smallest phone a test opened from a link shows at once in Tibetan", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("i18nextLng", "bo"));
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/evaluations");
+  await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
   await expect(page.getByRole("heading", { name: "Translation test evaluation" }).first()).toBeInViewport();
 });
 
-test("from 1024 px Find AI shows its languages and filters without a fold", async ({ page }) => {
+test("from 1024 px Best AI for your work shows its languages and filters without a fold", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/find");
   await expect(page.getByLabel("Language of the material", { exact: true })).toBeVisible();
@@ -109,7 +108,7 @@ test("from 1024 px Find AI shows its languages and filters without a fold", asyn
   await expect(page.getByRole("heading", { name: "How to read these results" })).toBeVisible();
 });
 
-test("on a phone the menu opens and closes by keyboard, and Find AI fits the screen", async ({ page }) => {
+test("on a phone the menu opens and closes by keyboard, and Best AI for your work fits the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/find");
   for (const name of [/^Buddhist Knowledge/, /^Buddhist Translation/, /^Transcription/])
@@ -118,8 +117,12 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await menu.focus();
   await menu.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Menu" });
-  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText(["Home", "Find AI", "Rank AI", "AI test papers", "What works"]);
-  await expect(dialog.getByRole("link", { name: "Find AI", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText([/^Best AI for your work/, /^Test AIs/, /^Exam papers for AI/]);
+  // Each name has a line that says what the page is for; the logo is the way Home.
+  await expect(dialog.getByText("See which AI did best for your task and language.")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "BuddhistAI" })).toHaveAttribute("href", "/");
+  await expect(dialog.getByRole("link", { name: "What works", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Best AI for your work" })).toHaveAttribute("aria-current", "page");
   await expect(dialog.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "About", exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Sign in" })).toBeVisible();
@@ -129,15 +132,15 @@ test("on a phone the menu opens and closes by keyboard, and Find AI fits the scr
   await expect(menu).toBeFocused();
   // Below 1024 px one button folds languages, search, context and method.
   await openFilters(page);
-  await page.getByLabel("Evaluation method", { exact: true }).selectOption("ai");
+  await page.getByLabel("Type of grading", { exact: true }).selectOption("ai");
   // The closing button says how many evaluations the choices leave.
-  await page.getByRole("button", { name: "Show 1 evaluation", exact: true }).click();
+  await page.getByRole("button", { name: "Show 1 test", exact: true }).click();
   const filters = page.getByRole("button", { name: /^Languages and filters/ });
   await expect(filters).toBeFocused();
   await expect(filters).toHaveAttribute("aria-expanded", "false");
   await expect(filters).toHaveAccessibleName(/AI grading/);
   await filters.click();
-  await expect(page.getByLabel("Evaluation method", { exact: true })).toHaveValue("ai");
+  await expect(page.getByLabel("Type of grading", { exact: true })).toHaveValue("ai");
   const first = page.getByText("Test model Alpha", { exact: true });
   await first.scrollIntoViewIfNeeded();
   await expect(first).toBeInViewport();
@@ -170,19 +173,19 @@ test("public discovery remains usable without authentication", async ({ page }) 
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/find");
-  await expect(page.getByRole("heading", { name: "Find AI for your work" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true })).toBeVisible();
   await expect(page.getByText("Voted best by people · 40 votes", { exact: true })).toBeVisible();
-  await navigate(page, "Rank AI");
-  await expect(page.getByRole("heading", { name: "Browse evaluations", exact: true })).toBeVisible();
-  await evaluationsTab(page, "Grade responses");
-  await expect(page.getByRole("heading", { name: "Grade responses", exact: true })).toBeVisible();
+  await navigate(page, "Test AIs");
+  await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
+  await page.getByRole("region", { name: "Three types of grading" }).getByRole("link", { name: "Grade answers" }).click();
+  await expect(page.getByRole("heading", { name: "Grade answers", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^More filters/ }).click();
-  await expect(page.getByRole("combobox", { name: "Filter by evaluation method" }).getByRole("option")).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
+  await expect(page.getByRole("combobox", { name: "Filter by type of grading" }).getByRole("option")).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
   expect(errors).toEqual([]);
 });
 
-test("Find AI filters by a preset task and keeps the choice after a reload", async ({ page }) => {
+test("Best AI for your work filters by a preset task and keeps the choice after a reload", async ({ page }) => {
   await page.goto("/find?input_language=en");
   const translation = page.getByRole("button", { name: /^Buddhist Translation/ });
   const filtered = page.waitForRequest(request => {
@@ -277,8 +280,8 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
 
   await page.goto("/leaderboards");
   const all = page.getByRole("button", { name: "All", exact: true });
-  const selector = page.getByRole("combobox", { name: "Evaluation", exact: true });
-  const back = page.getByRole("button", { name: "All evaluations", exact: true });
+  const selector = page.getByRole("combobox", { name: "Test", exact: true });
+  const back = page.getByRole("button", { name: "All tests", exact: true });
   const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI grading leaderboard` });
   const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI grading leaderboard` });
   await expect(all).toHaveAttribute("aria-pressed", "true");
@@ -330,7 +333,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   expect(Math.abs((await blind.boundingBox())!.width - compactWidth)).toBeLessThan(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
-  await reference.getByRole("link", { name: "View leaderboard" }).click();
+  await reference.getByRole("link", { name: "View results" }).click();
   await expect(back).toBeVisible();
   await expect(page.getByRole("button", { name: "AI grading", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText("Test model Beta");
@@ -353,7 +356,7 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("completed public studies keep their real dates and appear above newer ongoing evaluations", async ({ page }) => {
+test("completed public studies keep their real dates and appear above newer ongoing tests", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/api/platform/**", async route => {
@@ -394,8 +397,8 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(full.locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
   await expect(full.getByRole("table").getByRole("row")).toHaveCount(16);
 
-  await navigate(page, "Rank AI");
-  await expect(page.getByRole("combobox", { name: "Evaluation", exact: true })).toHaveCount(0);
+  await navigate(page, "Test AIs");
+  await expect(page.getByRole("combobox", { name: "Test", exact: true })).toHaveCount(0);
   const previews = page.getByRole("region", { name: /, (AI grading|Human grading) leaderboard$/ });
   await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
   await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI grading leaderboard`);
@@ -411,9 +414,10 @@ test("an old guides link opens What works, and Studio explains sign-in without r
   await page.goto("/resources?type=guides&q=GEPA");
   await expect(page).toHaveURL(/\/what-works\?type=guides&q=GEPA$/);
   await expect(page.getByRole("link", { name: /GEPA guide/ })).toBeVisible();
-  await navigate(page, "Rank AI");
+  await navigate(page, "Test AIs");
+  await page.getByRole("link", { name: "Create a test", exact: true }).click();
   await evaluationsTab(page, "Create and manage");
-  await expect(page.getByText("Sign in to create an evaluation", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sign in to create a test", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/studio$/);
 });
 
@@ -427,9 +431,10 @@ test("main discovery controls have no serious accessibility violations", async (
 for (const [path, heading] of [
   ["/", "Find the best AI for Buddhist work."],
   ["/report", "Report an AI mistake"],
-  ["/evaluations", "Browse evaluations"],
-  ["/evaluations/help", "Get help with an evaluation"],
-  ["/tests", "AI test papers"],
+  ["/evaluations", "Test AIs"],
+  ["/evaluate?method=script", "Submit your AI's answers"],
+  ["/evaluations/help", "Get help with a test"],
+  ["/tests", "Exam papers for AI"],
   ["/what-works", "What works"],
   ["/support", null],
 ] as const) {
@@ -463,9 +468,9 @@ test("language preferences persist across navigation and reload, but deep links 
   await openFilters(page);
   await page.getByLabel("Language of the material", { exact: true }).selectOption("bo");
   await page.getByLabel("Language of the result", { exact: true }).selectOption("en");
-  await navigate(page, "Rank AI");
-  // Wait for the new page: Find AI's own "More filters" button must not be the one clicked.
-  await expect(page.getByRole("heading", { level: 1, name: "Browse evaluations" })).toBeVisible();
+  await navigate(page, "Test AIs");
+  // Wait for the new page: the first page's own "More filters" button must not be the one clicked.
+  await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
@@ -481,8 +486,8 @@ test("language preferences persist across navigation and reload, but deep links 
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await page.getByRole("button", { name: "Clear language and context filters" }).click();
-  await navigate(page, "Find AI");
-  await expect(page.getByRole("heading", { name: "Find AI for your work" })).toBeVisible();
+  await navigate(page, "Best AI for your work");
+  await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
   await openFilters(page);
   await expect(page.getByLabel("Language of the material", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Language of the result", { exact: true })).toHaveValue("");
@@ -513,43 +518,101 @@ test("same-model configurations retain distinct names, versions and usage", asyn
   expect(scan.violations).toEqual([]);
 });
 
-test("Rank AI says what an evaluation is, and sends people who choose an AI to Find AI", async ({ page, isMobile }) => {
-  test.skip(isMobile, "From 640 px the line shows in full; phones are tested above.");
-  await page.goto("/evaluations");
-  await expect(page.getByText(/^An evaluation tests AI tools on Buddhist work and ranks them by their results\. You can grade responses, create your own evaluation or get help with one\. AI builders can submit their answers\./)).toBeVisible();
-  // Builders submit their answers to a rule-based evaluation in Grade responses.
-  await expect(page.getByRole("link", { name: "submit their answers" })).toHaveAttribute("href", "/evaluate?method=script");
-  await expect(page.getByRole("link", { name: "get help with one" })).toHaveAttribute("href", "/evaluations/help");
-  await expect(page.getByRole("link", { name: "create your own evaluation" })).toHaveAttribute("href", "/studio?action=create");
-  // An evaluation opened from Find AI does not send people back there.
-  await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
-  await expect(page.getByRole("link", { name: "submit their answers" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "To choose an AI for your work, use Find AI." })).toHaveCount(0);
-  await page.goto("/evaluations?task=translation");
-  await expect(page.getByRole("link", { name: "submit their answers" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "To choose an AI for your work, use Find AI." })).toHaveCount(0);
-  await page.goto("/evaluations");
-  await page.getByRole("link", { name: "To choose an AI for your work, use Find AI." }).click();
+test("a visitor walks the three steps, from an exam paper to the results", async ({ page }) => {
+  await page.goto("/");
+  const how = page.getByRole("region", { name: "How it works: three steps" });
+  await expect(how.getByRole("listitem")).toHaveCount(3);
+  await how.getByRole("link", { name: "Choose or create an exam paper" }).click();
+  await expect(page).toHaveURL(/\/tests$/);
+  const step = page.locator("[aria-current=step]:visible");
+  await expect(step).toHaveText(/Exam papers for AI/);
+  await page.getByRole("region", { name: "Next: step 2, Test AIs" }).getByRole("link", { name: "Test AIs" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
+  await expect(step).toHaveText(/Test AIs/);
+  const types = page.getByRole("region", { name: "Three types of grading" });
+  await expect(types.getByRole("heading", { level: 3 })).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
+  await expect(types.getByRole("link", { name: "Grade answers" })).toHaveAttribute("href", "/evaluate");
+  await expect(types.getByRole("link", { name: "Submit your AI's answers" })).toHaveAttribute("href", "/evaluate?method=script");
+  await expect(page.getByRole("heading", { level: 2, name: "All tests" })).toBeVisible();
+  await page.getByRole("region", { name: /^Next: step 3/ }).getByRole("link", { name: "See the results" }).click();
   await expect(page).toHaveURL(/\/find$/);
-  await page.addInitScript(() => window.localStorage.setItem("i18nextLng", "zh-Hans"));
-  await page.goto("/evaluations");
-  // Chinese needs no space between sentences.
-  await expect(page.getByText("评估在佛教工作上测试 AI 工具，并按结果为它们排名。你可以为回答评分、创建你自己的评估或获取帮助。AI 开发者可以提交他们的回答。要为你的工作选择 AI，请使用“寻找 AI”。", { exact: true })).toBeVisible();
+  await expect(step).toHaveText(/Best AI for your work/);
+  // The way back to step 1, for people whose work has no test yet.
+  await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create an exam paper" }).click();
+  await expect(page).toHaveURL(/\/tests#create$/);
+  await expect(page.getByRole("heading", { level: 2, name: /^Create an exam paper/ })).toBeInViewport();
+});
+
+test("a test opened from a result shows that test first, with its way to grade", async ({ page, isMobile }) => {
+  await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
+  await expect(page.getByRole("heading", { name: evaluationFixture.name }).first()).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Grade answers" }).last()).toHaveAttribute("href", new RegExp(`evaluation=${evaluationFixture.id}`));
+  // The line under the title says what a test is, with the ways to take part.
+  // Phones leave the ways out; the tab row has them.
+  if (!isMobile) {
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "create your own test" })).toHaveAttribute("href", /^\/studio\?/);
+    await expect(main.getByRole("link", { name: "get help with one" })).toHaveAttribute("href", "/evaluations/help");
+    await expect(main.getByRole("link", { name: "submit their answers" })).toHaveAttribute("href", "/evaluate?method=script");
+  }
+  // The general parts of Test AIs stay out of the way of one result.
+  await expect(page.getByRole("region", { name: "Three types of grading" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "The three steps" })).toHaveCount(0);
+});
+
+test("results show the logo of each model's maker, or the first letter of the name", async ({ page }) => {
+  const rows = [
+    { ...leaderboardFixture.rows[0], model_id: "google/gemini-test", name: "Gemini test model" },
+    { ...leaderboardFixture.rows[1], model_id: "openai/gpt-test", name: "GPT test model" },
+    leaderboardFixture.rows[2],
+  ];
+  const evaluation = {
+    ...evaluationFixture,
+    top_performing: { ...evaluationFixture.top_performing!, model_id: rows[0].model_id, name: rows[0].name },
+    best_value: { ...evaluationFixture.best_value!, model_id: rows[1].model_id, name: rows[1].name },
+  };
+  await page.route("**/api/platform/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.slice(4);
+    if (path === "/platform/discovery" || path === "/platform/evaluations") return route.fulfill({ json: { items: [evaluation], total: 1 } });
+    if (path === `/platform/evaluations/${evaluation.id}`) return route.fulfill({ json: evaluation });
+    if (path.endsWith("/leaderboard")) return route.fulfill({ json: { ...leaderboardFixture, rows } });
+    return route.fallback();
+  });
+  const logos = page.getByRole("main").locator('img[src^="/model-logos/"]');
+  // A logo that does not load has no width of its own.
+  const loaded = () => logos.evaluateAll((images) => images.map((image) => [image.getAttribute("src"), (image as HTMLImageElement).naturalWidth > 0]));
+  const both = [["/model-logos/google.svg", true], ["/model-logos/openai.svg", true]];
+  await page.goto("/find");
+  await expect.poll(loaded).toEqual(both);
+  await page.goto(`/evaluations?evaluation=${evaluation.id}`);
+  await expect.poll(loaded).toEqual(both);
+  const third = page.getByRole("row").filter({ hasText: "Test model Gamma" });
+  await expect(third.locator("span[aria-hidden=true]").getByText("T", { exact: true })).toBeVisible();
+});
+
+test("clearing the filters keeps an AI builder on the page to submit answers", async ({ page }) => {
+  await page.goto("/evaluate?method=script&task=ocr");
+  await expect(page.getByRole("heading", { level: 1, name: "Submit your AI's answers" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/evaluate\?method=script$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Submit your AI's answers" })).toBeVisible();
+  // The type of grading is the page itself, so nothing is left to clear.
+  await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
 });
 
 test("the header marks the current page, and every page stays reachable from the menu or the footer", async ({ page, isMobile }) => {
   test.skip(isMobile, "The phone menu is tested above.");
   await page.goto("/evaluate");
   const menu = page.getByRole("navigation", { name: "Main menu", exact: true });
-  await expect(menu.getByRole("link")).toHaveText(["Home", "Find AI", "Rank AI", "AI test papers", "What works"]);
-  await expect(menu.getByRole("link", { name: "Rank AI" })).toHaveAttribute("aria-current", "page");
-  const tabs = page.getByRole("navigation", { name: "Rank AI", exact: true });
-  await expect(tabs.getByRole("link")).toHaveText(["Browse evaluations", "Grade responses", "Create and manage", "Get help with an evaluation"]);
-  await expect(tabs.getByRole("link", { name: "Grade responses" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link")).toHaveText(["Best AI for your work", "Test AIs", "Exam papers for AI"]);
+  await expect(menu.getByRole("link", { name: "Test AIs" })).toHaveAttribute("aria-current", "page");
+  const tabs = page.getByRole("navigation", { name: "Test AIs", exact: true });
+  await expect(tabs.getByRole("link")).toHaveText(["All tests", "Grade answers", "Create and manage", "Get help with a test"]);
+  await expect(tabs.getByRole("link", { name: "Grade answers" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   const footer = page.getByRole("navigation", { name: "More about BuddhistAI" });
-  for (const [name, path] of [["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
+  for (const [name, path] of [["What works", "/what-works"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   await page.goto("/about");
   await expect(menu.locator("[aria-current=page]")).toHaveCount(0);
@@ -562,13 +625,13 @@ test("old addresses open their new pages", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Buddhist Translation/ })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/resources/test-sets");
   await expect(page).toHaveURL(/\/tests$/);
-  await expect(page.getByRole("heading", { level: 1, name: "AI test papers" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeVisible();
   await page.goto("/benchmarks?kind=exam-papers");
   await expect(page).toHaveURL(/\/tests\?kind=exam-papers$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Exam papers" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 2, name: "Question papers" })).toBeInViewport();
   await page.goto("/benchmarks?method=human");
   await expect(page).toHaveURL(/\/evaluate\?method=human$/);
-  await expect(page.getByRole("heading", { name: "Grade responses", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Grade answers", exact: true })).toBeVisible();
   await page.goto(`/leaderboards?evaluation=${evaluationFixture.id}&method=human`);
   await expect(page.getByRole("table")).toBeVisible();
   await page.goto("/resources?type=workflows");

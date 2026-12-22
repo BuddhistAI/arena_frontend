@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PRESETS, isPresetTask, presetLink, presetOf } from "./presets";
 
-describe("Find AI presets", () => {
+describe("Presets of Best AI for your work", () => {
   it("offers Knowledge, Translation and Transcription, in that order", () => {
     expect(PRESETS.map((preset) => preset.id)).toEqual(["knowledge", "translation", "transcription"]);
   });

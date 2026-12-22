@@ -18,6 +18,7 @@ import type {
 import { EmptyState, MethodIcon, QueryState } from "./PlatformUI";
 import { EvaluationResultStatus } from "./EvaluationResultStatus";
 import { EvaluationCardTabs, InlineLeaderboard, CompactRanking } from "./EvaluationCardTabs";
+import { WithModelLogo } from "./ModelName";
 import { useEvaluationCardState } from "./useEvaluationCardState";
 import { Pagination } from "./Pagination";
 import { QueryErrorBoundary } from "../QueryErrorBoundary";
@@ -349,8 +350,10 @@ function MethodPreview({
                       <tr key={`${row.model_id}-${row.submission_id ?? "model"}`}>
                         <td className="py-3 pr-3 align-top tabular-nums">{row.rank}</td>
                         <td className="py-3 pr-3 align-top">
-                          <p className="break-words font-medium">{row.name}</p>
-                          {row.skill_name && <p className="mt-1 text-xs text-neutral-500">{t("platform.ranking.withSkill", { skill: row.skill_name })}</p>}
+                          <WithModelLogo name={row.name} modelId={row.model_id} method={method}>
+                            <p className="break-words font-medium">{row.name}</p>
+                            {row.skill_name && <p className="mt-1 text-xs text-neutral-500">{t("platform.ranking.withSkill", { skill: row.skill_name })}</p>}
+                          </WithModelLogo>
                         </td>
                         <td className="py-3 text-right align-top tabular-nums">{formatScore(row.score, board.metric_label)}</td>
                       </tr>

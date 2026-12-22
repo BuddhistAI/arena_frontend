@@ -7,6 +7,7 @@ import { usePlatformLeaderboard } from "../../hooks/usePlatform";
 import { caseLabel, methodLabel } from "./platformUtils";
 import EvaluationEvidence from "./EvaluationEvidence";
 import { QueryState } from "./PlatformUI";
+import { WithModelLogo } from "./ModelName";
 import { platformStyles as s } from "./platformStyles";
 import { formatScore, formatCost } from "./platformUtils";
 
@@ -85,7 +86,7 @@ export function CompactRanking({ evaluation, method, renderExtra }: {
     <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
       {board.rows.slice(0,3).map((row,index) => <tr className={row.rank === 1 ? "bg-primary-50/60 text-primary-800 dark:bg-primary-950/30 dark:text-primary-200" : undefined} key={`${row.configuration_id ?? row.model_id}:${index}`}>
         <td className="py-2.5 pl-1 pr-2 align-top tabular-nums">{row.rank}</td>
-        <td className="py-2.5 pr-2">
+        <td className="py-2.5 pr-2"><WithModelLogo name={row.name} modelId={row.model_id} method={method}>
           <span className={row.rank === 1 ? "font-semibold" : "font-medium"}>{row.name}</span>
           {row.skill_name && <span className="block text-xs text-neutral-600 dark:text-neutral-300">{t("platform.ranking.withSkill", { skill: row.skill_name })}</span>}
           {row.harness && <details className="mt-1 text-xs">
@@ -93,7 +94,7 @@ export function CompactRanking({ evaluation, method, renderExtra }: {
             {row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}
           </details>}
           {renderExtra?.(row, index)}
-        </td>
+        </WithModelLogo></td>
         <td className="py-2.5 text-right align-top font-semibold tabular-nums whitespace-nowrap">{formatScore(row.score,board.metric_label)}</td>
       </tr>)}
     </tbody>
@@ -120,7 +121,7 @@ export function InlineLeaderboard({ evaluation, method }: { evaluation: Evaluati
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {board.rows.map(row => <tr key={`${row.configuration_id ?? row.model_id}:${row.submission_id ?? ""}`}>
               <td className="py-2 pr-2 align-top tabular-nums">{row.rank}</td>
-              <td className="py-2 pr-2 break-words font-medium"><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">{t("platform.ranking.withSkill", { skill: row.skill_name })}</span>}</td>
+              <td className="py-2 pr-2 break-words font-medium"><WithModelLogo name={row.name} modelId={row.model_id} method={board.method}><span>{row.name}</span>{row.harness && <span className="block text-xs">{row.model_id} · {row.harness} · {row.package_hash?.slice(0,12) ?? t("platform.ranking.baseline")}</span>}{row.skill_name && <span className="block text-xs text-neutral-500">{t("platform.ranking.withSkill", { skill: row.skill_name })}</span>}</WithModelLogo></td>
               <td className="py-2 text-right align-top tabular-nums">{formatScore(row.score, board.metric_label)}</td>
               <td className="py-2 text-right align-top tabular-nums">{row.sample_count ?? "—"}</td>
               <td className="py-2 text-right align-top whitespace-nowrap text-xs">{board.method === "ai" && (board.candidate_cost_complete === false || board.cost_note) ? t("platform.cost.unavailable") : formatCost(row.avg_cost_usd)}</td>

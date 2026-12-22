@@ -87,10 +87,10 @@ it("points out a missing photo right after assigning a reviewer", async () => {
   api.members.mockResolvedValueOnce([]).mockResolvedValue([added]);
   api.addMember.mockResolvedValue({ items: [added] });
   renderPanel();
-  await screen.findByText("No reviewers assigned yet");
+  await screen.findByText("No graders assigned yet");
 
   await user.type(screen.getByLabelText("Username or email"), "norbu");
-  await user.click(screen.getByText("Assign reviewer"));
+  await user.click(screen.getByText("Assign grader"));
 
   expect(await screen.findByText(/No photo yet/)).toBeTruthy();
   expect(within(row("norbu")).getByText("Add photo")).toBeTruthy();

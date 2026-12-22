@@ -11,7 +11,7 @@ describe("evaluation result status and date", () => {
     expect(screen.getByText("15 models · 50 items · 400/400 comparisons")).toBeVisible();
     const date = container.querySelector("time");
     expect(date).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
-    expect(date?.parentElement).toHaveTextContent("Evaluated");
+    expect(date?.parentElement).toHaveTextContent("Tested");
     expect(date).toHaveAttribute("title");
   });
 
@@ -43,7 +43,7 @@ describe("evaluation result status and date", () => {
     expect(screen.getByRole("progressbar", { name: "The model with the fewest votes has 0. Each model needs 10 for a final ranking." })).toBeVisible();
   });
 
-  it("distinguishes partial results from a completed evaluation", () => {
+  it("distinguishes partial results from a completed test", () => {
     render(<EvaluationResultStatus summary={{ ...completedAiResultFixture, status: "incomplete", completed_count: 120, comparison_count: 120 }} />);
     expect(screen.getByText("Partial results")).toBeVisible();
     expect(screen.getByText(/120\/400 comparisons/)).toBeVisible();
@@ -81,7 +81,7 @@ describe("evaluation result status and date", () => {
       entry_count: 1, comparison_count: null, completed_count: null, total_count: null,
     }} method="script" />);
     expect(screen.getByText("Completed", { exact: true })).toBeVisible();
-    expect(screen.getByText("Evaluation date not recorded")).toBeVisible();
+    expect(screen.getByText("Test date not recorded")).toBeVisible();
     expect(screen.getByText("1 submission · 50 items")).toBeVisible();
     expect(container.querySelector("time")).toBeNull();
   });
@@ -98,7 +98,7 @@ describe("evaluation result status and date", () => {
   it("does not reuse an AI completion summary on a human leaderboard", () => {
     const { container } = render(<EvaluationResultStatus summary={completedAiResultFixture} method="human" />);
     expect(screen.getByText("Status not recorded")).toBeVisible();
-    expect(screen.getByText("Evaluation date not recorded")).toBeVisible();
+    expect(screen.getByText("Test date not recorded")).toBeVisible();
     expect(screen.queryByText("Completed", { exact: true })).not.toBeInTheDocument();
     expect(screen.queryByText(/400\/400/)).not.toBeInTheDocument();
     expect(container.querySelector("time")).toBeNull();
@@ -107,7 +107,7 @@ describe("evaluation result status and date", () => {
   it("keeps missing result metadata unknown instead of inferring completion", () => {
     const { container } = render(<EvaluationResultStatus summary={null} method="ai" />);
     expect(screen.getByText("Status not recorded")).toBeVisible();
-    expect(screen.getByText("Evaluation date not recorded")).toBeVisible();
+    expect(screen.getByText("Test date not recorded")).toBeVisible();
     expect(container.querySelector("time")).toBeNull();
   });
 

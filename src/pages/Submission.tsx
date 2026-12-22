@@ -216,7 +216,7 @@ const Submission = () => {
       await submitMutation.mutateAsync({
         challenge_id: challengeId,
         type: isPrompt ? "prompt" : submissionType,
-        execution_model: execution.trim(),
+        execution_model: execution.trim() || undefined,
         name: name.trim(),
         description: description.trim(),
         ...typeFields(),
@@ -247,7 +247,9 @@ const Submission = () => {
     !!name.trim() &&
     !!description.trim() &&
     artifactReady &&
-    !!catalog.data?.models.some(m => m.id === execution.trim()) &&
+    // Your own model is not in the list: its name below is enough. A prompt
+    // or a skill always ran on a model of the list.
+    ((!isPromptOrSkill && !execution.trim()) || !!catalog.data?.models.some(m => m.id === execution.trim())) &&
     !submitMutation.isPending;
 
   if (challengeLoading) {
@@ -366,7 +368,7 @@ const Submission = () => {
               <a
                 href={apiUrl(challenge.dataset_download_url)}
                 title={t("challenges.downloadDatasetTitle")}
-                className="mt-4 inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-white/40 text-white hover:bg-white/10 transition-colors duration-200"
+                className={`${ui.secondary} mt-4`}
               >
                 <Download className="w-4 h-4 mr-2" />
                 {t("challenges.downloadDataset")}
@@ -418,9 +420,9 @@ const Submission = () => {
                 })}
               </div>
               <FieldErrors errors={errorsFor("type")} />
-              <label className={labelClass} htmlFor="execution-model">{t("pages.submission.executionModel")} *</label>
+              <label className={labelClass} htmlFor="execution-model">{t("pages.submission.executionModel")}{isPromptOrSkill && " *"}</label>
               <ModelCombobox id="execution-model" models={catalog.data?.models ?? []} value={execution} onChange={setExecution}/>
-              <p className={hintClass}>{t("pages.submission.executionModelHint")}</p>
+              <p className={hintClass}>{t(isPromptOrSkill ? "pages.submission.executionModelHint" : "pages.submission.ownModelHint")}</p>
               {catalog.isError && <button type="button" onClick={() => catalog.refetch()}>{t("pages.submission.retryModels")}</button>}
               {execution && catalog.data && !catalog.data.models.some(m => m.id === execution.trim()) && <p role="alert">{t("pages.submission.selectFromCatalogue")}</p>}
             </fieldset>
@@ -490,7 +492,9 @@ const Submission = () => {
               />
             )}
 
-            {!isSkill && (
+            {/* Instructions need a model of the list; the person's own model has
+                them in its description (see the hint above). */}
+            {(isPrompt || (!isSkill && execution.trim())) && (
               <PromptFields
                 promptText={promptText}
                 onPromptTextChange={withClear(setPromptText)}

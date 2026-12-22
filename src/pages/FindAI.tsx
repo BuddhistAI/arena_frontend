@@ -11,8 +11,10 @@ import {
   QueryState,
   ResultsFilters,
 } from "../components/platform/PlatformUI";
+import { ModelLogo } from "../components/platform/ModelName";
 import { Pagination } from "../components/platform/Pagination";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
+import { NextStep, StepCount, StepLine } from "../components/Steps";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import { plainScore } from "../components/platform/plainScore";
 import { tagLabel } from "../components/platform/termNames";
@@ -114,6 +116,8 @@ function Pick({ kind, pick, method, metric, direction, costShown, large }: {
         early: false,
       }
     : plainScore({ method, metric: pick.metric_label, score: pick.score, votes: pick.sample_count });
+  // For votes the line above counts them; the rating stands here, to compare it with the Best value's.
+  const rating = metric && method !== "script" ? t("platform.find.scoreWithMetric", { metric, score: formatScore(pick.score, metric) }) : metric;
   const Icon = kind === "top" ? Trophy : Wallet;
   return (
     <div className={large ? "" : "text-sm"}>
@@ -121,8 +125,9 @@ function Pick({ kind, pick, method, metric, direction, costShown, large }: {
         <Icon size={14} aria-hidden="true" />
         {t(kind === "top" ? "site.find.topPerformance" : "site.find.bestValue")}
       </p>
-      <p lang={scriptLang(pick.name)} className={`mt-0.5 break-words font-medium text-neutral-950 dark:text-neutral-50 ${large ? "text-base" : "text-sm"}`}>
-        {pick.name}
+      <p lang={scriptLang(pick.name)} className={`mt-1 flex items-start gap-2 font-medium text-neutral-950 dark:text-neutral-50 ${large ? "text-base/5" : "text-sm/5"}`}>
+        <ModelLogo name={pick.name} modelId={pick.model_id} method={method} />
+        <span className="min-w-0 break-words">{pick.name}</span>
       </p>
       {pick.skill_name && <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("site.find.card.withSkill", { name: pick.skill_name })}</p>}
       <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-neutral-700 dark:text-neutral-300">
@@ -138,7 +143,7 @@ function Pick({ kind, pick, method, metric, direction, costShown, large }: {
       )}
       {metric && large && (
         <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          {direction === undefined ? metric : t(direction ? "site.find.card.higherBetter" : "site.find.card.lowerBetter", { metric })}
+          {direction === undefined ? rating : t(direction ? "site.find.card.higherBetter" : "site.find.card.lowerBetter", { metric: rating })}
         </p>
       )}
     </div>
@@ -256,19 +261,6 @@ function ReadingNote() {
         </Link>
       </div>
     </aside>
-  );
-}
-
-function DifferentAnswer() {
-  const { t } = useTranslation();
-  return (
-    <section aria-labelledby="different-answer" className="rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-sm dark:border-neutral-700 dark:bg-neutral-900">
-      <h2 id="different-answer" className="font-semibold">{t("site.find.note.different")}</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Link to="/studio?action=create" className={s.secondaryButton}>{t("site.common.createEvaluation")}</Link>
-        <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
-      </div>
-    </section>
   );
 }
 
@@ -404,7 +396,7 @@ export default function FindAI() {
   };
 
   const gradeOpen = stillCollecting.some((evaluation) => evaluation.methods.includes("human") && evaluation.participant_access === "public");
-  // Grade responses and Browse evaluations filter by one task.
+  // Grade answers and All tests filter by one task.
   const taskQuery = new URLSearchParams(tasks.slice(0, 1).map((task) => ["task", task]));
   const whatWorksLink = `/what-works${tasks.length === 1 ? `?task=${encodeURIComponent(tasks[0])}` : preset ? `?task=${encodeURIComponent(preset.tasks[0])}` : ""}`;
   // A new evaluation starts with the task and languages chosen here.
@@ -416,15 +408,16 @@ export default function FindAI() {
   ])}`;
   const waysForward = (
     <>
-      <Link to={whatWorksLink} className={s.primaryButton}>{t("site.find.seeWhatWorks")}</Link>
-      <Link to="/report" className={s.secondaryButton}>{t("site.header.report")}</Link>
+      <Link to="/evaluations/help" className={s.primaryButton}>{t("site.tabs.help")}</Link>
       <Link to={createLink} className={s.secondaryButton}>{t("site.common.createEvaluation")}</Link>
-      <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
+      <Link to={whatWorksLink} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>
       {tasks.length > 0 && <button type="button" className={s.textButton} onClick={() => choose([])}>{t("site.find.showAllTasks")}</button>}
     </>
   );
 
   let emptyState: ReactNode = null;
+  // The box in place of the results says what to do; a second one at the end would compete with it.
+  let boxLeadsOn = notHere;
   if (notHere) {
     emptyState = <EmptyBox title={t("site.find.notHereTitle")} actions={waysForward}><p className={`${s.muted} mt-2`}>{t("site.find.notHereText")}</p></EmptyBox>;
   } else if (empty && !collecting.isLoading && !taskOnly.isLoading) {
@@ -456,13 +449,16 @@ export default function FindAI() {
           </>} />
       );
     } else {
-      emptyState = <EmptyBox title={t("site.find.noEvaluation", { selection })} actions={waysForward} />;
+      boxLeadsOn = true;
+      emptyState = <EmptyBox title={t("site.find.noEvaluation", { selection })} actions={waysForward}><p className={`${s.muted} mt-2`}>{t("site.find.notHereText")}</p></EmptyBox>;
     }
   }
 
   return (
     <PlatformPage>
+      <StepLine current={3} className="mb-2 max-sm:hidden" />
       <header className="mb-3 pb-3 sm:mb-6 sm:pb-6">
+        <StepCount current={3} />
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
         <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")}</p>
       </header>
@@ -586,8 +582,7 @@ export default function FindAI() {
         </ResultsFilters>
       </section>
 
-      {/* Phone: note, cards, then "Need a different answer?". Wide screen:
-          cards on the left, the note and the links on the right. */}
+      {/* Phone: note, then cards. Wide screen: cards on the left, the note on the right. */}
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr] lg:gap-6">
         <div className="lg:col-start-2 lg:row-start-1">
           <ReadingNote />
@@ -628,15 +623,17 @@ export default function FindAI() {
             </QueryState>
           )}
         </div>
-        <div className="lg:col-start-2 lg:row-start-2">
-          <DifferentAnswer />
-        </div>
       </div>
 
-      <nav aria-label={t("site.find.endLinks")} className="mt-8 grid gap-3 border-t border-neutral-200 pt-6 sm:grid-cols-3 dark:border-neutral-700">
+      {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
+        <Link to="/tests#create" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
+        <Link to="/evaluations" className={s.secondaryButton}>{t("site.steps.helpTest")}</Link>
+        <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
+      </NextStep>}
+
+      <nav aria-label={t("site.find.endLinks")} className="mt-4 grid gap-3 sm:grid-cols-2">
         <Link to="/report" className={s.secondaryButton}>{t("site.find.foundMistake")}</Link>
         <Link to="/what-works" className={s.secondaryButton}>{t("site.find.learnOthers")}</Link>
-        <Link to="/evaluations" className={s.secondaryButton}>{t("site.find.exploreEvaluations")}</Link>
       </nav>
     </PlatformPage>
   );

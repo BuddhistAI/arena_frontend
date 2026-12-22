@@ -44,7 +44,7 @@ describe("profile", () => {
     show();
     const votes = (await screen.findByText("Votes cast")).closest("div")!;
     expect(within(votes).getByText("1,234")).toBeInTheDocument();
-    expect(within(screen.getByText("Evaluations you voted in").closest("div")!).getByText("3")).toBeInTheDocument();
+    expect(within(screen.getByText("Tests you voted in").closest("div")!).getByText("3")).toBeInTheDocument();
     expect(within(screen.getByText("Your questions accepted").closest("div")!).getByText("7")).toBeInTheDocument();
     expect(screen.queryByText("Best Ranking")).not.toBeInTheDocument();
     expect(await screen.findByText("Joined March 4, 2025")).toBeInTheDocument();

@@ -11,7 +11,7 @@ export interface Plan {
   approach: Approach;
   /** The Studio method that the plan opens Create with. */
   method?: "human" | "ai" | "script";
-  /** Who may take part, for Studio: "team" is "Assigned reviewers only". */
+  /** Who may take part, for Studio: "team" is "Assigned graders only". */
   access?: "team" | "public";
   /** Whether AI grading compares each answer with the correct answer. */
   referenceMode?: "reference";
@@ -31,10 +31,10 @@ export function proposePlan(answers: Pick<HelpAnswers, "task" | "has_answers" | 
   let plan: Omit<Plan, "notes" | "firstStepKey">;
   if (RECOGNITION.has(key)) {
     plan = hasAnswers
-      ? { approach: "script", method: "script", reasonKey: "site.help.reason.scriptRecognition", canContinue: true }
+      ? { approach: "script", method: "script", access: "team", reasonKey: "site.help.reason.scriptRecognition", canContinue: true }
       : { approach: "none", reasonKey: "site.help.reason.needText", canContinue: false };
   } else if (key === "text_correction" && hasAnswers) {
-    plan = { approach: "script", method: "script", reasonKey: "site.help.reason.scriptCorrection", canContinue: true };
+    plan = { approach: "script", method: "script", access: "team", reasonKey: "site.help.reason.scriptCorrection", canContinue: true };
   } else if (answers.graders === "own") {
     plan = { approach: "human_own", method: "human", access: "team", reasonKey: "site.help.reason.humanOwn", canContinue: true };
   } else if (hasAnswers) {

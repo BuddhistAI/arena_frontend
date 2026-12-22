@@ -171,7 +171,7 @@ describe("community workflows", () => {
     expect(screen.queryByText("Community workflow")).not.toBeInTheDocument();
     await user.click(screen.getByText("View workflow"));
     expect(
-      screen.getByText(/BuddhistAI starter template; not evaluated/),
+      screen.getByText(/BuddhistAI starter template; not tested/),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/Shared by a contributor/),
@@ -179,7 +179,7 @@ describe("community workflows", () => {
     await user.click(screen.getByRole("button", { name: "Copy setup" }));
     await screen.findByText("Complete workflow copied.");
     expect(write.mock.calls[0][0]).toContain(
-      "BuddhistAI starter template; not evaluated.",
+      "BuddhistAI starter template; not tested.",
     );
     expect(write.mock.calls[0][0]).not.toContain("Shared community workflow");
   });
@@ -330,7 +330,7 @@ describe("community workflows", () => {
       url: "javascript:alert(1)",
       evidence: {
         evaluation_id: "public-evaluation",
-        name: "Translation evaluation",
+        name: "Translation test",
         has_results: true,
         relationship: "author_supplied_link",
       },

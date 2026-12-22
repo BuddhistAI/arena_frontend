@@ -1,6 +1,6 @@
 {
   "notReported": "未回報",
-  "backToStudio": "我的所有評估",
+  "backToStudio": "我的所有測試",
   "errors": {
     "generic": "發生錯誤，請再試一次。"
   },
@@ -8,7 +8,7 @@
     "button": "登入",
     "contribute": "登入後即可貢獻",
     "offerSupport": "登入後即可提供支持",
-    "createEvaluation": "登入後即可建立評估",
+    "createEvaluation": "登入後即可建立測試",
     "comparePersonal": "登入後即可比較你的 Claude",
     "shareWorkflow": "登入後即可分享工作流程",
     "suggestResource": "登入後即可推薦資源",
@@ -58,15 +58,15 @@
     "view_passages_other": "檢視 {{count, number}} 個段落"
   },
   "setup": {
-    "details": "評估詳情",
-    "name": "評估名稱",
+    "details": "測試詳情",
+    "name": "測試名稱",
     "namePlaceholder": "例如：中觀論典翻譯",
     "task": "任務",
     "newTask": "+ 新任務",
     "existingTask": "選擇既有任務",
     "taskPlaceholder": "例如：對齊平行段落",
     "usingTask": "將使用既有任務「{{task}}」。",
-    "saveToReuse": "儲存此評估後即可重複使用該任務。",
+    "saveToReuse": "儲存此測試後即可重複使用該任務。",
     "chooseTask": "選擇任務",
     "createTaskAbove": "請在上方建立新任務",
     "inputLanguage": "輸入語言",
@@ -77,8 +77,8 @@
     "descriptionPlaceholder": "你在測試什麼？好的結果應該是什麼樣子？",
     "context": "傳承或主題（選填）",
     "lockedHint": "發布後，任務、語言、方法和模型將被鎖定。",
-    "method": "評估方法",
-    "methodsLabel": "評估方法",
+    "method": "評分方式",
+    "methodsLabel": "評分方式",
     "methods": {
       "human": {
         "label": "人工評分",
@@ -98,7 +98,7 @@
     "catalogueUnavailable": "模型目錄無法使用。請重新整理後再試。",
     "models": "要比較的模型",
     "modelsHint": "至少選擇兩個模型才能發布。",
-    "sharedSkillNote": "使用 AI 評判時，所有 AI 使用相同的指示或技能，在下方第 3 部分設定。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評判。",
+    "sharedSkillNote": "使用 AI 評分時，所有 AI 使用相同的指示或技能，在下方第 3 部分設定。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評分。",
     "instructions": "給 AI 的指示",
     "instructionsSource": "指示來源",
     "writeInstructions": "撰寫指示",
@@ -106,7 +106,7 @@
     "prompt": "提示詞",
     "promptPlaceholder": "描述任務、預期的回答以及任何重要的慣例。",
     "skillFolder": "GitHub 上的技能資料夾",
-    "skillFolderHint": "包含 SKILL.md 的資料夾。發布時會儲存此評估所用技能的確切版本。",
+    "skillFolderHint": "包含 SKILL.md 的資料夾。發布時會儲存此測試所用技能的確切版本。",
     "judgesHint": "從 OpenRouter 或你已連結的供應商中最多選擇三個評審。參賽者不可選。",
     "criteriaPlaceholder": "例如：佛學術語的準確性、對原文的忠實度以及清晰度。請說明如何處理平手。",
     "scriptHint": "儲存後，請附上測試輸入和非公開的參考答案。之後提交將依此方法評分。",
@@ -116,21 +116,21 @@
       "voting": "投票權限",
       "participation": "參與權限",
       "openVoting": "開放投票：所有已登入使用者",
-      "openParticipation": "開放參與：所有已登入使用者",
-      "team": "僅限指定審閱者",
-      "public": "發布後，所有人都能看到此評估及其進度和結果。",
-      "teamHint": "儲存後，可在「審閱者」中依使用者名稱或電子郵件新增人員。",
+      "openParticipation": "開放參與：所有已登入使用者。任何人都可以下載輸入內容，不需要帳戶。",
+      "team": "僅限指定評分員",
+      "public": "發布後，所有人都能看到此測試及其進度和結果。",
+      "teamHint": "儲存後，可在「評分員」中依使用者名稱或電子郵件新增人員。",
       "aiHint": "只有你和管理員可以啟動 AI 評分執行並核准推論支出。"
     },
-    "saved": "評估已儲存。",
+    "saved": "測試已儲存。",
     "saveChanges": "儲存變更",
     "saveDraft": "儲存草稿",
-    "confirmDiscard": "要捨棄未儲存的評估變更嗎？",
+    "confirmDiscard": "要捨棄未儲存的測試變更嗎？",
     "gepa": "用 GEPA 改進提示詞或技能",
     "errors": {
       "inputsCleared": "由於此任務讀取輸入的方式不同，輸入已被清除。請重新新增。",
       "noTask": "請選擇任務或輸入新任務名稱。",
-      "noMethod": "請選擇一種評估方法。",
+      "noMethod": "請選擇一種評分方式。",
       "validating": "請等待檔案驗證完成。",
       "scoringInputs": "請選擇評分方法和類別，並新增兩個 JSONL 檔案。",
       "references": "請為每個問題提供參考答案。",
@@ -140,7 +140,7 @@
     },
     "source": {
       "title": "這些題目來自哪裡？",
-      "hint": "選填。投票者可以看到，AI 永遠看不到。請用本評估的語言填寫。",
+      "hint": "選填。投票者可以看到，AI 永遠看不到。請用本測試的語言填寫。",
       "voter_notesHint": "在題目上方展示給投票者。",
       "traditionPlaceholder": "例如：格魯派",
       "monasteryPlaceholder": "例如：哲蚌寺",
@@ -164,7 +164,7 @@
         "curriculum": "學校與課程"
       }
     },
-    "graders": "誰來評判回答",
+    "graders": "誰為回答評分",
     "instructionsHint": "清單中的每個 AI 都使用相同的指示或相同的技能。",
     "instructionsHintSkills": "清單中的每個 AI 都會收到這些指示，有技能的還會使用自己的技能。",
     "add": {
@@ -204,7 +204,7 @@
       "title": "附參考答案",
       "description": "相同內容，外加已採納的人工參考答案。"
     },
-    "referenceHint": "每個已採納的問題都需要參考答案。參考答案只提供給評審，不提供給受測模型。"
+    "referenceHint": "每個已採納的問題都需要參考答案。參考答案只提供給評審，不提供給受測模型。執行之後，可以閱讀問題的人也可以閱讀參考答案。"
   },
   "scorer": {
     "label": "評分方法",
@@ -314,7 +314,7 @@
     "characters_one": "{{count, number}} 個字元",
     "characters_other": "{{count, number}} 個字元",
     "rawText": "待分段的原文",
-    "intro": "新增分段前的文字。每個段落依原樣保留，評估員對每個段落投票一次。",
+    "intro": "新增分段前的文字。每個段落依原樣保留，評分員對每個段落投票一次。",
     "paste": "貼上段落",
     "filesHint": "一個 TXT 或 Markdown 檔案即一個段落。如需在一個檔案中放入多個段落，請用一行 <code>---</code> 分隔。每段最多 {{max, number}} 個字元。",
     "otherFormats": "其他檔案格式",
@@ -358,7 +358,7 @@
     "comparisons": "比較次數",
     "battles": "比較次數",
     "judgeCalls": "評審呼叫",
-    "reviewerHours": "審閱工時",
+    "reviewerHours": "評分工時",
     "cost": "預估費用",
     "unavailable": "無法取得",
     "responsesAi_one": "{{count, number}} 個模型回答。每個回答只產生一次並重複使用。比較次數上限在啟動執行時設定。",
@@ -373,9 +373,9 @@
     "overTime": "需要更多審閱時間。請減少參賽者或採用較小的比較方案。",
     "overBoth": "超出預算，且需要更多審閱時間。請減少參賽者或採用較小的比較方案。",
     "budget": "可用預算（美元）",
-    "reviewers": "審閱者",
-    "hours": "每位審閱者可用時數",
-    "perReviewer": "若平均分配，每位審閱者約 {{battles, number}} 場比較、{{hours}} 小時。",
+    "reviewers": "評分員",
+    "hours": "每位評分員可用時數",
+    "perReviewer": "若平均分配，每位評分員約 {{battles, number}} 場比較、{{hours}} 小時。",
     "tokensPerAnswer_one": "每個回答 {{count}} 個 token",
     "tokensPerAnswer_other": "每個回答 {{count}} 個 token",
     "minutesPerBattle_one": "每場比較 {{count}} 分鐘",
@@ -399,7 +399,7 @@
   "benchmark": {
     "attachedTitle": "已附上評分基準測試",
     "scoredWith": "提交將使用 {{scorer}} 評分。",
-    "connected": "評分方法和參考資料已連結到此評估。",
+    "connected": "評分方法和參考資料已連結到此測試。",
     "submit": "提交模型或技能",
     "details": "基準測試詳情",
     "missingFiles": "請選擇類別，並附上輸入檔案和參考答案檔案。",
@@ -421,7 +421,7 @@
   },
   "predictions": {
     "title": "產生預測並評分",
-    "intro": "每次執行使用一種直接 API 設定。只有文字輸入會傳送給供應商。參考答案保持非公開。產生費用（包括部分結果）由評估的資金來源支付。",
+    "intro": "每次執行使用一種直接 API 設定。只有文字輸入會傳送給供應商。參考答案保持非公開。產生費用（包括部分結果）由測試的資金來源支付。",
     "models": "模型",
     "skills": "技能",
     "entryName": "項目名稱",
@@ -449,7 +449,7 @@
   },
   "aiRun": {
     "title": "執行 AI 評分",
-    "publishFirst": "請先發布評估，並至少採納一個問題或範例，然後再啟動執行。",
+    "publishFirst": "請先發布測試，並至少採納一個問題或範例，然後再啟動執行。",
     "addCasesFirst": "請先新增問題或範例。至少需要一個已採納的問題或輸入，才能估算或啟動 AI 評分。",
     "addCases": "新增問題或範例",
     "judgesHint": "從 OpenRouter 或你已連結的供應商中最多選擇三個獨立模型。參賽模型不可選。",
@@ -458,7 +458,7 @@
     "answerSet": "相容的回答集",
     "findingRuns": "正在尋找相容的執行…",
     "chooseAnswerSet": "選擇已儲存的回答集",
-    "previousEvaluation": "先前的評估",
+    "previousEvaluation": "先前的測試",
     "answers_one": "{{count}} 個回答",
     "answers_other": "{{count}} 個回答",
     "withReferences": "附參考答案",
@@ -466,15 +466,15 @@
     "noAnswerSets": "目前還沒有問題、模型設定和指示都相同的完整回答集。所有要求的回答都儲存後才能重複使用。",
     "coverAll": "涵蓋每個問題和模型",
     "coverAllHint": "讓每個模型對每個問題各產生一個回答，再使用一組均衡的比較。",
-    "coverAllHintCount_one": "讓每個模型對每個問題各產生一個回答，再使用一組均衡的比較。此評估共有 {{count, number}} 個問題與模型的組合。",
-    "coverAllHintCount_other": "讓每個模型對每個問題各產生一個回答，再使用一組均衡的比較。此評估共有 {{count, number}} 個問題與模型的組合。",
+    "coverAllHintCount_one": "讓每個模型對每個問題各產生一個回答，再使用一組均衡的比較。此測試共有 {{count, number}} 個問題與模型的組合。",
+    "coverAllHintCount_other": "讓每個模型對每個問題各產生一個回答，再使用一組均衡的比較。此測試共有 {{count, number}} 個問題與模型的組合。",
     "maxSpend": "最高支出（美元）",
     "maxSpendHint": "此上限涵蓋新的模型回答和 AI 評審。平台允許每次執行最多 {{amount}}。",
     "maxComparisons": "最大比較次數",
     "reusedPairs": "重複使用的執行會保留原有的比較配對。",
     "minimumPairs_one": "至少 {{count, number}} 次比較才能涵蓋每個問題和模型。",
     "minimumPairs_other": "至少 {{count, number}} 次比較才能涵蓋每個問題和模型。",
-    "comparisonHint": "一次比較是由你的評審評估的一對模型回答。",
+    "comparisonHint": "一次比較是由你的評審評分的一對模型回答。",
     "preparing": "正在準備費用估算…",
     "retryEstimate": "重新估算",
     "estimateTitle": "本次執行的預估費用",
@@ -494,7 +494,7 @@
     "criteriaVersion": "標準版本",
     "judges": "AI 評審",
     "recorded": "已記錄的比較",
-    "withheld": "詳細比較僅對此評估的團隊開放。其排名和執行總計是公開的。",
+    "withheld": "詳細比較僅對此測試的團隊開放。其排名和執行總計是公開的。",
     "comparison": "比較 {{number}}",
     "input": "輸入",
     "response": "回答 {{side}}",
@@ -534,7 +534,7 @@
     "cancelRequested": "已要求取消。請查看執行狀態以了解結果。"
   },
   "testCases": {
-    "intro": "新增一個有難度的問題、段落或更正。評估負責人會審閱每筆貢獻，然後再將其納入新的測試集版本。",
+    "intro": "新增一個有難度的問題、段落或更正。測試負責人會審閱每條貢獻，然後再將其納入新版本。",
     "download": "下載輸入",
     "howToContribute": "貢獻方式",
     "input": "輸入或問題",
@@ -557,7 +557,7 @@
     "notePlaceholder": "說明難點、出處，或目前測試中的不足。",
     "submitted": "你的貢獻已提交審閱。",
     "submit": "提交審閱",
-    "teamOnly": "僅此評估的團隊成員可以貢獻。",
+    "teamOnly": "僅此測試的團隊成員可以貢獻。",
     "toReview": "待審閱的貢獻",
     "yours": "你的貢獻",
     "emptyTitle": "尚無貢獻",
@@ -577,15 +577,15 @@
     "versions": "測試集版本",
     "version": "版本 {{version}}",
     "noVersions": "採納一筆貢獻即可建立第一個測試集版本。",
-    "nextTitle": "建立下一個評估版本",
-    "nextIntro": "在新的評估中使用已審閱的輸入，並取得全新的結果。目前的評估及其分數仍可使用。",
+    "nextTitle": "建立下一個測試版本",
+    "nextIntro": "在新的測試中使用已審閱的輸入，並取得全新的結果。目前的測試及其分數仍可使用。",
     "nextScript": "評分器和參考答案會帶入新的基準測試。發布新草稿後，日後的提交將依更新後的輸入評分。",
     "creatingVersion": "正在建立版本…",
     "createVersion": "建立下一個版本",
     "errors": {
       "noFile": "請選擇 JSONL、CSV 或文字檔。",
       "noInput": "請新增你想測試的輸入或問題。",
-      "noReference": "此評估要求每一項都有參考答案。",
+      "noReference": "此測試要求每一項都有參考答案。",
       "invalidJson": "參考答案不是有效的 JSON。請更正，或改選純文字。",
       "fileTooLarge": "請使用不超過 2 MB 的檔案。"
     },
@@ -621,7 +621,7 @@
     "failed": "名稱未能儲存，請重試。"
   },
   "steps": {
-    "label": "建立評估的步驟",
+    "label": "建立測試的步驟",
     "stepOf": "第 {{step}} 步，共 {{count}} 步",
     "basics": "測試內容",
     "judging": "評判方式",
@@ -764,7 +764,7 @@
     "thinking": "思考中…",
     "startOver": "重新開始",
     "suggestionReady": "這是我的推薦。",
-    "noEvidence": "還沒有類似評測的結果，因此依模型家族、價格和發布日期選擇。",
+    "noEvidence": "還沒有類似測試的結果，因此依模型家族、價格和發布日期選擇。",
     "contestants": "建議的 AI",
     "judges": "AI 評審",
     "apply": "加入我的清單",
@@ -790,14 +790,14 @@
       "languages": "任務和語言相同的"
     },
     "reasons": {
-      "similar_rank_one": "在 {{count}} 個{{where}}評測中排名第 {{rank}} · {{samples}} 票",
-      "similar_rank_other": "在 {{count}} 個{{where}}評測中排名第 {{rank}} · {{samples}} 票",
-      "language_rank_one": "在 {{count}} 個相同輸入語言的評測中排名第 {{rank}} · {{samples}} 票",
-      "language_rank_other": "在 {{count}} 個相同輸入語言的評測中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_one": "在 {{count}} 個{{where}}測試中排名第 {{rank}} · {{samples}} 票",
+      "similar_rank_other": "在 {{count}} 個{{where}}測試中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_one": "在 {{count}} 個相同輸入語言的測試中排名第 {{rank}} · {{samples}} 票",
+      "language_rank_other": "在 {{count}} 個相同輸入語言的測試中排名第 {{rank}} · {{samples}} 票",
       "specialist": "專為{{language}}打造",
       "cheapest": "價格最低：作為比較的基線",
       "newcomer": "新模型（{{date}} 加入），結果尚少",
-      "no_evidence": "在類似評測中還沒有結果",
+      "no_evidence": "在類似測試中還沒有結果",
       "independent_judge": "來自與所比較模型都不同的模型家族"
     },
     "sourceHint": "請自行填寫，灰色文字只是範例。你填寫的內容會儲存到第 4 步。",
@@ -813,7 +813,7 @@
       "every": "所有 AI 都使用",
       "another": "換一個技能",
       "changeBelow": "你可以在清單中更改任何 AI 的技能。",
-      "shared": "使用 AI 評判時，所有 AI 使用同一個技能。我已把「{{section}}」切換到「{{button}}」：請在那裡貼上技能的連結。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評判。"
+      "shared": "使用 AI 評分時，所有 AI 使用同一個技能。我已把「{{section}}」切換到「{{button}}」：請在那裡貼上技能的連結。若要給每個 AI 使用不同技能，請在第 2 步選擇人工評分。"
     }
   }
 }

@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ArrowRight, BookOpen, Languages, ScanText, Search, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Languages, ScanText } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
 import { useMyAssignments } from "../hooks/useMyAssignments";
 import { usePlatformEvaluationPage } from "../hooks/usePlatform";
 import { useRankedTasks, useSupportSummary } from "../hooks/useCommunity";
 import { PRESETS, presetLink, type PresetId } from "../components/platform/presets";
+import { STEPS, type StepNumber } from "../components/navigation";
+import { StepNumberMark } from "../components/Steps";
 import { ui } from "../components/ui/styles";
 
 const PRESET_ICONS: Record<PresetId, typeof BookOpen> = {
@@ -31,30 +33,37 @@ function AssignmentsLine() {
   );
 }
 
-function HowItHelps() {
+const HOW: Record<StepNumber, { text: string; link: string }> = {
+  1: { text: "site.home.how.paper", link: "site.home.how.paperLink" },
+  2: { text: "site.home.how.test", link: "site.steps.helpTest" },
+  3: { text: "site.home.how.result", link: "site.steps.seeResults" },
+};
+
+/** The whole site in three steps, each with its page. */
+function ThreeSteps() {
   const { t } = useTranslation();
   const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
-  const steps = ["step1", "step2", "step3", "step4"];
   return (
-    <section aria-labelledby="how-title" className={`${ui.card} p-5 sm:p-7`}>
-      <h2 id="how-title" className="text-lg font-semibold">{t("site.home.how.title")}</h2>
-      <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((step, index) => (
-          <li key={step} className="flex gap-3 rounded-lg bg-neutral-50 p-4 dark:bg-neutral-800/60">
-            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white dark:bg-primary-400 dark:text-neutral-950">{index + 1}</span>
-            <span className="text-sm leading-6">{t(`site.home.how.${step}`)}</span>
+    <section aria-labelledby="how-title">
+      <h2 id="how-title" className={h2}>{t("site.home.how.title")}</h2>
+      <ol className="mt-5 grid gap-4 md:grid-cols-3">
+        {STEPS.map(({ number, path, label }) => (
+          <li key={number} className={`${ui.card} flex flex-col p-5 ${number === 3 ? "!border-primary-200 dark:!border-primary-800" : "!border-saffron-200 dark:!border-saffron-800"}`}>
+            <h3 className="flex items-center gap-3 text-lg font-semibold">
+              <StepNumberMark number={number} />
+              {t(label)}
+            </h3>
+            <p className="mb-3 mt-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t(HOW[number].text)}</p>
+            <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
+              {t(HOW[number].link)}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ol>
-      <p className={`${muted} mt-4`}>{t("site.home.how.note")}</p>
       {results.isSuccess && results.data.total > 0 && (
-        <p className="mt-2 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
+        <p className="mt-3 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
       )}
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link to="/evaluations" className={link}>{t("site.tabs.browse")}</Link>
-        <Link to="/studio?action=create" className={link}>{t("site.common.createEvaluation")}</Link>
-        <Link to="/evaluations/help" className={link}>{t("site.tabs.help")}</Link>
-      </div>
     </section>
   );
 }
@@ -165,8 +174,8 @@ function LinkList({ title, items }: { title: string; items: { to: string; label:
   );
 }
 
-/** Home: what BuddhistAI is, the two doors, the three kinds of work, how to
- *  help. Nothing here is invented and it shows no score. */
+/** Home: what BuddhistAI is, the two ways in, how it works in three steps, the
+ *  three kinds of work, how to help. Nothing here is invented and it shows no score. */
 export default function Landing() {
   const { t } = useTranslation();
   return (
@@ -186,28 +195,13 @@ export default function Landing() {
           <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo"
             className="hidden size-56 shrink-0 object-contain lg:block dark:invert" />
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <section aria-labelledby="door-find" className={`${ui.card} flex flex-col p-6`}>
-            <Search className="size-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
-            <h2 id="door-find" className="mt-3 text-xl font-semibold">{t("site.home.doors.find")}</h2>
-            <p className={`${muted} mt-2`}>{t("site.home.doors.findText")}</p>
-            <Link to="/find" className={`${ui.primary} mt-5 self-start`}>
-              {t("site.home.doors.findLink")}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </section>
-          <section aria-labelledby="door-improve" className={`${ui.card} flex flex-col p-6`}>
-            <Users className="size-6 text-saffron-600 dark:text-saffron-300" aria-hidden="true" />
-            <h2 id="door-improve" className="mt-3 text-xl font-semibold">{t("site.home.doors.improve")}</h2>
-            <p className={`${muted} mt-2`}>{t("site.home.doors.improveText")}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link to="/evaluate" className={ui.secondary}>{t("site.home.doors.takePart")}</Link>
-              <a href="#support" className={ui.secondary}>{t("site.home.doors.support")}</a>
-            </div>
-          </section>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link to="/find" className={`${ui.primary} !text-base`}>{t("site.home.doors.find")}</Link>
+          <Link to="/evaluations" className={`${ui.secondary} !text-base`}>{t("site.steps.helpTest")}</Link>
+          <a href="#support" className={`${link} inline-flex min-h-11 items-center px-1`}>{t("site.home.doors.support")}</a>
         </div>
       </div>
-      <HowItHelps />
+      <ThreeSteps />
       <WorkCards />
       <SupportSection />
       <div className="grid gap-8 md:grid-cols-2">

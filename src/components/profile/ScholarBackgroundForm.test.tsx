@@ -59,7 +59,7 @@ describe("scholarly background", () => {
     await user.click(screen.getByRole("button", { name: "Add a language" }));
     await user.selectOptions(screen.getByLabelText("Language"), "pali");
     await user.selectOptions(screen.getByLabelText("Level in Pāli"), "translate");
-    await user.click(screen.getByLabelText("Show my background to the managers of evaluations I review"));
+    await user.click(screen.getByLabelText("Show my background to the managers of tests I review"));
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
     await user.click(button);
 

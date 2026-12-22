@@ -32,7 +32,7 @@ describe("platform request transport", () => {
   });
   it("preserves custom headers and uses JSON authentication for mutations", async () => {
     localStorage.setItem("access_token", "test-only-token");
-    await arenaRequest("/platform/evaluations", { method: "POST", headers: { "X-Request-ID": "case-1" }, body: JSON.stringify({ name: "Evaluation" }) });
+    await arenaRequest("/platform/evaluations", { method: "POST", headers: { "X-Request-ID": "case-1" }, body: JSON.stringify({ name: "Test" }) });
     const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
     expect(headers.get("authorization")).toBe("Bearer test-only-token");
     expect(headers.get("content-type")).toBe("application/json");

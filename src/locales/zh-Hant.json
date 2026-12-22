@@ -24,7 +24,7 @@
   },
   "navigation": {
     "home": "首頁",
-    "benchmark_eval": "基準測試評估",
+    "benchmark_eval": "基準測試",
     "leaderboards": "排行榜",
     "mySubmissions": "我的提交",
     "profile": "個人資料",
@@ -33,11 +33,11 @@
     "logout": "登出",
     "documentation": "說明文件",
     "docs": "文件",
-    "arenaChallenges": "評估"
+    "arenaChallenges": "測試"
   },
   "leaderboards": {
     "title": "排行榜",
-    "subtitle": "追蹤各模型在所有競技場和評估中的表現",
+    "subtitle": "追蹤各 AI 在所有測試中的表現",
     "arena": "Arena",
     "loadingLeaderboards": "正在載入排行榜...",
     "errorLoadingLeaderboards": "排行榜載入錯誤",
@@ -49,7 +49,7 @@
     "actions": "操作",
     "viewAll": "查看全部",
     "noLeaderboardsAvailable": "尚無排行榜",
-    "checkBackLater": "等評估有了提交後再回來看看吧。",
+    "checkBackLater": "等測試有了提交後再回來看看吧。",
     "tableView": "表格檢視",
     "chartView": "圖表檢視",
     "deleteSubmission": "刪除提交",
@@ -57,12 +57,12 @@
     "submissionDeleted": "提交已刪除。",
     "submissionDeletedDesc": "此提交已從排行榜中移除。",
     "failedToDelete": "刪除提交失敗，請再試一次。",
-    "noArenaChallenges": "尚無評估。"
+    "noArenaChallenges": "尚無測試。"
   },
   "challenges": {
-    "title": "機器學習評估評估",
-    "subtitle": "探索並參與機器學習評估。測試你的模型，與他人一較高下。",
-    "noChallenges": "目前沒有可參加的評估。",
+    "title": "規則評分測試",
+    "subtitle": "尋找並參與測試。提交模型結果，比較表現。",
+    "noChallenges": "目前沒有可參加的測試。",
     "downloadDataset": "下載資料集",
     "downloadDatasetTitle": "執行推論並提交所需的一切：輸入、提交範例、README 以及所有圖片或音訊（zip）",
     "startDate": "開始日期",
@@ -108,7 +108,7 @@
     "saveUsername": "儲存",
     "savingUsername": "正在儲存...",
     "usernameSaved": "使用者名稱已儲存。",
-    "usernameHint": "你的提交會以此名稱發布在排行榜和公開的評估儲存庫中。請使用 3 到 30 個小寫字母、數字、- 或 _。已發布到儲存庫的提交會保留發布時使用的名稱。",
+    "usernameHint": "你的提交會以此名稱發布在排行榜和公開的測試儲存庫中。請使用 3 到 30 個小寫字母、數字、- 或 _。已發布到儲存庫的提交會保留發布時使用的名稱。",
     "webSearch": "網路搜尋",
     "webSearchHint": "比較模型時，兩個模型都可以在回答前搜尋網路。關閉此項即可比較模型本身掌握的知識。",
     "webSearchSaved": "已儲存。"
@@ -178,7 +178,7 @@
     "signOut": "登出",
     "pechaTools": "AI 工具",
     "find": "尋找最佳 AI",
-    "evaluate": "評估 AI",
+    "evaluate": "測試 AI",
     "leaderboards": "排行榜",
     "studio": "工作室",
     "resources": "資源",
@@ -264,21 +264,21 @@
     "license": "授權條款",
     "licenseHint": "他人可以如何重複使用你的成果。",
     "predictionsFile": "預測檔案（JSONL）",
-    "predictionsHint": "每個輸入 ID 一行，格式為 {\"id\": ..., \"prediction\": ...}，與評估儲存庫中的預測檔案範本相同。",
+    "predictionsHint": "每個輸入 ID 一行，格式為 {\"id\": ..., \"prediction\": ...}，與測試儲存庫中的預測檔案範本相同。",
     "dropFile": "將 JSONL 檔案拖放到此處，或點擊瀏覽",
     "submit": "提交",
     "submitting": "正在提交...",
     "loginToSubmit": "登入後提交",
-    "loginPrompt": "請登入後再提交至此評估。",
-    "publishedAs": "將以 @{{username}} 的名義發布在排行榜和公開的評估儲存庫中。",
+    "loginPrompt": "請登入後再提交至此測試。",
+    "publishedAs": "將以 @{{username}} 的名義發布在排行榜和公開的測試儲存庫中。",
     "changeUsername": "變更使用者名稱",
     "loginConfirm": "你需要登入才能提交。要現在登入嗎？",
     "accepted": "提交已受理",
     "acceptedDesc": "正在評分，狀態會在下方更新。",
     "line": "第 {{line}} 行",
     "inputId": "ID「{{id}}」",
-    "yourSubmissions": "你對此評估的提交",
-    "noneYet": "你還沒有提交至此評估。",
+    "yourSubmissions": "你對此測試的提交",
+    "noneYet": "你還沒有提交至此測試。",
     "status": {
       "pending": "待處理",
       "processing": "評分中",
@@ -287,7 +287,7 @@
     },
     "headlineMetric": "主要指標",
     "scoringFailed": "評分失敗",
-    "repoFolder": "在評估儲存庫中查看",
+    "repoFolder": "在測試儲存庫中查看",
     "sync": {
       "pending": "發布中",
       "synced": "已發布",
@@ -300,10 +300,10 @@
     "resyncFailed": "重新同步失敗",
     "delete": "刪除",
     "deleting": "正在刪除...",
-    "deleteConfirm": "刪除「{{name}}」？它將從排行榜和評估儲存庫中移除，且無法復原。提交無法編輯：如需更正，請刪除後重新提交。它仍會計入今天 10 次提交的上限。",
+    "deleteConfirm": "刪除「{{name}}」？它將從排行榜和測試儲存庫中移除，且無法復原。提交無法編輯：如需更正，請刪除後重新提交。它仍會計入今天 10 次提交的上限。",
     "deleted": "提交已刪除",
     "deleteFailed": "無法刪除此提交",
-    "limitReached": "你今天對此評估的提交已達 10 次上限。",
+    "limitReached": "你今天對此測試的提交已達 10 次上限。",
     "limitResetsAt": "你可以從當地時間 {{local}}（UTC {{utc}}）起再次提交。"
   },
   "submissionDetail": {
@@ -321,12 +321,12 @@
     "headlineMetric": "主要指標",
     "details": "詳細資訊",
     "modelLink": "模型連結",
-    "repoFolder": "評估儲存庫",
+    "repoFolder": "測試儲存庫",
     "prompt": "提示詞",
     "copy": "複製",
     "copied": "已複製",
     "copyFailed": "無法複製提示詞",
-    "syncFailed": "發布至評估儲存庫失敗。",
+    "syncFailed": "發布至測試儲存庫失敗。",
     "resyncQueued": "已排入重新同步佇列"
   },
   "arenaLeaderboard": {
@@ -348,8 +348,8 @@
     "emptyTitle": "哪個模型翻譯得更好？",
     "emptyTitle_question_answer": "哪個模型回答得更好？",
     "emptyTitle_segmentation": "哪個模型分段得更好？",
-    "loadingArenaChallenges": "正在載入評估...",
-    "arenaChallenge": "評估",
+    "loadingArenaChallenges": "正在載入測試...",
+    "arenaChallenge": "測試",
     "questionAnswer": "佛教知識",
     "questionAnswer_segmentation": "分段",
     "inputText": "待翻譯文字",
@@ -412,11 +412,11 @@
     },
     "assignedToYou": "已指派給你",
     "openToEveryone": "對所有人開放",
-    "presetHint": "問題由此評估提供。點擊「下一個問題」取得下一題。",
+    "presetHint": "問題由此測試提供。點擊「下一個問題」取得下一題。",
     "nextQuestion": "下一個問題",
     "questionNumber": "問題 {{number}}",
     "cards": {
-      "title": "我的評估",
+      "title": "我的測試",
       "subtitle": "選擇一個主題，比較兩個匿名回答，每次進行一場盲評比較。",
       "questions_one": "{{count}} 個問題",
       "questions_other": "{{count}} 個問題",
@@ -424,7 +424,7 @@
       "all": "所有競技場"
     },
     "elsewhere": {
-      "title": "你在另一個評估中有未完成的問題",
+      "title": "你在另一個測試中有未完成的問題",
       "body": "它在「{{name}}」中。請先為它投票或跳過，再在此開始新的比較。",
       "bodyUnnamed": "請先為它投票或跳過，再在此開始新的比較。",
       "go": "前往該問題",
@@ -436,7 +436,7 @@
     "note": {
       "add": "新增備註",
       "edit": "編輯備註",
-      "title": "評估備註",
+      "title": "測試備註",
       "question": "這些回答中有什麼值得注意的地方？",
       "placeholder": "新增理由、更正或文獻出處…",
       "hint": "你的備註將隨本次投票一併送出。",
@@ -497,8 +497,8 @@
       "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，您無需投票。"
     },
     "assignments": {
-      "title": "指派給你的評估",
-      "subtitle": "邀請你評分的評估。",
+      "title": "指派給你的測試",
+      "subtitle": "邀請你評分的測試。",
       "start": "開始",
       "startIn": "開始評分：{{name}}",
       "continue": "繼續",
@@ -513,11 +513,11 @@
     "startNext": "前往下一個問題",
     "errors": {
       "signIn": "請先登入再投票。",
-      "closed": "此評估已關閉，不再接受新的投票。",
-      "notEvaluator": "只有管理員加入的評審員才能在此投票。請聯絡管理員加入你。",
-      "notEnoughModels": "此評估尚未準備好：至少需要兩個 AI。請告知管理員。",
+      "closed": "此測試已關閉，不再接受新的投票。",
+      "notEvaluator": "只有管理員加入的評分員才能在此投票。請聯絡管理員加入你。",
+      "notEnoughModels": "此測試尚未準備好：至少需要兩個 AI。請告知管理員。",
       "translating": "問題仍在準備中，請一分鐘後再試。",
-      "noLongerAllowed": "你已不能再在此評估中投票。",
+      "noLongerAllowed": "你已不能再在此測試中投票。",
       "notYours": "只有開始此比較的人才能投票或跳過。",
       "cannotVote": "此比較無法投票：它尚未準備好，或你已投過票。請重新整理頁面。",
       "cannotSkip": "此比較無法跳過：它已投票、已跳過或產生失敗。請重新整理頁面。"
@@ -560,7 +560,7 @@
       "skill": "從 GitHub 匯入技能"
     },
     "startingModels": "初始競技場模型",
-    "startingModelsHint": "請從清單中至少選擇 {{count}} 個。它們將組成此評估的競技場模型池，讓比較可以立即開始；之後你仍可新增或移除競技場模型。",
+    "startingModelsHint": "請從清單中至少選擇 {{count}} 個。它們將組成此測試的模型池，讓比較可以立即開始；之後你仍可新增或移除模型。",
     "startingModelsChosen": "已選的初始模型",
     "selectModel": "選擇",
     "selectedModel": "已選擇",
@@ -587,11 +587,11 @@
     "sections": {
       "questions": {
         "title": "問題",
-        "intro": "上傳此評估中新比較所使用的預設問題。可直接貼上，或載入 .txt 或 .jsonl 檔案；每個問題都會翻譯成英語供模型使用。"
+        "intro": "上傳此測試中新比較所使用的預設問題。可直接貼上，或載入 .txt 或 .jsonl 檔案；每個問題都會翻譯成英語供模型使用。"
       },
       "evaluators": {
-        "title": "競技場評估員",
-        "intro": "選擇誰可以在此評估中開始比較，並依使用者名稱或電子郵件指派競技場評估員。"
+        "title": "評分員",
+        "intro": "選擇誰可以在此測試中開始比較，並依使用者名稱或電子郵件指派評分員。"
       }
     }
   },
@@ -615,16 +615,16 @@
     "split_paragraphs": "問題之間以空行分隔"
   },
   "arenaEvaluators": {
-    "title": "競技場評估員",
-    "show": "競技場評估員",
-    "hide": "隱藏競技場評估員",
+    "title": "評分員",
+    "show": "評分員",
+    "hide": "隱藏評分員",
     "access": {
       "open": "對所有人開放",
-      "evaluators": "僅限評估員"
+      "evaluators": "僅限評分員"
     },
     "createHint": {
       "open": "任何已登入使用者都可以開始比較，與以往相同。",
-      "evaluators": "只有你在建立後新增的競技場評估員和管理員可以開始比較。所有人仍可查看其競技場排行榜。"
+      "evaluators": "只有你在建立後新增的評分員和管理員可以開始比較。所有人仍可查看此測試的排行榜。"
     }
   }
 }

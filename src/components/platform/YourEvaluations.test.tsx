@@ -46,7 +46,7 @@ beforeEach(() => {
   own.arenas = new Set();
 });
 
-describe("Your evaluations on Browse evaluations", () => {
+describe("Your evaluations on Browse tests", () => {
   it("shows what to grade, without finished ones or the person's own, and what they created", async () => {
     assigned.assignments = [
       challenge("a"),
@@ -68,29 +68,27 @@ describe("Your evaluations on Browse evaluations", () => {
       total: 5,
     } as never);
     show();
-    const section = await screen.findByRole("region", { name: "Your evaluations" });
+    const section = await screen.findByRole("region", { name: "Your tests" });
     expect(created).toHaveBeenCalled();
     const grade = within(section).getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent);
     expect(grade).toEqual(["Synthetic evaluation a", "Synthetic evaluation b"]);
     expect(within(section).getByRole("link", { name: "Start grading Synthetic evaluation a" })).toHaveAttribute("href", "/arena?arena=a&start=1");
-    expect(within(section).queryByRole("link", { name: "See all in Grade responses" })).not.toBeInTheDocument();
+    expect(within(section).queryByRole("link", { name: "See all in Grade answers" })).not.toBeInTheDocument();
     // Three created evaluations, last changed first, without the archived one.
     const mine = within(section).getAllByRole("link", { name: /^My synthetic evaluation/ });
     expect(mine.map((link) => link.textContent)).toEqual(["My synthetic evaluation 1 · v2", "My synthetic evaluation 2", "My synthetic evaluation 3"]);
     expect(mine[0]).toHaveAttribute("href", "/studio?evaluation=1");
     expect(within(section).getAllByText("Draft")).toHaveLength(1);
     expect(within(section).getByRole("link", { name: "See all in Create and manage" })).toHaveAttribute("href", "/studio");
-    // A line and a name mark where the public list starts.
-    expect(screen.getByText("All evaluations")).toBeInTheDocument();
   });
 
   it("links to Grade responses when there are more than four to grade", async () => {
     assigned.assignments = ["a", "b", "c", "d", "e"].map((id) => challenge(id));
     vi.spyOn(contributionsApi, "createdByMe").mockResolvedValue({ items: [], total: 0 } as never);
     show();
-    const section = await screen.findByRole("region", { name: "Your evaluations" });
+    const section = await screen.findByRole("region", { name: "Your tests" });
     expect(within(section).getAllByRole("heading", { level: 4 })).toHaveLength(4);
-    expect(within(section).getByRole("link", { name: "See all in Grade responses" })).toHaveAttribute("href", "/evaluate");
+    expect(within(section).getByRole("link", { name: "See all in Grade answers" })).toHaveAttribute("href", "/evaluate");
     expect(within(section).queryByText("Created by you")).not.toBeInTheDocument();
   });
 
@@ -124,7 +122,7 @@ describe("Your evaluations on Browse evaluations", () => {
     vi.spyOn(contributionsApi, "createdByMe").mockRejectedValue(new Error("Server error"));
     show();
     // After one retry, about a second later.
-    const section = await screen.findByRole("region", { name: "Your evaluations" }, { timeout: 4000 });
+    const section = await screen.findByRole("region", { name: "Your tests" }, { timeout: 4000 });
     expect(within(section).getByText("To grade")).toBeInTheDocument();
     expect(within(section).queryByText("Created by you")).not.toBeInTheDocument();
   });

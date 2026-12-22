@@ -5,13 +5,13 @@
     "loadingPage": "正在加载页面…",
     "loadingDashboard": "正在加载控制台...",
     "notFoundTitle": "页面未找到",
-    "notFoundHint": "此链接可能已移动。请通过导航查找评估、排名和资源。"
+    "notFoundHint": "此链接可能已移动。请通过导航查找测试、排名和资源。"
   },
   "callback": {
     "processing": "正在处理登录…",
     "failed": "无法完成登录",
     "failedHint": "请返回应用并重新登录。",
-    "returnLink": "返回“寻找 AI”"
+    "returnLink": "返回“最适合你工作的 AI”"
   },
   "challengeStatus": {
     "active": "进行中",
@@ -20,18 +20,18 @@
     "unknown": "未知"
   },
   "shared": {
-    "viewLeaderboard": "查看排行榜"
+    "viewLeaderboard": "查看结果"
   },
   "home": {
-    "loading": "正在加载评估...",
-    "loadErrorTitle": "评估加载出错",
-    "loadError": "无法加载评估，请稍后重试。",
+    "loading": "正在加载测试...",
+    "loadErrorTitle": "测试加载出错",
+    "loadError": "无法加载测试，请稍后重试。",
     "generalCategory": "通用",
     "created": "创建于 {{date}}",
     "board": "排行榜",
     "soon": "即将开放",
     "closed": "已关闭",
-    "challengeRepo": "评估仓库"
+    "challengeRepo": "测试仓库"
   },
   "profile": {
     "loading": "正在加载个人资料...",
@@ -59,9 +59,9 @@
       "failed": "无法加载你的活动。",
       "retry": "重试",
       "votes": "已投票数",
-      "challengesVotedIn": "参与投票的评估",
+      "challengesVotedIn": "参与投票的测试",
       "questionsAccepted": "被采纳的问题",
-      "evaluationsCreated": "你创建的评测"
+      "evaluationsCreated": "你创建的测试"
     }
   },
   "settings": {
@@ -74,7 +74,7 @@
     "signOutHint": "在此设备上退出你的账号"
   },
   "mySubmissions": {
-    "unknownChallenge": "未知评估",
+    "unknownChallenge": "未知测试",
     "statusLabel": "状态：",
     "status": {
       "all": "全部",
@@ -90,7 +90,7 @@
     "loading": "正在加载你的提交...",
     "loadErrorTitle": "提交加载出错",
     "loadError": "无法加载你的提交，请稍后重试。",
-    "challenge": "评估",
+    "challenge": "测试",
     "submissionId": "提交 ID：{{id}}...",
     "emptyTitle": "未找到提交",
     "emptyAll": "你还没有任何提交。",
@@ -101,13 +101,13 @@
     "back": "返回排行榜",
     "loadErrorTitle": "排行榜加载出错",
     "loadFailedShort": "无法加载排行榜数据。",
-    "challengeNotFound": "未找到该评估。",
-    "challengeFallback": "评估",
-    "challengesOption": "评估",
+    "challengeNotFound": "未找到该测试。",
+    "challengeFallback": "测试",
+    "challengesOption": "测试",
     "closeShare": "关闭分享窗口",
     "lastUpdated": "最后更新",
     "noMatches": "没有匹配的提交。",
-    "beFirstToSubmit": "成为第一个向此评估提交结果的人。",
+    "beFirstToSubmit": "成为第一个向此测试提交结果的人。",
     "columns": {
       "rank": "排名",
       "type": "类型",
@@ -121,12 +121,12 @@
   },
   "submission": {
     "failed": "提交失败。",
-    "loading": "正在加载评估详情...",
-    "back": "返回评估",
-    "loadErrorTitle": "评估加载出错",
-    "loadError": "无法加载评估详情，请稍后重试。",
+    "loading": "正在加载测试详情...",
+    "back": "返回测试",
+    "loadErrorTitle": "测试加载出错",
+    "loadError": "无法加载测试详情，请稍后重试。",
     "notAvailableTitle": "暂不接受提交",
-    "notActive": "此评估当前状态为：{{status}}。",
+    "notActive": "此测试当前状态为：{{status}}。",
     "statusInSentence": {
       "upcoming": "即将开始",
       "completed": "已结束"
@@ -141,6 +141,7 @@
     },
     "executionModel": "执行模型",
     "executionModelHint": "选择生成此预测文件的模型。评分时只运行基准测试脚本，不会调用该模型。",
+    "ownModelHint": "如果你的模型在列表中，请选择它。如果是你自己的模型且不在列表中，请留空。如果它有指令，请写在描述中。",
     "retryModels": "重新加载模型",
     "selectFromCatalogue": "请从模型目录中选择一个模型。",
     "fileSizeKb": "{{size}} KB"
@@ -155,7 +156,7 @@
     }
   },
   "editChallenge": {
-    "replaceNote": "<strong>注意：</strong>上传新的标准答案文件将替换现有文件，并可能影响现有的提交和评估。"
+    "replaceNote": "<strong>注意：</strong>上传新的标准答案文件将替换现有文件，并可能影响现有的提交和分数。"
   },
   "segmentLabel": "第 {{number}} 段",
   "errors": {
@@ -168,8 +169,8 @@
     "dailyLimit": "已达到每日提交上限",
     "invalidValue": "无效的值",
     "invalidFields": "部分字段缺失或无效。",
-    "challengeNotFound": "未找到该评估",
-    "fetchChallenges": "获取评估失败",
+    "challengeNotFound": "未找到该测试",
+    "fetchChallenges": "获取测试失败",
     "fetchUserSubmissions": "获取用户提交失败",
     "submitUnreachable": "无法连接到服务器进行提交",
     "submitStatus": "提交失败（状态码 {{status}}）",
@@ -177,15 +178,15 @@
     "createCategory": "创建类别失败",
     "scorersStatus": "加载评分器失败（状态码 {{status}}）",
     "preferredModelsStatus": "加载首选模型失败（状态码 {{status}}）",
-    "createChallengeUnreachable": "无法连接到服务器以创建评估",
-    "createChallengeStatus": "创建评估失败（状态码 {{status}}）",
+    "createChallengeUnreachable": "无法连接到服务器以创建测试",
+    "createChallengeStatus": "创建测试失败（状态码 {{status}}）",
     "fetchSubmissions": "获取提交失败",
     "fetchMySubmissions": "获取我的提交失败",
     "fetchSubmissionsStatus": "获取提交失败（状态码 {{status}}）",
     "deleteSubmission": "删除提交失败",
     "resyncStatus": "重新同步提交失败（状态码 {{status}}）",
-    "updateChallenge": "更新评估失败",
-    "deleteChallenge": "删除评估失败",
+    "updateChallenge": "更新测试失败",
+    "deleteChallenge": "删除测试失败",
     "uploadUnreachable": "无法连接到服务器，你的文件尚未提交。",
     "uploadStatus": "上传失败（状态码 {{status}}）。",
     "uploadIssue": "{{field}}：{{message}}",

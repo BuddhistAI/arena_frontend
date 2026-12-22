@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMyAssignments } from "../hooks/useMyAssignments";
 import { EVALUATION_TABS, activeEvaluationTab } from "./navigation";
 
-/** One row of tabs for the four parts of Rank AI (/evaluations). On a narrow screen it
+/** One row of tabs for the four parts of Test AIs (/evaluations). On a narrow screen it
  *  scrolls sideways and keeps the current tab in view. */
 export default function EvaluationTabs() {
   const { t } = useTranslation();

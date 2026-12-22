@@ -1,5 +1,5 @@
 // The three choices that Buddhists care most about (NT, 2026-12-20), shown
-// first on Home and on Find AI. Every other task is under "More tasks".
+// first on Home and on Best AI for your work. Every other task is under "More tasks".
 
 export type PresetId = "knowledge" | "translation" | "transcription";
 
@@ -21,7 +21,7 @@ export const PRESETS: Preset[] = [
 const PRESET_TASKS = new Set(["question_answer", "qa", "translation", "ocr", "transcription"]);
 export const isPresetTask = (task: string) => PRESET_TASKS.has(task);
 
-/** Find AI's address for a preset. */
+/** Best AI for your work's address for a preset. */
 export const presetLink = (preset: Preset) =>
   `/find?${preset.tasks.map((task) => `task=${encodeURIComponent(task)}`).join("&")}`;
 

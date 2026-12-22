@@ -67,7 +67,7 @@ export function AssignmentCards({ assignments, level = 3 }: { assignments: Arena
 
 const finished = (challenge: ArenaChallenge) => challenge.question_count > 0 && challenge.questions_done >= challenge.question_count;
 
-// "Your assignments" at the top of Grade responses: each Arena Challenge an
+// "Your assignments" at the top of Grade answers: each Arena Challenge an
 // admin assigned the evaluator to, how far they have got, and one button
 // to start or go on. Nothing for admins, visitors or people with none.
 export function MyAssignments() {

@@ -1,8 +1,8 @@
 {
   "menu": {
     "home": "首頁",
-    "find": "尋找 AI",
-    "evaluations": "AI 排名",
+    "find": "最適合你工作的 AI",
+    "evaluations": "測試 AI",
     "tests": "AI 試卷",
     "whatWorks": "有效方法"
   },
@@ -13,28 +13,27 @@
     "languageAppearance": "語言和外觀"
   },
   "account": {
-    "assignmentCount_one": "有 {{count}} 個評估等待你評分",
-    "assignmentCount_other": "有 {{count}} 個評估等待你評分",
+    "assignmentCount_one": "有 {{count}} 個測試等待你評分",
+    "assignmentCount_other": "有 {{count}} 個測試等待你評分",
     "inbox": "社群收件箱",
     "inboxCount_one": "{{count}} 條新內容",
     "inboxCount_other": "{{count}} 條新內容"
   },
   "yours": {
-    "title": "你的評估",
+    "title": "你的測試",
     "toGrade": "待評分",
     "created": "你建立的",
     "seeAllGrade": "在“為回答評分”中查看全部",
     "seeAllCreate": "在“建立和管理”中查看全部"
   },
   "tabs": {
-    "label": "AI 排名",
-    "purpose": "評估在佛教工作上測試 AI 工具，並按結果為它們排名。",
-    "purposeMore": "你可以為回答評分、<create>建立你自己的評估</create>或<help>獲取幫助</help>。AI 開發者可以<submit>提交他們的回答</submit>。",
-    "chooseInFind": "要為你的工作選擇 AI，請使用“尋找 AI”。",
-    "browse": "瀏覽評估",
+    "label": "測試 AI",
+    "purpose": "每個測試都比較 AI 工具在佛教工作上的表現，並按結果為它們排名。",
+    "purposeMore": "你可以為回答評分、<create>建立你自己的測試</create>或<help>獲取幫助</help>。AI 開發者可以<submit>提交他們的回答</submit>。",
+    "browse": "全部測試",
     "grade": "為回答評分",
     "create": "建立和管理",
-    "help": "獲取評估幫助"
+    "help": "獲取測試幫助"
   },
   "footer": {
     "label": "更多關於 BuddhistAI",
@@ -50,7 +49,7 @@
     "translationLink": "告訴我們錯誤之處。"
   },
   "common": {
-    "createEvaluation": "建立評估",
+    "createEvaluation": "建立測試",
     "shareHow": "分享你如何使用 AI",
     "scholars": "寺院與學者：評分如何進行",
     "projectsTools": "專案、工具、技能和資料集",
@@ -70,26 +69,20 @@
     "titleAccent": "為所有人改進 AI。",
     "intro": "ChatGPT、Gemini 等日常 AI 工具可能誤解佛法、編造資訊或錯譯教法。",
     "introStrong": "BuddhistAI 讓佛教社群聚在一起，測試 AI 並分享有效的方法。",
-    "assigned_one": "有 {{count}} 個評估等待你評分。",
-    "assigned_other": "有 {{count}} 個評估等待你評分。",
+    "assigned_one": "有 {{count}} 個測試等待你評分。",
+    "assigned_other": "有 {{count}} 個測試等待你評分。",
     "doors": {
       "find": "找到最好的 AI",
-      "findText": "比較 AI 工具，學習適合你的工作、語言和預算的實用方法。",
-      "findLink": "探索用於佛教工作的 AI",
-      "improve": "為所有人改進 AI",
-      "improveText": "幫助使用日常 AI 的人獲得準確的佛教資訊。",
-      "takePart": "參與一項評估",
       "support": "支持這項使命"
     },
     "how": {
-      "title": "一項評估如何起作用",
-      "step1": "有人向 AI 詢問佛教問題。",
-      "step2": "兩個或更多 AI 工具作答。",
-      "step3": "由人、AI 或電腦程式評判回答。每個結果都寫明由誰評判。",
-      "step4": "結果幫助人們做選擇，也讓 AI 開發者看到需要修正的地方。",
-      "note": "我們不能保證 AI 開發者會改變他們的回答。",
-      "count_one": "目前有 {{count}} 個評估有結果。",
-      "count_other": "目前有 {{count}} 個評估有結果。"
+      "title": "如何運作：三個步驟",
+      "count_one": "目前有 {{count}} 個測試有結果。",
+      "count_other": "目前有 {{count}} 個測試有結果。",
+      "paper": "有人分享一份來自真實佛教工作的試卷：只有題目，或題目加標準答案（基準測試）。",
+      "paperLink": "選擇或建立試卷",
+      "test": "AI 回答試卷。然後由人、AI 評審或電腦程式為回答評分。你也可以幫忙評分。",
+      "result": "結果顯示每個測試中哪個 AI 表現最好，以及由誰評分。許多工作類型和語言還沒有測試。"
     },
     "work": {
       "title": "為你的佛教工作尋找 AI",
@@ -99,7 +92,7 @@
     },
     "support": {
       "title": "幫助每一位使用 AI 的人接觸到真實的佛法",
-      "text": "執行 AI 模型和支付合格評分員都需要費用。你的支援用於這兩方面。公開評估的結果人人免費閱讀。",
+      "text": "執行 AI 模型和支付合格評分員都需要費用。你的支援用於這兩方面。公開測試的結果人人免費閱讀。",
       "named": "你可以具名成為支持者，也可以不具名捐助。",
       "button": "支持本專案",
       "testing": "資助 AI 測試",
@@ -120,27 +113,27 @@
       "title": "向社群學習",
       "whatWorks": "大家分享的、用 AI 做佛教工作的方法。",
       "share": "寫一篇介紹你自己方法的文章。",
-      "tests": "可以重複使用的測試資料。"
+      "tests": "可以重複使用的問題和文本。"
     },
     "contribute": {
       "title": "為更好的 AI 出力",
-      "browse": "檢視所有評估及其結果。",
-      "grade": "用你的語言和傳承評判 AI 的回答。",
+      "browse": "檢視所有測試及其結果。",
+      "grade": "用你的語言和傳承為 AI 的回答評分。",
       "create": "用你自己的資料測試 AI 工具。",
       "help": "描述你的目標，獲得一份建議方案。",
-      "scholars": "寺院和學者如何評判 AI 的回答。"
+      "scholars": "寺院和學者如何為 AI 的回答評分。"
     },
     "reportStrip": "AI 給出了誤導性的回答或翻譯嗎？"
   },
   "find": {
-    "title": "為你的工作尋找 AI",
+    "title": "最適合你工作的 AI",
     "subtitle": "看看在你的任務和語言的測試中，哪個 AI 表現最好。",
     "need": "你需要 AI 做什麼？",
     "moreTasks": "更多任務",
     "chooseTask": "選擇任務",
     "notHere": "我的任務不在這裡",
     "notHereTitle": "你的任務暫時不在列表中",
-    "notHereText": "目前還沒有相關結果。",
+    "notHereText": "目前還沒有相關結果。你可以獲取幫助，我們會給出方案；也可以用自己的工作建立測試。",
     "transcriptionKind": "轉寫型別",
     "both": "兩者",
     "scanned": "掃描頁面（文字識別）",
@@ -152,42 +145,41 @@
     "from": "從",
     "to": "到",
     "language": "語言",
-    "search": "搜尋評估",
+    "search": "搜尋測試",
     "matters": "什麼最重要？",
     "topPerformance": "表現最佳",
-    "bestValue": "最佳價效比",
+    "bestValue": "最佳性價比",
     "topHint": "每項測試中的最佳結果。",
     "valueHint": "費用已確認時，接近榜首的 AI 中最便宜的一個。",
-    "noValueOnPage": "此選擇中還沒有最佳價效比。",
-    "evidence": "適合你工作的證據",
-    "count_one": "{{count}} 個評估",
-    "count_other": "{{count}} 個評估",
+    "noValueOnPage": "此選擇中還沒有最佳性價比。",
+    "evidence": "適合你工作的結果",
+    "count_one": "{{count}} 個測試",
+    "count_other": "{{count}} 個測試",
     "allTasks": "全部任務",
     "showAllTasks": "顯示全部任務",
     "fromTo": "{{from}}到{{to}}",
     "fromOnly": "從{{language}}",
     "toOnly": "到{{language}}",
-    "showCount_one": "顯示 {{count}} 個評估",
-    "showCount_other": "顯示 {{count}} 個評估",
-    "collecting_one": "{{selection}} 的 {{count}} 項評估仍在收集結果。",
-    "collecting_other": "{{selection}} 的 {{count}} 項評估仍在收集結果。",
-    "gradeThese": "為這些評估的回答評分",
-    "exploreThese": "檢視這些評估",
+    "showCount_one": "顯示 {{count}} 個測試",
+    "showCount_other": "顯示 {{count}} 個測試",
+    "collecting_one": "{{selection}} 的 {{count}} 個測試仍在收集結果。",
+    "collecting_other": "{{selection}} 的 {{count}} 個測試仍在收集結果。",
+    "gradeThese": "為這些測試的回答評分",
+    "exploreThese": "檢視這些測試",
     "noFilterMatch": "{{selection}}在這些篩選條件下沒有結果。",
     "showAllLanguages": "顯示所有語言",
     "clearFilters": "清除篩選",
-    "noEvaluation": "{{selection}}還沒有評估。",
+    "noEvaluation": "{{selection}}還沒有測試。",
     "seeWhatWorks": "檢視有效方法",
     "foundMistake": "發現了 AI 錯誤？",
-    "learnOthers": "向他人的工作學習",
-    "exploreEvaluations": "瀏覽評估",
+    "learnOthers": "看看別人的有效做法",
     "endLinks": "更多後續選項",
     "card": {
       "context": "背景",
-      "judgedInvited": "由受邀評分員評判",
-      "judgedOpen": "由公開投票評判",
-      "judgedAi": "由 AI 評判",
-      "judgedScript": "由電腦程式評判",
+      "judgedInvited": "由受邀評分員評分",
+      "judgedOpen": "由公開投票評分",
+      "judgedAi": "由 AI 評分",
+      "judgedScript": "由電腦程式評分",
       "date": "{{date}}",
       "noDate": "未記錄日期",
       "items_one": "{{count, number}} 項",
@@ -196,30 +188,28 @@
       "cost": "每個回答 {{cost}}",
       "higherBetter": "{{metric}}，越高越好",
       "lowerBetter": "{{metric}}，越低越好",
-      "alsoValue": "同時也是最佳價效比",
-      "noValueCost": "最佳價效比：費用尚未確認。",
-      "noValueScript": "最佳價效比：此類測試沒有費用記錄。",
-      "noValueRule": "最佳價效比：有價格記錄的回答還不夠。"
+      "alsoValue": "同時也是最佳性價比",
+      "noValueCost": "最佳性價比：費用尚未確認。",
+      "noValueScript": "最佳性價比：此類測試沒有費用記錄。",
+      "noValueRule": "最佳性價比：有價格記錄的回答還不夠。"
     },
     "note": {
       "title": "如何閱讀這些結果",
       "howToRead": "如何閱讀排名",
       "p1": "每個結果來自一項測試：一個任務、一種語言、一組問題。",
-      "p2": "“表現最佳”是該測試中最好的 AI，它仍可能出錯。",
-      "p3": "看看由誰評判。公開投票顯示讀者的偏好，而不是什麼是正確的。BuddhistAI 目前尚未核查受邀評分員。AI 評審可能出錯。",
+      "p2": "“表現最佳”是一項測試中最好的 AI，它仍可能出錯。",
+      "p3": "看看由誰評分。公開投票顯示讀者的偏好，而不是什麼是正確的。BuddhistAI 目前尚未核查受邀評分員。AI 評審可能出錯。",
       "p4": "費用是服務商透過付費介面（API）提供一個回答的價格，以美元計。它不是月費方案，你也不是付給 BuddhistAI。",
       "p5": "名稱是 AI 模型，不是應用程式。你的應用程式可能給出不同的回答。",
-      "p6": "AI 不能取代佛教老師。",
-      "different": "需要不同的答案？"
+      "p6": "AI 不能取代佛教老師。"
     }
   },
   "studio": {
-    "subtitle": "建立和管理你的評估。"
+    "subtitle": "建立和管理你的測試。"
   },
   "tests": {
     "title": "AI 試卷",
-    "intro": "用來測試 AI 的考試試卷、問題、段落、頁面圖片和錄音。",
-    "createOwn": "用你自己的資料建立評估",
+    "intro": "要回答的問題、要翻譯的文本或要轉寫的頁面。選擇一份試卷來測試 AI，或建立你自己的試卷。",
     "sharePapers": "分享考試試卷",
     "oldBookmark": "在找評分頁面？"
   },
@@ -267,7 +257,7 @@
     "email": "你的電子郵件（可選）",
     "emailHint": "只有團隊能看到，僅用於詢問這份報告。",
     "consent": "我可以分享這段文字。其中沒有私人或受限制的內容。",
-    "privacy": "我們不會公開你的報告或電子郵件。核查後，團隊可能會不署名地把你的問題用於公開評估。",
+    "privacy": "我們不會公開你的報告或電子郵件。核查後，團隊可能會不署名地把你的問題用於公開測試。",
     "signedIn": "你已登入。這份報告會關聯到你的帳戶。",
     "send": "傳送報告",
     "notSent": "你的報告沒有傳送。你的文字仍在這裡。請再試一次。",
@@ -290,6 +280,8 @@
     "inputLanguage": "資料的語言",
     "outputLanguage": "回答的語言",
     "chooseLanguage": "選擇語言",
+    "chooseTask": "選擇任務",
+    "otherTask": "我的工作不在此列表中",
     "material": "你的資料",
     "materialKind": {
       "own": "我自己的資料",
@@ -304,7 +296,7 @@
       "some": "部分有",
       "no": "沒有"
     },
-    "graders": "誰可以評判回答？",
+    "graders": "誰可以為回答評分？",
     "gradersChoice": {
       "own": "我有合格的人",
       "need_help": "我需要幫助尋找評分員",
@@ -337,7 +329,7 @@
     "read": {
       "title": "誰可以閱讀你的資料",
       "humanOwn": {
-        "label": "由你的評分員進行人工評分（工作室：“僅限指定評審員”）",
+        "label": "由你的評分員進行人工評分（工作室：“僅限指定評分員”）",
         "questions": "你的問題和 AI 的回答：你、你的評分員和 BuddhistAI 團隊。",
         "answers": "你的正確答案：評分員在評分時看不到。在一輪使用它們的 AI 評分之後，同樣這些人可以閱讀。"
       },
@@ -347,18 +339,18 @@
         "answers": "你的正確答案：不使用。"
       },
       "aiTeam": {
-        "label": "AI 評分，按方案的設定（工作室：“僅限指定評審員”）",
+        "label": "AI 評分，按方案的設定（工作室：“僅限指定評分員”）",
         "questions": "你的問題和 AI 的回答：你、你邀請的人和 BuddhistAI 團隊。",
         "answers": "你的正確答案：同樣這些人，在一輪使用它們的執行之後。"
       },
       "aiOpen": {
-        "label": "AI 評分，如果你在工作室中改為公開參與",
+        "label": "AI 評分，如果你在工作室中改為開放參與",
         "questions": "你的問題和 AI 的回答：任何已登入的人；訪客最多可以看到 3 個示例項目。",
         "answers": "你的正確答案：任何已登入的人，在一輪使用它們的執行之後。"
       },
       "script": {
-        "label": "規則評分（工作室的預設設定，公開參與）",
-        "questions": "你的輸入（問題、頁面或錄音）：任何人都可以下載，不需要帳戶；任何已登入的人都可以參與。如果選擇“僅限指定評審員”，則只有你邀請的人可以。",
+        "label": "規則評分，按方案的設定（工作室：“僅限指定評分員”）",
+        "questions": "你的輸入（問題、頁面或錄音）：你、你邀請的人和 BuddhistAI 團隊。如果你在工作室中改為開放參與，任何人都可以下載，不需要帳戶。",
         "answers": "你的正確答案：永不公開。"
       },
       "always": "發布後，名稱和結果是公開的，任務、語言、評分方式、AI 工具和指令都不能更改。"
@@ -366,7 +358,7 @@
     "first": {
       "own": "準備你的資料，每一行一個問題或段落（一個檔案，或你貼上的多行）。工作室和文件中的“資料格式”說明格式。",
       "ownScript": "準備兩個 id 相同的檔案：你的輸入和正確文字。如果是頁面或錄音，還需要這些檔案的 ZIP 包。文件中的“規則評分的資料格式”說明格式。",
-      "benchmark": "確認該資料說明你可以重複使用。從它連結的地方獲取檔案，像你自己的資料一樣在工作室中載入。",
+      "benchmark": "確認該資料說明你可以重複使用。從它連結的地方取得檔案，像你自己的資料一樣在工作室中載入。如果試卷不公開，請先詢問 BuddhistAI 團隊。",
       "none": "先收集一小組資料，例如來自你自己工作的 20 到 50 個真實問題或段落。“AI 試卷”頁面顯示其他人在使用什麼。"
     },
     "plan": {
@@ -377,21 +369,22 @@
       "steps": "選擇至少兩個 AI 工具。查看費用估算。發布。邀請評分員或開始執行。閱讀結果。",
       "costTitle": "費用",
       "cost": "費用取決於項目數量、AI 工具數量，以及是否使用 AI 評分。",
-      "limit": "你的上限：{{amount}}。在工作室中把它設為“本次執行的最高花費”。",
+      "limit": "你的上限：{{amount}}。在工作室中把它設為“本次執行的最高支出”。",
       "assistant": "你自己的 AI 助手可以幫你準備檔案：把這份方案和文件中的“給 AI 助手的步驟”（/llms.txt）交給它。",
       "yours": "仍由你決定的事",
       "decisions": "資料、標準、AI 工具、誰可以閱讀和評分、何時發布以及花費。不要使用仍在使用中的考試題目。"
     },
     "actions": {
-      "account": "在工作室中繼續或請團隊幫忙需要帳戶。你登入期間，你的回答會被保留。",
+      "account": "在工作室中繼續或請團隊幫忙需要帳戶。你登入期間，你的回答會被保留。登入後，請點選“請 BuddhistAI 團隊幫忙”來傳送你的請求。",
       "studio": "在工作室中繼續",
       "studioNote": "工作室會收到任務、語言和評分方式。複製方案以保留其餘內容。",
       "copy": "複製方案",
       "ask": "請 BuddhistAI 團隊幫忙",
+      "askSignIn": "登入後請團隊幫忙",
       "change": "修改我的回答"
     },
     "copy": {
-      "heading": "我的評估方案（BuddhistAI，獲取評估幫助）"
+      "heading": "我的測試方案（BuddhistAI，獲取測試幫助）"
     },
     "notSent": "你的請求沒有傳送。你的回答仍在這裡。請再試一次。",
     "tooMany": "你今天已經傳送了 5 個請求。請明天再試。",
@@ -401,8 +394,8 @@
       "step1": "團隊中會有人閱讀你的請求。",
       "step2": "他們會寫信到你帳戶的電子郵件（{{email}}）。",
       "step3": "你們一起商定方案和費用。團隊可以提供建議、檢查你檔案的格式，並批准 AI 費用的贊助。",
-      "step4": "你在自己的工作室帳戶中，在他們的幫助下建立併發布評估，所以評估仍屬於你。在你啟動之前，什麼都不會執行。",
-      "step5": "結果會出現在你的工作室和“瀏覽評估”中。",
+      "step4": "你在自己的工作室帳戶中，在他們的幫助下建立並發布測試，所以測試仍屬於你。在你啟動之前，什麼都不會執行。",
+      "step5": "結果會出現在你的工作室和“全部測試”中。",
       "wait": "我們不承諾等待時間。你可以在本頁末尾的“你的請求”中檢視狀態。",
       "another": "開始新的請求"
     },
@@ -410,7 +403,7 @@
       "title": "你的請求",
       "none": "你還沒有請求。",
       "note": "團隊備註：",
-      "evaluation": "開啟評估",
+      "evaluation": "開啟測試",
       "withdraw": "撤回請求"
     },
     "status": {
@@ -465,7 +458,7 @@
     "reportStatus": {
       "new": "新",
       "read": "已讀",
-      "kept": "留作評估",
+      "kept": "留作測試",
       "not_usable": "不可用"
     },
     "giftStatus": {
@@ -492,7 +485,7 @@
     "plan": "方案",
     "withdrawn": "已由本人撤回",
     "note": "本人可見的備註（最多 500 個字元）",
-    "evaluation": "評估 id（可選）",
+    "evaluation": "測試 id（可選）",
     "saved": "已儲存。",
     "showOld": "顯示舊的捐助（30 天后仍為“已發起”）",
     "showName": "希望顯示名字",
@@ -504,5 +497,44 @@
     "unapprove": "停止顯示名字",
     "removeName": "刪除名字",
     "nameShown": "名字顯示在首頁和支援頁面。"
+  },
+  "menuHint": {
+    "find": "看看在你的任務和語言上，哪個 AI 表現最好。",
+    "evaluations": "三種評分方式：人工、AI、規則。",
+    "tests": "有標準答案或只有題目的試卷。"
+  },
+  "steps": {
+    "label": "三個步驟",
+    "next": "下一步：第 {{number}} 步，{{name}}",
+    "toTest": "用一份試卷測試 AI。",
+    "toResults": "公開測試獲得足夠的評分後，結果會出現在“最適合你工作的 AI”中。",
+    "seeResults": "查看結果",
+    "notHere": "這裡還沒有你的工作？",
+    "notHereText": "用你自己的工作資料建立一份試卷，或幫忙完成一個測試。",
+    "createPaper": "建立試卷",
+    "helpTest": "幫忙測試 AI"
+  },
+  "testAIs": {
+    "intro": "AI 回答一份試卷。然後用三種方式之一為回答評分。",
+    "types": "三種評分方式",
+    "worksWith": "適用於：",
+    "human": {
+      "who": "由人閱讀兩個回答，選出更好的一個。",
+      "text": "測試的建立者邀請評分員，或讓任何已登入的人評分。",
+      "works": "文字試卷，不適用於頁面圖片或錄音"
+    },
+    "ai": {
+      "who": "由 AI 評審評分。",
+      "text": "它比較兩個回答。由你寫明好的回答需要什麼。",
+      "works": "文字試卷，不適用於頁面圖片或錄音",
+      "button": "設定 AI 評分"
+    },
+    "script": {
+      "who": "由電腦程式把每個回答與標準答案比較。",
+      "text": "AI 開發者可以提交自己 AI 的回答。",
+      "works": "有標準答案的試卷，也適用於頁面圖片和錄音",
+      "button": "提交你的 AI 的回答"
+    },
+    "submitText": "選擇一個測試，下載題目，執行你的模型或技能，然後上傳回答。"
   }
 }

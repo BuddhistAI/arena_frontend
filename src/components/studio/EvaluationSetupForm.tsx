@@ -83,7 +83,7 @@ export default function EvaluationSetupForm({
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
-  // "name" and "rubric" come from an exam paper on the AI test papers page.
+  // "name" and "rubric" come from an exam paper on the Exam papers for AI page.
   const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || "");
   const [description, setDescription] = useState(evaluation?.description || "");
   const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
@@ -121,7 +121,7 @@ export default function EvaluationSetupForm({
   const [outputLanguage, setOutputLanguage] = useState(
     evaluation?.output_language ||
       preset?.get("output_language") ||
-      (task === "question_answer" || !taskGuide(task).outputLanguage ? "same" : "en"),
+      (["question_answer", "transcription"].includes(taskGuide(task).key) || !taskGuide(task).outputLanguage ? "same" : "en"),
   );
   const [tags, setTags] = useState(
     evaluation?.tags || preset?.getAll("tag") || [],

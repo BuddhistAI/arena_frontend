@@ -86,17 +86,17 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
 });
 
-describe("an exam paper of the AI test papers page", () => {
+describe("an exam paper of the Exam papers for AI page", () => {
   it("starts Studio with its name, the chosen grading, the examiner criteria and assigned reviewers only", async () => {
     const user = userEvent.setup();
     page(paperStudioLink("ai", "Exam paper BB-001: Bodhicaryāvatāra").split("?")[1]);
-    expect(await screen.findByLabelText("Evaluation name")).toHaveValue("Exam paper BB-001: Bodhicaryāvatāra");
+    expect(await screen.findByLabelText("Test name")).toHaveValue("Exam paper BB-001: Bodhicaryāvatāra");
     await goToStep(user, 3);
     expect((document.getElementById("evaluation-rubric") as HTMLTextAreaElement).value).toMatch(/^You are an examiner at a Tibetan Buddhist monastic college\./);
     for (const step of [2, 3, 4, 5]) {
       await goToStep(user, step);
       // The choice is a list: its shown value is the chosen access.
-      if (screen.queryByDisplayValue("Assigned reviewers only")) return;
+      if (screen.queryByDisplayValue("Assigned graders only")) return;
     }
     throw new Error("No access choice in the five steps");
   });
@@ -115,7 +115,7 @@ describe("the create form with reference answers", () => {
     const create = vi.spyOn(contributionsApi, "createWithInputs").mockResolvedValue(managed);
     const user = userEvent.setup();
     page();
-    await user.type(await screen.findByLabelText("Evaluation name"), "Exam with answers");
+    await user.type(await screen.findByLabelText("Test name"), "Exam with answers");
     await goToStep(user, 2);
     await user.click(screen.getByText("AI grading"));
     await goToStep(user, 3);

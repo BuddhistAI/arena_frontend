@@ -1,9 +1,9 @@
 {
   "menu": {
     "home": "Home",
-    "find": "Find AI",
-    "evaluations": "Rank AI",
-    "tests": "AI test papers",
+    "find": "Best AI for your work",
+    "evaluations": "Test AIs",
+    "tests": "Exam papers for AI",
     "whatWorks": "What works"
   },
   "header": {
@@ -13,28 +13,27 @@
     "languageAppearance": "Language and appearance"
   },
   "account": {
-    "assignmentCount_one": "{{count}} evaluation is waiting for your grades",
-    "assignmentCount_other": "{{count}} evaluations are waiting for your grades",
+    "assignmentCount_one": "{{count}} test is waiting for your grades",
+    "assignmentCount_other": "{{count}} tests are waiting for your grades",
     "inbox": "Community inbox",
     "inboxCount_one": "{{count}} new item",
     "inboxCount_other": "{{count}} new items"
   },
   "yours": {
-    "title": "Your evaluations",
+    "title": "Your tests",
     "toGrade": "To grade",
     "created": "Created by you",
-    "seeAllGrade": "See all in Grade responses",
+    "seeAllGrade": "See all in Grade answers",
     "seeAllCreate": "See all in Create and manage"
   },
   "tabs": {
-    "label": "Rank AI",
-    "purpose": "An evaluation tests AI tools on Buddhist work and ranks them by their results.",
-    "purposeMore": "You can grade responses, <create>create your own evaluation</create> or <help>get help with one</help>. AI builders can <submit>submit their answers</submit>.",
-    "chooseInFind": "To choose an AI for your work, use Find AI.",
-    "browse": "Browse evaluations",
-    "grade": "Grade responses",
+    "label": "Test AIs",
+    "purpose": "Each test compares AI tools on Buddhist work and ranks them by their results.",
+    "purposeMore": "You can grade answers, <create>create your own test</create> or <help>get help with one</help>. AI builders can <submit>submit their answers</submit>.",
+    "browse": "All tests",
+    "grade": "Grade answers",
     "create": "Create and manage",
-    "help": "Get help with an evaluation"
+    "help": "Get help with a test"
   },
   "footer": {
     "label": "More about BuddhistAI",
@@ -50,7 +49,7 @@
     "translationLink": "Tell us about a mistake."
   },
   "common": {
-    "createEvaluation": "Create an evaluation",
+    "createEvaluation": "Create a test",
     "shareHow": "Share how you use AI",
     "scholars": "For monasteries and scholars: how grading works",
     "projectsTools": "Projects, tools, skills and datasets",
@@ -70,26 +69,20 @@
     "titleAccent": "Improve AI for everyone.",
     "intro": "Everyday AI tools, such as ChatGPT and Gemini, can misunderstand the Dharma, invent information or mistranslate teachings.",
     "introStrong": "BuddhistAI brings Buddhist communities together to test AI and share what works.",
-    "assigned_one": "{{count}} evaluation is waiting for your grades.",
-    "assigned_other": "{{count}} evaluations are waiting for your grades.",
+    "assigned_one": "{{count}} test is waiting for your grades.",
+    "assigned_other": "{{count}} tests are waiting for your grades.",
     "doors": {
       "find": "Find the best AI",
-      "findText": "Compare AI tools and learn useful methods for your work, language and budget.",
-      "findLink": "Explore AI for Buddhist work",
-      "improve": "Improve AI for everyone",
-      "improveText": "Help people who use everyday AI get accurate Buddhist information.",
-      "takePart": "Take part in an evaluation",
       "support": "Support the mission"
     },
     "how": {
-      "title": "How an evaluation helps",
-      "step1": "Someone asks an AI about Buddhism.",
-      "step2": "Two or more AI tools answer.",
-      "step3": "People, an AI or a computer program judge the answers. Each result says who judged.",
-      "step4": "The result helps people choose, and shows AI makers what to fix.",
-      "note": "We cannot promise that AI makers will change their answers.",
-      "count_one": "{{count}} evaluation has results today.",
-      "count_other": "{{count}} evaluations have results today."
+      "title": "How it works: three steps",
+      "count_one": "{{count}} test has results today.",
+      "count_other": "{{count}} tests have results today.",
+      "paper": "Someone shares an exam paper from real Buddhist work: only the questions, or questions with an answer key (a benchmark).",
+      "paperLink": "Choose or create an exam paper",
+      "test": "AIs answer the exam paper. Then people, an AI judge or a computer program grade the answers. You can help grade.",
+      "result": "The results show which AI did best in each test, and who graded it. Many kinds of work and languages have no test yet."
     },
     "work": {
       "title": "Find AI for your Buddhist work",
@@ -99,7 +92,7 @@
     },
     "support": {
       "title": "Help make authentic Dharma available to everyone who uses AI",
-      "text": "Running AI models and paying qualified graders costs money. Your support pays for both. The results of public evaluations are free for everyone.",
+      "text": "Running AI models and paying qualified graders costs money. Your support pays for both. The results of public tests are free for everyone.",
       "named": "You can be named as a supporter, or give without your name.",
       "button": "Support the project",
       "testing": "Fund AI testing",
@@ -120,27 +113,27 @@
       "title": "Learn from the community",
       "whatWorks": "Methods that people share for Buddhist work with AI.",
       "share": "Write a post about your own method.",
-      "tests": "Test material that can be used again."
+      "tests": "Questions and texts that can be used again."
     },
     "contribute": {
       "title": "Contribute to better AI",
-      "browse": "See every evaluation and its results.",
-      "grade": "Judge AI answers in your language and tradition.",
+      "browse": "See every test and its results.",
+      "grade": "Grade AI answers in your language and tradition.",
       "create": "Test AI tools on your own material.",
       "help": "Describe your goal and get a proposed plan.",
-      "scholars": "How monasteries and scholars can judge AI answers."
+      "scholars": "How monasteries and scholars can grade AI answers."
     },
     "reportStrip": "Did an AI give a misleading answer or translation?"
   },
   "find": {
-    "title": "Find AI for your work",
+    "title": "Best AI for your work",
     "subtitle": "See which AI did best in tests of your task and language.",
     "need": "What do you need AI to do?",
     "moreTasks": "More tasks",
     "chooseTask": "Choose a task",
     "notHere": "My task is not here",
     "notHereTitle": "Your task is not in the list yet",
-    "notHereText": "No results for it yet.",
+    "notHereText": "No results for it yet. Get help and we propose a plan, or create a test with your own work.",
     "transcriptionKind": "Kind of transcription",
     "both": "Both",
     "scanned": "Scanned pages (text recognition)",
@@ -152,42 +145,41 @@
     "from": "From",
     "to": "To",
     "language": "Language",
-    "search": "Search evaluations",
+    "search": "Search tests",
     "matters": "What matters most?",
     "topPerformance": "Top performance",
     "bestValue": "Best value",
     "topHint": "The best result in each test.",
     "valueHint": "The cheapest AI close to the top, when costs are confirmed.",
     "noValueOnPage": "No Best value in this selection yet.",
-    "evidence": "Evidence for your work",
-    "count_one": "{{count}} evaluation",
-    "count_other": "{{count}} evaluations",
+    "evidence": "Results for your work",
+    "count_one": "{{count}} test",
+    "count_other": "{{count}} tests",
     "allTasks": "All tasks",
     "showAllTasks": "Show all tasks",
     "fromTo": "{{from}} to {{to}}",
     "fromOnly": "From {{language}}",
     "toOnly": "To {{language}}",
-    "showCount_one": "Show {{count}} evaluation",
-    "showCount_other": "Show {{count}} evaluations",
-    "collecting_one": "{{count}} evaluation for {{selection}} is still collecting results.",
-    "collecting_other": "{{count}} evaluations for {{selection}} are still collecting results.",
-    "gradeThese": "Grade responses for these evaluations",
-    "exploreThese": "Explore these evaluations",
+    "showCount_one": "Show {{count}} test",
+    "showCount_other": "Show {{count}} tests",
+    "collecting_one": "{{count}} test for {{selection}} is still collecting results.",
+    "collecting_other": "{{count}} tests for {{selection}} are still collecting results.",
+    "gradeThese": "Grade answers for these tests",
+    "exploreThese": "Explore these tests",
     "noFilterMatch": "No result with these filters for {{selection}}.",
     "showAllLanguages": "Show all languages",
     "clearFilters": "Clear filters",
-    "noEvaluation": "No evaluation yet for {{selection}}.",
+    "noEvaluation": "No test yet for {{selection}}.",
     "seeWhatWorks": "See what works",
     "foundMistake": "Found an AI mistake?",
-    "learnOthers": "Learn from other people's work",
-    "exploreEvaluations": "Explore evaluations",
+    "learnOthers": "See what works for other people",
     "endLinks": "More ways forward",
     "card": {
       "context": "Context",
-      "judgedInvited": "Judged by invited graders",
-      "judgedOpen": "Judged by public votes",
-      "judgedAi": "Judged by an AI",
-      "judgedScript": "Judged by a computer program",
+      "judgedInvited": "Graded by invited people",
+      "judgedOpen": "Graded by public votes",
+      "judgedAi": "Graded by an AI",
+      "judgedScript": "Graded by a computer program",
       "date": "{{date}}",
       "noDate": "Date not recorded",
       "items_one": "{{count, number}} item",
@@ -205,21 +197,19 @@
       "title": "How to read these results",
       "howToRead": "How to read a ranking",
       "p1": "Each result comes from one test: one task, one language, one set of questions.",
-      "p2": "Top performance is the best AI in that test. It can still be wrong.",
-      "p3": "Check who judged. Public votes show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
+      "p2": "Top performance is the best AI in one test. It can still be wrong.",
+      "p3": "Check who graded. Public votes show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
       "p4": "Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
-      "p6": "AI does not replace Buddhist teachers.",
-      "different": "Need a different answer?"
+      "p6": "AI does not replace Buddhist teachers."
     }
   },
   "studio": {
-    "subtitle": "Create and manage your evaluations."
+    "subtitle": "Create and manage your tests."
   },
   "tests": {
-    "title": "AI test papers",
-    "intro": "Exam papers, questions, passages, page images and recordings for testing AI.",
-    "createOwn": "Create an evaluation with your own material",
+    "title": "Exam papers for AI",
+    "intro": "Questions to answer, texts to translate or pages to transcribe. Choose an exam paper to test AIs, or create your own.",
     "sharePapers": "Share exam papers",
     "oldBookmark": "Looking for the grading page?"
   },
@@ -267,7 +257,7 @@
     "email": "Your email (optional)",
     "emailHint": "Only the team sees it, to ask you about this report.",
     "consent": "I may share this text. It has no private or restricted material.",
-    "privacy": "We do not publish your report or your email. After a check, the team may use your question in a public evaluation, without your name.",
+    "privacy": "We do not publish your report or your email. After a check, the team may use your question in a public test, without your name.",
     "signedIn": "You are signed in. The report is linked to your account.",
     "send": "Send report",
     "notSent": "Your report was not sent. Your text is still here. Try again.",
@@ -290,10 +280,12 @@
     "inputLanguage": "Language of the material",
     "outputLanguage": "Language of the answers",
     "chooseLanguage": "Choose a language",
+    "chooseTask": "Choose a task",
+    "otherTask": "My work is not in this list",
     "material": "Your material",
     "materialKind": {
       "own": "My own material",
-      "benchmark": "Material from the \"AI test papers\" page",
+      "benchmark": "Material from the \"Exam papers for AI\" page",
       "none": "I have no material yet"
     },
     "describe": "Describe it",
@@ -304,7 +296,7 @@
       "some": "For some",
       "no": "No"
     },
-    "graders": "Who can judge the answers?",
+    "graders": "Who can grade the answers?",
     "gradersChoice": {
       "own": "I have qualified people",
       "need_help": "I need help to find graders",
@@ -337,7 +329,7 @@
     "read": {
       "title": "Who can read your material",
       "humanOwn": {
-        "label": "Human grading by your graders (Studio: \"Assigned reviewers only\")",
+        "label": "Human grading by your graders (Studio: \"Assigned graders only\")",
         "questions": "Your questions and the AI answers: you, your graders and the BuddhistAI team.",
         "answers": "Your correct answers: graders do not see them while they grade. After an AI grading run that used them, the same people can read them."
       },
@@ -347,7 +339,7 @@
         "answers": "Your correct answers: not used."
       },
       "aiTeam": {
-        "label": "AI grading, as the plan sets it (Studio: \"Assigned reviewers only\")",
+        "label": "AI grading, as the plan sets it (Studio: \"Assigned graders only\")",
         "questions": "Your questions and the AI answers: you, the people you invite and the BuddhistAI team.",
         "answers": "Your correct answers: the same people, after a run that used them."
       },
@@ -357,8 +349,8 @@
         "answers": "Your correct answers: anyone who is signed in, after a run that used them."
       },
       "script": {
-        "label": "Rule-based grading (Studio's starting setting, open participation)",
-        "questions": "Your inputs (questions, pages or recordings): anyone can download them, also without an account, and anyone signed in can take part. With \"Assigned reviewers only\", only the people you invite can.",
+        "label": "Rule-based grading, as the plan sets it (Studio: \"Assigned graders only\")",
+        "questions": "Your inputs (questions, pages or recordings): you, the people you invite and the BuddhistAI team. If you change it to open participation in Studio, anyone can download them, also without an account.",
         "answers": "Your correct answers: never published."
       },
       "always": "After you publish, the name and the results are public, and the task, languages, grading, AI tools and instructions cannot change."
@@ -366,8 +358,8 @@
     "first": {
       "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). Studio and Docs, \"Data format\", show the format.",
       "ownScript": "Prepare two files with the same ids: your inputs and the correct text. For pages or recordings, also a ZIP of the files. Docs, \"Data format for rule-based grading\", shows the format.",
-      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and load it in Studio like your own material.",
-      "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The \"AI test papers\" page shows what other people use."
+      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and load it in Studio like your own material. If the paper is not public, ask the BuddhistAI team first.",
+      "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The \"Exam papers for AI\" page shows what other people use."
     },
     "plan": {
       "title": "Proposed plan",
@@ -383,15 +375,16 @@
       "decisions": "The material, the criteria, the AI tools, who may read and grade, when to publish, and the spending. Do not use questions from an exam that is still in use."
     },
     "actions": {
-      "account": "You need an account to continue in Studio or to ask the team. Your answers are kept while you sign in.",
+      "account": "You need an account to continue in Studio or to ask the team. Your answers are kept while you sign in. After that, press \"Ask the BuddhistAI team to help\" to send your request.",
       "studio": "Continue in Studio",
       "studioNote": "Studio gets the task, the languages and the grading. Copy the plan to keep the rest.",
       "copy": "Copy the plan",
       "ask": "Ask the BuddhistAI team to help",
+      "askSignIn": "Sign in to ask the team",
       "change": "Change my answers"
     },
     "copy": {
-      "heading": "My evaluation plan (BuddhistAI, Get help with an evaluation)"
+      "heading": "My test plan (BuddhistAI, Get help with a test)"
     },
     "notSent": "Your request was not sent. Your answers are still here. Try again.",
     "tooMany": "You sent 5 requests today. Try again tomorrow.",
@@ -401,8 +394,8 @@
       "step1": "A person from the team reads your request.",
       "step2": "They write to the email of your account ({{email}}).",
       "step3": "You agree on the plan and the cost together. The team can advise, check the format of your file and grant a sponsorship for the AI costs.",
-      "step4": "You create and publish the evaluation in your own Studio account, with their help, so it stays yours. Nothing runs before you start it.",
-      "step5": "The results appear in your Studio and under Browse evaluations.",
+      "step4": "You create and publish the test in your own Studio account, with their help, so it stays yours. Nothing runs before you start it.",
+      "step5": "The results appear in your Studio and under All tests.",
       "wait": "We do not promise a waiting time. You see the status under \"Your requests\" at the end of this page.",
       "another": "Start a new request"
     },
@@ -410,7 +403,7 @@
       "title": "Your requests",
       "none": "You have no request yet.",
       "note": "Note from the team:",
-      "evaluation": "Open the evaluation",
+      "evaluation": "Open the test",
       "withdraw": "Withdraw request"
     },
     "status": {
@@ -465,7 +458,7 @@
     "reportStatus": {
       "new": "New",
       "read": "Read",
-      "kept": "Kept for an evaluation",
+      "kept": "Kept for a test",
       "not_usable": "Not usable"
     },
     "giftStatus": {
@@ -492,7 +485,7 @@
     "plan": "Plan",
     "withdrawn": "Withdrawn by the person",
     "note": "Note that the person sees (up to 500 characters)",
-    "evaluation": "Evaluation id (optional)",
+    "evaluation": "Test id (optional)",
     "saved": "Saved.",
     "showOld": "Show old gifts (still \"Started\" after 30 days)",
     "showName": "Wants the name shown",
@@ -504,5 +497,44 @@
     "unapprove": "Stop showing the name",
     "removeName": "Remove the name",
     "nameShown": "The name is shown on Home and on Support."
+  },
+  "menuHint": {
+    "find": "See which AI did best for your task and language.",
+    "evaluations": "Three types of grading: human, AI, rule-based.",
+    "tests": "Exam papers, with or without an answer key."
+  },
+  "steps": {
+    "label": "The three steps",
+    "next": "Next: step {{number}}, {{name}}",
+    "toTest": "Test AIs with an exam paper.",
+    "toResults": "When a public test has enough grades, its results appear in Best AI for your work.",
+    "seeResults": "See the results",
+    "notHere": "Your work is not here yet?",
+    "notHereText": "Create an exam paper from your own work, or help finish a test.",
+    "createPaper": "Create an exam paper",
+    "helpTest": "Help test AIs"
+  },
+  "testAIs": {
+    "intro": "AIs answer an exam paper. Then the answers are graded in one of three ways.",
+    "types": "Three types of grading",
+    "worksWith": "Works with:",
+    "human": {
+      "who": "People read two answers and say which is better.",
+      "text": "The maker of a test invites graders, or lets anyone who is signed in give grades.",
+      "works": "exam papers in text, not page images or recordings"
+    },
+    "ai": {
+      "who": "An AI judge grades.",
+      "text": "It compares two answers. You write what a good answer needs.",
+      "works": "exam papers in text, not page images or recordings",
+      "button": "Set up AI grading"
+    },
+    "script": {
+      "who": "A computer program compares each answer with the answer key.",
+      "text": "AI builders can submit the answers of their own AI.",
+      "works": "exam papers with an answer key, also page images and recordings",
+      "button": "Submit your AI's answers"
+    },
+    "submitText": "Choose a test, download its questions, run your model or skill, then upload its answers."
   }
 }

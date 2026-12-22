@@ -452,7 +452,7 @@ export function ContextTagPicker({
 }
 
 /** Where the folded panel opens up: from 640 px (Browse) or from 1024 px
- *  (Find AI). Written out in full so that Tailwind builds every class. */
+ *  (Best AI for your work). Written out in full so that Tailwind builds every class. */
 const FOLD = {
   sm: { button: "sm:hidden", panel: "hidden sm:block", openPanel: "mt-3 sm:mt-0", wrap: "mb-3 sm:mb-0", done: "sm:hidden",
     clear: "max-sm:[&_:is(input,select,button)]:scroll-mb-20" },

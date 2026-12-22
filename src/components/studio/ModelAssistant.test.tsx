@@ -101,7 +101,7 @@ describe("model assistant", () => {
     const { onApply } = show();
     await toSuggestion(user);
     const log = await screen.findByRole("log");
-    expect(await within(log).findByText("#1 in 2 evaluations with the same tradition and subject · 410 votes")).toBeInTheDocument();
+    expect(await within(log).findByText("#1 in 2 tests with the same tradition and subject · 410 votes")).toBeInTheDocument();
     expect(within(log).getByText("The lowest price: a baseline to compare against")).toBeInTheDocument();
     expect(within(log).getByText(/^Built for /)).toBeInTheDocument();
     expect(within(log).getByRole("heading", { name: "AI judges" })).toBeInTheDocument();

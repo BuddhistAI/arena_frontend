@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Award, Crown, Medal } from "lucide-react";
 import SubmissionTypeBadge from "./SubmissionTypeBadge";
+import { ModelLogo } from "./platform/ModelName";
 import { formatMetric } from "../utils/formatMetric";
 import type { LeaderboardRow, LeaderboardScorer } from "../types/challenge";
 
@@ -55,14 +56,20 @@ const LeaderboardRowCells = ({ row, scorer, density, name }: LeaderboardRowCells
         <SubmissionTypeBadge type={row.type} />
       </td>
       <td className={cell}>
-        {name ?? (
-          <div
-            className={`${text} font-medium text-neutral-700 dark:text-neutral-100 max-w-xs truncate`}
-            title={row.name}
-          >
-            {row.name}
-          </div>
-        )}
+        <div className="flex items-start gap-2">
+          {/* A skill or a prompt has no logo; the space keeps the names in line. */}
+          {row.type === "model"
+            ? <ModelLogo name={row.name} modelId={row.preferred_model ?? ""} method="script" />
+            : <span aria-hidden="true" className="size-5 shrink-0" />}
+          {name ?? (
+            <div
+              className={`${text} font-medium text-neutral-700 dark:text-neutral-100 max-w-xs truncate`}
+              title={row.name}
+            >
+              {row.name}
+            </div>
+          )}
+        </div>
       </td>
       <td className={cell}>
         <div className={`${text} text-neutral-600 dark:text-neutral-300 truncate max-w-32`}>
