@@ -7,10 +7,10 @@ import { scriptLang } from "../../lib/script";
 import type { Evaluation, EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
 import { formatDate } from "../studio/formUtils";
 import { ModelLogo } from "./ModelName";
-import { errorUnit, plainScore, voteCount } from "./plainScore";
+import { errorUnit, plainScore } from "./plainScore";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink, formatCost, languageSummary, platformLanguageName, statusLabel, taskLabel } from "./platformUtils";
-import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, type ChartScale } from "./rankings";
+import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, transcriptionKind, type ChartScale } from "./rankings";
 import { tagLabel } from "./termNames";
 
 /** The most bars in one chart. */
@@ -43,7 +43,7 @@ function TaskLine({ evaluation }: { evaluation: Evaluation }) {
   // A transcription is named by its material, as on its tab, and has one
   // language, whatever else the test records.
   const transcription = isTranscription(evaluation.task);
-  const task = transcription ? t(evaluation.task === "ocr" ? "site.find.scanned" : "site.find.recorded") : taskLabel(evaluation.task, evaluation.task_names);
+  const task = transcription ? t(transcriptionKind(evaluation.task)) : taskLabel(evaluation.task, evaluation.task_names);
   const words = transcription ? platformLanguageName(language) : languageSummary(evaluation);
   return (
     <p className="sharp-label mb-1.5 !text-xs text-neutral-600 dark:text-neutral-400">
@@ -99,14 +99,16 @@ function Unsettled({ evaluation, early }: { evaluation: Evaluation; early: boole
   );
 }
 
-/** The skill an AI worked with: the same model can be in a ranking with and without one. */
-function WithSkill({ name }: { name?: string | null }) {
+/** The skill an AI worked with: the same model can be in a ranking with and
+ *  without one. A submitted skill has the skill's name as its own. */
+function WithSkill({ row, className = "text-xs/4" }: { row: Pick<Recommendation, "name" | "skill_name">; className?: string }) {
   const { t } = useTranslation();
-  return name ? <span className="block text-xs/4 font-normal text-neutral-600 dark:text-neutral-400">{t("site.find.card.withSkill", { name })}</span> : null;
+  if (!row.skill_name || row.skill_name === row.name) return null;
+  return <span className={`block font-normal text-neutral-600 dark:text-neutral-400 ${className}`}>{t("site.find.card.withSkill", { name: row.skill_name })}</span>;
 }
 
 /** Top performance or Best value of the main ranking, with its result and cost. */
-function Pick({ kind, evaluation, pick, metric, costShown }: {
+function PickedAI({ kind, evaluation, pick, metric, costShown }: {
   kind: "top" | "value";
   evaluation: Evaluation;
   pick: Recommendation;
@@ -116,8 +118,9 @@ function Pick({ kind, evaluation, pick, metric, costShown }: {
   const { t } = useTranslation();
   const method = rankingMethod(evaluation);
   const Icon = kind === "top" ? Trophy : Wallet;
-  // For a voted ranking these are its votes; the rating stands at its bar, with what it means.
+  // A number that needs an explanation (a rating, BLEU) stands at its bar only, with what it means.
   const score = plainScore({ method, metric, score: pick.score, votes: pick.sample_count });
+  const inWords = method !== "script" || errorUnit(metric);
   return (
     <div>
       <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${kind === "top" ? "text-primary-800 dark:text-primary-200" : "text-saffron-800 dark:text-saffron-200"}`}>
@@ -129,9 +132,9 @@ function Pick({ kind, evaluation, pick, metric, costShown }: {
         <ModelLogo name={pick.name} modelId={pick.model_id} method={method} className="mt-0.5" />
         <span className="min-w-0 break-words">{pick.name}</span>
       </p>
-      {pick.skill_name && <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{t("site.find.card.withSkill", { name: pick.skill_name })}</p>}
+      <WithSkill row={pick} className="mt-1 text-sm" />
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-neutral-700 dark:text-neutral-300">
-        <span>{score.text}</span>
+        {inWords && <span>{score.text}</span>}
         {kind === "top" && <Unsettled evaluation={evaluation} early={score.early} />}
       </p>
       {costShown && pick.avg_cost_usd != null && (
@@ -157,8 +160,8 @@ function Picks({ evaluation, top, metric, costShown, stacked }: {
     : rankingMethod(evaluation) === "script" ? "site.find.card.noValueScript" : "site.find.card.noValueRule";
   return (
     <div className={`grid gap-4 ${value && !same ? `sm:grid-cols-2 sm:gap-8 ${stacked ? "lg:grid-cols-1 lg:gap-4" : ""}` : "sm:gap-2"}`}>
-      <Pick kind="top" evaluation={evaluation} pick={top} metric={metric} costShown={costShown} />
-      {value && !same ? <Pick kind="value" evaluation={evaluation} pick={value} metric={metric} costShown={costShown} />
+      <PickedAI kind="top" evaluation={evaluation} pick={top} metric={metric} costShown={costShown} />
+      {value && !same ? <PickedAI kind="value" evaluation={evaluation} pick={value} metric={metric} costShown={costShown} />
         : same ? (
           <p className="flex items-center gap-1.5 text-sm font-medium text-saffron-800 dark:text-saffron-200">
             <Wallet size={14} aria-hidden="true" />
@@ -178,7 +181,7 @@ function BarDetails({ row, method, costShown }: { row: Row; method: EvaluationMe
   const { t } = useTranslation();
   const lines = [
     row.sample_count == null ? ""
-      : t(method === "script" ? "site.find.card.items" : voteCount(method), { count: row.sample_count }),
+      : t(method === "script" ? "site.find.card.items" : "platform.status.comparisons", { count: row.sample_count }),
     costShown && row.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }) : "",
   ].filter(Boolean);
   if (!lines.length) return null;
@@ -214,7 +217,7 @@ function BarChart({ rows, waiting, scale, method, costShown, label }: {
               <ModelLogo name={row.name} modelId={row.model_id} method={method} />
               <span className={`min-w-0 max-w-full [overflow-wrap:anywhere] ${index === 0 ? "font-semibold" : ""}`}>
                 <span>{row.name}</span>
-                <WithSkill name={row.skill_name} />
+                <WithSkill row={row} />
               </span>
             </span>
             <span className="flex h-7 items-center gap-2 border-l border-neutral-300 lg:h-52 lg:flex-col-reverse lg:gap-1 lg:border-b lg:border-l-0 dark:border-neutral-600"
@@ -328,7 +331,7 @@ export function RankingCard({ evaluation }: { evaluation: Evaluation }) {
                 <ModelLogo name={row.name} modelId={row.model_id} method={method} />
                 <span lang={scriptLang(row.name)} className="min-w-0 break-words">
                   <span>{row.name}</span>
-                  <WithSkill name={row.skill_name} />
+                  <WithSkill row={row} />
                 </span>
                 <span className="tabular-nums">{scale.text(row.score)}</span>
               </li>

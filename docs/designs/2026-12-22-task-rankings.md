@@ -37,7 +37,7 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
 - When there is no result in the language, one line says so: "No results for translation into Chinese yet. Here are the other results we have." Then come the other results; the one in the large panel is among those that share the most with the choice. The line links to help. When a filter is on, it speaks of the filters and offers to clear them, because there may be results without them.
 - Two old tests have no language recorded. They stand under "Other results" with "Language not stated". The owner can add the language in Studio.
 - The languages a person chose for a translation still go along to the filters of Test AIs, as today; the start value does not. A language chosen in the other tabs does not, because there it would hide tests.
-- Transcription keeps the choice between both kinds, scanned pages and recordings, with shorter names so the row fits a phone.
+- Transcription keeps the choice between both kinds, scanned pages and recordings, with shorter names so the row fits a phone. With both kinds, each has its own large ranking.
 
 ### 3. A task tab
 
@@ -49,7 +49,7 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
   - Elo ratings have no natural zero. The chart then starts at a round number under the lowest rating, and says so. No bar is less than half of the longest, so that a small lead does not look like a large one. It also says what the number means. So the rating stands at the bars only, and a pick shows its votes.
   - The skill an AI worked with stands under its name: one model can be in a ranking with and without a skill.
   - The best AI has the strong blue, the others a lighter blue. So the best one stands out where a shorter bar is better. The names and numbers are text, so nothing depends on color.
-  - Pointing at a bar shows votes and cost. The full table has the same numbers.
+  - Pointing at a bar shows comparisons and cost. The full table has the same numbers.
 - A button **See the full results** opens the page of the test. A link beside it goes to what works for other people in this task.
 - A ranking that can still change says so: "Voting open", "Partial results" or "Early result".
 - Other tests of the task follow as small rankings (section 4).
@@ -72,7 +72,7 @@ There is **no overall ranking of all tasks**, unlike arena.ai: each test has its
 ### 6. The page of one test (left over from the reviews of the three steps)
 
 - With one test open, the filter row for the list is hidden on computers too. The ranking moves up. The filters come back when they are the reason why a linked test does not show.
-- On phones, votes and cost stand under the name of each AI, and the link to get a skill too. Today they are off the screen.
+- On phones, comparisons and cost stand under the name of each AI, and the link to get a skill too. Today they are off the screen.
 - "Top performing" becomes "Top performance", the word used everywhere else.
 - A rule-based test that is scored with an AI model (GEMBA) says "Graded by an AI", not "Rule-based grading".
 
@@ -133,4 +133,14 @@ Goldfish rounds with fresh reviewers: the personas translator, project lead, fun
 - Less at the end of the page: one link to what works, and the link to submit answers only where that is possible.
 - Old links with the language under the other name open at that language.
 
-Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. The two old tests without a language need their owner in Studio.
+**Round 4: 0 Blocker, 3 Major, 13 Minor.** Changed:
+
+- Transcription with both kinds leads with two large rankings, one for scanned pages and one for recordings. One of the two alone sent people to an AI for the other kind of work.
+- The page no longer says "No results in Tibetan yet" when a listed test has no stated language: it says that no result is marked as Tibetan.
+- The links to tasks without results start at the top of the tab, with the keyboard focus there.
+- "120 comparisons" in place of "120 votes": under the name of the winner, votes read as votes won.
+- A task with no result has four different boxes: no test yet, no results yet, still collecting results, results for the team only. Without any test, the language fields are not shown. With a filter on, each box offers to clear it.
+- A skill with the same name as its row is not named twice. The search field keeps the letters typed while the list changes.
+- "Early result" and "Best value" in Chinese and Tibetan. All of it still needs a native reader.
+
+Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. The two old tests without a language need their owner in Studio. "Create a test" and "Create an exam paper" stay two names, because they are two steps.

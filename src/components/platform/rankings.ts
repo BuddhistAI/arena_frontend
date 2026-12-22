@@ -38,6 +38,8 @@ export function judgedBy(evaluation: Evaluation): string {
 
 /** A transcription is in the language of the pages or the recording. */
 export const isTranscription = (task: string) => task === "ocr" || task === "transcription";
+/** The name of a kind of transcription: what goes in, in plain words. */
+export const transcriptionKind = (task: string) => (task === "ocr" ? "site.find.scanned" : "site.find.recorded");
 
 /** The language a test's results are in: of the AI's answer, or of the
  *  material for a transcription. "" when the test does not record it. */

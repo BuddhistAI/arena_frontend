@@ -14,11 +14,11 @@ describe("plainScore", () => {
     expect(plainScore({ method: "script", metric: "chrF", score: 61.25, votes: null }).text).toBe("chrF 61.25");
   });
 
-  it("gives the reported vote count and flags fewer than ten votes as early", () => {
+  it("says in how many comparisons an AI was, and flags fewer than ten as early", () => {
     expect(plainScore({ method: "human", metric: "Elo rating", score: 1100, votes: 41 }))
-      .toEqual({ text: "41 votes", early: false });
+      .toEqual({ text: "41 comparisons", early: false });
     expect(plainScore({ method: "ai", metric: "Elo rating", score: 1100, votes: 1 }))
-      .toEqual({ text: "1 vote by AI", early: true });
+      .toEqual({ text: "1 comparison", early: true });
   });
 
   it("does not make up a vote count the server did not report", () => {

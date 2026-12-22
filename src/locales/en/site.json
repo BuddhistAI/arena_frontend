@@ -207,8 +207,6 @@
       "noValueCost": "Best value: costs not confirmed yet.",
       "noValueScript": "Best value: we have no cost data for this kind of test.",
       "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough votes and known costs.",
-      "aiVotes_one": "{{count, number}} vote by AI",
-      "aiVotes_other": "{{count, number}} votes by AI",
       "valueRule": "The cheapest of the AIs close to the top."
     },
     "note": {
@@ -229,7 +227,12 @@
     "others": "Here are the other results we have.",
     "gaps": "No results yet:",
     "gapsIn": "No results in {{language}} yet:",
-    "teamOnly": "Only the team can see the results of the tests for {{selection}}."
+    "teamOnly": "Only the team can see the results of the tests for {{selection}}.",
+    "noResult": "No results yet for {{selection}}.",
+    "noneMarked": {
+      "one": "No results are marked as {{marked}} yet.",
+      "pair": "No results are marked with both languages yet."
+    }
   },
   "studio": {
     "subtitle": "Create and manage your tests."

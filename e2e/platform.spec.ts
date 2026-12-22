@@ -114,7 +114,7 @@ test("a task shows every AI as a bar: lying on a phone, upright on a computer", 
   }
   // Pointing at a bar shows what is behind it; the full results hold it for everyone.
   await bars.nth(0).hover();
-  await expect(bars.nth(0).getByText("40 votes", { exact: true })).toBeVisible();
+  await expect(bars.nth(0).getByText("40 comparisons", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "See the full results" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
 });

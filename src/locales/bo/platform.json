@@ -181,7 +181,7 @@
     "voteCountMissing": "འདེམས་ཞུའི་གྲངས་ཀ་སྙན་ཞུ་བྱས་མེད།",
     "basedOnVotes_one": "འདེམས་ཞུ་ {{count, number}} ལ་གཞིགས།",
     "basedOnVotes_other": "འདེམས་ཞུ་ {{count, number}} ལ་གཞིགས།",
-    "earlyResult": "སྔ་མོའི་མཇུག་འབྲས།",
+    "earlyResult": "གནས་སྐབས་ཀྱི་མཇུག་འབྲས།",
     "fewVotes": "ད་བར་འདེམས་ཞུ་ཉུང་། གོ་རིམ་འགྱུར་སྲིད།",
     "importedSkill": "ནང་འདྲེན་བྱས་པའི་ནུས་པ་དང་མཉམ་དུ།",
     "withSkill": "{{skill}} དང་མཉམ་དུ།",
