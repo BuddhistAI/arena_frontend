@@ -88,7 +88,7 @@
     "lastActive": "最近活動",
     "statistics": "統計",
     "totalSubmissions": "提交總數",
-    "totalVotes": "投票總數",
+    "totalVotes": "評分總數",
     "rank": "排名"
   },
   "settings": {
@@ -180,7 +180,7 @@
     "find": "尋找最佳 AI",
     "evaluate": "測試 AI",
     "leaderboards": "排行榜",
-    "studio": "工作室",
+    "studio": "你的測試",
     "resources": "資源",
     "support": "支援",
     "docs": "文件",
@@ -334,17 +334,17 @@
     "languages": "{{source}} → {{target}}",
     "closedNote": "已關閉：不再有新的比較，此為最終結果",
     "loading": "正在載入競技場排行榜...",
-    "empty": "尚無投票。",
+    "empty": "暫無評分。",
     "rank": "#",
     "model": "競技場模型",
     "rating": "評分",
-    "votes": "票數"
+    "votes": "評分次數"
   },
   "arena": {
     "title": "Arena",
-    "subtitle": "輸入一段文字，比較兩個匿名模型的翻譯。為較好的一方投票，即可揭曉它們是哪兩個模型。",
-    "subtitle_question_answer": "提出一個問題，比較兩個匿名模型的回答。為較好的一方投票，即可揭曉它們是哪兩個模型。",
-    "subtitle_segmentation": "貼上一段文字，比較兩個匿名模型如何為其分段。為較好的一方投票，即可揭曉它們是哪兩個模型。",
+    "subtitle": "輸入一段文字，比較兩份翻譯。選擇之後，你會看到它們來自哪些 AI。",
+    "subtitle_question_answer": "提出一個問題，比較兩個回答。選擇之後，你會看到它們來自哪些 AI。",
+    "subtitle_segmentation": "貼上一段文字，比較兩個 AI 如何分段。選擇之後，你會看到它們是哪些 AI。",
     "emptyTitle": "哪個模型翻譯得更好？",
     "emptyTitle_question_answer": "哪個模型回答得更好？",
     "emptyTitle_segmentation": "哪個模型分段得更好？",
@@ -364,12 +364,12 @@
     "emptyText_segmentation": "請輸入要分段的文字。",
     "tooLong": "文字過長：最多 {{max}} 個字元。",
     "enterHint": "按 Enter 開始比較，Shift+Enter 換行",
-    "waitForTranslations": "兩個模型正在翻譯。請先投票，再輸入下一段文字。",
-    "waitForTranslations_question_answer": "兩個模型正在回答。請先投票，再提出下一個問題。",
-    "waitForTranslations_segmentation": "兩個模型正在分段。請先投票，再輸入下一段文字。",
-    "voteToContinue": "為上方的翻譯投票後，才能送出下一段文字。",
-    "voteToContinue_question_answer": "為上方的回答投票後，才能提出下一個問題。",
-    "voteToContinue_segmentation": "為上方的分段結果投票後，才能送出下一段文字。",
+    "waitForTranslations": "兩個 AI 正在翻譯。請先評分，再輸入下一段文字。",
+    "waitForTranslations_question_answer": "兩個 AI 正在回答。請先評分，再提出下一個問題。",
+    "waitForTranslations_segmentation": "兩個 AI 正在分段。請先評分，再輸入下一段文字。",
+    "voteToContinue": "為上方的翻譯評分後，才能傳送下一段文字。",
+    "voteToContinue_question_answer": "為上方的回答評分後，才能提出下一個問題。",
+    "voteToContinue_segmentation": "為上方的分段結果評分後，才能傳送下一段文字。",
     "battle": "比較",
     "starting": "正在開始...",
     "signInToBattle": "登入後開始比較",
@@ -388,10 +388,10 @@
       "draw": "平手",
       "both_worst": "兩者都差"
     },
-    "voting": "正在儲存你的投票...",
-    "submitVote": "提交投票",
-    "revealTitle": "感謝投票。這兩個模型是：",
-    "youVoted": "你的投票：{{vote}}",
+    "voting": "正在儲存你的評分...",
+    "submitVote": "儲存我的評分",
+    "revealTitle": "謝謝。這些回答來自：",
+    "youVoted": "你的評分：{{vote}}",
     "nextHint": "在下方輸入下一段文字。",
     "nextHint_question_answer": "在下方提出下一個問題。",
     "nextHint_segmentation": "在下方貼上下一段文字。",
@@ -406,7 +406,7 @@
       "closed": "已關閉",
       "generating": "產生中",
       "ready": "就緒",
-      "voted": "已投票",
+      "voted": "已評分",
       "failed": "失敗",
       "skipped": "已跳過"
     },
@@ -425,8 +425,8 @@
     },
     "elsewhere": {
       "title": "你在另一個測試中有未完成的問題",
-      "body": "它在「{{name}}」中。請先為它投票或跳過，再在此開始新的比較。",
-      "bodyUnnamed": "請先為它投票或跳過，再在此開始新的比較。",
+      "body": "它在“{{name}}”中。請先為它評分或跳過，再在此開始新的比較。",
+      "bodyUnnamed": "請先為它評分或跳過，再在此開始新的比較。",
       "go": "前往該問題",
       "skip": "跳過該問題"
     },
@@ -439,7 +439,7 @@
       "title": "測試備註",
       "question": "這些回答中有什麼值得注意的地方？",
       "placeholder": "新增理由、更正或文獻出處…",
-      "hint": "你的備註將隨本次投票一併送出。",
+      "hint": "你的備註將隨本次評分一起儲存。",
       "clear": "清除備註",
       "cancel": "取消",
       "save": "儲存備註",
@@ -460,9 +460,9 @@
       "list": "{{label}} 的備註（{{count}}）",
       "elsewhere_one": "{{language}}版本上還有 {{count}} 則備註",
       "elsewhere_other": "{{language}}版本上還有 {{count}} 則備註",
-      "editedAfter": "在投票或跳過後編輯過",
+      "editedAfter": "在評分或跳過後編輯過",
       "before": "編輯前：",
-      "lateHint": "你已經投票或跳過，因此這則備註將被標示為事後編輯。",
+      "lateHint": "你已經評分或跳過，因此該備註將被標記為事後編輯。",
       "finishFirst": "請先儲存或取消正在撰寫的備註，再繼續。"
     },
     "battlePage": {
@@ -479,7 +479,7 @@
       "responseB": "回答 B",
       "showResponse": "顯示回答",
       "noVisibleAnswer": "無可見回答",
-      "noVisibleAnswerHint": "模型已完成請求，但未輸出可見文字。你仍然可以為此回答投票。",
+      "noVisibleAnswerHint": "AI 已完成，但沒有寫出回答。你仍然可以為它評分。",
       "expand": "展開 {{label}}",
       "close": "關閉",
       "closeArena": "關閉並返回「為回答評分」",
@@ -493,8 +493,8 @@
       "questionOf_segmentation": "第 {{number}} 段，共 {{count}} 段"
     },
     "noAnswer": {
-      "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，您無需投票。",
-      "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，您無需投票。"
+      "one": "其中一個 AI 再次詢問後仍未作答。它在這次比較中判負，你無需評分。",
+      "both": "兩個 AI 再次詢問後都未作答。兩者均記為較差，你無需評分。"
     },
     "assignments": {
       "title": "指派給你的測試",
@@ -512,15 +512,15 @@
     "startFirst": "開始第一個問題",
     "startNext": "前往下一個問題",
     "errors": {
-      "signIn": "請先登入再投票。",
-      "closed": "此測試已關閉，不再接受新的投票。",
-      "notEvaluator": "只有管理員加入的評分員才能在此投票。請聯絡管理員加入你。",
+      "signIn": "請先登入再評分。",
+      "closed": "此測試已關閉，不再接受新的評分。",
+      "notEvaluator": "只有受邀的評分員才能在此評分。請聯絡測試的建立者新增你。",
       "notEnoughModels": "此測試尚未準備好：至少需要兩個 AI。請告知管理員。",
       "translating": "問題仍在準備中，請一分鐘後再試。",
-      "noLongerAllowed": "你已不能再在此測試中投票。",
-      "notYours": "只有開始此比較的人才能投票或跳過。",
-      "cannotVote": "此比較無法投票：它尚未準備好，或你已投過票。請重新整理頁面。",
-      "cannotSkip": "此比較無法跳過：它已投票、已跳過或產生失敗。請重新整理頁面。"
+      "noLongerAllowed": "你已不能再在此測試中評分。",
+      "notYours": "只有開始此比較的人才能評分或跳過。",
+      "cannotVote": "此比較無法評分：它尚未準備好，或你已評過分。請重新整理頁面。",
+      "cannotSkip": "此比較無法跳過：它已評分、已跳過或生成失敗。請重新整理頁面。"
     },
     "judgingGuide": {
       "title": "如何評判",
@@ -549,10 +549,10 @@
       "draw": "兩者差不多",
       "both_worst": "兩者都不可接受"
     },
-    "voteFinal": "選擇一項後提交。投票提交後無法更改。",
-    "voteKeys": "鍵盤：1–4 選擇，Enter 提交，Esc 清除",
+    "voteFinal": "選擇一項後儲存。評分儲存後無法更改。",
+    "voteKeys": "鍵盤：1–4 選擇，Enter 儲存，Esc 清除",
     "nextHintPreset": "點擊下方「下一個問題」繼續。",
-    "voteToContinuePreset": "請先為上方的回答投票或跳過，才能取得下一個問題。"
+    "voteToContinuePreset": "請先為上方的回答評分或跳過，才能獲取下一個問題。"
   },
   "arenaAdmin": {
     "promptSources": {

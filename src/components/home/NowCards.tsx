@@ -78,7 +78,7 @@ function NeedCard({ need }: { need: Need }) {
   // Visitors can only look at a test that a team has for itself: another exam paper helps more.
   const open = test?.participant_access === "public";
   return (
-    <Card tone="help" title={t("site.home.today.help")} to={test && open ? evaluationLink("/evaluations", test.id) : "/tests#create"} link={t(open ? "platform.shared.openEvaluation" : "site.steps.createPaper")}>
+    <Card tone="help" title={t("site.home.today.help")} to={test && open ? evaluationLink("/evaluations", test.id) : "/tests/new"} link={t(open ? "platform.shared.openEvaluation" : "site.steps.createPaper")}>
       <p className={LEAD}>
         {need.id === "noResult" ? t("site.home.today.noResult", { work: t(need.kind.label) })
           : t("site.home.today.noLanguage", { work: t(need.kind.label), language: platformLanguageName(need.language) })}

@@ -9,9 +9,12 @@ import {
   optionsFixture,
   overviewEvaluationsFixture,
   overviewLeaderboardsFixture,
+  paperFixture,
   referenceAiEvaluationFixture,
 } from "../src/test/platformFixtures";
 import { compareEvaluationResults } from "../src/components/platform/platformUtils";
+
+const sharedPaper = paperFixture({ id: "shared-paper", name: "Shared synthetic questions", access: "public", publisher: "test-maker", maker: "Test college", license: "CC BY 4.0", question_count: 2 });
 
 // Browser contract tests use explicitly synthetic responses, never live tokens,
 // real rankings, or paid inference. Backend workflows have separate API/DB tests.
@@ -31,6 +34,8 @@ test.beforeEach(async ({ page }) => {
       { id: "gepa", name: "GEPA guide", category: "guides", description: "A synthetic browser-test resource.", url: "https://example.org/gepa", languages: ["English"], tags: ["optimization"] },
       { id: "workflow", name: "Synthetic translation workflow", category: "workflows", description: "A synthetic workflow for browser tests, with no real model recommendation.", languages: ["bo", "en"], tags: ["translation"], workflow: { task: "translation", input_language: "bo", output_language: "en", model_ids: ["test/alpha"], skill_urls: [], steps: ["Prepare a glossary.", "Review the output with a specialist."], prompt: "Translate {passage} using the supplied glossary." }, evidence: null },
     ] };
+    else if (path === "/platform/papers") data = { items: [sharedPaper], total: 1 };
+    else if (path === `/platform/papers/${sharedPaper.id}`) data = { ...sharedPaper, questions: [{ id: "q1", input: "What is refuge?" }, { id: "q2", input: "What is karma?" }], tests: [] };
     else if (path === "/platform/support") data = { partners: [], budget: { remaining_usd: null, spent_usd: null, reset_at: null, updated_at: null, source: null, status: "unknown" }, funding_url: null, donation_url: null, supporters: [] };
     else return route.fulfill({ status: 404, json: { detail: `Unexpected browser-test API route: ${path}` } });
     return route.fulfill({ json: data });
@@ -74,10 +79,10 @@ for (const language of ["en", "bo"]) {
     }
     await page.goto("/tests");
     await expect(page.getByRole("heading", { level: 3 }).first()).toBeInViewport();
-    // Test AIs opens with the three types of grading; people can start with
-    // human grading without scrolling.
+    // Test AIs opens with its two things to do: start a test, or grade answers.
     await page.goto("/evaluations");
-    await expect(page.locator('main a[href="/evaluate"].text-white').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('main a[href="/evaluations/new"]').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('main a[href="/evaluate"]').first()).toBeInViewport({ ratio: 1 });
     // The step line stands at the end, so it does not push the first result down.
     await expect(page.locator("[aria-current=step]:visible")).toHaveCount(1);
     await expect(page.locator("[aria-current=step]:visible")).not.toBeInViewport();
@@ -239,10 +244,10 @@ test("public discovery remains usable without authentication", async ({ page }) 
   await page.goto("/find");
   await expect(page.getByRole("heading", { name: "Best AI for your work" })).toBeVisible();
   await expect(page.getByText("Test model Alpha", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/^Graded by public votes · /)).toBeVisible();
+  await expect(page.getByText(/^Graded by everyone · /)).toBeVisible();
   await navigate(page, "Test AIs");
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs", exact: true })).toBeVisible();
-  await page.getByRole("region", { name: "Three types of grading" }).getByRole("link", { name: "Grade answers" }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Grade answers/ }).click();
   await expect(page.getByRole("heading", { name: "Grade answers", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^More filters/ }).click();
   await expect(page.getByRole("combobox", { name: "Filter by type of grading" }).getByRole("option")).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
@@ -349,14 +354,14 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
   });
 
   await page.goto("/leaderboards");
-  const all = page.getByRole("button", { name: "All", exact: true });
+  const grading = page.getByRole("combobox", { name: "Type of grading", exact: true });
   const selector = page.getByRole("combobox", { name: "Test", exact: true });
   const back = page.getByRole("button", { name: "All tests", exact: true });
   const blind = page.getByRole("region", { name: `${blindAiEvaluationFixture.name}, AI grading leaderboard` });
   const reference = page.getByRole("region", { name: `${referenceAiEvaluationFixture.name}, AI grading leaderboard` });
-  await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(selector).toHaveCount(0);
   await openFilters(page);
+  await expect(grading).toHaveValue("all");
   await expect(page.getByRole("combobox", { name: "Task", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Input language", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Output language", exact: true })).toBeVisible();
@@ -405,16 +410,19 @@ test("All leaderboards exposes both completed AI evaluations and returns from a 
 
   await reference.getByRole("link", { name: "View results" }).click();
   await expect(back).toBeVisible();
-  await expect(page.getByRole("button", { name: "AI grading", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // This test has one way of grading, so there is nothing to choose.
+  await expect(page.getByRole("button", { name: "AI grading", exact: true })).toHaveCount(0);
   await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText("Test model Beta");
   await back.click();
   await expect(blind).toBeVisible();
   await expect(reference).toBeVisible();
   await expect(page.getByText("Awaiting results", { exact: true })).toHaveCount(0);
-  await all.click();
+  await openFilters(page);
+  await grading.selectOption("all");
   await expect(page.getByText("Awaiting results", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await openFilters(page);
+  await expect(grading).toHaveValue("all");
   await expect(selector).toHaveCount(0);
   await expect(blind).toBeVisible();
   await expect(reference).toBeVisible();
@@ -458,7 +466,7 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 3 })).toContainText(ongoingHumanEvaluationFixture.name);
   await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
-  await expect(cards.nth(2).getByText("Voting open · Early result, can still change", { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText("Open for grading · Early result, can still change", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await cards.nth(1).getByRole("link", { name: blindAiEvaluationFixture.name, exact: true }).click();
@@ -468,26 +476,32 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(full.getByRole("table").getByRole("row")).toHaveCount(16);
 
   await navigate(page, "Test AIs");
+  await page.getByRole("button", { name: "Tests with results" }).click();
   await expect(page.getByRole("combobox", { name: "Test", exact: true })).toHaveCount(0);
   const previews = page.getByRole("region", { name: /, (AI grading|Human grading) leaderboard$/ });
   await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
   await expect(previews.nth(1)).toHaveAccessibleName(`${blindAiEvaluationFixture.name}, AI grading leaderboard`);
   await expect(previews.nth(2)).toHaveAccessibleName(`${ongoingHumanEvaluationFixture.name}, Human grading leaderboard`);
-  await page.reload();
+  // The old address opens the list at once.
+  await page.goto("/leaderboards");
   await expect(previews.nth(0)).toHaveAccessibleName(`${referenceAiEvaluationFixture.name}, AI grading leaderboard`);
   await expect(previews.nth(1).locator("time")).toHaveAttribute("datetime", "2026-12-14T22:30:00Z");
   expect(errors).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("an old guides link opens What works, and Studio explains sign-in without redirecting public users", async ({ page }) => {
+test("an old guides link opens What works, and Your tests explains sign-in without redirecting public users", async ({ page }) => {
   await page.goto("/resources?type=guides&q=GEPA");
   await expect(page).toHaveURL(/\/what-works\?type=guides&q=GEPA$/);
   await expect(page.getByRole("link", { name: /GEPA guide/ })).toBeVisible();
   await navigate(page, "Test AIs");
-  await page.getByRole("link", { name: "Create a test", exact: true }).click();
-  await evaluationsTab(page, "Create and manage");
-  await expect(page.getByText("Sign in to create a test", { exact: true })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: /^Start a test/ }).click();
+  await expect(page).toHaveURL(/\/evaluations\/new$/);
+  await expect(page.getByText("Sign in to start a test", { exact: true })).toBeVisible();
+  await page.goBack();
+  await page.getByRole("main").getByRole("link", { name: /^Grade answers/ }).click();
+  await evaluationsTab(page, "Your tests");
+  await expect(page.getByText("Sign in to start a test", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/studio$/);
 });
 
@@ -519,9 +533,12 @@ for (const [path, heading] of [
   ["/", "Find the best AI for Buddhist work."],
   ["/report", "Report an AI mistake"],
   ["/evaluations", "Test AIs"],
-  ["/evaluate?method=script", "Submit your AI's answers"],
+  ["/evaluate?method=script", "Send your AI's answers"],
   ["/evaluations/help", "Get help with a test"],
   ["/tests", "Exam papers for AI"],
+  ["/tests/new", "Create a paper"],
+  ["/tests/paper/shared-paper", "Shared synthetic questions"],
+  ["/evaluations/new", "Start a test"],
   ["/what-works", "What works"],
   ["/support", null],
 ] as const) {
@@ -558,10 +575,12 @@ test("language preferences persist across navigation and reload, but deep links 
   await navigate(page, "Test AIs");
   // Wait for the new page: the first page's own "More filters" button must not be the one clicked.
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
+  await page.getByRole("button", { name: "Tests with results" }).click();
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
   await page.reload();
+  await page.getByRole("button", { name: "Tests with results" }).click();
   await openFilters(page);
   await expect(page.getByLabel("Input language", { exact: true })).toHaveValue("bo");
   await expect(page.getByLabel("Output language", { exact: true })).toHaveValue("en");
@@ -613,34 +632,24 @@ test("a visitor walks the three steps, from an exam paper to the results", async
   await page.getByRole("region", { name: "Next: step 2, Test AIs" }).getByRole("link", { name: "Test AIs" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Test AIs" })).toBeVisible();
   await expect(step).toHaveText(/Test AIs/);
-  const types = page.getByRole("region", { name: "Three types of grading" });
-  await expect(types.getByRole("heading", { level: 3 })).toHaveText(["Human grading", "AI grading", "Rule-based grading"]);
-  await expect(types.getByRole("link", { name: "Grade answers" })).toHaveAttribute("href", "/evaluate");
-  await expect(types.getByRole("link", { name: "Submit your AI's answers" })).toHaveAttribute("href", "/evaluate?method=script");
-  await expect(page.getByRole("heading", { level: 2, name: "All tests" })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /^Start a test/ })).toHaveAttribute("href", "/evaluations/new");
+  await expect(main.getByRole("link", { name: /^Grade answers/ })).toHaveAttribute("href", "/evaluate");
   await page.getByRole("region", { name: /^Next: step 3/ }).getByRole("link", { name: "See the results" }).click();
   await expect(page).toHaveURL(/\/find$/);
   await expect(step).toHaveText(/Best AI for your work/);
   // The way back to step 1, for people whose work has no test yet.
-  await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create an exam paper" }).click();
-  await expect(page).toHaveURL(/\/tests#create$/);
-  await expect(page.getByRole("heading", { level: 2, name: /^Create an exam paper/ })).toBeInViewport();
+  await page.getByRole("region", { name: "Your work is not here yet?" }).getByRole("link", { name: "Create a paper" }).click();
+  await expect(page).toHaveURL(/\/tests\/new$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Create a paper" })).toBeInViewport();
 });
 
-test("a test opened from a result shows that test first, with its way to grade", async ({ page, isMobile }) => {
+test("a test opened from a result shows that test first, with its way to grade", async ({ page }) => {
   await page.goto(`/evaluations?evaluation=${evaluationFixture.id}`);
   await expect(page.getByRole("heading", { name: evaluationFixture.name }).first()).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Grade answers" }).last()).toHaveAttribute("href", new RegExp(`evaluation=${evaluationFixture.id}`));
-  // The line under the title says what a test is, with the ways to take part.
-  // Phones leave the ways out; the tab row has them.
-  if (!isMobile) {
-    const main = page.getByRole("main");
-    await expect(main.getByRole("link", { name: "create your own test" })).toHaveAttribute("href", /^\/studio\?/);
-    await expect(main.getByRole("link", { name: "get help with one" })).toHaveAttribute("href", "/evaluations/help");
-    await expect(main.getByRole("link", { name: "submit their answers" })).toHaveAttribute("href", "/evaluate?method=script");
-  }
   // The general parts of Test AIs stay out of the way of one result.
-  await expect(page.getByRole("region", { name: "Three types of grading" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Start a test/ })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "The three steps" })).toHaveCount(0);
 });
 
@@ -677,10 +686,10 @@ test("results show the logo of each model's maker, or the first letter of the na
 
 test("clearing the filters keeps an AI builder on the page to submit answers", async ({ page }) => {
   await page.goto("/evaluate?method=script&task=ocr");
-  await expect(page.getByRole("heading", { level: 1, name: "Submit your AI's answers" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Send your AI's answers" })).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/evaluate\?method=script$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Submit your AI's answers" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Send your AI's answers" })).toBeVisible();
   // The type of grading is the page itself, so nothing is left to clear.
   await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
 });
@@ -692,7 +701,7 @@ test("the header marks the current page, and every page stays reachable from the
   await expect(menu.getByRole("link")).toHaveText(["Best AI for your work", "Test AIs", "Exam papers for AI"]);
   await expect(menu.getByRole("link", { name: "Test AIs" })).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Test AIs", exact: true });
-  await expect(tabs.getByRole("link")).toHaveText(["All tests", "Grade answers", "Create and manage", "Get help with a test"]);
+  await expect(tabs.getByRole("link")).toHaveText(["All tests", "Grade answers", "Your tests", "Get help with a test"]);
   await expect(tabs.getByRole("link", { name: "Grade answers" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
@@ -713,7 +722,11 @@ test("old addresses open their new pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeVisible();
   await page.goto("/benchmarks?kind=exam-papers");
   await expect(page).toHaveURL(/\/tests\?kind=exam-papers$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Question papers" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Questions only" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/studio?action=create&task=translation&input_language=bo&output_language=en");
+  await expect(page).toHaveURL(/\/tests\/new\?kind=translations&input_language=bo&output_language=en$/);
+  await page.goto("/studio?action=create");
+  await expect(page).toHaveURL(/\/evaluations\/new$/);
   await page.goto("/benchmarks?method=human");
   await expect(page).toHaveURL(/\/evaluate\?method=human$/);
   await expect(page.getByRole("heading", { name: "Grade answers", exact: true })).toBeVisible();
@@ -760,7 +773,7 @@ test("a funder chooses a purpose, gets a reference and opens the payment page", 
   await expect(page.getByRole("link", { name: "Open the payment page" })).toHaveAttribute("href", "https://donate.example.test/synthetic?client_reference_id=G-E2E01");
 });
 
-test("a project team gets a proposed plan and can continue in Studio", async ({ page }) => {
+test("a project team gets a proposed plan and can create its paper", async ({ page }) => {
   await page.goto("/evaluations/help");
   await page.getByLabel("What do you want to find out?").fill("Which AI translates our prayers best?");
   await page.getByLabel("Task", { exact: true }).selectOption("translation");
@@ -769,7 +782,7 @@ test("a project team gets a proposed plan and can continue in Studio", async ({ 
   await page.getByRole("radio", { name: "I have qualified people" }).check();
   await page.getByRole("button", { name: "See the proposed plan" }).click();
   await expect(page.getByRole("heading", { name: "Grading: Human grading by your graders" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Continue in Studio/ })).toHaveAttribute("href", /method=human&access=team/);
+  await expect(page.getByRole("link", { name: /^Create the paper/ })).toHaveAttribute("href", /^\/tests\/new\?kind=translations/);
   expect(await fitsTheScreen(page)).toBe(true);
 });
 
@@ -887,3 +900,69 @@ test("the User Constitution follows the WeBuddhist Method", async ({ page }) => 
   expect(markdown).not.toContain("Part 2. Desired experience");
   expect(markdown).not.toContain("## Prior solution hypotheses");
 });
+
+// Signing in happens on another site, so a signed-in person is made up here:
+// the dev server serves this module, and the browser gets this one instead.
+async function signIn(page: Page) {
+  await page.route("**/src/auth/use-auth-hook.ts*", (route) => route.fulfill({ contentType: "text/javascript", body: `
+    const auth = { isAuthenticated: true, isLoading: false, error: null, currentUser: { id: "test-user", email: "test@example.org", name: "Test person" },
+      getToken: async () => "synthetic-test-token", login() {}, logout() {} };
+    export const useAuth = () => auth;` }));
+}
+
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`a person creates a paper and starts a test graded by people and an AI (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    await page.setViewportSize({ width: 360, height: 740 });
+    const paper = paperFixture({ id: "my-paper", name: "My questions", owned: true, question_count: 2 });
+    const ais = ["one", "two", "judge"].map((id) => ({ id: `test/${id}`, name: `Test ${id}`, provider: "OpenRouter", released_at: "2026-01-01", prompt_price_per_million: "1", completion_price_per_million: "2" }));
+    const made = { ...evaluationFixture, id: "my-test", name: paper.name, status: "draft", can_manage: true, methods: ["human", "ai"], shared_answers: true, answers_ready: false,
+      model_ids: ["test/one", "test/two"], judge_model_ids: ["test/judge"], rubric: "Correct.", prompt: "Answer.", dataset_case_count: 2, paper: { id: paper.id, name: paper.name, version: 1 }, result_summary: null, top_performing: null, best_value: null };
+    let saved: Record<string, unknown> = {};
+    await page.route("**/api/**", (route) => {
+      const path = new URL(route.request().url()).pathname.slice(4);
+      const post = route.request().method() === "POST";
+      if (path === "/platform/papers") return route.fulfill({ json: post ? paper : { items: [paper, sharedPaper], total: 2 } });
+      if (path === "/platform/papers/my-paper") return route.fulfill({ json: { ...paper, questions: [{ id: "1", input: "What is refuge?" }, { id: "2", input: "What is karma?" }], tests: [] } });
+      if (path.endsWith("/available-models") || path.endsWith("/models")) return route.fulfill({ json: { models: ais } });
+      if (path.includes("suggest")) return route.fulfill({ json: { contestants: ais.slice(0, 2).map(({ id, name }) => ({ model_id: id, name })), judges: [{ model_id: "test/judge", name: "Test judge" }] } });
+      if (path === "/platform/evaluations" && post) { saved = route.request().postDataJSON(); return route.fulfill({ json: made }); }
+      if (path === "/platform/evaluations/my-test") return route.fulfill({ json: made });
+      return route.fallback();
+    });
+    const passes = async () => {
+      expect(await fitsTheScreen(page)).toBe(true);
+      const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(scan.violations).toEqual([]);
+    };
+
+    await page.goto("/tests/new");
+    const main = page.getByRole("main");
+    await main.getByRole("textbox").first().fill("What is refuge?\nWhat is karma?");
+    await main.getByRole("textbox").nth(1).fill(paper.name);
+    // An explanation opens in the page, by keyboard too, and covers nothing.
+    const info = main.locator("button[aria-expanded]").first();
+    await info.focus();
+    await page.keyboard.press("Enter");
+    await expect(info).toHaveAttribute("aria-expanded", "true");
+    await passes();
+    await page.keyboard.press("Escape");
+    await expect(info).toHaveAttribute("aria-expanded", "false");
+    await main.locator("button[type=submit]").click();
+    await expect(page).toHaveURL(/\/tests\/paper\/my-paper\?saved=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: paper.name })).toBeVisible();
+    await expect(main.getByText("What is karma?")).toBeVisible();
+    await passes();
+
+    await main.locator('a[href="/evaluations/new?paper=my-paper"]').first().click();
+    await expect(main.getByText("Test two").first()).toBeVisible();
+    await main.locator('label:has(input[value="ai"])').click();
+    await passes();
+    await main.locator("button[type=submit]").click();
+    await expect(page).toHaveURL(/\/studio\?evaluation=my-test/);
+    expect(saved).toMatchObject({ paper_id: "my-paper", methods: ["human", "ai"], model_ids: ["test/one", "test/two"], judge_model_ids: ["test/judge"] });
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await passes();
+  });
+}

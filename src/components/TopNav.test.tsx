@@ -141,7 +141,7 @@ describe("Header: account menu", () => {
     await user.click(screen.getByRole("button", { name: "Test Reader" }));
     const links = screen.getAllByRole("link").map((link) => link.textContent);
     // The same names as the Test AIs tabs.
-    expect(links).toEqual(expect.arrayContaining(["Profile", "Create and manage", "Grade answers", "Settings"]));
+    expect(links).toEqual(expect.arrayContaining(["Profile", "Your tests", "Grade answers", "Settings"]));
     expect(screen.getByText("reader@example.org")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth0.logout).toHaveBeenCalled();

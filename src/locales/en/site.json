@@ -20,19 +20,13 @@
     "inboxCount_other": "{{count}} new items"
   },
   "yours": {
-    "title": "Your tests",
-    "toGrade": "To grade",
-    "created": "Created by you",
-    "seeAllGrade": "See all in Grade answers",
-    "seeAllCreate": "See all in Create and manage"
+    "seeAllGrade": "See all in Grade answers"
   },
   "tabs": {
     "label": "Test AIs",
-    "purpose": "Each test compares AI tools on Buddhist work and ranks them by their results.",
-    "purposeMore": "You can grade answers, <create>create your own test</create> or <help>get help with one</help>. AI builders can <submit>submit their answers</submit>.",
     "browse": "All tests",
     "grade": "Grade answers",
-    "create": "Create and manage",
+    "create": "Your tests",
     "help": "Get help with a test"
   },
   "footer": {
@@ -49,7 +43,7 @@
     "translationLink": "Tell us about a mistake."
   },
   "common": {
-    "createEvaluation": "Create a test",
+    "createEvaluation": "Start a test",
     "shareHow": "Share how you use AI",
     "scholars": "For monasteries and scholars: how grading works",
     "projectsTools": "Projects, tools, skills and datasets",
@@ -234,7 +228,7 @@
     "card": {
       "context": "Context",
       "judgedInvited": "Graded by invited people",
-      "judgedOpen": "Graded by public votes",
+      "judgedOpen": "Graded by everyone",
       "judgedAi": "Graded by an AI",
       "judgedScript": "Graded by a computer program",
       "date": "{{date}}",
@@ -281,13 +275,13 @@
       "howToRead": "How to read a ranking",
       "p1": "Each test has its own questions and its own scale. Do not compare numbers between tests.",
       "p2": "Top performance is the best AI in one test, or on average in several. A small difference can be chance, and the best AI can still be wrong.",
-      "p3": "Check who graded. Public votes show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
+      "p3": "Check who graded. Grades from everyone show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
       "p4": "Best value is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
       "p7": "In tests with comparisons, the number is an estimate: how many of 100 comparisons with the other AIs an AI would win. A tie counts as half a win. When both answers are poor, neither wins; the number does not show how often. We calculate it from the Elo rating. It depends on which AIs took the test.",
       "p8": "\"Early result\" means few comparisons so far. The ranking may change.",
-      "p9": "AI builders can submit answers to tests graded by a computer program. In other tests, the owner of the test chooses the AIs."
+      "p9": "AI builders can send in answers to tests graded by a program. In other tests, the owner of the test chooses the AIs."
     },
     "otherResults": "Other results",
     "filteredNone": "No results in this language with these filters.",
@@ -312,14 +306,9 @@
     },
     "filteredHere": "No result with these filters."
   },
-  "studio": {
-    "subtitle": "Create and manage your tests."
-  },
   "tests": {
     "title": "Exam papers for AI",
-    "intro": "Questions to answer, texts to translate or pages to transcribe. Choose an exam paper to test AIs, or create your own.",
-    "sharePapers": "Share exam papers",
-    "oldBookmark": "Looking for the grading page?"
+    "sharePapers": "Share exam papers"
   },
   "resources": {
     "movedToWhatWorks": "Workflows and guides are now under What works"
@@ -380,7 +369,7 @@
     "intro": "Describe your goal and get a proposed plan. Nothing runs before you start it.",
     "pays": {
       "title": "Who pays?",
-      "text": "This website never charges a card. In Studio you choose how AI answers are paid: free credits, your own provider key, or a sponsorship from the team. Studio shows the cost first and stops at your budget. Grading by people costs nothing; AI grading adds to the cost.",
+      "text": "This website never charges a card. For each test you choose how the AI answers are paid: by this site within a limit, with your own provider key, or by a sponsorship from the team. The test's page shows the cost first and stops at your limit. Grading by people costs nothing; an AI judge adds to the cost.",
       "words": "A provider key is the paid access code that an AI company gives its customers."
     },
     "goal": "What do you want to find out?",
@@ -419,7 +408,7 @@
       "none": "No grading is possible yet",
       "human_own": "Human grading by your graders",
       "ai_reference": "AI grading, with your correct answers as the reference",
-      "human_open": "Human grading by open voting, as a start"
+      "human_open": "Everyone can grade, as a start"
     },
     "reason": {
       "scriptRecognition": "A computer program compares each AI output with your correct text. In the app, graders cannot see page images or hear recordings yet.",
@@ -427,46 +416,46 @@
       "scriptCorrection": "A computer program compares each AI output with your corrected text.",
       "humanOwn": "Several answers can be right. People who know the tradition and the language compare them without seeing which AI wrote which. Your graders do not see your correct answers.",
       "aiReference": "An AI judge compares each answer with your correct answer. It is fast, and it can be wrong. Add human grading later for results people can trust more.",
-      "humanOpen": "Without correct answers and without your own graders, the public can vote. This shows what readers prefer. It does not show what is correct. Signed-in people can read your questions and the AI answers when voting opens."
+      "humanOpen": "Without correct answers and without your own graders, everyone can grade. This shows what readers prefer. It does not show what is correct. Everyone can read your questions and the AI answers when the test starts."
     },
     "note": {
-      "forSome": "This approach needs a correct answer for every item. Use only the items that have one. With AI grading you can also choose \"Blind comparison\" in Studio, so that no item needs one.",
+      "forSome": "This approach needs a correct answer for every question. Use only the questions that have one. An AI judge can also grade without the correct answers.",
       "ruleBased": "If a program can check your answers (for example letter choices or an outline), ask the team about rule-based grading.",
       "noGraderService": "BuddhistAI has no service to find graders for you yet. The team can advise."
     },
     "read": {
       "title": "Who can read your material",
       "humanOwn": {
-        "label": "Human grading by your graders (Studio: \"Assigned graders only\")",
+        "label": "Your own graders (\"People I invite\")",
         "questions": "Your questions and the AI answers: you, your graders and the BuddhistAI team.",
         "answers": "Your correct answers: graders do not see them while they grade. After an AI grading run that used them, the same people can read them."
       },
       "humanOpen": {
-        "label": "Human grading by open voting",
+        "label": "Everyone can grade",
         "questions": "Your questions and the AI answers: anyone who is signed in, and anyone can make an account. Visitors who are not signed in see up to 3 sample items.",
         "answers": "Your correct answers: not used."
       },
       "aiTeam": {
-        "label": "AI grading, as the plan sets it (Studio: \"Assigned graders only\")",
+        "label": "An AI judge, with \"People I invite\"",
         "questions": "Your questions and the AI answers: you, the people you invite and the BuddhistAI team.",
         "answers": "Your correct answers: the same people, after a run that used them."
       },
       "aiOpen": {
-        "label": "AI grading, if you change it to open participation in Studio",
+        "label": "An AI judge, if you choose \"Everyone\"",
         "questions": "Your questions and the AI answers: anyone who is signed in; visitors see up to 3 sample items.",
         "answers": "Your correct answers: anyone who is signed in, after a run that used them."
       },
       "script": {
-        "label": "Rule-based grading, as the plan sets it (Studio: \"Assigned graders only\")",
-        "questions": "Your inputs (questions, pages or recordings): you, the people you invite and the BuddhistAI team. If you change it to open participation in Studio, anyone can download them, also without an account.",
+        "label": "A program, with \"People I invite\"",
+        "questions": "Your questions, pages or recordings: you, the people you invite and the BuddhistAI team. If you choose \"Everyone\", anyone can download them, also without an account.",
         "answers": "Your correct answers: never published."
       },
-      "always": "After you publish, the name and the results are public, and the task, languages, grading, AI tools and instructions cannot change."
+      "always": "After you start the test, its name and results are public, and the task, languages, grading, AI tools and instructions cannot change."
     },
     "first": {
-      "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). Studio and Docs, \"Data format\", show the format.",
+      "own": "Prepare your material with one question or passage in each row (a file, or rows that you paste). \"Create a paper\" shows the format.",
       "ownScript": "Prepare two files with the same ids: your inputs and the correct text. For pages or recordings, also a ZIP of the files. Docs, \"Data format for rule-based grading\", shows the format.",
-      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and load it in Studio like your own material. If the paper is not public, ask the BuddhistAI team first.",
+      "benchmark": "Check that the material says you may reuse it. Get the file from the place it links to, and add it to a paper like your own material. If the paper is not public, ask the BuddhistAI team first.",
       "none": "First collect a small set, for example 20 to 50 real questions or passages from your own work. The \"Exam papers for AI\" page shows what other people use."
     },
     "plan": {
@@ -474,18 +463,18 @@
       "approach": "Grading",
       "firstStep": "First step",
       "nextSteps": "Next steps",
-      "steps": "Choose at least two AI tools. Check the cost estimate. Publish. Invite graders or start the run. Read the results.",
+      "steps": "Create the paper. Choose at least two AIs. Check the cost. Start the test. Invite graders or let the AIs answer. Read the results.",
       "costTitle": "Cost",
       "cost": "Cost depends on the number of items, the number of AI tools, and AI grading if you use it.",
-      "limit": "Your limit: {{amount}}. In Studio, set it as \"Maximum spend for this run\".",
+      "limit": "Your limit: {{amount}}. On the test's page, set it as \"Maximum spend for this run\".",
       "assistant": "Your own AI assistant can help prepare your files: give it this plan and Docs, \"Steps for an AI assistant\" (/llms.txt).",
       "yours": "What stays your decision",
-      "decisions": "The material, the criteria, the AI tools, who may read and grade, when to publish, and the spending. Do not use questions from an exam that is still in use."
+      "decisions": "The material, what makes a good answer, the AIs, who may read and grade, when to start, and the spending. Do not use questions from an exam that is still in use."
     },
     "actions": {
-      "account": "You need an account to continue in Studio or to ask the team. Your answers are kept while you sign in. After that, press \"Ask the BuddhistAI team to help\" to send your request.",
-      "studio": "Continue in Studio",
-      "studioNote": "Studio gets the task, the languages and the grading. Copy the plan to keep the rest.",
+      "account": "You need an account to create a paper or to ask the team. Your answers are kept while you sign in. After that, press \"Ask the BuddhistAI team to help\" to send your request.",
+      "studio": "Create the paper",
+      "studioNote": "The kind of answers and the languages are filled in. Copy the plan to keep the rest: you choose who grades when you start the test.",
       "copy": "Copy the plan",
       "ask": "Ask the BuddhistAI team to help",
       "askSignIn": "Sign in to ask the team",
@@ -502,8 +491,8 @@
       "step1": "A person from the team reads your request.",
       "step2": "They write to the email of your account ({{email}}).",
       "step3": "You agree on the plan and the cost together. The team can advise, check the format of your file and grant a sponsorship for the AI costs.",
-      "step4": "You create and publish the test in your own Studio account, with their help, so it stays yours. Nothing runs before you start it.",
-      "step5": "The results appear in your Studio and under All tests.",
+      "step4": "You make the paper and start the test in your own account, with their help, so both stay yours. Nothing runs before you start it.",
+      "step5": "The results appear under Your tests and All tests.",
       "wait": "We do not promise a waiting time. You see the status under \"Your requests\" at the end of this page.",
       "another": "Start a new request"
     },
@@ -619,29 +608,12 @@
     "seeResults": "See the results",
     "notHere": "Your work is not here yet?",
     "notHereText": "Create an exam paper from your own work, or help finish a test.",
-    "createPaper": "Create an exam paper",
+    "createPaper": "Create a paper",
     "helpTest": "Help test AIs"
   },
   "testAIs": {
-    "intro": "AIs answer an exam paper. Then the answers are graded in one of three ways.",
-    "types": "Three types of grading",
-    "worksWith": "Works with:",
-    "human": {
-      "who": "People read two answers and say which is better.",
-      "text": "The maker of a test invites graders, or lets anyone who is signed in give grades.",
-      "works": "exam papers in text, not page images or recordings"
-    },
-    "ai": {
-      "who": "An AI judge grades.",
-      "text": "It compares two answers. You write what a good answer needs.",
-      "works": "exam papers in text, not page images or recordings",
-      "button": "Set up AI grading"
-    },
     "script": {
-      "who": "A computer program compares each answer with the answer key.",
-      "text": "AI builders can submit the answers of their own AI.",
-      "works": "exam papers with an answer key, also page images and recordings",
-      "button": "Submit your AI's answers"
+      "button": "Send your AI's answers"
     },
     "submitText": "Choose a test, download its questions, run your model or skill, then upload its answers."
   }

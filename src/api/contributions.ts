@@ -18,8 +18,10 @@ import type {
   FundingSummary,
   ItemsResponse,
   ManagedEvaluation,
+  ModelAssistantContext,
   ModelAssistantReply,
   ModelAssistantRequest,
+  ModelSuggestions,
   ResourceEntry,
   ResourceSuggestion,
   ResourceSuggestionRequest,
@@ -29,7 +31,7 @@ import type {
   TestCaseContribution,
 } from "../types/contributions";
 
-const json = <T>(
+export const json = <T>(
   path: string,
   method = "GET",
   data?: unknown,
@@ -47,7 +49,7 @@ const json = <T>(
 const items = <T>(response: ItemsResponse<T> | T[]): T[] =>
   Array.isArray(response) ? response : response.items;
 
-const upload = async <T>(path: string, data: FormData): Promise<T> => {
+export const upload = async <T>(path: string, data: FormData): Promise<T> => {
   const headers = await getAuthHeaders("multipart");
   let response: Response;
   try {
@@ -183,6 +185,14 @@ export const contributionsApi = {
       "POST",
     ),
   availableModels: () => json<OpenRouterList>("/models"),
+  /** AIs to compare and AI judges, chosen from results and prices, without an AI. */
+  modelSuggestions: (context: ModelAssistantContext, count: number) =>
+    json<ModelSuggestions>("/model-suggestions", "POST", { context, count }),
+  /** The person's own provider keys, masked: with one, their own account can pay for AI answers. */
+  ownKeys: () => json<{ key: string | null; providers?: { key: string | null }[] }>("/funding"),
+  /** Who pays for a test: this site, a sponsor or the owner's own account. */
+  payer: (id: string) =>
+    json<{ source: string; budget: number; personal_spent: number }>(`/funding/evaluation/${encodeURIComponent(id)}`),
   modelAssistant: (body: ModelAssistantRequest) =>
     json<ModelAssistantReply>("/model-assistant", "POST", body),
   attachBenchmark: (id: string, data: FormData) =>

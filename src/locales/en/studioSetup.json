@@ -1,6 +1,6 @@
 {
   "notReported": "Not reported",
-  "backToStudio": "All my tests",
+  "backToStudio": "Your tests",
   "errors": {
     "generic": "Something went wrong. Please try again."
   },
@@ -8,7 +8,7 @@
     "button": "Sign in",
     "contribute": "Sign in to contribute",
     "offerSupport": "Sign in to offer support",
-    "createEvaluation": "Sign in to create a test",
+    "createEvaluation": "Sign in to start a test",
     "comparePersonal": "Sign in to compare your Claude",
     "shareWorkflow": "Sign in to share a workflow",
     "suggestResource": "Sign in to suggest a resource",
@@ -76,7 +76,7 @@
     "description": "Short description (optional)",
     "descriptionPlaceholder": "What are you testing, and what does a good result look like?",
     "context": "Tradition or topic (optional)",
-    "lockedHint": "Publishing locks the task, languages, method and models.",
+    "lockedHint": "The task, languages, grading and AIs cannot change after the start.",
     "method": "Type of grading",
     "methodsLabel": "Types of grading",
     "methods": {
@@ -90,14 +90,14 @@
       },
       "script": {
         "label": "Rule-based grading",
-        "description": "A scorer checks reference answers."
+        "description": "A program checks the answers with the answer key."
       }
     },
     "confirmSwitch": "Switching scoring formats will clear the selected inputs. Continue?",
     "selected": "Selected",
     "catalogueUnavailable": "Model catalogue unavailable. Refresh to retry.",
     "models": "Models to compare",
-    "modelsHint": "Select at least two models to publish.",
+    "modelsHint": "Choose at least two AIs.",
     "sharedSkillNote": "With AI grading, all AIs follow the same instructions or skill, set in part 3 below. To give each AI its own skill, choose human grading in step 2.",
     "instructions": "Instructions for the AIs",
     "instructionsSource": "Instructions source",
@@ -109,16 +109,16 @@
     "skillFolderHint": "A folder containing SKILL.md. Publication saves the exact skill version used by this test.",
     "judgesHint": "Choose up to three judges from OpenRouter or your linked providers. Participants are excluded.",
     "criteriaPlaceholder": "For example, accuracy of Buddhist terminology, fidelity to the source, and clarity. Explain how to resolve a tie.",
-    "scriptHint": "After saving, attach the test inputs and private reference answers. Submissions are then scored with this method.",
+    "scriptHint": "After saving, add the questions and the private correct answers. A program then grades the answers that people send in.",
     "access": {
-      "whoVotes": "Who can vote?",
+      "whoVotes": "Who can grade?",
       "whoContributes": "Who can contribute?",
-      "voting": "Voting access",
+      "voting": "Who can grade",
       "participation": "Participation",
-      "openVoting": "Open voting: anyone signed in",
+      "openVoting": "Everyone who is signed in",
       "openParticipation": "Open participation: anyone signed in. Anyone can download the inputs, also without an account.",
       "team": "Assigned graders only",
-      "public": "Once published, everyone can see this test, its progress, and its results.",
+      "public": "Everyone can see this test, its progress and its results once it starts.",
       "teamHint": "After saving, add people by username or email in Graders.",
       "aiHint": "Only you and administrators can start AI grading runs and approve inference spending."
     },
@@ -140,8 +140,8 @@
     },
     "source": {
       "title": "Where do these questions come from?",
-      "hint": "Optional. Voters see this; the AIs never do. Write it in the test's own language.",
-      "voter_notesHint": "Shown to voters above the questions.",
+      "hint": "Optional. Graders see this; the AIs never do. Write it in the test's own language.",
+      "voter_notesHint": "Shown to graders above the questions.",
       "traditionPlaceholder": "e.g. Geluk",
       "monasteryPlaceholder": "e.g. Drepung",
       "collegePlaceholder": "e.g. Gomang",
@@ -208,7 +208,7 @@
   },
   "scorer": {
     "label": "Scoring method",
-    "hint": "How each submission is compared with the reference answers. You can change it until you attach the files.",
+    "hint": "How the answers sent in are compared with the correct answers. You can change it until you add the files.",
     "fixedHint": "Fixed, because the attached files were checked against this method.",
     "choose": "Choose a scoring method",
     "lowerIsBetter": "Lower scores rank higher.",
@@ -298,7 +298,7 @@
     "goToInputs_questions": "Go to Questions"
   },
   "scoringInputs": {
-    "intro": "Upload matching inputs and private reference answers together, or leave both blank to save a draft. Rule-based grading compares submissions with the references directly. It needs no comparisons or judges.",
+    "intro": "Upload the questions and the private correct answers together, or leave both blank to save a draft. The program compares the answers sent in with the correct answers.",
     "categoriesFailed": "Could not load benchmark categories.",
     "inputs": "Inputs (JSONL)",
     "media": "Media archive (optional ZIP)",
@@ -314,7 +314,7 @@
     "characters_one": "{{count, number}} character",
     "characters_other": "{{count, number}} characters",
     "rawText": "Raw text to segment",
-    "intro": "Add the text before segmentation. Each passage is kept as written, and graders vote once on each.",
+    "intro": "Add the text before it is divided. Each passage is kept as written, and people grade each one once.",
     "paste": "Paste a passage",
     "filesHint": "One TXT or Markdown file is one passage. To put several in one file, separate them with a line of <code>---</code>. Up to {{max, number}} characters each.",
     "otherFormats": "Other file formats",
@@ -363,11 +363,11 @@
     "unavailable": "Unavailable",
     "responsesAi_one": "{{count, number}} model response. Each answer is generated once and reused. Set the comparison limit when starting the run.",
     "responsesAi_other": "{{count, number}} model responses. Each answer is generated once and reused. Set the comparison limit when starting the run.",
-    "responsesHuman_one": "{{count, number}} model response. Each participant needs {{votes}} votes. Random pairings may require extra comparisons.",
-    "responsesHuman_other": "{{count, number}} model responses. Each participant needs {{votes}} votes. Random pairings may require extra comparisons.",
+    "responsesHuman_one": "{{count, number}} AI answer. Each AI needs {{votes}} grades. Pairs are drawn at random, so more comparisons may be needed.",
+    "responsesHuman_other": "{{count, number}} AI answers. Each AI needs {{votes}} grades. Pairs are drawn at random, so more comparisons may be needed.",
     "overRunLimit": "This plan exceeds the single-run limit of 2,000 answers or 10,000 comparisons. Reduce the plan or split the questions.",
     "scriptsCost": "Cost assumes each skill with scripts runs one script per answer. Up to 5 runs are possible, and each adds a model call.",
-    "chooseJudge": "Choose a judge to include voting costs.",
+    "chooseJudge": "Choose an AI judge to include its cost.",
     "unknownPrice": "A price or skill size is unknown. No partial total is shown.",
     "overBudget": "Over your budget. Try fewer participants or a smaller comparison plan.",
     "overTime": "More review time needed. Try fewer participants or a smaller comparison plan.",
@@ -391,33 +391,33 @@
       "noLengths": "Existing input lengths are unavailable and excluded.",
       "packageSize": "Package size is estimated from file bytes.",
       "judges": "Each judge reads both answers plus about 500 extra instruction tokens and generates 150 tokens.",
-      "human": "Assumes equal participation and {{minutes}} minutes per vote.",
+      "human": "Assumes equal participation and {{minutes}} minutes per grade.",
       "reasoning": "Reasoning tokens and retries can increase costs."
     },
     "planningOnly": "Planning only. Saving a draft does not run models, reserve funds or change spending limits."
   },
   "benchmark": {
     "attachedTitle": "Scoring benchmark attached",
-    "scoredWith": "Submissions are scored with {{scorer}}.",
+    "scoredWith": "The answers sent in are graded with {{scorer}}.",
     "connected": "The scoring method and reference data are connected to this test.",
-    "submit": "Submit a model or skill",
+    "submit": "Send in the answers of a model or skill",
     "details": "Benchmark details",
     "missingFiles": "Choose a category, and attach both the inputs and reference-answer files.",
     "title": "Attach scoring files",
-    "intro": "Attach the test inputs and private reference answers before publishing.",
+    "intro": "Add the questions and the private correct answers before you start.",
     "saveFirst": "Save your setup changes before attaching files.",
-    "method": "Scoring method: {{scorer}}. It is fixed once the files are attached.",
+    "method": "Program: {{scorer}}. It is fixed once the files are added.",
     "chooseMethod": "Choose a scoring method in the setup above and save it first.",
     "category": "Benchmark category",
     "chooseCategory": "Choose a category",
     "inputs": "Test inputs (JSONL)",
     "inputsHint": "One {\"id\", \"input\"} object per line. Media inputs can also contain a \"media\" path inside the media archive.",
     "references": "Reference answers (JSONL)",
-    "referencesHint": "Private. One {\"id\", \"reference\"} object per line, with the same IDs as the test inputs. The reference format depends on the scorer.",
+    "referencesHint": "Private. One {\"id\", \"reference\"} object per line, with the same IDs as the questions. The format of the correct answers depends on the program.",
     "media": "Media archive (ZIP, optional)",
     "mediaHint": "Images or audio referenced by the test inputs, for OCR and transcription tasks.",
     "attach": "Attach scoring benchmark",
-    "docs": "File formats and scorers"
+    "docs": "File formats and programs"
   },
   "predictions": {
     "title": "Generate and score predictions",
@@ -432,7 +432,7 @@
     "maxTokens": "Maximum tokens per answer",
     "maxSpend": "Maximum spend for this run (USD)",
     "submit": "Generate and score",
-    "queued": "Run queued. Submitted files are scored by the benchmark worker.",
+    "queued": "Waiting to start. A program grades the files.",
     "answers_one": "{{count}} answer",
     "answers_other": "{{count}} answers",
     "spentOf": "{{spent}} of {{budget}}"
@@ -449,7 +449,7 @@
   },
   "aiRun": {
     "title": "Run AI grading",
-    "publishFirst": "Publish the test and accept at least one question or example before starting a run.",
+    "publishFirst": "Start the test and accept at least one question first.",
     "addCasesFirst": "Add questions or examples first. At least one accepted question or input is needed before AI grading can be estimated or started.",
     "addCases": "Add questions or examples",
     "judgesHint": "Choose up to three independent models from OpenRouter or your linked providers. Contestants are excluded.",
@@ -480,12 +480,12 @@
     "estimateTitle": "Estimated cost for this run",
     "newAnswers": "New model answers",
     "reusedAnswers": "Reused answers",
-    "judgedComparisons": "Judged comparisons",
+    "judgedComparisons": "Graded comparisons",
     "estimateNote": "Conservative estimate using the available model prices. No model inference is used to prepare this estimate; actual recorded cost appears with the run.",
     "overCap": "The estimate is above your spending cap. The run may stop before completing all answers and comparisons.",
     "queued": "AI grading has been queued. Progress and recorded decisions appear below.",
     "start": "Start AI grading",
-    "startNote": "Starting a run uses the configured inference budget. Decisions remain separate from human votes.",
+    "startNote": "Starting a run spends money, up to your limit. The AI judge's grades stay separate from people's grades.",
     "waitForEstimate": "Wait for the current cost estimate before starting this run."
   },
   "runs": {
@@ -561,7 +561,7 @@
     "toReview": "Contributions to review",
     "yours": "Your contributions",
     "emptyTitle": "No contributions yet",
-    "emptyDescription": "Your submissions will appear here with their review status.",
+    "emptyDescription": "What you send in appears here, with its review status.",
     "addedToVersion": "Added to version {{version}}",
     "status": {
       "pending": "Awaiting review",
@@ -579,7 +579,7 @@
     "noVersions": "Accept a contribution to create the first test-set version.",
     "nextTitle": "Create the next test version",
     "nextIntro": "Use the reviewed inputs in a new test with fresh results. The current test and its scores stay available.",
-    "nextScript": "The scorer and reference answers are carried into a new benchmark. Publish the new draft to score future submissions against the updated inputs.",
+    "nextScript": "The program and the correct answers are carried into a new version. Start the new test to grade later answers with the changed questions.",
     "creatingVersion": "Creating version…",
     "createVersion": "Create next version",
     "errors": {
@@ -591,7 +591,7 @@
     },
     "details": {
       "title": "Question details (optional)",
-      "hint": "Voters see the text reference, topic and type. Difficulty and marks stay private. The models see none of these.",
+      "hint": "Graders see the text reference, topic and type. Difficulty and marks stay private. The AIs see none of these.",
       "textReferencePlaceholder": "e.g. Madhyamakāvatāra 6.23",
       "topicPlaceholder": "e.g. The two truths",
       "notSet": "Not set",
@@ -621,17 +621,17 @@
     "failed": "The names could not be saved. Try again."
   },
   "steps": {
-    "label": "Steps to create a test",
+    "label": "Steps to set up the test",
     "stepOf": "Step {{step}} of {{count}}",
     "basics": "What you're testing",
-    "judging": "How it's judged",
+    "judging": "Who grades",
     "ais": "AIs and instructions",
     "scoring": "Scoring",
-    "voting": "Voting and review",
+    "voting": "Who takes part",
     "access": "Access and review",
     "basicsTitle": "What are you testing?",
     "basicsHint": "Choose the task first: the rest of the form follows it.",
-    "judgingTitle": "How should the AIs be judged?",
+    "judgingTitle": "Who grades?",
     "judgingHint": "This decides what the next steps ask for.",
     "aisTitle": "Which AIs, and what should they do?",
     "scoringTitle": "How are answers scored?",
@@ -639,7 +639,7 @@
     "next": "Next",
     "review": {
       "title": "Review",
-      "hint": "Check the summary, then save the draft. Nothing runs and nobody can vote until you publish.",
+      "hint": "Check the summary, then save the draft. Nothing runs and nobody can grade until you start the test.",
       "noName": "No name yet",
       "participants_one": "{{count, number}} AI",
       "participants_other": "{{count, number}} AIs",
@@ -655,11 +655,11 @@
     "recommended": "Recommended",
     "notAvailable": "Not available yet",
     "unavailable": {
-      "media": "Voters can't see images or hear audio yet, so this task is scored by a script.",
+      "media": "Graders can't see images or hear audio yet, so a program grades this kind of work.",
       "noScorer": "There's no automatic score for this task yet."
     },
     "question_answer": {
-      "description": "AIs answer questions; voters pick the better answer.",
+      "description": "AIs answer questions; graders choose the better answer.",
       "items": "Questions",
       "inputLanguage": "Questions in",
       "outputLanguage": "Answer in",
@@ -669,7 +669,7 @@
       "scoreHint": "Upload the questions and their correct answers."
     },
     "translation": {
-      "description": "AIs translate sentences; voters pick the better translation.",
+      "description": "AIs translate sentences; graders choose the better translation.",
       "items": "Sentences",
       "inputLanguage": "From",
       "outputLanguage": "Into",
@@ -679,7 +679,7 @@
       "scoreHint": "Upload the sentences and their reference translations."
     },
     "ocr": {
-      "description": "AIs read page images; a script compares them with the true text.",
+      "description": "AIs read page images; a program compares them with the correct text.",
       "items": "Pages",
       "inputLanguage": "Language on the pages",
       "outputLanguage": "Output language",
@@ -689,7 +689,7 @@
       "scoreHint": "Upload the page images as a ZIP, the list of pages, and the true text of each page."
     },
     "transcription": {
-      "description": "AIs transcribe recordings; a script compares them with the true transcript.",
+      "description": "AIs write down recordings; a program compares them with the correct text.",
       "items": "Recordings",
       "inputLanguage": "Language spoken",
       "outputLanguage": "Write in",
@@ -699,7 +699,7 @@
       "scoreHint": "Upload the audio clips as a ZIP, the list of clips, and the true transcript of each clip."
     },
     "text_correction": {
-      "description": "AIs fix errors in texts; a script or voters check the fixes.",
+      "description": "AIs correct mistakes in texts; graders or a program check the result.",
       "items": "Texts",
       "inputLanguage": "Language",
       "outputLanguage": "Output language",
@@ -709,7 +709,7 @@
       "scoreHint": "Upload the texts and their corrected versions."
     },
     "summarization": {
-      "description": "AIs summarize documents; voters pick the better summary.",
+      "description": "AIs summarize documents; graders choose the better summary.",
       "items": "Documents",
       "inputLanguage": "Documents in",
       "outputLanguage": "Summary in",
@@ -719,7 +719,7 @@
       "scoreHint": "Upload the documents and reference summaries."
     },
     "search": {
-      "description": "AIs find passages for a query; voters pick the more useful results.",
+      "description": "AIs find passages for a query; graders choose the more useful results.",
       "items": "Queries",
       "inputLanguage": "Queries in",
       "outputLanguage": "Output language",
@@ -729,7 +729,7 @@
       "scoreHint": "Upload the queries and the correct results."
     },
     "segmentation": {
-      "description": "AIs split passages into segments; voters or a script check the breaks.",
+      "description": "AIs divide passages into parts; graders or a program check where they divide.",
       "items": "Passages",
       "inputLanguage": "Language",
       "outputLanguage": "Output language",
@@ -739,7 +739,7 @@
       "scoreHint": "Upload the passages and the true breaks."
     },
     "other": {
-      "description": "AIs respond to each input; voters pick the better response.",
+      "description": "AIs answer each question; graders choose the better answer.",
       "items": "Examples",
       "inputLanguage": "Input language",
       "outputLanguage": "Output language",
@@ -773,7 +773,7 @@
     "applied_other": "Added {{count}} AIs to your list.",
     "appliedJudges": "Added {{models}} AIs to your list and {{judges}} judges to part 4.",
     "sourceSaved": "Saved where the questions come from to step 4.",
-    "filledNote": "The model assistant filled in some of these from your chat. Check them before you publish.",
+    "filledNote": "The model assistant filled in some of these from your chat. Check them before you start.",
     "include": "Include {{name}}",
     "price": "${{input}} in · ${{output}} out per million tokens",
     "tags": {
@@ -790,10 +790,10 @@
       "languages": "with the same task and languages"
     },
     "reasons": {
-      "similar_rank_one": "#{{rank}} in {{count}} test {{where}} · {{samples}} votes",
-      "similar_rank_other": "#{{rank}} in {{count}} tests {{where}} · {{samples}} votes",
-      "language_rank_one": "#{{rank}} in {{count}} test in this input language · {{samples}} votes",
-      "language_rank_other": "#{{rank}} in {{count}} tests in this input language · {{samples}} votes",
+      "similar_rank_one": "#{{rank}} in {{count}} test {{where}} · {{samples}} grades",
+      "similar_rank_other": "#{{rank}} in {{count}} tests {{where}} · {{samples}} grades",
+      "language_rank_one": "#{{rank}} in {{count}} test in this input language · {{samples}} grades",
+      "language_rank_other": "#{{rank}} in {{count}} tests in this input language · {{samples}} grades",
       "specialist": "Built for {{language}}",
       "cheapest": "The lowest price: a baseline to compare against",
       "newcomer": "New (added {{date}}), with few results yet",

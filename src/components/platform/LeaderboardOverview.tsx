@@ -31,6 +31,7 @@ import {
   formatScore,
   languageSummary,
   methodLabel,
+  resultSummaryOf,
   scopeApiFilters,
 } from "./platformUtils";
 import { scriptLang } from "../../lib/script";
@@ -274,7 +275,7 @@ export function AllEvaluationsOverview({
                         {[...evaluation.methods.map(methodLabel), rankingContext(evaluation)].filter(Boolean).join(" · ")}
                       </p>
                       <EvaluationResultStatus task={evaluation.task}
-                        summary={evaluation.result_summary}
+                        summary={method === "all" ? evaluation.result_summary : resultSummaryOf(evaluation, method) ?? evaluation.result_summary}
                         method={method === "all" ? undefined : method}
                         canViewResults={evaluation.can_view_results}
                         className="mt-2"

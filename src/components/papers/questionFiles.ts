@@ -1,0 +1,128 @@
+// The questions of a new paper, read in the browser so a person sees them
+// before saving. The server reads the same file again and has the last word
+// (arena_backend service/papers.py uses the same column names).
+import { splitDelimited } from "../studio/questionRows";
+import { hasMedia, isProgramOnly } from "./kinds";
+import type { PaperKind } from "../../types/papers";
+
+export const MAX_QUESTIONS = 1000;
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const MAX_CHARACTERS = 2000;
+
+export interface PaperRow {
+  question: string;
+  answer?: string;
+  /** The name of the page image or recording. */
+  file?: string;
+}
+
+const QUESTION = ["question", "input", "text"];
+const ANSWER = ["answer", "correct_answer", "reference", "expected_answer"];
+const MEDIA = ["file", "filename", "file_name", "media"];
+const column = (name: string) => name.trim().toLowerCase().replace(/ /g, "_");
+
+function shown(value: unknown): string {
+  if (value === undefined || value === null) return "";
+  return typeof value === "string" ? value.trim() : JSON.stringify(value);
+}
+
+/** The first of these columns that has something in it. */
+const named = (row: Record<string, unknown>, names: string[]): string =>
+  shown(Object.entries(row).find(([key, value]) => names.includes(column(key)) && shown(value))?.[1]);
+
+/** Choices in their own columns A to H, as lines under the question. */
+function choices(row: Record<string, unknown>): string[] {
+  return Object.entries(row)
+    .filter(([key, value]) => /^[a-h]$/i.test(key.trim()) && shown(value))
+    .map(([key, value]) => `${key.trim().toUpperCase()}. ${shown(value)}`)
+    .sort();
+}
+
+function toRow(value: unknown, kind: PaperKind): PaperRow {
+  if (typeof value === "string") return { question: value.trim() };
+  const row = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  const question = named(row, QUESTION);
+  const answer = named(row, ANSWER);
+  const file = hasMedia(kind) ? named(row, MEDIA) : "";
+  return {
+    question: kind === "letters" ? [question, ...choices(row)].join("\n") : question || file,
+    ...(answer && { answer }),
+    ...(file && { file }),
+  };
+}
+
+/** The rows of a file, or null when the browser cannot read it: the server then says what is wrong. */
+export function readQuestionFile(text: string, filename: string, kind: PaperKind): PaperRow[] | null {
+  const body = text.replace(/^\uFEFF/, "");
+  const suffix = filename.toLowerCase().match(/\.[^.]*$/)?.[0] ?? "";
+  try {
+    if (suffix === ".csv" || suffix === ".tsv") {
+      const [header, ...rest] = splitDelimited(body, suffix === ".csv" ? "," : "\t");
+      if (!header) return [];
+      return rest.map((cells) => toRow(Object.fromEntries(header.map((name, i) => [name.trim(), cells[i] ?? ""])), kind));
+    }
+    if (suffix === ".json") {
+      const data: unknown = JSON.parse(body);
+      return Array.isArray(data) ? data.map((row) => toRow(row, kind)) : null;
+    }
+    const lines = body.split(/\r?\n/).filter((line) => line.trim());
+    if (suffix === ".jsonl") return lines.map((line) => toRow(JSON.parse(line), kind));
+    return suffix === ".txt" ? lines.map((line) => ({ question: line.trim() })) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One question on each line, or two columns copied from a spreadsheet. */
+export function readTyped(text: string, withKey: boolean): PaperRow[] {
+  if (!withKey) return text.split(/\r?\n/).filter((line) => line.trim()).map((line) => ({ question: line.trim() }));
+  const table = splitDelimited(text, "\t");
+  const first = table[0]?.map(column);
+  if (first && QUESTION.includes(first[0]) && (!first[1] || ANSWER.includes(first[1]))) table.shift();
+  return table.map(([question = "", answer = ""]) => ({ question: question.trim(), ...(answer.trim() && { answer: answer.trim() }) }));
+}
+
+export type RowProblem =
+  | { key: "tooMany"; max: number }
+  | { key: "noQuestion" | "noAnswer" | "noFile" | "tooLong"; number: number }
+  | { key: "copy"; number: number; first: number };
+
+/** The first problem of the rows, as the server would name it. `withKey`: every question needs its correct answer. */
+export function rowProblem(rows: PaperRow[], kind: PaperKind, task: string, withKey: boolean): RowProblem | null {
+  if (rows.length > MAX_QUESTIONS) return { key: "tooMany", max: MAX_QUESTIONS };
+  const media = hasMedia(kind);
+  const seen = new Map<string, number>();
+  for (const [index, row] of rows.entries()) {
+    const number = index + 1;
+    if (media && !row.file) return { key: "noFile", number };
+    if (!row.question) return { key: "noQuestion", number };
+    if ((withKey || isProgramOnly(kind)) && !row.answer) return { key: "noAnswer", number };
+    if (task !== "segmentation" && !isProgramOnly(kind) && row.question.length > MAX_CHARACTERS) return { key: "tooLong", number };
+    const same = media ? row.file : kind === "letters" ? undefined : row.question;
+    if (same !== undefined) {
+      const first = seen.get(same);
+      if (first) return { key: "copy", number, first };
+      seen.set(same, number);
+    }
+  }
+  return null;
+}
+
+/** What the server receives for typed or pasted questions. */
+export const rowsToFile = (rows: PaperRow[]) =>
+  new File([`${rows.map((row) => JSON.stringify({ question: row.question, ...(row.answer && { answer: row.answer }) })).join("\n")}\n`],
+    "questions.jsonl", { type: "application/jsonl" });
+
+/** A file to start from, with made-up rows that show the columns. */
+export function exampleFile(kind: PaperKind): { name: string; content: string } {
+  const rows: Record<PaperKind, string[]> = {
+    written: ["question,answer", "What are the Three Jewels?,\"The Buddha, the Dharma and the Sangha\""],
+    translations: ["text,answer", "སངས་རྒྱས།,Buddha"],
+    letters: ["question,A,B,C,answer", "How many Noble Truths are there?,Three,Four,Eight,B"],
+    pages: ["file,answer", "page-001.jpg,The text on this page"],
+    recordings: ["file,answer", "talk-001.mp3,The words in this recording"],
+    other: ["text,answer", "The text to work on,The correct answer"],
+  };
+  // The first character tells spreadsheet programs that the file is UTF-8.
+  return { name: `example-${kind}.csv`, content: `\uFEFF${rows[kind].join("\n")}\n` };
+}

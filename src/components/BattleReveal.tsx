@@ -34,7 +34,7 @@ const BattleReveal = ({
       <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">
         {t("arena.revealTitle")}
       </h3>
-      <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
+      {battle.names_hidden ? <p className="text-sm text-neutral-700 dark:text-neutral-200">{t("papers.answers.namesLater")}</p> : <dl className="grid gap-2 md:grid-cols-2 text-neutral-700 dark:text-neutral-200">
         <div>
           <dt className="text-xs text-neutral-500 dark:text-neutral-400">
             {t("arena.battlePage.responseA")}
@@ -55,7 +55,7 @@ const BattleReveal = ({
             </span>}
           </dd>
         </div>
-      </dl>
+      </dl>}
       {battle.result && (
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
           {t("arena.youVoted", {

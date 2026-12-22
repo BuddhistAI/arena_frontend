@@ -1,6 +1,6 @@
 {
-  "title": "Studio",
-  "createEvaluation": "Create a test",
+  "title": "Your tests",
+  "createEvaluation": "Start a test",
   "compareMyClaude": "Compare my Claude",
   "testSkillTitle": "Test your skill",
   "manageEvaluation": "Manage test",
@@ -12,19 +12,18 @@
   "battles_one": "{{count}} comparison",
   "battles_other": "{{count}} comparisons",
   "status": {
-    "draft": "Draft",
-    "published": "Published",
+    "draft": "Not started",
+    "published": "Started",
     "archived": "Archived"
   },
   "overview": {
-    "shortcuts": "Studio shortcuts",
+    "shortcuts": "More links",
     "wallet": "My models, API keys and credits",
     "testSkill": "Test a prompt or skill",
-    "yourEvaluations": "Your tests",
-    "yourSubmissions": "Your submissions",
+    "yourSubmissions": "Answers you sent in",
     "search": "Search your tests",
-    "emptyTitle": "Your first test starts here",
-    "emptyHint": "Your drafts and published tests will appear here.",
+    "emptyTitle": "You have no tests yet.",
+    "emptyHint": "Choose a paper and the AIs.",
     "noMatchesHint": "Try another task or test name.",
     "continueSetup": "Continue setup",
     "guides": "Explore the guides",
@@ -44,7 +43,7 @@
     "needs": {
       "oneMethod": "Choose one type of grading and save the setup.",
       "participants": "Save instructions and choose at least two participants for human grading or two models for AI grading.",
-      "judges": "Choose the AI judges and judging criteria.",
+      "judges": "Choose an AI judge and write what makes a good answer.",
       "scoringFiles": "Attach the scoring files.",
       "scorer": "Choose a scoring method, then attach the scoring files."
     },
@@ -55,19 +54,19 @@
     "open": "Open the test",
     "access": {
       "team": "Assigned graders",
-      "openVoting": "Open voting",
+      "openVoting": "Everyone can grade",
       "open": "Open participation"
     },
     "visibility": {
-      "whenPublished": "Public when published",
+      "whenPublished": "Public when it starts",
       "public": "Public results",
       "private": "Results not public"
     },
-    "draftSaved": "Draft saved. Review your setup and assign graders if needed before publishing.",
-    "beforePublishing": "Before publishing",
-    "published": "Test published. People with access can now participate.",
-    "publishedAi": "Test published. AI grading runs can be started separately from the AI runs tab.",
-    "unsavedNotice": "Save or cancel your changes before switching sections or publishing.",
+    "draftSaved": "Saved. Nothing has started yet.",
+    "beforePublishing": "Before you start",
+    "published": "The test has started.",
+    "publishedAi": "The test has started. Now let the AIs answer.",
+    "unsavedNotice": "Save or cancel your changes first.",
     "tabs": {
       "reviewers": "Graders",
       "aiRuns": "AI runs",
@@ -181,7 +180,7 @@
     "studyMeta": "{{date}} · {{reviewed}}/{{total}} reviewed",
     "results": "Results",
     "resume": "Resume",
-    "deleteComparisonConfirm": "Delete this comparison, its passages, responses and votes?",
+    "deleteComparisonConfirm": "Delete this comparison, its passages, answers and grades?",
     "catalogueUnavailable": "The model catalogue is unavailable. You can still paste both answers.",
     "myAi": "My AI",
     "newProfile": "New profile",
@@ -246,7 +245,7 @@
     "freeBattles_other": "{{count}} free comparisons remaining",
     "requested": "Credits requested",
     "request": "Request more credits",
-    "active": "Creators fund new responses. Voting is free.",
+    "active": "The person who makes a test pays for new answers. Grading is free.",
     "inactive": "Sponsorship is inactive. Link your keys below and choose personal funding on your test.",
     "usageHint": "Lifetime usage includes pending and unconfirmed charges.",
     "modelsTitle": "My models and sponsored models",
@@ -290,13 +289,13 @@
       "sponsored_one": "Dedicated sponsorship · {{count}} comparison · {{usd}}",
       "sponsored_other": "Dedicated sponsorship · {{count}} comparisons · {{usd}}",
       "personal": "My provider keys · Use each model’s linked key",
-      "personalMissing": "My provider keys · Add a key in Studio"
+      "personalMissing": "My provider keys · Add a key first"
     },
     "lifetimeLimit": "Lifetime limit in USD · {{used}} used",
     "save": "Save funding source",
     "admin": {
       "limitsTitle": "Inference limits",
-      "limitsHint": "{{amount}} lifetime sponsored usage including reservations. Saving activates metering for all Studio tests that use voting. A zero budget blocks new sponsored generation.",
+      "limitsHint": "{{amount}} lifetime sponsored usage including reservations. Saving activates metering for all tests that people grade. A zero budget blocks new sponsored generation.",
       "sponsoredModels": "Sponsored model IDs, one per line",
       "saveLimits": "Save limits and activate",
       "grantsTitle": "Credit requests and grants",
@@ -360,7 +359,7 @@
   },
   "team": {
     "title": "Assign graders",
-    "introVoting": "Choose who can vote and contribute. Enter the username or email of someone who has already signed in to Buddhist AI. Graders do not gain access to your test settings or spending controls.",
+    "introVoting": "Choose who can grade. Enter the username or email of someone who has already signed in to Buddhist AI. Graders cannot change your test or its costs.",
     "intro": "Choose who can contribute questions and outputs. Enter the username or email of someone who has already signed in to Buddhist AI. Graders do not gain access to your test settings or spending controls.",
     "participationTeam": "Participation: assigned graders only",
     "participationOpen": "Participation: open to anyone signed in",
@@ -377,7 +376,7 @@
     "removeLabel": "Remove {{name}}",
     "remove": "Remove",
     "emptyTitle": "No graders assigned yet",
-    "emptyHint": "Add registered users here. Open voting also allows anyone signed in to participate.",
+    "emptyHint": "Add people here. When everyone can grade, nobody needs to be added.",
     "removed": "Grader removed.",
     "photo": {
       "missing": "No photo yet. Add one so people can recognize this grader.",
@@ -520,41 +519,37 @@
   "nextStep": {
     "summary": {
       "setup": "Next: finish setup",
-      "publish": "Ready to publish",
-      "votesTarget": "Waiting for votes: {{least, number}} of {{count, number}} for every AI",
-      "votes_one": "{{count, number}} vote so far",
-      "votes_other": "{{count, number}} votes so far",
-      "aiRun": "Next: run the AI comparison",
-      "submissions": "Waiting for submissions",
+      "publish": "Next: start the test",
+      "votesTarget": "Waiting for grades: {{least, number}} of {{count, number}} for every AI",
+      "votes_one": "{{count, number}} grade so far",
+      "votes_other": "{{count, number}} grades so far",
+      "aiRun": "Next: let the AIs answer",
+      "submissions": "Waiting for answers",
       "results": "Results ready",
       "closed": "Closed"
     },
-    "reviewAndPublish": "Review and publish",
-    "openAiRuns": "Open AI runs",
+    "reviewAndPublish": "Check and start",
     "viewResults": "View results",
-    "voteNow": "Vote yourself",
-    "inviteReviewers": "Invite graders",
-    "copyVotingLink": "Copy voting link",
-    "copySubmissionLink": "Copy submission link",
+    "voteNow": "Grade yourself",
+    "inviteReviewers": "Invite people to grade",
+    "copyVotingLink": "Copy the link for graders",
+    "copySubmissionLink": "Copy the link to send answers",
     "copied": "Link copied",
     "setup": {
-      "title": "Finish setup to publish"
+      "title": "Finish the setup first"
     },
     "publish": {
-      "title": "Ready to publish",
-      "team": "Only the graders you add can vote.",
-      "open": "Once it is published, anyone signed in can take part."
+      "title": "Ready to start",
+      "team": "Only the people you invite can take part.",
+      "open": "Everyone who is signed in can take part."
     },
     "votes": {
-      "title_one": "{{count, number}} vote so far",
-      "title_other": "{{count, number}} votes so far",
-      "progress": "The least-voted AI has {{least, number}} of the {{count, number}} votes needed"
-    },
-    "aiRun": {
-      "title": "Run the AI comparison"
+      "title_one": "{{count, number}} grade so far",
+      "title_other": "{{count, number}} grades so far",
+      "progress": "The AI with the fewest grades has {{least, number}} of {{count, number}}"
     },
     "submissions": {
-      "title": "Waiting for submissions"
+      "title": "Waiting for answers from AI builders"
     },
     "results": {
       "eyebrow": "Results ready",

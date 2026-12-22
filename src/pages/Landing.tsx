@@ -227,7 +227,7 @@ export default function Landing() {
         <LinkList title="site.home.contribute.title" items={[
           { to: "/evaluations", label: "site.tabs.browse", text: "site.home.contribute.browse" },
           { to: "/evaluate", label: "site.tabs.grade", text: "site.home.contribute.grade" },
-          { to: "/studio?action=create", label: "site.common.createEvaluation", text: "site.home.contribute.create" },
+          { to: "/evaluations/new", label: "site.common.createEvaluation", text: "site.home.contribute.create" },
           { to: "/evaluations/help", label: "site.tabs.help", text: "site.home.contribute.help" },
           { to: "/about#examiners", label: "site.common.scholars", text: "site.home.contribute.scholars" },
         ]} />

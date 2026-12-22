@@ -1,0 +1,74 @@
+import type { EvaluationMethod } from "./contributions";
+
+/** What the AIs give back. It decides who can grade. */
+export type PaperKind = "written" | "translations" | "letters" | "pages" | "recordings" | "other";
+export type PaperAccess = "private" | "public";
+
+/** Who can grade a test that this person makes from the paper. */
+export interface PaperGrading {
+  human: boolean;
+  ai: boolean;
+  program: boolean;
+  /** An AI judge that scores each sent translation against the answer key. */
+  gemba: boolean;
+  /** Whether the AI judge may be given the correct answers. */
+  key_for_judge: boolean;
+}
+
+export interface Paper {
+  id: string;
+  name: string;
+  description: string;
+  kind: PaperKind;
+  task: string;
+  input_language: string;
+  output_language: string;
+  access: PaperAccess;
+  maker: string | null;
+  license: string | null;
+  version: number;
+  question_count: number;
+  has_key: boolean;
+  owned: boolean;
+  can_manage: boolean;
+  publisher: string | null;
+  created_at: string;
+  updated_at: string;
+  grading: PaperGrading;
+}
+
+export interface PaperQuestion {
+  id: string;
+  input: string;
+  /** Only for the paper's owner and the administrators. */
+  answer?: unknown;
+}
+
+export interface PaperTest {
+  id: string;
+  name: string;
+  status: string;
+  methods: EvaluationMethod[];
+  paper_version: number | null;
+  can_participate: boolean;
+}
+
+export interface PaperDetail extends Paper {
+  questions: PaperQuestion[];
+  tests: PaperTest[];
+}
+
+export interface PaperSetup {
+  name: string;
+  description?: string;
+  kind: PaperKind;
+  task?: string;
+  input_language: string;
+  output_language: string;
+  access: PaperAccess;
+  maker?: string;
+  license?: string;
+  rights_confirmed: boolean;
+}
+
+export type PaperChanges = Partial<Pick<PaperSetup, "name" | "description" | "access" | "maker" | "license" | "rights_confirmed">>;

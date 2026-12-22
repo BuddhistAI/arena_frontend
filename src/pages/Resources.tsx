@@ -1146,7 +1146,7 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
           <h2 id="test-yourself" className="font-semibold">{t("site.whatWorks.testYourself")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link to="/studio?action=personal" className={formStyles.secondary}>{t("platform.find.compareClaude")}</Link>
-            <Link to="/studio?action=create" className={formStyles.secondary}>{t("site.common.createEvaluation")}</Link>
+            <Link to="/evaluations/new" className={formStyles.secondary}>{t("site.common.createEvaluation")}</Link>
             {!showSuggestions && (
               <button type="button" className={formStyles.quiet}
                 onClick={() => updateParams({ suggest: "1", kind: "workflow", type: "workflows", review: undefined, resource: undefined })}>

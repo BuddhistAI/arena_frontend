@@ -1,5 +1,6 @@
 // Synthetic data used exclusively by automated tests, never bundled as rankings.
 import type { Evaluation, EvaluationResultSummary, PlatformLeaderboard, PlatformOptions } from "../types/platform";
+import type { Paper } from "../types/papers";
 export const optionsFixture: PlatformOptions = {
   tasks: [{ id: "translation", label: "Translation" }, { id: "question_answer", label: "Buddhist Knowledge" }],
   languages: [{ code: "bo", label: "Tibetan" }, { code: "en", label: "English" }],
@@ -178,3 +179,12 @@ for (const item of [...overviewEvaluationsFixture, ongoingHumanEvaluationFixture
     rows: board.rows.slice(0, 3).map(({rank, model_id, name, score, skill_name}) => ({rank, model_id, name, score, skill_name})),
   };
 }
+
+/** A synthetic paper: private, with written answers, for people or an AI judge to grade. */
+export const paperFixture = (changes: Partial<Paper> = {}): Paper => ({
+  id: "test-paper", name: "Synthetic paper", description: "", kind: "written", task: "question_answer",
+  input_language: "en", output_language: "en", access: "private", maker: null, license: null, version: 1,
+  question_count: 10, has_key: false, owned: false, can_manage: Boolean(changes.owned), publisher: null,
+  created_at: "2026-12-20T10:00:00Z", updated_at: "2026-12-20T10:00:00Z",
+  grading: { human: true, ai: true, program: false, gemba: false, key_for_judge: false }, ...changes,
+});

@@ -224,17 +224,13 @@ export function evaluationLink(
   return `${path}?${new URLSearchParams({ evaluation: id, ...extra }).toString()}`;
 }
 
-export function createEvaluationLink(
-  scope: ScopeSelection,
-  task?: string,
-): string {
-  const params = applyScopeToParams(
-    new URLSearchParams({ action: "create" }),
-    scope,
-  );
-  if (task) params.set("task", task);
-  return `/studio?${params.toString()}`;
-}
+/** What one way of grading has reached: a test graded by people and an AI
+ *  judge keeps one result for each. */
+export const resultSummaryOf = (
+  evaluation: Pick<Evaluation, "result_summary" | "method_results">, method: EvaluationMethod,
+): EvaluationResultSummary | null =>
+  evaluation.method_results?.find((result) => result.method === method)?.result_summary
+    ?? (evaluation.result_summary?.method === method ? evaluation.result_summary : null);
 
 export function formatScore(value: number, metric = ""): string {
   if (!Number.isFinite(value)) return "—";

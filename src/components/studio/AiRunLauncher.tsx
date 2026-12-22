@@ -45,19 +45,22 @@ export default function AiRunLauncher({
   const [judges, setJudges] = useState(evaluation.judge_model_ids || []);
   const [rubric, setRubric] = useState(evaluation.rubric || "");
   const [budget, setBudget] = useState("1.00");
-  const [maxPairs, setMaxPairs] = useState("20");
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
     evaluation.reference_mode || "blind",
   );
-  const [generateAll, setGenerateAll] = useState(false);
+  // People and the AI judge grade the same answers: every AI answers every question.
+  const shared = Boolean(evaluation.shared_answers);
+  const caseCount = evaluation.dataset_case_count ?? evaluation.question_count;
+  const modelCount = evaluation.model_ids?.length || 0;
+  // Such a test starts with every pair; another one starts small.
+  const [maxPairs, setMaxPairs] = useState(shared ? String(Math.max(1, Math.min(maxComparisons, caseCount * modelCount * (modelCount - 1) / 2))) : "20");
+  const [generateAll, setGenerateAll] = useState(shared);
   const [reuseAnswers, setReuseAnswers] = useState(false);
   const [sourceRunId, setSourceRunId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const requestIdentity = useRef<{ key: string; id: string } | null>(null);
   const [estimatedRequest, setEstimatedRequest] = useState("");
   const published = evaluation.status === "published";
-  const caseCount = evaluation.dataset_case_count ?? evaluation.question_count;
-  const modelCount = evaluation.model_ids?.length || 0;
   const fullAnswerCount = modelCount * caseCount;
   const coverageComparisons = caseCount * Math.ceil(modelCount / 2);
   const minimumComparisons =
@@ -210,7 +213,7 @@ export default function AiRunLauncher({
             />
           </Field>
           <div className="space-y-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
-            <label className="flex cursor-pointer items-start gap-3">
+            {!shared && <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={reuseAnswers}
@@ -228,7 +231,7 @@ export default function AiRunLauncher({
                   {t("studioSetup.aiRun.reuseHint")}
                 </span>
               </span>
-            </label>
+            </label>}
             {reuseAnswers && (
               <div className="ml-7">
                 <Field label={t("studioSetup.aiRun.answerSet")} htmlFor="run-source">
@@ -277,12 +280,12 @@ export default function AiRunLauncher({
               </div>
             )}
             <label
-              className={`flex items-start gap-3 ${reuseAnswers ? "opacity-60" : "cursor-pointer"}`}
+              className={`flex items-start gap-3 ${reuseAnswers || shared ? "opacity-60" : "cursor-pointer"}`}
             >
               <input
                 type="checkbox"
                 checked={generateAll}
-                disabled={reuseAnswers}
+                disabled={reuseAnswers || shared}
                 onChange={(event) => {
                   setGenerateAll(event.target.checked);
                   if (event.target.checked)

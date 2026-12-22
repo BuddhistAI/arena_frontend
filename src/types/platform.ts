@@ -20,6 +20,20 @@ export interface EvaluationResultSummary {
   total_count: number | null;
 }
 
+/** One way of grading a test that has two: their results are never one number. */
+export interface MethodResult {
+  method: EvaluationMethod;
+  result_summary: EvaluationResultSummary | null;
+  /** The first of its ranking, once the ranking counts. */
+  leader: string | null;
+}
+
+export interface TestPaper {
+  id: string;
+  name: string;
+  version: number | null;
+}
+
 /** A task's or tag's name in each UI language, by language code
  * (en, bo, zh-Hans, zh-Hant). Any of them may be missing. */
 export type TermNames = Partial<Record<string, string>>;
@@ -181,6 +195,10 @@ export interface Evaluation {
   cost_note?: string | null;
   recommendation_note: string | null;
   result_summary?: EvaluationResultSummary | null;
+  method_results?: MethodResult[] | null;
+  shared_answers?: boolean;
+  answers_ready?: boolean;
+  paper?: TestPaper | null;
   /** Owner-only fields are omitted from public responses. */
   prompt?: string;
   model_ids?: string[];

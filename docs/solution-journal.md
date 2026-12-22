@@ -121,3 +121,16 @@ Further experiments, prototypes, implemented features, technical decisions and v
 - **Assumptions to test:** a visitor finds the right preset in one step; the reading note before the cards on a phone is read and not skipped; people who report a mistake without an account give enough detail to check it; funders accept a payment page in the name of WeBuddhist.
 - **Test plan and measures:** count reports, help requests and gifts per week (admin inbox in Studio); time from a report to a decision; how often visitors use "More tasks" or "My task is not here"; ask five people of each persona to do their job on a phone and note where they stop. Baseline: not measured.
 - **Results so far:** automated checks only (unit tests and browser tests on a desktop and a phone, a walk through each persona's job with screenshots). A passing test is not a user result. The Tibetan and Chinese texts were written with AI and need a native reader.
+
+### 22 December 2026 — Papers and tests on two pages, less text, one test graded by people and an AI judge
+
+- **Owner:** product lead (NT); built by Claude (AI).
+- **Idea source:** team. The product lead saw that making an exam paper was mixed into "Test AIs", that the pages had too much text, and that people and an AI could not grade the same test.
+- **Status:** released. Not measured with users.
+- **Related jobs:** J2 (create a paper, test AIs with it, grade answers).
+- **Product-lead decisions:** Test AIs is only for testing and Exam papers for AI only for papers; people and AI can grade the same test; a program grades only work that rules can check; much less text, with icons and (i) buttons.
+- **Design and review:** [design](designs/2026-12-22-papers-and-tests.md), reviewed in 5 rounds with fresh readers.
+- **Competing approaches considered:** hover tooltips (rejected: phones have no hover); one combined score of people and AI judge (rejected: it hides that they disagree); keeping the questions inside each test (rejected: a second test needs them typed again).
+- **Assumptions to test:** a person who makes a paper finds "Test AIs with it"; people open the (i) when a word is new to them; graders accept that the names of the AIs come when the test closes.
+- **Test plan and measures:** count papers, tests made from papers and tests graded both ways per week; ask three people to make a paper and start a test on a phone and note where they stop. Baseline: no paper existed before this release.
+- **Results so far:** automated checks only. Words on a phone screen: `/tests` from 1,175 to 315, `/evaluations` from 567 to 116. The Tibetan and Chinese texts were written with AI and need a native reader.

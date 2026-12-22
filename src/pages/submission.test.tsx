@@ -33,7 +33,7 @@ function page() {
   );
 }
 
-describe("Submit answers", () => {
+describe("Send answers", () => {
   it("takes the answers of a person's own model, which is not in the list of models", async () => {
     const user = userEvent.setup();
     const { container } = page();

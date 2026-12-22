@@ -40,6 +40,7 @@ import { rowsToJsonl } from "./questionRows";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
+import { gradedByBoth, oneGrading } from "./nextStep";
 import { taskGuide } from "./taskGuide";
 import type { SourceDetails, TermNames } from "../../types/platform";
 
@@ -143,7 +144,7 @@ export default function EvaluationSetupForm({
   const presetMethod = (["human", "ai", "script"] as const).find((id) => id === preset?.get("method"));
   const [methodChosen, setMethodChosen] = useState(Boolean(presetMethod && !guide.unavailable.includes(presetMethod)));
   const [methods, setMethods] = useState<EvaluationMethod[]>(
-    evaluation ? (evaluation.status === "draft" && evaluation.methods.length !== 1 ? [] : evaluation.methods) : [
+    evaluation ? (evaluation.status === "draft" && !oneGrading(evaluation.methods) ? [] : evaluation.methods) : [
       presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
@@ -201,11 +202,14 @@ export default function EvaluationSetupForm({
     }
   };
   const locked = Boolean(evaluation && evaluation.status !== "draft");
+  // Who grades is chosen on Start a test when people and an AI judge do it together.
+  const both = gradedByBoth(methods);
+  const methodsLocked = locked || both;
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
     evaluation?.configurations ?? evaluation?.model_ids?.map(baseline) ?? [],
   );
-  const configured = methods.includes("human") && !evaluation?.skill_url && (!locked || !!evaluation?.configurations);
+  const configured = methods.includes("human") && !both && !evaluation?.skill_url && (!locked || !!evaluation?.configurations);
   const modelCatalog = useQuery({
     queryKey: ["platform", "availableModels", currentUser?.id],
     queryFn: contributionsApi.availableModels,
@@ -385,7 +389,7 @@ export default function EvaluationSetupForm({
     const bad = invalidField([step]);
     if (bad) return void bad.reportValidity();
     if (step === 1 && !task) return fail(t("studioSetup.setup.errors.noTask"), 1);
-    if (step === 2 && methods.length !== 1) return fail(t("studioSetup.setup.errors.noMethod"), 2);
+    if (step === 2 && !oneGrading(methods)) return fail(t("studioSetup.setup.errors.noMethod"), 2);
     setLocalError(null);
     goTo(step + 1);
   };
@@ -406,7 +410,7 @@ export default function EvaluationSetupForm({
     if (mutation.isPending) return;
     setLocalError(null);
     if (!locked && !task) return fail(t("studioSetup.setup.errors.noTask"), 1);
-    if (!locked && methods.length !== 1) return fail(t("studioSetup.setup.errors.noMethod"), 2);
+    if (!locked && !oneGrading(methods)) return fail(t("studioSetup.setup.errors.noMethod"), 2);
     if (!evaluation && hasInputs) {
       if (inputs.busy || inputs.error) return fail(inputs.error || t("studioSetup.setup.errors.validating"), 4);
       if (script && (!inputs.category || !scorer || !inputs.file || !inputs.references))
@@ -435,7 +439,7 @@ export default function EvaluationSetupForm({
   // A tick marks a step that is filled in, not merely one passed.
   const complete: Record<number, boolean> = {
     1: Boolean(name.trim() && task),
-    2: methods.length === 1,
+    2: oneGrading(methods),
   };
   const languageName = (code: string) =>
     code === "same" ? t("studioSetup.setup.sameAsInput") : languages.find((item) => item.code === code)?.label ?? code;
@@ -449,12 +453,12 @@ export default function EvaluationSetupForm({
     },
     {
       step: 3,
-      text: methods.length === 1
-        ? `${methodLabel(methods[0])} · ${needsModels
+      text: oneGrading(methods)
+        ? `${methods.map(methodLabel).join(" · ")} · ${needsModels
           ? t("studioSetup.steps.review.participants", { count: participants })
           : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
         : t("studioSetup.setup.errors.noMethod"),
-      done: methods.length === 1 && (needsModels ? participants >= 2 : Boolean(scorer)),
+      done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer)),
     },
     {
       step: 4,
@@ -758,7 +762,7 @@ export default function EvaluationSetupForm({
           guided ? t("studioSetup.steps.judgingHint") : undefined)}
         <div
           className="mt-4 grid gap-2 sm:grid-cols-3"
-          role={locked ? "group" : "radiogroup"}
+          role={methodsLocked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
           {METHODS.map((method) => {
@@ -767,9 +771,9 @@ export default function EvaluationSetupForm({
             return (
             <label
               key={method.id}
-              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${locked || unavailable ? "" : "cursor-pointer"} ${unavailable ? "opacity-60 " : ""}${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (locked ? "" : "hover:border-primary-300")}`}
+              className={`relative grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border p-3 text-left sm:block sm:p-4 transition-colors focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 ${methodsLocked || unavailable ? "" : "cursor-pointer"} ${unavailable ? "opacity-60 " : ""}${methods.includes(method.id) ? "border-primary-600 bg-primary-50 ring-1 ring-inset ring-primary-600 dark:border-primary-400 dark:bg-primary-950/60 dark:ring-primary-400" : "border-neutral-200 dark:border-neutral-700 " + (methodsLocked ? "" : "hover:border-primary-300")}`}
             >
-              {!locked && (
+              {!methodsLocked && (
                 <input
                   className="sr-only"
                   type="radio"
@@ -789,7 +793,7 @@ export default function EvaluationSetupForm({
                   }}
                 />
               )}
-              {locked && methods.includes(method.id) && <span className="sr-only">{t("studioSetup.setup.selected")}</span>}
+              {methodsLocked && methods.includes(method.id) && <span className="sr-only">{t("studioSetup.setup.selected")}</span>}
               <method.icon
                 className={`row-span-2 size-5 sm:mb-3 ${methods.includes(method.id) ? "text-primary-600 dark:text-primary-300" : "text-neutral-400"}`}
                 aria-hidden

@@ -1,10 +1,9 @@
-import { caseCount } from "../components/platform/platformUtils";
+import { caseCount, resultSummaryOf } from "../components/platform/platformUtils";
 import { useDeferredValue, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
-  FilePlus2,
   LockKeyhole,
   Plus,
   Search,
@@ -32,7 +31,6 @@ import { BenchmarkDatasetDownload } from "../components/platform/BenchmarkDatase
 import { Pagination } from "../components/platform/Pagination";
 import {
   applyScopeToParams,
-  createEvaluationLink,
   evaluationLink,
   hasScopeFilters,
   languageSummary,
@@ -45,7 +43,6 @@ import {
   taskChoices,
   PRIMARY_TASKS,
   taskLabel,
-  caseKind,
 } from "../components/platform/platformUtils";
 import type { Evaluation, EvaluationMethod } from "../types/platform";
 import { scriptLang } from "../lib/script";
@@ -95,6 +92,9 @@ function ParticipationAction({
         {isAuthenticated && <span className="text-xs">{t("platform.evaluate.assignedOnlyHint")}</span>}
       </span>
     );
+  // People grade saved answers here, and those are not all there yet.
+  if (method === "human" && evaluation.shared_answers && !evaluation.answers_ready)
+    return <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">{t("papers.answers.notYet")}</p>;
   if (method === "human" && evaluation.arena_id)
     return (
       <Link
@@ -153,11 +153,8 @@ function EvaluationCard({
 }) {
   const { t } = useTranslation();
   const team = evaluation.participant_access === "team";
-  const summary = evaluation.result_summary?.method === method ? evaluation.result_summary : null;
+  const summary = resultSummaryOf(evaluation, method);
   const iconLink = "inline-flex size-9 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-primary-300";
-  const canSuggest = evaluation.status === "published" &&
-    (evaluation.can_participate || evaluation.participant_access === "public") &&
-    !(method === "ai" && !evaluation.can_manage);
   return (
     <article
       className={`flex flex-col p-5 ${selected ? "ring-2 ring-inset ring-primary-500 dark:ring-primary-400" : ""}`}
@@ -183,7 +180,7 @@ function EvaluationCard({
       )}
       <EvaluationResultStatus
         task={evaluation.task}
-        summary={evaluation.result_summary}
+        summary={summary ?? evaluation.result_summary}
         method={method}
         canViewResults={evaluation.can_view_results}
         className="mt-3"
@@ -202,20 +199,11 @@ function EvaluationCard({
           <BenchmarkDatasetDownload evaluation={evaluation} />
         )}
         <div className="ml-auto flex items-center">
-          {canSuggest && (
-            <Link className={iconLink}
-              to={evaluationLink("/studio", evaluation.id, { action: "contribute" })}
-              aria-label={t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}
-              title={t("platform.evaluate.suggestCase", { context: caseKind(evaluation) })}>
-              <FilePlus2 size={16} aria-hidden="true" />
-            </Link>
-          )}
           {evaluation.can_view_results && (
-            <Link className={iconLink}
+            <Link className={`${s.textButton} !px-2 !text-sm`}
               to={method === "ai" ? evaluationLink("/studio", evaluation.id, { action: "run" }) : evaluationLink("/leaderboards", evaluation.id, { method })}
-              aria-label={method === "ai" ? t("platform.shared.viewAiRuns") : t("platform.shared.leaderboard")}
-              title={method === "ai" ? t("platform.shared.viewAiRuns") : t("platform.shared.leaderboard")}>
-              <BarChart3 size={16} aria-hidden="true" />
+              aria-label={method === "ai" ? t("platform.shared.viewAiRuns") : t("platform.shared.leaderboard")}>
+              <BarChart3 size={16} aria-hidden="true" />{t("papers.tests.results")}
             </Link>
           )}
           {evaluation.can_manage && (
@@ -340,11 +328,10 @@ export default function EvaluateAI() {
         action={
           <Link
             className={s.secondaryButton}
-            to={createEvaluationLink(scope, task)}
-            aria-label={t("platform.shared.createEvaluation")}
+            to="/evaluations/new"
           >
             <Plus size={17} aria-hidden="true" />
-            <span className="sm:hidden">{t("platform.shared.create")}</span><span className="hidden sm:inline">{t("platform.shared.createEvaluation")}</span>
+            {t("platform.shared.createEvaluation")}
           </Link>
         }
       />
@@ -538,7 +525,7 @@ export default function EvaluateAI() {
                 {method === "script" && <Link className={s.primaryButton} to="/evaluations/help">{t("site.tabs.help")}</Link>}
                 <Link
                   className={awaitingAssignment || method === "script" ? s.secondaryButton : s.primaryButton}
-                  to={createEvaluationLink(scope, task)}
+                  to="/evaluations/new"
                 >
                   <Plus size={17} aria-hidden="true" />
                   {awaitingAssignment ? t("platform.evaluate.createOwn") : t("platform.shared.createEvaluation")}

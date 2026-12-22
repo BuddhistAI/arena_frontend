@@ -62,7 +62,7 @@
   "expertise": {
     "title": "贡献你的专业知识",
     "intro": "分享一个问题、测试一项技能或比较回答。",
-    "openStudio": "打开工作室",
-    "vote": "参与投票"
+    "openStudio": "你的测试",
+    "vote": "为回答评分"
   }
 }

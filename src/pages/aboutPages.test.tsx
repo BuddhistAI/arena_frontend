@@ -1,25 +1,30 @@
 import "../i18n";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import About from "./About";
 import Partners from "./Partners";
 import TestSets from "./TestSets";
 import { EXAM_PAPERS, LINEAGES, PARTNERS, TEST_SETS } from "../data/testSets";
-import { STUDIO_SETS } from "../data/testSets/sections";
-import { taskGuide } from "../components/studio/taskGuide";
-import { platformLanguageName } from "../components/platform/platformUtils";
+import { getFilesLink } from "../data/testSets/sections";
+import { papersApi } from "../api/papers";
+import { paperFixture } from "../test/platformFixtures";
 
-// The Exam papers for AI page shows the team's buttons to administrators only.
+// The Exam papers for AI page lets only administrators add the questions of an exam.
 const role = vi.hoisted(() => ({ value: "user" }));
-vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true }) }));
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false, currentUser: { id: "test-user" } }) }));
 vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { role: role.value } } }) }));
 afterEach(() => { role.value = "user"; });
 
-const page = (children: ReactNode, route = "/") =>
-  render(<MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>);
+const Address = () => { const { pathname, search } = useLocation(); return <output data-testid="address">{pathname}{search}</output>; };
+const page = (children: ReactNode, route = "/") => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <MemoryRouter initialEntries={[route]}>{children}<Address /></MemoryRouter>
+  </QueryClientProvider>,
+);
 
 describe("About page", () => {
   it("leads with the mission and links to the two doors", () => {
@@ -41,80 +46,85 @@ describe("Partners page", () => {
 });
 
 describe("Exam papers for AI page", () => {
-  const section = (name: string | RegExp) => screen.getByRole("heading", { level: 2, name }).closest("section")!;
-  const papers = () => within(screen.getByRole("list", { name: "Question papers" })).getAllByRole("listitem");
+  const rows = (group: string) => within(screen.getByRole("list", { name: group })).getAllByRole("listitem");
+  const groups = () => screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)
+    .filter((title) => !title!.startsWith("Next:"));
+  const ready = TEST_SETS.filter((set) => getFilesLink(set));
+  const known = TEST_SETS.filter((set) => !getFilesLink(set));
+  const showAll = async (group: string) =>
+    userEvent.click(within(screen.getByRole("heading", { level: 2, name: group }).closest("section")!).getByRole("button", { name: /^Show all/ }));
 
-  it("has two kinds of paper, question papers first, and each test set once with its stage", () => {
-    page(<TestSets />, "/tests");
-    expect(screen.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent).slice(0, 3))
-      .toEqual(["Question papers", "With answer key Benchmark", "Create an exam paper. What do you have?"]);
-    for (const set of TEST_SETS) expect(screen.getAllByRole("heading", { level: 4, name: set.name })).toHaveLength(1);
-    // The parts of With answer key follow the kind of work.
-    const withKey = within(section(/^With answer key/));
-    expect(withKey.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent!.replace(/\d.*/, "")))
-      .toEqual(["Knowledge", "Translation", "Transcription", "Other tasks"]);
-    // Speech to text has no task ID yet; its title puts it with transcription.
-    const transcription = within(withKey.getByRole("heading", { level: 3, name: /^Transcription/ }).parentElement!);
-    expect(transcription.getByRole("heading", { name: "Tibetan speech-to-text benchmark" })).toBeInTheDocument();
-    // Collections of Tibetan exams have no checked answer key.
-    for (const set of TEST_SETS.filter((item) => item.kind === "exam-papers" && item.traditions.includes("Tibetan")))
-      expect(within(section("Question papers")).getByRole("heading", { level: 4, name: set.name })).toBeInTheDocument();
-    // The stage is the knowledge base's own word, not a guess.
-    const nakTham = screen.getByRole("heading", { name: /Nak Tham/ }).closest("li")!;
-    expect(within(nakTham).getByText("In BuddhistBench")).toBeInTheDocument();
-  });
-
-  it("starts a test from an open set, and never from a paper that is not public", () => {
-    page(<TestSets />, "/tests");
-    const links = screen.getAllByRole("link", { name: "Test AIs with this paper" });
-    // Each set named in the table is still in the catalog, with an open license.
-    expect(links).toHaveLength(Object.keys(STUDIO_SETS).length);
-    for (const link of links) {
-      const params = new URL(link.getAttribute("href")!, "https://example.org").searchParams;
-      expect(params.get("access")).toBe("team");
-      expect(TEST_SETS.find((set) => set.name === params.get("name"))!.access).toMatch(/^open/);
-    }
-    for (const { task, method, input, output } of Object.values(STUDIO_SETS)) {
-      expect(platformLanguageName(input), input).not.toBe(input);
-      expect(output).toBe("same");
-      expect(taskGuide(task).key).toBe(task);
-      expect(taskGuide(task).unavailable).not.toContain(method);
-    }
-    for (const paper of papers()) expect(within(paper).queryByRole("link", { name: /Test AI/ })).not.toBeInTheDocument();
-  });
-
-  it("offers two ways to create a paper, open to the team only at first", () => {
-    page(<TestSets />, "/tests");
-    const create = within(section("Create an exam paper. What do you have?"));
-    const studio = create.getAllByRole("link").map((link) => link.getAttribute("href")!).filter((href) => href.startsWith("/studio"));
-    expect(studio.map((href) => Object.fromEntries(new URL(href, "https://example.org").searchParams))).toEqual([
-      { action: "create", task: "question_answer", method: "human", access: "team" },
-      { action: "create", task: "question_answer", method: "ai", access: "team", reference_mode: "reference" },
-      { action: "create", task: "translation", method: "ai", access: "team", reference_mode: "reference" },
-      { action: "create", task: "question_answer", method: "script", access: "team" },
-      { action: "create", task: "ocr", method: "script", access: "team" },
-      { action: "create", task: "transcription", method: "script", access: "team" },
+  beforeEach(() => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([
+      paperFixture({ id: "mine", name: "My refuge questions", owned: true }),
+      paperFixture({ id: "shared", name: "Shared letter exam", kind: "letters", access: "public", publisher: "test-maker", has_key: true, grading: { human: false, ai: false, program: false, gemba: false, key_for_judge: false } }),
     ]);
-    // Studio knows each task and can grade it this way.
-    for (const href of studio) {
-      const params = new URL(href, "https://example.org").searchParams;
-      const guide = taskGuide(params.get("task")!);
-      expect(guide.key).toBe(params.get("task"));
-      expect(guide.unavailable).not.toContain(params.get("method"));
+  });
+
+  it("has the way to add questions to an existing test", () => {
+    page(<TestSets />, "/tests");
+    expect(screen.getByRole("link", { name: "Contribute questions or examples" })).toHaveAttribute("href", "/studio?action=contribute");
+  });
+  it("is about papers only: what a person can do with each, and one button to create one", async () => {
+    page(<TestSets />, "/tests");
+    expect(await screen.findByText("My refuge questions")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeInTheDocument();
+    expect(groups()).toEqual(["Your papers", "Ready to use", "Other known papers", "Waiting for permission"]);
+    expect(screen.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+    expect(within(rows("Your papers")[0]).getByRole("link", { name: "Test AIs with My refuge questions" })).toHaveAttribute("href", "/evaluations/new?paper=mine");
+    // Other people cannot start a test with a paper that only a program grades.
+    expect(within(rows("Ready to use")[0]).queryByRole("link")).not.toBeInTheDocument();
+    expect(within(rows("Ready to use")[0]).getByText("Only its maker can start a test")).toBeVisible();
+    // Nothing here grades, chooses AIs or asks for money.
+    expect(document.body.textContent).not.toMatch(/AI judge|Human grading|Rule-based|\$/);
+  });
+
+  it("shows each known set once, those with open files first, with its facts in place", async () => {
+    page(<TestSets />, "/tests");
+    await screen.findByText("My refuge questions");
+    await showAll("Ready to use");
+    await showAll("Other known papers");
+    expect(rows("Ready to use")).toHaveLength(ready.length + 1);
+    expect(rows("Other known papers")).toHaveLength(known.length);
+    for (const set of ready) {
+      expect(set.access).toMatch(/^open/);
+      const link = new URL(screen.getByRole("link", { name: `Get the files of ${set.name}` }).getAttribute("href")!, "https://example.org");
+      expect(link.pathname).toBe("/tests/new");
+      expect(link.searchParams.get("from")).toBe(set.name);
     }
+    const nakTham = rows("Ready to use").find((row) => row.textContent!.includes("Nak Tham"))!;
+    expect(within(nakTham).queryByText(/In BuddhistBench/)).not.toBeInTheDocument();
+    await userEvent.click(within(nakTham).getByRole("button", { name: /Nak Tham/ }));
+    expect(within(nakTham).getByText(/In BuddhistBench/)).toBeVisible();
+  });
+
+  it("filters by answer key and explains the word on request", async () => {
+    page(<TestSets />, "/tests");
+    await screen.findByText("My refuge questions");
+    const info = screen.getByRole("button", { name: "More about: With answer key" });
+    const words = screen.getByText(/also called a benchmark/);
+    expect(words).not.toBeVisible();
+    await userEvent.click(info);
+    expect(words).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    expect(words).not.toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "With answer key" }));
+    expect(groups()).toEqual(["Ready to use", "Other known papers"]);
+    await userEvent.click(screen.getByRole("button", { name: "Questions only" }));
+    expect(groups()).toContain("Waiting for permission");
+    expect(screen.queryByText("Shared letter exam")).not.toBeInTheDocument();
   });
 
   it.each([
-    ["/tests#create", "create"], ["/tests#translation-tests", "translation-tests"], ["/tests#exam-papers", "exam-papers"],
-    ["/tests?kind=exam-papers", "exam-papers"],
-  ])("opens %s at its part of the page", (route, id) => {
-    const seen: string[] = [];
-    const scroll = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function scrollIntoView() { seen.push(this.id); };
+    ["/tests#translation-tests", "With answer key"], ["/tests#exam-papers", "Questions only"], ["/tests?kind=exam-papers", "Questions only"], ["/tests", "All"],
+  ])("opens the old address %s with the filter that shows its papers", async (route, filter) => {
     page(<TestSets />, route);
-    Element.prototype.scrollIntoView = scroll;
-    expect(seen).toEqual([id]);
+    expect(screen.getByRole("button", { name: filter })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("sends the old address of its create box to Create a paper", () => {
+    page(<TestSets />, "/tests#create");
+    expect(screen.getByTestId("address")).toHaveTextContent("/tests/new");
   });
 
   it("shows step 1 of three, and leads to step 2 at the end", () => {
@@ -125,54 +135,50 @@ describe("Exam papers for AI page", () => {
     expect(within(screen.getByRole("region", { name: "Next: step 2, Test AIs" })).getByRole("link", { name: "Test AIs" })).toHaveAttribute("href", "/evaluations");
   });
 
-  it("shows one card per paper, more on request, and the papers of a lineage from its collection card", async () => {
-    const user = userEvent.setup();
+  it("shows five exams, all on request, or those of one lineage", async () => {
     page(<TestSets />, "/tests");
-    expect(papers()).toHaveLength(6);
-    await user.click(screen.getByRole("button", { name: "Show more papers" }));
-    expect(papers()).toHaveLength(18);
+    expect(rows("Waiting for permission")).toHaveLength(5);
     const { lineage, count } = LINEAGES[LINEAGES.length - 1];
-    const collection = TEST_SETS.find((set) => set.kind === "exam-papers" && set.detail?.startsWith(lineage))!;
-    await user.click(within(screen.getByRole("heading", { name: collection.name }).closest("li")!).getByRole("button", { name: "Show these papers" }));
-    expect(papers()).toHaveLength(Math.min(count, 6));
-    expect(screen.getByRole("button", { name: new RegExp(`^${lineage}`), pressed: true })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole("combobox"), lineage);
+    expect(rows("Waiting for permission")).toHaveLength(Math.min(count, 5));
+    await userEvent.selectOptions(screen.getByRole("combobox"), "");
+    await showAll("Waiting for permission");
+    expect(rows("Waiting for permission")).toHaveLength(EXAM_PAPERS.length);
   });
 
-  it("finds papers by ID or Tibetan title, shows every match, and says when nothing matches", async () => {
-    const user = userEvent.setup();
+  it("finds papers by ID or lineage, shows every match, and says when nothing matches", async () => {
     page(<TestSets />, "/tests");
+    await screen.findByText("My refuge questions");
     const search = screen.getByRole("searchbox", { name: "Search exam papers" });
-    await user.type(search, "BB-001");
-    expect(papers()).toHaveLength(1);
-    await user.clear(search);
-    await user.type(search, "Kagyu");
-    expect(papers()).toHaveLength(EXAM_PAPERS.filter((paper) => paper.lineage === "Kagyu").length);
-    await user.clear(search);
-    await user.type(search, "zzzz-no-such-test");
-    expect(screen.getByText("No exam paper matches your search.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Clear" }));
-    expect(papers()).toHaveLength(6);
+    await userEvent.type(search, "BB-001");
+    expect(rows("Waiting for permission")).toHaveLength(1);
+    await userEvent.clear(search);
+    await userEvent.type(search, "Kagyu");
+    expect(rows("Waiting for permission")).toHaveLength(EXAM_PAPERS.filter((paper) => paper.lineage === "Kagyu").length);
+    await userEvent.clear(search);
+    await userEvent.type(search, "zzzz-no-such-test");
+    expect(screen.getByText("No paper matches.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(rows("Waiting for permission")).toHaveLength(5);
   });
 
-  it("gives only the team the Test AI buttons, with assigned reviewers only, and none on a paper with a note", () => {
-    page(<TestSets />, "/tests");
-    expect(screen.queryByRole("link", { name: "Test AI, graded by people" })).not.toBeInTheDocument();
+  it("lets only the team add the questions of an exam, and not when a note says why not", async () => {
+    const first = EXAM_PAPERS.find((paper) => !paper.note && paper.subject)!;
+    const open = async (id: string) => {
+      page(<TestSets />, `/tests?q=${id}`);
+      await userEvent.click(within(rows("Waiting for permission")[0]).getByRole("button"));
+    };
+    await open(first.id);
+    expect(screen.queryByRole("link", { name: "Add its questions" })).not.toBeInTheDocument();
     cleanup();
     role.value = "admin";
-    page(<TestSets />, "/tests");
-    const first = EXAM_PAPERS[0];
-    const people = new URL(screen.getAllByRole("link", { name: "Test AI, graded by people" })[0].getAttribute("href")!, "https://example.org");
-    expect(Object.fromEntries(people.searchParams)).toMatchObject({ action: "create", task: "question_answer", method: "human", access: "team", reference_mode: "blind", name: `Exam paper ${first.id}: ${first.subject}` });
-    const ai = new URL(screen.getAllByRole("link", { name: "Test AI, graded by an AI" })[0].getAttribute("href")!, "https://example.org");
-    expect(ai.searchParams.get("access")).toBe("team");
-    expect(ai.searchParams.get("rubric")).toMatch(/^You are an examiner/);
-    expect(screen.getAllByRole("link", { name: "Test AI, graded by people" })).toHaveLength(EXAM_PAPERS.slice(0, 6).filter((paper) => !paper.note).length);
-    // A paper with a note (for example photos not yet sorted) shows the note to the team, and no buttons.
+    await open(first.id);
+    const link = new URL(screen.getByRole("link", { name: "Add its questions" }).getAttribute("href")!, "https://example.org");
+    expect(Object.fromEntries(link.searchParams)).toEqual({ kind: "written", name: `Exam paper ${first.id}: ${first.subject}`, input_language: "bo" });
     cleanup();
     const noted = EXAM_PAPERS.find((paper) => paper.note)!;
-    page(<TestSets />, `/tests?q=${noted.id}`);
-    expect(papers()).toHaveLength(1);
-    expect(within(papers()[0]).getByText(noted.note!)).toBeInTheDocument();
-    expect(within(papers()[0]).queryByRole("link", { name: /^Test AI/ })).not.toBeInTheDocument();
+    await open(noted.id);
+    expect(screen.getByText(noted.note!)).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Add its questions" })).not.toBeInTheDocument();
   });
 });

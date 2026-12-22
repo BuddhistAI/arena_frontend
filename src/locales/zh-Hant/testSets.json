@@ -15,8 +15,6 @@
     }
   },
   "sets": {
-    "count_one": "{{count}} 套",
-    "count_other": "{{count}} 套",
     "traditions": "傳承",
     "languages": "語言",
     "size": "規模",
@@ -71,8 +69,6 @@
   "papers": {
     "lineageLabel": "傳承",
     "all": "所有傳承",
-    "count_one": "{{count}} 份試卷",
-    "count_other": "{{count}} 份試卷",
     "noTitle": "尚無標題",
     "formats": {
       "Scan (PDF)": "掃描件（PDF）",
@@ -88,67 +84,20 @@
       "Jonang": "覺囊",
       "Rimé": "利美"
     },
-    "notPublic": "不公開，也尚未開放用於測試。許可：未開始。",
-    "showThese": "顯示這些試卷",
-    "showMore": "顯示更多試卷",
-    "team": "給團隊：工作室需要文字形式的問題，每行一個。如果試卷是掃描件，請先輸入其中的問題。保持「僅限指定評分員」。回答和評分的 AI 公司會收到這些問題。",
-    "gradePeople": "測試 AI，由人評分",
-    "gradeAi": "測試 AI，由 AI 評分",
     "evalName": "考試試卷 {{id}}：{{subject}}",
     "evalNameLineage": "考試試卷 {{id}}（{{lineage}}）",
-    "examYear": "{{year}} 年考試",
-    "collections": "這些試卷所屬的合集",
-    "notOpen": "你的機構有考試試卷嗎？"
-  },
-  "partners": {
-    "title": "合作夥伴提供試卷和考官",
-    "body": "分享試卷或指定考官的考試辦公室、寺院和佛學院列在「合作夥伴」頁面。",
-    "link": "檢視合作夥伴"
+    "examYear": "{{year}} 年考試"
   },
   "source": "資料來自 BuddhistAI 知識庫（test-sets）。名稱、規模和許可證按來源原文記錄。",
   "sourceLink": "檢視或更正資料",
-  "sections": {
-    "label": "分區",
-    "exam": "只有題目的試卷",
-    "knowledge": "知識",
-    "translation": "翻譯",
-    "transcription": "轉寫",
-    "other": "其他任務",
-    "withKey": "有標準答案的試卷",
-    "benchmark": "基準測試",
-    "examText": "只有題目。由人或 AI 評審為回答評分。",
-    "withKeyText": "製作時附有標準答案，或計劃附上標準答案。每張卡片說明哪些已就緒、哪些還缺。"
-  },
   "search": {
     "label": "搜尋試卷",
-    "empty": "沒有與你的搜尋相符的試卷。",
-    "clear": "清除",
     "found_one": "找到 {{count}} 份試卷",
     "found_other": "找到 {{count}} 份試卷"
   },
   "card": {
-    "details": "詳情",
     "where": "使用之處",
     "access": "取得方式",
-    "kind": "類型",
-    "testWith": "用這份試卷測試 AI",
-    "testWithHint": "從試卷頁面取得檔案，然後在工作室中加入。"
-  },
-  "create": {
-    "title": "建立試卷。你有什麼？",
-    "questions": "只有題目",
-    "questionsText": "待翻譯的文本也可以。由人或 AI 評審為回答評分。",
-    "start": "建立",
-    "withKey": "題目和標準答案",
-    "withKeyText": "是哪一種答案？被測試的 AI 永遠看不到標準答案。",
-    "written": "書面回答",
-    "translations": "譯文",
-    "writtenText": "AI 評審把每個回答與你的答案比較。",
-    "exact": "選擇題答案",
-    "pages": "頁面圖片的文字",
-    "recordings": "錄音的文字",
-    "exactText": "電腦程式檢查每個回答。你需要兩個 JSONL 檔案：問題和答案。如果沒有，請獲取測試幫助。",
-    "after": "試卷和它的測試在同一個表單中建立。你可以在「測試 AI」的「你的測試」中找到它們。除非你向所有人開放測試，否則只有你、你邀請的人和 BuddhistAI 團隊可以閱讀問題。作答的 AI 公司會收到問題；AI 評審還會收到標準答案。在一輪使用標準答案的 AI 評分之後，可以閱讀問題的人也可以閱讀標準答案。",
-    "list": "把你的試卷列在本頁"
+    "kind": "類型"
   }
 }

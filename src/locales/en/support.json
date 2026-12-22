@@ -62,7 +62,7 @@
   "expertise": {
     "title": "Contribute your expertise",
     "intro": "Share a question, test a skill or compare responses.",
-    "openStudio": "Open Studio",
-    "vote": "Take part in voting"
+    "openStudio": "Your tests",
+    "vote": "Grade answers"
   }
 }

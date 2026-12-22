@@ -17,9 +17,9 @@ describe("evaluation result status and date", () => {
 
   it("labels open human voting with its last vote rather than completed", () => {
     const { container } = render(<EvaluationResultStatus summary={ongoingHumanResultFixture} method="human" />);
-    expect(screen.getByText("Voting open")).toBeVisible();
-    expect(container.querySelector("time")?.parentElement).toHaveTextContent("Last vote");
-    expect(screen.getByText("2 models · 20 items · 1 vote")).toBeVisible();
+    expect(screen.getByText("Open for grading")).toBeVisible();
+    expect(container.querySelector("time")?.parentElement).toHaveTextContent("Last grade");
+    expect(screen.getByText("2 models · 20 items · 1 grade")).toBeVisible();
     expect(screen.queryByText("Completed", { exact: true })).not.toBeInTheDocument();
   });
 
@@ -27,10 +27,10 @@ describe("evaluation result status and date", () => {
     render(<EvaluationResultStatus summary={{
       ...ongoingHumanResultFixture, status: "incomplete", minimum_votes_per_model: 10, least_votes: 1,
     }} />);
-    expect(screen.getByText("Insufficient votes")).toBeVisible();
-    expect(screen.getByText("Voting closed. Votes per model: 1 of 10 needed")).toBeVisible();
+    expect(screen.getByText("Not enough grades")).toBeVisible();
+    expect(screen.getByText("Grading is closed. Grades for each AI: 1 of 10")).toBeVisible();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
-    expect(screen.getByText(/Last vote/)).toBeVisible();
+    expect(screen.getByText(/Last grade/)).toBeVisible();
     expect(screen.queryByText("Completed")).not.toBeInTheDocument();
   });
 
@@ -39,8 +39,8 @@ describe("evaluation result status and date", () => {
       ...ongoingHumanResultFixture, status: "not_started", evaluated_at: null, has_results: false,
       minimum_votes_per_model: 10, least_votes: 0,
     }} method="human" />);
-    expect(screen.getByText("Votes per model: 0 of 10 needed")).toBeVisible();
-    expect(screen.getByRole("progressbar", { name: "The model with the fewest votes has 0. Each model needs 10 for a final ranking." })).toBeVisible();
+    expect(screen.getByText("Grades for each AI: 0 of 10")).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "The AI with the fewest grades has 0. Each AI needs 10 for a final ranking." })).toBeVisible();
   });
 
   it("distinguishes partial results from a completed test", () => {

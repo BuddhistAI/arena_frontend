@@ -8,6 +8,7 @@ import { ArenaRequestError } from "../api/arenaRequest";
 const FRIENDLY: Record<string, string> = {
   "Sign in to battle.": "arena.errors.signIn",
   "This Arena Challenge is Closed and accepts no new Battles.": "arena.errors.closed",
+  "The AIs have not answered yet. You can grade when all answers are ready.": "papers.answers.notYet",
   "This Arena Challenge is for its Arena Evaluators only. Ask an admin to add you.": "arena.errors.notEvaluator",
   "This Arena Challenge needs at least two Arena Models in its Arena Model Pool to start a Battle.":
     "arena.errors.notEnoughModels",

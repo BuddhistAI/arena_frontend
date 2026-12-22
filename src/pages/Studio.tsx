@@ -15,7 +15,6 @@ import {
 } from "@tanstack/react-query";
 import {
   Cpu,
-  FileUp,
   FlaskConical,
   Layers,
   LockKeyhole,
@@ -55,6 +54,7 @@ import { NextStepPanel } from "../components/studio/NextStepPanel";
 import { EvaluationOverview } from "../components/studio/EvaluationOverview";
 import { nextStep, nextStepLink, nextStepSummary } from "../components/studio/nextStep";
 import { scriptLang } from "../lib/script";
+import { paperPath } from "../components/papers/kinds";
 import CommunityInbox from "../components/studio/CommunityInbox";
 
 function StudioOverview() {
@@ -78,23 +78,14 @@ function StudioOverview() {
   return (
     <>
       <PageHeading
-        title={t("studio.title")}
-        description={t("site.studio.subtitle")}
+        title={t("site.tabs.create")}
         action={
-          <Link to="/studio?action=create" className={formStyles.primary}>
+          <Link to="/evaluations/new" className={formStyles.primary}>
             <Plus className="size-4" aria-hidden />
-            {t("studio.createEvaluation")}
+            {t("papers.tests.start")}
           </Link>
         }
       />
-      {isAuthenticated && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">{t("studio.overview.yourEvaluations")}</h2>
-          <Link to="/my-submissions" className={formStyles.quiet}>
-            {t("studio.overview.yourSubmissions")}
-          </Link>
-        </div>
-      )}
       {isAuthenticated && (items.length > 0 || query) && (
         <div className="relative mb-4">
           <Search
@@ -133,6 +124,7 @@ function StudioOverview() {
                   : t("studio.overview.emptyHint")
               }
               icon={<FlaskConical className="size-6" aria-hidden />}
+              action={!query && <Link to="/evaluations/new" className={formStyles.primary}>{t("papers.tests.start")}</Link>}
             />
           ) : (
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-900">
@@ -210,6 +202,7 @@ function StudioOverview() {
       <nav aria-label={t("studio.overview.shortcuts")} className="mt-8 border-t border-neutral-200 pt-4 dark:border-neutral-700">
         <h2 className="mb-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("studio.overview.moreTools")}</h2>
         <div className="-ml-3 flex flex-wrap gap-x-1 gap-y-1">
+          {isAuthenticated && <Link to="/my-submissions" className={formStyles.quiet}>{t("studio.overview.yourSubmissions")}</Link>}
           {isAuthenticated && (
             <Link to="/studio?action=wallet" className={formStyles.quiet}>
               <Cpu className="size-4" aria-hidden />
@@ -223,10 +216,6 @@ function StudioOverview() {
           <Link to="/studio?action=create&source=skill" className={formStyles.quiet}>
             <Sparkles className="size-4" aria-hidden />
             {t("studio.overview.testSkill")}
-          </Link>
-          <Link to="/studio?action=contribute" className={formStyles.quiet}>
-            <FileUp className="size-4" aria-hidden />
-            {t("studio.contribute.title")}
           </Link>
           <Link to="/what-works?type=guides&q=GEPA" className={formStyles.quiet}>{t("studio.overview.guides")}</Link>
           <Link to="/what-works?type=workflows&suggest=1&kind=workflow" className={formStyles.quiet}>{t("studio.overview.shareWorkflow")}</Link>
@@ -312,7 +301,7 @@ function ContributionChooser() {
             description={t("studio.contribute.noMatchesHint")}
             icon={<Layers className="size-6" aria-hidden />}
             action={
-              <Link to="/studio?action=create" className={formStyles.secondary}>
+              <Link to="/evaluations/new" className={formStyles.secondary}>
                 {t("studio.createEvaluation")}
               </Link>
             }
@@ -451,6 +440,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                   : evaluation.result_visibility === "public" ? t("studio.workspace.visibility.public") : t("studio.workspace.visibility.private"),
                 `${taskLabel(evaluation.task, evaluation.task_names)} · ${languageSummary(evaluation)}`,
               ].join(" · ")}
+              {evaluation.paper && <> · <Link to={paperPath(evaluation.paper.id)} className="underline underline-offset-2 hover:text-primary-700 dark:hover:text-primary-300">{t("papers.answers.fromPaper", { name: evaluation.paper.name })}</Link></>}
             </p>
             {params.get("created") === "1" && (
               <div className="mb-5">
@@ -584,7 +574,7 @@ export default function Studio() {
         <>
           <BackToStudio />
           <PageHeading
-            title={t("studio.title")}
+            title={t("site.tabs.create")}
           />
           <SignInNotice action={action === "personal" ? "compare your Claude" : action === "create" ? "create an evaluation" : "contribute"} />
         </>

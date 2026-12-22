@@ -58,8 +58,8 @@
       "loading": "正在加载你的活动…",
       "failed": "无法加载你的活动。",
       "retry": "重试",
-      "votes": "已投票数",
-      "challengesVotedIn": "参与投票的测试",
+      "votes": "已评分次数",
+      "challengesVotedIn": "你参与评分的测试",
       "questionsAccepted": "被采纳的问题",
       "evaluationsCreated": "你创建的测试"
     }

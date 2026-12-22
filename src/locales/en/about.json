@@ -49,7 +49,7 @@
     },
     "examiners": {
       "label": "Examiners",
-      "title": "An AI judge, public votes, or named scholars",
+      "title": "An AI judge, everyone, or named scholars",
       "body": "Every ranking says who graded it. Named scholars, with public profiles, will grade what needs real knowledge (planned)."
     },
     "recommendation": {
@@ -171,18 +171,18 @@
     },
     "rules": "How we work",
     "rulesItems": {
-      "own": "Each tradition is judged by its own texts and teachers, never by another tradition's standard.",
+      "own": "Each tradition is graded by its own texts and teachers, never by another tradition's standard.",
       "noJudge": "We do not decide which tradition is correct.",
       "private": "Reference answers are not published, with one exception: after an AI grading run that used them, the people who may read the test can read them.",
       "permission": "We ask your permission before we use a paper, and you can withdraw it.",
       "named": "Examiners are named. Your public profile will show your name, title, institution, tradition, years of study and positions held, and it will be listed on each test you grade (planned). This is what gives weight to the rankings. We choose examiners based on these profiles.",
-      "anonymous": "If you prefer not to be named, you can still help through public voting, which is anonymous.",
+      "anonymous": "If you prefer not to be named, you can still help: grading in open tests is anonymous.",
       "credit": "We name your institution only when it agrees."
     },
     "impact": "Your impact",
     "impactBody": "You find where AI misrepresents your tradition, you find better tools for your own work, and your scholars use their knowledge for the benefit of many people.",
     "partnersNote": "Institutions that provide exam papers or choose examiners are listed on the Partners page.",
-    "today": "Today: tests can be assigned to named graders in Studio. Public examiner profiles and a sign-up form are planned.",
+    "today": "Today: the person who makes a test can invite named graders. Public examiner profiles and a sign-up form are planned.",
     "become": "Become an examiner",
     "howEvaluation": "How a test works",
     "contactNote": "Until the sign-up form is ready, \"Become an examiner\" opens our community discussions on GitHub. Write a short message there, and we will help you choose a first subject.",
@@ -196,15 +196,15 @@
     },
     "voters": {
       "title": "Anyone who knows a Buddhist language or subject",
-      "do": "vote in public tests.",
+      "do": "grade answers in open tests.",
       "impact": "a first view of which answers are better, before scholars review them.",
-      "link": "Take part in voting"
+      "link": "Grade answers"
     },
     "builders": {
       "title": "AI builders and translation groups",
-      "do": "create a test in Studio that compares your model or skill with other models, and share methods that work.",
+      "do": "start a test that compares your model or skill with other models, and share methods that work.",
       "impact": "a fair, dated score on the same test as everyone else.",
-      "link": "Open Studio"
+      "link": "Your tests"
     },
     "supporters": {
       "title": "Supporters",
@@ -264,8 +264,8 @@
     "readyItems": {
       "ranked": "Ranked tests: speech to text, Buddhist knowledge, text recognition",
       "dated": "A dated leaderboard for each test",
-      "studio": "Studio: create a test on your own material, or try your own AI setup",
-      "judging": "Public voting, AI judges, and tests assigned to named graders",
+      "studio": "Tests on your own material, and a comparison of your own Claude",
+      "judging": "Grading by everyone, by AI judges, and by invited named graders",
       "value": "Best value: shown when the costs of a test are confirmed.",
       "resources": "Resources: Buddhist AI projects, tools, data, test sets and exam papers",
       "languages": "Interface in English, Tibetan and Chinese"

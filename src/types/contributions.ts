@@ -1,5 +1,5 @@
 import type { ScholarBackground } from "./scholar";
-import type { EvaluationResultSummary, QuestionDetails, SourceDetails, TermNames } from "./platform";
+import type { EvaluationResultSummary, MethodResult, QuestionDetails, SourceDetails, TermNames, TestPaper } from "./platform";
 
 export type EvaluationMethod = "human" | "ai" | "script";
 export type ParticipantAccess = "public" | "team";
@@ -34,6 +34,8 @@ export interface EvaluationDraft {
   rubric?: string | null;
   scorer?: ScorerChoice | null;
   budget_usd?: number;
+  /** The exam paper the test is made from: its questions, kind of work and languages are used. */
+  paper_id?: string;
 }
 
 export interface ManagedEvaluation
@@ -68,6 +70,13 @@ export interface ManagedEvaluation
   question_count: number;
   battle_count: number;
   result_summary?: EvaluationResultSummary | null;
+  method_results?: MethodResult[] | null;
+  /** People and an AI judge grade the same saved answers. */
+  shared_answers?: boolean;
+  /** Whether the AIs have answered every question of such a test. */
+  answers_ready?: boolean;
+  /** The paper it was made from, for those who may open the paper. */
+  paper?: TestPaper | null;
 }
 
 export interface EvaluationMember {
@@ -191,6 +200,9 @@ export interface AiRunEstimate {
   estimated_candidate_cost_usd: number;
   estimated_judge_cost_usd: number;
   estimated_total_usd: number;
+  /** What one token costs, by model id. */
+  prices?: Record<string, { input: string; output: string }>;
+  generation_settings?: { answer_max_characters?: number; judges?: { max_tokens?: number } };
 }
 
 export interface ReusableRun {

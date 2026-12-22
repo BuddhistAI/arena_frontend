@@ -9,7 +9,6 @@ import { contributionsApi } from "../../api/contributions";
 import { platformApi } from "../../api/platform";
 import type { ManagedEvaluation } from "../../types/contributions";
 import { evaluationFixture, optionsFixture } from "../../test/platformFixtures";
-import { paperStudioLink } from "../../data/testSets/sections";
 import { missingReferences, parsePastedPairs, parseQuestionFile, rowsToJsonl, sampleFile } from "./questionRows";
 
 const auth = vi.hoisted(() => ({
@@ -84,30 +83,6 @@ beforeEach(() => {
   vi.spyOn(contributionsApi, "harnesses").mockResolvedValue(["direct-v1"]);
   vi.spyOn(contributionsApi, "publicModelUsage").mockResolvedValue({});
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [] });
-});
-
-describe("an exam paper of the Exam papers for AI page", () => {
-  it("starts Studio with its name, the chosen grading, the examiner criteria and assigned reviewers only", async () => {
-    const user = userEvent.setup();
-    page(paperStudioLink("ai", "Exam paper BB-001: Bodhicaryāvatāra").split("?")[1]);
-    expect(await screen.findByLabelText("Test name")).toHaveValue("Exam paper BB-001: Bodhicaryāvatāra");
-    await goToStep(user, 3);
-    expect((document.getElementById("evaluation-rubric") as HTMLTextAreaElement).value).toMatch(/^You are an examiner at a Tibetan Buddhist monastic college\./);
-    for (const step of [2, 3, 4, 5]) {
-      await goToStep(user, step);
-      // The choice is a list: its shown value is the chosen access.
-      if (screen.queryByDisplayValue("Assigned graders only")) return;
-    }
-    throw new Error("No access choice in the five steps");
-  });
-
-  it("always asks for assigned reviewers only and no correct answers", () => {
-    for (const method of ["human", "ai"] as const) {
-      const params = new URLSearchParams(paperStudioLink(method, "Exam paper BB-002 (Nyingma)").split("?")[1]);
-      expect(Object.fromEntries(params)).toMatchObject({ action: "create", task: "question_answer", input_language: "bo", method, access: "team", reference_mode: "blind", name: "Exam paper BB-002 (Nyingma)" });
-      expect(params.has("rubric")).toBe(method === "ai");
-    }
-  });
 });
 
 describe("the create form with reference answers", () => {

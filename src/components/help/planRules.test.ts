@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { proposePlan, studioLink } from "./planRules";
+import { paperLink, proposePlan } from "./planRules";
 
 const base = { task: "translation", has_answers: "yes", graders: "unsure", material_kind: "own" } as const;
 
@@ -10,7 +10,7 @@ describe("proposed plan", () => {
     expect(plan.notes).not.toContain("site.help.note.ruleBased");
   });
 
-  it("asks for correct text first when recordings have none, and offers no Studio link", () => {
+  it("asks for correct text first when recordings have none, and offers no paper", () => {
     expect(proposePlan({ ...base, task: "transcription", has_answers: "no" })).toMatchObject({ approach: "none", canContinue: false });
   });
 
@@ -24,7 +24,7 @@ describe("proposed plan", () => {
     expect(plan.notes).toEqual(["site.help.note.forSome", "site.help.note.ruleBased", "site.help.note.noGraderService"]);
   });
 
-  it("starts with open voting when there are neither correct answers nor graders", () => {
+  it("starts with grading by everyone when there are neither correct answers nor graders", () => {
     expect(proposePlan({ ...base, has_answers: "no" })).toMatchObject({ approach: "human_open", method: "human", access: "public" });
   });
 
@@ -33,13 +33,16 @@ describe("proposed plan", () => {
     expect(proposePlan({ ...base, material_kind: "none" }).firstStepKey).toBe("site.help.first.none");
   });
 
-  it("opens Studio's Create form with only what the plan decides", () => {
-    const answers = { task: "translation", input_language: "bo", output_language: "en" };
-    const link = new URL(studioLink(answers, proposePlan({ ...base, has_answers: "yes" })), "https://example.org");
-    expect(link.pathname).toBe("/studio");
-    expect(Object.fromEntries(link.searchParams)).toEqual({
-      action: "create", task: "translation", input_language: "bo", output_language: "en",
-      method: "ai", access: "team", reference_mode: "reference",
-    });
+  it("opens Create a paper with the kind of answer and the languages only", () => {
+    const languages = { input_language: "bo", output_language: "en" };
+    const read = (task: string) => {
+      const link = new URL(paperLink({ task, ...languages }), "https://example.org");
+      expect(link.pathname).toBe("/tests/new");
+      return Object.fromEntries(link.searchParams);
+    };
+    expect(read("translation")).toEqual({ kind: "translations", ...languages });
+    expect(read("ocr")).toEqual({ kind: "pages", ...languages });
+    // Work without a kind of its own keeps its task.
+    expect(read("summarization")).toEqual({ kind: "other", task: "summarization", ...languages });
   });
 });
