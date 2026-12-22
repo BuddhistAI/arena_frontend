@@ -1,22 +1,21 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { ArrowRight, Info, Trophy, Wallet, type LucideIcon } from "lucide-react";
 import { usePlatformLeaderboard } from "../../hooks/usePlatform";
 import { scriptLang } from "../../lib/script";
 import { runOf, type TaskRanking } from "../../hooks/useTaskRankings";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
-import { formatDate } from "../studio/formUtils";
+import { coversOf, dateOf, isOpen, resultsLink, summaryOf, taskAndLanguage } from "./aboutTests";
 import { ModelLogo, ShortName } from "./ModelName";
 import { errorUnit, votesOf } from "./plainScore";
 import { QueryState } from "./PlatformUI";
 import { platformStyles as s } from "./platformStyles";
-import { evaluationLink, formatCost, languageSummary, platformLanguageName, sentenceGap, statusLabel, taskLabel, taskNamesEverywhere } from "./platformUtils";
+import { formatCost, sentenceGap, statusLabel } from "./platformUtils";
 import { RankingChart, WithSkill, type RankingRow } from "./RankingChart";
-import { WINS, bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, transcriptionKind } from "./rankings";
-import { boardOf, boardScale, drawnRows, tagsOf, traditionsOf, type Board } from "./taskRanking";
-import { foldName, tagLabel } from "./termNames";
+import { WINS, bestValueOf, chartScale, itemCount, judgedBy, rankingMethod, sameAnswer, type ChartScale } from "./rankings";
+import { boardOf, boardScale, drawnRows, traditionsOf, type Board } from "./taskRanking";
+import { tagLabel } from "./termNames";
 
 const ranked = (evaluation: Evaluation) => (evaluation.can_view_results ? evaluation.top_performing : null);
 
@@ -28,32 +27,6 @@ function previewOf(evaluation: Evaluation): Pick<PlatformLeaderboard, "metric_la
   const metric = top?.metric_label ?? "";
   return { metric_label: metric, higher_is_better: !errorUnit(metric), rows: top ? [{ ...top, rank: 1 }] : [] };
 }
-
-const resultsLink = (evaluation: Evaluation) => {
-  const run = runOf(evaluation);
-  return evaluationLink("/evaluations", evaluation.id, { method: rankingMethod(evaluation), ...(run ? { run_id: run } : {}) });
-};
-
-/** The task and the language of a test. A transcription is named by its
- *  material, as on its tab, and has one language, whatever else the test records. */
-function taskAndLanguage(evaluation: Evaluation, t: TFunction): [string, string] {
-  const language = resultLanguage(evaluation);
-  const transcription = isTranscription(evaluation.task);
-  return [
-    transcription ? t(transcriptionKind(evaluation.task)) : taskLabel(evaluation.task, evaluation.task_names),
-    !language ? t("site.find.notRecorded") : transcription ? platformLanguageName(language) : languageSummary(evaluation),
-  ];
-}
-
-/** The summary of the results that are shown. */
-const summaryOf = (evaluation: Evaluation) =>
-  evaluation.result_summary?.method === rankingMethod(evaluation) ? evaluation.result_summary : null;
-/** The results can still change: the test is not completed. */
-const isOpen = (evaluation: Evaluation) => (summaryOf(evaluation)?.status ?? "completed") !== "completed";
-const dateOf = (evaluation: Evaluation, t: TFunction) => {
-  const date = summaryOf(evaluation)?.evaluated_at;
-  return date ? t("site.find.card.date", { date: formatDate(date) }) : t("site.find.card.noDate");
-};
 
 /** Who graded, when, with how many items, and how many AIs; ``shown`` when only the best are listed. */
 function Evidence({ evaluation, shown }: { evaluation: Evaluation; shown?: number }) {
@@ -89,7 +62,7 @@ function Tags({ evaluation }: { evaluation: Evaluation }) {
 }
 
 /** Why a ranking can still change: the test is not completed, or the best AI has few votes. */
-function Unsettled({ evaluation, early }: { evaluation: Evaluation; early: boolean }) {
+export function Unsettled({ evaluation, early }: { evaluation: Evaluation; early: boolean }) {
   const { t } = useTranslation();
   const summary = summaryOf(evaluation);
   const open = summary && isOpen(evaluation) ? statusLabel(summary) : "";
@@ -99,6 +72,23 @@ function Unsettled({ evaluation, early }: { evaluation: Evaluation; early: boole
     <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-xs font-medium text-saffron-800 dark:bg-saffron-950/40 dark:text-saffron-300">
       {words}
     </span>
+  );
+}
+
+/** Under a few bars of a ranking: what the numbers are and do not say, how far
+ *  the best is ahead, who graded, and when. */
+export function ScoreNotes({ tests, scale, rows }: { tests: Evaluation[]; scale: ChartScale; rows: RankingRow[] }) {
+  const { t } = useTranslation();
+  const [first, second] = rows;
+  return (
+    <>
+      <p className="font-medium text-neutral-900 dark:text-neutral-100">
+        {[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}
+      </p>
+      {scale.preference && <p>{scale.preference}</p>}
+      {second && <p>{scale.lead(first.score, second.score)}</p>}
+      <p>{[...new Set(tests.map((test) => t(judgedBy(test)))), tests.length > 1 ? t("site.find.count", { count: tests.length }) : dateOf(tests[0], t)].join(" · ")}</p>
+    </>
   );
 }
 
@@ -171,10 +161,7 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
   const scale = board && boardScale(board);
   const cost = (pick: Recommendation) => (costShown && pick.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(pick.avg_cost_usd) }) : "");
   const [task, language] = taskAndLanguage(main, t);
-  // What the ranking covers: it is not about all of Buddhism. A tag can also repeat the task.
-  const taskNames = taskNamesEverywhere(main.task, i18n.languages).map(foldName);
-  const covers = [...new Set(tagsOf(tests).filter(({ tag }) => !taskNames.includes(foldName(tag)))
-    .map(({ tag, names }) => tagLabel(tag, names)))].slice(0, 6);
+  const covers = coversOf(tests, i18n.languages);
   const compared = summaryOf(main)?.entry_count ?? 0;
   // How an average is made, in sentences.
   const averageHow = [

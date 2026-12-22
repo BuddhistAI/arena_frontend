@@ -123,7 +123,28 @@
       "help": "描述你的目标，获得一份建议方案。",
       "scholars": "寺院和学者如何为 AI 的回答评分。"
     },
-    "reportStrip": "AI 给出了误导性的回答或翻译吗？"
+    "reportStrip": "AI 给出了误导性的回答或翻译吗？",
+    "today": {
+      "title": "BuddhistAI 最新内容",
+      "result": "今日结果",
+      "another": "换一个结果",
+      "ranking": "查看完整排名",
+      "first": "第一名：{{name}}",
+      "ahead": "{{first}} 领先于 {{second}}",
+      "question": "今日问题",
+      "questionLink": "看看哪些 AI 表现最好",
+      "questionOf_one": "来自一个有 {{count}} 道题的测试",
+      "questionOf_other": "来自一个有 {{count}} 道题的测试",
+      "new": "最新",
+      "newLink": "查看所有测试",
+      "results": "结果",
+      "added": "新测试",
+      "help": "需要帮助",
+      "gradeTitle": "有一个测试需要人来给 AI 的回答评分",
+      "noResult": "{{work}}：还没有结果",
+      "noLanguage": "{{work}}：还没有{{language}}的结果",
+      "noResultText": "你有自己工作中的问题或文本吗？可以用它们做一份试卷。"
+    }
   },
   "find": {
     "title": "最适合你工作的 AI",
@@ -203,7 +224,8 @@
       "rightOf": "100 个中有 {{value}} 个正确",
       "winsOf_one": "100 次中胜出 {{value}} 次",
       "winsOf_other": "100 次中胜出 {{value}} 次",
-      "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然"
+      "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然",
+      "preference": "表示评分者更喜欢哪些回答，不表示有多少回答是正确的。"
     },
     "card": {
       "context": "背景",
@@ -266,8 +288,6 @@
     "otherResults": "其他结果",
     "filteredNone": "在这些筛选条件下，没有这种语言的结果。",
     "others": "以下是我们现有的其他结果。",
-    "gaps": "还没有结果：",
-    "gapsIn": "还没有标明为{{language}}的结果：",
     "teamOnly": "{{selection}}的测试结果只有团队可以看到。",
     "noResult": "{{selection}}还没有结果。",
     "noneMarked": {
@@ -275,7 +295,16 @@
       "pair": "还没有同时标明这两种语言的结果。"
     },
     "aboutTest": "关于此测试",
-    "aboutScore": "关于此分数"
+    "aboutScore": "关于此分数",
+    "columns": {
+      "title": "每类工作中最好的 AI",
+      "apart": "每类工作都有自己的测试。请不要在它们之间比较数字。",
+      "help": "看看如何帮助",
+      "failed": "这些结果没有加载出来。",
+      "all_one": "查看 {{count}} 个 AI 的排名",
+      "all_other": "查看 {{count}} 个 AI 的排名"
+    },
+    "filteredHere": "没有符合这些筛选条件的结果。"
   },
   "studio": {
     "subtitle": "创建和管理你的测试。"

@@ -13,7 +13,7 @@ import { communityApi } from "../api/community";
 import { contributionsApi } from "../api/contributions";
 import { platformApi } from "../api/platform";
 import { ArenaRequestError } from "../api/arenaRequest";
-import { evaluationFixture, optionsFixture } from "../test/platformFixtures";
+import { evaluationFixture, leaderboardFixture, optionsFixture } from "../test/platformFixtures";
 
 const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, currentUser: null as { id: string } | null, getToken: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn(), error: null }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
@@ -36,6 +36,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(platformApi, "discovery").mockResolvedValue({ items: [evaluationFixture], total: 1 });
+  vi.spyOn(platformApi, "evaluations").mockResolvedValue({ items: [evaluationFixture], total: 1 });
+  vi.spyOn(platformApi, "leaderboard").mockResolvedValue(leaderboardFixture);
+  vi.spyOn(platformApi, "samples").mockResolvedValue({ items: [], case_count: 0 });
   vi.spyOn(platformApi, "discoveryTasks").mockResolvedValue({ items: [{ task: "translation", count: 1 }] });
   vi.spyOn(contributionsApi, "support").mockResolvedValue(support as never);
 });
@@ -47,8 +50,53 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: "Find the best AI" })).toHaveAttribute("href", "/find");
     expect(screen.getAllByRole("link", { name: "Help test AIs" })[0]).toHaveAttribute("href", "/evaluations");
     expect(screen.getByRole("link", { name: "Support the mission" })).toHaveAttribute("href", "#support");
-    // The logo beside the headline is decoration: screen readers skip it.
-    expect(screen.getByTestId("home-logo")).toHaveAttribute("alt", "");
+  });
+
+  it("shows a result of the day beside the title, and another one on request", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 22, 12) });
+    const stt = { ...evaluationFixture, id: "stt", task: "transcription", input_language: "bo", output_language: "bo" };
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [stt], total: 1 });
+    vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method: "script", metric_label: "Character Error Rate (CER)", higher_is_better: false,
+      rows: ["Monlam", "OP-Monlam", "Gemini 3.5 transcribe"].map((name, index) => ({ ...leaderboardFixture.rows[2], rank: index + 1, name, model_id: name, score: [0.23, 0.25, 0.62][index] })) });
+    page(<Landing />);
+    const result = within(screen.getByRole("region", { name: "Result of the day" }));
+    const headlines = [];
+    for (let count = 0; count < 2; count++) {
+      headlines.push((await result.findByText(/^Number 1: |is ahead of/)).textContent);
+      await userEvent.click(result.getByRole("button", { name: "Show another result" }));
+    }
+    expect(headlines.sort()).toEqual(["Monlam is ahead of Gemini 3.5 transcribe", "Number 1: Monlam"]);
+    expect(result.getByRole("link", { name: "See the full ranking" })).toHaveAttribute("href", "/find?task=transcription&input_language=bo");
+    // Everyone sees the same: nothing is asked for as the signed-in person.
+    expect(vi.mocked(platformApi.leaderboard).mock.calls.every(([, , , signedIn]) => signedIn === false)).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("shows the logo, and no empty cards, when there is no result or no answer", async () => {
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [], total: 0 });
+    const { unmount } = page(<Landing />);
+    // The logo is decoration: screen readers skip it.
+    expect(await screen.findByTestId("home-logo")).toHaveAttribute("alt", "");
+    expect(screen.queryByRole("region", { name: "Now on BuddhistAI" })).not.toBeInTheDocument();
+    unmount();
+    vi.mocked(platformApi.evaluations).mockRejectedValue(new Error("down"));
+    page(<Landing />);
+    expect(await screen.findByTestId("home-logo")).toBeInTheDocument();
+    expect(screen.queryByText(/no result yet$/)).not.toBeInTheDocument();
+  });
+
+  it("shows a real question, what is new, and what is missing", async () => {
+    const knowledge = { ...evaluationFixture, id: "k", name: "Knowledge test", task: "question_answer", input_language: "en" };
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [knowledge], total: 1 });
+    vi.mocked(platformApi.samples).mockResolvedValue({ items: [{ id: "1", input: "What is emptiness?" }], case_count: 50 });
+    page(<Landing />);
+    const now = within(await screen.findByRole("region", { name: "Now on BuddhistAI" }));
+    expect(await now.findByText("What is emptiness?")).toBeVisible();
+    expect(now.getByText(/^From a test with 50 questions/)).toBeVisible();
+    expect(now.getByRole("link", { name: "See which AIs did best" })).toHaveAttribute("href", expect.stringContaining("evaluation=k"));
+    expect(now.getByRole("link", { name: "Knowledge test" })).toBeVisible();
+    expect(now.getByText(/^(Buddhist Translation|Scanned pages|Recordings): no result yet$/)).toBeVisible();
+    expect(now.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests#create");
   });
 
   it("shows the three steps in order, each with its page, and how many tests have results", async () => {

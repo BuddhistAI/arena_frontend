@@ -9,6 +9,9 @@ import { PRESETS, presetLink, type PresetId } from "../components/platform/prese
 import { STEPS, type StepNumber } from "../components/navigation";
 import { StepNumberMark } from "../components/Steps";
 import { ui } from "../components/ui/styles";
+import { NowCards } from "../components/home/NowCards";
+import { ResultOfTheDay } from "../components/home/ResultOfTheDay";
+import { kindsWithResults } from "../components/home/homeContent";
 
 const PRESET_ICONS: Record<PresetId, typeof BookOpen> = {
   knowledge: BookOpen,
@@ -120,7 +123,8 @@ function SupportSection() {
   return (
     <section id="support" aria-labelledby="support-title" className="scroll-mt-6 rounded-2xl bg-saffron-50 p-5 sm:p-8 dark:bg-saffron-950/30">
       <h2 id="support-title" className={h2}>{t("site.home.support.title")}</h2>
-      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
+      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.intro")}</p>
+      <p className="mt-2 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
       <p className="mt-2 max-w-3xl text-base leading-7">{t("site.home.support.named")}</p>
       <Link to={give()} className={`${ui.primary} mt-5`}>{t("site.home.support.button")}</Link>
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
@@ -174,33 +178,42 @@ function LinkList({ title, items }: { title: string; items: { to: string; label:
   );
 }
 
-/** Home: what BuddhistAI is, the two ways in, how it works in three steps, the
- *  three kinds of work, how to help. Nothing here is invented and it shows no score. */
+/** Every public test. More would need several requests; then the gaps stay unsaid. */
+const MOST_TESTS = 100;
+
+/** Home: what BuddhistAI is, the two ways in, a result, a question, news and a
+ *  gap that change by themselves, how it works in three steps, the three kinds
+ *  of work, how to help. Nothing here is invented: scores come from the
+ *  rankings, and everyone sees the same, signed in or not. */
 export default function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const list = usePlatformEvaluationPage({}, 1, MOST_TESTS, "evaluations", true, true);
+  const tests = list.data?.items ?? [];
+  const kinds = list.isPending ? null : kindsWithResults(tests, i18n.resolvedLanguage ?? i18n.language);
+  // The BuddhistAI mark (a caliper measuring the wheel): decoration, only where there is room beside the words.
+  const logo = <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo"
+    className="mx-auto hidden size-56 shrink-0 object-contain lg:block dark:invert" />;
   return (
     <div className="page-frame mx-auto w-full max-w-6xl space-y-12 px-4 pt-6 pb-4 text-neutral-900 sm:px-6 lg:px-8 lg:pt-10 dark:text-neutral-100">
       <div>
         <AssignmentsLine />
-        <div className="lg:flex lg:items-center lg:gap-10">
-          <div className="min-w-0 flex-1">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               {t("site.home.title")}{" "}
               <span className="block text-primary-700 dark:text-primary-300">{t("site.home.titleAccent")}</span>
             </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-700 dark:text-neutral-300">{t("site.home.intro")}</p>
-            <p className="mt-3 max-w-3xl text-lg font-semibold leading-8 text-neutral-900 dark:text-neutral-50">{t("site.home.introStrong")}</p>
+            <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-800 dark:text-neutral-200">{t("site.home.introStrong")}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/find" className={`${ui.primary} !text-base`}>{t("site.home.doors.find")}</Link>
+              <Link to="/evaluations" className={`${ui.secondary} !text-base`}>{t("site.steps.helpTest")}</Link>
+              <a href="#support" className={`${link} inline-flex min-h-11 items-center px-1`}>{t("site.home.doors.support")}</a>
+            </div>
           </div>
-          {/* The BuddhistAI mark (a caliper measuring the wheel): decoration, only where there is room beside the words. */}
-          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo"
-            className="hidden size-56 shrink-0 object-contain lg:block dark:invert" />
-        </div>
-        <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Link to="/find" className={`${ui.primary} !text-base`}>{t("site.home.doors.find")}</Link>
-          <Link to="/evaluations" className={`${ui.secondary} !text-base`}>{t("site.steps.helpTest")}</Link>
-          <a href="#support" className={`${link} inline-flex min-h-11 items-center px-1`}>{t("site.home.doors.support")}</a>
+          <ResultOfTheDay kinds={kinds} fallback={logo} />
         </div>
       </div>
+      <NowCards tests={tests} complete={list.isSuccess && list.data.total <= tests.length} />
       <ThreeSteps />
       <WorkCards />
       <SupportSection />

@@ -95,13 +95,13 @@ test("on the smallest phone a test opened from a link shows at once in Tibetan",
 });
 
 test("every main ranking has upright bars, best first, on a phone and a computer", async ({ page }) => {
-  for (const address of ["/find", "/find?task=translation"]) {
+  for (const [address, name] of [["/find", "Buddhist Translation"], ["/find?task=translation", evaluationFixture.name]]) {
     await page.goto(address);
-    const bars = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem");
+    const bars = page.getByRole("list", { name: `Ranking: ${name}` }).getByRole("listitem");
     await expect(bars).toHaveCount(3);
     for (const [width, height] of [[360, 740], [1280, 900]]) {
       await page.setViewportSize({ width, height });
-      // A person sees the first bar without scrolling.
+      // A person sees the first bar without scrolling, also when another kind of work has no result.
       await expect(bars.nth(0).locator("[data-bar]")).toBeInViewport({ ratio: 0.5 });
       const boxes = await bars.locator("[data-bar]").evaluateAll((marks) =>
         marks.map((mark) => { const box = mark.getBoundingClientRect(); return { left: box.left, height: box.height, bottom: Math.round(box.bottom) }; }));
@@ -121,6 +121,42 @@ test("every main ranking has upright bars, best first, on a phone and a computer
   await page.getByRole("link", { name: "See the full results" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
   await expect(page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` }).getByRole("listitem")).toHaveCount(3);
+});
+
+test("Overview puts the kinds of work side by side on a computer, and under each other on a phone", async ({ page }) => {
+  await page.goto("/find");
+  const columns = page.getByRole("article");
+  await expect(columns).toHaveCount(4);
+  await expect(page.getByRole("list", { name: "Ranking: Buddhist Translation" }).getByRole("listitem")).toHaveCount(3);
+  const boxes = () => columns.evaluateAll((all) => all.map((column) => { const { left, top } = column.getBoundingClientRect(); return [Math.round(left), Math.round(top)]; }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(new Set((await boxes()).map(([, top]) => top)).size).toBe(1);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(new Set((await boxes()).map(([left]) => left)).size).toBe(1);
+  expect(await fitsTheScreen(page)).toBe(true);
+  // The full ranking opens at its start, also from far down the page.
+  await page.getByRole("link", { name: /^See the ranking of 3 AIs/ }).click();
+  await expect(page).toHaveURL(/task=translation/);
+  await expect(page.getByRole("article", { name: evaluationFixture.name }).getByRole("heading", { level: 3 })).toBeInViewport();
+});
+
+test("Home shows a result, a question, news and a gap, and another result on request", async ({ page }) => {
+  await page.route("**/platform/evaluations?*", (route) => route.fulfill({ json: { items: [evaluationFixture, { ...evaluationFixture, id: "knowledge", name: "Knowledge test", task: "question_answer" }], total: 2 } }));
+  await page.route("**/platform/evaluations/*/evidence?*", (route) => route.fulfill({ json: { case_count: 50, items: [{ id: "1", input: "What is emptiness?" }] } }));
+  await page.goto("/");
+  const result = page.getByRole("region", { name: "Result of the day" });
+  await expect(result.locator("[data-bar]")).toHaveCount(3);
+  const list = () => result.getByRole("list").getAttribute("aria-label");
+  const before = await list();
+  await result.getByRole("button", { name: "Show another result" }).click();
+  await expect.poll(list).not.toBe(before);
+  await expect(result.getByRole("button", { name: "Show another result" })).toBeFocused();
+  const now = page.getByRole("region", { name: "Now on BuddhistAI" });
+  await expect(now.getByText("What is emptiness?")).toBeVisible();
+  await expect(now.getByRole("heading", { level: 3 })).toHaveText(["Question of the day", "New", "Help needed"]);
+  expect(await fitsTheScreen(page)).toBe(true);
+  const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test("on a phone a ranking of many AIs moves sideways, by touch and by keyboard, and the page does not", async ({ page }) => {
@@ -416,7 +452,7 @@ test("completed public studies keep their real dates and appear above newer ongo
     return route.fallback();
   });
 
-  await page.goto("/find");
+  await page.goto("/find?task=question_answer");
   const cards = page.getByRole("article");
   await expect(cards.nth(0)).toHaveAccessibleName(referenceAiEvaluationFixture.name);
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toContainText(blindAiEvaluationFixture.name);
@@ -631,7 +667,7 @@ test("results show the logo of each model's maker, or the first letter of the na
   const loaded = () => logos.evaluateAll((images) => images.map((image) => [image.getAttribute("src"), (image as HTMLImageElement).naturalWidth > 0]));
   const both = [["/model-logos/google.svg", true], ["/model-logos/openai.svg", true]];
   // Once at the picks and once at the bars; then at the bars and in the table.
-  await page.goto("/find");
+  await page.goto("/find?task=translation");
   await expect.poll(loaded).toEqual([...both, ...both]);
   await page.goto(`/evaluations?evaluation=${evaluation.id}`);
   await expect.poll(loaded).toEqual([...both, ...both]);
