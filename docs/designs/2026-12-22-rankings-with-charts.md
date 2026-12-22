@@ -41,7 +41,7 @@ One wide white panel, in this order at every width:
 3. **The chart** over the full width: upright bars, best first, at most 15, with the number above each bar and the logo and name under it. Thin lines with numbers at the left show the scale.
 4. The button to the full results.
 
-On a phone *Best value* and *About this test* come after the chart, so that the bars are on the first screen or near it. The bars stand upright on phones too. When there are many, the row moves sideways; the best AIs are at the left, and a cut-off bar shows that the row goes on.
+On a phone *Best value* and *About this test* come after the chart, so that the bars are on the first screen or near it. The title of the page is smaller there, so that it stays on one line, also on phones without our font and in Tibetan. The bars stand upright on phones too. When there are many, the row moves sideways; the best AIs are at the left, and a cut-off bar shows that the row goes on.
 
 Colors: strong blue for the best AI, orange for the Best value, light blue for the others. They are the colors of the two picks above. The names and numbers are text, and the words "Best value" stand under its bar, so nothing depends on color.
 

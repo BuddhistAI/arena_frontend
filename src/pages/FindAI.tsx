@@ -386,7 +386,8 @@ export default function FindAI() {
       <StepLine current={3} className="mb-2 max-sm:hidden" />
       <header className="mb-1 pb-3">
         <StepCount current={3} />
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
+        {/* On a phone the title stays on one line, so that the bars are on the first screen. */}
+        <h1 className="font-display text-2xl/8 font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
         <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")}</p>
       </header>
 
