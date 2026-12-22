@@ -36,8 +36,8 @@
     "website": "Website",
     "logoAlt": "{{name}} logo",
     "examTitle": "Exam partners",
-    "examEmpty": "No exam partner is listed yet. We list an institution only after it agrees in writing. Conversations with examination offices and monastic colleges have started.",
-    "source": "This list comes from the BuddhistAI knowledge base, where anyone can see its history."
+    "examEmpty": "No exam partner is listed yet. We list an institution as a partner only after it agrees in writing. Conversations with examination offices and monastic colleges have started.",
+    "source": "Anyone can see this list and its history on"
   },
   "join": {
     "eyebrow": "Become a partner",

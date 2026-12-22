@@ -3,8 +3,8 @@ import { ui } from "../ui/styles";
 
 export const DISCUSSIONS_URL = "https://github.com/orgs/BuddhistAI/discussions";
 export const GITHUB_URL = "https://github.com/BuddhistAI";
-export const KNOWLEDGE_BASE_TEST_SETS_URL =
-  "https://github.com/BuddhistAI/knowledge-base/tree/main/test-sets";
+export const TEST_SETS_DATA_URL =
+  "https://github.com/BuddhistAI/arena_frontend/tree/main/src/data/testSets";
 
 export const card = `flex flex-col gap-2 p-5 ${ui.card}`;
 export const softCard =

@@ -1,6 +1,7 @@
-// The test sets catalog, exam papers and partners, copied from the BuddhistAI
-// knowledge base (test-sets/*.json). Do not edit the JSON files by hand:
-// change the knowledge base, then run `npm run sync:test-sets`.
+// The test sets catalog, exam papers and partners, kept here since
+// 2026-12-23 (before: a branch of the knowledge base). Correct the JSON files by
+// hand. In exam-papers.json, never add teachers, students, links to files or
+// questions; the institution comes from the header of the paper, else null.
 import testSetsFile from "./test-sets.json";
 import examPapersFile from "./exam-papers.json";
 import partnersFile from "./partners.json";

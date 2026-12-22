@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, Search } from "lucide-react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { SmartLink } from "../components/about/AboutUI";
-import { KNOWLEDGE_BASE_TEST_SETS_URL } from "../components/about/aboutStyles";
+import { TEST_SETS_DATA_URL } from "../components/about/aboutStyles";
 import { ExamPaperRow, KnownSetRow, Rows, SitePaperRow, useLabels } from "../components/papers/PaperRows";
 import { paperLanguages } from "../components/papers/kinds";
 import { NextStep, StepCount, StepLine } from "../components/Steps";
@@ -172,7 +172,7 @@ export default function TestSets() {
         <p className="flex flex-wrap items-center gap-x-5 text-sm">
           <SmartLink to="/partners#join" className={s.secondary}>{t("site.tests.sharePapers")}</SmartLink>
           <SmartLink to="/studio?action=contribute" className={s.quiet}>{t("studio.contribute.title")}</SmartLink>
-          <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={KNOWLEDGE_BASE_TEST_SETS_URL}>{t("testSets.sourceLink")}</SmartLink></span>
+          <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={TEST_SETS_DATA_URL}>{t("testSets.sourceLink")}</SmartLink></span>
         </p>
       </div>
       <NextStep current={1} title={t("site.steps.next", { number: 2, name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
