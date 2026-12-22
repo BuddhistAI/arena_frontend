@@ -458,6 +458,10 @@ export default function EvaluationSetupForm({
   const questionCount = paper?.question_count ?? inputs.preview?.count ?? 0;
   // How a program scores the answers of this paper, and why it cannot.
   const paperScoring = paper?.grading.gemba ? "gemba" : paper?.grading.program ? "program" : null;
+  const noScoring = !paper || !(paper.kind === "translations" || ["text_correction", "segmentation"].includes(paper.task))
+    ? t("studioSetup.taskGuide.unavailable.noScorer")
+    : !paper.can_manage ? t("papers.onlyMaker")
+    : paper.has_key ? t("studioSetup.taskGuide.unavailable.noScorer") : t("papers.start.keyHint");
   const review: { step: number; text: string; done: boolean }[] = [
     {
       step: 1,
@@ -829,7 +833,7 @@ export default function EvaluationSetupForm({
               </span>
               <span id={`method-${method.id}-why`} className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
                 {unavailable
-                  ? t(`studioSetup.taskGuide.unavailable.${method.id === "script" ? "noScorer" : "media"}`)
+                  ? method.id === "script" ? noScoring : t("studioSetup.taskGuide.unavailable.media")
                   : t(`studioSetup.setup.methods.${method.id}.description`)}
               </span>
             </label>
