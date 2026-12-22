@@ -286,6 +286,20 @@ describe("Test a skill", () => {
     expect(create.mock.calls[0][0]).toMatchObject({ paper_id: paper.id, methods: ["script"], scorer: { name: "gemba_da", params: { judge_model: "test/other-judge" } }, model_ids: [], prompt: null, rubric: null });
   });
 
+  it("lets the server choose the program for corrected texts", async () => {
+    const user = userEvent.setup();
+    const { grading } = paperFixture();
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ owned: true, kind: "other", task: "text_correction", has_key: true, grading: { ...grading, program: true } })]);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    await user.click(await screen.findByRole("radio", { name: /Rule-based grading/ }));
+    expect(screen.queryByText(/Each entry costs money/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Step \d of 2/ })).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ methods: ["script"], scorer: null });
+  });
+
   it("says why a paper that a program grades cannot be used", async () => {
     const { grading } = paperFixture();
     vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ grading: { ...grading, human: false, ai: false, program: true } })]);
