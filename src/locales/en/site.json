@@ -175,7 +175,6 @@
       "pair": "No results for translation from {{from}} into {{language}} yet."
     },
     "closest": "These are the closest results we have.",
-    "otherLanguages": "Results in other languages",
     "fullResults": "See the full results",
     "showMore_one": "Show {{count}} more test",
     "showMore_other": "Show {{count}} more tests",
@@ -188,7 +187,9 @@
       "lower": "Lower is better, so a shorter bar is better.",
       "higher": "Higher is better, so a longer bar is better.",
       "start": "The bars start at {{start}}, not at zero.",
-      "best": "The best {{shown}} of {{total}} AIs."
+      "best": "Best {{shown}} of {{total}} AIs",
+      "elo": "Elo rating",
+      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance."
     },
     "card": {
       "context": "Context",
@@ -204,19 +205,26 @@
       "cost": "{{cost}} for one answer",
       "alsoValue": "Also the Best value",
       "noValueCost": "Best value: costs not confirmed yet.",
-      "noValueScript": "Best value: no costs for this kind of test.",
-      "noValueRule": "Best value: not enough priced answers yet."
+      "noValueScript": "Best value: we have no cost data for this kind of test.",
+      "noValueRule": "Best value: not enough priced answers yet.",
+      "aiVotes_one": "{{count, number}} vote by AI",
+      "aiVotes_other": "{{count, number}} votes by AI"
     },
     "note": {
       "title": "How to read these results",
       "howToRead": "How to read a ranking",
-      "p1": "Each result comes from one test: one task, one language, one set of questions.",
+      "p1": "Each test has its own questions and its own scale. Do not compare numbers between tests.",
       "p2": "Top performance is the best AI in one test. It can still be wrong.",
       "p3": "Check who graded. Public votes show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
-      "p4": "Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
+      "p4": "Best value is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
-      "p6": "AI does not replace Buddhist teachers."
-    }
+      "p6": "AI does not replace Buddhist teachers.",
+      "p7": "An Elo rating comes from comparing answers two at a time. It is not a percentage. We do not know the margin of error, so a small difference can be chance.",
+      "p8": "\"Early result\" means few votes so far. The ranking may change."
+    },
+    "otherResults": "Other results",
+    "filteredNone": "No results in this language with these filters.",
+    "noResultsFor": "No results yet:"
   },
   "studio": {
     "subtitle": "Create and manage your tests."

@@ -36,6 +36,7 @@ import { EvaluationResultStatus } from "../components/platform/EvaluationResultS
 import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
+import { isGemba } from "../components/platform/rankings";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -282,7 +283,7 @@ function ResultsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{methodLabel(leaderboard.method)}
+            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method)}
           </p>
           <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
@@ -436,7 +437,7 @@ function ResultsTable({
                             ? t("platform.shared.skill")
                             : t("platform.shared.download")
                         }
-                        className="whitespace-nowrap !px-2.5 !py-1.5 !text-xs"
+                        className={`${row.skill_name || row.skill_download_available ? "max-sm:!hidden " : ""}whitespace-nowrap !px-2.5 !py-1.5 !text-xs`}
                       />
                       {row.submission_id && evaluation.benchmark_id && (
                         <Link
@@ -886,7 +887,8 @@ export default function PlatformLeaderboards() {
                 </div>
                 <ResultsTable
                   evaluation={
-                    runId
+                    // The picks belong to the run in the ranking, not to an older one.
+                    runId && runId !== selected.ranking_preview?.run_id
                       ? { ...selected, top_performing: null, best_value: null }
                       : selected
                   }

@@ -1,19 +1,8 @@
-import { caseCount } from "./platformUtils";
+import { caseCount, statusLabel } from "./platformUtils";
 import { CalendarDays, CheckCircle2, Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import type { EvaluationMethod, EvaluationResultSummary } from "../../types/platform";
-
-function statusLabel(summary: EvaluationResultSummary): string {
-  switch (summary.status) {
-    case "completed": return i18n.t("platform.status.completed");
-    case "in_progress": return i18n.t(summary.method === "human" ? "platform.status.votingOpen" : "platform.status.inProgress");
-    case "not_started": return i18n.t("platform.status.notStarted");
-    case "incomplete": return i18n.t(summary.method === "human" ? "platform.status.insufficientVotes" : "platform.status.partialResults");
-    case "failed": return i18n.t("platform.status.runFailed");
-    case "cancelled": return i18n.t("platform.status.cancelled");
-  }
-}
 
 /** A missing timestamp stays unknown; metadata edit dates never stand in for it. */
 function resultDate(value: string | null | undefined): Date | null {

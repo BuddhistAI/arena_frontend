@@ -23,11 +23,13 @@ export const sameAnswer = (a: Pick<Recommendation, "configuration_id" | "model_i
     ? a.configuration_id === b.configuration_id
     : a.model_id === b.model_id && (a.skill_name ?? null) === (b.skill_name ?? null);
 
+/** The GEMBA score comes from a program that asks an AI model for the grades. */
+export const isGemba = (metric: string | undefined) => /gemba/i.test(metric ?? "");
+
 /** Who judged a test's results, in one of four forms. */
 export function judgedBy(evaluation: Evaluation): string {
   const method = rankingMethod(evaluation);
-  // The GEMBA score is a program that asks an AI model for the grades.
-  if (method === "ai" || /gemba/i.test(evaluation.top_performing?.metric_label ?? "")) return "site.find.card.judgedAi";
+  if (method === "ai" || isGemba(evaluation.top_performing?.metric_label)) return "site.find.card.judgedAi";
   if (method === "script") return "site.find.card.judgedScript";
   return evaluation.participant_access === "team" ? "site.find.card.judgedInvited" : "site.find.card.judgedOpen";
 }
@@ -35,20 +37,20 @@ export function judgedBy(evaluation: Evaluation): string {
 // ---------------------------------------------------------------- languages
 
 /** A transcription is in the language of the pages or the recording. */
-const isTranscription = (task: string) => task === "ocr" || task === "transcription";
+export const isTranscription = (task: string) => task === "ocr" || task === "transcription";
 
 /** The language a test's results are in: of the AI's answer, or of the
  *  material for a transcription. "" when the test does not record it. */
 export function resultLanguage(evaluation: Pick<Evaluation, "task" | "input_language" | "output_language">): string {
-  const { input_language: input, output_language: output } = evaluation;
-  if (isTranscription(evaluation.task)) return input || (output === "same" ? "" : output);
-  return output && output !== "same" ? output : input;
+  const input = evaluation.input_language ?? "";
+  const output = evaluation.output_language === "same" ? "" : evaluation.output_language ?? "";
+  return isTranscription(evaluation.task) ? input || output : output || input;
 }
 
 /** The site's language as a test records it: both Chinese scripts are "zh". */
 export const siteLanguage = (locale: string): string => (/^zh/i.test(locale) ? "zh" : locale.split("-")[0]);
 
-const fold = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+const fold = (value: string | null) => (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 
 export interface LanguageChoice {
   /** The language of the results; "" is all languages. */
@@ -81,15 +83,17 @@ export function rememberedChoice(locale: string): LanguageChoice | null {
 }
 
 /** Splits the tests in two, and drops none: those in the chosen languages,
- *  then the others, the closest first. */
+ *  then the others, the closest first. ``closest`` are the others that share
+ *  the most with the choice: one of them may lead when nothing matches. */
 export function byLanguage(evaluations: Evaluation[], { language, from }: LanguageChoice) {
   const near = (evaluation: Evaluation) =>
     (!language || fold(resultLanguage(evaluation)) === fold(language) ? 2 : 0) +
     (!from || fold(evaluation.input_language) === fold(from) ? 1 : 0);
-  const others = evaluations.filter((evaluation) => near(evaluation) < 3);
+  const others = evaluations.filter((evaluation) => near(evaluation) < 3).sort((a, b) => near(b) - near(a));
   return {
     matching: evaluations.filter((evaluation) => near(evaluation) === 3),
-    others: others.sort((a, b) => near(b) - near(a)),
+    others,
+    closest: others.filter((evaluation) => near(evaluation) === near(others[0])),
   };
 }
 
@@ -129,9 +133,12 @@ export interface ChartScale {
   text: (score: number) => string;
   /** A bar's length in percent; null when no honest bar can be drawn. */
   length: (score: number) => number | null;
-  /** Whether the bars start at zero, so they need no note. */
-  fromZero: boolean;
 }
+
+const isElo = (metric: string) => /elo/i.test(metric);
+
+/** The name of what a test measures; an Elo rating in the site's language. */
+export const metricName = (metric: string) => (isElo(metric) ? i18n.t("site.find.chart.elo") : metric);
 
 /**
  * How to draw a ranking's scores. Bars start at zero. An Elo rating has no
@@ -143,17 +150,18 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
   const most = Math.max(...known);
   const least = Math.min(...known);
   const unit = higherIsBetter ? null : errorUnit(metric);
-  const elo = /elo/i.test(metric);
+  const elo = isElo(metric);
   const start = elo ? Math.floor((least - (most - least || 50) * 0.25) / 50) * 50 : 0;
   const drawable = known.length > 0 && least >= start && most > start;
   // One digit after the point for every bar, so close results stay apart.
   const number = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const direction = i18n.t(unit ? "site.find.chart.fewer" : higherIsBetter ? "site.find.chart.higher" : "site.find.chart.lower");
+  const eloHow = i18n.t("site.find.chart.eloHow");
   return {
-    metric: unit ? i18n.t(`site.find.chart.${unit}`) : metric,
-    note: elo && drawable ? `${direction}${sentenceGap(direction)}${i18n.t("site.find.chart.start", { start: formatScore(start, metric) })}` : direction,
+    metric: unit ? i18n.t(`site.find.chart.${unit}`) : metricName(metric),
+    note: !drawable ? i18n.t(higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")
+      : elo ? `${eloHow}${sentenceGap(eloHow)}${i18n.t("site.find.chart.start", { start: formatScore(start, metric) })}`
+        : i18n.t(unit ? "site.find.chart.fewer" : higherIsBetter ? "site.find.chart.higher" : "site.find.chart.lower"),
     text: (score) => (unit && Number.isFinite(score) ? number.format(score * 100) : formatScore(score, metric)),
-    fromZero: start === 0,
     length: (score) => (drawable && Number.isFinite(score) ? ((score - start) / (most - start)) * 100 : null),
   };
 }

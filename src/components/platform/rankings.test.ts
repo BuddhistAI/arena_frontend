@@ -18,6 +18,10 @@ describe("the language of a test's results", () => {
     expect(resultLanguage(test("a", { task: "question_answer", input_language: "bo", output_language: "" }))).toBe("bo");
     expect(resultLanguage(test("a", { task: "ocr", input_language: "bo", output_language: "en" }))).toBe("bo");
     expect(resultLanguage(test("a", { task: "ocr", input_language: "", output_language: "" }))).toBe("");
+    // The server may send null for an old test.
+    const unknown = test("a", { input_language: null, output_language: null } as unknown as Partial<Evaluation>);
+    expect(resultLanguage(unknown)).toBe("");
+    expect(ids(byLanguage([unknown], { language: "en", from: "bo" }).others)).toEqual(["a"]);
   });
 
   it("starts at the language of the site, with one code for Chinese", () => {
@@ -35,6 +39,8 @@ describe("the language of a test's results", () => {
     const { matching, others } = byLanguage(items, { language: "en", from: "bo" });
     expect(ids(matching)).toEqual(["both"]);
     expect(ids(others)).toEqual(["into", "from", "none", "other"]);
+    // Only the closest may lead when nothing matches.
+    expect(ids(byLanguage(items, { language: "en", from: "bo" }).closest)).toEqual(["into"]);
     expect(ids(byLanguage(items, { language: "", from: "" }).matching)).toEqual(ids(items));
   });
 });
@@ -78,21 +84,22 @@ describe("the bars of a ranking", () => {
     expect(scale.text(0.1295)).toBe("13.0");
     expect(scale.length(0.1295)).toBeCloseTo(50);
     expect(scale.length(0.259)).toBe(100);
-    expect(scale.fromZero).toBe(true);
   });
 
   it("starts an Elo rating at a round number under the lowest, and says so", () => {
     const scale = chartScale([1120, 1000], "Elo rating", true);
-    expect(scale.note).toBe("Higher is better, so a longer bar is better. The bars start at 950, not at zero.");
+    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance. The bars start at 950, not at zero.");
     expect(scale.length(1120)).toBe(100);
-    expect(scale.fromZero).toBe(false);
     expect(scale.length(1000)).toBeGreaterThan(20);
     // One AI, or equal ones, still get a bar.
     expect(chartScale([1000], "Elo rating", true).length(1000)).toBe(100);
   });
 
   it("draws no bar where it would mislead", () => {
-    expect(chartScale([-2, 5], "Score", true).length(5)).toBeNull();
+    const negative = chartScale([-2, 5], "Score", true);
+    expect(negative.length(5)).toBeNull();
+    // Without bars, the note speaks of the numbers only.
+    expect(negative.note).toBe("Higher is better");
     expect(chartScale([], "Score", true).length(5)).toBeNull();
     expect(chartScale([0, 0], "Word Error Rate", false).length(0)).toBeNull();
     expect(chartScale([4, Number.NaN], "Score", true).length(Number.NaN)).toBeNull();

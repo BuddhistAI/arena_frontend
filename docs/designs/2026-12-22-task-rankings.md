@@ -30,12 +30,12 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
 
 ### 2. The language starts at the language of the site
 
-- One field, **Language**, in every tab but Translation. For transcription it is the language of the pages or recordings; for every other task it is the language of the AI's answer. Translation has two: **From** and **Into**. "Into" starts at the language of the site. "From" starts at all languages.
+- One field, **Language**, in every tab but Translation: the language of the AI's answer. For transcription it is **Language of the material**, the pages or recordings. Translation has two: **From** and **Into**. "Into" starts at the language of the site. "From" starts at all languages.
 - English → English, བོད་ཡིག → Tibetan, 简体中文 and 繁體中文 → Chinese (tests have one code for Chinese today).
 - What the person chooses wins over the start value and is remembered on this page. "All languages" is a choice too. A link with a language in its address wins over both. When the person changes the language of the site, the page starts at the new language again.
-- **Nothing is hidden by the start value.** Results in the language come first. Under them, "Results in other languages" shows the rest, each with its language.
-- When there is no result in the language, one line says so: "No results into Chinese yet. These are the closest results we have." Then come the results in other languages. The line has a link to create a test for that language.
-- Two old tests have no language recorded. They stand under the other languages with "Language not recorded". The owner can add the language in Studio.
+- **Nothing is hidden by the start value.** Results in the language come first. Under them, "Other results" shows the rest, each with its language.
+- When there is no result in the language, one line says so: "No results into Chinese yet. These are the closest results we have." Then come the other results; the one in the large panel is among those that share the most with the choice. The line links to help and to creating a test. When a filter is on, it speaks of the filters and offers to clear them, because there may be results without them.
+- Two old tests have no language recorded. They stand under "Other results" with "Language not recorded". The owner can add the language in Studio.
 - The two languages chosen for a translation still go along to the filters of Test AIs, as today. A language chosen in the other tabs does not, because there it would hide tests.
 - Transcription keeps the choice between both kinds, scanned pages and recordings, with shorter names so the row fits a phone.
 
@@ -46,17 +46,19 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
 - **Bar chart** of all AIs in that test, best first, at most 10, with logo, name and number.
   - Computer: upright bars with the logo and name under each. A chart of five AIs or fewer stands beside the picks. Phone and tablet: lying bars, one line each, so long names stay readable.
   - Error rates are shown as mistakes in 100 characters, as the cards say today, from zero, with "Fewer is better, so a shorter bar is better."
-  - Elo ratings have no natural zero. The chart then starts at a round number under the lowest rating, and says so.
+  - Elo ratings have no natural zero. The chart then starts at a round number under the lowest rating, and says so. It also says what the number means, and that a small difference can be chance.
+  - The skill an AI worked with stands under its name: one model can be in a ranking with and without a skill.
   - The best AI has the strong blue, the others a lighter blue. So the best one stands out where a shorter bar is better. The names and numbers are text, so nothing depends on color.
-  - Pointing at a bar shows votes, cost and skill. The full table has the same numbers.
-- A button **See the full results** opens the page of the test.
+  - Pointing at a bar shows votes and cost. The full table has the same numbers.
+- A button **See the full results** opens the page of the test. A link beside it goes to what works for other people in this task.
+- A ranking that can still change says so: "Voting open", "Partial results" or "Early result".
 - Other tests of the task follow as small rankings (section 4).
 
 ### 4. Overview, and small rankings
 
-Overview shows small rankings side by side, one for each test, in the order Knowledge, Translation, Transcription, other tasks. Each card has the task and language, the name of the test, the best three AIs with logo and number, the Best value where there is one, and who graded. A thin bar stands under each name where bars start at zero (error rates). A small card has no room to say where Elo bars start, so there the numbers stand alone. The whole card opens the full results.
+Overview shows small rankings side by side, one for each test, in the order Knowledge, Translation, Transcription, other tasks. Each card has the task and language, the name of the test, the best three AIs with logo and number, the Best value where there is one, and who graded. The numbers stand without bars: bars of two tests side by side would look like one scale. The whole card opens the full results. One line under the cards names the main tasks that have no results yet, each with a link to its tab.
 
-There is **no overall ranking of all tasks**, unlike arena.ai: each test has its own questions and its own scale, so one number for all would be invented. The line under the results says that Top performance is the best AI in one test.
+There is **no overall ranking of all tasks**, unlike arena.ai: each test has its own questions and its own scale, so one number for all would be invented. The line under the results says so: "Do not compare numbers between tests."
 
 ### 5. What moves
 
@@ -71,7 +73,7 @@ There is **no overall ranking of all tasks**, unlike arena.ai: each test has its
 - With one test open, the filter row for the list is hidden on computers too. The ranking moves up. The filters come back when they are the reason why a linked test does not show.
 - On phones, votes and cost stand under the name of each AI, and the link to get a skill too. Today they are off the screen.
 - "Top performing" becomes "Top performance", the word used everywhere else.
-- A rule-based test that is scored with an AI model (GEMBA) says "Graded by an AI judge", not "by a computer program".
+- A rule-based test that is scored with an AI model (GEMBA) says "Graded by an AI", not "Rule-based grading".
 
 ## What does not change
 
@@ -95,4 +97,18 @@ Scores, ranks, who may see what, the server. No number is made up: the page show
 
 ## Reviews
 
-Goldfish rounds and what they changed are listed here.
+Goldfish rounds with fresh reviewers: the personas translator, project lead, funder and skill builder with pictures of the built page (4 tabs, 3 languages, phone and computer), and one reviewer for the code against this design.
+
+**Round 1: 0 Blocker, 15 Major, 21 Minor.** Changed:
+
+- Elo ratings are explained, and say that a small difference can be chance.
+- Small cards show numbers without bars. They say "Best 3 of 5 AIs".
+- Rankings that can still change say so. The skill stands under the name of the AI.
+- Overview names the tasks without results. AI builders have a link to submit answers.
+- "We have no cost data for this kind of test" in place of "no costs", which reads as free.
+- The large panel takes its test from the closest results only. Transcription uses the words of its buttons, Scanned pages and Recordings.
+- No Best value and no cost when the full ranking says that the costs are not complete.
+- Back leaves "My task is not here". A change of the site's language on the open page starts at the new language. Old links keep both languages. Tests without a language cannot break the page. Failed requests say so.
+- Tibetan: "source text" and "translation" for the two languages, one kind of digit, dates in numbers. All of it still needs a native reader.
+
+Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. A card does not say that the number of items is missing: the page of the test does.
