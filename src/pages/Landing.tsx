@@ -77,7 +77,7 @@ function LinkTile({ to, icon, title, tone }: { to: string; icon: LucideIcon; tit
   /** The whole site in three steps, each with its page. */
   function ThreeSteps() {
     const { t } = useTranslation();
-      return (
+    return (
       <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-6 grid items-center gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
         {/* The whole logo, big: a caliper measures the wheel of the Dharma, with AI at its center. */}
         <img src="/logo-large.svg" alt="BuddhistAI" width="1008" height="862" loading="lazy" className="mx-auto h-auto w-full max-w-72 sm:max-w-96 lg:max-w-none dark:invert" />

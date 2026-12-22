@@ -669,7 +669,6 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
     <PlatformPage>
       <PageHeading
         title={whatWorks ? t("site.whatWorks.title") : t("resources.title")}
-        
         action={
           <div className="flex flex-wrap gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_svg]:hidden">
             {isAdmin ? (
