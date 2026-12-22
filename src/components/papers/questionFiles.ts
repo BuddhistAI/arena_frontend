@@ -1,6 +1,7 @@
 // The questions of a new paper, read in the browser so a person sees them
 // before saving. The server reads the same file again and has the last word
 // (arena_backend service/papers.py uses the same column names).
+import { splitPassages } from "../studio/passages";
 import { splitDelimited } from "../studio/questionRows";
 import { hasMedia, isProgramOnly } from "./kinds";
 import type { PaperKind } from "../../types/papers";
@@ -68,6 +69,20 @@ export function readQuestionFile(text: string, filename: string, kind: PaperKind
     const lines = body.split(/\r?\n/).filter((line) => line.trim());
     if (suffix === ".jsonl") return lines.map((line) => toRow(JSON.parse(line), kind));
     return suffix === ".txt" ? lines.map((line) => ({ question: line.trim() })) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The passages of text files, for cutting a text into parts: one file is one
+ * passage, and a line of --- starts the next. Line breaks stay. Null when a
+ * file is not UTF-8 text. */
+export async function passagesFile(files: File[]): Promise<File | null> {
+  try {
+    const texts = await Promise.all(files.map(async (file) => new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer())));
+    const rows = texts.flatMap(splitPassages).map((question) => ({ question }));
+    const name = files.length === 1 ? files[0].name.replace(/\.[^.]*$/, "") : "passages";
+    return new File([rows.map((row) => `${JSON.stringify(row)}\n`).join("")], `${name}.jsonl`, { type: "application/jsonl" });
   } catch {
     return null;
   }
