@@ -48,9 +48,9 @@ const CONTRIBUTORS = [
   "drupchen",
 ];
 const SUPPORTERS = [
-  "Khyentse Foundation",
   "Italian Buddhist Union",
   "Buddha Educational Foundation",
+  "Khyentse Foundation",
 ];
 
 function Bullets({ items }: { items: string[] }) {
