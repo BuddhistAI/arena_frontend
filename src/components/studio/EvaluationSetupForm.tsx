@@ -787,7 +787,7 @@ export default function EvaluationSetupForm({
           role={methodsLocked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
-          {METHODS.filter(({ id }) => !paper || (id !== "script" && paper.grading[id])).map((method) => {
+          {METHODS.filter(({ id }) => !paper || id === "script" || paper.grading[id]).map((method) => {
             // In the steps, a method this task cannot use yet stays in view, greyed, with the reason.
             const unavailable = guided && (paper && method.id === "script" ? !paperScoring : guide.unavailable.includes(method.id));
             return (
