@@ -138,7 +138,8 @@
     "takePart": "Take part"
   },
   "find": {
-    "title": "Best AI for your work",
+    "title": "Best AI for your Buddhist work",
+    "howWeTest": "How we test",
     "subtitle": "See which AI did best in tests of your task and language.",
     "need": "What do you need AI to do?",
     "moreTasks": "More tasks",
@@ -696,8 +697,7 @@
     "tests": "Exam papers, with or without an answer key."
   },
   "steps": {
-    "label": "The three steps",
-    "next": "Next: step {{number}}, {{name}}",
+    "next": "Next: {{name}}",
     "toTest": "Test AIs with an exam paper.",
     "toResults": "When a public test has enough grades, its results appear in Best AI for your work.",
     "seeResults": "See the results",
