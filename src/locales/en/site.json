@@ -73,10 +73,10 @@
       "title": "How it works: three steps",
       "count_one": "{{count}} test has results so far.",
       "count_other": "{{count}} tests have results so far.",
-      "paper": "Someone shares an exam paper from real Buddhist work: only the questions, or questions with an answer key (a benchmark).",
+      "paper": "Questions from real Buddhist work, with or without the correct answers.",
       "paperLink": "Choose or create an exam paper",
-      "test": "AIs answer the exam paper. Then people, an AI judge or a computer program grade the answers. You can help grade.",
-      "result": "The results show which AI did best in each test, and who graded it. Many kinds of work and languages have no test yet."
+      "test": "AIs answer the paper. People, an AI judge or a program grade the answers.",
+      "result": "See which AI did best in each test, and who graded it."
     },
     "work": {
       "title": "Find AI for your Buddhist work",
@@ -87,7 +87,6 @@
     "support": {
       "title": "Help make authentic Dharma available to everyone who uses AI",
       "text": "Running AI models and paying qualified graders costs money. Your support pays for both. The results of public tests are free for everyone.",
-      "named": "You can be named as a supporter, or give without your name.",
       "button": "Support the project",
       "testing": "Fund AI testing",
       "testingText": "Running AI models on real Buddhist questions and texts.",
@@ -104,14 +103,10 @@
       "donors": "Donors"
     },
     "learn": {
-      "title": "Learn from the community",
       "whatWorks": "Methods that people share for Buddhist work with AI.",
-      "share": "Write a post about your own method.",
-      "tests": "Questions and texts that can be used again."
+      "share": "Write a post about your own method."
     },
     "contribute": {
-      "title": "Contribute to better AI",
-      "browse": "See every test and its results.",
       "grade": "Grade AI answers in your language and tradition.",
       "create": "Test AI tools on your own material.",
       "help": "Describe your goal and get a proposed plan.",
@@ -142,7 +137,8 @@
       "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them.",
       "noResultTest": "There is a test for it, without results yet: {{name}}",
       "noResultTeam": "A team has a test for it, without results yet: {{name}}. You can share another exam paper."
-    }
+    },
+    "takePart": "Take part"
   },
   "find": {
     "title": "Best AI for your work",

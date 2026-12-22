@@ -102,11 +102,12 @@ describe("Home", () => {
     expect(result.queryByRole("button", { name: "Show another result" })).not.toBeInTheDocument();
   });
 
-  it("shows the logo, and no empty cards, when there is no result or no answer", async () => {
+  it("shows only the logo, and no empty cards, when there is no result or no answer", async () => {
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [], total: 0 });
     const { unmount } = page(<Landing />);
     // The logo is decoration: screen readers skip it.
     expect(await screen.findByTestId("home-logo")).toHaveAttribute("alt", "");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Result of the day" })).not.toBeInTheDocument());
     expect(screen.queryByRole("region", { name: "Now on BuddhistAI" })).not.toBeInTheDocument();
     unmount();
     vi.mocked(platformApi.evaluations).mockRejectedValue(new Error("down"));
@@ -129,11 +130,19 @@ describe("Home", () => {
     expect(now.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
   });
 
+  it("has one tile for each way to take part", () => {
+    page(<Landing />);
+    const part = within(screen.getByRole("region", { name: "Take part" }));
+    expect(part.getAllByRole("link").map((tile) => tile.getAttribute("href"))).toEqual([
+      "/evaluate", "/evaluations/new", "/evaluations/help", "/what-works", "/what-works?suggest=1&kind=workflow", "/about#examiners",
+    ]);
+  });
+
   it("shows the three steps in order, each with its page, and how many tests have results", async () => {
     page(<Landing />);
     const how = within(screen.getByRole("region", { name: "How it works: three steps" }));
     expect(how.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
-      .toEqual(["1Exam papers for AI", "2Test AIs", "3Best AI for your work"]);
+      .toEqual(["Exam papers for AI", "Test AIs", "Best AI for your work"]);
     expect(how.getAllByRole("link").map((step) => step.getAttribute("href"))).toEqual(["/tests", "/evaluations", "/find"]);
     expect(await how.findByText("1 test has results so far.")).toBeInTheDocument();
   });

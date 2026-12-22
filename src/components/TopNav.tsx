@@ -228,12 +228,15 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
         {isAuthenticated && <AccountHeader />}
         <nav aria-label={t("site.header.mainMenu")}>
           <ul className="space-y-0.5">
-            {MENU.map((item) => (
+            {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} onClick={onClose} aria-current={active === item.id ? "page" : undefined}
-                  className={`${MENU_ITEM} !block text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
-                  <span className="block font-semibold">{t(item.label)}</span>
-                  <span className="block text-sm font-normal text-neutral-600 dark:text-neutral-400">{t(item.hint)}</span>
+                  className={`${MENU_ITEM} !items-start !gap-3 text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
+                  <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary-700 dark:text-primary-300" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{t(item.label)}</span>
+                    <span className="block text-sm font-normal text-neutral-600 dark:text-neutral-400">{t(item.hint)}</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -285,10 +288,11 @@ export default function TopNav() {
         </Link>
         <nav aria-label={t("site.header.mainMenu")} className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
-            {MENU.map((item) => (
+            {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} aria-current={active === item.id ? "page" : undefined}
-                  className="flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200">
+                  className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200">
+                  <Icon size={17} aria-hidden="true" className="shrink-0" />
                   {t(item.label)}
                 </Link>
               </li>

@@ -23,11 +23,9 @@ const keyOf = ({ id, work }: Fact) => `${id} ${work}`;
  * of work, or a known assistant beside the best other AI. It never changes by
  * itself while a person reads.
  */
-export function ResultOfTheDay({ kinds, fallback }: {
+export function ResultOfTheDay({ kinds }: {
   /** Null while the list of tests loads. */
   kinds: ReturnType<typeof kindsWithResults> | null;
-  /** Without any result, or when the server does not answer. */
-  fallback: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const [day] = useState(() => dayNumber());
@@ -45,7 +43,8 @@ export function ResultOfTheDay({ kinds, fallback }: {
   const again = loading || kinds.some(({ kind }, index) => chosen.endsWith(` ${kind.id}`) && waits(index));
   const fact = again ? undefined : facts.find((one) => keyOf(one) === chosen) ?? turn(facts, day);
   if (fact && keyOf(fact) !== chosen) setChosen(keyOf(fact));
-  if (!again && !fact) return fallback;
+  // Without any result, or when the server does not answer.
+  if (!again && !fact) return null;
 
   const shown = loaded.find(({ work }) => work === fact?.work);
   const main = shown?.tests[0];
