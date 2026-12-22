@@ -171,6 +171,7 @@
     "suggestFailed": "请添加两个或更多 AI。",
     "add": "添加 AI",
     "skill": "测试一项技能",
+    "notForSkills": "这份试卷由程序评分，不能用来测试技能。请选择可以由人评分的试卷。",
     "who": "由谁评分？",
     "people": "人",
     "peopleText": "他们选出更好的回答",

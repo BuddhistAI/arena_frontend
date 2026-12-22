@@ -4,22 +4,21 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Bot, ChevronDown, FileText, Globe2, KeyRound, LockKeyhole, Plus, Users, X } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Bot, ChevronDown, Globe2, KeyRound, LockKeyhole, Plus, Users, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { contributionsApi } from "../api/contributions";
 import { useAuth } from "../auth/use-auth-hook";
 import ModelCombobox from "../components/ModelCombobox";
 import { CheckCard, ChoiceCards, type Choice } from "../components/papers/ChoiceCards";
-import { canTest, kindIcon, paperLanguages } from "../components/papers/kinds";
+import ChoosePaper from "../components/papers/ChoosePaper";
 import {
   FIRST_AIS, MAX_ANSWERS, OWN_LIMIT_USD, SITE_LIMIT_USD, defaultCriteria, defaultPrompt, testCost,
 } from "../components/papers/testDefaults";
 import { WithModelLogo } from "../components/platform/ModelName";
-import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
+import { PageHeading, PlatformPage } from "../components/platform/PlatformUI";
 import { FormFeedback, SignInNotice, SubmitButton } from "../components/studio/FormUI";
 import { formStyles as s, money } from "../components/studio/formUtils";
 import { InfoTip } from "../components/ui/InfoTip";
-import { usePaper, usePapers } from "../hooks/usePapers";
 import type { EvaluationDraft, EvaluationMethod, ParticipantAccess } from "../types/contributions";
 import type { Paper } from "../types/papers";
 import { supportsAiVoting } from "../utils/openRouterModels";
@@ -260,68 +259,13 @@ function TestForm({ paper }: { paper: Paper }) {
   );
 }
 
-function ChoosePaper() {
-  const { t } = useTranslation();
-  const id = useId();
-  const [params, setParams] = useSearchParams();
-  const requested = params.get("paper");
-  const papers = usePapers();
-  const listed = papers.data?.find((paper) => paper.id === requested);
-  // A paper someone sent a link to need not be in this person's list.
-  const linked = usePaper(requested && papers.isSuccess && !listed ? requested : null);
-  const paper: Paper | undefined = listed ?? linked.data;
-  const usable = (papers.data ?? []).filter(canTest);
-  const groups = [
-    { label: t("papers.start.yours"), items: usable.filter((item) => item.owned) },
-    { label: t("papers.start.ready"), items: usable.filter((item) => !item.owned) },
-  ].filter((group) => group.items.length);
-  const Icon = paper ? kindIcon(paper.kind) : FileText;
-  const refused = paper && !canTest(paper);
-
-  return (
-    <QueryState loading={papers.isPending || (Boolean(requested) && linked.isLoading)} error={papers.error} onRetry={() => void papers.refetch()}>
-      <div className="max-w-3xl space-y-8">
-        {!usable.length && !paper ? (
-          <EmptyState icon={<FileText size={23} aria-hidden="true" />} title={t("papers.start.none")}
-            action={<Link to="/tests/new" className={s.primary}><Plus size={17} aria-hidden="true" />{t("papers.start.create")}</Link>} />
-        ) : (
-          <section>
-            <label htmlFor={`${id}-paper`} className="mb-2 block text-lg font-semibold">{t("papers.start.paper")}</label>
-            <select id={`${id}-paper`} className={s.input} value={paper?.id ?? ""}
-              onChange={(event) => setParams(event.target.value ? { paper: event.target.value } : {}, { replace: true })}>
-              <option value="">{t("papers.start.choose")}</option>
-              {paper && !usable.includes(paper) && <option value={paper.id}>{paper.name}</option>}
-              {groups.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-            {paper && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-                <span className="inline-flex items-center gap-1.5"><Icon size={16} aria-hidden="true" />{t(`papers.short.${paper.kind}`)}</span>
-                <span>{paperLanguages(paper)}</span>
-                <span>{t("papers.questions", { count: paper.question_count })}</span>
-              </p>
-            )}
-            {requested && linked.isError && <p role="alert" className="mt-2 text-sm font-medium">{t("papers.start.unavailable")}</p>}
-            {refused && <p role="alert" className="mt-2 text-sm font-medium">{t("papers.onlyMaker")}</p>}
-            <Link to="/tests/new" className={`${s.quiet} -ml-3 mt-1`}><Plus size={17} aria-hidden="true" />{t("papers.start.create")}</Link>
-          </section>
-        )}
-        {paper && !refused && <TestForm key={paper.id} paper={paper} />}
-      </div>
-    </QueryState>
-  );
-}
-
 export default function StartTest() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
   return (
     <PlatformPage>
       <PageHeading title={t("papers.start.title")} description={isAuthenticated ? undefined : t("papers.start.signedOut")} />
-      {isAuthenticated ? <ChoosePaper /> : <SignInNotice title={t("papers.start.signIn")} />}
+      {isAuthenticated ? <ChoosePaper>{(paper) => <div className="max-w-3xl"><TestForm key={paper.id} paper={paper} /></div>}</ChoosePaper> : <SignInNotice title={t("papers.start.signIn")} />}
     </PlatformPage>
   );
 }

@@ -171,6 +171,7 @@
     "suggestFailed": "Add two or more AIs.",
     "add": "Add an AI",
     "skill": "Test a skill",
+    "notForSkills": "A program grades this paper, so it cannot test a skill. Choose a paper that people can grade.",
     "who": "Who grades?",
     "people": "People",
     "peopleText": "They choose the better answer",
