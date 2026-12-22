@@ -1,6 +1,6 @@
 // Tests (once called Benchmarks): exam papers and test sets as cards of one
 // size, in sections by task (design: docs/designs/2026-12-21-tests-page.md).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -267,33 +267,32 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
   // A search looks in every lineage.
   const inLineage = papers.filter((paper) => searching || lineage === "all" || paper.lineage === lineage);
   const shown = searching ? inLineage : inLineage.slice(0, limit);
-  // The page scrolls after the new list is drawn, which can be shorter.
-  const move = useRef(false);
+  // "Show papers" scrolls once the address has the new choice and its list is
+  // drawn: that list can be shorter.
+  const [moveTo, setMoveTo] = useState<string | null>(null);
   useEffect(() => {
-    if (!move.current) return;
-    move.current = false;
+    if (moveTo === null || params.toString() !== moveTo) return;
+    setMoveTo(null);
     document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [params]);
+  }, [moveTo, params]);
   const select = (value: string, collection = false) => {
     setLimit(PAPER_STEP);
-    move.current = collection;
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      if (value === "all") next.delete("lineage");
-      else next.set("lineage", value);
-      // A collection's papers are all its papers, so the search ends.
-      if (collection) next.delete("q");
-      return next;
-    }, { replace: true });
+    const next = new URLSearchParams(params);
+    if (value === "all") next.delete("lineage");
+    else next.set("lineage", value);
+    // A collection's papers are all its papers, so the search ends.
+    if (collection) {
+      next.delete("q");
+      setMoveTo(next.toString());
+    }
+    setParams(next, { replace: true });
   };
   const showCollection = (institution: string) => {
-    move.current = true;
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete("lineage");
-      next.set("q", institution);
-      return next;
-    }, { replace: true });
+    const next = new URLSearchParams(params);
+    next.delete("lineage");
+    next.set("q", institution);
+    setMoveTo(next.toString());
+    setParams(next, { replace: true });
   };
   return (
     <Section id={SECTION_ANCHOR.exam} title={t("testSets.sections.exam")}>

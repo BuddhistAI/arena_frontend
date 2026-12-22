@@ -245,20 +245,27 @@ export default function EvaluationSetupForm({
       setSourceDetails((details) => ({ ...shared, ...(compactSourceDetails(details) ?? {}) }));
     } catch (error) {
       if (current !== papersRequest.current) return;
-      papersLoading.current = false;
+      forgetPapers();
       setInputs({ error: errorText(error) });
     }
   };
   const changeInputs = (value: InitialInputs) => {
-    if (inputs.papers && !value.papers) forgetPapers();
+    if (papersLoading.current) forgetPapers();
     setLocalError(null);
     setInputs(value);
   };
+  // However the papers go (Clear, another task or method), so does what they
+  // filled in.
+  const hadPapers = useRef(false);
+  useEffect(() => {
+    if (hadPapers.current && !inputs.papers && !papersLoading.current) forgetPapers();
+    hadPapers.current = Boolean(inputs.papers);
+  }, [inputs.papers]);
   // The papers have no correct answers yet, so another task, a scorer or
   // reference answers cannot use them, however the person got there.
   useEffect(() => {
     if (papersFit || !(inputs.papers || papersLoading.current)) return;
-    forgetPapers();
+    if (papersLoading.current) forgetPapers();
     setInputs({});
     setLocalError(t("studioSetup.papers.noAnswers"));
   }, [papersFit, inputs.papers, t]);

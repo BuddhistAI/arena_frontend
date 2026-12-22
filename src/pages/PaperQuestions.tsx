@@ -114,13 +114,15 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
     unsavedNow.current = unsaved;
     if (!unsaved || guarded.current) return;
     guarded.current = true;
-    window.history.pushState(window.history.state, "");
+    window.history.pushState({ ...window.history.state, unsaved: true }, "");
   }, [unsaved]);
   useEffect(() => {
     const back = () => {
-      if (!guarded.current) return;
+      // Still in the page: a link to a part of it, such as "Skip to content",
+      // or the way back from there.
+      if (!guarded.current || window.location.hash || window.history.state?.unsaved) return;
       if (unsavedNow.current && !window.confirm(t("testSets.questions.leave"))) {
-        window.history.pushState(window.history.state, "");
+        window.history.pushState({ ...window.history.state, unsaved: true }, "");
         return;
       }
       guarded.current = false;

@@ -110,7 +110,8 @@ describe("the questions of one exam paper", () => {
     const user = userEvent.setup();
     open();
     await paste(user, "1) one");
-    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.history.back();
+    await waitFor(() => expect(confirm).toHaveBeenCalledOnce());
     expect(confirm).toHaveBeenCalledWith("You have changes that are not saved. Leave this page?");
     expect(question(1)).toHaveValue("one");
   });

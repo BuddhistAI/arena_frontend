@@ -242,4 +242,34 @@ describe("the questions of exam papers", () => {
     await user.click(screen.getByRole("button", { name: /With reference answers/ }));
     expect(await screen.findByText(/^The exam papers were removed/)).toBeVisible();
   });
+
+  it("leave no name or source behind when the method changes to a scorer", async () => {
+    role.value = "admin";
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.spyOn(examPapersApi, "combined").mockResolvedValue(combined);
+    const user = userEvent.setup();
+    page(paperStudioLink("human", "Dzongsar: 2 exam papers", ["BB-089", "BB-090"]).split("?")[1]);
+    await goToStep(user, 4);
+    await screen.findByText("2 questions · 2 papers");
+    await goToStep(user, 2);
+    await user.click(document.querySelector<HTMLInputElement>("input[type=radio][value=script]") ?? screen.getByText("Rule-based grading"));
+    await goToStep(user, 4);
+    expect(screen.queryByDisplayValue("Dzongsar Shedra Chökyi Lodrö")).not.toBeInTheDocument();
+    await goToStep(user, 1);
+    expect(screen.getByLabelText("Evaluation name")).toHaveValue("");
+  });
+
+  it("do not replace what the person pastes while they load", async () => {
+    role.value = "admin";
+    let answer: (value: typeof combined) => void = () => {};
+    vi.spyOn(examPapersApi, "combined").mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const user = userEvent.setup();
+    page(paperStudioLink("human", "Dzongsar: 2 exam papers", ["BB-089", "BB-090"]).split("?")[1]);
+    await goToStep(user, 4);
+    await user.click(screen.getByLabelText(/^Paste questions/));
+    await user.paste("My own question");
+    answer(combined);
+    await waitFor(() => expect(screen.getByLabelText(/^Paste questions/)).toHaveValue("My own question"));
+    expect(screen.queryByText("2 questions · 2 papers")).not.toBeInTheDocument();
+  });
 });
