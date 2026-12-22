@@ -44,7 +44,7 @@ Open the [Share your files](https://github.com/BuddhistAI/buddhist-prompts/issue
 
 ## 5. Have it measured
 
-If the task has a benchmark, a maintainer runs your skill on it with the standard models, or you submit a run yourself ([SUBMIT.md](https://github.com/BuddhistAI/buddhist-benchmarks/blob/main/SUBMIT.md)). The run gets a [provenance record](/docs?article=handbook%2Fprovenance.md#reference), so anyone can see exactly which version of your skill made the score. If your skill becomes the **Top performance** or **Best value** for its task, it is released in buddhist-skills and we announce it, crediting you.
+If the task has a benchmark, a maintainer runs your skill on it with the standard models, or you submit a run yourself ([SUBMIT.md](https://github.com/BuddhistAI/buddhist-benchmarks/blob/main/SUBMIT.md)). The run gets a [provenance record](/docs?article=handbook%2Fprovenance.md#reference), so anyone can see exactly which version of your skill made the score. If your skill becomes the **Best performance** or **Most efficient** for its task, it is released in buddhist-skills and we announce it, crediting you.
 
 If the task has a benchmark, a maintainer also adds your skill as a variant in the task's workshop repo. If the task has no benchmark yet, your skill stays in the prompt library until there is one. You can help build it: [Tutorial 4](/docs?article=learn%2Fadd-a-benchmark.md#reference).
 
