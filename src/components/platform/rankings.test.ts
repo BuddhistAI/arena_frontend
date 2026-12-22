@@ -49,12 +49,16 @@ describe("a remembered language", () => {
   beforeEach(() => window.localStorage.clear());
 
   it("holds until the site's language changes, and may be all languages", () => {
-    expect(rememberedChoice("en")).toBeNull();
+    expect(rememberedChoice("en")).toEqual({});
     rememberChoice("en", { language: "", from: "bo" });
-    expect(rememberedChoice("en")).toEqual({ language: "", from: "bo" });
-    expect(rememberedChoice("zh-Hans")).toBeNull();
+    // Each language is kept apart: that of recordings changes no other.
+    rememberChoice("en", { material: "sa" });
+    expect(rememberedChoice("en")).toEqual({ language: "", from: "bo", material: "sa" });
+    expect(rememberedChoice("zh-Hans")).toEqual({});
+    rememberChoice("zh-Hans", { material: "bo" });
+    expect(rememberedChoice("zh-Hans")).toEqual({ material: "bo" });
     window.localStorage.setItem("buddhistai.best-ai-language.v1", "not json");
-    expect(rememberedChoice("en")).toBeNull();
+    expect(rememberedChoice("en")).toEqual({});
   });
 });
 
@@ -88,9 +92,10 @@ describe("the bars of a ranking", () => {
 
   it("starts an Elo rating at a round number under the lowest, and says so", () => {
     const scale = chartScale([1120, 1000], "Elo rating", true);
-    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance. The bars start at 950, not at zero.");
+    expect(scale.note).toBe("An AI that wins more comparisons has a higher number and a longer bar. The bars start at 850, not at zero.");
     expect(scale.length(1120)).toBe(100);
-    expect(scale.length(1000)).toBeGreaterThan(20);
+    // The start is so far down that no bar is less than half of the longest.
+    expect(scale.length(1000)).toBeGreaterThanOrEqual(50);
     // One AI, or equal ones, still get a bar.
     expect(chartScale([1000], "Elo rating", true).length(1000)).toBe(100);
   });

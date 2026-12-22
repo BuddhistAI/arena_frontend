@@ -239,10 +239,6 @@
     "filtersOn_one": "འཚག་མ་ {{count}} སྤྱོད་བཞིན།",
     "filtersOn_other": "འཚག་མ་ {{count}} སྤྱོད་བཞིན།",
     "bestAi": "རིག་ནུས་ལེགས་ཤོས།",
-    "votedBest_one": "མིས་ལེགས་ཤོས་སུ་བདམས། · འདེམས་ཞུ་ {{count, number}}",
-    "votedBest_other": "མིས་ལེགས་ཤོས་སུ་བདམས། · འདེམས་ཞུ་ {{count, number}}",
-    "judgedBest_one": "རིག་ནུས་ཀྱིས་ལེགས་ཤོས་སུ་བརྩིས། · འདེམས་ཞུ་ {{count, number}}",
-    "judgedBest_other": "རིག་ནུས་ཀྱིས་ལེགས་ཤོས་སུ་བརྩིས། · འདེམས་ཞུ་ {{count, number}}",
     "mistakesPer100": {
       "characters_one": "ཡིག་འབྲུ་ 100 ནང་ནོར་འཁྲུལ་ {{value}} ཙམ།",
       "characters_other": "ཡིག་འབྲུ་ 100 ནང་ནོར་འཁྲུལ་ {{value}} ཙམ།",

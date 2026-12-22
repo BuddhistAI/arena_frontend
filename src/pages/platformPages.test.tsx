@@ -145,7 +145,7 @@ describe("Best AI for your work", () => {
     vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [{ ...unrankedHumanEvaluationFixture, status: "published" as const, participant_access: "public" as const }], total: 1 });
     page(<FindAI />, "/find?task=question_answer");
     const box = await emptyBox(/^1 test for Buddhist Knowledge is still collecting results/);
-    expect(box.getByRole("link", { name: "Grade answers for these tests" })).toHaveAttribute("href", "/evaluate?task=question_answer");
+    expect(box.getByRole("link", { name: "Grade answers for these tests" })).toHaveAttribute("href", "/evaluate?task=question_answer&input_language=&output_language=");
     expect(platformApi.evaluations).toHaveBeenCalledWith(expect.objectContaining({ unranked_only: true, task: ["question_answer"] }), expect.any(AbortSignal), false);
   });
 
@@ -168,8 +168,7 @@ describe("Best AI for your work", () => {
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     const picks = () => panel.getAllByText(/^(Top performance|Best value)$/).map((label) => label.textContent);
     expect(picks()).toEqual(["Top performance", "Best value"]);
-    // "Voted best" is only said of the Top performance.
-    expect(panel.getByText("Elo rating 1,120 · Voted best by people · 40 votes")).toBeVisible();
+    expect(panel.getByText("Elo rating 1,120 · 40 votes")).toBeVisible();
     expect(panel.getByText("Elo rating 1,100 · 40 votes")).toBeVisible();
     expect(panel.getAllByText(/^\$0\.0\d+ for one answer$/).length).toBeGreaterThanOrEqual(2);
     cleanup();
@@ -210,13 +209,13 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&tag=Madhyamaka");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(panel.getAllByText("With the skill Test translation skill")[0]).toBeVisible();
-    expect(panel.getByText("Elo rating 1,120 · Voted best by people · 40 votes")).toBeVisible();
+    expect(panel.getByText("Elo rating 1,120 · 40 votes")).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Translation from Tibetan into English" })).toBeVisible();
     // Context filters the list; a language only decides what comes first.
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ tags: ["Madhyamaka"], input_language: undefined }), expect.any(AbortSignal), false);
   });
 
-  it.each([["human", "Voted best by people · 1 vote"], ["ai", "Graded best by AI · 1 vote"]] as const)(
+  it.each([["human", "· 1 vote"], ["ai", "· 1 vote by AI"]] as const)(
     "shows the %s pick's actual vote count and flags a one-vote result", async (method, text) => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{
         ...evaluationFixture, top_performing: { ...evaluationFixture.top_performing!, method, sample_count: 1 },
@@ -307,9 +306,31 @@ describe("Best AI for your work", () => {
 
   it("names the main tasks without results in Overview, each with its tab", async () => {
     page(<FindAI />, "/find");
-    const line = within((await screen.findByText("No results yet:")).closest("p")!);
+    const line = within((await screen.findByText("No results in English yet:")).closest("p")!);
     expect(line.getAllByRole("link").map((link) => link.textContent)).toEqual(["Buddhist Knowledge", "Transcription"]);
     expect(line.getByRole("link", { name: "Transcription" })).toHaveAttribute("href", "/find?task=ocr&task=transcription");
+    cleanup();
+    // A task with results in another language only is still a gap in this one.
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [evaluationFixture, { ...evaluationFixture, id: "qa", task: "question_answer", output_language: "zh" }], total: 2 });
+    page(<FindAI />, "/find");
+    expect(within((await screen.findByText("No results in English yet:")).closest("p")!).getAllByRole("link")).toHaveLength(2);
+    cleanup();
+    // Without any result in the language, the line is about all languages.
+    page(<FindAI />, "/find?output_language=bo");
+    expect(within((await screen.findByText("No results yet:")).closest("p")!).getAllByRole("link").map((link) => link.textContent)).toEqual(["Transcription"]);
+  });
+
+  it("opens the tests still collecting results whatever languages were chosen, and does not call hidden results unfinished", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [], total: 0 });
+    const hidden = { ...evaluationFixture, can_view_results: false, top_performing: null };
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [hidden, { ...evaluationFixture, id: "stt", task: "transcription" }], total: 2 });
+    page(<FindAI />, "/find?task=ocr&task=transcription");
+    const box = await emptyBox(/^1 test for Transcription is still collecting results\.$/);
+    expect(box.getByRole("link", { name: "Explore these tests" })).toHaveAttribute("href", "/evaluations?task=transcription&input_language=&output_language=");
+    cleanup();
+    vi.mocked(platformApi.evaluations).mockResolvedValue({ items: [hidden], total: 1 });
+    page(<FindAI />, "/find?task=translation");
+    await emptyBox(/^Only the team can see the results of the tests for Buddhist Translation\.$/);
   });
 
   it("shows an error, not an empty task, when the tests that collect results cannot be loaded", async () => {
@@ -374,8 +395,7 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.discovery).mockResolvedValue({ items: [inLanguage("zh", "zh", { input_language: "en" }), inLanguage("bo", "bo")], total: 2 });
       page(<FindAI />, "/find?task=translation&input_language=bo");
       expect(await screen.findByText("No results for translation from Tibetan into English yet.")).toBeVisible();
-      const create = screen.getByRole("link", { name: "Create a test" });
-      expect(create).toHaveAttribute("href", "/studio?action=create&task=translation&input_language=bo&output_language=en");
+      expect(screen.getByText(/Here are the other results we have\./)).toBeVisible();
       // From Tibetan is closer than neither language.
       expect(names("Other results")).toEqual(["Test bo", "Test zh"]);
     });

@@ -59,27 +59,41 @@ export interface LanguageChoice {
   from: string;
 }
 
+/** What the person chose: the language of the answers, the language a
+ *  translation is from, and the language of pages or recordings. Each is kept
+ *  apart: Tibetan recordings do not ask for translations into Tibetan. */
+export type RememberedChoice = Partial<Record<"language" | "from" | "material", string>>;
+
 const CHOICE_KEY = "buddhistai.best-ai-language.v1";
 
 /** Remembers a choice for the language the site is in now: a person who
  *  changes the site's language starts with results in the new one. */
-export function rememberChoice(locale: string, choice: LanguageChoice): void {
+export function rememberChoice(locale: string, choice: RememberedChoice): void {
   try {
-    window.localStorage.setItem(CHOICE_KEY, JSON.stringify({ locale, ...choice }));
+    window.localStorage.setItem(CHOICE_KEY, JSON.stringify({ ...rememberedChoice(locale), ...choice, locale }));
   } catch {
     // Without storage the choice still stands in the address.
   }
 }
 
-export function rememberedChoice(locale: string): LanguageChoice | null {
+export function rememberedChoice(locale: string): RememberedChoice {
   try {
     const stored = JSON.parse(window.localStorage.getItem(CHOICE_KEY) ?? "null");
-    if (stored?.locale === locale && typeof stored.language === "string" && typeof stored.from === "string")
-      return { language: stored.language, from: stored.from };
+    if (stored?.locale === locale)
+      return Object.fromEntries((["language", "from", "material"] as const)
+        .filter((key) => typeof stored[key] === "string").map((key) => [key, stored[key]]));
   } catch {
     // Missing or unreadable storage is no choice.
   }
-  return null;
+  return {};
+}
+
+export function forgetChoice(): void {
+  try {
+    window.localStorage.removeItem(CHOICE_KEY);
+  } catch {
+    // Nothing was remembered.
+  }
 }
 
 /** Splits the tests in two, and drops none: those in the chosen languages,
@@ -142,8 +156,8 @@ export const metricName = (metric: string) => (isElo(metric) ? i18n.t("site.find
 
 /**
  * How to draw a ranking's scores. Bars start at zero. An Elo rating has no
- * natural zero, so its bars start at a round number under the lowest rating
- * and the note says so.
+ * natural zero, so its bars start at a round number so far under the lowest
+ * rating that no bar is less than half of the longest, and the note says so.
  */
 export function chartScale(scores: number[], metric: string, higherIsBetter: boolean): ChartScale {
   const known = scores.filter(Number.isFinite);
@@ -151,16 +165,17 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
   const least = Math.min(...known);
   const unit = higherIsBetter ? null : errorUnit(metric);
   const elo = isElo(metric);
-  const start = elo ? Math.floor((least - (most - least || 50) * 0.25) / 50) * 50 : 0;
+  const start = elo ? Math.floor((least - (most - least || 50)) / 50) * 50 : 0;
   const drawable = known.length > 0 && least >= start && most > start;
   // One digit after the point for every bar, so close results stay apart.
   const number = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const eloHow = i18n.t("site.find.chart.eloHow");
+  const direction = i18n.t(unit ? "site.find.chart.fewer" : higherIsBetter ? "site.find.chart.higher" : "site.find.chart.lower");
+  const join = (a: string, b: string) => `${a}${sentenceGap(a)}${b}`;
   return {
     metric: unit ? i18n.t(`site.find.chart.${unit}`) : metricName(metric),
     note: !drawable ? i18n.t(higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")
-      : elo ? `${eloHow}${sentenceGap(eloHow)}${i18n.t("site.find.chart.start", { start: formatScore(start, metric) })}`
-        : i18n.t(unit ? "site.find.chart.fewer" : higherIsBetter ? "site.find.chart.higher" : "site.find.chart.lower"),
+      : elo ? join(i18n.t("site.find.chart.eloHow"), i18n.t("site.find.chart.start", { start: formatScore(start, metric) }))
+        : /\bbleu\b/i.test(metric) ? join(i18n.t("site.find.chart.bleuHow"), direction) : direction,
     text: (score) => (unit && Number.isFinite(score) ? number.format(score * 100) : formatScore(score, metric)),
     length: (score) => (drawable && Number.isFinite(score) ? ((score - start) / (most - start)) * 100 : null),
   };

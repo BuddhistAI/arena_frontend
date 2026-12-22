@@ -10,6 +10,9 @@ export function errorUnit(metric: string): "characters" | "words" | "syllables" 
   return null;
 }
 
+/** The words for a number of votes: an AI's votes are not those of people. */
+export const voteCount = (method: EvaluationMethod) => (method === "ai" ? "site.find.card.aiVotes" : "platform.status.votes");
+
 /**
  * The best AI's result in words a reader without a statistics background
  * can use: mistakes per 100 characters for error rates, the vote count for
@@ -31,8 +34,7 @@ export function plainScore({
 }): { text: string; early: boolean } {
   if (method !== "script") {
     if (votes == null) return { text: i18n.t("platform.ranking.voteCountMissing"), early: false };
-    const key = method === "human" ? "platform.find.votedBest" : "platform.find.judgedBest";
-    return { text: i18n.t(key, { count: votes }), early: votes < 10 };
+    return { text: i18n.t(voteCount(method), { count: votes }), early: votes < 10 };
   }
   const unit = errorUnit(metric);
   if (unit && Number.isFinite(score)) {

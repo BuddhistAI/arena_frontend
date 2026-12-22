@@ -7,7 +7,7 @@ import { scriptLang } from "../../lib/script";
 import type { Evaluation, EvaluationMethod, LeaderboardEntry, RankingPreview, Recommendation } from "../../types/platform";
 import { formatDate } from "../studio/formUtils";
 import { ModelLogo } from "./ModelName";
-import { errorUnit, plainScore } from "./plainScore";
+import { errorUnit, plainScore, voteCount } from "./plainScore";
 import { platformStyles as s } from "./platformStyles";
 import { evaluationLink, formatCost, formatScore, languageSummary, platformLanguageName, statusLabel, taskLabel } from "./platformUtils";
 import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, metricName, rankingMethod, resultLanguage, sameAnswer, type ChartScale } from "./rankings";
@@ -62,7 +62,8 @@ function Evidence({ evaluation, shown }: { evaluation: Evaluation; shown?: numbe
       {[
         t(judgedBy(evaluation)),
         summary?.evaluated_at ? t("site.find.card.date", { date: formatDate(summary.evaluated_at) }) : t("site.find.card.noDate"),
-        items ? t("site.find.card.items", { count: items }) : "",
+        // A small card (with "shown") leaves a missing number to the page of the test.
+        items ? t("site.find.card.items", { count: items }) : shown ? "" : t("platform.leaderboards.itemCountMissing"),
         !summary?.entry_count ? "" : shown && shown < summary.entry_count
           ? t("site.find.chart.best", { shown, total: summary.entry_count })
           : t("platform.find.compared", { count: summary.entry_count }),
@@ -84,8 +85,6 @@ function Tags({ evaluation }: { evaluation: Evaluation }) {
     </ul>
   );
 }
-
-const voteCount = (method: EvaluationMethod) => (method === "ai" ? "site.find.card.aiVotes" : "platform.status.votes");
 
 /** Why a ranking can still change: the test is not completed, or the best AI has few votes. */
 function Unsettled({ evaluation, early }: { evaluation: Evaluation; early: boolean }) {
@@ -119,17 +118,14 @@ function Pick({ kind, evaluation, pick, metric, costShown }: {
   const method = rankingMethod(evaluation);
   const Icon = kind === "top" ? Trophy : Wallet;
   const rating = t("platform.find.scoreWithMetric", { metric: metricName(metric), score: formatScore(pick.score, metric) });
-  // "Voted best" fits only the Top performance; the Best value shows its own
-  // rating and vote count.
-  const score = kind === "value" && method !== "script"
-    ? { text: pick.sample_count == null ? t("platform.ranking.voteCountMissing") : t(voteCount(method), { count: pick.sample_count }), early: false }
-    : plainScore({ method, metric, score: pick.score, votes: pick.sample_count });
+  const score = plainScore({ method, metric, score: pick.score, votes: pick.sample_count });
   return (
     <div>
       <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${kind === "top" ? "text-primary-800 dark:text-primary-200" : "text-saffron-800 dark:text-saffron-200"}`}>
         <Icon size={14} aria-hidden="true" />
         {t(kind === "top" ? "site.find.topPerformance" : "site.find.bestValue")}
       </p>
+      {kind === "value" && <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">{t("site.find.card.valueRule")}</p>}
       <p lang={scriptLang(pick.name)} className="mt-1.5 flex items-start gap-2 text-lg/6 font-semibold text-neutral-950 dark:text-neutral-50">
         <ModelLogo name={pick.name} modelId={pick.model_id} method={method} className="mt-0.5" />
         <span className="min-w-0 break-words">{pick.name}</span>
@@ -284,12 +280,12 @@ export function MainRanking({ evaluation, whatWorks }: {
         <BarChart rows={rows} waiting={full.isPending ? Math.max(0, Math.min(MAX_BARS, total) - rows.length) : 0}
           scale={scale} method={method} costShown={costShown} label={t("site.find.chart.label", { name: evaluation.name })} />
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-2 self-end">
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 self-end">
         <Link to={resultsLink(evaluation)} className={s.secondaryButton}>
           {t("site.find.fullResults")}
           <ArrowRight size={15} aria-hidden="true" />
         </Link>
-        <Link to={whatWorks} className={s.textButton}>{t("site.find.seeWhatWorks")}</Link>
+        <Link to={whatWorks} className={`${s.textButton} !px-0`}>{t("site.find.learnOthers")}</Link>
       </div>
     </article>
   );

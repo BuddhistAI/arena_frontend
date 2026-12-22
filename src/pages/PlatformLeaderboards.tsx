@@ -275,6 +275,8 @@ function ResultsTable({
     );
   }
 
+  // A program that asks an AI for the grades is not graded by rules.
+  const grading = leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method);
   return (
     <section
       className={`${s.card} overflow-hidden`}
@@ -283,7 +285,7 @@ function ResultsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{leaderboard.method === "script" && isGemba(leaderboard.metric_label) ? t("site.find.card.judgedAi") : methodLabel(leaderboard.method)}
+            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{grading}
           </p>
           <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
@@ -313,7 +315,7 @@ function ResultsTable({
             {t("platform.leaderboards.caption", {
               context: leaderboard.higher_is_better ? "higher" : "lower",
               name: evaluation.name,
-              method: methodLabel(leaderboard.method),
+              method: grading,
               metric: leaderboard.metric_label,
             })}
           </caption>

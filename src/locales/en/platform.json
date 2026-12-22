@@ -239,10 +239,6 @@
     "filtersOn_one": "{{count}} filter on",
     "filtersOn_other": "{{count}} filters on",
     "bestAi": "Best AI",
-    "votedBest_one": "Voted best by people · {{count, number}} vote",
-    "votedBest_other": "Voted best by people · {{count, number}} votes",
-    "judgedBest_one": "Graded best by AI · {{count, number}} vote",
-    "judgedBest_other": "Graded best by AI · {{count, number}} votes",
     "mistakesPer100": {
       "characters_one": "About {{value}} mistake per 100 characters",
       "characters_other": "About {{value}} mistakes per 100 characters",

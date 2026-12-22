@@ -214,11 +214,14 @@ test("Best AI for your work opens a task's tab and keeps the choice after a relo
   await tasks.getByRole("link", { name: "Transcription" }).click();
   await list;
   await expect(page.getByRole("button", { name: "Both", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByLabel("Language", { exact: true })).toHaveValue("bo");
+  // The language of recordings and pages is a choice of its own.
+  const material = page.getByLabel("Language of the material", { exact: true });
+  await expect(material).toHaveValue("en");
+  await material.selectOption("bo");
   // Clear filters keeps the task and the language; Back returns to the tab before.
   await openFilters(page);
   await page.getByLabel("Type of grading", { exact: true }).selectOption("ai");
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).first().click();
   await expect(page).not.toHaveURL(/method=/);
   await expect(page).toHaveURL(/task=ocr&task=transcription&input_language=bo$/);
   await page.goBack();
@@ -400,8 +403,8 @@ test("completed public studies keep their real dates and appear above newer ongo
   await expect(cards.nth(0).getByRole("heading", { level: 3 })).toHaveText(referenceAiEvaluationFixture.name);
   await expect(cards.nth(1).getByRole("heading", { level: 3 })).toHaveText(blindAiEvaluationFixture.name);
   await expect(cards.nth(2).getByRole("heading", { level: 3 })).toHaveText(ongoingHumanEvaluationFixture.name);
-  await expect(cards.nth(1).getByText(/15 AIs compared$/)).toBeVisible();
-  await expect(cards.nth(2).getByText(/^(Voting open|Early result)$/)).toBeVisible();
+  await expect(cards.nth(1).getByText(/of 15 AIs$/)).toBeVisible();
+  await expect(cards.nth(2).getByText("Voting open · Early result", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await cards.nth(1).getByRole("link", { name: blindAiEvaluationFixture.name, exact: true }).click();
@@ -433,6 +436,17 @@ test("an old guides link opens What works, and Studio explains sign-in without r
   await expect(page.getByText("Sign in to create a test", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/studio$/);
 });
+
+for (const [language, scheme] of [["en", "light"], ["en", "dark"], ["bo", "light"], ["bo", "dark"]] as const) {
+  test(`a ranking has no serious accessibility violations (${language}, ${scheme})`, async ({ page }) => {
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    await page.goto("/find?task=translation");
+    await expect(page.locator("article ol").first().getByRole("listitem")).toHaveCount(3);
+    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(result.violations.filter(item => item.impact === "critical" || item.impact === "serious")).toEqual([]);
+    expect(await fitsTheScreen(page)).toBe(true);
+  });
+}
 
 test("main discovery controls have no serious accessibility violations", async ({ page }) => {
   await page.goto("/find");

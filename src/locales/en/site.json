@@ -132,7 +132,7 @@
     "moreTasks": "More tasks",
     "notHere": "My task is not here",
     "notHereTitle": "Your task is not in the list yet",
-    "notHereText": "No results for it yet. Get help and we propose a plan, or create a test with your own work.",
+    "notHereText": "Get help and we propose a plan, or create a test with your own work.",
     "transcriptionKind": "Kind of transcription",
     "both": "Both",
     "scanned": "Scanned pages",
@@ -154,7 +154,7 @@
     "exploreThese": "Explore these tests",
     "noFilterMatch": "No result with these filters for {{selection}}.",
     "clearFilters": "Clear filters",
-    "noEvaluation": "No test yet for {{selection}}.",
+    "noEvaluation": "No test yet for {{selection}}, in any language.",
     "seeWhatWorks": "See what works",
     "foundMistake": "Found an AI mistake?",
     "learnOthers": "See what works for other people",
@@ -174,7 +174,6 @@
       "from": "No results for translation from {{from}} yet.",
       "pair": "No results for translation from {{from}} into {{language}} yet."
     },
-    "closest": "These are the closest results we have.",
     "fullResults": "See the full results",
     "showMore_one": "Show {{count}} more test",
     "showMore_other": "Show {{count}} more tests",
@@ -189,7 +188,8 @@
       "start": "The bars start at {{start}}, not at zero.",
       "best": "Best {{shown}} of {{total}} AIs",
       "elo": "Elo rating",
-      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar. A small difference can be chance."
+      "eloHow": "An AI that wins more comparisons has a higher number and a longer bar.",
+      "bleuHow": "BLEU compares words with a reference translation."
     },
     "card": {
       "context": "Context",
@@ -206,25 +206,30 @@
       "alsoValue": "Also the Best value",
       "noValueCost": "Best value: costs not confirmed yet.",
       "noValueScript": "Best value: we have no cost data for this kind of test.",
-      "noValueRule": "Best value: not enough priced answers yet.",
+      "noValueRule": "Best value: not enough answers with a known cost yet.",
       "aiVotes_one": "{{count, number}} vote by AI",
-      "aiVotes_other": "{{count, number}} votes by AI"
+      "aiVotes_other": "{{count, number}} votes by AI",
+      "valueRule": "The cheapest of the AIs close to the top."
     },
     "note": {
       "title": "How to read these results",
       "howToRead": "How to read a ranking",
       "p1": "Each test has its own questions and its own scale. Do not compare numbers between tests.",
-      "p2": "Top performance is the best AI in one test. It can still be wrong.",
+      "p2": "Top performance is the best AI in one test. A small difference can be chance, and the best AI can still be wrong.",
       "p3": "Check who graded. Public votes show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
       "p4": "Best value is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
       "p5": "Names are AI models, not apps. Your app may answer differently.",
       "p6": "AI does not replace Buddhist teachers.",
-      "p7": "An Elo rating comes from comparing answers two at a time. It is not a percentage. We do not know the margin of error, so a small difference can be chance.",
-      "p8": "\"Early result\" means few votes so far. The ranking may change."
+      "p7": "An Elo rating comes from comparing answers two at a time. It is not a percentage, and we do not know the margin of error.",
+      "p8": "\"Early result\" means few votes so far. The ranking may change.",
+      "p9": "AI builders can submit answers to tests graded by a computer program. In other tests, the owner of the test chooses the AIs."
     },
     "otherResults": "Other results",
     "filteredNone": "No results in this language with these filters.",
-    "noResultsFor": "No results yet:"
+    "others": "Here are the other results we have.",
+    "gaps": "No results yet:",
+    "gapsIn": "No results in {{language}} yet:",
+    "teamOnly": "Only the team can see the results of the tests for {{selection}}."
   },
   "studio": {
     "subtitle": "Create and manage your tests."

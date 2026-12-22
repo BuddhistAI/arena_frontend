@@ -239,10 +239,6 @@
     "filtersOn_one": "已啟用 {{count}} 個篩選",
     "filtersOn_other": "已啟用 {{count}} 個篩選",
     "bestAi": "最佳 AI",
-    "votedBest_one": "人工評分最佳 · {{count, number}} 票",
-    "votedBest_other": "人工評分最佳 · {{count, number}} 票",
-    "judgedBest_one": "AI 評分最佳 · {{count, number}} 票",
-    "judgedBest_other": "AI 評分最佳 · {{count, number}} 票",
     "mistakesPer100": {
       "characters_one": "每 100 個字元約 {{value}} 處錯誤",
       "characters_other": "每 100 個字元約 {{value}} 處錯誤",
