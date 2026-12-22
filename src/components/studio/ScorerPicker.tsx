@@ -91,7 +91,7 @@ export default function ScorerPicker({
         <Field
           label={t("studioSetup.scorer.label")}
           htmlFor="evaluation-scorer"
-          hint={disabled ? t("studioSetup.scorer.fixedHint") : t("studioSetup.scorer.hint")}
+          hint={only ? undefined : disabled ? t("studioSetup.scorer.fixedHint") : t("studioSetup.scorer.hint")}
         >
           <select
             id="evaluation-scorer"
