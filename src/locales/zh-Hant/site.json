@@ -307,7 +307,7 @@
       "failed": "這些結果沒有載入。",
       "all_one": "查看 {{count}} 個 AI 的排名",
       "all_other": "查看 {{count}} 個 AI 的排名",
-      "latest": "{{count}} 個測試，最近一次：{{date}}",
+      "latest": "{{count}} 個測試的平均，最近一次：{{date}}",
       "none": "還沒有公開的結果。"
     },
     "filteredHere": "沒有符合這些篩選條件的結果。"

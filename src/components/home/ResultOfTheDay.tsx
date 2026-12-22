@@ -58,6 +58,8 @@ export function ResultOfTheDay({ kinds, fallback }: {
   const [work, language] = main ? taskAndLanguage(main, t) : ["", ""];
   // All with the best number: none of them is number 1 alone.
   const best = fact && shown && scale ? drawnRows(shown.board).filter((row) => scale.text(row.score) === scale.text(fact.rows[0].score)) : [];
+  // The places of a pair are said only when nobody shares them.
+  const noneShared = fact && shown && scale && fact.rows.every((row) => shown.board.rows.filter((other) => scale.text(other.score) === scale.text(row.score)).length === 1);
   return (
     <section aria-labelledby="result-of-the-day" className={`${ui.card} p-5 sm:p-6`}>
       <h2 id="result-of-the-day" className={KICKER}>{t("site.home.today.result")}</h2>
@@ -65,7 +67,7 @@ export function ResultOfTheDay({ kinds, fallback }: {
         <div className="mt-24" role="status"><EmptyBars loading /><span className="sr-only">{t("platform.state.loading")}</span><div className="h-32" /></div>
       ) : <>
         {/* After "Show another result" the new one is read out. */}
-        <div aria-live="polite" className="min-h-22">
+        <div aria-live="polite" aria-atomic="true" className="min-h-22">
           <p className="mt-2 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
             {[work, ...coversOf(shown.tests, i18n.languages), language].join(" · ")}
           </p>
@@ -77,8 +79,8 @@ export function ResultOfTheDay({ kinds, fallback }: {
         </div>
         <div className="mt-4"><TopBars name={work} rows={fact.rows} scale={scale} method={method} /></div>
         <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-          <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" && best.length < 2 ? fact.rows : []} />
-          {fact.id === "ahead" ? <p>{t("site.home.today.places", { first: fact.rows[0].rank, second: fact.rows[1].rank, total: shown.board.rows.length })}</p>
+          <ScoreNotes tests={shown.tests} scale={scale} rows={fact.id === "first" ? fact.rows : []} />
+          {fact.id === "ahead" ? noneShared && <p>{t("site.home.today.places", { first: fact.rows[0].rank, second: fact.rows[1].rank, total: shown.board.rows.length })}</p>
             : !scale.preference && best.length < 2 && <p>{t("site.find.chart.chance")}</p>}
           <Unsettled evaluation={shown.tests.find(isOpen) ?? main} early={shown.tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
         </div>

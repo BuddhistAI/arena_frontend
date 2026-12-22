@@ -4,7 +4,7 @@ date: 2026-12-22
 author: Claude, requested by NT (ngawangtrinley)
 journeys: [find-and-use-a-skill, understand-the-field]
 pages: [/, /find]
-state: draft
+state: reviewed
 ---
 
 # Every winner in one picture, and a homepage that changes
@@ -91,3 +91,4 @@ The server, the scores, the ranks, who may see what, the tabs, the filters, the 
 - **Round 2** (2026-12-22, on the built pages; the three personas together; a code reviewer): no Blocker, 3 Major. Fixed: equal results are no longer called "Number 1"; the line about the language with a filter on; the new fact is always read out. Minor, fixed: every fact once, a failed result, the day is kept while the page is open, assistant names such as GPT-4o, a difference of exactly 10, "results so far". Not changed: the Recordings tests that state no language (their owner sets it).
 - **Round 3** (2026-12-22, the same reviewers' roles, new readers): no Blocker, 1 Major. Fixed: the Home card names the skill of an AI. Minor, fixed: the fact in sight stays when results load again; one AI alone is not "Number 1"; more than three equal AIs; "were preferred" in place of "graders preferred", because the grader can be an AI; a test that a team has for itself is named under Help needed. Not changed: the number of questions in each column (it stands in the full ranking).
 - **Round 4** (2026-12-22, new readers): no Blocker, no Major, 7 Minor. Fixed: the places of a pair; "A small difference can be chance" on the Home card; a card that waits keeps its button; "No public result yet"; the words for a test of a team.
+- **Round 5** (2026-12-22, new readers): no Blocker, no Major, 7 Minor. Two rounds in a row are clean. Fixed: "Average of 2 tests"; no "number 2" when results are equal, no places for a pair when a place is shared; the whole new fact is read out. Not changed: on Overview the general line about chance stays under the results.

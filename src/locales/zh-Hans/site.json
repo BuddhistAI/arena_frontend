@@ -307,7 +307,7 @@
       "failed": "这些结果没有加载出来。",
       "all_one": "查看 {{count}} 个 AI 的排名",
       "all_other": "查看 {{count}} 个 AI 的排名",
-      "latest": "{{count}} 个测试，最近一次：{{date}}",
+      "latest": "{{count}} 个测试的平均，最近一次：{{date}}",
       "none": "还没有公开的结果。"
     },
     "filteredHere": "没有符合这些筛选条件的结果。"

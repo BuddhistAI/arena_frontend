@@ -86,7 +86,8 @@ export function ScoreNotes({ tests, scale, rows }: { tests: Evaluation[]; scale:
         {[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}
       </p>
       {scale.preference && <p>{scale.preference}</p>}
-      {second && <p>{scale.lead(first.score, second.score)}</p>}
+      {/* Equal results stand in the same color: none of them is number 2. */}
+      {second && scale.text(first.score) !== scale.text(second.score) && <p>{scale.lead(first.score, second.score)}</p>}
       <p>{[...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · ")}</p>
     </>
   );

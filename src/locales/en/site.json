@@ -307,7 +307,7 @@
       "failed": "These results did not load.",
       "all_one": "See the ranking of {{count}} AI",
       "all_other": "See the ranking of {{count}} AIs",
-      "latest": "{{count}} tests, the latest: {{date}}",
+      "latest": "Average of {{count}} tests, the latest: {{date}}",
       "none": "No public result yet."
     },
     "filteredHere": "No result with these filters."
