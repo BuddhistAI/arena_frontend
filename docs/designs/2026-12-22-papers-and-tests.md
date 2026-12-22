@@ -98,7 +98,7 @@ Choices that a paper does not allow are not shown. One line, for the owner only,
 
 **The page, `/evaluations`**
 
-- Two large actions: **Start a test** ("Choose a paper and the AIs") and **Grade answers** ("Say which answer is better", with the number of tests waiting for this person).
+- Two large actions: **Grade answers** first, as the main one ("Say which answer is better", with the number of tests waiting for this person), then **Start a test** ("Choose a paper and the AIs"). Order changed after the release (NT, 2026-12-22).
 - **Your tests** (signed in): first those to grade, then those the person made. A link "Answers you sent in" opens today's list of the person's own entries and scores. One line each: icon, name, how many AIs and questions, and for each way of grading its own progress: "People: 3 of 10", "AI judge: done". 3 made tests are shown, then "See all your tests".
 - **Open tests**: tests that take grades or answers now. One line each with one button: **Grade** (open to everyone signed in), **Add your AI** (a program grades), or the words "Invited people only".
 - **Tests with results**: "Best AI for your work" is where results live. Here the list is folded. Opening one test shows its page with all details, as today. The old address `/leaderboards` opens the list at once.

@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, FlaskConical, Scale } from "lucide-react";
 import { useMyAssignments } from "../../hooks/useMyAssignments";
 
-/** The two things to do on Test AIs. */
+/** The two things to do on Test AIs. Grading is the main one (NT, 2026-12-22). */
 export function TestActions() {
   const { t } = useTranslation();
   const { toGrade } = useMyAssignments();
   const actions = [
-    { to: "/evaluations/new", icon: FlaskConical, title: "papers.tests.start", text: t("papers.tests.startText"), main: true },
-    { to: "/evaluate", icon: Scale, title: "papers.tests.grade", text: toGrade.length ? t("papers.tests.waiting", { count: toGrade.length }) : t("papers.tests.gradeText"), main: false },
+    { to: "/evaluate", icon: Scale, title: "papers.tests.grade", text: toGrade.length ? t("papers.tests.waiting", { count: toGrade.length }) : t("papers.tests.gradeText"), main: true },
+    { to: "/evaluations/new", icon: FlaskConical, title: "papers.tests.start", text: t("papers.tests.startText"), main: false },
   ];
   return (
     <ul className="mb-8 grid gap-3 sm:grid-cols-2">
