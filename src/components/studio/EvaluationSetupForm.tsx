@@ -199,7 +199,7 @@ export default function EvaluationSetupForm({
     }
     const nextScript = method === "script";
     if (!hasInputs) return;
-    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task)) || (inputs.papers && next !== "question_answer")) {
+    if (nextScript !== script || (!script && isSegmentation(next) !== isSegmentation(task))) {
       setInputs({});
       setLocalError(t("studioSetup.setup.errors.inputsCleared"));
     }
@@ -211,36 +211,65 @@ export default function EvaluationSetupForm({
   const papersFit = task === "question_answer" && !script && !(methods.includes("ai") && referenceMode === "reference");
   const teamOnly = Boolean(inputs.papers || evaluation?.exam_papers?.length);
   const papersRequest = useRef(0);
-  const choosePapers = async (ids: string[]) => {
+  const papersLoading = useRef(false);
+  // What the papers filled in, and the name their link gave. It goes when the
+  // papers go, because these fields are public and must name the right source.
+  const filledSource = useRef<Record<string, unknown>>({});
+  const linkName = useRef(preset?.get("papers") ? preset.get("name")?.slice(0, 180) : undefined);
+  const forgetPapers = () => {
+    papersRequest.current++;
+    papersLoading.current = false;
+    const filled = filledSource.current;
+    filledSource.current = {};
+    setSourceDetails((details) => Object.fromEntries(
+      Object.entries(details).filter(([key, value]) => !value || value !== filled[key])) as typeof details);
+    setName((current) => (current === linkName.current ? "" : current));
+  };
+  const choosePapers = async (ids: string[], fromLink = false) => {
+    if (!fromLink) forgetPapers();
     const current = ++papersRequest.current;
+    papersLoading.current = true;
     setInputs({ busy: true });
     try {
       const { cases, papers, repeated } = await examPapersApi.combined(ids);
       if (current !== papersRequest.current) return;
+      papersLoading.current = false;
       setInputs({
         papers, repeated, rows: cases.map(({ input }) => ({ input })),
         preview: { count: cases.length, input_chars: cases.reduce((sum, item) => sum + item.input.length, 0), references: 0, reference_chars: 0 },
       });
       setParticipantAccess("team");
       const shared = Object.fromEntries(Object.entries(sharedSource(ids)).filter(([, value]) => value));
+      filledSource.current = shared;
       // What the person wrote stays.
       setSourceDetails((details) => ({ ...shared, ...(compactSourceDetails(details) ?? {}) }));
     } catch (error) {
-      if (current === papersRequest.current) setInputs({ error: errorText(error) });
+      if (current !== papersRequest.current) return;
+      papersLoading.current = false;
+      setInputs({ error: errorText(error) });
     }
   };
   const changeInputs = (value: InitialInputs) => {
-    papersRequest.current++;
+    if (inputs.papers && !value.papers) forgetPapers();
     setLocalError(null);
     setInputs(value);
   };
+  // The papers have no correct answers yet, so another task, a scorer or
+  // reference answers cannot use them, however the person got there.
+  useEffect(() => {
+    if (papersFit || !(inputs.papers || papersLoading.current)) return;
+    forgetPapers();
+    setInputs({});
+    setLocalError(t("studioSetup.papers.noAnswers"));
+  }, [papersFit, inputs.papers, t]);
   // "papers" comes from an exam paper or a collection on the Tests page.
   const presetPapers = evaluation ? null : preset?.get("papers");
   const presetLoaded = useRef(false);
   useEffect(() => {
     if (!presetPapers || !isAdmin || presetLoaded.current) return;
     presetLoaded.current = true;
-    void choosePapers(presetPapers.split(","));
+    void choosePapers(presetPapers.split(","), true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the administrator is known
   }, [presetPapers, isAdmin]);
   const needsModels = methods.includes("human") || methods.includes("ai");
   const [cards, setCards] = useState(() =>
@@ -1014,14 +1043,7 @@ export default function EvaluationSetupForm({
             <PartHeading n={locked ? undefined : 4}>{t("studioSetup.setup.graders")}</PartHeading>
             <ReferenceModePicker
               value={referenceMode}
-              onChange={(mode) => {
-                // The papers have no correct answers yet.
-                if (mode === "reference" && inputs.papers) {
-                  setInputs({});
-                  setLocalError(t("studioSetup.papers.noAnswers"));
-                }
-                setReferenceMode(mode);
-              }}
+              onChange={setReferenceMode}
               disabled={locked}
             />
             {guided && !script && referenceMode === "reference" && (

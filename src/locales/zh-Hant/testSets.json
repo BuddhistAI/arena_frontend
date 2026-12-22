@@ -103,7 +103,9 @@
     "unchecked": "未核對",
     "addQuestions": "新增問題",
     "editQuestions": "編輯問題",
-    "loadError": "無法載入哪些試卷已有問題。"
+    "loadError": "無法載入哪些試卷已有問題。",
+    "forSearch": "搜尋：{{search}}",
+    "showAll": "顯示所有試卷"
   },
   "partners": {
     "title": "合作夥伴提供試卷和考官",
@@ -179,6 +181,7 @@
     "saved_other": "已儲存：{{count}} 個問題。",
     "savedUnchecked": "試卷標記為「未核對」。",
     "next": "該學院的下一份試卷",
-    "lastLine": "請檢查最後一行：它可能是下一部分的標題，或一條說明。"
+    "lastLine": "請檢查最後一行：它可能是下一部分的標題，或一條說明。",
+    "empty": "問題 {{number}} 為空。請填寫或刪除。"
   }
 }

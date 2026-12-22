@@ -216,4 +216,30 @@ describe("the questions of exam papers", () => {
     expect(load).not.toHaveBeenCalled();
     expect(screen.queryByText("Use exam papers")).not.toBeInTheDocument();
   });
+
+  it("take their name and source with them when they are cleared", async () => {
+    role.value = "admin";
+    vi.spyOn(examPapersApi, "combined").mockResolvedValue(combined);
+    const user = userEvent.setup();
+    page(paperStudioLink("human", "Dzongsar: 2 exam papers", ["BB-089", "BB-090"]).split("?")[1]);
+    await goToStep(user, 4);
+    await screen.findByText("2 questions · 2 papers");
+    expect(screen.getByDisplayValue("Dzongsar Shedra Chökyi Lodrö")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear inputs" }));
+    expect(screen.queryByDisplayValue("Dzongsar Shedra Chökyi Lodrö")).not.toBeInTheDocument();
+    await goToStep(user, 1);
+    expect(screen.getByLabelText("Evaluation name")).toHaveValue("");
+  });
+
+  it("are removed with a reason when reference answers are chosen", async () => {
+    role.value = "admin";
+    vi.spyOn(examPapersApi, "combined").mockResolvedValue(combined);
+    const user = userEvent.setup();
+    page(paperStudioLink("ai", "Dzongsar: 2 exam papers", ["BB-089", "BB-090"]).split("?")[1]);
+    await goToStep(user, 4);
+    await screen.findByText("2 questions · 2 papers");
+    await goToStep(user, 3);
+    await user.click(screen.getByRole("button", { name: /With reference answers/ }));
+    expect(await screen.findByText(/^The exam papers were removed/)).toBeVisible();
+  });
 });

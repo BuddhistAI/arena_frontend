@@ -103,7 +103,9 @@
     "unchecked": "未核对",
     "addQuestions": "添加问题",
     "editQuestions": "编辑问题",
-    "loadError": "无法加载哪些试卷已有问题。"
+    "loadError": "无法加载哪些试卷已有问题。",
+    "forSearch": "搜索：{{search}}",
+    "showAll": "显示所有试卷"
   },
   "partners": {
     "title": "合作伙伴提供试卷和考官",
@@ -179,6 +181,7 @@
     "saved_other": "已保存：{{count}} 个问题。",
     "savedUnchecked": "试卷标记为“未核对”。",
     "next": "该学院的下一份试卷",
-    "lastLine": "请检查最后一行：它可能是下一部分的标题，或一条说明。"
+    "lastLine": "请检查最后一行：它可能是下一部分的标题，或一条说明。",
+    "empty": "问题 {{number}} 为空。请填写或删除。"
   }
 }

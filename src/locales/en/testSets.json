@@ -103,7 +103,9 @@
     "unchecked": "Not checked",
     "addQuestions": "Add questions",
     "editQuestions": "Edit questions",
-    "loadError": "We could not load which papers have questions."
+    "loadError": "We could not load which papers have questions.",
+    "forSearch": "Search: {{search}}",
+    "showAll": "Show all papers"
   },
   "partners": {
     "title": "Partners give papers and examiners",
@@ -179,6 +181,7 @@
     "saved_other": "Saved: {{count}} questions.",
     "savedUnchecked": "The paper is marked \"Not checked\".",
     "next": "Next paper of this college",
-    "lastLine": "Check the last line. It can be the title of the next section, or an instruction."
+    "lastLine": "Check the last line. It can be the title of the next section, or an instruction.",
+    "empty": "Question {{number}} is empty. Write it, or remove it."
   }
 }

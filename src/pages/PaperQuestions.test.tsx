@@ -104,4 +104,34 @@ describe("the questions of one exam paper", () => {
     expect(confirm).toHaveBeenCalled();
     await waitFor(() => expect(question(1)).toBeInTheDocument());
   });
+
+  it("asks before the browser's Back button leaves", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    open();
+    await paste(user, "1) one");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(confirm).toHaveBeenCalledWith("You have changes that are not saved. Leave this page?");
+    expect(question(1)).toHaveValue("one");
+  });
+
+  it("keeps a section that is already right, and shows the line that was taken out", async () => {
+    const user = userEvent.setup();
+    open();
+    await paste(user, "1) one\nAnswer any one\n\nSECTION C\n2) two");
+    await user.click(screen.getByRole("button", { name: "Take out the last line" }));
+    expect(screen.getByRole("textbox", { name: "Section of question 2 (optional)" })).toHaveValue("SECTION C");
+    expect(screen.getByText("Answer any one")).toBeInTheDocument();
+  });
+
+  it("does not save an empty question", async () => {
+    const save = vi.spyOn(examPapersApi, "save");
+    const user = userEvent.setup();
+    open();
+    await paste(user, "1) one");
+    await user.click(screen.getByRole("button", { name: "Add a question" }));
+    await user.click(screen.getByRole("button", { name: "Save questions" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Question 2 is empty.");
+    expect(save).not.toHaveBeenCalled();
+  });
 });

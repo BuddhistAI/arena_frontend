@@ -35,7 +35,8 @@ export function splitPaper(source: string): SplitPaper {
   let open = false; // whether the line above belongs to a question
   lines.forEach((line, index) => {
     if (!line) {
-      open = false;
+      // A number alone on its line: its question is still to come.
+      if (result.questions[result.questions.length - 1]?.text) open = false;
       return;
     }
     const found = line.match(NUMBERED);

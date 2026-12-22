@@ -54,4 +54,10 @@ describe("splitPaper", () => {
     expect(inOrder([1, 2, 4])).toBe(false);
     expect(inOrder([1, 1, 2])).toBe(false);
   });
+
+  it("finds the question below a number that stands alone on its line", () => {
+    const { questions, left } = splitPaper("1)\n\nWhat is one?\n\n2)\n\nWhat is two?");
+    expect(questions.map((question) => question.text)).toEqual(["What is one?", "What is two?"]);
+    expect(left).toEqual([]);
+  });
 });

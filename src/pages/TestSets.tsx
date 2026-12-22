@@ -1,6 +1,6 @@
 // Tests (once called Benchmarks): exam papers and test sets as cards of one
 // size, in sections by task (design: docs/designs/2026-12-21-tests-page.md).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -267,26 +267,33 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
   // A search looks in every lineage.
   const inLineage = papers.filter((paper) => searching || lineage === "all" || paper.lineage === lineage);
   const shown = searching ? inLineage : inLineage.slice(0, limit);
-  const select = (value: string, move = false) => {
+  // The page scrolls after the new list is drawn, which can be shorter.
+  const move = useRef(false);
+  useEffect(() => {
+    if (!move.current) return;
+    move.current = false;
+    document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [params]);
+  const select = (value: string, collection = false) => {
     setLimit(PAPER_STEP);
+    move.current = collection;
     setParams((current) => {
       const next = new URLSearchParams(current);
       if (value === "all") next.delete("lineage");
       else next.set("lineage", value);
       // A collection's papers are all its papers, so the search ends.
-      if (move) next.delete("q");
+      if (collection) next.delete("q");
       return next;
     }, { replace: true });
-    if (move) document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
   const showCollection = (institution: string) => {
+    move.current = true;
     setParams((current) => {
       const next = new URLSearchParams(current);
       next.delete("lineage");
       next.set("q", institution);
       return next;
     }, { replace: true });
-    document.getElementById("papers-we-hold")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
   return (
     <Section id={SECTION_ANCHOR.exam} title={t("testSets.sections.exam")}>
@@ -307,6 +314,12 @@ function ExamPapers({ sets, papers, searching, team }: { sets: TestSet[]; papers
         <div id="papers-we-hold" className="flex scroll-mt-6 flex-col gap-4">
           <h3 className={`${h3} text-xl`}>{t("testSets.papers.held")}</h3>
           <p className={muted}>{t("testSets.papers.notPublic")}</p>
+          {searching && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-medium">{t("testSets.papers.forSearch", { search: params.get("q") })}</p>
+              <button type="button" className={formStyles.secondary} onClick={() => select("all", true)}>{t("testSets.papers.showAll")}</button>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("testSets.papers.lineageLabel")}>
             {!searching && LINEAGES.map(({ lineage: id }) => {
               const count = papers.filter((paper) => paper.lineage === id).length;

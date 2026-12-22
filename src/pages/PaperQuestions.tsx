@@ -106,6 +106,29 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
       document.removeEventListener("click", ask, true);
     };
   }, [unsaved, t]);
+  // The browser's Back button: one extra history entry of this page takes the
+  // first Back, so there is time to ask.
+  const guarded = useRef(false);
+  const unsavedNow = useRef(unsaved);
+  useEffect(() => {
+    unsavedNow.current = unsaved;
+    if (!unsaved || guarded.current) return;
+    guarded.current = true;
+    window.history.pushState(window.history.state, "");
+  }, [unsaved]);
+  useEffect(() => {
+    const back = () => {
+      if (!guarded.current) return;
+      if (unsavedNow.current && !window.confirm(t("testSets.questions.leave"))) {
+        window.history.pushState(window.history.state, "");
+        return;
+      }
+      guarded.current = false;
+      window.history.back();
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [t]);
 
   /** Every change to the questions needs a new look at the original paper. */
   const change = (next: Row[]) => {
@@ -140,7 +163,8 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
     const lines = rows[index].text.trimEnd().split("\n");
     const line = lines.pop()!.trim();
     const following = rows[index + 1];
-    const title = Boolean(following) && line.length <= TITLE_LENGTH;
+    // A section that is already there for the next question stays.
+    const title = Boolean(following) && line.length <= TITLE_LENGTH && (!following.section || following.section === rows[index].section);
     const before = following?.section;
     let same = true;
     change(rows.map((row, i) => {
@@ -152,19 +176,19 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
     if (!title && line) setLeft([...left, line]);
   };
   const save = async () => {
-    const filled = rows.filter((row) => row.text.trim());
+    const blank = rows.findIndex((row) => !row.text.trim());
+    if (blank >= 0) return setError({ message: t("testSets.questions.empty", { number: blank + 1 }) });
     const long = rows.findIndex((row) => row.text.trim().length > MAX_CHARACTERS);
     if (long >= 0) return setError({ message: t("testSets.questions.tooLong", { number: long + 1 }) });
-    if (filled.length > MAX_QUESTIONS) return setError({ message: t("testSets.questions.tooMany", { count: MAX_QUESTIONS }) });
+    if (rows.length > MAX_QUESTIONS) return setError({ message: t("testSets.questions.tooMany", { count: MAX_QUESTIONS }) });
     setSaving(true);
     setError(null);
     try {
       const result = await examPapersApi.save(paper.id, {
         base_version: saved.version, checked,
-        questions: filled.map(({ text, section }) => ({ text: text.trim(), ...(section.trim() && { section: section.trim() }) })),
+        questions: rows.map(({ text, section }) => ({ text: text.trim(), ...(section.trim() && { section: section.trim() }) })),
       });
       setSaved(result);
-      setRows(filled);
       setDirty(false);
       setJustSaved(true);
       void queryClient.invalidateQueries({ queryKey: ["exam-papers", "list"] });
@@ -194,6 +218,8 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
         <p className={muted}>{t("testSets.papers.notPublic")}</p>
       </header>
 
+      {/* Nothing can change while it is being saved. */}
+      <fieldset disabled={saving} className="min-w-0">
       <section className={`${card} mb-6`}>
         <label htmlFor="paper-source" className={h3}>{t("testSets.questions.paste")}</label>
         <p id="paper-source-hint" className={muted}>{t("testSets.questions.pasteHint")}</p>
@@ -294,6 +320,7 @@ function Editor({ paper, saved: initial }: { paper: ExamPaper; saved: PaperConte
           )}
         </div>
       )}
+      </fieldset>
     </>
   );
 }
