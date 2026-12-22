@@ -14,7 +14,7 @@ import { StepNumberMark } from "../components/Steps";
 import { ui } from "../components/ui/styles";
 import { NowCards } from "../components/home/NowCards";
 import { ResultOfTheDay } from "../components/home/ResultOfTheDay";
-import { SPONSORS_AND_PARTNERS } from "../data/sponsors";
+import { EXECUTING_PARTNER, SPONSORS, type Sponsor } from "../data/sponsors";
 import { kindsWithResults } from "../components/home/homeContent";
 
 const PRESET_ICONS: Record<PresetId, LucideIcon> = {
@@ -212,31 +212,37 @@ function TakePart() {
   );
 }
 
-/** The organizations behind the project, all the same size, at the end of Home. */
-function SponsorsAndPartners() {
-  const { t } = useTranslation();
+/** A label above one white strip of logos. White in dark mode too: the logos are drawn for a white page. */
+function LogoStrip({ label, items, className }: { label: string; items: Sponsor[]; className: string }) {
   return (
-    <section aria-labelledby="sponsors-title">
-      <h2 id="sponsors-title" className={h2}>{t("site.home.supporters.title")}</h2>
-      <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {SPONSORS_AND_PARTNERS.map(({ name, url, logo, role }) => (
-          <li key={name} className={`${ui.card} overflow-hidden transition-colors hover:border-primary-400`}>
-            <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col text-center text-sm font-medium">
-              {/* White in dark mode too: the logos are drawn for a white page. */}
-              {logo && (
-                <span className="flex h-20 items-center justify-center bg-[white] p-3">
-                  <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
-                </span>
-              )}
-              <span className={`flex grow flex-col items-center justify-center p-3 ${logo ? "" : "text-base font-semibold"}`}>
-                {name}
-                {role && <span className={`${muted} font-normal`}>{t(`partners.roles.${role}`)}</span>}
-              </span>
+    <div>
+      <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{label}</h3>
+      <ul className={`mt-2 border border-neutral-200 bg-[white] dark:border-neutral-700 ${className}`}>
+        {items.map(({ name, url, logo, height }) => (
+          <li key={name} className="first:col-span-2 sm:first:col-span-1">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-20 items-center justify-center px-3 transition-opacity hover:opacity-70">
+              <img src={logo} alt={name} style={{ height }} className="w-auto max-w-full object-contain" />
             </a>
           </li>
         ))}
       </ul>
-      <Link to="/partners" className={`${ui.quiet} mt-3 !px-0`}>{t("site.home.support.partner")}<ArrowRight size={16} aria-hidden="true" /></Link>
+    </div>
+  );
+}
+
+/** The organizations behind the project, at the end of Home. */
+function SponsorsAndPartners() {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="sponsors-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+        <h2 id="sponsors-title" className={h2}>{t("site.home.supporters.title")}</h2>
+        <Link to="/partners" className={`${ui.quiet} !px-0`}>{t("site.home.support.partner")}<ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[3fr_1fr]">
+        <LogoStrip label={t("site.home.supporters.sponsors")} items={SPONSORS} className="grid grid-cols-2 sm:grid-cols-3" />
+        <LogoStrip label={t("partners.roles.running")} items={[EXECUTING_PARTNER]} className="" />
+      </div>
     </section>
   );
 }
