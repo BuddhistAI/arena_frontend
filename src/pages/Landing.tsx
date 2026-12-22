@@ -14,6 +14,7 @@ import { StepNumberMark } from "../components/Steps";
 import { ui } from "../components/ui/styles";
 import { NowCards } from "../components/home/NowCards";
 import { ResultOfTheDay } from "../components/home/ResultOfTheDay";
+import { SPONSORS_AND_PARTNERS } from "../data/sponsors";
 import { kindsWithResults } from "../components/home/homeContent";
 
 const PRESET_ICONS: Record<PresetId, LucideIcon> = {
@@ -150,16 +151,12 @@ function WorkCards() {
   );
 }
 
-/** Supporters whose logo is among our files, by the name the server gives. */
-const SUPPORTER_LOGOS: Record<string, string> = { "Italian Buddhist Union": "/partners/ubi.png" };
-
 function SupportSection() {
   const { t } = useTranslation();
   const support = useSupportSummary();
   // With card gifts off (no payment page), the offer form is the way to give.
   const gifts = !support.isSuccess || Boolean(support.data.donation_url);
   const give = (fund?: string) => (gifts ? `/support${fund ? `?fund=${fund}` : ""}#give` : "/support?contribute=1");
-  const organizations = support.data?.partners.map((partner) => partner.name) ?? [];
   const donors = support.data?.supporters?.map((supporter) => supporter.name) ?? [];
   const cards = [
     { to: give("testing"), icon: Cpu, title: "site.home.support.testing", text: "site.home.support.testingText" },
@@ -179,24 +176,14 @@ function SupportSection() {
         <Link to="/about" className={link}>{t("site.home.support.howItWorks")}</Link>
         <Link to="/support#budget" className={link}>{t("site.home.support.budget")}</Link>
       </div>
-      {support.isSuccess && (organizations.length > 0 || donors.length > 0) && (
+      {donors.length > 0 && (
         <div className="mt-7 border-t border-saffron-200 pt-5 dark:border-saffron-900">
-          <h3 className="font-semibold">{t("site.home.supporters.title")}</h3>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            {[["site.home.supporters.organizations", organizations], ["site.home.supporters.donors", donors]].map(([title, names]) =>
-              (names as string[]).length > 0 && (
-                <div key={title as string}>
-                  <h4 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{t(title as string)}</h4>
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {(names as string[]).map((name) => (
-                      <li key={name} className="flex min-h-11 items-center gap-2 border border-neutral-200 bg-white px-3 text-sm font-medium dark:border-neutral-700 dark:bg-neutral-900">
-                        {SUPPORTER_LOGOS[name] && <img src={SUPPORTER_LOGOS[name]} alt="" className="h-8 w-auto bg-white object-contain" />}{name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
+          <h3 className="font-semibold">{t("site.home.supporters.donors")}</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {donors.map((name) => (
+              <li key={name} className="flex min-h-11 items-center border border-neutral-200 bg-white px-3 text-sm font-medium dark:border-neutral-700 dark:bg-neutral-900">{name}</li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
@@ -221,6 +208,32 @@ function TakePart() {
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} text={t(item.text)} />)}
       </ul>
+    </section>
+  );
+}
+
+/** The organizations behind the project, all the same size, at the end of Home. */
+function SponsorsAndPartners() {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="sponsors-title">
+      <h2 id="sponsors-title" className={h2}>{t("site.home.supporters.title")}</h2>
+      <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {SPONSORS_AND_PARTNERS.map(({ name, url, logo }) => (
+          <li key={name} className={`${ui.card} overflow-hidden transition-colors hover:border-primary-400`}>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col text-center text-sm font-medium">
+              {/* White in dark mode too: the logos are drawn for a white page. */}
+              {logo && (
+                <span className="flex h-20 items-center justify-center bg-[white] p-3">
+                  <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
+                </span>
+              )}
+              <span className={`flex grow items-center justify-center p-3 ${logo ? "" : "text-base font-semibold"}`}>{name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Link to="/partners" className={`${ui.quiet} mt-3 !px-0`}>{t("site.home.support.partner")}<ArrowRight size={16} aria-hidden="true" /></Link>
     </section>
   );
 }
@@ -284,6 +297,7 @@ export default function Landing() {
           </p>
           <Link to="/report" className={ui.secondary}>{t("site.header.report")}</Link>
         </section>
+        <SponsorsAndPartners />
       </div>
     </div>
   );
