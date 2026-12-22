@@ -126,7 +126,7 @@ A test graded in several ways, without one chosen, keeps its overview of the res
 
 ### 6. Names under the bars stay whole
 
-A name breaks between words or at a hyphen, not inside a word. Only a single word that is wider than its place is still cut.
+A name breaks between words or at a hyphen, not inside a word. Only a word of more than 10 letters that is wider than its place is still cut. This also holds in a browser set to small text with a smallest size for letters.
 
 ## Journeys and pages
 

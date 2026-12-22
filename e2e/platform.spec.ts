@@ -223,6 +223,33 @@ test("on a phone a ranking of many AIs moves sideways, by touch and by keyboard,
   expect(await fitsTheScreen(page)).toBe(true);
 });
 
+test("names of AIs under many bars are not cut inside a word, also with small text in the browser", async ({ page }) => {
+  const names = ["DeepSeek V4.1 Flash 1214", "DeepSeek V5 Pro", "Gemini 4 Hydrogen", "Claude Sonnet 5.5", "ERNIE-5.5-Flash-Preview"];
+  await page.route("**/platform/evaluations/*/leaderboard?*", (route) => route.fulfill({ json: { ...leaderboardFixture,
+    rows: Array.from({ length: 15 }, (_, index) => ({ ...leaderboardFixture.rows[0], skill_name: null, configuration_id: null, model_id: `many-${index}`, rank: index + 1, name: names[index % 5], score: 1200 - index * 20 })) } }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/find?task=translation");
+  const row = page.getByRole("list", { name: `Ranking: ${evaluationFixture.name}` });
+  await expect(row.getByRole("listitem")).toHaveCount(15);
+  // A smaller size of text, with a smallest size of 12 px for the letters.
+  for (const small of [false, true]) {
+    if (small) await page.addStyleTag({ content: "html { font-size: 13px } [data-bar-name] { font-size: 12px !important }" });
+    const cut = await row.locator("[data-bar-name]").evaluateAll((labels) => labels.flatMap((label) => {
+      const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+      const words: string[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode())
+        for (const match of node.textContent!.matchAll(/[^\s-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) words.push(match[0]);
+        }
+      return words;
+    }));
+    expect(cut).toEqual([]);
+  }
+});
+
 test("on a phone the menu opens and closes by keyboard, and Best AI for your work fits the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/find");
