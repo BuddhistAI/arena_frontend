@@ -83,7 +83,6 @@ export default function ReportMistake() {
   return (
     <PlatformPage><div className="mx-auto max-w-3xl">
       <PageHeading title={t("site.header.report")} description={t("site.report.intro")} />
-      <p className="-mt-2 mb-5 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{t("site.report.whatHappens")}</p>
       <form key={formKey} onSubmit={submit} className={`${formStyles.card} space-y-5`}>
         <fieldset>
           <legend className={formStyles.label}>{t("site.report.task")}</legend>
@@ -97,11 +96,11 @@ export default function ReportMistake() {
           </div>
         </fieldset>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={t("site.report.aiName")} htmlFor="report-ai" hint={t("site.report.aiNameHint")}>
-            <input id="report-ai" name="ai_name" maxLength={200} className={formStyles.input} />
+          <Field label={t("site.report.aiName")} htmlFor="report-ai">
+            <input id="report-ai" name="ai_name" maxLength={200} placeholder={t("site.report.aiNameHint")} className={formStyles.input} />
           </Field>
-          <Field label={t("site.report.language")} htmlFor="report-language" hint={t("site.report.languageHint")}>
-            <input id="report-language" name="language" maxLength={200} className={formStyles.input} />
+          <Field label={t("site.report.language")} htmlFor="report-language">
+            <input id="report-language" name="language" maxLength={200} placeholder={t("site.report.languageHint")} className={formStyles.input} />
           </Field>
         </div>
         <Field label={t("site.report.question")} htmlFor="report-question">

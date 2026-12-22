@@ -1047,7 +1047,7 @@ export default function PlatformLeaderboards() {
         </p>
       )}
       {!requestedId && (
-        <NextStep title={t("site.steps.next", { name: t("site.menu.find") })} text={t("site.steps.toResults")}>
+        <NextStep title={t("site.steps.next", { name: t("site.menu.find") })}>
           <Link to="/find" className={s.primaryButton}>{t("site.steps.seeResults")}</Link>
         </NextStep>
       )}

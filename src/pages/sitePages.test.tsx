@@ -142,7 +142,7 @@ describe("Home", () => {
     expect(now.getByRole("link", { name: "See which AIs did best" })).toHaveAttribute("href", expect.stringContaining("evaluation=k"));
     expect(now.getByRole("link", { name: "Knowledge test" })).toBeVisible();
     expect(now.getByText(/^(Buddhist Translation|Image transcription \(OCR\)|Speech transcription \(STT\)): no result yet$/)).toBeVisible();
-    expect(now.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+    expect(now.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests/new");
   });
 
   it("has one tile for each way to take part", () => {
@@ -153,13 +153,13 @@ describe("Home", () => {
     ]);
   });
 
-  it("shows the three steps in order, each with its page, and how many tests have results", async () => {
+  it("shows the three steps in order, each with its page and an (i)", async () => {
     page(<Landing />);
-    const how = within(screen.getByRole("region", { name: "How it works: three steps" }));
+    const how = within(screen.getByRole("region", { name: "How it works" }));
     expect(how.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
       .toEqual(["Exam papers for AI", "Test AIs", "Best AI for your work"]);
     expect(how.getAllByRole("link").map((step) => step.getAttribute("href"))).toEqual(["/tests", "/evaluations", "/find"]);
-    expect(await how.findByText("1 test has results so far.")).toBeInTheDocument();
+    expect(how.getAllByRole("button", { name: /^More about: / })).toHaveLength(3);
   });
 
   it("offers the three kinds of Buddhist work, and says when one has no result yet", async () => {
@@ -244,7 +244,7 @@ describe("Get help with a test", () => {
     expect(screen.getByText("An AI judge, with \"People I invite\"")).not.toBeVisible();
     await user.click(read);
     expect(screen.getByText("An AI judge, with \"People I invite\"")).toBeVisible();
-    const paper = new URL(screen.getByRole("link", { name: /^Create the paper/ }).getAttribute("href")!, "https://example.org");
+    const paper = new URL(screen.getByRole("link", { name: /^Create the exam paper/ }).getAttribute("href")!, "https://example.org");
     expect(paper.pathname).toBe("/tests/new");
     expect(paper.searchParams.get("kind")).toBe("translations");
   });
@@ -261,7 +261,7 @@ describe("Get help with a test", () => {
     await user.click(screen.getByRole("radio", { name: "No" }));
     await user.click(screen.getByRole("radio", { name: "I have qualified people" }));
     await user.click(screen.getByRole("button", { name: "See the proposed plan" }));
-    const paper = new URL(screen.getByRole("link", { name: /^Create the paper/ }).getAttribute("href")!, "https://example.org");
+    const paper = new URL(screen.getByRole("link", { name: /^Create the exam paper/ }).getAttribute("href")!, "https://example.org");
     expect(paper.searchParams.has("task")).toBe(false);
     await user.click(await screen.findByRole("button", { name: /Sign in to ask the team/ }));
     expect(auth.login).toHaveBeenCalled();

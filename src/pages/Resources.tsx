@@ -50,7 +50,6 @@ import { platformLanguageName, taskChoices, taskLabel, taskNamesEverywhere } fro
 import { usePlatformOptions } from "../hooks/usePlatform";
 import { UI_LANGUAGE_CODES } from "../i18n/languages";
 import { PreparePostWithAI } from "../components/resources/PreparePostWithAI";
-import { EXAM_PAPERS, TEST_SETS } from "../data/testSets";
 
 const fold = (value: string) =>
   value
@@ -670,7 +669,6 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
     <PlatformPage>
       <PageHeading
         title={whatWorks ? t("site.whatWorks.title") : t("resources.title")}
-        description={whatWorks ? t("site.whatWorks.intro") : undefined}
         action={
           <div className="flex flex-wrap gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-sm:[&_svg]:hidden">
             {isAdmin ? (
@@ -854,17 +852,7 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
         >
           <span className="flex items-start gap-3">
             <BookOpen className="mt-0.5 size-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden />
-            <span>
-              <span className="block font-semibold text-neutral-900 dark:text-neutral-100">
-                {t("testSets.cardTitle")}
-              </span>
-              <span className="mt-1 block text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                {t("testSets.cardBody", { sets: TEST_SETS.length, papers: EXAM_PAPERS.length })}
-              </span>
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-semibold text-primary-700 group-hover:underline dark:text-primary-300">
-            {t("testSets.cardLink")} →
+            <span className="font-semibold text-primary-700 group-hover:underline dark:text-primary-300">{t("site.menu.tests")}</span>
           </span>
         </Link>
       )}
@@ -1095,7 +1083,7 @@ export default function Resources({ mode = "all" }: { mode?: "all" | "whatWorks"
                             key={entry.id}
                             resource={entry}
                             expanded={entry.id === resourceId}
-                            note={POST_CATEGORIES.includes(entry.category) ? t("site.whatWorks.disclosureShort") : undefined}
+                            note={resourceId && POST_CATEGORIES.includes(entry.category) ? t("site.whatWorks.disclosureShort") : undefined}
                           >
                             {own && (
                               <div className="-ml-3 mt-1 flex flex-wrap items-center">

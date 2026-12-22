@@ -10,7 +10,7 @@ A **Predictions File** is JSONL with exactly one row per Input id, and nothing e
 ```
 
 - Every Input id must have exactly one row. A missing id, an id that is not an Input, or a duplicate is refused.
-- `prediction` must have the shape the test's Scorer expects: plain text for CER and WER, a list of Spans for span F1, a list of Headings for TOC, a choice for multiple choice. Each Scorer's card below shows the exact shape.
+- `prediction` must have the shape the test's Scorer expects: plain text for CER and WER, a list of Spans for span F1, a list of Headings for TOC, a choice for multiple choice. [Programs that grade](/docs#scorers) shows the exact shape for each.
 - The easiest start is to copy `data/sample_submission.jsonl` from the Test Repo and fill in the predictions.
 
 Every check runs before anything is stored, and the form lists every problem at once, with the line or Input id. A refused Submission doesn't count toward your daily limit.

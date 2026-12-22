@@ -31,7 +31,26 @@ describe("About page", () => {
     page(<About />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Make AIs more reliable for Buddhism/);
     expect(screen.getAllByRole("link", { name: "Best AI for your work" })[0]).toHaveAttribute("href", "/find");
-    expect(screen.getByRole("link", { name: "For monasteries and scholars" })).toHaveAttribute("href", "#examiners");
+    expect(screen.getByRole("link", { name: "For monasteries and scholars" })).toHaveAttribute("href", "/#examiners");
+  });
+
+  it("starts closed, and a link to a part opens that part, also a second time", async () => {
+    const user = userEvent.setup();
+    page(<About />);
+    const button = screen.getByText("Become an examiner");
+    expect(button).not.toBeVisible();
+    await user.click(screen.getByRole("link", { name: "For monasteries and scholars" }));
+    expect(button).toBeVisible();
+    await user.click(screen.getByRole("heading", { name: "For monasteries and scholars" }));
+    expect(button).not.toBeVisible();
+    await user.click(screen.getByRole("link", { name: "For monasteries and scholars" }));
+    expect(button).toBeVisible();
+  });
+
+  it("opens the part that another page links to", () => {
+    page(<About />, "/about#read-a-ranking");
+    expect(screen.getByText(/^Each ranking has a date/)).toBeVisible();
+    expect(screen.getByText("Become an examiner")).not.toBeVisible();
   });
 });
 
@@ -69,9 +88,9 @@ describe("Exam papers for AI page", () => {
     page(<TestSets />, "/tests");
     expect(await screen.findByText("My refuge questions")).toBeVisible();
     expect(screen.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeInTheDocument();
-    expect(groups()).toEqual(["Your papers", "Ready to use", "Other known papers", "Waiting for permission"]);
-    expect(screen.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
-    expect(within(rows("Your papers")[0]).getByRole("link", { name: "Test AIs with My refuge questions" })).toHaveAttribute("href", "/evaluations/new?paper=mine");
+    expect(groups()).toEqual(["Your exam papers", "Ready to use", "Other exam papers", "Waiting for permission"]);
+    expect(screen.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests/new");
+    expect(within(rows("Your exam papers")[0]).getByRole("link", { name: "Test AIs with My refuge questions" })).toHaveAttribute("href", "/evaluations/new?paper=mine");
     // Other people cannot start a test with a paper that only a program grades.
     expect(within(rows("Ready to use")[0]).queryByRole("link")).not.toBeInTheDocument();
     expect(within(rows("Ready to use")[0]).getByText("Only its maker can start a test")).toBeVisible();
@@ -83,9 +102,9 @@ describe("Exam papers for AI page", () => {
     page(<TestSets />, "/tests");
     await screen.findByText("My refuge questions");
     await showAll("Ready to use");
-    await showAll("Other known papers");
+    await showAll("Other exam papers");
     expect(rows("Ready to use")).toHaveLength(ready.length + 1);
-    expect(rows("Other known papers")).toHaveLength(known.length);
+    expect(rows("Other exam papers")).toHaveLength(known.length);
     for (const set of ready) {
       expect(set.access).toMatch(/^open/);
       const link = new URL(screen.getByRole("link", { name: `Get the files of ${set.name}` }).getAttribute("href")!, "https://example.org");
@@ -101,22 +120,22 @@ describe("Exam papers for AI page", () => {
   it("filters by answer key and explains the word on request", async () => {
     page(<TestSets />, "/tests");
     await screen.findByText("My refuge questions");
-    const info = screen.getByRole("button", { name: "More about: With answer key" });
-    const words = screen.getByText(/also called a benchmark/);
+    const info = screen.getByRole("button", { name: "More about: Benchmarks (with answer key)" });
+    const words = screen.getByText(/A benchmark is an exam paper/);
     expect(words).not.toBeVisible();
     await userEvent.click(info);
     expect(words).toBeVisible();
     await userEvent.keyboard("{Escape}");
     expect(words).not.toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "With answer key" }));
-    expect(groups()).toEqual(["Ready to use", "Other known papers"]);
+    await userEvent.click(screen.getByRole("button", { name: "Benchmarks (with answer key)" }));
+    expect(groups()).toEqual(["Ready to use", "Other exam papers"]);
     await userEvent.click(screen.getByRole("button", { name: "Questions only" }));
     expect(groups()).toContain("Waiting for permission");
     expect(screen.queryByText("Shared letter exam")).not.toBeInTheDocument();
   });
 
   it.each([
-    ["/tests#translation-tests", "With answer key"], ["/tests#exam-papers", "Questions only"], ["/tests?kind=exam-papers", "Questions only"], ["/tests", "All"],
+    ["/tests#translation-tests", "Benchmarks (with answer key)"], ["/tests#exam-papers", "Questions only"], ["/tests?kind=exam-papers", "Questions only"], ["/tests", "All"],
   ])("opens the old address %s with the filter that shows its papers", async (route, filter) => {
     page(<TestSets />, route);
     expect(screen.getByRole("button", { name: filter })).toHaveAttribute("aria-pressed", "true");
@@ -129,7 +148,7 @@ describe("Exam papers for AI page", () => {
 
   it("leads to Test AIs at the end", () => {
     page(<TestSets />, "/tests");
-    expect(within(screen.getByRole("region", { name: "Next: Test AIs" })).getByRole("link", { name: "Test AIs" })).toHaveAttribute("href", "/evaluations");
+    expect(within(screen.getByRole("region", { name: "Next: Test AIs" })).getByRole("link", { name: "Start a test" })).toHaveAttribute("href", "/evaluations/new");
   });
 
   it("shows five exams, all on request, or those of one lineage", async () => {
@@ -154,7 +173,7 @@ describe("Exam papers for AI page", () => {
     expect(rows("Waiting for permission")).toHaveLength(EXAM_PAPERS.filter((paper) => paper.lineage === "Kagyu").length);
     await userEvent.clear(search);
     await userEvent.type(search, "zzzz-no-such-test");
-    expect(screen.getByText("No paper matches.")).toBeInTheDocument();
+    expect(screen.getByText("No exam paper matches.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(rows("Waiting for permission")).toHaveLength(5);
   });

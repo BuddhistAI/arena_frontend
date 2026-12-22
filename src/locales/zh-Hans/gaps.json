@@ -1,12 +1,26 @@
 {
   "title": "差距：AI 会出错的地方",
-  "intro": "差距是指所有或大多数 AI 模型都会答错的内容。各传承的人用有出处的事实来写，我们再次测试 AI。",
+  "intro": "所有或大多数 AI 模型都会答错的内容，以及谁在帮助纠正。",
   "menu": "差距",
   "empty": "目前还没有确认的差距。",
   "emptyHint": "AI 给了错误的回答或翻译吗？请告诉我们。团队会核查每一份报告。",
-  "status": {"draft": "草稿", "confirmed": "已确认", "writing": "正在撰写", "retested": "已再次测试"},
-  "groups": {"retested": "已再次测试", "writing": "正在撰写", "confirmed": "已确认：欢迎帮助"},
-  "task": {"knowledge": "佛学知识", "translation": "翻译", "transcription": "转写", "other": "其他工作"},
+  "status": {
+    "draft": "草稿",
+    "confirmed": "已确认",
+    "writing": "正在撰写",
+    "retested": "已再次测试"
+  },
+  "groups": {
+    "retested": "已再次测试",
+    "writing": "正在撰写",
+    "confirmed": "已确认：欢迎帮助"
+  },
+  "task": {
+    "knowledge": "佛学知识",
+    "translation": "翻译",
+    "transcription": "转写",
+    "other": "其他工作"
+  },
   "source": "来源",
   "fromTest": "大多数 AI 未通过的一项测试",
   "fromReports": "给团队的报告",
@@ -52,15 +66,12 @@
   "home": {
     "title": "一起改进 AI",
     "find": "发现错误",
-    "findText": "AI 给了错误的回答或翻译吗？请告诉我们。",
     "write": "写下有出处的事实",
     "writeText": "各传承的人在维基百科等公开的地方写有出处的短文。AI 可能会从这些地方学习。",
     "writeLink": "看看 AI 会出错的地方",
     "test": "再次测试",
-    "testText": "我们再次询问 AI，并公布结果。",
     "counts": "差距：{{list}}",
-    "tile": "写一个差距",
-    "tileText": "写下 AI 在你的传承中会出错的地方。"
+    "tile": "写一个差距"
   },
   "reportAfter": "如果许多 AI 犯了同样的错误，团队可能会把它加到差距页面。",
   "admin": {

@@ -100,7 +100,7 @@ describe("resources", () => {
     page(<Resources mode="whatWorks" />, "/what-works");
     expect(await screen.findByRole("link", { name: /GEPA guide/ })).toHaveAttribute("href", "https://example.org/gepa");
     expect(screen.queryByRole("link", { name: /Theravāda translation project/ })).not.toBeInTheDocument();
-    expect(screen.getByText("Shared by a community member. Not tested by BuddhistAI.")).toBeVisible();
+    expect(screen.getByText("Shared by community members. BuddhistAI does not check that the results are right.")).toBeVisible();
     await user.type(screen.getByRole("searchbox", { name: "Search posts" }), "optimization");
     expect(screen.getByRole("link", { name: /GEPA guide/ })).toBeInTheDocument();
   });
