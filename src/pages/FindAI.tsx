@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { usePlatformEvaluationPage, usePlatformOptions } from "../hooks/usePlatform";
 import { useRankedTasks } from "../hooks/useCommunity";
 import { ContextTagPicker, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -11,6 +11,7 @@ import { OverviewPanel } from "../components/platform/OverviewPanel";
 import { TaskTabs } from "../components/platform/TaskTabs";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
 import { NextStep } from "../components/Steps";
+import { InfoTip } from "../components/ui/InfoTip";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   closeEvaluationCard,
@@ -23,6 +24,7 @@ import {
   scopeFromParams,
   taskLabel,
 } from "../components/platform/platformUtils";
+import { itemKind } from "../components/platform/aboutTests";
 import { OtherLanguages } from "../components/platform/OtherLanguages";
 import { presetOf } from "../components/platform/presets";
 import { byLanguage, byTask, forgetChoice, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, transcriptionKind, type LanguageChoice } from "../components/platform/rankings";
@@ -40,39 +42,10 @@ const LANGUAGE_PARAMS = ["input_language", "output_language", "from", "to"];
 
 const INLINE_LINK = "font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300";
 
-const NOTE_POINTS = [1, 2, 4, 7, 8, 3, 5, 9, 6].map((n) => `site.find.note.p${n}`);
-
-/** The most important point here, and a button for all of them. */
-function ReadingNote({ point }: { point: string }) {
-  const { t } = useTranslation();
-  const [whole, setWhole] = useState(false);
-  return (
-    <aside aria-label={t("site.find.note.title")} className="mt-5 text-sm leading-6">
-      <p className="text-neutral-700 dark:text-neutral-300">
-        {!whole && <>{t(point)}{" "}</>}
-        <button type="button" aria-expanded={whole} aria-controls="reading-note-text" onClick={() => setWhole(!whole)}
-          className="relative inline-flex items-center gap-0.5 font-medium text-primary-700 underline-offset-2 after:absolute after:-inset-y-2.5 after:inset-x-0 hover:underline dark:text-primary-300">
-          {t("site.find.note.title")}
-          <ChevronDown size={16} aria-hidden="true" className={whole ? "rotate-180" : ""} />
-        </button>
-      </p>
-      <div id="reading-note-text" className={whole ? "" : "hidden"}>
-        <ul className="list-disc space-y-1 pl-5 text-neutral-700 dark:text-neutral-300">
-          {NOTE_POINTS.map((key) => <li key={key}>{t(key)}</li>)}
-        </ul>
-        <Link to="/about#read-a-ranking" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300">
-          {t("site.find.note.howToRead")}
-        </Link>
-      </div>
-    </aside>
-  );
-}
-
-function EmptyBox({ title, children, actions }: { title: string; children?: ReactNode; actions: ReactNode }) {
+function EmptyBox({ title, actions }: { title: string; actions: ReactNode }) {
   return (
     <section className={`${s.card} p-6`}>
       <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
       <div className="mt-4 flex flex-wrap gap-2">{actions}</div>
     </section>
   );
@@ -83,7 +56,7 @@ const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURI
 
 /** Tests side by side as small rankings, after those that lead as large ones.
  *  In Overview, the leading ones stand in the panel above. */
-function Rankings({ evaluations, leads, overview = false, titled = true }: { evaluations: Evaluation[]; leads: Evaluation[][]; overview?: boolean; /** The title of the page names the kind of work. */ titled?: boolean }) {
+function Rankings({ evaluations, leads, languageShown, overview = false, titled = true }: { evaluations: Evaluation[]; leads: Evaluation[][]; languageShown: (test: Evaluation) => boolean; overview?: boolean; /** The title of the page names the kind of work. */ titled?: boolean }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -102,7 +75,7 @@ function Rankings({ evaluations, leads, overview = false, titled = true }: { eva
     <div className="space-y-4">
       {!overview && large.map((ranking) => (
         <QueryErrorBoundary key={ranking.tests[0].id}>
-          <MainRanking ranking={ranking} titled={titled && large.length === 1} whatWorks={whatWorksLink(ranking.tests[0].task)} />
+          <MainRanking ranking={ranking} titled={titled && large.length === 1} languageShown={languageShown} />
         </QueryErrorBoundary>
       ))}
       {shown.length > 0 && (
@@ -228,6 +201,8 @@ export default function FindAI() {
   const names = { language: platformLanguageName(choice.language), from: platformLanguageName(choice.from) };
   const pair = choice.from && choice.language ? "pair" : choice.from ? "from" : !choice.language ? "all" : translation ? "into" : "in";
   // With a filter on, or in a longer list, there may be results in the language.
+  /** Whether a test must say its language: the title of the page does not. */
+  const languageShown = (test: Evaluation) => !choice.language || (itemKind(test.task) === "translation" && !choice.from);
   const none = t(filtersOn ? "site.find.filteredNone" : allLoaded ? `site.find.none.${pair}` : "site.find.others", names);
 
   function update(change: (next: URLSearchParams) => void) {
@@ -338,7 +313,7 @@ export default function FindAI() {
   // The box in place of the results says what to do; a second one at the end would compete with it.
   let boxLeadsOn = notHere;
   if (notHere) {
-    emptyState = <EmptyBox title={t("site.find.notHereTitle")} actions={waysForward}><p className={`${s.muted} mt-2`}>{t("site.find.notHereText")}</p></EmptyBox>;
+    emptyState = <EmptyBox title={t("site.find.notHereTitle")} actions={waysForward} />;
   } else if (empty && collecting.isSuccess && taskOnly.isSuccess) {
     const clear = <button type="button" className={stillCollecting.length ? s.secondaryButton : s.primaryButton} onClick={clearFilters}>{t("site.find.clearFilters")}</button>;
     if (stillCollecting.length > 0) {
@@ -360,7 +335,7 @@ export default function FindAI() {
       emptyState = <EmptyBox title={t(teamOnly ? "site.find.teamOnly" : "site.find.noResult", { selection })} actions={waysForward} />;
     } else {
       boxLeadsOn = true;
-      emptyState = <EmptyBox title={t("site.find.noEvaluation", { selection })} actions={waysForward}><p className={`${s.muted} mt-2`}>{t("site.find.notHereText")}</p></EmptyBox>;
+      emptyState = <EmptyBox title={t("site.find.noEvaluation", { selection })} actions={waysForward} />;
     }
   }
 
@@ -392,7 +367,6 @@ export default function FindAI() {
       <header className="mb-1 pb-3">
         {/* On a phone the title stays on one line, so that the bars are on the first screen. */}
         <h1 className="font-display text-xl/8 font-extrabold min-[400px]:text-2xl/8 tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
-        <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")} <Link to="/#how-it-works" className="whitespace-nowrap font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300">{t("site.find.howWeTest")}</Link></p>
       </header>
 
       <TaskTabs withResults={withResults} chosen={tasks} notHere={notHere} row={tabRow} linkOf={(ids) => ({ pathname: "/find", search: String(tabParams(ids)) })}
@@ -401,9 +375,12 @@ export default function FindAI() {
       {!notHere && (fields || bothKinds) && (
         <section aria-label={t("site.find.filtersLabel")} className="mb-4 sm:mb-5">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="min-w-0 py-1.5 font-display text-xl/8 font-bold tracking-tight text-neutral-950 sm:text-2xl/8 [&:lang(bo)]:leading-10 dark:text-neutral-50">
-              {fields ? <Trans i18nKey={`site.find.heading.${heading}`} values={{ topic: selection }} components={{ lang: picker("language"), from: picker("from") }} /> : selection}
-            </h2>
+            <div className="flex min-w-0 flex-wrap items-center">
+              <h2 className="min-w-0 py-1.5 font-display text-xl/8 font-bold tracking-tight text-neutral-950 sm:text-2xl/8 [&:lang(bo)]:leading-10 dark:text-neutral-50">
+                {fields ? <Trans i18nKey={`site.find.heading.${heading}`} values={{ topic: selection }} components={{ lang: picker("language"), from: picker("from") }} /> : selection}
+              </h2>
+              {overview && <InfoTip about={t("site.find.columns.title")}>{t("site.find.columns.apart")}</InfoTip>}
+            </div>
             <button type="button" hidden={!fields} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
               className={`${s.secondaryButton} shrink-0 max-sm:!px-3`}>
               <SlidersHorizontal size={16} aria-hidden="true" />
@@ -465,20 +442,20 @@ export default function FindAI() {
             <div className={`transition-opacity space-y-4 ${list.isPlaceholderData ? "opacity-50" : ""}`}>
               {!matching.length && filtersOn > 0 && <button type="button" className={INLINE_LINK} onClick={clearFilters}>{t("site.find.clearFilters")}</button>}
               {overview ? <>
-                <OverviewPanel kinds={kinds} leads={leads} othersOf={othersOf} none={none} linkOf={(kind, test) => (test || !othersOf(kind).length ? kindLink(kind, test) : allLanguages(kind))}
+                <OverviewPanel kinds={kinds} leads={leads} languageShown={languageShown} othersOf={othersOf} none={none} linkOf={(kind, test) => (test || !othersOf(kind).length ? kindLink(kind, test) : allLanguages(kind))}
                   empty={filtersOn > 0 ? "site.find.filteredHere" : allLoaded ? "site.find.columns.none" : ""}
                   onOpen={openTab} />
                 {rest.length > 0 && (
                   <section aria-labelledby="find-rest" className="pt-3">
                     <h2 id="find-rest" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                    <Rankings overview evaluations={listed} leads={leads} />
+                    <Rankings overview evaluations={listed} leads={leads} languageShown={languageShown} />
                   </section>
                 )}
               </> : <>
               {matching.length > 0 && (
                 // The title above says the same.
                 <section aria-label={t(`site.find.results.${pair}`, names)}>
-                  <Rankings key={tasks.join()} titled={!bothKinds} evaluations={matching} leads={leads} />
+                  <Rankings key={tasks.join()} titled={!bothKinds} evaluations={matching} leads={leads} languageShown={languageShown} />
                 </section>
               )}
               {missing.map((kind) => (
@@ -490,7 +467,7 @@ export default function FindAI() {
               {otherResults.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={otherResults} leads={leads} />
+                  <Rankings key={tasks.join()} evaluations={otherResults} leads={leads} languageShown={languageShown} />
                 </section>
               )}
               </>}
@@ -500,9 +477,8 @@ export default function FindAI() {
         </QueryState>
       )}
       </div>
-      {leads.length + otherResults.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 && !overview ? "p1" : "p2"}`} />}
 
-      {!boxLeadsOn && <NextStep title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
+      {!boxLeadsOn && <NextStep title={t("site.steps.notHere")}>
         <Link to="/tests/new" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
         <Link to="/evaluations" className={s.secondaryButton}>{t("site.steps.helpTest")}</Link>
         <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
@@ -511,11 +487,10 @@ export default function FindAI() {
       <nav aria-label={t("site.find.endLinks")} className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {/* Only where a computer program grades can people submit answers. */}
         {items.some((evaluation) => evaluation.methods.includes("script")) && <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={s.secondaryButton}>{t("site.testAIs.script.button")}</Link>}
-        <Link to="/report" className={s.secondaryButton}>{t("site.find.foundMistake")}</Link>
-        {/* A larger screen has this link under the title. */}
-        <Link to="/#how-it-works" className={`${s.secondaryButton} sm:!hidden`}>{t("site.find.howWeTest")}</Link>
-        {/* A tab has this link in its large ranking or its empty box. */}
-        {!tasks.length && !notHere && <Link to="/what-works" className={s.secondaryButton}>{t("site.find.learnOthers")}</Link>}
+        <Link to="/#how-it-works" className={s.secondaryButton}>{t("site.find.howWeTest")}</Link>
+        <Link to="/about#read-a-ranking" className={s.secondaryButton}>{t("site.find.howToRead")}</Link>
+        {/* An empty box has this link among its buttons. */}
+        {!boxLeadsOn && <Link to={whatWorks} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>}
       </nav>
     </PlatformPage>
   );

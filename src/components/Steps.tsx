@@ -19,14 +19,14 @@ export function StepNumberMark({ number, className = "size-7" }: { number: StepN
 /** The end of a step's page: what comes next. */
 export function NextStep({ title, text, children }: {
   title: string;
-  text: string;
+  text?: string;
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby="next-step" className={`${ui.card} mt-8 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between`}>
       <div className="min-w-0">
         <h2 id="next-step" className={ui.h2}>{title}</h2>
-        <p className={`${ui.muted} mt-1 leading-6`}>{text}</p>
+        {text && <p className={`${ui.muted} mt-1 leading-6`}>{text}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">{children}</div>
     </section>

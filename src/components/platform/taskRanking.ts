@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
 import { errorUnit } from "./plainScore";
 import type { RankingRow } from "./RankingChart";
@@ -253,16 +252,6 @@ export const allHaveRanges = (board: Board) => Boolean(board.ranges?.length) && 
 export function rangeOf(board: Board, row: RankingRow): { low: number; high: number } | null {
   const range = board.ranges?.[board.rows.indexOf(row)];
   return range ? { low: Math.max(0, row.score - range), high: Math.min(100, row.score + range) } : null;
-}
-
-/** What the number of the best AI does not say, and what the thin lines are. */
-export function cautionsOf(board: Board, t: TFunction): string[] {
-  const scale = boardScale(board);
-  return [
-    board.rows.length < 2 ? "" : scale.caution,
-    hasRanges(board) ? t("site.find.chart.rangeHow") : "",
-    allHaveRanges(board) || !scale.chance ? "" : `${scale.chance}${t("site.find.about.end")}`,
-  ].filter(Boolean);
 }
 
 /** The most efficient AI of a ranking, or why none can be named (a part of a

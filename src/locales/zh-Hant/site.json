@@ -140,11 +140,9 @@
   "find": {
     "title": "最適合你佛教工作的 AI",
     "howWeTest": "我們如何測試",
-    "subtitle": "看看在你的任務和語言的測試中，哪個 AI 表現最好。",
     "need": "你需要 AI 做什麼？",
     "notHere": "我的任務不在這裡",
     "notHereTitle": "你的任務暫時不在列表中",
-    "notHereText": "你可以獲取幫助，我們會給出方案；也可以用自己的工作建立測試。",
     "filtersLabel": "語言和篩選",
     "languageMaterial": "資料的語言",
     "from": "原文語言",
@@ -164,8 +162,6 @@
     "clearFilters": "清除篩選",
     "noEvaluation": "{{selection}}還沒有任何語言的測試。",
     "seeWhatWorks": "檢視有效方法",
-    "foundMistake": "發現了 AI 錯誤？",
-    "learnOthers": "看看別人的有效做法",
     "endLinks": "更多後續選項",
     "overview": "總覽",
     "notRecorded": "未註明語言",
@@ -182,7 +178,7 @@
       "from": "還沒有從{{from}}翻譯的結果。",
       "pair": "還沒有從{{from}}譯成{{language}}的結果。"
     },
-    "fullResults": "查看完整結果",
+    "fullResults": "完整結果",
     "showMore_one": "再顯示 {{count}} 個測試",
     "showMore_other": "再顯示 {{count}} 個測試",
     "chart": {
@@ -199,13 +195,13 @@
         "characters": "每 100 個字元中正確的字元數",
         "words": "每 100 個詞中正確的詞數",
         "syllables": "每 100 個音節中正確的音節數",
-        "wins": "100 次比較中的勝出次數（估計）"
+        "wins": "100 次比較中的勝出次數"
       },
       "rightHow": {
-        "characters": "這個數字是 100 減去每 100 個字元的錯誤數。",
-        "words": "這個數字是 100 減去每 100 個詞的錯誤數。",
-        "syllables": "這個數字是 100 減去每 100 個音節的錯誤數。",
-        "wins": "評分者（人或 AI）看兩個 AI 的回答，選出較好的一個。我們根據這些選擇估計：一個 AI 與其他 AI 比較 100 次會勝出多少次。平手算半次勝出，50 是平均水準。兩個回答都不好時，雙方都不算勝出；這個數字不顯示這種情況有多少。它也不表示回答一定正確。"
+        "characters": "100 減去每 100 個字元的錯誤數。",
+        "words": "100 減去每 100 個詞的錯誤數。",
+        "syllables": "100 減去每 100 個音節的錯誤數。",
+        "wins": "估計一個 AI 與其他 AI 比較 100 次會勝出多少次。50 是平均水準。"
       },
       "chance": "差距很小時，可能只是偶然",
       "rightOf": "100 個中有 {{value}} 個正確",
@@ -213,12 +209,11 @@
       "winsOf_other": "100 次中勝出 {{value}} 次",
       "chanceUnder": "小於約 {{margin}} 的差距可能只是偶然",
       "preference": "表示評分時更喜歡哪些回答，不表示有多少回答是正確的。",
-      "range": "細線：數字可能因偶然而變動的範圍",
-      "rangeHow": "細線表示一個數字可能因偶然而變動多少（95%）。兩條細線稍有重疊時，差距仍可能是真實的。",
+      "range": "偶然變動範圍",
+      "rangeHow": "數字可能因偶然而變動多少（95%）。",
       "between": "在 {{low}} 和 {{high}} 之間"
     },
     "card": {
-      "context": "背景",
       "judgedInvited": "由受邀評分員評分",
       "judgedOpen": "由所有人評分",
       "judgedAi": "由 AI 評分",
@@ -239,33 +234,13 @@
         "same": "與第 2 名結果相同",
         "chance": "{{lead}}（可能只是偶然）"
       },
-      "below": {
-        "wins_one": "每 100 次比第 1 名少勝出 {{gap}} 次",
-        "wins_other": "每 100 次比第 1 名少勝出 {{gap}} 次",
-        "characters": "每 100 個字元比第 1 名少 {{gap}} 個正確",
-        "words": "每 100 個詞比第 1 名少 {{gap}} 個正確",
-        "syllables": "每 100 個音節比第 1 名少 {{gap}} 個正確",
-        "other": "比第 1 名低 {{gap}}"
-      },
-      "average": "{{count}} 項測試的平均值：",
       "traditions": "每個傳統所佔的比重相同。",
       "averageHow": "只對參加了所有這些測試的 {{count}} 個 AI 排名。",
       "recounted": "勝出次數在這些 AI 之間重新計算，因此可能與每項測試中的數字不同。",
-      "counts": "計入「{{task}}」的分數",
-      "noAnswers": "未計入「{{task}}」的排名：評分的 AI 沒有正確答案可參照。"
-    },
-    "note": {
-      "title": "如何閱讀這些結果",
-      "howToRead": "如何閱讀排名",
-      "p1": "每項測試都有自己的問題和自己的評分標準。不要在不同測試之間比較數字。",
-      "p2": "“表現最佳”是一項測試中，或幾項測試平均下來最好的 AI。差距很小時，可能只是偶然；最好的 AI 也可能出錯。",
-      "p3": "看看由誰評分。所有人的評分顯示讀者喜歡哪個回答，不代表它正確。BuddhistAI 目前尚未核查受邀評分員。AI 評審可能出錯。",
-      "p4": "最佳性價比是接近最佳的 AI 中最便宜的一個。費用是服務商透過付費介面（API）提供一個回答的價格，以美元計。它不是月費方案，你也不是付給 BuddhistAI。",
-      "p5": "名稱是 AI 模型，不是應用程式。你的應用程式可能給出不同的回答。",
-      "p6": "AI 不能取代佛教老師。",
-      "p7": "在兩兩比較的測試中，數字是一個估計：一個 AI 與其他 AI 比較 100 次會勝出多少次。平手算半次勝出。兩個回答都不好時，雙方都不算勝出；這個數字不顯示這種情況有多少。我們用 Elo 評分計算出這個數字。它取決於有哪些 AI 參加測試。",
-      "p8": "“初步結果”表示目前比較次數較少，排名可能會變動。",
-      "p9": "AI 開發者可以向由程式評分的測試提交回答。在其他測試中，由測試的建立者選擇 AI。"
+      "counts": "已計入上面的排名",
+      "noAnswers": "未計入上面的排名",
+      "average_one": "{{count}} 項測試的平均值",
+      "average_other": "{{count}} 項測試的平均值"
     },
     "otherResults": "其他結果",
     "filteredNone": "在這些篩選條件下，沒有這種語言的結果。",
@@ -279,8 +254,8 @@
       "unstated": "查看未說明語言的結果",
       "help": "看看如何幫助",
       "failed": "這些結果沒有載入。",
-      "all_one": "查看 {{count}} 個 AI 的排名",
-      "all_other": "查看 {{count}} 個 AI 的排名",
+      "all_one": "{{count}} 個 AI",
+      "all_other": "全部 {{count}} 個 AI",
       "latest": "{{count}} 個測試的平均，最近一次：{{date}}",
       "none": "還沒有公開的結果。"
     },
@@ -314,60 +289,30 @@
       "items": {
         "question_one": "{{count, number}} 道問題",
         "question_other": "{{count, number}} 道問題",
-        "translation_one": "{{count, number}} 段要翻譯的文字",
-        "translation_other": "{{count, number}} 段要翻譯的文字",
-        "ocr_one": "{{count, number}} 張要轉成文字的掃描頁",
-        "ocr_other": "{{count, number}} 張要轉成文字的掃描頁",
-        "transcription_one": "{{count, number}} 段要寫成文字的錄音",
-        "transcription_other": "{{count, number}} 段要寫成文字的錄音",
+        "translation_one": "{{count, number}} 段文字",
+        "translation_other": "{{count, number}} 段文字",
+        "ocr_one": "{{count, number}} 張掃描頁",
+        "ocr_other": "{{count, number}} 張掃描頁",
+        "transcription_one": "{{count, number}} 段錄音",
+        "transcription_other": "{{count, number}} 段錄音",
         "other_one": "{{task}}：{{count, number}} 項",
         "other_other": "{{task}}：{{count, number}} 項"
       },
-      "noCount": {
-        "question": "問題",
-        "translation": "要翻譯的文字",
-        "ocr": "要轉成文字的掃描頁",
-        "transcription": "要寫成文字的錄音",
-        "other": "{{task}}"
-      },
-      "language": {
-        "one": "，語言為{{language}}",
-        "pair": "，從{{from}}譯成{{language}}",
-        "into": "，譯成{{language}}",
-        "from": "，從{{from}}翻譯",
-        "answers": "，材料為{{from}}，回答為{{language}}",
-        "question": "，語言為{{language}}"
-      },
-      "topics": "，主題為{{topics}}",
       "gap": "、",
       "end": "。",
-      "noLanguage": {
-        "one": "未說明語言。",
-        "from": "未說明原文語言。",
-        "into": "未說明譯文語言。"
-      },
-      "alsoTopics": "主題：{{topics}}。",
-      "who": {
-        "ai": "由一個 AI 為回答評分。",
-        "script": "由電腦程式為回答評分。",
-        "scriptText": "由電腦程式把文字與正確的文字比較。",
-        "scriptTranslation": "由電腦程式把譯文與參考譯文比較。",
-        "open": "由人為回答評分，所有人都可以參加。",
-        "openNow": "正在由人為回答評分，所有人都可以參加。",
-        "invited": "由受邀的人為回答評分。",
-        "invitedNow": "正在由受邀的人為回答評分。"
-      },
       "help": {
         "yes": "評分的 AI 有正確答案可參照。",
         "no": "評分的 AI 沒有正確答案可參照。",
         "yesTranslation": "評分的 AI 有參考譯文可以比較。",
         "noTranslation": "評分的 AI 沒有參考譯文。"
       },
-      "schools": "{{tradition}}（{{schools}}）"
+      "schools": "{{tradition}}（{{schools}}）",
+      "scriptText": "由電腦程式把文字與正確的文字比較。",
+      "scriptTranslation": "由電腦程式把譯文與參考譯文比較。"
     },
     "best": {
       "title": "哪個 AI 表現最好？",
-      "wins": "100 次比較中勝出 {{value}} 次",
+      "wins": "100 次中勝出 {{value}} 次",
       "characters": "每 100 個字元中 {{value}} 個正確",
       "words": "每 100 個詞中 {{value}} 個正確",
       "syllables": "每 100 個音節中 {{value}} 個正確",
@@ -387,20 +332,31 @@
         "transcription": "查看這項測試的錄音",
         "other": "查看這項測試的內容"
       },
-      "score": "這個分數說明什麼",
       "line": "{{score}}，{{place}}",
       "ahead": "比第 2 名多 {{gap}}",
       "toDecide": "待定",
-      "both": "它也是表現最佳的 AI",
+      "both": "也是表現最佳的 AI",
       "whyCost": "費用尚未確認",
-      "whyScript": "此類測試沒有費用記錄",
-      "whyRule": "需要兩個接近最佳的 AI，並有足夠的比較次數和已知的費用",
-      "whyTests": "請看下面的每項測試"
+      "whyScript": "沒有費用資料",
+      "whyRule": "資料還不夠",
+      "whyTests": "請看下面的每項測試",
+      "how": {
+        "wins": "回答最常被選為較好的 AI。這不表示回答一定正確。",
+        "characters": "正確字元最多的 AI。",
+        "words": "正確詞最多的 AI。",
+        "syllables": "正確音節最多的 AI。",
+        "other": "在這項測試中分數最好的 AI。",
+        "value": "接近最佳的 AI 中最便宜的一個。費用是服務商提供一個回答的價格，以美元計。"
+      },
+      "rule": "需要兩個接近最佳的 AI，並有足夠的比較次數和已知的費用。",
+      "behind": "比第 1 名少 {{gap}}",
+      "below": "比第 1 名低 {{gap}}"
     },
     "tabs": {
       "none": "還沒有結果",
       "noneYet": "還沒有結果："
-    }
+    },
+    "howToRead": "如何閱讀排名"
   },
   "tests": {
     "title": "AI 試卷",
@@ -702,7 +658,6 @@
     "toResults": "公開測試獲得足夠的評分後，結果會出現在“最適合你工作的 AI”中。",
     "seeResults": "查看結果",
     "notHere": "這裡還沒有你的工作？",
-    "notHereText": "用你自己的工作資料建立一份試卷，或幫忙完成一個測試。",
     "createPaper": "建立試卷",
     "helpTest": "幫忙測試 AI"
   },

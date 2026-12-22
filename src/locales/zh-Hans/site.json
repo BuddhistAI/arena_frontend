@@ -140,11 +140,9 @@
   "find": {
     "title": "最适合你佛教工作的 AI",
     "howWeTest": "我们如何测试",
-    "subtitle": "看看在你的任务和语言的测试中，哪个 AI 表现最好。",
     "need": "你需要 AI 做什么？",
     "notHere": "我的任务不在这里",
     "notHereTitle": "你的任务暂时不在列表中",
-    "notHereText": "你可以获取帮助，我们会给出方案；也可以用自己的工作创建测试。",
     "filtersLabel": "语言和筛选",
     "languageMaterial": "资料的语言",
     "from": "原文语言",
@@ -164,8 +162,6 @@
     "clearFilters": "清除筛选",
     "noEvaluation": "{{selection}}还没有任何语言的测试。",
     "seeWhatWorks": "查看有效方法",
-    "foundMistake": "发现了 AI 错误？",
-    "learnOthers": "看看别人的有效做法",
     "endLinks": "更多后续选项",
     "overview": "总览",
     "notRecorded": "未注明语言",
@@ -182,7 +178,7 @@
       "from": "还没有从{{from}}翻译的结果。",
       "pair": "还没有从{{from}}译成{{language}}的结果。"
     },
-    "fullResults": "查看完整结果",
+    "fullResults": "完整结果",
     "showMore_one": "再显示 {{count}} 个测试",
     "showMore_other": "再显示 {{count}} 个测试",
     "chart": {
@@ -199,13 +195,13 @@
         "characters": "每 100 个字符中正确的字符数",
         "words": "每 100 个词中正确的词数",
         "syllables": "每 100 个音节中正确的音节数",
-        "wins": "100 次比较中的胜出次数（估计）"
+        "wins": "100 次比较中的胜出次数"
       },
       "rightHow": {
-        "characters": "这个数字是 100 减去每 100 个字符的错误数。",
-        "words": "这个数字是 100 减去每 100 个词的错误数。",
-        "syllables": "这个数字是 100 减去每 100 个音节的错误数。",
-        "wins": "评分者（人或 AI）看两个 AI 的回答，选出较好的一个。我们根据这些选择估计：一个 AI 与其他 AI 比较 100 次会胜出多少次。平局算半次胜出，50 是平均水平。两个回答都不好时，双方都不算胜出；这个数字不显示这种情况有多少。它也不表示回答一定正确。"
+        "characters": "100 减去每 100 个字符的错误数。",
+        "words": "100 减去每 100 个词的错误数。",
+        "syllables": "100 减去每 100 个音节的错误数。",
+        "wins": "估计一个 AI 与其他 AI 比较 100 次会胜出多少次。50 是平均水平。"
       },
       "chance": "差距很小时，可能只是偶然",
       "rightOf": "100 个中有 {{value}} 个正确",
@@ -213,12 +209,11 @@
       "winsOf_other": "100 次中胜出 {{value}} 次",
       "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然",
       "preference": "表示评分时更喜欢哪些回答，不表示有多少回答是正确的。",
-      "range": "细线：数字可能因偶然而变动的范围",
-      "rangeHow": "细线表示一个数字可能因偶然而变动多少（95%）。两条细线稍有重叠时，差距仍可能是真实的。",
+      "range": "偶然变动范围",
+      "rangeHow": "数字可能因偶然而变动多少（95%）。",
       "between": "在 {{low}} 和 {{high}} 之间"
     },
     "card": {
-      "context": "背景",
       "judgedInvited": "由受邀评分员评分",
       "judgedOpen": "由所有人评分",
       "judgedAi": "由 AI 评分",
@@ -239,33 +234,13 @@
         "same": "与第 2 名结果相同",
         "chance": "{{lead}}（可能只是偶然）"
       },
-      "below": {
-        "wins_one": "每 100 次比第 1 名少胜出 {{gap}} 次",
-        "wins_other": "每 100 次比第 1 名少胜出 {{gap}} 次",
-        "characters": "每 100 个字符比第 1 名少 {{gap}} 个正确",
-        "words": "每 100 个词比第 1 名少 {{gap}} 个正确",
-        "syllables": "每 100 个音节比第 1 名少 {{gap}} 个正确",
-        "other": "比第 1 名低 {{gap}}"
-      },
-      "average": "{{count}} 项测试的平均值：",
       "traditions": "每个传统所占的比重相同。",
       "averageHow": "只对参加了所有这些测试的 {{count}} 个 AI 排名。",
       "recounted": "胜出次数在这些 AI 之间重新计算，因此可能与每项测试中的数字不同。",
-      "counts": "计入“{{task}}”的分数",
-      "noAnswers": "未计入“{{task}}”的排名：评分的 AI 没有正确答案可参照。"
-    },
-    "note": {
-      "title": "如何阅读这些结果",
-      "howToRead": "如何阅读排名",
-      "p1": "每项测试都有自己的问题和自己的评分标准。不要在不同测试之间比较数字。",
-      "p2": "“表现最佳”是一项测试中，或几项测试平均下来最好的 AI。差距很小时，可能只是偶然；最好的 AI 也可能出错。",
-      "p3": "看看由谁评分。所有人的评分显示读者喜欢哪个回答，不代表它正确。BuddhistAI 目前尚未核查受邀评分员。AI 评审可能出错。",
-      "p4": "最佳性价比是接近最佳的 AI 中最便宜的一个。费用是服务商通过付费接口（API）提供一个回答的价格，以美元计。它不是月费套餐，你也不是付给 BuddhistAI。",
-      "p5": "名称是 AI 模型，不是应用。你的应用可能给出不同的回答。",
-      "p6": "AI 不能取代佛教老师。",
-      "p7": "在两两比较的测试中，数字是一个估计：一个 AI 与其他 AI 比较 100 次会胜出多少次。平局算半次胜出。两个回答都不好时，双方都不算胜出；这个数字不显示这种情况有多少。我们用 Elo 评分计算出这个数字。它取决于有哪些 AI 参加测试。",
-      "p8": "“初步结果”表示目前比较次数较少，排名可能会变化。",
-      "p9": "AI 开发者可以向由程序评分的测试提交回答。在其他测试中，由测试的创建者选择 AI。"
+      "counts": "已计入上面的排名",
+      "noAnswers": "未计入上面的排名",
+      "average_one": "{{count}} 项测试的平均值",
+      "average_other": "{{count}} 项测试的平均值"
     },
     "otherResults": "其他结果",
     "filteredNone": "在这些筛选条件下，没有这种语言的结果。",
@@ -279,8 +254,8 @@
       "unstated": "查看未说明语言的结果",
       "help": "看看如何帮助",
       "failed": "这些结果没有加载出来。",
-      "all_one": "查看 {{count}} 个 AI 的排名",
-      "all_other": "查看 {{count}} 个 AI 的排名",
+      "all_one": "{{count}} 个 AI",
+      "all_other": "全部 {{count}} 个 AI",
       "latest": "{{count}} 个测试的平均，最近一次：{{date}}",
       "none": "还没有公开的结果。"
     },
@@ -314,60 +289,30 @@
       "items": {
         "question_one": "{{count, number}} 道问题",
         "question_other": "{{count, number}} 道问题",
-        "translation_one": "{{count, number}} 段要翻译的文字",
-        "translation_other": "{{count, number}} 段要翻译的文字",
-        "ocr_one": "{{count, number}} 张要转成文字的扫描页",
-        "ocr_other": "{{count, number}} 张要转成文字的扫描页",
-        "transcription_one": "{{count, number}} 段要写成文字的录音",
-        "transcription_other": "{{count, number}} 段要写成文字的录音",
+        "translation_one": "{{count, number}} 段文字",
+        "translation_other": "{{count, number}} 段文字",
+        "ocr_one": "{{count, number}} 张扫描页",
+        "ocr_other": "{{count, number}} 张扫描页",
+        "transcription_one": "{{count, number}} 段录音",
+        "transcription_other": "{{count, number}} 段录音",
         "other_one": "{{task}}：{{count, number}} 项",
         "other_other": "{{task}}：{{count, number}} 项"
       },
-      "noCount": {
-        "question": "问题",
-        "translation": "要翻译的文字",
-        "ocr": "要转成文字的扫描页",
-        "transcription": "要写成文字的录音",
-        "other": "{{task}}"
-      },
-      "language": {
-        "one": "，语言为{{language}}",
-        "pair": "，从{{from}}译成{{language}}",
-        "into": "，译成{{language}}",
-        "from": "，从{{from}}翻译",
-        "answers": "，材料为{{from}}，回答为{{language}}",
-        "question": "，语言为{{language}}"
-      },
-      "topics": "，主题为{{topics}}",
       "gap": "、",
       "end": "。",
-      "noLanguage": {
-        "one": "未说明语言。",
-        "from": "未说明原文语言。",
-        "into": "未说明译文语言。"
-      },
-      "alsoTopics": "主题：{{topics}}。",
-      "who": {
-        "ai": "由一个 AI 为回答评分。",
-        "script": "由计算机程序为回答评分。",
-        "scriptText": "由计算机程序把文字与正确的文字比较。",
-        "scriptTranslation": "由计算机程序把译文与参考译文比较。",
-        "open": "由人为回答评分，所有人都可以参加。",
-        "openNow": "正在由人为回答评分，所有人都可以参加。",
-        "invited": "由受邀的人为回答评分。",
-        "invitedNow": "正在由受邀的人为回答评分。"
-      },
       "help": {
         "yes": "评分的 AI 有正确答案可参照。",
         "no": "评分的 AI 没有正确答案可参照。",
         "yesTranslation": "评分的 AI 有参考译文可以比较。",
         "noTranslation": "评分的 AI 没有参考译文。"
       },
-      "schools": "{{tradition}}（{{schools}}）"
+      "schools": "{{tradition}}（{{schools}}）",
+      "scriptText": "由计算机程序把文字与正确的文字比较。",
+      "scriptTranslation": "由计算机程序把译文与参考译文比较。"
     },
     "best": {
       "title": "哪个 AI 表现最好？",
-      "wins": "100 次比较中胜出 {{value}} 次",
+      "wins": "100 次中胜出 {{value}} 次",
       "characters": "每 100 个字符中 {{value}} 个正确",
       "words": "每 100 个词中 {{value}} 个正确",
       "syllables": "每 100 个音节中 {{value}} 个正确",
@@ -387,20 +332,31 @@
         "transcription": "查看这项测试的录音",
         "other": "查看这项测试的内容"
       },
-      "score": "这个分数说明什么",
       "line": "{{score}}，{{place}}",
       "ahead": "比第 2 名多 {{gap}}",
       "toDecide": "待定",
-      "both": "它也是表现最佳的 AI",
+      "both": "也是表现最佳的 AI",
       "whyCost": "费用尚未确认",
-      "whyScript": "此类测试没有费用记录",
-      "whyRule": "需要两个接近最佳的 AI，并有足够的比较次数和已知的费用",
-      "whyTests": "请看下面的每项测试"
+      "whyScript": "没有费用数据",
+      "whyRule": "数据还不够",
+      "whyTests": "请看下面的每项测试",
+      "how": {
+        "wins": "回答最常被选为较好的 AI。这不表示回答一定正确。",
+        "characters": "正确字符最多的 AI。",
+        "words": "正确词最多的 AI。",
+        "syllables": "正确音节最多的 AI。",
+        "other": "在这项测试中分数最好的 AI。",
+        "value": "接近最佳的 AI 中最便宜的一个。费用是服务商提供一个回答的价格，以美元计。"
+      },
+      "rule": "需要两个接近最佳的 AI，并有足够的比较次数和已知的费用。",
+      "behind": "比第 1 名少 {{gap}}",
+      "below": "比第 1 名低 {{gap}}"
     },
     "tabs": {
       "none": "还没有结果",
       "noneYet": "还没有结果："
-    }
+    },
+    "howToRead": "如何阅读排名"
   },
   "tests": {
     "title": "AI 试卷",
@@ -702,7 +658,6 @@
     "toResults": "公开测试获得足够的评分后，结果会出现在“最适合你工作的 AI”中。",
     "seeResults": "查看结果",
     "notHere": "这里还没有你的工作？",
-    "notHereText": "用你自己的工作资料创建一份试卷，或帮忙完成一个测试。",
     "createPaper": "创建试卷",
     "helpTest": "帮忙测试 AI"
   },

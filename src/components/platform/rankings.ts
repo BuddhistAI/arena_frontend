@@ -170,7 +170,9 @@ export interface ChartScale {
   lead: (first: number, second: number) => string;
   /** The same, shorter, after the number itself: "6 more than number 2". */
   ahead: (first: number, second: number) => string;
-  /** How far an AI is below the best, in words; "" for the best and when a score is missing. */
+  /** What makes an AI the best here, in a sentence. */
+  best: string;
+  /** How far an AI is below the best, after its number: "5 fewer than number 1"; "" for the best and when a score is missing. */
   below: (score: number, best: number) => string;
   /** The mistakes behind what is right out of 100; "" for other results. */
   mistakes: (score: number) => string;
@@ -229,6 +231,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     note: join(
       right || wins ? i18n.t(`site.find.chart.rightHow.${kind}`) : "",
       drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : ""),
+    best: i18n.t(`site.find.best.how.${right || wins ? kind : "other"}`),
     caution: wins ? i18n.t("site.find.chart.preference") : unit ? "" : /accuracy/i.test(metric) ? i18n.t("site.find.best.accuracy")
       : join(i18n.t("site.find.best.compareOnly"), /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : ""),
     // With very few comparisons nearly every difference can be chance: the page says "Early result".
@@ -250,7 +253,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     },
     below: (score, best) => {
       const gap = apart(score, best);
-      return gap ? i18n.t(`site.find.card.below.${kind}`, { count: gap, gap: number(gap) }) : "";
+      return gap ? i18n.t(`site.find.best.${kind === "other" ? "below" : "behind"}`, { gap: number(gap) }) : "";
     },
     mistakes: (score) => {
       if (!right || !unit || !Number.isFinite(score)) return "";

@@ -140,11 +140,9 @@
   "find": {
     "title": "Best AI for your Buddhist work",
     "howWeTest": "How we test",
-    "subtitle": "See which AI did best in tests of your task and language.",
     "need": "What do you need AI to do?",
     "notHere": "My task is not here",
     "notHereTitle": "Your task is not in the list yet",
-    "notHereText": "Get help and we propose a plan, or create a test with your own work.",
     "filtersLabel": "Languages and filters",
     "languageMaterial": "Language of the material",
     "from": "From",
@@ -164,8 +162,6 @@
     "clearFilters": "Clear filters",
     "noEvaluation": "No test yet for {{selection}}, in any language.",
     "seeWhatWorks": "See what works",
-    "foundMistake": "Found an AI mistake?",
-    "learnOthers": "See what works for other people",
     "endLinks": "More ways forward",
     "overview": "Overview",
     "notRecorded": "Language not stated",
@@ -182,7 +178,7 @@
       "from": "No results for translation from {{from}} yet.",
       "pair": "No results for translation from {{from}} into {{language}} yet."
     },
-    "fullResults": "See the full results",
+    "fullResults": "Full results",
     "showMore_one": "Show {{count}} more test",
     "showMore_other": "Show {{count}} more tests",
     "chart": {
@@ -199,13 +195,13 @@
         "characters": "Characters right, out of 100",
         "words": "Words right, out of 100",
         "syllables": "Syllables right, out of 100",
-        "wins": "Wins in 100 comparisons (estimate)"
+        "wins": "Wins in 100 comparisons"
       },
       "rightHow": {
-        "characters": "This is 100 minus the mistakes per 100 characters.",
-        "words": "This is 100 minus the mistakes per 100 words.",
-        "syllables": "This is 100 minus the mistakes per 100 syllables.",
-        "wins": "A grader (a person or an AI) sees the answers of two AIs and picks the better one. From these choices we estimate how many of 100 comparisons with the other AIs an AI would win. A tie counts as half a win, and 50 is average. When both answers are poor, neither wins; the number does not show how often. It does not say that the answers are correct."
+        "characters": "100 minus the mistakes per 100 characters.",
+        "words": "100 minus the mistakes per 100 words.",
+        "syllables": "100 minus the mistakes per 100 syllables.",
+        "wins": "An estimate of how many of 100 comparisons with the other AIs an AI would win. 50 is average."
       },
       "chance": "A small difference can be chance",
       "rightOf": "{{value}} right out of 100",
@@ -213,16 +209,15 @@
       "winsOf_other": "{{value}} wins in 100",
       "chanceUnder": "A difference of less than about {{margin}} can be chance",
       "preference": "Shows which answers were preferred, not how many are correct.",
-      "range": "Thin line: how far a number can move by chance",
-      "rangeHow": "The thin lines show how far a number can move by chance (95%). Two lines can overlap a little and the difference can still be real.",
+      "range": "Range by chance",
+      "rangeHow": "How far a number can move by chance (95%).",
       "between": "Between {{low}} and {{high}}"
     },
     "card": {
-      "context": "Context",
       "judgedInvited": "Graded by invited people",
       "judgedOpen": "Graded by everyone",
       "judgedAi": "Graded by an AI",
-      "judgedScript": "Graded by a computer program",
+      "judgedScript": "Graded by a program",
       "date": "{{date}}",
       "noDate": "Date not recorded",
       "items_one": "{{count, number}} item",
@@ -239,33 +234,13 @@
         "same": "Same result as number 2",
         "chance": "{{lead}} (this can be chance)"
       },
-      "below": {
-        "wins_one": "{{gap}} fewer win in 100 than number 1",
-        "wins_other": "{{gap}} fewer wins in 100 than number 1",
-        "characters": "{{gap}} fewer characters right in 100 than number 1",
-        "words": "{{gap}} fewer words right in 100 than number 1",
-        "syllables": "{{gap}} fewer syllables right in 100 than number 1",
-        "other": "{{gap}} below number 1"
-      },
-      "average": "The average of {{count}} tests:",
       "traditions": "Each tradition counts the same.",
       "averageHow": "Only AIs that took all these tests are ranked: {{count}}.",
-      "recounted": "Their wins are calculated again among these AIs, so they can differ from the numbers in each test.",
-      "counts": "Counts in the score for {{task}}",
-      "noAnswers": "Not in the ranking for {{task}}: the AI that graded did not have the correct answers."
-    },
-    "note": {
-      "title": "How to read these results",
-      "howToRead": "How to read a ranking",
-      "p1": "Each test has its own questions and its own scale. Do not compare numbers between tests.",
-      "p2": "Best performance is the best AI in one test, or on average in several. A small difference can be chance, and the best AI can still be wrong.",
-      "p3": "Check who graded. Grades from everyone show what readers prefer, not what is correct. BuddhistAI does not check invited graders yet. An AI judge can be wrong.",
-      "p4": "Most efficient is the cheapest of the AIs close to the top. Cost is the provider's price in US dollars for one answer through paid access (API). It is not a monthly plan, and you do not pay it to BuddhistAI.",
-      "p5": "Names are AI models, not apps. Your app may answer differently.",
-      "p6": "AI does not replace Buddhist teachers.",
-      "p7": "In tests with comparisons, the number is an estimate: how many of 100 comparisons with the other AIs an AI would win. A tie counts as half a win. When both answers are poor, neither wins; the number does not show how often. We calculate it from the Elo rating. It depends on which AIs took the test.",
-      "p8": "\"Early result\" means few comparisons so far. The ranking may change.",
-      "p9": "AI builders can send in answers to tests graded by a program. In other tests, the owner of the test chooses the AIs."
+      "recounted": "Wins are counted again among these AIs, so they can differ from each test.",
+      "counts": "Counted above",
+      "noAnswers": "Not counted above",
+      "average_one": "Average of {{count}} test",
+      "average_other": "Average of {{count}} tests"
     },
     "otherResults": "Other results",
     "filteredNone": "No results in this language with these filters.",
@@ -279,8 +254,8 @@
       "unstated": "See results with no language stated",
       "help": "See how to help",
       "failed": "These results did not load.",
-      "all_one": "See the ranking of {{count}} AI",
-      "all_other": "See the ranking of {{count}} AIs",
+      "all_one": "{{count}} AI",
+      "all_other": "All {{count}} AIs",
       "latest": "Average of {{count}} tests, the latest: {{date}}",
       "none": "No public result yet."
     },
@@ -314,63 +289,33 @@
       "items": {
         "question_one": "{{count, number}} question",
         "question_other": "{{count, number}} questions",
-        "translation_one": "{{count, number}} passage to translate",
-        "translation_other": "{{count, number}} passages to translate",
-        "ocr_one": "{{count, number}} scanned page to turn into text",
-        "ocr_other": "{{count, number}} scanned pages to turn into text",
-        "transcription_one": "{{count, number}} recording to write down",
-        "transcription_other": "{{count, number}} recordings to write down",
+        "translation_one": "{{count, number}} passage",
+        "translation_other": "{{count, number}} passages",
+        "ocr_one": "{{count, number}} scanned page",
+        "ocr_other": "{{count, number}} scanned pages",
+        "transcription_one": "{{count, number}} recording",
+        "transcription_other": "{{count, number}} recordings",
         "other_one": "{{task}}: {{count, number}} item",
         "other_other": "{{task}}: {{count, number}} items"
       },
-      "noCount": {
-        "question": "Questions",
-        "translation": "Passages to translate",
-        "ocr": "Scanned pages to turn into text",
-        "transcription": "Recordings to write down",
-        "other": "{{task}}"
-      },
-      "language": {
-        "one": ", in {{language}}",
-        "question": " in {{language}}",
-        "pair": " from {{from}} into {{language}}",
-        "into": " into {{language}}",
-        "from": " from {{from}}",
-        "answers": " in {{from}}, with answers in {{language}}"
-      },
-      "topics": ", about {{topics}}",
       "gap": ", ",
       "end": ".",
-      "noLanguage": {
-        "one": "Language not stated.",
-        "from": "The language of the original is not stated.",
-        "into": "The language of the translation is not stated."
-      },
-      "alsoTopics": "Topics: {{topics}}.",
-      "who": {
-        "ai": "An AI graded the answers.",
-        "script": "A computer program graded the answers.",
-        "scriptText": "A computer program compared the texts with the correct ones.",
-        "scriptTranslation": "A computer program compared the translations with reference translations.",
-        "open": "People graded the answers. Everyone could take part.",
-        "openNow": "People grade the answers. Everyone can take part.",
-        "invited": "Invited people graded the answers.",
-        "invitedNow": "Invited people grade the answers."
-      },
       "help": {
         "yes": "The AI that graded had the correct answers.",
         "no": "The AI that graded did not have the correct answers.",
         "yesTranslation": "The AI that graded had reference translations to compare with.",
         "noTranslation": "The AI that graded did not have reference translations."
       },
-      "schools": "{{tradition}} ({{schools}})"
+      "schools": "{{tradition}} ({{schools}})",
+      "scriptText": "A program compared the texts with the correct ones.",
+      "scriptTranslation": "A program compared the translations with reference translations."
     },
     "best": {
       "title": "Which AI did best?",
-      "wins": "{{value}} wins in 100 comparisons",
-      "characters": "{{value}} characters right, out of 100",
-      "words": "{{value}} words right, out of 100",
-      "syllables": "{{value}} syllables right, out of 100",
+      "wins": "{{value}} wins in 100",
+      "characters": "{{value}} of 100 characters right",
+      "words": "{{value}} of 100 words right",
+      "syllables": "{{value}} of 100 syllables right",
       "same": "They have the same result.",
       "more": "and {{count}} more",
       "one": "Only one AI took this test.",
@@ -387,20 +332,31 @@
         "transcription": "See the recordings of this test",
         "other": "See the items of this test"
       },
-      "score": "What the score tells you",
       "line": "{{score}}, {{place}}",
       "ahead": "{{gap}} more than number 2",
       "toDecide": "To be decided",
-      "both": "It is also the best AI",
+      "both": "Also the best AI",
       "whyCost": "Costs not confirmed yet",
-      "whyScript": "No cost data for this kind of test",
-      "whyRule": "Needs two AIs close to the top, with enough comparisons and known costs",
-      "whyTests": "See each test below"
+      "whyScript": "No cost data",
+      "whyRule": "Not enough data yet",
+      "whyTests": "See each test below",
+      "how": {
+        "wins": "The AI whose answers were preferred most often. This does not mean that they are correct.",
+        "characters": "The AI with the most characters right.",
+        "words": "The AI with the most words right.",
+        "syllables": "The AI with the most syllables right.",
+        "other": "The AI with the best score in this test.",
+        "value": "The cheapest of the AIs close to the top. Cost is the provider's price for one answer, in US dollars."
+      },
+      "rule": "It needs two AIs close to the top, with enough comparisons and known costs.",
+      "behind": "{{gap}} fewer than number 1",
+      "below": "{{gap}} below number 1"
     },
     "tabs": {
       "none": "no results yet",
       "noneYet": "No results yet:"
-    }
+    },
+    "howToRead": "How to read a ranking"
   },
   "tests": {
     "title": "Exam papers for AI",
@@ -702,7 +658,6 @@
     "toResults": "When a public test has enough grades, its results appear in Best AI for your work.",
     "seeResults": "See the results",
     "notHere": "Your work is not here yet?",
-    "notHereText": "Create an exam paper from your own work, or help finish a test.",
     "createPaper": "Create a paper",
     "helpTest": "Help test AIs"
   },
