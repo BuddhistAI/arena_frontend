@@ -10,6 +10,9 @@ import { boardScale, drawnRows, MAX_BARS, type Board } from "./taskRanking";
 
 /** So few bars fit a phone without moving the row sideways. */
 const FEW_BARS = 4;
+/** Only a very long word may be cut. Others may stand a little over their
+ *  place: a browser can have small spaces but a smallest size for letters. */
+const hasLongWord = ({ name, skill_name }: RankingRow) => `${name} ${skill_name ?? ""}`.split(/[\s-]/).some((word) => word.length > 10);
 
 export type RankingRow = RankingPreview["rows"][number] & Partial<Pick<LeaderboardEntry, "sample_count" | "avg_cost_usd">>;
 
@@ -103,9 +106,9 @@ export function RankingChart({ name, board, total, method, costShown, value, exp
             return (
               <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`}
                 className="group/bar relative flex min-w-(--bar) flex-1 flex-col lg:min-w-16">
-                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 px-0.5 pb-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:text-neutral-100">
+                <span lang={scriptLang(row.name)} className="order-2 flex min-w-0 flex-col items-center gap-1.5 pb-1 pt-2.5 text-center tracking-tight text-xs/4 text-neutral-900 dark:text-neutral-100">
                   <ModelLogo name={row.name} modelId={row.model_id} method={method} />
-                  <span className={`min-w-0 max-w-full break-words ${isBest(row) ? "font-semibold" : ""}`}>
+                  <span data-bar-name className={`min-w-0 max-w-full ${hasLongWord(row) ? "break-words" : ""} ${isBest(row) ? "font-semibold" : ""}`}>
                     <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
                     <WithSkill row={row} />
                     {isValue(row, index) && <span lang={i18n.language} className="block font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}</span>}
