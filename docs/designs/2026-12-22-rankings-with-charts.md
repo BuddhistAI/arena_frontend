@@ -4,7 +4,7 @@ date: 2026-12-22
 author: Claude, requested by NT (ngawangtrinley)
 journeys: [find-and-use-a-skill, understand-the-field]
 pages: [/find, /evaluations?evaluation=…]
-state: draft
+state: reviewed
 ---
 
 # Best AI for your work: one large bar chart for each kind of work
@@ -80,6 +80,7 @@ Which tests count together:
 - Of the versions of one test, only the one that compares the most AIs counts. Two tests that grade the very same answers count once.
 - Tests that state their tradition are not mixed with tests that state none: nobody would know how much those should count.
 - A test that shares too few AIs with the main test stays out when the ranking would lose more than half of its AIs. The main test is the one that compares the most AIs.
+- Tests under "Other" are not one kind of work and are never averaged.
 
 With one test that counts, the ranking is that test. That is the case for every kind of work today. The average starts by itself when a second test fits. An average has no Best value and no cost, because the cost of an answer differs between tests; they stand with each test, or the page says that the costs are not confirmed.
 
@@ -112,3 +113,4 @@ The server, the scores, the ranks, who may see what, the filters, the empty stat
 - **Round 2** (the same three views, new reviewers): no Blocker, 2 Major. Fixed: Elo ratings became wins in 100 (section 3); Tibetan says syllables. Also the main tasks without results moved to the top.
 - **Round 3** (the same three views, new reviewers): no Blocker, 5 different Major. Fixed: "wins" are called an estimate and ties are explained; two versions of a test are no longer averaged; an average says who graded, when, and names its tests; it says why its numbers differ from those of each test; tasks without any results are named apart from tasks without results in the language. Also fixed: the test that does not count says why, the difference that can be chance stands beside the chart, "Comparisons" in the table, no wrong "right out of 100" under zero, traditions in other languages.
 - **Round 4** (the same three views, new reviewers): the translator, the funder and the project lead found no Blocker and no Major. The code check found 2 Major. Fixed: the words at the chart say what happens when both answers are poor; an average names every kind of grader. Also fixed: weights when a test is about two traditions, the reason on a card only where it is true, submitted names stay whole, traditions first beside the title, "compared 50 times", less text above the chart of an average.
+- **Round 5** (code; the three personas together): no Blocker, no Major. Fixed: the note on a card names the ranking it means; tests under "Other" are never averaged. Known and rare: two versions of a test can both count when the version between them has no results; a school written only in Tibetan or Chinese is not recognised as part of its tradition.

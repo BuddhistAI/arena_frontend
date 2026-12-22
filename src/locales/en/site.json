@@ -248,7 +248,7 @@
       "recounted": "Their wins are calculated again among these AIs, so they can differ from the numbers in each test.",
       "noValueTests": "Best value stands with each test below.",
       "counts": "Counts in the score for {{task}}",
-      "noAnswers": "Not in the ranking above: the AI that graded did not have the correct answers."
+      "noAnswers": "Not in the ranking for {{task}}: the AI that graded did not have the correct answers."
     },
     "note": {
       "title": "How to read these results",

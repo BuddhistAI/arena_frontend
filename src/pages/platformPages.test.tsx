@@ -366,19 +366,26 @@ describe("Best AI for your work", () => {
     await waitFor(() => expect(card.getAllByText("With the skill Sutra skill")).toHaveLength(2));
   });
 
+  it("makes no average of the tests under Other", async () => {
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: ["Letters", "Chat"].map((name) => ({ ...evaluationFixture, id: name, name, task: "other" })), total: 2 });
+    page(<FindAI />, "/find?task=other");
+    expect(await screen.findByText("About this test")).toBeVisible();
+    expect(screen.queryByText(/^Counts in/)).not.toBeInTheDocument();
+  });
+
   it("says why a test graded without the correct answers does not lead", async () => {
     const graded = (id: string, name: string, reference_mode: "blind" | "reference") => ({ ...evaluationFixture, id, name, reference_mode, top_performing: { ...evaluationFixture.top_performing!, method: "ai" as const } });
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [graded("one", "Without answers", "blind"), graded("two", "With answers", "reference")], total: 2 });
     page(<FindAI />, "/find?task=translation");
     expect(await screen.findByRole("article", { name: "With answers" })).toBeVisible();
-    expect(within(screen.getByRole("article", { name: "Without answers" })).getByText("Not in the ranking above: the AI that graded did not have the correct answers.")).toBeVisible();
+    expect(within(screen.getByRole("article", { name: "Without answers" })).getByText("Not in the ranking for Buddhist Translation: the AI that graded did not have the correct answers.")).toBeVisible();
     cleanup();
     // Under a ranking in another language, that is not the reason.
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [graded("one", "Without answers", "blind"), graded("two", "With answers", "reference"), { ...evaluationFixture, id: "bo", name: "Into Tibetan", output_language: "bo" }], total: 3 });
     page(<FindAI />, "/find?task=translation&output_language=bo");
     expect(await screen.findByRole("article", { name: "Into Tibetan" })).toBeVisible();
     expect(screen.getByRole("article", { name: "Without answers" })).toBeVisible();
-    expect(screen.queryByText(/^Not in the ranking above/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Not in the ranking/)).not.toBeInTheDocument();
   });
 
   it("names the main tasks without results in Overview, each with its tab", async () => {

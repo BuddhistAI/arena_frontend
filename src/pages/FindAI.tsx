@@ -213,6 +213,8 @@ export default function FindAI() {
   const leads = (otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task))))
     .map((tests) => byLanguage(tests, choice))
     .map((tests) => testsOfOneRanking(tests.matching.length ? tests.matching : tests.closest))
+    // "Other" is no kind of work: its tests have nothing in common.
+    .map((tests) => (otherTask === "other" ? tests.slice(0, 1) : tests))
     .filter((tests) => tests.length);
   const allLoaded = list.isSuccess && total <= items.length;
   // Overview says which of the main tasks have no results at all, and which have none in the language.
