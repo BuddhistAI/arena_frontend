@@ -300,6 +300,18 @@ describe("Test a skill", () => {
     expect(create.mock.calls[0][0]).toMatchObject({ methods: ["script"], scorer: null });
   });
 
+  it.each([
+    ["has no correct answers", { owned: true }, "if you add the correct answers"],
+    ["belongs to someone else", { has_key: true }, "Only its maker can start a test"],
+    ["asks for written answers", { owned: true, has_key: true, kind: "written", task: "question_answer" }, "no automatic score"],
+  ] as const)("greys out rule-based grading, with the reason, when the paper %s", async (_, changes, reason) => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ kind: "translations", task: "translation", ...changes })]);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    const choice = await screen.findByRole("radio", { name: /Rule-based grading/ });
+    expect(choice).toBeDisabled();
+    expect(choice).toHaveAccessibleDescription(expect.stringContaining(reason));
+  });
+
   it("says why a paper that a program grades cannot be used", async () => {
     const { grading } = paperFixture();
     vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ grading: { ...grading, human: false, ai: false, program: true } })]);
