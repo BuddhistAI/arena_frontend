@@ -10,6 +10,7 @@ import StartTest from "./StartTest";
 import Studio from "./Studio";
 import { contributionsApi } from "../api/contributions";
 import { testPath } from "../components/papers/kinds";
+import { challengeApi } from "../api/challenge";
 import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
 import { LetAIsAnswer } from "../components/studio/LetAIsAnswer";
@@ -247,6 +248,42 @@ describe("Test a skill", () => {
     await user.selectOptions(choice, paper.name);
     expect(await screen.findByLabelText("Test name")).toHaveValue(paper.name);
     expect(Object.fromEntries(address().searchParams)).toEqual({ action: "create", source: "skill", paper: paper.id });
+  });
+
+  it("offers rule-based grading for translations with their answers, and the AI that judges can be changed", async () => {
+    const user = userEvent.setup();
+    const { grading } = paperFixture();
+    const paper = paperFixture({ owned: true, kind: "translations", task: "translation", input_language: "bo", has_key: true, grading: { ...grading, gemba: true } });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper]);
+    const text = (preset: string) => ({ type: "string", default: preset });
+    vi.spyOn(challengeApi, "getScorers").mockResolvedValue([
+      { name: "cer", label: "Character errors", direction: "lower_is_better", parameter_schema: {} },
+      { name: "gemba_da", label: "GEMBA", direction: "higher_is_better",
+        parameter_schema: { properties: { judge_model: text("test/default-judge"), source_language: text("Tibetan"), target_language: text("English") } } },
+    ] as unknown as Awaited<ReturnType<typeof challengeApi.getScorers>>);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    const choice = await screen.findByRole("radio", { name: /Rule-based grading/ });
+    expect(screen.queryByText(/receives the correct answers/)).not.toBeInTheDocument();
+    await user.click(choice);
+    // The cost and who gets the answers are in sight before anything is saved.
+    expect(screen.getByText(/Each entry costs money.*receives the correct answers/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("button", { name: /^Step 2 of 3: ?Scoring$/ })).toHaveAttribute("aria-current", "step");
+    // Only the method for translations; the languages come from the paper.
+    const method = await screen.findByLabelText("Scoring method");
+    expect(method).toHaveValue("gemba_da");
+    expect(within(method).getAllByRole("option")).toHaveLength(1);
+    expect(screen.queryByLabelText("source language")).not.toBeInTheDocument();
+    const judge = screen.getByLabelText("judge model");
+    expect(judge).toHaveValue("test/default-judge");
+    await user.clear(judge);
+    await user.type(judge, "test/other-judge");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(within(screen.getByRole("region", { name: "Review" })).getByText(/Rule-based grading · AI judge with the answer key \(GEMBA\)/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ paper_id: paper.id, methods: ["script"], scorer: { name: "gemba_da", params: { judge_model: "test/other-judge" } }, model_ids: [], prompt: null, rubric: null });
   });
 
   it("says why a paper that a program grades cannot be used", async () => {
