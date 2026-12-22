@@ -9,7 +9,7 @@ import { MainRanking, RankingCard } from "../components/platform/RankingCards";
 import { LanguagePicker } from "../components/platform/LanguagePicker";
 import { OverviewPanel } from "../components/platform/OverviewPanel";
 import { QueryErrorBoundary } from "../components/QueryErrorBoundary";
-import { NextStep, StepCount, StepLine } from "../components/Steps";
+import { NextStep } from "../components/Steps";
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   closeEvaluationCard,
@@ -409,12 +409,10 @@ export default function FindAI() {
   const heading = overview ? "overview" : translation ? "translation" : transcription ? "transcription" : "topic";
   return (
     <PlatformPage>
-      <StepLine current={3} className="mb-2 max-sm:hidden" />
       <header className="mb-1 pb-3">
-        <StepCount current={3} />
         {/* On a phone the title stays on one line, so that the bars are on the first screen. */}
-        <h1 className="font-display text-2xl/8 font-extrabold tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
-        <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")}</p>
+        <h1 className="font-display text-xl/8 font-extrabold min-[400px]:text-2xl/8 tracking-tight sm:text-4xl">{t("site.find.title")}</h1>
+        <p className="mt-2 hidden max-w-2xl text-base leading-7 text-neutral-600 sm:block dark:text-neutral-400">{t("site.find.subtitle")} <Link to="/#how-it-works" className="whitespace-nowrap font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300">{t("site.find.howWeTest")}</Link></p>
       </header>
 
       {/* Edge to edge on phones, so a cut-off name shows that the row goes on. */}
@@ -560,7 +558,7 @@ export default function FindAI() {
       </div>
       {leads.length + otherResults.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 && !overview ? "p1" : "p2"}`} />}
 
-      {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
+      {!boxLeadsOn && <NextStep title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
         <Link to="/tests/new" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
         <Link to="/evaluations" className={s.secondaryButton}>{t("site.steps.helpTest")}</Link>
         <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
@@ -570,6 +568,8 @@ export default function FindAI() {
         {/* Only where a computer program grades can people submit answers. */}
         {items.some((evaluation) => evaluation.methods.includes("script")) && <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={s.secondaryButton}>{t("site.testAIs.script.button")}</Link>}
         <Link to="/report" className={s.secondaryButton}>{t("site.find.foundMistake")}</Link>
+        {/* A larger screen has this link under the title. */}
+        <Link to="/#how-it-works" className={`${s.secondaryButton} sm:!hidden`}>{t("site.find.howWeTest")}</Link>
         {/* A tab has this link in its large ranking or its empty box. */}
         {!tasks.length && !notHere && <Link to="/what-works" className={s.secondaryButton}>{t("site.find.learnOthers")}</Link>}
       </nav>

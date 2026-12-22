@@ -8,7 +8,7 @@ import { SmartLink } from "../components/about/AboutUI";
 import { TEST_SETS_DATA_URL } from "../components/about/aboutStyles";
 import { ExamPaperRow, KnownSetRow, Rows, SitePaperRow, useLabels } from "../components/papers/PaperRows";
 import { paperLanguages } from "../components/papers/kinds";
-import { NextStep, StepCount, StepLine } from "../components/Steps";
+import { NextStep } from "../components/Steps";
 import { formStyles as s } from "../components/studio/formUtils";
 import { InfoTip } from "../components/ui/InfoTip";
 import { ui } from "../components/ui/styles";
@@ -115,12 +115,8 @@ export default function TestSets() {
 
   return (
     <div className="page-frame mx-auto w-full max-w-5xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
-      <StepLine current={1} className="max-sm:hidden" />
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <StepCount current={1} />
-          <h1 className={ui.h1}>{t("site.tests.title")}</h1>
-        </div>
+        <h1 className={ui.h1}>{t("site.tests.title")}</h1>
         <SmartLink to="/tests/new" className={s.primary}><Plus size={17} aria-hidden="true" />{t("papers.list.create")}</SmartLink>
       </header>
 
@@ -175,7 +171,7 @@ export default function TestSets() {
           <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={TEST_SETS_DATA_URL}>{t("testSets.sourceLink")}</SmartLink></span>
         </p>
       </div>
-      <NextStep current={1} title={t("site.steps.next", { number: 2, name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
+      <NextStep title={t("site.steps.next", { name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
         <SmartLink to="/evaluations" className={s.primary}>{t("site.menu.evaluations")}</SmartLink>
       </NextStep>
     </div>

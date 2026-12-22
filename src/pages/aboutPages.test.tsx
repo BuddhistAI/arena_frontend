@@ -127,12 +127,9 @@ describe("Exam papers for AI page", () => {
     expect(screen.getByTestId("address")).toHaveTextContent("/tests/new");
   });
 
-  it("shows step 1 of three, and leads to step 2 at the end", () => {
+  it("leads to Test AIs at the end", () => {
     page(<TestSets />, "/tests");
-    const steps = within(screen.getAllByRole("navigation", { name: "The three steps" })[0]);
-    expect(steps.getByText("Exam papers for AI")).toHaveAttribute("aria-current", "step");
-    expect(steps.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/evaluations", "/find"]);
-    expect(within(screen.getByRole("region", { name: "Next: step 2, Test AIs" })).getByRole("link", { name: "Test AIs" })).toHaveAttribute("href", "/evaluations");
+    expect(within(screen.getByRole("region", { name: "Next: Test AIs" })).getByRole("link", { name: "Test AIs" })).toHaveAttribute("href", "/evaluations");
   });
 
   it("shows five exams, all on request, or those of one lineage", async () => {

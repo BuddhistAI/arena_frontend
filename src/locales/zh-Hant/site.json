@@ -138,7 +138,8 @@
     "takePart": "參與進來"
   },
   "find": {
-    "title": "最適合你工作的 AI",
+    "title": "最適合你佛教工作的 AI",
+    "howWeTest": "我們如何測試",
     "subtitle": "看看在你的任務和語言的測試中，哪個 AI 表現最好。",
     "need": "你需要 AI 做什麼？",
     "moreTasks": "更多任務",
@@ -694,8 +695,7 @@
     "tests": "有標準答案或只有題目的試卷。"
   },
   "steps": {
-    "label": "三個步驟",
-    "next": "下一步：第 {{number}} 步，{{name}}",
+    "next": "下一步：{{name}}",
     "toTest": "用一份試卷測試 AI。",
     "toResults": "公開測試獲得足夠的評分後，結果會出現在“最適合你工作的 AI”中。",
     "seeResults": "查看結果",
