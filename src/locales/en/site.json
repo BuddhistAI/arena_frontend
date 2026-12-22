@@ -77,8 +77,8 @@
     },
     "how": {
       "title": "How it works: three steps",
-      "count_one": "{{count}} test has results today.",
-      "count_other": "{{count}} tests have results today.",
+      "count_one": "{{count}} test has results so far.",
+      "count_other": "{{count}} tests have results so far.",
       "paper": "Someone shares an exam paper from real Buddhist work: only the questions, or questions with an answer key (a benchmark).",
       "paperLink": "Choose or create an exam paper",
       "test": "AIs answer the exam paper. Then people, an AI judge or a computer program grade the answers. You can help grade.",
@@ -123,7 +123,32 @@
       "help": "Describe your goal and get a proposed plan.",
       "scholars": "How monasteries and scholars can grade AI answers."
     },
-    "reportStrip": "Did an AI give a misleading answer or translation?"
+    "reportStrip": "Did an AI give a misleading answer or translation?",
+    "today": {
+      "title": "Now on BuddhistAI",
+      "result": "Result of the day",
+      "another": "Show another result",
+      "ranking": "See the full ranking",
+      "first": "Number 1: {{name}}",
+      "ahead": "{{first}} is ahead of {{second}}",
+      "places": "Number {{first}} and number {{second}} of {{total}} AIs",
+      "same": "{{names}}: same result",
+      "question": "Question of the day",
+      "questionLink": "See which AIs did best",
+      "questionOf_one": "From a test with {{count}} question",
+      "questionOf_other": "From a test with {{count}} questions",
+      "new": "New",
+      "newLink": "See all tests",
+      "results": "Results",
+      "added": "New test",
+      "help": "Help needed",
+      "gradeTitle": "A test needs people to grade AI answers",
+      "noResult": "{{work}}: no result yet",
+      "noLanguage": "{{work}}: no result in {{language}} yet",
+      "noResultText": "Do you have questions or texts from your own work? Make an exam paper from them.",
+      "noResultTest": "There is a test for it, without results yet: {{name}}",
+      "noResultTeam": "A team has a test for it, without results yet: {{name}}. You can share another exam paper."
+    }
   },
   "find": {
     "title": "Best AI for your work",
@@ -203,7 +228,8 @@
       "rightOf": "{{value}} right out of 100",
       "winsOf_one": "{{value}} win in 100",
       "winsOf_other": "{{value}} wins in 100",
-      "chanceUnder": "A difference of less than about {{margin}} can be chance"
+      "chanceUnder": "A difference of less than about {{margin}} can be chance",
+      "preference": "Shows which answers were preferred, not how many are correct."
     },
     "card": {
       "context": "Context",
@@ -266,8 +292,6 @@
     "otherResults": "Other results",
     "filteredNone": "No results in this language with these filters.",
     "others": "Here are the other results we have.",
-    "gaps": "No results yet:",
-    "gapsIn": "No results are marked as {{language}} yet:",
     "teamOnly": "Only the team can see the results of the tests for {{selection}}.",
     "noResult": "No results yet for {{selection}}.",
     "noneMarked": {
@@ -275,7 +299,18 @@
       "pair": "No results are marked with both languages yet."
     },
     "aboutTest": "About this test",
-    "aboutScore": "About this score"
+    "aboutScore": "About this score",
+    "columns": {
+      "title": "The best AIs for each kind of work",
+      "apart": "Each kind of work has its own test. Do not compare numbers between them.",
+      "help": "See how to help",
+      "failed": "These results did not load.",
+      "all_one": "See the ranking of {{count}} AI",
+      "all_other": "See the ranking of {{count}} AIs",
+      "latest": "Average of {{count}} tests, the latest: {{date}}",
+      "none": "No public result yet."
+    },
+    "filteredHere": "No result with these filters."
   },
   "studio": {
     "subtitle": "Create and manage your tests."

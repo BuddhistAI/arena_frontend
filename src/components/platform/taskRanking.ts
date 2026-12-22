@@ -1,7 +1,8 @@
 import type { Evaluation, PlatformLeaderboard } from "../../types/platform";
 import { errorUnit } from "./plainScore";
 import type { RankingRow } from "./RankingChart";
-import { chartScale, mainTest, rankingMethod, resultLanguage, WINS } from "./rankings";
+import { PRESETS, type PresetId } from "./presets";
+import { byLanguage, chartScale, isTranscription, mainTest, rankingMethod, resultLanguage, transcriptionKind, WINS, type LanguageChoice } from "./rankings";
 import { foldName } from "./termNames";
 
 // One ranking for a kind of work, from one test or the average of several
@@ -90,6 +91,30 @@ export function testsOfOneRanking(tests: Evaluation[]): Evaluation[] {
     .filter((test) => test !== main && gradingOf(test) === gradingOf(main) && languagesOf(test) === languagesOf(main)
       && !traditionsOf(test).length === !traditionsOf(main).length)];
 }
+
+/** A kind of work that has one ranking. Pages and recordings need different AIs, so each has its own. */
+export interface Kind {
+  id: string;
+  preset: PresetId;
+  tasks: string[];
+  label: string;
+}
+export const KINDS: Kind[] = PRESETS.flatMap<Kind>(({ id, tasks, label }) =>
+  id === "transcription" ? tasks.map((task) => ({ id: task, preset: id, tasks: [task], label: transcriptionKind(task) })) : [{ id, preset: id, tasks, label }]);
+
+export const isOfKind = ({ tasks }: Pick<Kind, "tasks">, { task }: Pick<Evaluation, "task">) =>
+  tasks.includes(task === "qa" ? "question_answer" : task);
+
+/** The tests that lead a kind of work: in the language, or else among the closest other results. */
+export function leadOf(tests: Evaluation[], choice: LanguageChoice): Evaluation[] {
+  const { matching, closest } = byLanguage(tests, choice);
+  return testsOfOneRanking(matching.length ? matching : closest);
+}
+
+/** The languages in the address of a kind's tab, so that it opens at the ranking of ``test``. */
+export const languagesInAddress = (test: Evaluation): [string, string][] =>
+  isTranscription(test.task) ? [["input_language", resultLanguage(test)]]
+    : [...(test.task === "translation" ? [["input_language", test.input_language ?? ""] as [string, string]] : []), ["output_language", resultLanguage(test)]];
 
 const TIBETAN = "Tibetan Buddhism";
 const EAST_ASIAN = "East Asian Buddhism";

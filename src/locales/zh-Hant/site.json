@@ -123,7 +123,32 @@
       "help": "描述你的目標，獲得一份建議方案。",
       "scholars": "寺院和學者如何為 AI 的回答評分。"
     },
-    "reportStrip": "AI 給出了誤導性的回答或翻譯嗎？"
+    "reportStrip": "AI 給出了誤導性的回答或翻譯嗎？",
+    "today": {
+      "title": "BuddhistAI 最新內容",
+      "result": "今日結果",
+      "another": "換一個結果",
+      "ranking": "查看完整排名",
+      "first": "第一名：{{name}}",
+      "ahead": "{{first}} 領先於 {{second}}",
+      "places": "{{total}} 個 AI 中的第 {{first}} 名和第 {{second}} 名",
+      "same": "{{names}}：結果相同",
+      "question": "今日問題",
+      "questionLink": "看看哪些 AI 表現最好",
+      "questionOf_one": "來自一個有 {{count}} 道題的測試",
+      "questionOf_other": "來自一個有 {{count}} 道題的測試",
+      "new": "最新",
+      "newLink": "查看所有測試",
+      "results": "結果",
+      "added": "新測試",
+      "help": "需要幫助",
+      "gradeTitle": "有一個測試需要人來給 AI 的回答評分",
+      "noResult": "{{work}}：還沒有結果",
+      "noLanguage": "{{work}}：還沒有{{language}}的結果",
+      "noResultText": "你有自己工作中的問題或文本嗎？可以用它們做一份試卷。",
+      "noResultTest": "已有一個測試，但還沒有結果：{{name}}",
+      "noResultTeam": "有一個團隊的測試，但還沒有結果：{{name}}。你可以分享另一份試卷。"
+    }
   },
   "find": {
     "title": "最適合你工作的 AI",
@@ -203,7 +228,8 @@
       "rightOf": "100 個中有 {{value}} 個正確",
       "winsOf_one": "100 次中勝出 {{value}} 次",
       "winsOf_other": "100 次中勝出 {{value}} 次",
-      "chanceUnder": "小於約 {{margin}} 的差距可能只是偶然"
+      "chanceUnder": "小於約 {{margin}} 的差距可能只是偶然",
+      "preference": "表示評分時更喜歡哪些回答，不表示有多少回答是正確的。"
     },
     "card": {
       "context": "背景",
@@ -266,8 +292,6 @@
     "otherResults": "其他結果",
     "filteredNone": "在這些篩選條件下，沒有這種語言的結果。",
     "others": "以下是我們現有的其他結果。",
-    "gaps": "還沒有結果：",
-    "gapsIn": "還沒有標明為{{language}}的結果：",
     "teamOnly": "{{selection}}的測試結果只有團隊可以看到。",
     "noResult": "{{selection}}還沒有結果。",
     "noneMarked": {
@@ -275,7 +299,18 @@
       "pair": "還沒有同時標明這兩種語言的結果。"
     },
     "aboutTest": "關於此測試",
-    "aboutScore": "關於此分數"
+    "aboutScore": "關於此分數",
+    "columns": {
+      "title": "每類工作中最好的 AI",
+      "apart": "每類工作都有自己的測試。請不要在它們之間比較數字。",
+      "help": "看看如何幫助",
+      "failed": "這些結果沒有載入。",
+      "all_one": "查看 {{count}} 個 AI 的排名",
+      "all_other": "查看 {{count}} 個 AI 的排名",
+      "latest": "{{count}} 個測試的平均，最近一次：{{date}}",
+      "none": "還沒有公開的結果。"
+    },
+    "filteredHere": "沒有符合這些篩選條件的結果。"
   },
   "studio": {
     "subtitle": "建立和管理你的測試。"

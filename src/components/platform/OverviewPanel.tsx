@@ -1,0 +1,124 @@
+import type { MouseEvent } from "react";
+import { Link, type To } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowRight } from "lucide-react";
+import { useTaskRankings, type TaskRanking } from "../../hooks/useTaskRankings";
+import type { Evaluation } from "../../types/platform";
+import { coversOf, isOpen, summaryOf, taskAndLanguage } from "./aboutTests";
+import { platformLanguageName } from "./platformUtils";
+import { platformStyles as s } from "./platformStyles";
+import { votesOf } from "./plainScore";
+import { ScoreNotes, Unsettled } from "./RankingCards";
+import { rankingMethod, resultLanguage } from "./rankings";
+import { boardScale, drawnRows, isOfKind, type Kind } from "./taskRanking";
+import { EmptyBars, TopBars } from "./TopBars";
+
+/** The best AIs of a kind of work in Overview. */
+const BEST = 3;
+
+const OPEN = "inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300";
+/** The rows of all columns line up: title, what it covers, bars, what the numbers are, link. */
+const COLUMN = "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-0 p-4 sm:p-5";
+
+function Column({ kind, ranking, language, noneMarked, linkOf, empty, onOpen }: {
+  kind: Kind;
+  ranking?: TaskRanking;
+  language: string;
+  noneMarked: string;
+  linkOf: (kind: Kind, test?: Evaluation) => To;
+  empty: string;
+  onOpen: (event: MouseEvent) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const titleId = `overview-${kind.id}`;
+  const main = ranking?.tests[0];
+  const link = linkOf(kind, main);
+  const title = (
+    <h3 id={titleId} className="font-display text-lg/6 font-bold text-neutral-950 [&:lang(bo)]:leading-9 dark:text-neutral-50">
+      <Link to={link} onClick={onOpen} className="underline-offset-2 hover:underline">{t(kind.label)}</Link>
+    </h3>
+  );
+  if (!ranking || !main) return (
+    // On a phone, where one stands under the other, results come first.
+    <article aria-labelledby={titleId} className={`${COLUMN} max-sm:order-last`}>
+      {title}
+      <span />
+      <div className="mt-1 sm:mt-5">
+        <EmptyBars />
+        <p className="mt-3 text-center text-sm font-medium">{empty && t(empty)}</p>
+      </div>
+      <span />
+      <Link to={link} onClick={onOpen} className={OPEN}>{t("site.find.columns.help")}<ArrowRight size={16} aria-hidden="true" /></Link>
+    </article>
+  );
+  const { board, tests, error, retry } = ranking;
+  const method = rankingMethod(main);
+  const scale = board && boardScale(board);
+  const rows = board ? drawnRows(board) : [];
+  const count = board?.rows.length ?? summaryOf(main)?.entry_count ?? 0;
+  const [, own] = taskAndLanguage(main, t);
+  const stated = resultLanguage(main);
+  return (
+    <article aria-labelledby={titleId} className={COLUMN}>
+      {title}
+      <p className="mt-1 break-words text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+        {[...coversOf(tests, i18n.languages), own].join(" · ")}
+        {language && noneMarked && stated.toLowerCase() !== language.toLowerCase() && (
+          <span className="block">{t(noneMarked, { marked: platformLanguageName(language) })}</span>
+        )}
+      </p>
+      <div className="mt-1 min-w-0 sm:mt-5">
+        {error ? <div role="alert" className="text-sm">
+          <p>{t("site.find.columns.failed")}</p>
+          <button type="button" className={`${s.secondaryButton} mt-2`} onClick={retry}>{t("platform.state.tryAgain")}</button>
+        </div>
+          : scale ? <TopBars name={t(kind.label)} rows={rows.slice(0, BEST)} scale={scale} method={method} />
+            : <EmptyBars loading />}
+      </div>
+      <div className="mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
+        {scale && <ScoreNotes tests={tests} scale={scale} rows={rows} />}
+        <Unsettled evaluation={tests.find(isOpen) ?? main} early={tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
+      </div>
+      <Link to={link} onClick={onOpen} className={OPEN}>
+        {t("site.find.columns.all", { count })}
+        <span className="sr-only">: {t(kind.label)}</span>
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </article>
+  );
+}
+
+/**
+ * Overview: the main kinds of work side by side, with the best AIs of each.
+ * There is no overall score: no AI took all the tests.
+ */
+export function OverviewPanel({ kinds, leads, language, noneMarked, linkOf, empty, onOpen }: {
+  kinds: Kind[];
+  /** The tests that lead the kinds of work that have results. */
+  leads: Evaluation[][];
+  /** The language chosen for the results; "" for all. */
+  language: string;
+  /** What to say of results in another language only; "" when that is not known. */
+  noneMarked: string;
+  linkOf: (kind: Kind, test?: Evaluation) => To;
+  /** What to say of a kind of work without results. */
+  empty: string;
+  /** After a link: the page stays, so the keyboard goes on at the results. */
+  onOpen: (event: MouseEvent) => void;
+}) {
+  const { t } = useTranslation();
+  const rankings = useTaskRankings(leads);
+  return (
+    <section aria-labelledby="overview-title" className="flex flex-col">
+      <h2 id="overview-title" className="sr-only">{t("site.find.columns.title")}</h2>
+      {/* On a phone the bars come first. */}
+      <p className="mb-3 max-sm:order-last max-sm:mb-0 max-sm:mt-3 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("site.find.columns.apart")}</p>
+      <div className="sharp-grid grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
+        {kinds.map((kind) => (
+          <Column key={kind.id} kind={kind} ranking={rankings.find(({ tests }) => isOfKind(kind, tests[0]))}
+            language={language} noneMarked={noneMarked} linkOf={linkOf} empty={empty} onOpen={onOpen} />
+        ))}
+      </div>
+    </section>
+  );
+}

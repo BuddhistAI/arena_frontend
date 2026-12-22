@@ -152,6 +152,8 @@ export interface ChartScale {
   start: string;
   /** How to read the numbers. */
   note: string;
+  /** What a number from comparisons does not say, in one sentence; "" for other results. */
+  preference: string;
   /** Which differences say nothing, in words; "" for one AI. */
   chance: string;
   /** The number to write at a bar. */
@@ -166,6 +168,9 @@ export interface ChartScale {
   mistakes: (score: number) => string;
   /** A bar's length in percent; null when no honest bar can be drawn. */
   length: (score: number) => number | null;
+  /** The same from zero, for charts without a scale beside the bars: 100 has
+   *  the full height in all of them, where the numbers are out of 100. */
+  fromZero: (score: number) => number | null;
   /** The lines of the scale, from where the bars start. */
   ticks: { text: string; length: number }[];
 }
@@ -215,6 +220,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     note: join(
       right || wins ? i18n.t(`site.find.chart.rightHow.${kind}`) : /\bbleu\b/i.test(metric) ? i18n.t("site.find.chart.bleuHow") : "",
       drawable && !right && !higherIsBetter ? i18n.t(unit ? "site.find.chart.fewer" : "site.find.chart.lower") : ""),
+    preference: wins ? i18n.t("site.find.chart.preference") : "",
     // With very few comparisons nearly every difference can be chance: the page says "Early result".
     chance: known.length < 2 ? "" : margin && margin < 50 ? i18n.t("site.find.chart.chanceUnder", { margin: formatNumber(Math.ceil(margin), 0) }) : i18n.t("site.find.chart.chance"),
     text: (score) => (Number.isFinite(score) ? number(shown(score)) : formatScore(score, metric)),
@@ -236,6 +242,7 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
       return i18n.t(`platform.find.mistakesPer100.${unit}`, { count, value: formatNumber(count, digits) });
     },
     length: (score) => (drawable && Number.isFinite(score) ? length(shown(score)) : null),
+    fromZero: (score) => (drawable && Number.isFinite(score) ? (shown(score) / top) * 100 : null),
     // As many digits as the step needs: 0.025 is not 0.03.
     ticks: lines.map((value) => ({ text: formatNumber(value, Math.max(1, 1 - Math.floor(Math.log10(step)))), length: length(value) })),
   };

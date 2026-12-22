@@ -11,9 +11,13 @@ import { rememberTerms } from "../components/platform/termNames";
 
 export const platformKeys = { all: ["platform"] as const };
 
-function useViewer() {
+const VISITOR = { key: "public", signedIn: false, ready: true, prepare: async () => {} };
+
+/** Who asks. ``asVisitor``: anybody, also when a person is signed in, for
+ *  pages that show everyone the same. */
+function useViewer(asVisitor = false) {
   const { currentUser, isAuthenticated, isLoading, getToken } = useAuth();
-  return {
+  return asVisitor ? VISITOR : {
     key: isAuthenticated ? (currentUser?.id ?? "initializing") : "public",
     signedIn: isAuthenticated,
     ready: !isLoading && (!isAuthenticated || Boolean(currentUser?.id)),
@@ -52,8 +56,9 @@ export function usePlatformEvaluationPage(
   pageSize: number,
   source: EvaluationSource = "evaluations",
   enabled = true,
+  asVisitor = false,
 ) {
-  const viewer = useViewer();
+  const viewer = useViewer(asVisitor);
   const listKey = [
     ...platformKeys.all,
     viewer.key,
@@ -148,9 +153,20 @@ export function usePlatformLeaderboard(
 }
 
 /** The rankings of several tests, in the order of ``requests``. */
-export function usePlatformLeaderboards(requests: LeaderboardRequest[]) {
-  const viewer = useViewer();
+export function usePlatformLeaderboards(requests: LeaderboardRequest[], asVisitor = false) {
+  const viewer = useViewer(asVisitor);
   return useQueries({ queries: requests.map((request) => leaderboardQuery(viewer, request)) });
+}
+
+/** The questions of a test that everyone may read. */
+export function useSampleQuestions(id: string | undefined, method: EvaluationMethod, runId: string | null) {
+  return useQuery({
+    queryKey: [...platformKeys.all, "public", "samples", id, method, runId],
+    queryFn: ({ signal }) => platformApi.samples(id!, method, runId, signal),
+    enabled: Boolean(id),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
 }
 
 /** Open evaluations the signed-in person has voted in, to pick up again. */

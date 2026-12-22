@@ -21,8 +21,8 @@ export const runOf = (test: Evaluation) =>
   rankingMethod(test) === "ai" && test.ranking_preview?.method === "ai" ? test.ranking_preview.run_id : null;
 
 /** One ranking for each group of tests, its main test first. */
-export function useTaskRankings(groups: Evaluation[][]): TaskRanking[] {
-  const answers = usePlatformLeaderboards(groups.flat().map((test) => ({ id: test.id, method: rankingMethod(test), runId: runOf(test) })));
+export function useTaskRankings(groups: Evaluation[][], asVisitor = false): TaskRanking[] {
+  const answers = usePlatformLeaderboards(groups.flat().map((test) => ({ id: test.id, method: rankingMethod(test), runId: runOf(test) })), asVisitor);
   let next = 0;
   return groups.map((group) => {
     const own = answers.slice(next, (next += group.length));

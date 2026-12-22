@@ -78,6 +78,13 @@ export const platformApi = {
       { signal },
       { signedIn },
     ),
+  /** The few questions of a test that visitors without an account may read. */
+  samples: (id: string, method: EvaluationMethod, runId: string | null, signal?: AbortSignal): Promise<{ items: { id: string; input: unknown }[]; case_count: number }> =>
+    arenaRequest(
+      `/platform/evaluations/${encodeURIComponent(id)}/evidence?${new URLSearchParams({ method, ...(runId ? { run_id: runId } : {}), limit: "3" })}`,
+      { signal },
+      { signedIn: false },
+    ),
   leaderboard: (
     id: string,
     method: EvaluationMethod,
