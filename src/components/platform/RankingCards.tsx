@@ -7,7 +7,7 @@ import { usePlatformLeaderboard } from "../../hooks/usePlatform";
 import { scriptLang } from "../../lib/script";
 import { runOf, type TaskRanking } from "../../hooks/useTaskRankings";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
-import { coversOf, dateOf, datesOf, isOpen, resultsLink, summaryOf, taskAndLanguage, testFacts } from "./aboutTests";
+import { coversOf, dateOf, datesOf, isOpen, itemKind, resultsLink, summaryOf, taskAndLanguage, testFacts } from "./aboutTests";
 import { InfoTip } from "../ui/InfoTip";
 import { ModelLogo, ShortName } from "./ModelName";
 import { errorUnit, votesOf } from "./plainScore";
@@ -50,17 +50,17 @@ const Sentences = ({ of }: { of: string[] }) =>
 
 /** The (i) beside the title of a ranking: what was tested, who graded, and
  *  when; for several tests, how their average is made. */
-export function AboutRanking({ title, ranking: { tests, board, recounted }, chance = false }: {
+export function AboutRanking({ title, ranking: { tests, board, recounted }, numbers = false }: {
   title: string;
   ranking: TaskRanking;
-  /** Nothing else here says that a small difference can be chance. */
-  chance?: boolean;
+  /** Nothing else here says what the numbers mean. */
+  numbers?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [main] = tests;
   const single = tests.length === 1;
   const what = single ? testFacts(main, t, i18n.languages) : [taskAndLanguage(main, t)[1], ...coversOf(tests, i18n.languages)];
-  const small = chance && board ? boardScale(board).chance : "";
+  const scale = numbers && board ? boardScale(board) : null;
   return (
     <InfoTip about={title}>
       <Sentences of={[
@@ -69,7 +69,8 @@ export function AboutRanking({ title, ranking: { tests, board, recounted }, chan
         !single && new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
         !single && board ? t("site.find.card.averageHow", { count: board.rows.length }) : "",
         recounted ? t("site.find.card.recounted") : "",
-        small && `${small}${t("site.find.about.end")}`,
+        scale?.best ?? "",
+        scale?.chance ? `${scale.chance}${t("site.find.about.end")}` : "",
       ]} />
     </InfoTip>
   );
@@ -328,7 +329,7 @@ export function RankingCard({ evaluation, part }: {
         // Above the link that covers the card, so that the (i) can be opened.
         <div className="relative z-10 mt-2 flex flex-wrap items-center self-start text-xs font-medium text-neutral-700 dark:text-neutral-300">
           {t(`site.find.card.${role}`)}
-          {role === "noAnswers" && <InfoTip about={t("site.find.card.noAnswers")}>{t("site.find.about.help.no")}</InfoTip>}
+          {role === "noAnswers" && <InfoTip about={t("site.find.card.noAnswers")}>{t(`site.find.about.help.no${itemKind(evaluation.task) === "translation" ? "Translation" : ""}`)}</InfoTip>}
         </div>
       )}
       <div className="mt-auto flex items-end justify-between gap-3 pt-3">

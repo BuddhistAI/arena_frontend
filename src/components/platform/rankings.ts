@@ -226,6 +226,10 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
   // A smaller difference can be chance. Pages and recordings differ, so less
   // than 1 in 100 says little, whatever the number of items.
   const sure = margin ?? (right ? 1 : 0);
+  /** A difference that can be chance: "close", or its number when it looks large; "" for others. */
+  const unsure = (gap: number, place: 1 | 2) => kind === "other" || gap >= sure ? ""
+    : gap <= 10 ? i18n.t("site.find.best.close", { place })
+      : i18n.t("site.find.best.maybe", { difference: i18n.t(`site.find.best.${place === 2 ? "ahead" : "behind"}`, { gap: number(gap) }) });
   return {
     metric: right || wins ? i18n.t(`site.find.chart.right.${kind}`) : unit ? i18n.t(`site.find.chart.${unit}`) : metric,
     plain: right || wins,
@@ -251,13 +255,12 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
     },
     ahead: (first, second) => {
       const gap = apart(first, second);
-      if (gap && kind !== "other" && gap < sure) return i18n.t("site.find.best.close", { place: 2 });
-      return gap === null ? "" : !gap ? i18n.t("site.find.card.lead.same") : i18n.t(kind === "other" ? "site.find.card.lead.other" : "site.find.best.ahead", { gap: number(gap) });
+      return gap === null ? "" : !gap ? i18n.t("site.find.card.lead.same")
+        : unsure(gap, 2) || i18n.t(kind === "other" ? "site.find.card.lead.other" : "site.find.best.ahead", { gap: number(gap) });
     },
     below: (score, best) => {
       const gap = apart(score, best);
-      if (gap && kind !== "other" && gap < sure) return i18n.t("site.find.best.close", { place: 1 });
-      return gap ? i18n.t(`site.find.best.${kind === "other" ? "below" : "behind"}`, { gap: number(gap) }) : "";
+      return gap ? unsure(gap, 1) || i18n.t(`site.find.best.${kind === "other" ? "below" : "behind"}`, { gap: number(gap) }) : "";
     },
     mistakes: (score) => {
       if (!right || !unit || !Number.isFinite(score)) return "";

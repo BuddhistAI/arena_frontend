@@ -335,7 +335,7 @@
       "both": "也是表现最佳的 AI",
       "whyCost": "费用尚未确认",
       "whyScript": "没有费用数据",
-      "whyRule": "数据还不够",
+      "whyRule": "还没有明确的选择",
       "whyTests": "请看下面的每项测试",
       "how": {
         "wins": "据我们估计，胜出最多的 AI。这不表示它的回答一定正确。",
@@ -348,7 +348,8 @@
       "rule": "需要两个接近最佳的 AI，并有足够的比较次数和已知的费用。",
       "behind": "比第 1 名少 {{gap}}",
       "below": "比第 1 名低 {{gap}}",
-      "close": "与第 {{place}} 名接近"
+      "close": "与第 {{place}} 名接近",
+      "maybe": "{{difference}}，可能是偶然"
     },
     "tabs": {
       "none": "还没有结果"

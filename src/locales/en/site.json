@@ -335,7 +335,7 @@
       "both": "Also the best AI",
       "whyCost": "Costs not confirmed yet",
       "whyScript": "No cost data",
-      "whyRule": "Not enough data yet",
+      "whyRule": "No clear choice yet",
       "whyTests": "See each test below",
       "how": {
         "wins": "The AI with the most wins, by our estimate. This does not mean that its answers are correct.",
@@ -348,7 +348,8 @@
       "rule": "It needs two AIs close to the top, with enough comparisons and known costs.",
       "behind": "{{gap}} fewer than number 1",
       "below": "{{gap}} below number 1",
-      "close": "close to number {{place}}"
+      "close": "close to number {{place}}",
+      "maybe": "{{difference}}, can be chance"
     },
     "tabs": {
       "none": "no results yet"

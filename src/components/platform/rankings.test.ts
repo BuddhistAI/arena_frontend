@@ -137,6 +137,10 @@ describe("the bars of a ranking", () => {
     expect(scale.lead(75.4, 75.1)).toBe("Same result as number 2");
     expect(scale.below(75.1, 80.5)).toBe("6 fewer than number 1");
     expect(scale.below(80.5, 80.5)).toBe("");
+    // What can be chance says so, and only a small difference is "close".
+    const few = chartScale([81, 75, 60], WINS, true, 25);
+    expect([few.ahead(81, 75), few.ahead(81, 60), few.ahead(81, 50)]).toEqual(["close to number 2", "21 more than number 2, can be chance", "31 more than number 2"]);
+    expect([few.below(75, 81), few.below(60, 81)]).toEqual(["close to number 1", "21 fewer than number 1, can be chance"]);
     expect(chartScale([4.2, 3], "Score", true).meaning(4.2)).toBe("");
   });
 
