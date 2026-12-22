@@ -9,8 +9,8 @@ import { formatDate } from "../studio/formUtils";
 import { ModelLogo } from "./ModelName";
 import { errorUnit, plainScore, voteCount } from "./plainScore";
 import { platformStyles as s } from "./platformStyles";
-import { evaluationLink, formatCost, formatScore, languageSummary, platformLanguageName, statusLabel, taskLabel } from "./platformUtils";
-import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, metricName, rankingMethod, resultLanguage, sameAnswer, type ChartScale } from "./rankings";
+import { evaluationLink, formatCost, languageSummary, platformLanguageName, statusLabel, taskLabel } from "./platformUtils";
+import { bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, type ChartScale } from "./rankings";
 import { tagLabel } from "./termNames";
 
 /** The most bars in one chart. */
@@ -46,7 +46,7 @@ function TaskLine({ evaluation }: { evaluation: Evaluation }) {
   const task = transcription ? t(evaluation.task === "ocr" ? "site.find.scanned" : "site.find.recorded") : taskLabel(evaluation.task, evaluation.task_names);
   const words = transcription ? platformLanguageName(language) : languageSummary(evaluation);
   return (
-    <p className="sharp-label mb-1.5 text-neutral-500 dark:text-neutral-400">
+    <p className="sharp-label mb-1.5 !text-xs text-neutral-600 dark:text-neutral-400">
       {task} · {language ? words : t("site.find.notRecorded")}
     </p>
   );
@@ -62,8 +62,7 @@ function Evidence({ evaluation, shown }: { evaluation: Evaluation; shown?: numbe
       {[
         t(judgedBy(evaluation)),
         summary?.evaluated_at ? t("site.find.card.date", { date: formatDate(summary.evaluated_at) }) : t("site.find.card.noDate"),
-        // A small card (with "shown") leaves a missing number to the page of the test.
-        items ? t("site.find.card.items", { count: items }) : shown ? "" : t("platform.leaderboards.itemCountMissing"),
+        items ? t("site.find.card.items", { count: items }) : t("platform.leaderboards.itemCountMissing"),
         !summary?.entry_count ? "" : shown && shown < summary.entry_count
           ? t("site.find.chart.best", { shown, total: summary.entry_count })
           : t("platform.find.compared", { count: summary.entry_count }),
@@ -117,7 +116,7 @@ function Pick({ kind, evaluation, pick, metric, costShown }: {
   const { t } = useTranslation();
   const method = rankingMethod(evaluation);
   const Icon = kind === "top" ? Trophy : Wallet;
-  const rating = t("platform.find.scoreWithMetric", { metric: metricName(metric), score: formatScore(pick.score, metric) });
+  // For a voted ranking these are its votes; the rating stands at its bar, with what it means.
   const score = plainScore({ method, metric, score: pick.score, votes: pick.sample_count });
   return (
     <div>
@@ -132,7 +131,7 @@ function Pick({ kind, evaluation, pick, metric, costShown }: {
       </p>
       {pick.skill_name && <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{t("site.find.card.withSkill", { name: pick.skill_name })}</p>}
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-neutral-700 dark:text-neutral-300">
-        <span>{method === "script" ? score.text : `${rating} · ${score.text}`}</span>
+        <span>{score.text}</span>
         {kind === "top" && <Unsettled evaluation={evaluation} early={score.early} />}
       </p>
       {costShown && pick.avg_cost_usd != null && (

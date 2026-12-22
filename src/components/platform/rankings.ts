@@ -152,7 +152,7 @@ export interface ChartScale {
 const isElo = (metric: string) => /elo/i.test(metric);
 
 /** The name of what a test measures; an Elo rating in the site's language. */
-export const metricName = (metric: string) => (isElo(metric) ? i18n.t("site.find.chart.elo") : metric);
+const metricName = (metric: string) => (isElo(metric) ? i18n.t("site.find.chart.elo") : metric);
 
 /**
  * How to draw a ranking's scores. Bars start at zero. An Elo rating has no

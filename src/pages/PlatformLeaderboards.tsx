@@ -37,6 +37,7 @@ import { DetailTabs } from "../components/platform/EvaluationCardTabs";
 import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
 import { isGemba } from "../components/platform/rankings";
+import { voteCount } from "../components/platform/plainScore";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -396,7 +397,7 @@ function ResultsTable({
                       {/* On phones these columns start off the screen. */}
                       <p aria-hidden="true" className="mt-1.5 text-xs text-neutral-600 sm:hidden dark:text-neutral-400">
                         {[
-                          row.sample_count === null ? "" : t(leaderboard.method === "script" ? "site.find.card.items" : "platform.status.votes", { count: row.sample_count }),
+                          row.sample_count === null ? "" : t(leaderboard.method === "script" ? "site.find.card.items" : voteCount(leaderboard.method), { count: row.sample_count }),
                           costUnavailable || row.avg_cost_usd === null ? "" : t("site.find.card.cost", { cost: formatCost(row.avg_cost_usd) }),
                         ].filter(Boolean).join(" · ")}
                       </p>

@@ -19,8 +19,8 @@ import {
   scopeFromParams,
   taskLabel,
 } from "../components/platform/platformUtils";
-import { PRESETS, isPresetTask, presetOf } from "../components/platform/presets";
-import { byLanguage, byTask, forgetChoice, mainTest, rememberChoice, rememberedChoice, siteLanguage, type LanguageChoice } from "../components/platform/rankings";
+import { PRESETS, isPresetTask, presetOf, type Preset } from "../components/platform/presets";
+import { byLanguage, byTask, forgetChoice, mainTest, rememberChoice, rememberedChoice, resultLanguage, siteLanguage, type LanguageChoice } from "../components/platform/rankings";
 import type { Evaluation, EvaluationFilters } from "../types/platform";
 
 /** The server's longest list. Every test in it is on the page. */
@@ -135,11 +135,15 @@ export default function FindAI() {
   const scope = scopeFromParams(params);
   const transcription = preset?.id === "transcription";
   const languageKey = transcription ? "input_language" : "output_language";
+  const otherKey = transcription ? "output_language" : "input_language";
   const inAddress = (key: string) => params.has(key) || params.has(key === "input_language" ? "from" : "to");
   const resolved = resolveSame(scope);
   const remembered = rememberedChoice(locale);
   const choice: LanguageChoice = {
-    language: inAddress(languageKey) ? resolved[languageKey] : remembered[transcription ? "material" : "language"] ?? siteLanguage(locale),
+    language: inAddress(languageKey) ? resolved[languageKey]
+      // An old link can hold the one language of these tabs under the other name.
+      : preset && !translation && inAddress(otherKey) ? resolved[otherKey]
+      : remembered[transcription ? "material" : "language"] ?? siteLanguage(locale),
     from: !translation ? "" : inAddress("input_language") ? resolved.input_language : remembered.from ?? "",
   };
 
@@ -165,10 +169,10 @@ export default function FindAI() {
   const items = byTask(list.data?.items ?? []);
   const total = list.data?.total ?? 0;
   const empty = list.isSuccess && items.length === 0;
-  // Why the list is empty: tests still collecting results (b), results for
-  // the task with other filters (a), or no test at all (c).
+  // Why the list is empty: tests still collecting results (b), tests of the
+  // task that the filters hide (a), or no test at all (c).
   const collecting = usePlatformEvaluationPage({ ...filters, unranked_only: true }, 1, MOST_TESTS, "evaluations", empty);
-  const taskOnly = usePlatformEvaluationPage({ task: filters.task }, 1, 1, "discovery", empty);
+  const taskOnly = usePlatformEvaluationPage({ task: filters.task }, 1, 1, "evaluations", empty);
   const unranked = empty ? (collecting.data?.items ?? []).filter((evaluation) => evaluation.status === "published") : [];
   // The server lists a test as unranked too when only its team may see the results.
   const stillCollecting = unranked.filter((evaluation) => evaluation.can_view_results);
@@ -178,7 +182,8 @@ export default function FindAI() {
   const lead = tasks.length ? mainTest(matching.length ? matching : closest) : undefined;
   const allLoaded = list.isSuccess && total <= items.length;
   // Overview says which of the main tasks have no results: in the language, or in any when it has none at all.
-  const gapsIn = matching.length ? matching : items;
+  // A test without a recorded language may be in it, so its task is not called a gap.
+  const gapsIn = matching.length ? items.filter((evaluation) => matching.includes(evaluation) || !resultLanguage(evaluation)) : items;
   const gaps = !tasks.length && !filtersOn && allLoaded
     ? PRESETS.filter((task) => !gapsIn.some((evaluation) => presetOf([evaluation.task]) === task)) : [];
 
@@ -211,13 +216,16 @@ export default function FindAI() {
   }
   const setParam = (key: string, value: string) => update((next) => (value ? next.set(key, value) : next.delete(key)));
 
-  function setLanguages(next: LanguageChoice) {
-    rememberChoice(locale, translation ? next : { [transcription ? "material" : "language"]: next.language });
-    // The two languages of a translation also filter the list on Test AIs.
-    if (translation) rememberLanguages({ input_language: next.from, output_language: next.language });
+  function setLanguages(change: Partial<LanguageChoice>) {
+    rememberChoice(locale, transcription ? { material: change.language } : change);
+    // The languages chosen for a translation also filter the list on Test AIs; the start value was not chosen.
+    if (translation) rememberLanguages({
+      input_language: change.from ?? choice.from,
+      output_language: change.language ?? (inAddress("output_language") ? choice.language : remembered.language ?? ""),
+    });
     update((address) => {
-      address.set(languageKey, next.language);
-      if (translation) address.set("input_language", next.from);
+      if (change.language !== undefined) address.set(languageKey, change.language);
+      if (change.from !== undefined) address.set("input_language", change.from);
     });
   }
 
@@ -233,9 +241,15 @@ export default function FindAI() {
     if (inAddress(languageKey) && transcription === (target === "transcription")) next.set(languageKey, choice.language);
     return next;
   }
+  /** The tab of a task without results in the language: it opens at the same language. */
+  function gapParams(task: Preset) {
+    const next = tabParams(task.tasks);
+    if (matching.length && choice.language) next.set(task.id === "transcription" ? "input_language" : "output_language", choice.language);
+    return next;
+  }
   // The tab in use is in sight when the row is wider than the screen.
   const tabRow = useRef<HTMLDivElement>(null);
-  const tabInUse = notHere ? "" : tasks.join();
+  const tabInUse = notHere ? "not_here" : tasks.join();
   useEffect(() => {
     const row = tabRow.current;
     const tab = row?.querySelector<HTMLElement>("[aria-current=true]");
@@ -363,8 +377,8 @@ export default function FindAI() {
       {!notHere && (
         <section aria-label={t("site.find.filtersLabel")} className="mb-5">
           <div className="flex items-end gap-2 sm:gap-3">
-            {translation && languageField("find-from", "site.find.from", choice.from, (from) => setLanguages({ ...choice, from }))}
-            {languageField("find-language", translation ? "site.find.to" : transcription ? "site.find.languageMaterial" : "site.find.language", choice.language, (language) => setLanguages({ ...choice, language }))}
+            {translation && languageField("find-from", "site.find.from", choice.from, (from) => setLanguages({ from }))}
+            {languageField("find-language", translation ? "site.find.to" : transcription ? "site.find.languageMaterial" : "site.find.language", choice.language, (language) => setLanguages({ language }))}
             <button type="button" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(!filtersOpen)}
               className={`${s.secondaryButton} shrink-0 ${translation ? "max-sm:!px-3" : ""}`}>
               <SlidersHorizontal size={16} aria-hidden="true" />
@@ -460,7 +474,7 @@ export default function FindAI() {
                 <p className="flex flex-wrap items-center gap-x-4 text-sm text-neutral-700 dark:text-neutral-300">
                   {matching.length && choice.language ? t("site.find.gapsIn", names) : t("site.find.gaps")}
                   {gaps.map((task) => (
-                    <Link key={task.id} to={{ pathname: "/find", search: String(tabParams(task.tasks)) }} className={`${INLINE_LINK} inline-flex min-h-11 items-center`}>{t(task.label)}</Link>
+                    <Link key={task.id} to={{ pathname: "/find", search: String(gapParams(task)) }} className={`${INLINE_LINK} inline-flex min-h-11 items-center`}>{t(task.label)}</Link>
                   ))}
                 </p>
               )}
@@ -470,7 +484,7 @@ export default function FindAI() {
         </QueryState>
       )}
       </div>
-      {items.length > 0 && !notHere && <ReadingNote point={`site.find.note.${tasks.length ? "p2" : "p1"}`} />}
+      {items.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 ? "p1" : "p2"}`} />}
 
       {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
         <Link to="/tests#create" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
@@ -478,10 +492,12 @@ export default function FindAI() {
         <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
       </NextStep>}
 
-      <nav aria-label={t("site.find.endLinks")} className="mt-4 grid gap-3 sm:grid-cols-3">
-        <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={s.secondaryButton}>{t("site.testAIs.script.button")}</Link>
+      <nav aria-label={t("site.find.endLinks")} className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {/* Only where a computer program grades can people submit answers. */}
+        {items.some((evaluation) => evaluation.methods.includes("script")) && <Link to={`/evaluate?method=script${tasks.length === 1 ? `&${taskQuery}` : ""}`} className={s.secondaryButton}>{t("site.testAIs.script.button")}</Link>}
         <Link to="/report" className={s.secondaryButton}>{t("site.find.foundMistake")}</Link>
-        <Link to="/what-works" className={s.secondaryButton}>{t("site.find.learnOthers")}</Link>
+        {/* A tab has this link in its large ranking or its empty box. */}
+        {!tasks.length && !notHere && <Link to="/what-works" className={s.secondaryButton}>{t("site.find.learnOthers")}</Link>}
       </nav>
     </PlatformPage>
   );

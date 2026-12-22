@@ -160,7 +160,7 @@
     "learnOthers": "看看别人的有效做法",
     "endLinks": "更多后续选项",
     "overview": "总览",
-    "notRecorded": "未记录语言",
+    "notRecorded": "未注明语言",
     "results": {
       "in": "{{language}}的结果",
       "into": "译成{{language}}的结果",
@@ -206,7 +206,7 @@
       "alsoValue": "同时也是最佳性价比",
       "noValueCost": "最佳性价比：费用尚未确认。",
       "noValueScript": "最佳性价比：此类测试没有费用记录。",
-      "noValueRule": "最佳性价比：费用已知的回答还不够。",
+      "noValueRule": "还没有最佳性价比：需要两个接近最佳的 AI，并有足够的票数和已知的费用。",
       "aiVotes_one": "AI 投出 {{count, number}} 票",
       "aiVotes_other": "AI 投出 {{count, number}} 票",
       "valueRule": "接近最佳的 AI 中最便宜的一个。"

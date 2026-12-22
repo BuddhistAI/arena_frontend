@@ -35,8 +35,8 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
 - What the person chooses wins over the start value and is remembered on this page. The language of recordings and pages is a choice of its own: Tibetan recordings do not ask for translations into Tibetan. "All languages" is a choice too. A link with a language in its address wins over both. When the person changes the language of the site, the page starts at the new language again.
 - **Nothing is hidden by the start value.** Results in the language come first. Under them, "Other results" shows the rest, each with its language.
 - When there is no result in the language, one line says so: "No results for translation into Chinese yet. Here are the other results we have." Then come the other results; the one in the large panel is among those that share the most with the choice. The line links to help. When a filter is on, it speaks of the filters and offers to clear them, because there may be results without them.
-- Two old tests have no language recorded. They stand under "Other results" with "Language not recorded". The owner can add the language in Studio.
-- The two languages chosen for a translation still go along to the filters of Test AIs, as today. A language chosen in the other tabs does not, because there it would hide tests.
+- Two old tests have no language recorded. They stand under "Other results" with "Language not stated". The owner can add the language in Studio.
+- The languages a person chose for a translation still go along to the filters of Test AIs, as today; the start value does not. A language chosen in the other tabs does not, because there it would hide tests.
 - Transcription keeps the choice between both kinds, scanned pages and recordings, with shorter names so the row fits a phone.
 
 ### 3. A task tab
@@ -46,7 +46,7 @@ One row under the heading: **Overview**, **Buddhist Knowledge**, **Buddhist Tran
 - **Bar chart** of all AIs in that test, best first, at most 10, with logo, name and number.
   - Computer: upright bars with the logo and name under each. A chart of five AIs or fewer stands beside the picks. Phone and tablet: lying bars, one line each, so long names stay readable.
   - Error rates are shown as mistakes in 100 characters, as the cards say today, from zero, with "Fewer is better, so a shorter bar is better."
-  - Elo ratings have no natural zero. The chart then starts at a round number under the lowest rating, and says so. No bar is less than half of the longest, so that a small lead does not look like a large one. It also says what the number means.
+  - Elo ratings have no natural zero. The chart then starts at a round number under the lowest rating, and says so. No bar is less than half of the longest, so that a small lead does not look like a large one. It also says what the number means. So the rating stands at the bars only, and a pick shows its votes.
   - The skill an AI worked with stands under its name: one model can be in a ranking with and without a skill.
   - The best AI has the strong blue, the others a lighter blue. So the best one stands out where a shorter bar is better. The names and numbers are text, so nothing depends on color.
   - Pointing at a bar shows votes and cost. The full table has the same numbers.
@@ -63,6 +63,7 @@ There is **no overall ranking of all tasks**, unlike arena.ai: each test has its
 ### 5. What moves
 
 - The switch "Top performance / Best value" goes: both stand side by side now. Old links with `prefer=value` still open the page.
+- At the end of the page, AI builders have a link to submit answers, where a test in the list is graded by a computer program.
 - Search, context, type of grading and, in Overview and the other tasks, the language of the material stay under "More filters", closed at first at every width.
 - Page numbers go: the page asks for all tests at once (100 at most) and shows the first twelve small rankings of each part, with a button for the rest.
 - "How to read these results" stands under the results as one line and a button, at every width.
@@ -123,4 +124,13 @@ Goldfish rounds with fresh reviewers: the personas translator, project lead, fun
 - Screen readers and keyboard: one status at a time; the focus goes on when a button removes itself.
 - Tibetan and Chinese words. All of it still needs a native reader.
 
-Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. A small card does not say that the number of items is missing: the large panel does. The two old tests without a language need their owner in Studio.
+**Round 3: 0 Blocker, 2 Major (both from the code check; the four personas found none), 13 Minor.** Changed:
+
+- The reason for a missing Best value is now true in every case: it also needs two AIs close to the top.
+- With a filter on, a task whose tests are all unfinished no longer says "No test yet".
+- A task with a test without a stated language is not called a gap. Links from that line keep the language.
+- "Do not compare numbers between tests" shows on every tab with more than one test. The Elo rating left the picks: its meaning stands at the chart.
+- Less at the end of the page: one link to what works, and the link to submit answers only where that is possible.
+- Old links with the language under the other name open at that language.
+
+Not changed: "Step 3 of 3" on phones stays, because the three steps are NT's decision for every page. The two old tests without a language need their owner in Studio.

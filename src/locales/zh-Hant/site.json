@@ -160,7 +160,7 @@
     "learnOthers": "看看別人的有效做法",
     "endLinks": "更多後續選項",
     "overview": "總覽",
-    "notRecorded": "未記錄語言",
+    "notRecorded": "未註明語言",
     "results": {
       "in": "{{language}}的結果",
       "into": "譯成{{language}}的結果",
@@ -206,7 +206,7 @@
       "alsoValue": "同時也是最佳性價比",
       "noValueCost": "最佳性價比：費用尚未確認。",
       "noValueScript": "最佳性價比：此類測試沒有費用記錄。",
-      "noValueRule": "最佳性價比：費用已知的回答還不夠。",
+      "noValueRule": "還沒有最佳性價比：需要兩個接近最佳的 AI，並有足夠的票數和已知的費用。",
       "aiVotes_one": "AI 投出 {{count, number}} 票",
       "aiVotes_other": "AI 投出 {{count, number}} 票",
       "valueRule": "接近最佳的 AI 中最便宜的一個。"

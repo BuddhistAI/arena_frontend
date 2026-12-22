@@ -160,7 +160,7 @@
     "learnOthers": "See what works for other people",
     "endLinks": "More ways forward",
     "overview": "Overview",
-    "notRecorded": "Language not recorded",
+    "notRecorded": "Language not stated",
     "results": {
       "in": "Results in {{language}}",
       "into": "Translation into {{language}}",
@@ -206,7 +206,7 @@
       "alsoValue": "Also the Best value",
       "noValueCost": "Best value: costs not confirmed yet.",
       "noValueScript": "Best value: we have no cost data for this kind of test.",
-      "noValueRule": "Best value: not enough answers with a known cost yet.",
+      "noValueRule": "No Best value yet: it needs two AIs close to the top, with enough votes and known costs.",
       "aiVotes_one": "{{count, number}} vote by AI",
       "aiVotes_other": "{{count, number}} votes by AI",
       "valueRule": "The cheapest of the AIs close to the top."
