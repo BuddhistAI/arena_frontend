@@ -76,5 +76,5 @@ it("tells a new evaluator with nothing to grade to send the admin their email", 
   expect(await screen.findByRole("heading", { name: "You're not assigned to a test yet" })).toBeVisible();
   expect(screen.getByText("evaluator@example.test")).toBeVisible();
   expect(screen.getByRole("button", { name: "Copy email" })).toBeEnabled();
-  expect(screen.getByRole("link", { name: "Or create your own test" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Or start your own test" })).toBeVisible();
 });

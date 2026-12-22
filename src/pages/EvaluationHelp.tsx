@@ -11,7 +11,7 @@ import { Field, FormFeedback, SubmitButton } from "../components/studio/FormUI";
 import { formStyles, formatDate, money } from "../components/studio/formUtils";
 import { languageChoices, platformLanguageName, taskChoices, taskLabel } from "../components/platform/platformUtils";
 import { taskGuide } from "../components/studio/taskGuide";
-import { proposePlan, studioLink, type Plan } from "../components/help/planRules";
+import { proposePlan, paperLink, type Plan } from "../components/help/planRules";
 import { sendError } from "../components/formErrors";
 
 const STORAGE_KEY = "buddhistai.help-answers.v1";
@@ -191,7 +191,7 @@ export default function EvaluationHelp() {
     limit_usd: limit !== "" && Number.isFinite(Number(limit)) ? Number(limit) : undefined,
   };
   const plan = proposePlan(current);
-  const studio = studioLink({ ...current, task: task === OTHER_TASK ? "" : task }, plan);
+  const studio = paperLink({ ...current, task: task === OTHER_TASK ? "" : task });
   const taskName = task === OTHER_TASK ? t("site.help.otherTask") : taskLabel(task);
 
   const planText = () => {

@@ -64,7 +64,7 @@ it("edits every source field by its label", async () => {
   render(<SourceForm onValue={(value) => { latest = value; }} />);
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Monastery"), "Drepung");
-  await user.type(screen.getByLabelText("Notes for voters"), "Follow Gomang.");
+  await user.type(screen.getByLabelText("Notes for graders"), "Follow Gomang.");
   expect(latest).toEqual({ monastery: "Drepung", voter_notes: "Follow Gomang." });
   // The exam's details wait behind one button.
   expect(screen.getByLabelText("Permission")).not.toBeVisible();

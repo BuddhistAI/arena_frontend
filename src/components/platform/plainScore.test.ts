@@ -14,5 +14,5 @@ it("says in how many comparisons an AI was, and flags fewer than ten as early", 
 });
 
 it("does not make up a vote count the server did not report", () => {
-  expect(votesOf("human", null)).toEqual({ text: "Vote count not reported", early: false });
+  expect(votesOf("human", null)).toEqual({ text: "Number of grades not reported", early: false });
 });

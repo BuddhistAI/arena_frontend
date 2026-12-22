@@ -1,6 +1,6 @@
 {
-  "title": "工作室",
-  "createEvaluation": "创建测试",
+  "title": "你的测试",
+  "createEvaluation": "开始测试",
   "compareMyClaude": "比较我的 Claude",
   "testSkillTitle": "测试你的技能",
   "manageEvaluation": "管理测试",
@@ -12,19 +12,18 @@
   "battles_one": "{{count}} 场比较",
   "battles_other": "{{count}} 场比较",
   "status": {
-    "draft": "草稿",
-    "published": "已发布",
+    "draft": "尚未开始",
+    "published": "已开始",
     "archived": "已归档"
   },
   "overview": {
-    "shortcuts": "工作室快捷入口",
+    "shortcuts": "更多链接",
     "wallet": "我的模型、API 密钥和额度",
     "testSkill": "测试提示词或技能",
-    "yourEvaluations": "你的测试",
-    "yourSubmissions": "你的提交",
+    "yourSubmissions": "你提交的回答",
     "search": "搜索你的测试",
-    "emptyTitle": "从这里开始你的第一个测试",
-    "emptyHint": "你的草稿和已发布的测试将显示在这里。",
+    "emptyTitle": "你还没有测试。",
+    "emptyHint": "选择一份试卷和几个 AI。",
     "noMatchesHint": "试试其他任务或测试名称。",
     "continueSetup": "继续设置",
     "guides": "浏览指南",
@@ -44,7 +43,7 @@
     "needs": {
       "oneMethod": "选择一种评分方式并保存设置。",
       "participants": "保存指令，并为人工评分选择至少两个参与者，或为 AI 评分选择至少两个模型。",
-      "judges": "选择 AI 评审和评判标准。",
+      "judges": "选择 AI 评审，并写下什么是好的回答。",
       "scoringFiles": "附上评分文件。",
       "scorer": "选择评分方法，然后附上评分文件。"
     },
@@ -55,19 +54,19 @@
     "open": "打开测试",
     "access": {
       "team": "指定评分员",
-      "openVoting": "公开投票",
+      "openVoting": "所有人都可以评分",
       "open": "公开参与"
     },
     "visibility": {
-      "whenPublished": "发布后公开",
+      "whenPublished": "开始后公开",
       "public": "结果公开",
       "private": "结果未公开"
     },
-    "draftSaved": "草稿已保存。发布前请检查设置，如有需要请指定评分员。",
-    "beforePublishing": "发布前",
-    "published": "测试已发布。有权限的人现在可以参与。",
-    "publishedAi": "测试已发布。可在“AI 运行”标签页中另行启动 AI 评分运行。",
-    "unsavedNotice": "切换版块或发布前，请先保存或取消你的更改。",
+    "draftSaved": "已保存。尚未开始任何内容。",
+    "beforePublishing": "开始之前",
+    "published": "测试已开始。",
+    "publishedAi": "测试已开始。现在让 AI 作答。",
+    "unsavedNotice": "请先保存或取消更改。",
     "tabs": {
       "reviewers": "评分员",
       "aiRuns": "AI 运行",
@@ -181,7 +180,7 @@
     "studyMeta": "{{date}} · 已评审 {{reviewed}}/{{total}}",
     "results": "结果",
     "resume": "继续",
-    "deleteComparisonConfirm": "删除此比较及其段落、回复和投票？",
+    "deleteComparisonConfirm": "删除此比较及其段落、回答和评分？",
     "catalogueUnavailable": "模型目录不可用。你仍然可以粘贴两份回答。",
     "myAi": "我的 AI",
     "newProfile": "新建档案",
@@ -246,7 +245,7 @@
     "freeBattles_other": "剩余 {{count}} 场免费比较",
     "requested": "已申请额度",
     "request": "申请更多额度",
-    "active": "由创建者为新回答付费。投票免费。",
+    "active": "由创建测试的人为新回答付费。评分免费。",
     "inactive": "赞助未启用。请在下方关联你的密钥，并在测试中选择个人资金。",
     "usageHint": "累计用量包含待处理和未确认的费用。",
     "modelsTitle": "我的模型和赞助模型",
@@ -290,13 +289,13 @@
       "sponsored_one": "专属赞助 · {{count}} 场比较 · {{usd}}",
       "sponsored_other": "专属赞助 · {{count}} 场比较 · {{usd}}",
       "personal": "我的服务商密钥 · 使用每个模型关联的密钥",
-      "personalMissing": "我的服务商密钥 · 请在工作室中添加密钥"
+      "personalMissing": "我的服务商密钥 · 请先添加密钥"
     },
     "lifetimeLimit": "累计上限（美元）· 已用 {{used}}",
     "save": "保存资金来源",
     "admin": {
       "limitsTitle": "推理限额",
-      "limitsHint": "累计赞助用量 {{amount}}（含预留）。保存后将为工作室中所有投票测试启用计量。预算为零时将阻止新的赞助生成。",
+      "limitsHint": "累计赞助用量 {{amount}}（含预留）。保存后将为所有人工评分的测试启用计量。预算为零时将阻止新的赞助生成。",
       "sponsoredModels": "赞助模型 ID，每行一个",
       "saveLimits": "保存限额并启用",
       "grantsTitle": "额度申请与发放",
@@ -360,7 +359,7 @@
   },
   "team": {
     "title": "指定评分员",
-    "introVoting": "选择谁可以投票和贡献内容。请输入已登录过 Buddhist AI 的用户的用户名或邮箱。评分员无法访问你的测试设置或支出控制。",
+    "introVoting": "选择谁可以评分。请输入已登录过 Buddhist AI 的用户的用户名或邮箱。评分员无法更改你的测试或其费用。",
     "intro": "选择谁可以贡献问题和输出。请输入已登录过 Buddhist AI 的用户的用户名或邮箱。评分员无法访问你的测试设置或支出控制。",
     "participationTeam": "参与方式：仅限指定评分员",
     "participationOpen": "参与方式：所有已登录用户均可参与",
@@ -377,7 +376,7 @@
     "removeLabel": "移除 {{name}}",
     "remove": "移除",
     "emptyTitle": "尚未指定评分员",
-    "emptyHint": "在此添加已注册用户。公开投票也允许所有已登录用户参与。",
+    "emptyHint": "在此添加人员。如果所有人都可以评分，就无需添加任何人。",
     "removed": "已移除评分员。",
     "photo": {
       "missing": "尚无照片。添加一张，方便大家认出这位评分员。",
@@ -520,41 +519,37 @@
   "nextStep": {
     "summary": {
       "setup": "下一步：完成设置",
-      "publish": "可以发布",
-      "votesTarget": "等待投票：每个 AI 需 {{count, number}} 票，最少的已有 {{least, number}} 票",
-      "votes_one": "已有 {{count, number}} 票",
-      "votes_other": "已有 {{count, number}} 票",
-      "aiRun": "下一步：运行 AI 比较",
-      "submissions": "等待提交",
+      "publish": "下一步：开始测试",
+      "votesTarget": "等待评分：每个 AI 需 {{count, number}} 次，最少的已有 {{least, number}} 次",
+      "votes_one": "已有 {{count, number}} 次评分",
+      "votes_other": "已有 {{count, number}} 次评分",
+      "aiRun": "下一步：让 AI 作答",
+      "submissions": "等待提交的回答",
       "results": "结果已出",
       "closed": "已关闭"
     },
-    "reviewAndPublish": "检查并发布",
-    "openAiRuns": "打开 AI 运行",
+    "reviewAndPublish": "检查并开始",
     "viewResults": "查看结果",
-    "voteNow": "亲自投票",
-    "inviteReviewers": "邀请评分员",
-    "copyVotingLink": "复制投票链接",
-    "copySubmissionLink": "复制提交链接",
+    "voteNow": "亲自评分",
+    "inviteReviewers": "邀请人来评分",
+    "copyVotingLink": "复制评分链接",
+    "copySubmissionLink": "复制提交回答的链接",
     "copied": "链接已复制",
     "setup": {
-      "title": "完成设置后即可发布"
+      "title": "请先完成设置"
     },
     "publish": {
-      "title": "可以发布",
-      "team": "只有你添加的评分员可以投票。",
-      "open": "发布后，任何已登录的人都可以参与。"
+      "title": "可以开始了",
+      "team": "只有你邀请的人可以参与。",
+      "open": "所有已登录的人都可以参与。"
     },
     "votes": {
-      "title_one": "已有 {{count, number}} 票",
-      "title_other": "已有 {{count, number}} 票",
-      "progress": "票数最少的 AI 已获 {{least, number}} 票，共需 {{count, number}} 票"
-    },
-    "aiRun": {
-      "title": "运行 AI 比较"
+      "title_one": "已有 {{count, number}} 次评分",
+      "title_other": "已有 {{count, number}} 次评分",
+      "progress": "评分最少的 AI 已有 {{least, number}} 次，共需 {{count, number}} 次"
     },
     "submissions": {
-      "title": "等待提交"
+      "title": "等待 AI 开发者提交回答"
     },
     "results": {
       "eyebrow": "结果已出",

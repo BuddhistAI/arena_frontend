@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeEvaluationTab, activeMenuItem, hashRedirect, redirectFor } from "./navigation";
+import { activeEvaluationTab, activeMenuItem, hashRedirect, isPublicPage, redirectFor } from "./navigation";
 
 describe("top menu", () => {
   it.each([
@@ -12,6 +12,9 @@ describe("top menu", () => {
     ["/studio", "", "evaluations"],
     ["/studio", "?action=create", "evaluations"],
     ["/tests", "", "tests"],
+    ["/tests/new", "", "tests"],
+    ["/tests/paper/one", "", "tests"],
+    ["/evaluations/new", "?paper=one", "evaluations"],
   ] as const)("marks %s%s as %s", (path, search, item) => {
     expect(activeMenuItem(path, search)).toBe(item);
   });
@@ -87,5 +90,26 @@ describe("old addresses", () => {
     expect(hashRedirect("#/find")).toBe("/find");
     expect(hashRedirect("#support")).toBeNull();
     expect(hashRedirect("#/unknown")).toBeNull();
+  });
+});
+
+describe("old links to create a test", () => {
+  it.each([
+    ["?action=create", "/evaluations/new"],
+    ["?action=create&method=ai&access=team", "/evaluations/new"],
+    ["?action=create&paper=one", "/evaluations/new?paper=one"],
+    ["?action=create&task=translation&input_language=bo&output_language=en", "/tests/new?kind=translations&input_language=bo&output_language=en"],
+    ["?action=create&task=summarization&output_language=same", "/tests/new?kind=other&task=summarization"],
+  ])("sends /studio%s to %s", (search, to) => {
+    expect(redirectFor("/studio", search)).toBe(to);
+  });
+
+  it("keeps the form that tests a skill, and every other page of a test", () => {
+    for (const search of ["?action=create&source=skill", "?evaluation=x&action=manage", ""]) expect(redirectFor("/studio", search)).toBeNull();
+  });
+
+  it("opens a shared paper without waiting for sign-in", () => {
+    expect(isPublicPage("/tests/paper/one")).toBe(true);
+    expect(isPublicPage("/studio")).toBe(false);
   });
 });

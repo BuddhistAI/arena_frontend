@@ -15,8 +15,6 @@
     }
   },
   "sets": {
-    "count_one": "{{count}} 套",
-    "count_other": "{{count}} 套",
     "traditions": "传承",
     "languages": "语言",
     "size": "规模",
@@ -71,8 +69,6 @@
   "papers": {
     "lineageLabel": "传承",
     "all": "所有传承",
-    "count_one": "{{count}} 份试卷",
-    "count_other": "{{count}} 份试卷",
     "noTitle": "尚无标题",
     "formats": {
       "Scan (PDF)": "扫描件（PDF）",
@@ -88,67 +84,20 @@
       "Jonang": "觉囊",
       "Rimé": "利美"
     },
-    "notPublic": "不公开，也尚未开放用于测试。许可：未开始。",
-    "showThese": "显示这些试卷",
-    "showMore": "显示更多试卷",
-    "team": "给团队：工作室需要文字形式的问题，每行一个。如果试卷是扫描件，请先录入其中的问题。保持“仅限指定评分员”。回答和评分的 AI 公司会收到这些问题。",
-    "gradePeople": "测试 AI，由人评分",
-    "gradeAi": "测试 AI，由 AI 评分",
     "evalName": "考试试卷 {{id}}：{{subject}}",
     "evalNameLineage": "考试试卷 {{id}}（{{lineage}}）",
-    "examYear": "{{year}} 年考试",
-    "collections": "这些试卷所属的合集",
-    "notOpen": "你的机构有考试试卷吗？"
-  },
-  "partners": {
-    "title": "合作伙伴提供试卷和考官",
-    "body": "分享试卷或指定考官的考试办公室、寺院和佛学院列在“合作伙伴”页面。",
-    "link": "查看合作伙伴"
+    "examYear": "{{year}} 年考试"
   },
   "source": "数据来自 BuddhistAI 知识库（test-sets）。名称、规模和许可证按来源原文记录。",
   "sourceLink": "查看或更正数据",
-  "sections": {
-    "label": "分区",
-    "exam": "只有题目的试卷",
-    "knowledge": "知识",
-    "translation": "翻译",
-    "transcription": "转写",
-    "other": "其他任务",
-    "withKey": "有标准答案的试卷",
-    "benchmark": "基准测试",
-    "examText": "只有题目。由人或 AI 评审为回答评分。",
-    "withKeyText": "制作时附有标准答案，或计划附上标准答案。每张卡片说明哪些已就绪、哪些还缺。"
-  },
   "search": {
     "label": "搜索试卷",
-    "empty": "没有与你的搜索相符的试卷。",
-    "clear": "清除",
     "found_one": "找到 {{count}} 份试卷",
     "found_other": "找到 {{count}} 份试卷"
   },
   "card": {
-    "details": "详情",
     "where": "使用之处",
     "access": "获取方式",
-    "kind": "类型",
-    "testWith": "用这份试卷测试 AI",
-    "testWithHint": "从试卷页面获取文件，然后在工作室中添加。"
-  },
-  "create": {
-    "title": "创建试卷。你有什么？",
-    "questions": "只有题目",
-    "questionsText": "待翻译的文本也可以。由人或 AI 评审为回答评分。",
-    "start": "创建",
-    "withKey": "题目和标准答案",
-    "withKeyText": "是哪一种答案？被测试的 AI 永远看不到标准答案。",
-    "written": "书面回答",
-    "translations": "译文",
-    "writtenText": "AI 评审把每个回答与你的答案比较。",
-    "exact": "选择题答案",
-    "pages": "页面图片的文字",
-    "recordings": "录音的文字",
-    "exactText": "计算机程序检查每个回答。你需要两个 JSONL 文件：问题和答案。如果没有，请获取测试帮助。",
-    "after": "试卷和它的测试在同一个表单中创建。你可以在“测试 AI”的“你的测试”中找到它们。除非你向所有人开放测试，否则只有你、你邀请的人和 BuddhistAI 团队可以阅读问题。作答的 AI 公司会收到问题；AI 评审还会收到标准答案。在一轮使用标准答案的 AI 评分之后，可以阅读问题的人也可以阅读标准答案。",
-    "list": "把你的试卷列在本页"
+    "kind": "类型"
   }
 }

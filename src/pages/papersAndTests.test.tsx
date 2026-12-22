@@ -1,0 +1,292 @@
+import "../i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import CreatePaper from "./CreatePaper";
+import PaperPage from "./PaperPage";
+import StartTest from "./StartTest";
+import { contributionsApi } from "../api/contributions";
+import { papersApi } from "../api/papers";
+import { platformApi } from "../api/platform";
+import { LetAIsAnswer } from "../components/studio/LetAIsAnswer";
+import type { ManagedEvaluation } from "../types/contributions";
+import type { PaperDetail } from "../types/papers";
+import { evaluationFixture, optionsFixture, paperFixture } from "../test/platformFixtures";
+
+const auth = vi.hoisted(() => ({ isAuthenticated: true, isLoading: false, currentUser: { id: "test-user" }, login: vi.fn(), getToken: vi.fn() }));
+vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => auth }));
+
+const Address = () => { const { pathname, search } = useLocation(); return <output data-testid="address">{pathname}{search}</output>; };
+const address = () => new URL(screen.getByTestId("address").textContent!, "https://example.org");
+function page(route: string) {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+      <MemoryRouter initialEntries={[route]}>
+        <Address />
+        <Routes>
+          <Route path="/tests/new" element={<CreatePaper />} />
+          <Route path="/tests/paper/:id" element={<PaperPage />} />
+          <Route path="/evaluations/new" element={<StartTest />} />
+          <Route path="*" element={null} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+const contents = (file: Blob) => new Promise<string>((resolve) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.readAsText(file);
+});
+
+const MODELS = ["test/one", "test/two", "test/three", "test/judge", "test/extra"].map((id) => ({
+  id, name: id, provider: "OpenRouter", released_at: "2026-01-01", prompt_price_per_million: "1", completion_price_per_million: "2",
+}));
+const suggestion = (id: string) => ({ model_id: id, name: id });
+
+beforeEach(() => {
+  auth.isAuthenticated = true;
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Unexpected network call in test")));
+  vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
+  vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: MODELS } as never);
+  vi.spyOn(contributionsApi, "modelSuggestions").mockResolvedValue({ contestants: ["test/one", "test/two", "test/three"].map(suggestion), judges: [suggestion("test/judge")] } as never);
+  vi.spyOn(contributionsApi, "ownKeys").mockResolvedValue({ key: null, providers: [] } as never);
+});
+
+describe("Create a paper", () => {
+  it("saves typed questions for their maker only, and says nothing about AIs to choose, grading or cost", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture({ id: "new-paper" }));
+    page("/tests/new");
+    expect(screen.queryByText(/Who grades|Cost|Prompt/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Name"), "Refuge questions");
+    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    expect(screen.getByText("Add at least one question.")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText("One on each line"), "What is refuge?{Enter}What is karma?");
+    expect(screen.getByText("2 questions")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await waitFor(() => expect(address().pathname).toBe("/tests/paper/new-paper"));
+    const [setup, file] = create.mock.calls[0];
+    expect(setup).toEqual({ name: "Refuge questions", kind: "written", input_language: "bo", output_language: "bo", access: "private", rights_confirmed: false });
+    expect((await contents(file)).trim().split("\n").map((line) => JSON.parse(line))).toEqual([{ question: "What is refuge?" }, { question: "What is karma?" }]);
+  });
+
+  it("asks for the maker, the license and the permission before everyone can see a paper", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?kind=translations&name=Verses&input_language=bo&output_language=fr");
+    expect(screen.getByRole("radio", { name: "Translations" })).toBeChecked();
+    await user.type(screen.getByLabelText("One on each line"), "Verse");
+    await user.click(screen.getByRole("radio", { name: "Everyone" }));
+    expect(screen.getByText(/^Everyone can see the questions/)).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: /I have permission to share it/ })).toBeRequired();
+    await user.type(screen.getByLabelText("Who made this paper?"), "Test college");
+    await user.selectOptions(screen.getByLabelText("License"), "CC BY 4.0");
+    await user.click(screen.getByRole("checkbox", { name: /I have permission to share it/ }));
+    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ kind: "translations", input_language: "bo", output_language: "fr", access: "public", maker: "Test college", license: "CC BY 4.0", rights_confirmed: true });
+  });
+
+  it("asks for a table with the correct answers when only a program can grade", async () => {
+    const user = userEvent.setup();
+    page("/tests/new?kind=letters");
+    expect(screen.queryByRole("textbox", { name: "One on each line" })).not.toBeInTheDocument();
+    await user.upload(screen.getByLabelText("The questions and the correct answers"), new File(["question,A,B,answer\nWhich?,One,Two,\n"], "exam.csv", { type: "text/csv" }));
+    expect(await screen.findByText("Number 1 has no correct answer.")).toBeVisible();
+  });
+
+  it("asks a visitor to sign in", () => {
+    auth.isAuthenticated = false;
+    page("/tests/new");
+    expect(screen.getByText("Sign in to create a paper")).toBeVisible();
+    expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+  });
+});
+
+describe("Start a test", () => {
+  const start = async (paper = paperFixture({ owned: true })) => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper]);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page(`/evaluations/new?paper=${paper.id}`);
+    await screen.findByText("Who grades?");
+    return create;
+  };
+
+  it("takes a paper, suggests the AIs and lets people grade, with no question to write", async () => {
+    const user = userEvent.setup();
+    const create = await start();
+    expect(await screen.findByRole("button", { name: /Remove test\/three/ })).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: /^People/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /^AI judge/ })).not.toBeChecked();
+    expect(screen.queryByText(/A program/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save and check" }));
+    await waitFor(() => expect(address().search).toBe("?evaluation=new-test&created=1"));
+    expect(create.mock.calls[0][0]).toMatchObject({
+      paper_id: "test-paper", methods: ["human"], model_ids: ["test/one", "test/two", "test/three"], judge_model_ids: [], rubric: null, participant_access: "team",
+    });
+  });
+
+  it("lets people and an AI judge grade the same answers", async () => {
+    const user = userEvent.setup();
+    const create = await start();
+    await screen.findByRole("button", { name: /Remove test\/three/ });
+    await user.click(screen.getByRole("checkbox", { name: /^AI judge/ }));
+    expect(screen.getByText("Both grade the same answers.")).toBeVisible();
+    // The cost is always in sight, never behind an (i).
+    expect(screen.getByText(/for the AI judge\./)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save and check" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ methods: ["human", "ai"], judge_model_ids: ["test/judge"], reference_mode: "blind", rubric: expect.stringMatching(/^A good answer/) });
+  });
+
+  it("says what is missing: two AIs, and someone who grades", async () => {
+    const user = userEvent.setup();
+    const create = await start();
+    for (const name of ["one", "two"]) await user.click(await screen.findByRole("button", { name: new RegExp(`Remove test/${name}`) }));
+    await user.click(screen.getByRole("button", { name: "Save and check" }));
+    expect(screen.getByText("Choose at least two AIs.")).toBeVisible();
+    await user.click(screen.getByRole("checkbox", { name: /^People/ }));
+    expect(screen.getByText("Choose who grades.")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("offers a program only when the paper allows it, alone, and then asks for no AIs", async () => {
+    const user = userEvent.setup();
+    const create = await start(paperFixture({ kind: "letters", owned: true, has_key: true, grading: { human: false, ai: false, program: true, gemba: false, key_for_judge: false } }));
+    expect(screen.getByText(/A program, with the answer key/)).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /^People|^AI judge/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "AIs" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save and check" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ methods: ["script"], model_ids: [], prompt: null });
+  });
+
+  it("refuses what one test may not spend, before anything is saved", async () => {
+    const user = userEvent.setup();
+    vi.mocked(contributionsApi.availableModels).mockResolvedValue({ models: MODELS.map((model) => ({ ...model, completion_price_per_million: "5000" })) } as never);
+    const create = await start();
+    await screen.findByRole("button", { name: /Remove test\/three/ });
+    await user.click(screen.getByRole("checkbox", { name: /^AI judge/ }));
+    expect(await screen.findByText(/^The answers would cost about/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save and check" })).toBeDisabled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("asks for a paper first when there is none", async () => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([]);
+    page("/evaluations/new");
+    expect(await screen.findByText("You need a paper first.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Create a paper" })).toHaveAttribute("href", "/tests/new");
+  });
+});
+
+describe("A paper's page", () => {
+  const detail = (changes: Partial<PaperDetail> = {}): PaperDetail => ({
+    ...paperFixture({ owned: true, has_key: true }), questions: [{ id: "q1", input: "What is refuge?", answer: "Trust" }],
+    tests: [{ id: "t1", name: "First test", status: "published", methods: ["human", "ai"], paper_version: 1, can_participate: true }], ...changes,
+  });
+
+  it("shows its maker the correct answers, the tests made with it, and asks once more before deleting", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
+    const remove = vi.spyOn(papersApi, "remove").mockResolvedValue(undefined);
+    page("/tests/paper/test-paper?saved=1");
+    expect(await screen.findByText("Your paper is saved.")).toBeVisible();
+    expect(screen.getByText("Trust")).toBeVisible();
+    expect(screen.getByRole("link", { name: "First test" })).toHaveAttribute("href", "/studio?evaluation=t1");
+    expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/evaluations/new?paper=test-paper");
+    await user.click(screen.getByText("Change this paper"));
+    await user.click(screen.getByRole("button", { name: "Delete the paper" }));
+    expect(remove).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Yes, delete it" }));
+    await waitFor(() => expect(address().pathname).toBe("/tests"));
+    expect(remove).toHaveBeenCalledWith("test-paper");
+  });
+
+  it("tells other people that the correct answers are private, and lets them change nothing", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ owned: false, can_manage: false, access: "public", publisher: "test-maker", questions: [{ id: "q1", input: "What is refuge?" }], tests: [] }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("The correct answers are kept private.")).toBeVisible();
+    expect(screen.getByText("Shared by test-maker, not reviewed")).toBeVisible();
+    expect(screen.queryByText("Change this paper")).not.toBeInTheDocument();
+  });
+});
+
+describe("Let the AIs answer", () => {
+  beforeEach(() => { vi.spyOn(contributionsApi, "payer").mockResolvedValue({ source: "credits", budget: 0, personal_spent: 0 }); });
+  const test = { ...evaluationFixture, methods: ["human", "ai"], model_ids: ["test/one", "test/two"], judge_model_ids: ["test/judge"], rubric: "Correct.", dataset_case_count: 10 } as ManagedEvaluation;
+  const show = () => render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+      <LetAIsAnswer evaluation={test} onSettings={vi.fn()} />
+    </QueryClientProvider>,
+  );
+
+  it("shows the highest cost before the button spends anything, and asks for every answer", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(contributionsApi, "runs").mockResolvedValue([]);
+    vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue({ estimated_candidate_cost_usd: 0.3, estimated_judge_cost_usd: 0.013 } as never);
+    const run = vi.spyOn(contributionsApi, "createRun").mockResolvedValue({ id: "run", status: "queued" } as never);
+    show();
+    const button = screen.getByRole("button", { name: "Let the AIs answer" });
+    expect(button).toBeDisabled();
+    expect(await screen.findByText(/^At most \$0\.32/)).toBeVisible();
+    await user.click(button);
+    await waitFor(() => expect(run).toHaveBeenCalledOnce());
+    expect(run.mock.calls[0][1]).toMatchObject({ budget_usd: 0.32, max_pairs: 10, generate_all_answers: true, request_id: expect.any(String) });
+  });
+
+  it("asks for a usual amount, not for the longest answers there can be", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(contributionsApi, "runs").mockResolvedValue([]);
+    // 100 comparisons: the ceiling counts 192,000 tokens of answers in each.
+    vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue({
+      estimated_candidate_cost_usd: 0.5, estimated_judge_cost_usd: 20, estimated_total_usd: 20.5, total_pairs: 100,
+      prices: { "test/judge": { input: "0.000001", output: "0.000004" } },
+      generation_settings: { answer_max_characters: 16000, judges: { max_tokens: 2048 } },
+    } as never);
+    const run = vi.spyOn(contributionsApi, "createRun").mockResolvedValue({ id: "run", status: "queued" } as never);
+    show();
+    expect(await screen.findByText("At most $0.94 This site pays.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Let the AIs answer" }));
+    await waitFor(() => expect(run.mock.calls[0]?.[1].budget_usd).toBe(0.94));
+  });
+
+  it("says when the person's own account pays, and keeps to its limit", async () => {
+    vi.mocked(contributionsApi.payer).mockResolvedValue({ source: "personal", budget: 8, personal_spent: 1 });
+    vi.spyOn(contributionsApi, "runs").mockResolvedValue([]);
+    vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue({ estimated_candidate_cost_usd: 9, estimated_judge_cost_usd: 1 } as never);
+    show();
+    expect(await screen.findByText("At most $7.00 Your account pays.")).toBeVisible();
+  });
+
+  it("reloads the test when the run ends, and offers no second paid run", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const reload = vi.spyOn(client, "invalidateQueries");
+    const runs = vi.spyOn(contributionsApi, "runs").mockResolvedValue([{ id: "run", status: "running", answer_count: 20, expected_answers: 20, completed_pairs: 9, total_pairs: 10 }] as never);
+    render(<QueryClientProvider client={client}><LetAIsAnswer evaluation={test} onSettings={vi.fn()} /></QueryClientProvider>);
+    expect(await screen.findByRole("status")).toHaveTextContent("The AI judge is grading: 9 of 10 comparisons.");
+    runs.mockResolvedValue([{ id: "run", status: "completed", answer_count: 20, expected_answers: 20 }] as never);
+    await client.refetchQueries({ queryKey: ["platform", "studioRuns"] });
+    await waitFor(() => expect(reload).toHaveBeenCalledWith({ queryKey: expect.arrayContaining(["studioEvaluation", test.id]) }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Let the AIs answer" })).not.toBeInTheDocument();
+  });
+
+  it("shows how far the AIs are, and says so when they stopped", async () => {
+    vi.spyOn(contributionsApi, "runs").mockResolvedValue([{ id: "run", status: "running", answer_count: 4, expected_answers: 20 }] as never);
+    const { unmount } = show();
+    expect(await screen.findByRole("status")).toHaveTextContent("The AIs are answering: 4 of 20 answers.");
+    expect(screen.queryByRole("button", { name: "Let the AIs answer" })).not.toBeInTheDocument();
+    unmount();
+    vi.mocked(contributionsApi.runs).mockResolvedValue([{ id: "run", status: "failed", error: "The provider did not answer." }] as never);
+    vi.spyOn(contributionsApi, "estimateRun").mockResolvedValue({ estimated_candidate_cost_usd: 0.1, estimated_judge_cost_usd: 0 } as never);
+    show();
+    expect(await screen.findByRole("alert")).toHaveTextContent("The AIs stopped before the end. The provider did not answer.");
+    expect(within(document.body).getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+});

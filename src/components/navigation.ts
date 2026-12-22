@@ -1,8 +1,10 @@
+import { kindOfTask } from "./papers/kinds";
 import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 
 // Where each address belongs in the top menu and in the tab row of Test AIs (once called Evaluations)
 // (designs: docs/designs/2026-12-20-first-principles-navigation.md, Header, and
-// docs/designs/2026-12-22-three-steps.md, Menu),
+// docs/designs/2026-12-22-three-steps.md, Menu; old Studio links:
+// docs/designs/2026-12-22-papers-and-tests.md, 5),
 // and the old addresses that now open another page ("Old addresses").
 
 export type MenuItem = "find" | "evaluations" | "tests";
@@ -42,7 +44,7 @@ const studioAction = (search: string) => new URLSearchParams(search).get("action
 export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/find") return "find";
-  if (path === "/tests") return "tests";
+  if (path === "/tests" || path.startsWith("/tests/")) return "tests";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "evaluations";
   if (
     path === "/evaluations" || path.startsWith("/evaluations/") ||
@@ -77,6 +79,24 @@ const OLD_GRADING_PARAMS = [
 /** The Resources parameters that a What works link can carry. */
 const WHAT_WORKS_TYPES = ["workflows", "guides"];
 
+/** The old form made a paper and its test in one. A link that names a paper
+ * starts a test with it; one that says what the questions are opens Create a
+ * paper; any other opens Start a test. */
+function createRedirect(params: URLSearchParams): string {
+  const paper = params.get("paper");
+  if (paper) return `/evaluations/new?${new URLSearchParams({ paper })}`;
+  const task = params.get("task");
+  if (!task && !params.get("name") && params.get("new_task") !== "1") return "/evaluations/new";
+  const kind = task === "question_answer" && params.get("method") === "script" ? "letters"
+    : task ? kindOfTask(task) : params.get("new_task") === "1" ? "other" : null;
+  const output = params.get("output_language");
+  const known = Object.entries({
+    kind, task: kind === "other" ? task : null, name: params.get("name"), input_language: params.get("input_language"),
+    output_language: output === "same" ? null : output,
+  }).filter((entry): entry is [string, string] => Boolean(entry[1]));
+  return `/tests/new?${new URLSearchParams(known)}`;
+}
+
 /**
  * Where an old address goes now, with its query kept, or null when it stays.
  * One rule for each row of "Old addresses" in the design.
@@ -89,6 +109,7 @@ export function redirectFor(pathname: string, search: string): string | null {
   if (pathname === "/benchmarks" && keys.some((key) => OLD_GRADING_PARAMS.includes(key))) return `/evaluate${query}`;
   if (pathname === "/benchmarks" || pathname === "/resources/test-sets") return `/tests${query}`;
   if (pathname === "/resources" && WHAT_WORKS_TYPES.includes(params.get("type") ?? "")) return `/what-works${query}`;
+  if (pathname === "/studio" && params.get("action") === "create" && params.get("source") !== "skill") return createRedirect(params);
   if (pathname === "/directory") return `/resources${query}`;
   return null;
 }
@@ -107,8 +128,9 @@ export function hashRedirect(hash: string): string | null {
 export const PUBLIC_PAGES = [
   "/", "/find", "/evaluations", "/evaluations/help", "/evaluate", "/leaderboards", "/report",
   "/tests", "/benchmarks", "/what-works", "/resources", "/resources/test-sets", "/support", "/docs",
-  "/directory", "/about", "/partners",
+  "/directory", "/about", "/partners", "/tests/new", "/evaluations/new",
 ];
+export const isPublicPage = (pathname: string) => PUBLIC_PAGES.includes(pathname) || pathname.startsWith("/tests/paper/");
 
 export { DISCUSSIONS_URL, GITHUB_URL };
 

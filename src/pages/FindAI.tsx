@@ -328,18 +328,10 @@ export default function FindAI() {
   // These tests, whatever languages were chosen before; those pages take one task or all.
   const collectingTasks = new Set(stillCollecting.map((evaluation) => evaluation.task));
   const collectingQuery = `${collectingTasks.size === 1 ? `task=${encodeURIComponent([...collectingTasks][0])}&` : ""}input_language=&output_language=`;
-  // A new test starts with the task and languages chosen here.
-  const input = transcription ? choice.language : translation ? choice.from : material;
-  const createLink = `/studio?${new URLSearchParams([
-    ["action", "create"],
-    ...(tasks.length === 1 ? [["task", tasks[0]]] : []),
-    ...(input ? [["input_language", input]] : []),
-    ...(choice.language ? [["output_language", choice.language]] : []),
-  ])}`;
   const waysForward = (
     <>
       <Link to="/evaluations/help" className={s.primaryButton}>{t("site.tabs.help")}</Link>
-      <Link to={createLink} className={s.secondaryButton}>{t("site.common.createEvaluation")}</Link>
+      <Link to="/evaluations/new" className={s.secondaryButton}>{t("site.common.createEvaluation")}</Link>
       <Link to={whatWorks} className={s.secondaryButton}>{t("site.find.seeWhatWorks")}</Link>
     </>
   );
@@ -542,7 +534,7 @@ export default function FindAI() {
       {items.length > 0 && !notHere && <ReadingNote point={`site.find.note.${items.length > 1 && !overview ? "p1" : "p2"}`} />}
 
       {boxLeadsOn ? <StepLine current={3} className="mt-8 sm:hidden" /> : <NextStep current={3} title={t("site.steps.notHere")} text={t("site.steps.notHereText")}>
-        <Link to="/tests#create" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
+        <Link to="/tests/new" className={s.primaryButton}>{t("site.steps.createPaper")}</Link>
         <Link to="/evaluations" className={s.secondaryButton}>{t("site.steps.helpTest")}</Link>
         <Link to="/evaluations/help" className={s.secondaryButton}>{t("site.tabs.help")}</Link>
       </NextStep>}

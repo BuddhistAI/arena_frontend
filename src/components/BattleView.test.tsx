@@ -40,13 +40,13 @@ it("explains a completed empty side, preserves the visible answer and allows a p
   const first = within(await screen.findByRole("region", { name: "Response A" }));
   const second = within(screen.getByRole("region", { name: "Response B" }));
   expect(first.getByRole("note")).toHaveTextContent("No visible answer");
-  expect(first.getByText(/You can still vote on this response/)).toBeVisible();
+  expect(first.getByText(/You can still grade it/)).toBeVisible();
   expect(first.queryByRole("button", { name: /Expand/ })).not.toBeInTheDocument();
   expect(second.getByText("A visible answer.")).toBeVisible();
   expect(second.getByRole("button", { name: "Expand Response B" })).toBeEnabled();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^B is better/ }));
-  await user.click(screen.getByRole("button", { name: "Submit vote" }));
+  await user.click(screen.getByRole("button", { name: "Save my grade" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "b", undefined));
 });
 
@@ -62,7 +62,7 @@ it.each([false, true])("allows Both are poor when both outcomes have no visible 
   }
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^Both are poor/ }));
-  await user.click(screen.getByRole("button", { name: "Submit vote" }));
+  await user.click(screen.getByRole("button", { name: "Save my grade" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "both_worst", undefined));
 });
 
@@ -156,7 +156,7 @@ it("shows each segment with its line breaks, and says whether the text was kept"
   expect(first.getByText("ཅ་ཆ།")).toHaveAttribute("data-offset", String("ཀ་ཁ། །\nག་ང་། །\n\n<small>".length));
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^A is better/ }));
-  await user.click(screen.getByRole("button", { name: "Submit vote" }));
+  await user.click(screen.getByRole("button", { name: "Save my grade" }));
   await waitFor(() => expect(battlesApi.vote).toHaveBeenCalledWith(ready.id, "a", undefined));
 });
 
@@ -188,7 +188,7 @@ it("only chooses a vote on a click or a number key, and sends it on Submit vote"
   page({ ...ready, output_a: "First answer." });
   await screen.findByText("First answer.");
   const user = userEvent.setup();
-  const submit = screen.getByRole("button", { name: "Submit vote" });
+  const submit = screen.getByRole("button", { name: "Save my grade" });
   expect(submit).toBeDisabled();
 
   await user.click(screen.getByRole("button", { name: /^A is better/ }));
@@ -228,7 +228,7 @@ it("clears a chosen vote when it is chosen again", async () => {
   await user.click(a);
   await user.click(a);
   expect(a).toHaveAttribute("aria-pressed", "false");
-  expect(screen.getByRole("button", { name: "Submit vote" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Save my grade" })).toBeDisabled();
 });
 
 it("explains how to judge and what each vote means, open the first time only", async () => {
@@ -239,7 +239,7 @@ it("explains how to judge and what each vote means, open the first time only", a
   expect(within(guide).getByText("answers the question that was asked")).toBeVisible();
   expect(screen.getByRole("button", { name: /^Tie About equally good/ })).toBeEnabled();
   expect(screen.getByRole("button", { name: /^Both are poor Neither is acceptable/ })).toBeEnabled();
-  expect(screen.getByText(/A vote can't be changed/)).toBeVisible();
+  expect(screen.getByText(/A grade can't be changed/)).toBeVisible();
   first.unmount();
   page(ready);
   expect((await screen.findByText("How to judge")).closest("details")).not.toHaveAttribute("open");

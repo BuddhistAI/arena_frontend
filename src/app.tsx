@@ -6,7 +6,7 @@ import SiteFooter from "./components/SiteFooter";
 import EvaluationTabs from "./components/EvaluationTabs";
 import { ToastProvider } from "./components/ToastContainer";
 import { QueryErrorBoundary } from "./components/QueryErrorBoundary";
-import { PUBLIC_PAGES, hashRedirect, redirectFor } from "./components/navigation";
+import { hashRedirect, isPublicPage, redirectFor } from "./components/navigation";
 import { SUBMISSION_DETAIL_ROUTE } from "./utils/submissionPath";
 import FindAI from "./pages/FindAI";
 import Landing from "./pages/Landing";
@@ -37,6 +37,9 @@ const Support = lazy(() => import("./pages/Support"));
 const About = lazy(() => import("./pages/About"));
 const Partners = lazy(() => import("./pages/Partners"));
 const TestSets = lazy(() => import("./pages/TestSets"));
+const CreatePaper = lazy(() => import("./pages/CreatePaper"));
+const PaperPage = lazy(() => import("./pages/PaperPage"));
+const StartTest = lazy(() => import("./pages/StartTest"));
 const WhatWorks = lazy(() => import("./pages/WhatWorks"));
 const ReportMistake = lazy(() => import("./pages/ReportMistake"));
 const EvaluationHelp = lazy(() => import("./pages/EvaluationHelp"));
@@ -107,8 +110,7 @@ const App = () => {
   const redirect = redirectFor(location.pathname, location.search);
 
   // Show loading state while auth is initializing
-  const isPublicPage = PUBLIC_PAGES.includes(location.pathname);
-  if (isLoading && !isPublicPage && !redirect) {
+  if (isLoading && !isPublicPage(location.pathname) && !redirect) {
     return <FullScreenLoading message={t("common.loading")} />;
   }
   // The grading screen uses the full height of the window.
@@ -146,6 +148,9 @@ const App = () => {
                       <Route path="/studio" element={<Studio />} />
                       <Route path="/report" element={<ReportMistake />} />
                       <Route path="/tests" element={<TestSets />} />
+                      <Route path="/tests/new" element={<CreatePaper />} />
+                      <Route path="/tests/paper/:id" element={<PaperPage />} />
+                      <Route path="/evaluations/new" element={<StartTest />} />
                       <Route path="/benchmarks" element={<Navigate to={`/tests${location.search}`} replace />} />
                       <Route path="/what-works" element={<WhatWorks />} />
                       <Route path="/resources" element={<Resources />} />

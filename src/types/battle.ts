@@ -100,6 +100,9 @@ export interface Battle {
   output_translation: "pending" | "done" | "failed" | null;
   output_a_translated: string | null;
   output_b_translated: string | null;
+  // The names stay hidden until the test closes: the same saved answers come
+  // back in other comparisons. Absent from older servers.
+  names_hidden?: boolean;
   model_a: BattleModel | null;
   model_b: BattleModel | null;
   result: VoteResult | null;

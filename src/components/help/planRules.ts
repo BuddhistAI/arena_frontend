@@ -1,17 +1,19 @@
 // The proposed plan of "Get help with an evaluation": fixed rules, no AI.
-// They follow what Studio already allows for each task (studio/taskGuide.ts)
+// They follow what a test already allows for each task (studio/taskGuide.ts)
 // and what Docs says about who can read what ("What is public and what is
 // private"). Design: docs/designs/2026-12-20-first-principles-navigation.md.
 import type { HelpAnswers } from "../../api/community";
+import { newPaperLink } from "../../data/testSets/sections";
+import { kindOfTask } from "../papers/kinds";
 import { taskGuide } from "../studio/taskGuide";
 
 export type Approach = "script" | "none" | "human_own" | "ai_reference" | "human_open";
 
 export interface Plan {
   approach: Approach;
-  /** The Studio method that the plan opens Create with. */
+  /** How the plan grades the test. */
   method?: "human" | "ai" | "script";
-  /** Who may take part, for Studio: "team" is "Assigned graders only". */
+  /** Who may take part: "team" is "People I invite". */
   access?: "team" | "public";
   /** Whether AI grading compares each answer with the correct answer. */
   referenceMode?: "reference";
@@ -19,7 +21,7 @@ export interface Plan {
   /** Extra notes, as translation keys, in the order they are shown. */
   notes: string[];
   firstStepKey: string;
-  /** Whether "Continue in Studio" is offered. */
+  /** Whether "Create the paper" is offered. */
   canContinue: boolean;
 }
 
@@ -55,14 +57,11 @@ export function proposePlan(answers: Pick<HelpAnswers, "task" | "has_answers" | 
   return { ...plan, notes, firstStepKey };
 }
 
-/** The address of Studio's Create form with what the plan can fill in. */
-export function studioLink(answers: Pick<HelpAnswers, "task" | "input_language" | "output_language">, plan: Plan): string {
-  const params = new URLSearchParams({ action: "create" });
-  if (answers.task) params.set("task", answers.task);
-  if (answers.input_language) params.set("input_language", answers.input_language);
-  if (answers.output_language) params.set("output_language", answers.output_language);
-  if (plan.method) params.set("method", plan.method);
-  if (plan.access) params.set("access", plan.access);
-  if (plan.referenceMode) params.set("reference_mode", plan.referenceMode);
-  return `/studio?${params}`;
+/** The address of Create a paper with what the plan knows. */
+export function paperLink(answers: Pick<HelpAnswers, "task" | "input_language" | "output_language">): string {
+  const kind = answers.task ? kindOfTask(answers.task) : undefined;
+  return newPaperLink({
+    kind, task: kind === "other" ? answers.task : undefined,
+    input_language: answers.input_language, output_language: answers.output_language,
+  });
 }

@@ -14,7 +14,7 @@ describe("ErrorNotice", () => {
   });
 
   it("offers no retry when there is nothing to retry", () => {
-    render(<ErrorNotice title="Submission not found" />);
+    render(<ErrorNotice title="Entry not found" />);
     expect(screen.queryByRole("button")).toBeNull();
   });
 });

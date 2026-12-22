@@ -159,13 +159,13 @@ describe("funding", () => {
   });
 });
 
-describe("Studio", () => {
-  it("offers the three ways to contribute without fetching a signed-out user's tests", async () => {
+describe("Your tests", () => {
+  it("offers a test and a prompt check, and keeps questions on the papers page, without fetching a signed-out user's tests", async () => {
     page(<Studio />, "/studio");
-    expect(await screen.findByText("Sign in to create a test")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Create a test" })).toHaveLength(1);
+    expect(await screen.findByText("Sign in to start a test")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Start a test" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Test a prompt or skill/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Contribute questions or examples/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Contribute questions or examples/ })).not.toBeInTheDocument();
     expect(contributionsApi.evaluationPage).not.toHaveBeenCalled();
   });
   it.each(["public", "team"] as const)("keeps same-language Q&A results public with %s voting access", async (participant_access) => {
@@ -176,11 +176,11 @@ describe("Studio", () => {
     page(<EvaluationSetupForm preset={new URLSearchParams("task=question_answer&input_language=en&output_language=same")} onSaved={onSaved} />);
     await user.type(screen.getByLabelText("Test name"), "Buddhist knowledge");
     await goToStep(user, 5);
-    const access = screen.getByRole("combobox", { name: "Voting access" });
-    expect(within(access).getByRole("option", { name: "Open voting: anyone signed in" })).toBeInTheDocument();
+    const access = screen.getByRole("combobox", { name: "Who can grade" });
+    expect(within(access).getByRole("option", { name: "Everyone who is signed in" })).toBeInTheDocument();
     expect(within(access).getByRole("option", { name: "Assigned graders only" })).toBeInTheDocument();
     await user.selectOptions(access, participant_access);
-    expect(screen.getByText("Once published, everyone can see this test, its progress, and its results.")).toBeVisible();
+    expect(screen.getByText("Everyone can see this test, its progress and its results once it starts.")).toBeVisible();
     expect(screen.queryByRole("combobox", { name: /results|visibility/i })).not.toBeInTheDocument();
     if (participant_access === "team") {
       expect(screen.getByText(/After saving, add people by username or email in Graders/)).toBeVisible();
@@ -214,10 +214,10 @@ describe("Studio", () => {
     await user.type(picker, "test/beta{Enter}");
     await user.type(screen.getByLabelText("Prompt"), "Answer in English and keep Buddhist terms precise.");
     await goToStep(user, 5);
-    await user.selectOptions(screen.getByRole("combobox", { name: "Voting access" }), "team");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Who can grade" }), "team");
     await user.click(screen.getByRole("button", { name: "Save draft" }));
 
-    expect(await screen.findByText(/Draft saved. Review your setup/)).toBeVisible();
+    expect(await screen.findByText(/Saved. Nothing has started yet/)).toBeVisible();
     await user.click(await screen.findByRole("button", { name: /^Questions/ }));
     expect(await screen.findByRole("heading", { name: "Questions" })).toBeVisible();
     expect(screen.getByRole("button", { name: /^Questions/ })).toHaveAttribute("aria-current", "page");
@@ -243,7 +243,7 @@ describe("Studio", () => {
 
     await user.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByLabelText("Test name")).toHaveValue("Shared Buddhist questions");
-    expect(screen.getByRole("combobox", { name: "Voting access" })).toHaveValue("team");
+    expect(screen.getByRole("combobox", { name: "Who can grade" })).toHaveValue("team");
     expect(screen.getAllByRole("article").map(card => card.getAttribute("aria-label"))).toEqual(expect.arrayContaining(["test/alpha", "test/beta"]));
   });
   it.each([["test-owner", true], ["someone-else", false]])("shows funding to the owner only (published by %s)", async (publisher, shown) => {
@@ -291,16 +291,16 @@ describe("Studio", () => {
     });
     const user = userEvent.setup();
     page(<Studio />, `/studio?evaluation=${managed.id}&action=manage`);
-    expect(await screen.findByRole("button", { name: "Publish test" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Start the test" })).toBeEnabled();
     await user.clear(screen.getByLabelText("Test name"));
     await user.type(screen.getByLabelText("Test name"), "Revised translation test");
-    expect(screen.queryByRole("button", { name: "Publish test" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start the test" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Graders" })).toBeDisabled();
     expect(publish).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Save setup changes" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save.mock.calls[0][1]).toEqual(expect.objectContaining({ name: "Revised translation test" }));
-    await user.click(await screen.findByRole("button", { name: "Publish test" }));
+    await user.click(await screen.findByRole("button", { name: "Start the test" }));
     await waitFor(() => expect(publish).toHaveBeenCalledOnce());
     expect(screen.getByRole("button", { name: "Graders" })).toBeEnabled();
   });
@@ -347,9 +347,9 @@ describe("Studio", () => {
     const sent = attach.mock.calls[0][1];
     expect(sent.get("scorer_name")).toBe("span_f1");
     expect(JSON.parse(String(sent.get("scorer_params")))).toEqual({ iou_threshold: 0.75 });
-    expect(await screen.findByText("Submissions are scored with Span IoU F1.")).toBeVisible();
+    expect(await screen.findByText("The answers sent in are graded with Span IoU F1.")).toBeVisible();
     expect(screen.getByRole("combobox", { name: "Scoring method" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Publish test" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Open for answers" })).toBeEnabled();
   });
   it("uses the accepted dataset count for evaluations without arena questions", async () => {
     auth.isAuthenticated = true;
@@ -523,7 +523,7 @@ it("lets the task lead: its languages, judging method, inputs and source", async
   page(<EvaluationSetupForm onSaved={vi.fn()} />);
   const task = await screen.findByRole("combobox", { name: "Task" });
   await waitFor(() => expect(task).toHaveValue("translation"));
-  expect(screen.getByText("AIs translate sentences; voters pick the better translation.")).toBeVisible();
+  expect(screen.getByText("AIs translate sentences; graders choose the better translation.")).toBeVisible();
   expect(screen.getByLabelText("From")).toBeVisible();
   expect(screen.getByLabelText("Into")).toBeVisible();
   const method = () => screen.getByRole("radio", { checked: true, hidden: true });
@@ -594,7 +594,7 @@ it("opens an unfinished draft on its next step, with the setup one click away", 
   const user = userEvent.setup();
   vi.spyOn(contributionsApi, "evaluation").mockResolvedValue({ ...managed, model_ids: ["test/alpha"], configurations: undefined });
   page(<Studio />, `/studio?evaluation=${managed.id}`);
-  expect(await screen.findByRole("heading", { name: "Finish setup to publish" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Finish the setup first" })).toBeVisible();
   expect(screen.getByText(/at least two participants/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-current", "page");
   expect(screen.queryByLabelText("Test name")).not.toBeInTheDocument();
@@ -612,9 +612,9 @@ it("puts sharing the voting link first while people vote", async () => {
       entry_count: 15, case_count: 10, comparison_count: 3, completed_count: null, total_count: null, least_votes: 0, minimum_votes_per_model: 10 },
   });
   page(<Studio />, `/studio?evaluation=${managed.id}`);
-  expect(await screen.findByRole("heading", { name: "3 votes so far" })).toBeVisible();
-  expect(screen.getByRole("progressbar", { name: "The least-voted AI has 0 of the 10 votes needed" })).toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Copy voting link" }));
+  expect(await screen.findByRole("heading", { name: "3 grades so far" })).toBeVisible();
+  expect(screen.getByRole("progressbar", { name: "The AI with the fewest grades has 0 of 10" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Copy the link for graders" }));
   expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/arena?arena=test-arena`);
   expect(await screen.findByRole("button", { name: "Link copied" })).toBeVisible();
   expect(screen.getByRole("link", { name: "View results" })).toHaveAttribute("href", `/leaderboards?evaluation=${managed.id}&method=human`);
@@ -628,10 +628,10 @@ it("names each of my evaluations' next step in Studio", async () => {
   ], total: 2 });
   page(<Studio />, "/studio");
   expect(await screen.findByText("Next: finish setup")).toBeVisible();
-  expect(screen.getByText("Ready to publish")).toBeVisible();
+  expect(screen.getByText("Next: start the test")).toBeVisible();
   expect(screen.getByRole("link", { name: "Continue setup" })).toHaveAttribute("href", "/studio?evaluation=draft-one&action=manage");
-  expect(screen.getByRole("link", { name: "Review and publish" })).toHaveAttribute("href", "/studio?evaluation=ready-one");
-  expect(screen.getByRole("navigation", { name: "Studio shortcuts" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Check and start" })).toHaveAttribute("href", "/studio?evaluation=ready-one");
+  expect(screen.getByRole("navigation", { name: "More links" })).toBeVisible();
 });
 
 it("restores the saved evaluation on cancel and re-enables tabs", async () => {

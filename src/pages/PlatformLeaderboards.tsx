@@ -1,7 +1,7 @@
 import { tagLabel } from "../components/platform/termNames";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   BarChart3,
@@ -47,7 +47,6 @@ import {
 import { platformStyles as s } from "../components/platform/platformStyles";
 import {
   applyScopeToParams,
-  createEvaluationLink,
   csvCell,
   evaluationLink,
   evaluationMatchesScope,
@@ -74,7 +73,8 @@ import type {
   PlatformLeaderboard,
 } from "../types/platform";
 import { scriptLang } from "../lib/script";
-import { GradingCards } from "../components/platform/GradingCards";
+import OpenTests from "../components/platform/OpenTests";
+import { TestActions } from "../components/platform/TestActions";
 import YourEvaluations from "../components/platform/YourEvaluations";
 import { NextStep, StepCount, StepLine } from "../components/Steps";
 
@@ -520,7 +520,6 @@ function ResultsTable({
 }
 
 /** A link inside the line under the heading. */
-const MORE_LINK = "font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-100";
 
 export default function PlatformLeaderboards() {
   const { t } = useTranslation();
@@ -547,7 +546,7 @@ export default function PlatformLeaderboards() {
       : undefined;
   const method: EvaluationMethodFilter = params.has("method")
     ? requestedMethod ?? "all"
-    : requestedId ? selected?.methods[0] ?? "all" : "all";
+    : requestedId && !selected?.shared_answers ? selected?.methods[0] ?? "all" : "all";
   const methodAvailable = method !== "all" && (selected?.methods.includes(method) ?? false);
   const runId = requestedId && method === "ai" ? params.get("run_id") : null;
   const tab = params.get("tab") === "questions" ? "questions" : params.get("tab") === "methodology" ? "methodology" : "leaderboard";
@@ -563,23 +562,21 @@ export default function PlatformLeaderboards() {
   const sort = validSort(params.get("sort"));
   const order: SortOrder = params.get("order") === "desc" ? "desc" : "asc";
   const search = params.get("search") ?? "";
-  // Nothing chosen in the address. A language remembered from an earlier
-  // visit filters the public list, but does not hide the person's own work.
-  // A shared link to one card counts as a choice; opening a card here does not.
-  // A link to a card or a task opens on the list; the types of grading follow it.
-  // Read again when a link opens this page anew (the menu, for example); the
-  // page's own filters replace the address, and its page buttons say so
-  // (samePage), so neither moves what the person is reading.
+  // The first page of Test AIs folds the list of every test. A link to one
+  // card, a kind of work, a type of grading or a language opens the list, and
+  // so does the old address /leaderboards. A language remembered from an
+  // earlier visit does not. Read again when a link opens this page anew (the
+  // menu, for example); the page's own filters replace the address, and its
+  // page buttons say so (samePage), so neither moves what the person is reading.
   const location = useLocation();
   const navigationType = useNavigationType();
-  const arrival = { key: location.key, card: params.has("card") || Boolean(requestedId), task: params.has("task") };
-  const [opened, setOpened] = useState(arrival);
+  const chosen = location.pathname !== "/evaluations" || Boolean(requestedId || requestedMethod || task || search) ||
+    ["card", "page", "others_page"].some((key) => params.has(key)) || hasScopeFilters(scopeFromParams(params));
+  const [arrival, setArrival] = useState({ key: location.key, chosen, open: chosen });
   const pageButton = navigationType === "PUSH" && location.state?.samePage;
-  if (navigationType !== "REPLACE" && location.key !== opened.key && !pageButton) setOpened(arrival);
-  const openedWithCard = opened.card;
-  const openedWithChoice = opened.card || opened.task;
-  const browsingAll = !requestedId && !openedWithCard && !task && !search && !hasScopeFilters(scopeFromParams(params)) &&
-    (params.get("method") ?? "all") === "all";
+  if (navigationType !== "REPLACE" && location.key !== arrival.key && !pageButton) setArrival({ key: location.key, chosen, open: chosen });
+  const firstPage = !requestedId && !arrival.chosen;
+  const showList = Boolean(requestedId) || arrival.open;
   const rows = useMemo(() => {
     const terms = search
       .trim()
@@ -645,14 +642,6 @@ export default function PlatformLeaderboards() {
       {/* One open test keeps its own button; the first page starts a new one. */}
       <PageHeading
         title={t("site.menu.evaluations")}
-        description={t(requestedId ? "site.tabs.purpose" : "site.testAIs.intro")}
-        more={requestedId ? (
-          <Trans i18nKey="site.tabs.purposeMore" components={{
-            create: <Link className={MORE_LINK} to="/studio?action=create" />,
-            help: <Link className={MORE_LINK} to="/evaluations/help" />,
-            submit: <Link className={MORE_LINK} to="/evaluate?method=script" />,
-          }} />
-        ) : undefined}
         action={requestedId ? (
           <Link
             className={`${s.secondaryButton} max-sm:!px-2 max-[370px]:!text-xs`}
@@ -665,30 +654,39 @@ export default function PlatformLeaderboards() {
             <Users size={17} className="max-[370px]:hidden" aria-hidden="true" />
             {t("platform.shared.evaluateAIs")}
           </Link>
-        ) : (
-          <Link className={s.secondaryButton} to="/studio?action=create">
+        ) : firstPage ? undefined : (
+          <Link className={s.secondaryButton} to="/evaluations/new">
             <Plus size={17} aria-hidden="true" />
-            {t("site.common.createEvaluation")}
+            {t("papers.tests.start")}
           </Link>
         )}
       />
-      {/* Your own work first, while nothing is chosen or filtered. */}
-      {browsingAll && <YourEvaluations />}
-      {!requestedId && !openedWithChoice && <GradingCards className="mb-8" />}
+      {firstPage && <><TestActions /><YourEvaluations /><OpenTests /></>}
       {!requestedId && (
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 className="text-xl font-semibold">{t("platform.leaderboards.title")}</h2>
-          <Link to="/evaluations/help" className={`${s.textButton} !px-0`}>{t("site.tabs.help")}</Link>
-        </div>
+        <h2 className="mb-3 text-lg font-semibold">
+          {firstPage ? (
+            <button type="button" aria-expanded={showList} onClick={() => setArrival({ ...arrival, open: !arrival.open })}
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 text-left hover:border-primary-400 dark:border-neutral-700 dark:bg-neutral-900">
+              {t("papers.tests.finished")}
+              <ChevronDown size={18} aria-hidden="true" className={`shrink-0 ${showList ? "rotate-180" : ""}`} />
+            </button>
+          ) : t("papers.tests.finished")}
+        </h2>
       )}
       {/* The filters are for the list; with one test open they would push its
           ranking down. They come back when they are why the test does not show. */}
-      {(!requestedId || inlineEvidenceLink || (!selected && !requestedEvaluation.isPending)) &&
-      <ResultsFilters scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
+      {showList && (!requestedId || inlineEvidenceLink || (!selected && !requestedEvaluation.isPending)) &&
+      <ResultsFilters method={method === "all" ? undefined : methodLabel(method)} scope={scope} task={task ? taskLabel(task, options.data?.tasks.find(item => item.id === task)?.label) : undefined}>
         <ScopeFilters
           value={scope}
           options={options.data}
-          leadingFilter={
+          leadingFilter={<>
+            <div>
+              <label htmlFor="leaderboard-method" className={s.label}>{t("platform.methods.tabsLabel")}</label>
+              <select id="leaderboard-method" className={s.input} value={method} onChange={(event) => updateParams({ method: event.target.value, run_id: null }, true)}>
+                {(["all", "human", "ai", "script"] as const).map((choice) => <option key={choice} value={choice}>{choice === "all" ? t("platform.methods.all") : methodLabel(choice)}</option>)}
+              </select>
+            </div>
             <div>
               <label htmlFor="leaderboard-task" className={s.label}>
                 {t("platform.tasks.label")}
@@ -716,7 +714,7 @@ export default function PlatformLeaderboards() {
                   )}
               </select>
             </div>
-          }
+          </>}
           onChange={(next) => {
             rememberLanguageChange(scope, next);
             const updated = applyScopeToParams(params, next);
@@ -725,7 +723,7 @@ export default function PlatformLeaderboards() {
             setParams(updated, { replace: true });
           }}
         />
-        {(task || hasScopeFilters(scope)) && (
+        {(task || method !== "all" || hasScopeFilters(scope)) && (
           <button
             type="button"
             className={`${s.textButton} mb-4 !py-1.5`}
@@ -733,12 +731,13 @@ export default function PlatformLeaderboards() {
               clearRememberedLanguages();
               const updated = applyScopeToParams(params, { input_language: "", output_language: "", tags: [] });
               updated.delete("task");
+              updated.delete("method");
               for (const key of SELECTION_PARAMS)
                 updated.delete(key);
               setParams(updated, { replace: true });
             }}
           >
-            {task ? t("platform.filters.clear") : t("platform.filters.clearScope")}
+            {task || method !== "all" ? t("platform.filters.clear") : t("platform.filters.clearScope")}
           </button>
         )}
       </ResultsFilters>}
@@ -752,8 +751,9 @@ export default function PlatformLeaderboards() {
           {t("platform.shared.allEvaluations")}
         </button>
       )}
-      <MethodTabs
+      {requestedId && selected && !inlineEvidenceLink && selected.methods.length > 1 && <MethodTabs
         includeAll
+        only={selected.methods}
         value={method}
         onChange={(next) =>
           updateParams(
@@ -761,7 +761,7 @@ export default function PlatformLeaderboards() {
             true,
           )
         }
-      />
+      />}
       {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
         <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
         <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
@@ -770,7 +770,7 @@ export default function PlatformLeaderboards() {
             onSelect={choice => updateParams({ tab: choice === "leaderboard" ? null : choice }, true)} />
         </div>
       </div>}
-      <QueryState
+      {showList && <QueryState
         loading={Boolean(requestedId) && requestedEvaluation.isPending}
         error={
           options.error ||
@@ -806,7 +806,7 @@ export default function PlatformLeaderboards() {
                 </button>
                 <Link
                   className={s.primaryButton}
-                  to={createEvaluationLink(scope, task)}
+                  to="/evaluations/new"
                 >
                   <Plus size={17} aria-hidden="true" />
                   {t("platform.shared.createEvaluation")}
@@ -1060,8 +1060,13 @@ export default function PlatformLeaderboards() {
             )}
           </QueryState>
         )}
-      </QueryState>
-      {!requestedId && openedWithChoice && <GradingCards className="mt-8" />}
+      </QueryState>}
+      {!requestedId && (
+        <p className="mt-6 flex flex-wrap gap-2">
+          <Link to="/studio?action=create&source=skill" className={s.secondaryButton}>{t("papers.tests.skill")}</Link>
+          <Link to="/evaluations/help" className={s.secondaryButton}>{t("papers.tests.help")}</Link>
+        </p>
+      )}
       {!requestedId && (
         <NextStep current={2} title={t("site.steps.next", { number: 3, name: t("site.menu.find") })} text={t("site.steps.toResults")}>
           <Link to="/find" className={s.primaryButton}>{t("site.steps.seeResults")}</Link>

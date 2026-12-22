@@ -42,9 +42,9 @@ describe("profile", () => {
       votes: 1234, challenges_voted_in: 3, questions_accepted: 7, evaluations_created: 0,
     });
     show();
-    const votes = (await screen.findByText("Votes cast")).closest("div")!;
+    const votes = (await screen.findByText("Grades given")).closest("div")!;
     expect(within(votes).getByText("1,234")).toBeInTheDocument();
-    expect(within(screen.getByText("Tests you voted in").closest("div")!).getByText("3")).toBeInTheDocument();
+    expect(within(screen.getByText("Tests you graded in").closest("div")!).getByText("3")).toBeInTheDocument();
     expect(within(screen.getByText("Your questions accepted").closest("div")!).getByText("7")).toBeInTheDocument();
     expect(screen.queryByText("Best Ranking")).not.toBeInTheDocument();
     expect(await screen.findByText("Joined March 4, 2025")).toBeInTheDocument();

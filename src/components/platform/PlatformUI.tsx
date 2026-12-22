@@ -173,6 +173,8 @@ export function MethodIcon({
 type MethodTabsProps =
   | {
       includeAll: true;
+      /** Only these ways of grading; all three by default. */
+      only?: EvaluationMethod[];
       value: EvaluationMethodFilter;
       onChange: (method: EvaluationMethodFilter) => void;
       counts?: Partial<Record<EvaluationMethodFilter, number>>;
@@ -188,7 +190,7 @@ export function MethodTabs(props: MethodTabsProps) {
   const { t } = useTranslation();
   const { value } = props;
   const methods: EvaluationMethodFilter[] = props.includeAll
-    ? ["all", "human", "ai", "script"]
+    ? ["all", ...(props.only ?? ["human", "ai", "script"] as const)]
     : ["human", "ai", "script"];
 
   function select(method: EvaluationMethodFilter) {
@@ -198,7 +200,7 @@ export function MethodTabs(props: MethodTabsProps) {
 
   return (
     <div
-      className={`mb-3 grid gap-1 sm:mb-5 ${props.includeAll ? "grid-cols-[auto_1fr_1fr_1fr] sm:grid-cols-4" : "grid-cols-3"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
+      className={`mb-3 grid gap-1 sm:mb-5 ${props.includeAll ? `${props.only ? "grid-cols-3" : "grid-cols-[auto_1fr_1fr_1fr] sm:grid-cols-4"}` : "grid-cols-3"} rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-neutral-700 dark:bg-neutral-800`}
       role="group"
       aria-label={t("platform.methods.tabsLabel")}
     >

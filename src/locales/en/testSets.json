@@ -15,8 +15,6 @@
     }
   },
   "sets": {
-    "count_one": "{{count}} set",
-    "count_other": "{{count}} sets",
     "traditions": "Tradition",
     "languages": "Languages",
     "size": "Size",
@@ -71,8 +69,6 @@
   "papers": {
     "lineageLabel": "Lineage",
     "all": "All lineages",
-    "count_one": "{{count}} paper",
-    "count_other": "{{count}} papers",
     "noTitle": "No title yet",
     "formats": {
       "Scan (PDF)": "Scan (PDF)",
@@ -88,67 +84,20 @@
       "Jonang": "Jonang",
       "Rimé": "Rimé"
     },
-    "notPublic": "Not public and not open for tests yet. Permission: not started.",
-    "showThese": "Show these papers",
-    "showMore": "Show more papers",
-    "team": "For the team: Studio needs the questions as text, one per line. If the paper is a scan, type its questions first. Keep \"Assigned graders only\". The AI companies that answer and grade receive the questions.",
-    "gradePeople": "Test AI, graded by people",
-    "gradeAi": "Test AI, graded by an AI",
     "evalName": "Exam paper {{id}}: {{subject}}",
     "evalNameLineage": "Exam paper {{id}} ({{lineage}})",
-    "examYear": "Exam {{year}}",
-    "collections": "The collections they come from",
-    "notOpen": "Does your institution have exam papers?"
-  },
-  "partners": {
-    "title": "Partners give papers and examiners",
-    "body": "Examination offices, monasteries and colleges that share papers or name examiners are listed on the Partners page.",
-    "link": "See the partners"
+    "examYear": "Exam {{year}}"
   },
   "source": "Data from the BuddhistAI knowledge base (test-sets). Names, sizes and licenses are written as the sources give them.",
   "sourceLink": "See or correct the data",
-  "sections": {
-    "label": "Sections",
-    "exam": "Question papers",
-    "knowledge": "Knowledge",
-    "translation": "Translation",
-    "transcription": "Transcription",
-    "other": "Other tasks",
-    "withKey": "With answer key",
-    "benchmark": "Benchmark",
-    "examText": "Only the questions. People or an AI judge grade the answers.",
-    "withKeyText": "Made with correct answers, or planned with them. Each card says what is ready and what is missing."
-  },
   "search": {
     "label": "Search exam papers",
-    "empty": "No exam paper matches your search.",
-    "clear": "Clear",
     "found_one": "{{count}} exam paper found",
     "found_other": "{{count}} exam papers found"
   },
   "card": {
-    "details": "Details",
     "where": "Where it is used",
     "access": "Access",
-    "kind": "Kind",
-    "testWith": "Test AIs with this paper",
-    "testWithHint": "Get the file from the paper's page, then add it in Studio."
-  },
-  "create": {
-    "title": "Create an exam paper. What do you have?",
-    "questions": "Only the questions",
-    "questionsText": "Also texts to translate. People or an AI judge grade the answers.",
-    "start": "Create it",
-    "withKey": "Questions and an answer key",
-    "withKeyText": "What kind of answers? The AIs being tested never see the answer key.",
-    "written": "Written answers",
-    "translations": "Translations",
-    "writtenText": "An AI judge compares each answer with yours.",
-    "exact": "Letter choices",
-    "pages": "Text of page images",
-    "recordings": "Text of recordings",
-    "exactText": "A computer program checks each answer. You need two JSONL files: the questions and the answers. If you do not have them, get help with a test.",
-    "after": "You make the paper and its test in one form. You find both under Test AIs, \"Your tests\". Only you, the people you invite and the BuddhistAI team can read the questions, unless you open the test to everyone. The AI companies that answer receive the questions; an AI judge also receives the answer key. After an AI grading run that used it, the people who can read the questions can also read the answer key.",
-    "list": "List your paper on this page"
+    "kind": "Kind"
   }
 }
