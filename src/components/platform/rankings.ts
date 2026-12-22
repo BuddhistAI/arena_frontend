@@ -223,7 +223,8 @@ export function chartScale(scores: number[], metric: string, higherIsBetter: boo
       const gap = apart(first, second);
       if (gap === null) return "";
       const words = gap ? i18n.t(`site.find.card.lead.${kind}`, { count: gap, gap: number(gap) }) : i18n.t("site.find.card.lead.same");
-      return gap && margin && gap < margin ? i18n.t("site.find.card.lead.chance", { lead: words }) : words;
+      // Pages and recordings differ, so less than 1 in 100 says little, whatever the number of items.
+      return gap && gap < (margin ?? (right ? 1 : 0)) ? i18n.t("site.find.card.lead.chance", { lead: words }) : words;
     },
     below: (score, best) => {
       const gap = apart(score, best);

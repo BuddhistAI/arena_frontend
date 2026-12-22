@@ -15,7 +15,7 @@ import { platformStyles as s } from "./platformStyles";
 import { evaluationLink, formatCost, languageSummary, platformLanguageName, sentenceGap, statusLabel, taskLabel, taskNamesEverywhere } from "./platformUtils";
 import { RankingChart, WithSkill, type RankingRow } from "./RankingChart";
 import { WINS, bestValueOf, chartScale, isTranscription, itemCount, judgedBy, rankingMethod, resultLanguage, sameAnswer, transcriptionKind } from "./rankings";
-import { boardOf, boardScale, drawnRows, type Board } from "./taskRanking";
+import { boardOf, boardScale, drawnRows, tagsOf, traditionsOf, type Board } from "./taskRanking";
 import { foldName, tagLabel } from "./termNames";
 
 const ranked = (evaluation: Evaluation) => (evaluation.can_view_results ? evaluation.top_performing : null);
@@ -173,10 +173,15 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
   const [task, language] = taskAndLanguage(main, t);
   // What the ranking covers: it is not about all of Buddhism. A tag can also repeat the task.
   const taskNames = taskNamesEverywhere(main.task, i18n.languages).map(foldName);
-  const covers = [...new Set(tests.flatMap((test) => test.tags.filter((tag) => !taskNames.includes(foldName(tag)))
-    .map((tag) => tagLabel(tag, test.tag_names?.[tag]))))].slice(0, 6);
+  const covers = [...new Set(tagsOf(tests).filter(({ tag }) => !taskNames.includes(foldName(tag)))
+    .map(({ tag, names }) => tagLabel(tag, names)))].slice(0, 6);
   const compared = summaryOf(main)?.entry_count ?? 0;
-  const averageHow = t("site.find.card.averageHow", { count: board?.rows.length });
+  // How an average is made, in sentences.
+  const averageHow = [
+    new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
+    t("site.find.card.averageHow", { count: board?.rows.length }),
+    recounted ? t("site.find.card.recounted") : "",
+  ].filter(Boolean).reduce((text, sentence) => `${text}${sentenceGap(text)}${sentence}`);
   const titleId = `ranking-${main.id}`;
   return (
     <article aria-labelledby={titleId} className={`${s.card} p-4 sm:p-6`}>
@@ -215,7 +220,7 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
             <Evidence evaluation={main} />
           </> : <>
             <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-              {[t(judgedBy(main)), t("site.find.card.average", { count: tests.length })].join(" · ")}
+              {[...new Set(tests.map((test) => t(judgedBy(test)))), t("site.find.card.average", { count: tests.length })].join(" · ")}
             </p>
             <ul className="my-1 text-sm">
               {tests.map((test) => (
@@ -225,9 +230,6 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
                 </li>
               ))}
             </ul>
-            <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-              {averageHow}{recounted && <>{sentenceGap(averageHow)}{t("site.find.card.recounted")}</>}
-            </p>
           </>}
           {noValue && <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(`site.find.card.noValue${noValue}`)}</p>}
         </Part>}
@@ -236,6 +238,7 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
             <RankingChart name={single ? main.name : task} board={board} total={single || !board ? Math.max(board?.rows.length ?? 1, compared) : board.rows.length}
               method={method} costShown={costShown} value={value} />
           )}
+          {!single && board && <p className="mt-2 max-w-3xl text-xs leading-5 text-neutral-600 dark:text-neutral-400">{averageHow}</p>}
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -274,6 +277,8 @@ export function RankingCard({ evaluation, part }: {
   const same = Boolean(top && value && sameAnswer(top, value));
   const early = Boolean(top && votesOf(method, top.sample_count).early);
   const open = isOpen(evaluation);
+  // An AI judge can have had the correct answers in one run, whatever the test is set to.
+  const role = part === "noAnswers" && full.data?.reference_mode === "reference" ? undefined : part;
   const titleId = `evaluation-${evaluation.id}`;
   return (
     <article aria-labelledby={titleId}
@@ -327,8 +332,8 @@ export function RankingCard({ evaluation, part }: {
         </p>
       )}
       <Tags evaluation={evaluation} />
-      {part && <p className={`mt-3 text-xs ${part === "counts" ? "font-medium text-primary-800 dark:text-primary-200" : "leading-5 text-neutral-700 dark:text-neutral-300"}`}>
-        {t(`site.find.card.${part}`, { task: taskAndLanguage(evaluation, t)[0] })}
+      {role && <p className={`mt-3 text-xs ${role === "counts" ? "font-medium text-primary-800 dark:text-primary-200" : "leading-5 text-neutral-700 dark:text-neutral-300"}`}>
+        {t(`site.find.card.${role}`, { task: taskAndLanguage(evaluation, t)[0] })}
       </p>}
       <div className="mt-auto flex items-end justify-between gap-3 pt-3">
         <Evidence evaluation={evaluation} shown={rows.length} />

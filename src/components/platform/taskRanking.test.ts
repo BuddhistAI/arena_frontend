@@ -33,6 +33,8 @@ describe("the numbers of one test", () => {
     expect(few.lead(76, 50)).toBe("26 more wins in 100 than number 2");
     expect(boardOf(elo({ a: 1100, b: 1060 }, null), test("t")).margin).toBeNull();
     expect(boardScale(boardOf(elo({ a: 1100, b: 1060 }, null), test("t"))).chance).toBe("A small difference can be chance");
+    // However many comparisons there are, an Elo rating still moves with the last ones.
+    expect(boardOf(elo({ a: 1100, b: 1060 }, 5000), test("t")).margin).toBeCloseTo(7.4, 1);
     // With 5 comparisons, "less than about 62" would say nothing on a scale to 100. The lead still says it.
     const fewest = boardScale(boardOf(elo({ a: 1200, b: 1000 }, 5), test("t")));
     expect(fewest.chance).toBe("A small difference can be chance");
@@ -127,6 +129,12 @@ describe("the average of several tests", () => {
       { test: test("theravada", { tags: ["Theravāda"] }), leaderboard: cer({ a: 0.5, b: 0.1 }) },
     ]);
     expect(Object.fromEntries(board.rows.map((row) => [row.name, Math.round(row.score * 100)]))).toEqual({ b: 20, a: 30 });
+    // A test about two traditions counts for both.
+    const mixed = combine([
+      { test: test("one", { tags: ["Theravāda"] }), leaderboard: cer({ a: 0.1, b: 0.4 }) },
+      { test: test("both", { tags: ["Theravāda", "Early Buddhism"] }), leaderboard: cer({ a: 0.5, b: 0.1 }) },
+    ]);
+    expect(Object.fromEntries(mixed.board.rows.map((row) => [row.name, Math.round(row.score * 1000)]))).toEqual({ b: 175, a: 400 });
   });
 
   it("leaves out a test that grades answers that already count, or whose AI had other help", () => {

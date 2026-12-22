@@ -18,5 +18,5 @@ export function errorUnit(metric: string): "characters" | "words" | "syllables" 
 export function votesOf(method: EvaluationMethod, votes: number | null | undefined): { text: string; early: boolean } {
   if (method === "script") return { text: "", early: false };
   if (votes == null) return { text: i18n.t("platform.ranking.voteCountMissing"), early: false };
-  return { text: i18n.t("platform.status.comparisons", { count: votes }), early: votes < 10 };
+  return { text: i18n.t("site.find.card.compared", { count: votes }), early: votes < 10 };
 }

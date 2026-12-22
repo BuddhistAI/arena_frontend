@@ -10,6 +10,7 @@ it("finds the maker in a name only when a logo can stand for it", () => {
   expect(makerInName("TheDrummer: Cydonia", "thedrummer/cydonia", "ai")).toBe("");
   // A submitted name is as its team wrote it.
   expect(makerInName("Our team: Whisper", "openai/whisper", "script")).toBe("");
+  expect(makerInName("GPT-5: few-shot prompt", "openai/gpt-5", "script")).toBe("");
 });
 
 describe("the logo of a model", () => {

@@ -32,8 +32,9 @@ const winsOf = (rating: number, ratings: number[]) =>
   (100 * (ratings.reduce((sum, other) => sum + 1 / (1 + 10 ** ((other - rating) / 400)), 0) - 0.5)) / (ratings.length - 1);
 
 /** How far two results of about ``comparisons`` comparisons each can be apart
- *  by chance (95%), in wins of 100. */
-const variance = (comparisons: number) => 5000 / comparisons;
+ *  by chance (95%), in wins of 100. The last comparisons always move an Elo
+ *  rating a little, so many of them do not make it more exact than 7 wins. */
+const variance = (comparisons: number) => Math.max(5000 / comparisons, 14.4);
 const marginOf = (sum: number) => (Number.isFinite(sum) && sum > 0 ? 1.96 * Math.sqrt(sum) : null);
 
 /** The whole ranking of one test. */
@@ -87,7 +88,7 @@ export function testsOfOneRanking(tests: Evaluation[]): Evaluation[] {
   // its tradition, nobody knows how much it should count.
   return !main ? [] : [main, ...(resultLanguage(main) ? counting : [])
     .filter((test) => test !== main && gradingOf(test) === gradingOf(main) && languagesOf(test) === languagesOf(main)
-      && !traditionOf(test) === !traditionOf(main))];
+      && !traditionsOf(test).length === !traditionsOf(main).length)];
 }
 
 const TIBETAN = "Tibetan Buddhism";
@@ -100,9 +101,15 @@ const TRADITIONS = new Map(Object.entries({
   Chan: EAST_ASIAN, Zen: EAST_ASIAN, "Pure Land": EAST_ASIAN,
 }).map(([tag, tradition]) => [foldName(tag), tradition]));
 
-/** Tests about the same tradition have the same key; "" when it is not stated. */
-const traditionOf = ({ tags, tag_names }: Evaluation) =>
-  [...new Set(tags.flatMap((tag) => TRADITIONS.get(foldName(tag)) ?? TRADITIONS.get(foldName(tag_names?.[tag]?.en ?? "")) ?? []))].sort().join();
+/** The tradition that a tag of a test names, or a school that is part of it. */
+const traditionOf = (tag: string, { tag_names }: Evaluation) =>
+  TRADITIONS.get(foldName(tag)) ?? TRADITIONS.get(foldName(tag_names?.[tag]?.en ?? ""));
+export const traditionsOf = (test: Evaluation) => [...new Set(test.tags.flatMap((tag) => traditionOf(tag, test) ?? []))];
+
+/** What tests are about, their traditions first: they decide how much a test counts. */
+export const tagsOf = (tests: Evaluation[]) =>
+  tests.flatMap((test) => test.tags.map((tag) => ({ tag, names: test.tag_names?.[tag], tradition: Boolean(traditionOf(tag, test)) })))
+    .sort((a, b) => Number(b.tradition) - Number(a.tradition));
 
 export interface TestResult {
   test: Evaluation;
@@ -144,9 +151,10 @@ export function combine(results: TestResult[]): {
 
   const boards = counted.map(({ leaderboard, test }, index) =>
     boardOf({ ...leaderboard, rows: shared.map((name) => rowsOf.get(counted[index])!.get(name)!) }, test));
-  const traditions = counted.map(({ test }) => traditionOf(test));
-  const weights = traditions.map((tradition) =>
-    1 / new Set(traditions).size / traditions.filter((other) => other === tradition).length);
+  // Each tradition is shared by its tests; without any, the tests count the same.
+  const traditions = counted.map(({ test }) => (traditionsOf(test).length ? traditionsOf(test) : [""]));
+  const weights = traditions.map((own) => own.reduce((total, tradition) =>
+    total + 1 / new Set(traditions.flat()).size / traditions.filter((others) => others.includes(tradition)).length, 0));
   const sum = (value: (board: Board) => number) => boards.reduce((total, board, index) => total + weights[index] * value(board), 0);
   const { metric, higherIsBetter } = boards[0];
   const rows = shared.map((_, index): RankingRow => ({

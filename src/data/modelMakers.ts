@@ -80,6 +80,7 @@ export function modelMaker(name: string, modelId: string, method: EvaluationMeth
 }
 
 /** The maker at the start of a model's name, "Google: " in "Google: Gemini",
- *  when the maker's logo can say it; "" otherwise. */
+ *  when the maker's logo can say it; "" otherwise. A submitted name stays as
+ *  its team wrote it. */
 export const makerInName = (name: string, modelId: string, method: EvaluationMethod) =>
-  (modelMaker(name, modelId, method) && /^[^:]{1,40}: (?=\S)/.exec(name)?.[0]) || "";
+  (method !== "script" && modelMaker(name, modelId, method) && /^[^:]{1,40}: (?=\S)/.exec(name)?.[0]) || "";

@@ -92,12 +92,7 @@ function EmptyBox({ title, children, actions }: { title: string; children?: Reac
 const whatWorksLink = (task?: string) => `/what-works${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 
 /** Tests side by side as small rankings, after those that lead as large ones. */
-function Rankings({ evaluations, leads, withoutAnswers }: {
-  evaluations: Evaluation[];
-  leads: Evaluation[][];
-  /** Tests that lead nothing, because the AI that graded them had no correct answers. */
-  withoutAnswers: Evaluation[];
-}) {
+function Rankings({ evaluations, leads }: { evaluations: Evaluation[]; leads: Evaluation[][] }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
@@ -107,8 +102,9 @@ function Rankings({ evaluations, leads, withoutAnswers }: {
   // The tests of an average come first, each with its own results.
   const averages = large.filter(({ tests }) => tests.length > 1);
   const counted = averages.flatMap(({ tests }) => tests);
+  // A test in another language than the ranking above is not in it for that reason alone.
   const partOf = (evaluation: Evaluation) => averages.some(({ tests, board }) => board && tests.includes(evaluation)) ? "counts"
-    : withoutAnswers.includes(evaluation) ? "noAnswers" : undefined;
+    : large.some(({ tests }) => taskLabel(tests[0].task) === taskLabel(evaluation.task) && gradedWithoutAnswers([...tests, evaluation]).includes(evaluation)) ? "noAnswers" : undefined;
   const small = [...counted, ...evaluations.filter((evaluation) => !large.some(({ tests }) => tests.includes(evaluation)))];
   const shown = all ? small : small.slice(0, CARDS_AT_FIRST);
   return (
@@ -214,9 +210,7 @@ export default function FindAI() {
   // Overview has them for all the main tasks; other tasks are small there.
   const kinds = (preset ? [preset] : PRESETS).flatMap(({ id, tasks: all }) =>
     id === "transcription" ? all.filter((task) => !tasks.length || tasks.includes(task)).map((task) => [task]) : [all]);
-  const groups = otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task)));
-  const withoutAnswers = groups.flatMap(gradedWithoutAnswers);
-  const leads = groups
+  const leads = (otherTask ? [items] : kinds.map((kind) => items.filter(({ task }) => kind.includes(task === "qa" ? "question_answer" : task))))
     .map((tests) => byLanguage(tests, choice))
     .map((tests) => testsOfOneRanking(tests.matching.length ? tests.matching : tests.closest))
     .filter((tests) => tests.length);
@@ -521,13 +515,13 @@ export default function FindAI() {
                 <section aria-labelledby="find-matching">
                   {/* The language field above shows the same. */}
                   <h2 id="find-matching" className="sr-only">{t(`site.find.results.${pair}`, names)}</h2>
-                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} withoutAnswers={withoutAnswers} />
+                  <Rankings key={tasks.join()} evaluations={matching} leads={leads} />
                 </section>
               )}
               {others.length > 0 && (
                 <section aria-labelledby="find-others">
                   <h2 id="find-others" className="mb-3 text-lg font-semibold">{t("site.find.otherResults")}</h2>
-                  <Rankings key={tasks.join()} evaluations={others} leads={leads} withoutAnswers={withoutAnswers} />
+                  <Rankings key={tasks.join()} evaluations={others} leads={leads} />
                 </section>
               )}
               {total > items.length && <Link to={`/evaluations?${taskQuery}`} className={s.secondaryButton}>{t("site.tabs.browse")}</Link>}

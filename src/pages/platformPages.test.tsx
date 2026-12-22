@@ -170,10 +170,10 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     // The number stands at its bar; a pick has what sets it apart and its votes.
-    expect(await panel.findByText(/^\d+ more wins in 100 than number 2 \(this can be chance\) · 40 comparisons · \$0\.0\d+ for one answer$/)).toBeVisible();
+    expect(await panel.findByText(/^\d+ more wins in 100 than number 2 \(this can be chance\) · compared 40 times · \$0\.0\d+ for one answer$/)).toBeVisible();
     // One label for each pick, and one at the bar of the Best value.
     expect(panel.getAllByText(/^(Top performance|Best value)$/).map((label) => label.textContent)).toEqual(["Top performance", "Best value", "Best value"]);
-    expect(panel.getByText(/^\d+ fewer wins in 100 than number 1 · 40 comparisons · \$0\.0\d+ for one answer$/)).toBeVisible();
+    expect(panel.getByText(/^\d+ fewer wins in 100 than number 1 · compared 40 times · \$0\.0\d+ for one answer$/)).toBeVisible();
     expect(panel.getByText("The cheapest of the AIs close to the top.")).toBeVisible();
     cleanup();
     // A small ranking has its Best value too.
@@ -216,7 +216,7 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation&input_language=bo&output_language=en&tag=Madhyamaka");
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(panel.getAllByText("With the skill Test translation skill")[0]).toBeVisible();
-    expect(await panel.findByText(/than number 2 .*· 40 comparisons/)).toBeVisible();
+    expect(await panel.findByText(/than number 2 .*· compared 40 times/)).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "Translation from Tibetan into English" })).toBeVisible();
     // Context filters the list; a language only decides what comes first.
     expect(platformApi.discovery).toHaveBeenCalledWith(expect.objectContaining({ tags: ["Madhyamaka"], input_language: undefined }), expect.any(AbortSignal), false);
@@ -230,7 +230,7 @@ describe("Best AI for your work", () => {
       vi.mocked(platformApi.leaderboard).mockResolvedValue({ ...leaderboardFixture, method,
         rows: leaderboardFixture.rows.map((row, index) => (index ? row : { ...row, sample_count: 1 })) });
       page(<FindAI />, "/find?task=translation");
-      expect(await screen.findByText(/than number 2 .*· 1 comparison · /)).toBeInTheDocument();
+      expect(await screen.findByText(/than number 2 .*· compared 1 time · /)).toBeInTheDocument();
       expect(screen.getByText(/^Early result/)).toBeInTheDocument();
       expect(screen.queryByText(/1 vote/)).not.toBeInTheDocument();
     });
@@ -337,8 +337,8 @@ describe("Best AI for your work", () => {
     // Who graded, and each test with its date and its results.
     expect(panel.getByText("Graded by public votes · The average of 2 tests:")).toBeVisible();
     expect(panel.getAllByRole("link", { name: /^Test / }).map((link) => link.getAttribute("href"))).toEqual(["/evaluations?evaluation=one&method=human", "/evaluations?evaluation=two&method=human"]);
-    expect(panel.getByText("Each tradition counts the same. Only AIs that took all these tests are ranked: 2. Their wins are counted again among these AIs, so they can differ from the numbers in each test.")).toBeVisible();
-    expect(panel.getByText("Tibetan Buddhism · Madhyamaka · Theravāda · Tibetan → English")).toBeVisible();
+    expect(panel.getByText("Each tradition counts the same. Only AIs that took all these tests are ranked: 2. Their wins are calculated again among these AIs, so they can differ from the numbers in each test.")).toBeVisible();
+    expect(panel.getByText("Tibetan Buddhism · Theravāda · Madhyamaka · Tibetan → English")).toBeVisible();
     expect(panel.queryByText(/for one answer/)).not.toBeInTheDocument();
     expect(panel.getByText("Best value stands with each test below.")).toBeVisible();
     for (const name of ["Test one", "Test two"])
@@ -372,6 +372,13 @@ describe("Best AI for your work", () => {
     page(<FindAI />, "/find?task=translation");
     expect(await screen.findByRole("article", { name: "With answers" })).toBeVisible();
     expect(within(screen.getByRole("article", { name: "Without answers" })).getByText("Not in the ranking above: the AI that graded did not have the correct answers.")).toBeVisible();
+    cleanup();
+    // Under a ranking in another language, that is not the reason.
+    vi.mocked(platformApi.discovery).mockResolvedValue({ items: [graded("one", "Without answers", "blind"), graded("two", "With answers", "reference"), { ...evaluationFixture, id: "bo", name: "Into Tibetan", output_language: "bo" }], total: 3 });
+    page(<FindAI />, "/find?task=translation&output_language=bo");
+    expect(await screen.findByRole("article", { name: "Into Tibetan" })).toBeVisible();
+    expect(screen.getByRole("article", { name: "Without answers" })).toBeVisible();
+    expect(screen.queryByText(/^Not in the ranking above/)).not.toBeInTheDocument();
   });
 
   it("names the main tasks without results in Overview, each with its tab", async () => {
@@ -690,11 +697,11 @@ describe("Best AI for your work", () => {
     await screen.findAllByText("Test model Alpha");
     const note = screen.getByRole("button", { name: /^How to read these results/ });
     expect(note).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getAllByText("Top performance is the best AI in one test.", { exact: false })).toHaveLength(2);
+    expect(screen.getAllByText("Top performance is the best AI in one test, or on average in several.", { exact: false })).toHaveLength(2);
     await user.click(note);
     expect(note).toHaveAttribute("aria-expanded", "true");
     // Opened, the warning shows once, in the whole list.
-    expect(screen.getAllByText("Top performance is the best AI in one test.", { exact: false })).toHaveLength(1);
+    expect(screen.getAllByText("Top performance is the best AI in one test, or on average in several.", { exact: false })).toHaveLength(1);
   });
 
   it("keeps both languages of a shared link when its own tab is chosen", async () => {
