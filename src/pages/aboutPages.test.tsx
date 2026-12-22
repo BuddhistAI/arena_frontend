@@ -148,7 +148,7 @@ describe("Exam papers for AI page", () => {
 
   it("leads to Test AIs at the end", () => {
     page(<TestSets />, "/tests");
-    expect(within(screen.getByRole("region", { name: "Next: Test AIs" })).getByRole("link", { name: "Test AIs" })).toHaveAttribute("href", "/evaluations");
+    expect(within(screen.getByRole("region", { name: "Next: Test AIs" })).getByRole("link", { name: "Start a test" })).toHaveAttribute("href", "/evaluations/new");
   });
 
   it("shows five exams, all on request, or those of one lineage", async () => {
