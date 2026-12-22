@@ -1127,7 +1127,7 @@ export default function EvaluationSetupForm({
         </p>
         {paper?.access === "private" && participantAccess === "public" && (
           <p className="mt-3 rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">
-            <b>{t("papers.start.privatePaper")} </b>{t("papers.start.everyoneText")}
+            <b>{t("papers.start.privatePaper")} </b>{t(script ? "papers.start.everyoneSend" : "papers.start.everyoneText")}
           </p>
         )}
         {participantAccess === "team" && (
