@@ -71,6 +71,9 @@
     "addKey": "添加标准答案",
     "keyInfo": "标准答案是正确答案的列表。从电子表格复制两列并粘贴到这里，或上传文件。",
     "upload": "上传文件",
+    "answersFile": "从第二个文件添加答案",
+    "answersHint": "JSONL 文件，需有“id”和“answer”。每个 id 必须是某个问题的 id。",
+    "passagesHint": "一个 TXT 或 MD 文件是一段文本，换行会保留。只有 --- 的一行表示下一段开始。可以选择多个文件。",
     "formats": "文件格式",
     "formatsInfo": "请使用 CSV、TSV、JSONL、JSON 或 TXT 文件。列名用“question”和“answer”。有多行的问题请放在文件里。最多 1,000 个问题、10 MB。",
     "tables": {
@@ -98,6 +101,8 @@
       "tooLong": "第 {{number}} 项超过 2,000 个字符。请缩短。",
       "copy": "第 {{first}} 项和第 {{number}} 项相同。请删除其中一个。",
       "none": "请至少添加一个问题。",
+      "notText": "有一个文件不是纯文本。请保存为 UTF-8 文本。",
+      "answersFile": "两个文件不匹配。都必须是 JSONL，并且每个答案都要有一个问题的 id。",
       "tooLarge": "文件大于 10 MB。",
       "media": "请添加 zip 文件。",
       "taskName": "请写下新工作类型的名称。"

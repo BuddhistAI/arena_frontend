@@ -1,7 +1,7 @@
 // The questions of a paper: typed or pasted, or in a file (design:
 // docs/designs/2026-12-22-papers-and-tests.md, 2). A new paper and
 // "Replace the questions" use the same box.
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, KeyRound, Upload, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -10,7 +10,7 @@ import { scriptLang } from "../../lib/script";
 import { InfoTip } from "../ui/InfoTip";
 import { formStyles as s } from "../studio/formUtils";
 import { hasMedia, isProgramOnly } from "./kinds";
-import { MAX_FILE_BYTES, exampleFile, readQuestionFile, readTyped, rowProblem, rowsToFile, type PaperRow } from "./questionFiles";
+import { MAX_FILE_BYTES, exampleFile, joinAnswers, passagesFile, readQuestionFile, readTyped, rowProblem, rowsToFile, type PaperRow } from "./questionFiles";
 
 const SHOWN = 3;
 
@@ -53,13 +53,13 @@ function saveExample(kind: PaperKind) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function FileButton({ label, accept, file, onFile }: { label: string; accept: string; file?: File; onFile: (file?: File) => void }) {
+function FileButton({ label, accept, file, multiple, onFile }: { label: string; accept: string; file?: File; multiple?: boolean; onFile: (file?: File, all?: File[]) => void }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <input ref={input} type="file" accept={accept} aria-label={label} tabIndex={-1} className="sr-only"
-        onChange={(event) => { onFile(event.target.files?.[0]); event.target.value = ""; }} />
+      <input ref={input} type="file" accept={accept} multiple={multiple} aria-label={label} tabIndex={-1} className="sr-only"
+        onChange={(event) => { const all = Array.from(event.target.files ?? []); onFile(all[0], all); event.target.value = ""; }} />
       {file ? (
         <p className="flex min-h-11 items-center gap-2 rounded-lg bg-neutral-100 pl-3 text-sm dark:bg-neutral-800">
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{file.name}</span>
@@ -88,12 +88,34 @@ export function QuestionInputs({ kind, task, value, onChange }: {
   const started = Boolean(value.file || value.text.trim());
   const answered = rows?.filter((row) => row.answer).length ?? 0;
 
-  const choose = async (file?: File) => {
-    latest.current = file;
+  const passages = task === "segmentation";
+  const [unread, setUnread] = useState<"text" | "answers" | null>(null);
+  // The correct answers may stand in a second JSONL file, matched by id.
+  const canAddAnswers = Boolean(value.file?.name.toLowerCase().endsWith(".jsonl") && rows?.length && !answered && !passages);
+
+  const choose = async (picked?: File, all: File[] = []) => {
+    latest.current = picked;
+    setUnread(null);
+    let file = picked;
+    if (passages && all.length && all.every(({ name }) => /\.(txt|md)$/i.test(name))) {
+      const made = all.reduce((sum, { size }) => sum + size, 0) > MAX_FILE_BYTES ? picked : await passagesFile(all);
+      if (latest.current !== picked) return;
+      if (!made) return setUnread("text");
+      file = latest.current = made;
+    }
     if (!file) return onChange({ ...value, file: undefined, fileRows: undefined });
     const text = file.size > MAX_FILE_BYTES ? null : await file.text().catch(() => null);
     if (latest.current !== file) return;
     onChange({ ...value, file, fileRows: text === null ? undefined : readQuestionFile(text, file.name, kind) ?? undefined });
+  };
+
+  const addAnswers = async (answers?: File) => {
+    const file = value.file;
+    if (!file || !answers) return;
+    const joined = answers.size > MAX_FILE_BYTES ? null : joinAnswers(await file.text(), await answers.text());
+    if (latest.current !== file) return;
+    if (!joined) return setUnread("answers");
+    void choose(new File([joined], file.name, { type: "application/jsonl" }));
   };
 
   return (
@@ -108,7 +130,8 @@ export function QuestionInputs({ kind, task, value, onChange }: {
         </div>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <FileButton label={t(table ? "papers.create.table" : "papers.create.upload")} accept=".csv,.tsv,.jsonl,.json,.txt" file={value.file} onFile={(file) => void choose(file)} />
+        <FileButton label={t(table ? "papers.create.table" : "papers.create.upload")} accept={`.csv,.tsv,.jsonl,.json,.txt${passages ? ",.md" : ""}`} multiple={passages} file={value.file} onFile={(file, all) => void choose(file, all)} />
+        {canAddAnswers && <FileButton label={t("papers.create.answersFile")} accept=".jsonl" onFile={(file) => void addAnswers(file)} />}
         {hasMedia(kind) && <FileButton label={t(`papers.create.media.${kind}`)} accept=".zip" file={value.media} onFile={(media) => onChange({ ...value, media })} />}
         {!table && !value.file && (
           <button type="button" aria-pressed={value.withKey} className={`${value.withKey ? s.primary : s.secondary}`} onClick={() => onChange({ ...value, withKey: !value.withKey })}>
@@ -120,6 +143,9 @@ export function QuestionInputs({ kind, task, value, onChange }: {
         <button type="button" className={s.quiet} onClick={() => saveExample(kind)}><Download size={17} aria-hidden="true" />{t("papers.create.example")}</button>
         {table && <Link to="/evaluations/help" className={s.quiet}>{t("papers.create.help")}</Link>}
       </div>
+      {passages && !value.file && <p className={s.hint}>{t("papers.create.passagesHint")}</p>}
+      {canAddAnswers && <p className={s.hint}>{t("papers.create.answersHint")}</p>}
+      {unread && <p role="alert" className="text-sm font-medium leading-6 text-red-700 dark:text-red-400">{t(`papers.create.problems.${unread === "text" ? "notText" : "answersFile"}`)}</p>}
       <div role="status" className="space-y-2 text-sm leading-6 empty:hidden">
         {started && problem && <p className="font-medium text-red-700 dark:text-red-400">{problem}</p>}
         {value.file && !rows && !problem && <p>{t("papers.create.serverReads")}</p>}

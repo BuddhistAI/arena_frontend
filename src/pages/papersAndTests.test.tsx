@@ -103,6 +103,35 @@ describe("Create a paper", () => {
     expect(await screen.findByText("Number 1 has no correct answer.")).toBeVisible();
   });
 
+  it("saves text files as whole passages", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?kind=other&task=segmentation&name=Passages");
+    expect(screen.getByText(/A TXT or MD file is one passage/)).toBeVisible();
+    await user.upload(screen.getByLabelText("Upload a file"), [new File(["ཀ།\nཁ།"], "a.txt"), new File(["ག།"], "b.md")]);
+    expect(await screen.findByText("2 questions")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect((await contents(create.mock.calls[0][1])).trim().split("\n").map((line) => JSON.parse(line))).toEqual([{ question: "ཀ།\nཁ།" }, { question: "ག།" }]);
+  });
+
+  it("takes the answers from a second file, and says when the two do not fit", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?name=Two+files");
+    expect(screen.queryByLabelText("Add the answers from a second file")).not.toBeInTheDocument();
+    await user.upload(screen.getByLabelText("Upload a file"), new File(['{"id":"1","question":"What is refuge?"}'], "questions.jsonl"));
+    await user.upload(await screen.findByLabelText("Add the answers from a second file"), new File(['{"id":"9","answer":"Trust"}'], "key.jsonl"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The two files do not fit together");
+    await user.upload(screen.getByLabelText("Add the answers from a second file"), new File(['{"id":"1","answer":"Trust"}'], "key.jsonl"));
+    expect(await screen.findByText("Trust", { exact: false })).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Add the answers from a second file")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save the paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(JSON.parse(await contents(create.mock.calls[0][1]))).toEqual({ id: "1", question: "What is refuge?", answer: "Trust" });
+  });
+
   it("asks a visitor to sign in", () => {
     auth.isAuthenticated = false;
     page("/tests/new");

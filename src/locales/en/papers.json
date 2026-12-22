@@ -71,6 +71,9 @@
     "addKey": "Add the answer key",
     "keyInfo": "The answer key is the list of correct answers. Copy two columns from a spreadsheet and paste them here, or upload a file.",
     "upload": "Upload a file",
+    "answersFile": "Add the answers from a second file",
+    "answersHint": "A JSONL file with \"id\" and \"answer\". Each id must be the id of a question.",
+    "passagesHint": "A TXT or MD file is one passage, with its line breaks. A line with only --- starts the next passage. You can choose several files.",
     "formats": "File formats",
     "formatsInfo": "Use a CSV, TSV, JSONL, JSON or TXT file. Name the columns \"question\" and \"answer\". Put a question with several lines in a file. At most 1,000 questions and 10 MB.",
     "tables": {
@@ -98,6 +101,8 @@
       "tooLong": "Number {{number}} is longer than 2,000 characters. Make it shorter.",
       "copy": "Numbers {{first}} and {{number}} are the same. Remove one of them.",
       "none": "Add at least one question.",
+      "notText": "A file is not plain text. Save it as UTF-8 text.",
+      "answersFile": "The two files do not fit together. Both must be JSONL, and every answer needs the id of one question.",
       "tooLarge": "The file is larger than 10 MB.",
       "media": "Add the zip file.",
       "taskName": "Write the name of the new kind of work."
