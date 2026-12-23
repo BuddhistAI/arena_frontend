@@ -99,6 +99,14 @@ describe("skill pickers", () => {
       ["Your skills", ["mine"]],
       ["Shared by others", ["theirs"]],
     ]);
+    const grouped = item({ id: "grouped", official: true, collection: { id: "tra", names: { en: "Translation" } } });
+    const first = item({ id: "first", official: true, collection: { id: "seg", names: { bo: "Segmentation" } } });
+    expect(groupSkills([mine, official, grouped, first]).map(group => [group.label, group.items.map(p => p.id)])).toEqual([
+      ["Segmentation", ["first"]],
+      ["Translation", ["grouped"]],
+      ["Other official skills", ["official"]],
+      ["Your skills", ["mine"]],
+    ]);
     expect(groupSkills([mine]).map(group => group.key)).toEqual(["yours"]);
     expect(sharedBy(theirs)).toBe(" · @test-dolma");
     expect(sharedBy(official)).toBe("");
