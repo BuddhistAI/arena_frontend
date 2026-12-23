@@ -119,7 +119,36 @@
       "visibilityFor": "誰可以使用 {{name}}",
       "downloadLabel": "下載 {{name}}",
       "download": "下載",
-      "uploadNone": "上傳技能"
+      "uploadNone": "上傳技能",
+      "collections": {
+        "label": "合集",
+        "none": "無合集",
+        "new": "新增合集",
+        "newOption": "新增合集…",
+        "uploadHint": "本次上傳的所有技能都會放入此合集。",
+        "name": "合集名稱",
+        "newFor": "為 {{name}} 新增合集",
+        "namesHint": "只需填寫一個名稱。在你新增其他語言的名稱之前，使用其他語言的人會看到這個名稱。",
+        "create": "建立合集",
+        "save": "儲存名稱",
+        "emptyTitle": "還沒有合集",
+        "emptyHint": "建立一個合集（例如「文本切分」），把相關技能歸在一起。",
+        "createFirst": "建立第一個合集",
+        "count_one": "{{count}} 個技能",
+        "count_other": "{{count}} 個技能",
+        "noSkills": "還沒有技能。請在上方上傳，或將技能移到這裡。",
+        "rename": "重新命名",
+        "renameLabel": "重新命名 {{name}}",
+        "deleteLabel": "刪除合集 {{name}}",
+        "deleteConfirm": "要刪除合集 {{name}} 嗎？其中的技能會保留，並移到「無合集」。",
+        "created": "已建立合集 {{name}}。",
+        "saved": "已儲存合集 {{name}}。",
+        "deleted": "已刪除合集 {{name}}。",
+        "moved": "已將 {{skill}} 移到 {{name}}。",
+        "movedOut": "{{skill}} 已不在任何合集中。",
+        "collectionOf": "{{name}} 所屬的合集",
+        "safe": "合集只用於歸類技能：更改合集不會改變任何測試。"
+      }
     }
   },
   "personal": {
