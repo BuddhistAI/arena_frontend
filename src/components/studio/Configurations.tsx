@@ -145,7 +145,11 @@ export default function Configurations({ cards, setCards, models = [], locked, s
               {t("studio.configurations.skill")}
               <select className={styles.input + " mt-1.5 min-w-0 !text-sm"} value={chosenSkill.id}
                 onChange={e => setBulkSkill(e.target.value)}>
-                {usable.map(p => <option key={p.id} value={p.id}>{p.name} · {p.digest.slice(0, 8)}</option>)}
+                {groupSkills(usable).map(group => (
+                  <optgroup key={group.key} label={group.label}>
+                    {group.items.map(p => <option key={p.id} value={p.id}>{p.name} · {p.digest.slice(0, 8)}{sharedBy(p)}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm">

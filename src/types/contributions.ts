@@ -357,6 +357,12 @@ export interface HumanConfiguration {
   max_tokens: number;
 }
 
+/** A named group of official skills, with its name in one or more UI languages. */
+export interface SkillCollection {
+  id: string;
+  names: TermNames;
+}
+
 export interface PackageVersion {
   id: string;
   name: string;
@@ -365,6 +371,8 @@ export interface PackageVersion {
   owned?: boolean;
   /** Uploaded by an admin in Administration, and listed first. */
   official?: boolean;
+  /** The collection an official skill is in, if any. */
+  collection?: SkillCollection | null;
   /** The public username of the person who saved it. */
   owner?: string | null;
   created_at?: string;

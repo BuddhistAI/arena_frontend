@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contributionsApi } from "../../api/contributions";
-import type { OfficialPackage, PackageVersion } from "../../types/contributions";
+import type { OfficialPackage, PackageVersion, SkillCollection } from "../../types/contributions";
 import { SkillsAdmin } from "./SkillsAdmin";
 import { groupSkills, sharedBy } from "./skillGroups";
 
@@ -21,7 +21,10 @@ function view() {
 const zip = (name: string) => new File(["zip"], name, { type: "application/zip" });
 
 describe("Skills administration", () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(contributionsApi, "skillCollections").mockResolvedValue([]);
+  });
 
   it("lists official skills with their use, and switches one to admins only", async () => {
     vi.spyOn(contributionsApi, "officialPackages").mockResolvedValue([skill(), skill({ id: "draft-id", name: "draft", shared: false, used_in: 0 })]);
@@ -85,6 +88,118 @@ describe("Skills administration", () => {
   });
 });
 
+describe("skill collections", () => {
+  const segmentation: SkillCollection = { id: "seg", names: { en: "Segmentation" } };
+  const translation: SkillCollection = { id: "tra", names: { en: "Translation" } };
+  const collectionOf = (name: string) => screen.getByRole("combobox", { name: `Collection of ${name}` });
+  const group = (name: RegExp) => within(screen.getByRole("region", { name }));
+
+  function start(skills: OfficialPackage[], collections: SkillCollection[]) {
+    vi.spyOn(contributionsApi, "officialPackages").mockResolvedValue(skills);
+    vi.spyOn(contributionsApi, "skillCollections").mockResolvedValue(collections);
+    view();
+    return userEvent.setup();
+  }
+
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("offers to create the first collection, and shows it empty", async () => {
+    const user = start([skill()], []);
+    const create = vi.spyOn(contributionsApi, "createSkillCollection").mockResolvedValue(segmentation);
+    await user.click(await screen.findByRole("button", { name: "Create your first collection" }));
+    expect(screen.getByRole("button", { name: "Create collection" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox", { name: "English" }), " Segmentation ");
+    await user.click(screen.getByRole("button", { name: "Create collection" }));
+
+    expect(create).toHaveBeenCalledWith({ en: "Segmentation" });
+    expect(await screen.findByText("Created the collection Segmentation.")).toBeVisible();
+    expect(group(/^Segmentation/).getByText(/No skills yet/)).toBeVisible();
+    expect(group(/^No collection/).getByText("glossary")).toBeVisible();
+    expect(screen.queryByText("No collections yet")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New collection" })).toBeVisible();
+  });
+
+  it("moves a skill to a collection and out of it", async () => {
+    const user = start([skill()], [translation, segmentation]);
+    const move = vi.spyOn(contributionsApi, "setOfficialCollection")
+      .mockImplementation(async (_, id) => skill({ collection: id ? segmentation : null }));
+    await screen.findByRole("combobox", { name: "Collection of glossary" });
+    await user.selectOptions(collectionOf("glossary"), "Segmentation");
+    expect(move).toHaveBeenLastCalledWith("glossary-id", "seg");
+    expect(await screen.findByText("Moved glossary to Segmentation.")).toBeVisible();
+    expect(group(/^Segmentation/).getByText("glossary")).toBeVisible();
+
+    await user.selectOptions(collectionOf("glossary"), "No collection");
+    expect(move).toHaveBeenLastCalledWith("glossary-id", null);
+    expect(await screen.findByText("glossary is no longer in a collection.")).toBeVisible();
+  });
+
+  it("creates a collection from a skill's row and moves the skill into it", async () => {
+    const user = start([skill()], [translation]);
+    vi.spyOn(contributionsApi, "createSkillCollection").mockResolvedValue(segmentation);
+    const move = vi.spyOn(contributionsApi, "setOfficialCollection").mockResolvedValue(skill({ collection: segmentation }));
+    await screen.findByRole("combobox", { name: "Collection of glossary" });
+    await user.selectOptions(collectionOf("glossary"), "New collection…");
+    expect(screen.getByRole("heading", { name: "New collection for glossary" })).toBeVisible();
+    await user.type(screen.getByRole("textbox", { name: "English" }), "Segmentation");
+    await user.click(screen.getByRole("button", { name: "Create collection" }));
+    expect(await screen.findByText("Moved glossary to Segmentation.")).toBeVisible();
+    expect(move).toHaveBeenCalledWith("glossary-id", "seg");
+  });
+
+  it("keeps the form open when the name is taken", async () => {
+    const user = start([skill()], [segmentation]);
+    vi.spyOn(contributionsApi, "createSkillCollection").mockRejectedValue(new Error("A collection already has this name."));
+    await user.click(await screen.findByRole("button", { name: "New collection" }));
+    await user.type(screen.getByRole("textbox", { name: "English" }), "segmentation");
+    await user.click(screen.getByRole("button", { name: "Create collection" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("A collection already has this name.");
+    expect(screen.getByRole("textbox", { name: "English" })).toHaveValue("segmentation");
+  });
+
+  it("renames a collection, and deletes it without its skills", async () => {
+    const user = start([skill({ collection: segmentation })], [segmentation]);
+    const rename = vi.spyOn(contributionsApi, "renameSkillCollection").mockResolvedValue({ id: "seg", names: { en: "Splitting" } });
+    const remove = vi.spyOn(contributionsApi, "deleteSkillCollection").mockResolvedValue(undefined);
+    await user.click(await screen.findByRole("button", { name: "Rename Segmentation" }));
+    const name = screen.getByRole("textbox", { name: "English" });
+    await user.clear(name);
+    await user.type(name, "Splitting");
+    await user.click(screen.getByRole("button", { name: "Save names" }));
+    expect(rename).toHaveBeenCalledWith("seg", { en: "Splitting" });
+    expect(await screen.findByText("Saved the collection Splitting.")).toBeVisible();
+    expect(group(/^Splitting/).getByText("glossary")).toBeVisible();
+
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await user.click(screen.getByRole("button", { name: "Delete the collection Splitting" }));
+    expect(remove).not.toHaveBeenCalled();
+    confirm.mockReturnValue(true);
+    await user.click(screen.getByRole("button", { name: "Delete the collection Splitting" }));
+    expect(await screen.findByText("Deleted the collection Splitting.")).toBeVisible();
+    expect(group(/^No collection/).getByText("glossary")).toBeVisible();
+  });
+
+  it("uploads into a new collection, made only once when the upload is tried again", async () => {
+    const user = start([], []);
+    const create = vi.spyOn(contributionsApi, "createSkillCollection").mockResolvedValue(segmentation);
+    const upload = vi.spyOn(contributionsApi, "uploadOfficialPackages").mockRejectedValueOnce(new Error("Try again."))
+      .mockResolvedValue({ created: [skill({ collection: segmentation })], failed: [] });
+    await screen.findByText("No collections yet");
+    await user.upload(screen.getByLabelText("choose files"), [zip("glossary.zip")]);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Collection" }), "New collection…");
+    expect(screen.getByRole("button", { name: "Upload 1 skill" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox", { name: "Collection name" }), "Segmentation");
+    await user.click(screen.getByRole("button", { name: "Upload 1 skill" }));
+    expect(await screen.findByText("Try again.")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Collection" })).toHaveValue("seg");
+    await user.click(screen.getByRole("button", { name: "Upload 1 skill" }));
+    expect(await screen.findByText("1 skill uploaded.")).toBeVisible();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(upload.mock.calls.map(([data]) => data.get("collection_id"))).toEqual(["seg", "seg"]);
+    expect(group(/^Segmentation/).getByText("glossary")).toBeVisible();
+  });
+});
+
 describe("skill pickers", () => {
   const item = (over: Partial<PackageVersion>): PackageVersion => ({
     id: "x", name: "x", shared: true, digest: "d", provenance: {}, manifest: [], ...over,
@@ -98,6 +213,14 @@ describe("skill pickers", () => {
       ["Official skills", ["official"]],
       ["Your skills", ["mine"]],
       ["Shared by others", ["theirs"]],
+    ]);
+    const grouped = item({ id: "grouped", official: true, collection: { id: "tra", names: { en: "Translation" } } });
+    const first = item({ id: "first", official: true, collection: { id: "seg", names: { bo: "Segmentation" } } });
+    expect(groupSkills([mine, official, grouped, first]).map(group => [group.label, group.items.map(p => p.id)])).toEqual([
+      ["Segmentation", ["first"]],
+      ["Translation", ["grouped"]],
+      ["Other official skills", ["official"]],
+      ["Your skills", ["mine"]],
     ]);
     expect(groupSkills([mine]).map(group => group.key)).toEqual(["yours"]);
     expect(sharedBy(theirs)).toBe(" · @test-dolma");

@@ -2,10 +2,12 @@ import { API_BASE_URL, ArenaRequestError, arenaRequest } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
 import i18n from "i18next";
 import type { OpenRouterList } from "../types/arenaModel";
+import type { TermNames } from "../types/platform";
 import type {
   AiEvaluationRun,
   OfficialPackage,
   OfficialUpload,
+  SkillCollection,
   PackageVersion,
   AiRunRequest,
   AiRunEstimate,
@@ -128,6 +130,14 @@ export const contributionsApi = {
   uploadOfficialPackages: (data: FormData) => upload<OfficialUpload>("/admin/packages", data),
   setOfficialVisibility: (id: string, shared: boolean) =>
     json<OfficialPackage>(`/admin/packages/${encodeURIComponent(id)}`, "PATCH", { shared }),
+  /** Move an official skill to a collection, or out of its one with null. */
+  setOfficialCollection: (id: string, collectionId: string | null) =>
+    json<OfficialPackage>(`/admin/packages/${encodeURIComponent(id)}`, "PATCH", { collection_id: collectionId }),
+  skillCollections: () => json<SkillCollection[]>("/admin/skill-collections"),
+  createSkillCollection: (names: TermNames) => json<SkillCollection>("/admin/skill-collections", "POST", { names }),
+  renameSkillCollection: (id: string, names: TermNames) =>
+    json<SkillCollection>(`/admin/skill-collections/${encodeURIComponent(id)}`, "PATCH", { names }),
+  deleteSkillCollection: (id: string) => json<void>(`/admin/skill-collections/${encodeURIComponent(id)}`, "DELETE"),
   downloadPackage: async (id: string) => {
     const headers = await getAuthHeaders("none");
     const response = await fetch(`${API_BASE_URL}/platform/packages/${id}/download`, { headers });

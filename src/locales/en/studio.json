@@ -119,7 +119,36 @@
       "visibilityFor": "Who can use {{name}}",
       "downloadLabel": "Download {{name}}",
       "download": "Download",
-      "uploadNone": "Upload skills"
+      "uploadNone": "Upload skills",
+      "collections": {
+        "label": "Collection",
+        "none": "No collection",
+        "new": "New collection",
+        "newOption": "New collection…",
+        "uploadHint": "All skills in this upload go into this collection.",
+        "name": "Collection name",
+        "newFor": "New collection for {{name}}",
+        "namesHint": "Only one name is needed. People who use the app in another language see it until you add theirs.",
+        "create": "Create collection",
+        "save": "Save names",
+        "emptyTitle": "No collections yet",
+        "emptyHint": "Create one, such as “Segmentation”, to group related skills.",
+        "createFirst": "Create your first collection",
+        "count_one": "{{count}} skill",
+        "count_other": "{{count}} skills",
+        "noSkills": "No skills yet. Upload one above, or move one here.",
+        "rename": "Rename",
+        "renameLabel": "Rename {{name}}",
+        "deleteLabel": "Delete the collection {{name}}",
+        "deleteConfirm": "Delete the collection {{name}}? Its skills are kept and move to “No collection”.",
+        "created": "Created the collection {{name}}.",
+        "saved": "Saved the collection {{name}}.",
+        "deleted": "Deleted the collection {{name}}.",
+        "moved": "Moved {{skill}} to {{name}}.",
+        "movedOut": "{{skill}} is no longer in a collection.",
+        "collectionOf": "Collection of {{name}}",
+        "safe": "Collections only group skills: changing them never changes a test."
+      }
     }
   },
   "personal": {
@@ -445,6 +474,7 @@
     },
     "groups": {
       "official": "Official skills",
+      "otherOfficial": "Other official skills",
       "yours": "Your skills",
       "others": "Shared by others"
     }
