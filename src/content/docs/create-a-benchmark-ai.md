@@ -37,7 +37,7 @@ These numbers are a starting point, not a rule. If the person has fewer sources,
 - **Choose two or three things to vary** that matter for the decision. Make a small table with the number of examples for each group.
 - **To compare groups,** for example early and late talks, put about 100 examples in each. With 30 in each, only very large differences (about 25 points) are clear.
 - **Include difficult examples** as often as they happen in real use. Do not choose only clear or famous material.
-- **Set about 1 in 10 examples apart for practice.** People use them to improve prompts and skills. The others are for the test. Practice and test examples should come from different recordings, works or exams. If there is only one source, use parts that are far apart, and write this down in `README.md`.
+- **Set about 1 in 10 examples apart for practice.** People use them to improve prompts and skills. If the person wants to improve a skill later, collect more practice examples: about 20, or about 50 for an automatic program. The others are for the test. Practice and test examples should come from different recordings, works or exams. If there is only one source, use parts that are far apart, and write this down in `README.md`.
 - **Check the time.** Ask the person to do 5 examples first and measure it. Then calculate how many fit, with time for a second person to check some. For recordings and page images without a correct text, a person must type the text from the start today.
 - **Agree on the writing rules** for recordings and page images, and put them in `README.md`: spelling as spoken or standard, repeated words, numbers, punctuation, abbreviations, mistakes in the original, and parts that nobody can read or hear.
 
