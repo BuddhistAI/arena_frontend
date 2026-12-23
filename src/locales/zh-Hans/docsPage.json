@@ -17,7 +17,8 @@
     "arena": "人工评分",
     "api": "API",
     "terminology": "术语",
-    "community": "社区与贡献"
+    "community": "社区与贡献",
+    "createABenchmark": "用你的 AI 创建基准测试"
   },
   "scorers": {
     "loading": "正在加载程序...",
@@ -39,5 +40,12 @@
     "listOf": "{{item}} 列表",
     "objects": "对象",
     "optional": "，可选"
+  },
+  "benchmark": {
+    "give": "把这段文字粘贴给你的 AI：Claude、ChatGPT 或其他 AI。",
+    "copy": "复制文字",
+    "instructions": "如果你的 AI 打不开链接，请在这里打开说明",
+    "copyInstructions": "复制说明",
+    "copyFailed": "无法复制。请选中文字后自行复制。"
   }
 }

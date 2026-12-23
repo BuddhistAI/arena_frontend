@@ -6,6 +6,8 @@ export const docSections = [
   { id: "overview", titleKey: "docsPage.sections.overview", files: ["overview.md"] },
   { id: "community", titleKey: "docsPage.sections.community", files: ["community.md"] },
   { id: "terminology", titleKey: "docsPage.sections.terminology", files: ["terminology.md"] },
+  // The text to copy, the page for people, and the instructions their AI follows.
+  { id: "create-a-benchmark", titleKey: "docsPage.sections.createABenchmark", files: ["create-a-benchmark-prompt.md", "create-a-benchmark.md", "create-a-benchmark-ai.md"] },
   { id: "scoring", titleKey: "docsPage.sections.scoring", files: ["scoring.md", "scoring-examples.md"] },
   { id: "evaluation-guide", titleKey: "docsPage.sections.evaluationGuide", files: ["evaluation-guide.md"] },
   { id: "platform", titleKey: "docsPage.sections.platform", files: ["platform.md"] },

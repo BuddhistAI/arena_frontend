@@ -88,6 +88,7 @@
     },
     "example": "示例檔案",
     "help": "我們可以和你一起準備",
+    "withAi": "用你的 AI 收集",
     "read_one": "{{count}} 個問題",
     "read_other": "{{count}} 個問題",
     "readKey": "{{count}} 個有正確答案",

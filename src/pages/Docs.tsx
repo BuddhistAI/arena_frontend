@@ -4,11 +4,15 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import DocsMarkdown from "../components/docs/DocsMarkdown";
+import CopyText from "../components/docs/CopyText";
 import ScorerCards from "../components/docs/ScorerCards";
 import ReferenceDocs from "../components/docs/ReferenceDocs";
 import terminology from "../content/docs/terminology.md?raw";
 import community from "../content/docs/community.md?raw";
 import overview from "../content/docs/overview.md?raw";
+import benchmarkPrompt from "../content/docs/create-a-benchmark-prompt.md?raw";
+import createABenchmark from "../content/docs/create-a-benchmark.md?raw";
+import benchmarkForAi from "../content/docs/create-a-benchmark-ai.md?raw";
 import scoring from "../content/docs/scoring.md?raw";
 import scoringExamples from "../content/docs/scoring-examples.md?raw";
 import evaluationGuide from "../content/docs/evaluation-guide.md?raw";
@@ -31,6 +35,20 @@ const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
   community: <DocsMarkdown text={community} />,
   terminology: <DocsMarkdown text={terminology} />,
+  "create-a-benchmark": (
+    <>
+      <p className="mb-3 leading-relaxed text-neutral-700 dark:text-neutral-300"><Trans i18nKey="docsPage.benchmark.give" /></p>
+      <CopyText text={benchmarkPrompt.trim()} label="docsPage.benchmark.copy" shown />
+      <details className="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+        <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">
+          <Trans i18nKey="docsPage.benchmark.instructions" />
+        </summary>
+        <div className="mt-4"><CopyText text={benchmarkForAi.trim()} label="docsPage.benchmark.copyInstructions" /></div>
+        <div className="mt-5"><DocsMarkdown text={benchmarkForAi} /></div>
+      </details>
+      <div className="mt-8"><DocsMarkdown text={createABenchmark} /></div>
+    </>
+  ),
   scoring: (
     <>
       <DocsMarkdown text={scoring} />

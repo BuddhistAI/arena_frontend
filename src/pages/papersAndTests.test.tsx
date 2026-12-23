@@ -65,6 +65,10 @@ describe("Create an exam paper", () => {
     const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture({ id: "new-paper" }));
     page("/tests/new");
     expect(screen.queryByText(/Who grades|Cost|Prompt/)).not.toBeInTheDocument();
+    // In a new tab, so that nothing typed here is lost.
+    const withAi = screen.getByRole("link", { name: "Collect them with your AI" });
+    expect(withAi).toHaveAttribute("href", "/docs#create-a-benchmark");
+    expect(withAi).toHaveAttribute("target", "_blank");
     await user.type(screen.getByLabelText("Name"), "Refuge questions");
     await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
     expect(screen.getByText("Add at least one question.")).toBeVisible();

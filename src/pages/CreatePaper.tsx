@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Bot } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
@@ -122,6 +122,8 @@ function PaperForm() {
 
         <section aria-labelledby={`${id}-questions`}>
           <h2 id={`${id}-questions`} className="mb-2 text-lg font-semibold">{t(`papers.create.headings.${kind}`)}</h2>
+          {/* A new tab: what is typed here stays. */}
+          <a href="/docs#create-a-benchmark" target="_blank" rel="noopener" className={`${s.quiet} mb-2 -ml-3`}><Bot size={17} aria-hidden="true" />{t("papers.create.withAi")}</a>
           <QuestionInputs kind={kind} task={task} value={questions} onChange={setQuestions} />
         </section>
 
