@@ -17,7 +17,8 @@
     "arena": "Human grading",
     "api": "API",
     "terminology": "Terminology",
-    "community": "Community and contributions"
+    "community": "Community and contributions",
+    "createABenchmark": "Create a benchmark with your AI"
   },
   "scorers": {
     "loading": "Loading the programs…",
@@ -39,5 +40,12 @@
     "listOf": "list of {{item}}",
     "objects": "objects",
     "optional": ", optional"
+  },
+  "benchmark": {
+    "give": "Paste this text into your AI: Claude, ChatGPT or another one.",
+    "copy": "Copy the text",
+    "instructions": "If your AI cannot open the link, open the instructions here",
+    "copyInstructions": "Copy the instructions",
+    "copyFailed": "The text could not be copied. Select it and copy it yourself."
   }
 }

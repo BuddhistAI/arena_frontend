@@ -4,6 +4,7 @@
 
 When planning a test, use the current Studio instructions. The proposed scoring update is for testing only. Do not offer it as an available setting.
 
+- [Create a benchmark](https://buddhistai.org/llms/create-a-benchmark.md): instructions for an AI assistant that helps a person collect the examples for a benchmark (questions, translations, recordings or page images), with advice on how many and how varied. It says which steps work on the site today.
 - [How scoring works](https://buddhistai.org/llms/scoring.md) covers the choice of evidence for each task, how to read results and the rationale for the proposed update.
 - [Choose a type of grading and prepare data](https://buddhistai.org/llms/evaluation-guide.md) explains current Human grading, AI grading and Rule-based grading options, file formats and validation steps.
 

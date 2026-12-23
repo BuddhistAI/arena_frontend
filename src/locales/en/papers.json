@@ -88,6 +88,7 @@
     },
     "example": "Example file",
     "help": "We can prepare it with you",
+    "withAi": "Collect them with your AI",
     "read_one": "{{count}} question",
     "read_other": "{{count}} questions",
     "readKey": "{{count}} with the correct answer",
