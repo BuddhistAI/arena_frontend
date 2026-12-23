@@ -63,7 +63,7 @@ describe("the top of the page of a test", () => {
       { method: "ai", run_id: "old", reference_mode: "reference", result_summary: { ...evaluationFixture.result_summary!, method: "ai", status: "completed", case_count: 12, evaluated_at: "2026-10-02T00:00:00Z" } }, "old");
     expect(screen.getByText(/^12 passages · Tibetan → English · .* · Oct 2, 2026 · Graded by an AI$/)).toBeVisible();
     expect(screen.getByText("The AI that graded had reference translations to compare with.")).not.toBeVisible();
-    expect(screen.getByText("To be decided")).toBeVisible();
+    expect(screen.getByText("No clear choice yet")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Show latest results" }));
     expect(onLatest).toHaveBeenCalled();
   });

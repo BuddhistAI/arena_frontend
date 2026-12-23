@@ -282,3 +282,8 @@ export function efficientIn({ tests, board, costsConfirmed }: { tests: Evaluatio
   const { value, noValue } = valueIn(main, board, method, { costsConfirmed, outdated });
   return { value, reason: noValue };
 }
+
+/** What stands in the place of the most efficient AI: that costs are still to
+ *  be measured, or, when costs are not the reason, that there is no clear choice. */
+export const costsMissing = (reason: string) => reason === "Cost" || reason === "Script";
+export const noPickKey = (reason: string) => `site.find.best.${costsMissing(reason) ? "toMeasure" : reason === "Tests" ? "whyTests" : "whyRule"}`;

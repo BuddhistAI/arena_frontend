@@ -313,7 +313,7 @@
       },
       "line": "{{score}}，{{place}}",
       "ahead": "比第 2 名多 {{gap}}",
-      "toDecide": "待定",
+      "toMeasure": "待測算",
       "both": "也是表現最佳的 AI",
       "whyCost": "費用尚未確認",
       "whyScript": "沒有費用資料",
