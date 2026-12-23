@@ -27,7 +27,7 @@ export default function CopyText({ text, label, shown = false }: { text: string;
         {state === "copied" ? t("site.common.copied") : t(label)}
       </button>
       <span role="status" className="sr-only">{state === "copied" ? t("site.common.copied") : ""}</span>
-      {state === "failed" && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{t("docsPage.benchmark.copyFailed")}</p>}
+      {state === "failed" && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{t("docsPage.forYourAi.copyFailed")}</p>}
     </div>
   );
 }

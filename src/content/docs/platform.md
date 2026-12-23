@@ -49,7 +49,7 @@ A run's budget is an execution guard, not a quoted invoice. Providers can report
 
 A recommendation is useful when you can reproduce its setup. Follow the **Get skill** or **Get setup** action where an evaluated artifact is available, and check its instructions and version.
 
-For optimization workflows, open [What works: GEPA](/what-works?type=guides&q=GEPA). Keep development examples separate from held-out test examples. Optimizing on the same cases used to report a ranking can overstate how well a skill will work on new material.
+To improve a skill with your own AI, see [Create and improve a skill with your AI](/docs#improve-a-skill). For other optimization workflows, open [What works: GEPA](/what-works?type=guides&q=GEPA). Keep development examples separate from held-out test examples. Optimizing on the same cases used to report a ranking can overstate how well a skill will work on new material.
 
 ### Share resources and support
 

@@ -13,6 +13,9 @@ import overview from "../content/docs/overview.md?raw";
 import benchmarkPrompt from "../content/docs/create-a-benchmark-prompt.md?raw";
 import createABenchmark from "../content/docs/create-a-benchmark.md?raw";
 import benchmarkForAi from "../content/docs/create-a-benchmark-ai.md?raw";
+import skillPrompt from "../content/docs/improve-a-skill-prompt.md?raw";
+import improveASkill from "../content/docs/improve-a-skill.md?raw";
+import skillForAi from "../content/docs/improve-a-skill-ai.md?raw";
 import scoring from "../content/docs/scoring.md?raw";
 import scoringExamples from "../content/docs/scoring-examples.md?raw";
 import evaluationGuide from "../content/docs/evaluation-guide.md?raw";
@@ -31,24 +34,31 @@ import { API_BASE_URL as SERVER_URL } from "../api/base";
 
 const sections = docSections;
 
+/** A section people give to their own AI: the text to copy, the full
+ * instructions for an AI that cannot open links, and the page for people. */
+function ForYourAi({ prompt, instructions, page }: { prompt: string; instructions: string; page: string }) {
+  return (
+    <>
+      <p className="mb-3 leading-relaxed text-neutral-700 dark:text-neutral-300"><Trans i18nKey="docsPage.forYourAi.give" /></p>
+      <CopyText text={prompt.trim()} label="docsPage.forYourAi.copy" shown />
+      <details className="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+        <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">
+          <Trans i18nKey="docsPage.forYourAi.instructions" />
+        </summary>
+        <div className="mt-4"><CopyText text={instructions.trim()} label="docsPage.forYourAi.copyInstructions" /></div>
+        <div className="mt-5"><DocsMarkdown text={instructions} /></div>
+      </details>
+      <div className="mt-8"><DocsMarkdown text={page} /></div>
+    </>
+  );
+}
+
 const sectionBodies: Record<DocSectionId, React.ReactNode> = {
   overview: <DocsMarkdown text={overview} />,
   community: <DocsMarkdown text={community} />,
   terminology: <DocsMarkdown text={terminology} />,
-  "create-a-benchmark": (
-    <>
-      <p className="mb-3 leading-relaxed text-neutral-700 dark:text-neutral-300"><Trans i18nKey="docsPage.benchmark.give" /></p>
-      <CopyText text={benchmarkPrompt.trim()} label="docsPage.benchmark.copy" shown />
-      <details className="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
-        <summary className="cursor-pointer font-medium text-primary-700 dark:text-primary-300">
-          <Trans i18nKey="docsPage.benchmark.instructions" />
-        </summary>
-        <div className="mt-4"><CopyText text={benchmarkForAi.trim()} label="docsPage.benchmark.copyInstructions" /></div>
-        <div className="mt-5"><DocsMarkdown text={benchmarkForAi} /></div>
-      </details>
-      <div className="mt-8"><DocsMarkdown text={createABenchmark} /></div>
-    </>
-  ),
+  "create-a-benchmark": <ForYourAi prompt={benchmarkPrompt} instructions={benchmarkForAi} page={createABenchmark} />,
+  "improve-a-skill": <ForYourAi prompt={skillPrompt} instructions={skillForAi} page={improveASkill} />,
   scoring: (
     <>
       <DocsMarkdown text={scoring} />

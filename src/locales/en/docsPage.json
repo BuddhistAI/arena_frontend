@@ -18,7 +18,8 @@
     "api": "API",
     "terminology": "Terminology",
     "community": "Community and contributions",
-    "createABenchmark": "Create a benchmark with your AI"
+    "createABenchmark": "Create a benchmark with your AI",
+    "improveASkill": "Create and improve a skill with your AI"
   },
   "scorers": {
     "loading": "Loading the programs…",
@@ -41,7 +42,7 @@
     "objects": "objects",
     "optional": ", optional"
   },
-  "benchmark": {
+  "forYourAi": {
     "give": "Paste this text into your AI: Claude, ChatGPT or another one.",
     "copy": "Copy the text",
     "instructions": "If your AI cannot open the link, open the instructions here",

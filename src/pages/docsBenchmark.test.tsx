@@ -6,15 +6,16 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Docs from "./Docs";
 import prompt from "../content/docs/create-a-benchmark-prompt.md?raw";
+import skillPrompt from "../content/docs/improve-a-skill-prompt.md?raw";
 import instructions from "../content/docs/create-a-benchmark-ai.md?raw";
 
-const open = () => render(
+const open = (section = "create-a-benchmark") => render(
   <QueryClientProvider client={new QueryClient()}>
-    <MemoryRouter initialEntries={["/docs#create-a-benchmark"]}><Docs /></MemoryRouter>
+    <MemoryRouter initialEntries={[`/docs#${section}`]}><Docs /></MemoryRouter>
   </QueryClientProvider>,
 );
 
-describe("Docs: create a benchmark with your AI", () => {
+describe("Docs: texts for your own AI", () => {
   it("copies the text for the person's AI, which links to the instructions", async () => {
     const user = userEvent.setup();
     open();
@@ -22,6 +23,15 @@ describe("Docs: create a benchmark with your AI", () => {
     await user.click(screen.getByRole("button", { name: "Copy the text" }));
     expect(await navigator.clipboard.readText()).toBe(prompt.trim());
     expect(prompt).toContain("https://buddhistai.org/llms/create-a-benchmark.md");
+  });
+
+  it("has a second text, to create and improve a skill", async () => {
+    const user = userEvent.setup();
+    open("improve-a-skill");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Create and improve a skill with your AI");
+    await user.click(screen.getByRole("button", { name: "Copy the text" }));
+    expect(await navigator.clipboard.readText()).toBe(skillPrompt.trim());
+    expect(skillPrompt).toContain("https://buddhistai.org/llms/improve-a-skill.md");
   });
 
   it("copies the whole instructions for an AI that cannot open links", async () => {

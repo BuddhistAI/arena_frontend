@@ -18,7 +18,8 @@
     "api": "API",
     "terminology": "术语",
     "community": "社区与贡献",
-    "createABenchmark": "用你的 AI 创建基准测试"
+    "createABenchmark": "用你的 AI 创建基准测试",
+    "improveASkill": "用你的 AI 创建和改进技能"
   },
   "scorers": {
     "loading": "正在加载程序...",
@@ -41,7 +42,7 @@
     "objects": "对象",
     "optional": "，可选"
   },
-  "benchmark": {
+  "forYourAi": {
     "give": "把这段文字粘贴给你的 AI：Claude、ChatGPT 或其他 AI。",
     "copy": "复制文字",
     "instructions": "如果你的 AI 打不开链接，请在这里打开说明",
