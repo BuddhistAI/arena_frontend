@@ -90,7 +90,7 @@ describe("Exam papers for AI page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Exam papers for AI" })).toBeInTheDocument();
     expect(groups()).toEqual(["Your exam papers", "Ready to use", "Other exam papers", "Waiting for permission"]);
     expect(screen.getByRole("link", { name: "Create an exam paper" })).toHaveAttribute("href", "/tests/new");
-    expect(within(rows("Your exam papers")[0]).getByRole("link", { name: "Test AIs with My refuge questions" })).toHaveAttribute("href", "/evaluations/new?paper=mine");
+    expect(within(rows("Your exam papers")[0]).getByRole("link", { name: "Test AIs with My refuge questions" })).toHaveAttribute("href", "/studio?action=create&source=skill&paper=mine");
     // Other people cannot start a test with a paper that only a program grades.
     expect(within(rows("Ready to use")[0]).queryByRole("link")).not.toBeInTheDocument();
     expect(within(rows("Ready to use")[0]).getByText("Only its maker can start a test")).toBeVisible();

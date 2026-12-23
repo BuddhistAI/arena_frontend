@@ -70,10 +70,16 @@ export default function ScorerPicker({
   value,
   onChange,
   disabled,
+  only,
+  hidden = [],
 }: {
   value: ScorerChoice | null;
   onChange: (value: ScorerChoice | null) => void;
   disabled?: boolean;
+  /** The one method an exam paper can use; its settings can still be changed. */
+  only?: string;
+  /** Settings that the exam paper already decides. */
+  hidden?: string[];
 }) {
   const scorers = useScorers();
   const { t } = useTranslation();
@@ -88,7 +94,7 @@ export default function ScorerPicker({
         <Field
           label={t("studioSetup.scorer.label")}
           htmlFor="evaluation-scorer"
-          hint={disabled ? t("studioSetup.scorer.fixedHint") : t("studioSetup.scorer.hint")}
+          hint={only ? undefined : disabled ? t("studioSetup.scorer.fixedHint") : t("studioSetup.scorer.hint")}
         >
           <select
             id="evaluation-scorer"
@@ -103,8 +109,8 @@ export default function ScorerPicker({
             }
             className={formStyles.input}
           >
-            <option value="">{t("studioSetup.scorer.choose")}</option>
-            {scorers.data?.map((item) => (
+            {!only && <option value="">{t("studioSetup.scorer.choose")}</option>}
+            {scorers.data?.filter((item) => !only || item.name === only).map((item) => (
               <option key={item.name} value={item.name}>
                 {item.label}
               </option>
@@ -122,7 +128,7 @@ export default function ScorerPicker({
               {scorerExplanations[scorer.name]?.replace(/`/g, "")}
             </p>
             <div className="grid gap-4 empty:hidden sm:grid-cols-2">
-              {Object.entries(scorer.parameter_schema.properties ?? {}).map(
+              {Object.entries(scorer.parameter_schema.properties ?? {}).filter(([name]) => !hidden.includes(name)).map(
                 ([name, spec]) => (
                   <Field
                     key={name}

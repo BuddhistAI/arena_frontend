@@ -1,6 +1,7 @@
 // The questions of a new paper, read in the browser so a person sees them
 // before saving. The server reads the same file again and has the last word
 // (arena_backend service/papers.py uses the same column names).
+import { splitPassages } from "../studio/passages";
 import { splitDelimited } from "../studio/questionRows";
 import { hasMedia, isProgramOnly } from "./kinds";
 import type { PaperKind } from "../../types/papers";
@@ -68,6 +69,46 @@ export function readQuestionFile(text: string, filename: string, kind: PaperKind
     const lines = body.split(/\r?\n/).filter((line) => line.trim());
     if (suffix === ".jsonl") return lines.map((line) => toRow(JSON.parse(line), kind));
     return suffix === ".txt" ? lines.map((line) => ({ question: line.trim() })) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The passages of text files, for cutting a text into parts: one file is one
+ * passage, and a line of --- starts the next. Line breaks stay. Null when a
+ * file is not UTF-8 text. */
+export async function passagesFile(files: File[]): Promise<File | null> {
+  try {
+    const texts = await Promise.all(files.map(async (file) => new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer())));
+    const rows = texts.flatMap(splitPassages).map((question) => ({ question }));
+    const name = files.length === 1 ? files[0].name.replace(/\.[^.]*$/, "") : "passages";
+    return new File([rows.map((row) => `${JSON.stringify(row)}\n`).join("")], `${name}.jsonl`, { type: "application/jsonl" });
+  } catch {
+    return null;
+  }
+}
+
+/** Two JSONL files made into one: each correct answer goes to the question
+ * with its id. Null when a file cannot be read or an answer fits no question. */
+export function joinAnswers(questions: string, answers: string): string | null {
+  const read = (text: string) => text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim())
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  try {
+    const key = new Map<string, unknown>();
+    for (const row of read(answers)) {
+      // As it stands in the file: an answer can also be a list.
+      const answer = Object.entries(row).find(([name, value]) => ANSWER.includes(column(name)) && shown(value))?.[1];
+      if (row.id === undefined || answer === undefined || key.has(String(row.id))) return null;
+      key.set(String(row.id), answer);
+    }
+    const rows = read(questions).map((row) => {
+      const id = String(row.id);
+      if (row.id === undefined || !key.has(id)) return row;
+      const answer = key.get(id);
+      key.delete(id);
+      return { ...row, answer };
+    });
+    return key.size ? null : rows.map((row) => `${JSON.stringify(row)}\n`).join("");
   } catch {
     return null;
   }

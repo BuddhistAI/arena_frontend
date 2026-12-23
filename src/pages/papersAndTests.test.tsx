@@ -7,7 +7,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CreatePaper from "./CreatePaper";
 import PaperPage from "./PaperPage";
 import StartTest from "./StartTest";
+import Studio from "./Studio";
 import { contributionsApi } from "../api/contributions";
+import { testPath } from "../components/papers/kinds";
+import { challengeApi } from "../api/challenge";
 import { papersApi } from "../api/papers";
 import { platformApi } from "../api/platform";
 import { LetAIsAnswer } from "../components/studio/LetAIsAnswer";
@@ -29,6 +32,7 @@ function page(route: string) {
           <Route path="/tests/new" element={<CreatePaper />} />
           <Route path="/tests/paper/:id" element={<PaperPage />} />
           <Route path="/evaluations/new" element={<StartTest />} />
+          <Route path="/studio" element={<Studio />} />
           <Route path="*" element={null} />
         </Routes>
       </MemoryRouter>
@@ -98,6 +102,35 @@ describe("Create an exam paper", () => {
     expect(screen.queryByRole("textbox", { name: "One on each line" })).not.toBeInTheDocument();
     await user.upload(screen.getByLabelText("The questions and the correct answers"), new File(["question,A,B,answer\nWhich?,One,Two,\n"], "exam.csv", { type: "text/csv" }));
     expect(await screen.findByText("Number 1 has no correct answer.")).toBeVisible();
+  });
+
+  it("saves text files as whole passages", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?kind=other&task=segmentation&name=Passages");
+    expect(screen.getByText(/A TXT or MD file is one passage/)).toBeVisible();
+    await user.upload(screen.getByLabelText("Upload a file"), [new File(["ཀ།\nཁ།"], "a.txt"), new File(["ག།"], "b.md")]);
+    expect(await screen.findByText("2 questions")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect((await contents(create.mock.calls[0][1])).trim().split("\n").map((line) => JSON.parse(line))).toEqual([{ question: "ཀ།\nཁ།" }, { question: "ག།" }]);
+  });
+
+  it("takes the answers from a second file, and says when the two do not fit", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?name=Two+files");
+    expect(screen.queryByLabelText("Add the answers from a second file")).not.toBeInTheDocument();
+    await user.upload(screen.getByLabelText("Upload a file"), new File(['{"id":"1","question":"What is refuge?"}'], "questions.jsonl"));
+    await user.upload(await screen.findByLabelText("Add the answers from a second file"), new File(['{"id":"9","answer":"Trust"}'], "key.jsonl"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The two files do not fit together");
+    await user.upload(screen.getByLabelText("Add the answers from a second file"), new File(['{"id":"1","answer":"Trust"}'], "key.jsonl"));
+    expect(await screen.findByText("Trust", { exact: false })).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Add the answers from a second file")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(JSON.parse(await contents(create.mock.calls[0][1]))).toEqual({ id: "1", question: "What is refuge?", answer: "Trust" });
   });
 
   it("asks a visitor to sign in", () => {
@@ -185,6 +218,142 @@ describe("Start a test", () => {
   });
 });
 
+it("opens the short form for a paper that only a program can grade", () => {
+  const { grading } = paperFixture();
+  expect(testPath({ id: "a", grading })).toBe("/studio?action=create&source=skill&paper=a");
+  expect(testPath({ id: "a", grading: { ...grading, human: false, ai: false, program: true } })).toBe("/evaluations/new?paper=a");
+});
+
+describe("Test a skill", () => {
+  beforeEach(() => {
+    vi.spyOn(contributionsApi, "packages").mockResolvedValue([]);
+    vi.spyOn(contributionsApi, "harnesses").mockResolvedValue([]);
+  });
+
+  it("keeps the paper chosen on Start a test", async () => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture()]);
+    page("/evaluations/new?paper=test-paper");
+    expect(await screen.findByRole("link", { name: "Test a skill" })).toHaveAttribute("href", "/studio?action=create&source=skill&paper=test-paper");
+  });
+
+  it("asks for a paper first, and only offers those people can grade", async () => {
+    const user = userEvent.setup();
+    const paper = paperFixture({ owned: true });
+    const program = paperFixture({ id: "letters", name: "Letters", kind: "letters", owned: true, grading: { ...paper.grading, human: false, ai: false, program: true, key_for_judge: false } });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper, program]);
+    page("/studio?action=create&source=skill");
+    const choice = await screen.findByLabelText("Exam paper");
+    expect(within(choice).queryByRole("option", { name: "Letters" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Test name")).not.toBeInTheDocument();
+    await user.selectOptions(choice, paper.name);
+    expect(await screen.findByLabelText("Test name")).toHaveValue(paper.name);
+    expect(Object.fromEntries(address().searchParams)).toEqual({ action: "create", source: "skill", paper: paper.id });
+  });
+
+  it("offers rule-based grading for translations with their answers, and the AI that judges can be changed", async () => {
+    const user = userEvent.setup();
+    const { grading } = paperFixture();
+    const paper = paperFixture({ owned: true, kind: "translations", task: "translation", input_language: "bo", has_key: true, grading: { ...grading, gemba: true } });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper]);
+    const text = (preset: string) => ({ type: "string", default: preset });
+    vi.spyOn(challengeApi, "getScorers").mockResolvedValue([
+      { name: "cer", label: "Character errors", direction: "lower_is_better", parameter_schema: {} },
+      { name: "gemba_da", label: "GEMBA", direction: "higher_is_better",
+        parameter_schema: { properties: { judge_model: text("test/default-judge"), source_language: text("Tibetan"), target_language: text("English") } } },
+    ] as unknown as Awaited<ReturnType<typeof challengeApi.getScorers>>);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    const choice = await screen.findByRole("radio", { name: /Rule-based grading/ });
+    expect(screen.queryByText(/receives the correct answers/)).not.toBeInTheDocument();
+    await user.click(choice);
+    // The cost and who gets the answers are in sight before anything is saved.
+    expect(screen.getByText(/Each entry costs money.*receives the correct answers/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("button", { name: /^Step 2 of 3: ?Scoring$/ })).toHaveAttribute("aria-current", "step");
+    // Only the method for translations; the languages come from the paper.
+    const method = await screen.findByLabelText("Scoring method");
+    expect(method).toHaveValue("gemba_da");
+    expect(within(method).getAllByRole("option")).toHaveLength(1);
+    expect(screen.queryByLabelText("source language")).not.toBeInTheDocument();
+    const judge = screen.getByLabelText("judge model");
+    expect(judge).toHaveValue("test/default-judge");
+    await user.clear(judge);
+    await user.type(judge, "test/other-judge");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(within(screen.getByRole("region", { name: "Review" })).getByText(/Rule-based grading · AI judge with the answer key \(GEMBA\)/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ paper_id: paper.id, methods: ["script"], scorer: { name: "gemba_da", params: { judge_model: "test/other-judge" } }, model_ids: [], prompt: null, rubric: null });
+  });
+
+  it("lets the server choose the program for corrected texts", async () => {
+    const user = userEvent.setup();
+    const { grading } = paperFixture();
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ owned: true, kind: "other", task: "text_correction", has_key: true, grading: { ...grading, program: true } })]);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    await user.click(await screen.findByRole("radio", { name: /Rule-based grading/ }));
+    expect(screen.queryByText(/Each entry costs money/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Step \d of 2/ })).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ methods: ["script"], scorer: null });
+  });
+
+  it.each([
+    ["has no correct answers", { owned: true }, "if you add the correct answers"],
+    ["belongs to someone else", { has_key: true }, "Only its maker can start a test"],
+    ["asks for written answers", { owned: true, has_key: true, kind: "written", task: "question_answer" }, "no automatic score"],
+  ] as const)("greys out rule-based grading, with the reason, when the paper %s", async (_, changes, reason) => {
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ kind: "translations", task: "translation", ...changes })]);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    const choice = await screen.findByRole("radio", { name: /Rule-based grading/ });
+    expect(choice).toBeDisabled();
+    expect(choice).toHaveAccessibleDescription(expect.stringContaining(reason));
+  });
+
+  it("says why a paper that a program grades cannot be used", async () => {
+    const { grading } = paperFixture();
+    vi.spyOn(papersApi, "list").mockResolvedValue([paperFixture({ grading: { ...grading, human: false, ai: false, program: true } })]);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    expect(await screen.findByRole("alert")).toHaveTextContent("cannot test a skill");
+    expect(screen.queryByLabelText("Test name")).not.toBeInTheDocument();
+  });
+
+  it("takes the questions, the task and the languages from the paper, and invites people only", async () => {
+    const user = userEvent.setup();
+    const paper = paperFixture({ owned: true });
+    vi.spyOn(papersApi, "list").mockResolvedValue([paper]);
+    const create = vi.spyOn(contributionsApi, "createEvaluation").mockResolvedValue({ ...evaluationFixture, id: "new-test" } as ManagedEvaluation);
+    page("/studio?action=create&source=skill&paper=test-paper");
+    // What is tested and the questions come from the paper: only three steps are left.
+    const steps = await screen.findAllByRole("button", { name: /^Step \d of/ });
+    expect(steps.map((step) => step.textContent)).toEqual([
+      expect.stringContaining("Step 1 of 3"), expect.stringContaining("Step 2 of 3"), expect.stringContaining("Step 3 of 3"),
+    ]);
+    expect(steps[0]).toHaveAttribute("aria-current", "step");
+    expect(document.querySelector('[data-step="1"], [data-step="4"], input[type="file"]')).toBeNull();
+    expect(screen.queryByLabelText("Task")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByLabelText("Prompt")).toHaveValue("Answer the question in English. Give only the answer.");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(steps[2]).toHaveAttribute("aria-current", "step");
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Test name")).toBeVisible();
+    expect(screen.getByLabelText("Test name")).toHaveValue(paper.name);
+    // The estimate counts the questions of the paper.
+    const review = within(screen.getByRole("region", { name: "Review" }));
+    expect(review.getAllByText(new RegExp(`^${paper.question_count} questions`)).length).toBeGreaterThan(1);
+    expect(review.getAllByRole("button", { name: /^Change/ })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: /Save draft/ }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({
+      paper_id: paper.id, methods: ["human"], task: paper.task, input_language: paper.input_language, output_language: paper.output_language, participant_access: "team",
+    });
+  });
+});
+
 describe("A paper's page", () => {
   const detail = (changes: Partial<PaperDetail> = {}): PaperDetail => ({
     ...paperFixture({ owned: true, has_key: true }), questions: [{ id: "q1", input: "What is refuge?", answer: "Trust" }],
@@ -199,13 +368,45 @@ describe("A paper's page", () => {
     expect(await screen.findByText("Your exam paper is saved.")).toBeVisible();
     expect(screen.getByText("Trust")).toBeVisible();
     expect(screen.getByRole("link", { name: "First test" })).toHaveAttribute("href", "/studio?evaluation=t1");
-    expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/evaluations/new?paper=test-paper");
+    expect(screen.getAllByRole("link", { name: /Test AIs with it/ })[0]).toHaveAttribute("href", "/studio?action=create&source=skill&paper=test-paper");
     await user.click(screen.getByText("Change this exam paper"));
     await user.click(screen.getByRole("button", { name: "Delete the exam paper" }));
     expect(remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Yes, delete it" }));
     await waitFor(() => expect(address().pathname).toBe("/tests"));
     expect(remove).toHaveBeenCalledWith("test-paper");
+  });
+
+  it("lists the versions once the questions were replaced, and opens an older one", async () => {
+    const user = userEvent.setup();
+    const row = { question_count: 1, has_key: false, note: "", created_at: "2026-12-20T10:00:00" };
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ version: 2, versions: [{ ...row, version: 2, note: "Clearer words" }, { ...row, version: 1 }] }));
+    const read = vi.spyOn(papersApi, "version").mockResolvedValue({ version: 1, questions: [{ id: "q1", input: "The first words", answer: null }] });
+    const replace = vi.spyOn(papersApi, "replaceQuestions").mockResolvedValue(paperFixture());
+    page("/tests/paper/test-paper");
+    const versions = within(await screen.findByRole("region", { name: "Versions" }));
+    expect(versions.getByText("Clearer words")).toBeVisible();
+    expect(versions.getAllByRole("button")).toHaveLength(1);
+    expect(read).not.toHaveBeenCalled();
+    await user.click(versions.getByRole("button", { name: "Show version 1" }));
+    expect(await versions.findByText("The first words")).toBeVisible();
+    expect(read).toHaveBeenCalledWith("test-paper", 1);
+    await user.click(versions.getByRole("button", { name: "Hide version 1" }));
+    expect(versions.queryByText("The first words")).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Change this exam paper"));
+    await user.type(screen.getByLabelText("One on each line"), "New question");
+    await user.type(screen.getByLabelText("What changed? (optional)"), "One question");
+    await user.click(screen.getByRole("button", { name: "Replace them" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    expect(replace.mock.calls[0][3]).toBe("One question");
+  });
+
+  it("shows no versions of a paper that never changed", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ versions: [] }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("Trust")).toBeVisible();
+    expect(screen.queryByText("Versions")).not.toBeInTheDocument();
   });
 
   it("tells other people that the correct answers are private, and lets them change nothing", async () => {

@@ -40,3 +40,8 @@ export const canTest = ({ grading }: Pick<Paper, "grading">) =>
 
 export const paperPath = (id: string) => `/tests/paper/${encodeURIComponent(id)}`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;
+/** The longer form, which can also give the AIs a skill. */
+export const skillTestPath = (id: string) => `/studio?${new URLSearchParams({ action: "create", source: "skill", paper: id })}`;
+/** Where "Test" on a paper goes: the longer form, or the short one when only a
+ * program can grade the paper: then there is nothing to choose. */
+export const testPath = (paper: Pick<Paper, "id" | "grading">) => (paper.grading.human ? skillTestPath : startTestPath)(paper.id);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exampleFile, readQuestionFile, readTyped, rowProblem, rowsToFile } from "./questionFiles";
+import { exampleFile, joinAnswers, passagesFile, readQuestionFile, readTyped, rowProblem, rowsToFile } from "./questionFiles";
 
 describe("the questions of a paper", () => {
   it("reads typed lines, and two pasted columns with or without their names", () => {
@@ -52,5 +52,25 @@ describe("the questions of a paper", () => {
 
   it("sends typed questions as one JSON line each", () => {
     expect(rowsToFile([{ question: "One?", answer: "1" }]).name).toBe("questions.jsonl");
+  });
+
+  it("reads text files as passages with their line breaks, divided by ---", async () => {
+    const made = await passagesFile([new File(["ཀ།\nཁ།\n---\nག།\n"], "a.txt"), new File(["ང།"], "b.md")]);
+    expect((await made!.text()).trim().split("\n").map((line) => JSON.parse(line))).toEqual([{ question: "ཀ།\nཁ།" }, { question: "ག།" }, { question: "ང།" }]);
+    expect(made!.name).toBe("passages.jsonl");
+    expect((await passagesFile([new File(["x"], "verse.txt")]))!.name).toBe("verse.jsonl");
+    expect(await passagesFile([new File([new Uint8Array([0xff, 0xfe, 0])], "word.txt")])).toBeNull();
+  });
+
+  it("joins the answers of a second file by id, and refuses two files that do not fit", () => {
+    const questions = '{"id":1,"question":"A","tags":["x"]}\n{"id":"b","question":"B"}\n';
+    const rows = (text: string | null) => text!.trim().split("\n").map((line) => JSON.parse(line));
+    expect(rows(joinAnswers(questions, '{"id":"b","reference":["C"]}\n{"id":"1","answer":"yes"}'))).toEqual([
+      { id: 1, question: "A", tags: ["x"], answer: "yes" }, { id: "b", question: "B", answer: ["C"] },
+    ]);
+    // A question may lack an answer; an answer may not lack its question.
+    expect(rows(joinAnswers(questions, '{"id":"1","answer":"yes"}'))).toHaveLength(2);
+    for (const wrong of ['{"id":"zz","answer":"?"}', '{"answer":"no id"}', '{"id":"1"}', '{"id":"1","answer":"a"}\n{"id":"1","answer":"b"}', "not json"])
+      expect(joinAnswers(questions, wrong)).toBeNull();
   });
 });

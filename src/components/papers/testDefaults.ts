@@ -18,9 +18,16 @@ const VERDICT_TOKENS = 150;
 const CHARACTERS_PER_TOKEN = 2;
 const AVERAGE_QUESTION = 300;
 
+/** Chrome has no names for these, and gives back the code. */
+const ENGLISH_NAMES: Record<string, string> = { bo: "Tibetan", dz: "Dzongkha", pi: "Pali" };
 const english = (code: string) => {
+  if (ENGLISH_NAMES[code]) return ENGLISH_NAMES[code];
   try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? platformLanguageName(code); } catch { return platformLanguageName(code); }
 };
+
+/** What the longer form's cost estimate needs to know of a paper's questions. */
+export const paperPreview = ({ question_count }: Pick<Paper, "question_count">) =>
+  ({ count: question_count, references: 0, input_chars: question_count * AVERAGE_QUESTION, reference_chars: 0 });
 
 type PaperBasics = Pick<Paper, "task" | "input_language" | "output_language">;
 

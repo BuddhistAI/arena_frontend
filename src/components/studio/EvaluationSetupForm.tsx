@@ -40,6 +40,9 @@ import { rowsToJsonl } from "./questionRows";
 import ScorerPicker from "./ScorerPicker";
 import SourceDetailsFields from "./SourceDetailsFields";
 import { compactSourceDetails } from "./questionSource";
+import { paperPath } from "../papers/kinds";
+import { defaultCriteria, defaultPrompt, paperPreview } from "../papers/testDefaults";
+import type { Paper } from "../../types/papers";
 import { gradedByBoth, oneGrading } from "./nextStep";
 import { taskGuide } from "./taskGuide";
 import type { SourceDetails, TermNames } from "../../types/platform";
@@ -54,6 +57,8 @@ const METHODS = [
 interface SetupProps {
   evaluation?: ManagedEvaluation;
   preset?: URLSearchParams;
+  /** The exam paper a new test is made from: its questions, kind of work and languages are used. */
+  paper?: Paper;
   onSaved: (evaluation: ManagedEvaluation) => void;
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
@@ -75,6 +80,7 @@ function inputFiles(inputs: InitialInputs) {
 export default function EvaluationSetupForm({
   evaluation,
   preset,
+  paper,
   onSaved,
   onCancel,
   onDirtyChange,
@@ -85,15 +91,15 @@ export default function EvaluationSetupForm({
   const queryClient = useQueryClient();
   const options = usePlatformOptions();
   // "name" and "rubric" come from an exam paper on the Exam papers for AI page.
-  const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || "");
+  const [name, setName] = useState(evaluation?.name || preset?.get("name")?.slice(0, 180) || paper?.name || "");
   const [description, setDescription] = useState(evaluation?.description || "");
   const [sourceDetails, setSourceDetails] = useState<SourceDetails>(evaluation?.source_details ?? {});
   const [selectedTask, setSelectedTask] = useState(
-    evaluation?.task || preset?.get("task") || "",
+    evaluation?.task || paper?.task || preset?.get("task") || "",
   );
   // A new task's names, by UI language; null while choosing an existing task.
   const [customTask, setCustomTask] = useState<TermNames | null>(
-    !evaluation && preset?.get("new_task") === "1" ? {} : null,
+    !evaluation && !paper && preset?.get("new_task") === "1" ? {} : null,
   );
   const [editingTaskNames, setEditingTaskNames] = useState(false);
   // Every task, the app's own ones by their names in the UI language.
@@ -117,10 +123,10 @@ export default function EvaluationSetupForm({
   const taskNames = taskOption?.names ?? evaluation?.task_names ?? knownNames("task", existingTask) ?? {};
   const missingTaskNames = UI_LANGUAGE_CODES.filter((code) => !taskNames[code]);
   const [inputLanguage, setInputLanguage] = useState(
-    evaluation?.input_language || preset?.get("input_language") || "bo",
+    evaluation?.input_language || paper?.input_language || preset?.get("input_language") || "bo",
   );
   const [outputLanguage, setOutputLanguage] = useState(
-    evaluation?.output_language ||
+    evaluation?.output_language || paper?.output_language ||
       preset?.get("output_language") ||
       (["question_answer", "transcription"].includes(taskGuide(task).key) || !taskGuide(task).outputLanguage ? "same" : "en"),
   );
@@ -145,36 +151,41 @@ export default function EvaluationSetupForm({
   const [methodChosen, setMethodChosen] = useState(Boolean(presetMethod && !guide.unavailable.includes(presetMethod)));
   const [methods, setMethods] = useState<EvaluationMethod[]>(
     evaluation ? (evaluation.status === "draft" && !oneGrading(evaluation.methods) ? [] : evaluation.methods) : [
-      presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
+      paper ? "human" : presetMethod && !guide.unavailable.includes(presetMethod) ? presetMethod : guide.recommended,
     ],
   );
   // "access" and "reference_mode" come from Get help with an evaluation.
   const presetAccess = preset?.get("access") === "team" ? "team" : preset?.get("access") === "public" ? "public" : undefined;
   const [participantAccess, setParticipantAccess] = useState(
-    evaluation?.participant_access || presetAccess || "public",
+    evaluation?.participant_access || presetAccess || (paper ? "team" : "public"),
   );
   const [source, setSource] = useState<"prompt" | "skill">(
-    evaluation?.skill_url || preset?.get("source") === "skill"
+    evaluation?.skill_url || (!paper && preset?.get("source") === "skill")
       ? "skill"
       : "prompt",
   );
-  const [prompt, setPrompt] = useState(evaluation?.prompt || "");
+  const [prompt, setPrompt] = useState(evaluation?.prompt || (!evaluation && paper ? defaultPrompt(paper) : ""));
   const [skillUrl, setSkillUrl] = useState(evaluation?.skill_url || "");
   const [legacyModels, setModels] = useState(evaluation?.model_ids || []);
   const [judges, setJudges] = useState(evaluation?.judge_model_ids || []);
-  const [rubric, setRubric] = useState(evaluation?.rubric || preset?.get("rubric")?.slice(0, 8000) || "");
+  const [rubric, setRubric] = useState(evaluation?.rubric || preset?.get("rubric")?.slice(0, 8000) || (!evaluation && paper ? defaultCriteria(paper) : ""));
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>(
     evaluation?.reference_mode || (preset?.get("reference_mode") === "reference" ? "reference" : "blind"),
   );
-  const [scorer, setScorer] = useState(evaluation?.scorer ?? null);
+  const [scorer, setScorer] = useState(evaluation?.scorer ?? (paper?.grading.gemba ? { name: "gemba_da", params: {} } : null));
   const [localError, setLocalError] = useState<string | null>(null);
   const [inputs, setInputs] = useState<InitialInputs>({});
   // A new evaluation is made in five short steps, one question each; its
   // Settings tab shows the same sections as one form. Every step stays
   // mounted, so nothing typed is lost moving between them.
   const guided = !evaluation;
-  const [step, setStep] = useState(1);
-  const [reached, setReached] = useState(1);
+  // An exam paper already says what is tested (1) and holds the questions (4).
+  // A program (not GEMBA) has no settings to choose for a paper, so there is no step 3.
+  const shownSteps = guided && paper ? (methods.includes("script") && !paper.grading.gemba ? [2, 5] : [2, 3, 5]) : [1, 2, 3, 4, 5];
+  const [step, setStep] = useState(shownSteps[0]);
+  const [reached, setReached] = useState(shownSteps[0]);
+  const position = shownSteps.indexOf(step);
+  const lastStep = shownSteps[shownSteps.length - 1];
   const formRef = useRef<HTMLFormElement>(null);
   const hiddenUnless = (n: number) => guided && step !== n;
   const script = methods.includes("script");
@@ -280,6 +291,7 @@ export default function EvaluationSetupForm({
     outputLanguage,
   ]);
   const draft: EvaluationDraft = {
+    ...(paper && { paper_id: paper.id }),
     name: name.trim(),
     description: description.trim(),
     source_details: compactSourceDetails(sourceDetails),
@@ -300,6 +312,7 @@ export default function EvaluationSetupForm({
       needsModels && !configured && source === "skill" ? skillUrl.trim() || null : null,
     rubric: methods.includes("ai") ? rubric.trim() || null : null,
     ...(methods.includes("script") && {
+      // Null with a paper that a program grades: the server chooses the program.
       scorer: scorer && {
         name: scorer.name,
         params: Object.fromEntries(
@@ -391,7 +404,7 @@ export default function EvaluationSetupForm({
     if (step === 1 && !task) return fail(t("studioSetup.setup.errors.noTask"), 1);
     if (step === 2 && !oneGrading(methods)) return fail(t("studioSetup.setup.errors.noMethod"), 2);
     setLocalError(null);
-    goTo(step + 1);
+    goTo(shownSteps[position + 1]);
   };
   // Saving from any step: a required field in a hidden step is opened
   // first, since the browser cannot point at a field it cannot show.
@@ -419,7 +432,7 @@ export default function EvaluationSetupForm({
           inputs.preview?.references !== inputs.preview?.count)
         return fail(t("studioSetup.setup.errors.references"), 4);
     }
-    if (tags.length > 30) return fail(t("studioSetup.setup.errors.tooManyTags", { max: 30 }), 1);
+    if (tags.length > 30) return fail(t("studioSetup.setup.errors.tooManyTags", { max: 30 }), shownSteps.includes(1) ? 1 : lastStep);
     if (!locked && methods.includes("ai") && judges.some((judge) => models.includes(judge)))
       return fail(t("studioSetup.judging.distinctJudges"), 3);
     if (configured && !locked) {
@@ -444,7 +457,13 @@ export default function EvaluationSetupForm({
   const languageName = (code: string) =>
     code === "same" ? t("studioSetup.setup.sameAsInput") : languages.find((item) => item.code === code)?.label ?? code;
   const participants = configured ? selected.length : models.length;
-  const questionCount = inputs.preview?.count ?? 0;
+  const questionCount = paper?.question_count ?? inputs.preview?.count ?? 0;
+  // How a program scores the answers of this paper, and why it cannot.
+  const paperScoring = paper?.grading.gemba ? "gemba" : paper?.grading.program ? "program" : null;
+  const noScoring = !paper || !(paper.kind === "translations" || ["text_correction", "segmentation"].includes(paper.task))
+    ? t("studioSetup.taskGuide.unavailable.noScorer")
+    : !paper.can_manage ? t("papers.onlyMaker")
+    : paper.has_key ? t("studioSetup.taskGuide.unavailable.noScorer") : t("papers.start.keyHint");
   const review: { step: number; text: string; done: boolean }[] = [
     {
       step: 1,
@@ -452,13 +471,13 @@ export default function EvaluationSetupForm({
       done: complete[1],
     },
     {
-      step: 3,
+      step: shownSteps.includes(3) ? 3 : 2,
       text: oneGrading(methods)
         ? `${methods.map(methodLabel).join(" · ")} · ${needsModels
           ? t("studioSetup.steps.review.participants", { count: participants })
-          : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
+          : paperScoring ? t(`papers.start.${paperScoring}`) : scorer ? scorer.name : t("studioSetup.steps.review.noScorer")}`
         : t("studioSetup.setup.errors.noMethod"),
-      done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer)),
+      done: oneGrading(methods) && (needsModels ? participants >= 2 : Boolean(scorer || paperScoring)),
     },
     {
       step: 4,
@@ -472,6 +491,19 @@ export default function EvaluationSetupForm({
       <h2 id={id} className="text-lg font-semibold">{title}</h2>
       {hint && <p className={`${formStyles.hint} mt-1`}>{hint}</p>}
     </div>
+  );
+  const nameField = (
+    <DictationField label={t("studioSetup.setup.name")} htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
+      <input
+        id="evaluation-name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        required
+        maxLength={180}
+        className={formStyles.input}
+        placeholder={t("studioSetup.setup.namePlaceholder")}
+      />
+    </DictationField>
   );
   const sourceSection = (
     <section className={formStyles.card} aria-labelledby="evaluation-source-title">
@@ -488,18 +520,18 @@ export default function EvaluationSetupForm({
           {/* Phones: one line and a bar, so the step itself starts on screen. */}
           <div className="sm:hidden">
             <p className="text-sm">
-              <span className="text-neutral-500 dark:text-neutral-400">{t("studioSetup.steps.stepOf", { step, count: STEPS.length })} · </span>
+              <span className="text-neutral-500 dark:text-neutral-400">{t("studioSetup.steps.stepOf", { step: position + 1, count: shownSteps.length })} · </span>
               <span className="font-semibold">{STEPS[step - 1]}</span>
             </p>
-            <div aria-hidden className="mt-2 grid grid-cols-5 gap-1">
-              {STEPS.map((label, index) => (
-                <span key={label} className={`h-1.5 rounded-full ${index < step ? "bg-primary-600 dark:bg-primary-400" : "bg-neutral-200 dark:bg-neutral-700"}`} />
+            <div aria-hidden className="mt-2 flex gap-1">
+              {shownSteps.map((n, index) => (
+                <span key={n} className={`h-1.5 flex-1 rounded-full ${index <= position ? "bg-primary-600 dark:bg-primary-400" : "bg-neutral-200 dark:bg-neutral-700"}`} />
               ))}
             </div>
           </div>
           <ol className="hidden flex-wrap gap-2 sm:flex">
-            {STEPS.map((label, index) => {
-              const n = index + 1;
+            {shownSteps.map((n, index) => {
+              const label = STEPS[n - 1];
               return (
                 <li key={n} className="shrink-0">
                   <button
@@ -511,9 +543,9 @@ export default function EvaluationSetupForm({
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-primary-400 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200"}`}
                   >
                     <span aria-hidden className={`inline-flex size-5 items-center justify-center rounded-full text-xs ${step === n ? "bg-white/20" : "bg-neutral-100 dark:bg-neutral-800"}`}>
-                      {step !== n && n <= reached && complete[n] ? <Check className="size-3.5" /> : n}
+                      {step !== n && n <= reached && complete[n] ? <Check className="size-3.5" /> : index + 1}
                     </span>
-                    <span className="sr-only">{t("studioSetup.steps.stepOf", { step: n, count: STEPS.length })}: </span>
+                    <span className="sr-only">{t("studioSetup.steps.stepOf", { step: index + 1, count: shownSteps.length })}: </span>
                     {label}
                   </button>
                 </li>
@@ -523,7 +555,7 @@ export default function EvaluationSetupForm({
         </nav>
       )}
       <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6">
-      <div data-step="1" hidden={hiddenUnless(1)}>
+      {(!guided || !paper) && <div data-step="1" hidden={hiddenUnless(1)}>
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-details-title"
@@ -533,24 +565,14 @@ export default function EvaluationSetupForm({
           guided ? t("studioSetup.steps.basicsHint") : undefined)}
         <div className="space-y-4">
           <div className={guided ? "grid gap-4" : "grid items-start gap-3 sm:grid-cols-2"}>
-            <DictationField label={t("studioSetup.setup.name")} htmlFor="evaluation-name" onChange={setName} maxLength={180} disabled={mutation.isPending}>
-              <input
-                id="evaluation-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                required
-                maxLength={180}
-                className={formStyles.input}
-                placeholder={t("studioSetup.setup.namePlaceholder")}
-              />
-            </DictationField>
+            {nameField}
             {/* In the steps the task comes first: the rest of the form follows it. */}
             <div className={guided ? "order-first min-w-0" : "min-w-0"}>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 {customTask === null
                   ? <label className="text-sm font-medium" htmlFor="evaluation-task">{t("studioSetup.setup.task")}</label>
                   : <span className="text-sm font-medium" id="evaluation-task-heading">{t("studioSetup.setup.task")}</span>}
-                {!locked && (
+                {!locked && !paper && (
                   <button
                     type="button"
                     className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
@@ -610,7 +632,7 @@ export default function EvaluationSetupForm({
                 <select
                   id="evaluation-task"
                   value={existingTask}
-                  disabled={locked}
+                  disabled={locked || Boolean(paper)}
                   required
                   onChange={(event) => {
                     setSelectedTask(event.target.value);
@@ -657,7 +679,7 @@ export default function EvaluationSetupForm({
               <select
                 id="evaluation-input-language"
                 value={inputLanguage}
-                disabled={locked}
+                disabled={locked || Boolean(paper)}
                 onChange={(event) => setInputLanguage(event.target.value)}
                 className={formStyles.input}
               >
@@ -672,7 +694,7 @@ export default function EvaluationSetupForm({
               <select
                 id="evaluation-output-language"
                 value={outputLanguage}
-                disabled={locked}
+                disabled={locked || Boolean(paper)}
                 onChange={(event) => setOutputLanguage(event.target.value)}
                 className={formStyles.input}
               >
@@ -749,7 +771,7 @@ export default function EvaluationSetupForm({
           )}
         </div>
       </section>
-      </div>
+      </div>}
       {!guided && sourceSection}
 
       <div data-step="2" hidden={hiddenUnless(2)}>
@@ -765,9 +787,9 @@ export default function EvaluationSetupForm({
           role={methodsLocked ? "group" : "radiogroup"}
           aria-label={t("studioSetup.setup.methodsLabel")}
         >
-          {METHODS.map((method) => {
+          {METHODS.filter(({ id }) => !paper || id === "script" || paper.grading[id]).map((method) => {
             // In the steps, a method this task cannot use yet stays in view, greyed, with the reason.
-            const unavailable = guided && guide.unavailable.includes(method.id);
+            const unavailable = guided && (paper && method.id === "script" ? !paperScoring : guide.unavailable.includes(method.id));
             return (
             <label
               key={method.id}
@@ -813,17 +835,25 @@ export default function EvaluationSetupForm({
               </span>
               <span id={`method-${method.id}-why`} className="mt-1 block text-sm leading-5 text-neutral-500 dark:text-neutral-400">
                 {unavailable
-                  ? t(`studioSetup.taskGuide.unavailable.${method.id === "script" ? "noScorer" : "media"}`)
+                  ? method.id === "script" ? noScoring : t("studioSetup.taskGuide.unavailable.media")
                   : t(`studioSetup.setup.methods.${method.id}.description`)}
               </span>
             </label>
             );
           })}
         </div>
+        {script && paperScoring && (
+          <div className="mt-4 space-y-2 text-sm leading-6">
+            <p><b className="font-semibold">{t(`papers.start.${paperScoring}`)}.</b> {t(`papers.start.${paperScoring}Text`)}</p>
+            {paperScoring === "gemba" && (
+              <p className="rounded-lg bg-saffron-50 px-3 py-2 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">{t("papers.start.gembaCost")}</p>
+            )}
+          </div>
+        )}
       </section>
       </div>
 
-      {(needsModels || script) && <div data-step="3" hidden={hiddenUnless(3)}>
+      {(needsModels || (script && shownSteps.includes(3))) && <div data-step="3" hidden={hiddenUnless(3)}>
       <section className={formStyles.card} aria-labelledby="evaluation-participants-title">
         {heading("evaluation-participants-title", needsModels ? t("studioSetup.steps.aisTitle") : t("studioSetup.steps.scoringTitle"))}
         {needsModels && (
@@ -975,12 +1005,12 @@ export default function EvaluationSetupForm({
         {methods.includes("ai") && (
           <div className="mt-6 space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-700">
             <PartHeading n={locked ? undefined : 4}>{t("studioSetup.setup.graders")}</PartHeading>
-            <ReferenceModePicker
+            {(!paper || paper.grading.key_for_judge) && <ReferenceModePicker
               value={referenceMode}
               onChange={setReferenceMode}
               disabled={locked}
-            />
-            {guided && !script && referenceMode === "reference" && (
+            />}
+            {guided && !paper && !script && referenceMode === "reference" && (
               <ReferenceStatus kind={kind} preview={inputs.preview} busy={inputs.busy} onGo={() => goTo(4)} />
             )}
             <ModelPicker
@@ -1017,6 +1047,8 @@ export default function EvaluationSetupForm({
               value={scorer}
               onChange={setScorer}
               disabled={locked || Boolean(evaluation?.benchmark_id)}
+              only={!evaluation && paper ? "gemba_da" : undefined}
+              hidden={!evaluation && paper ? ["source_language", "target_language"] : undefined}
             />
             {evaluation && !evaluation.benchmark_id && (
               <p className={formStyles.hint}>
@@ -1035,8 +1067,15 @@ export default function EvaluationSetupForm({
       </section>
       </div>}
 
-      <div data-step="4" hidden={hiddenUnless(4)} className="space-y-6">
-      {(!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
+      {(!guided || !paper) && <div data-step="4" hidden={hiddenUnless(4)} className="space-y-6">
+      {paper && <section className={formStyles.card} aria-labelledby="evaluation-paper-title">
+        {heading("evaluation-paper-title", t(`studioSetup.taskGuide.${guide.key}.items`))}
+        <p className="text-sm leading-6">
+          <Link to={paperPath(paper.id)} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{t("papers.answers.fromPaper", { name: paper.name })}</Link>
+          {` · ${t("papers.questions", { count: paper.question_count })} · ${t("papers.page.version", { version: paper.version })}`}
+        </p>
+      </section>}
+      {!paper && (!evaluation || (!locked && !script && evaluation.question_preview)) && <section className={formStyles.card + " space-y-5"}
         aria-labelledby={guided ? "evaluation-inputs-title" : undefined}>
         {guided && <div className="-mb-2">{heading("evaluation-inputs-title", t(`studioSetup.taskGuide.${guide.key}.items`),
           script ? t(`studioSetup.taskGuide.${guide.key}.scoreHint`)
@@ -1054,9 +1093,10 @@ export default function EvaluationSetupForm({
       </section>}
 
       {guided && sourceSection}
-      </div>
+      </div>}
 
       <div data-step="5" hidden={hiddenUnless(5)} className="space-y-6">
+      {guided && paper && <section className={formStyles.card}>{nameField}</section>}
       <section
         className={formStyles.card}
         aria-labelledby="evaluation-access-title"
@@ -1085,6 +1125,11 @@ export default function EvaluationSetupForm({
         <p className="mt-4 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
           {t("studioSetup.setup.access.public")}
         </p>
+        {paper?.access === "private" && participantAccess === "public" && (
+          <p className="mt-3 rounded-lg bg-saffron-50 px-3 py-2 text-sm leading-6 text-saffron-900 dark:bg-saffron-900/30 dark:text-saffron-100">
+            <b>{t("papers.start.privatePaper")} </b>{t(script ? "papers.start.everyoneSend" : "papers.start.everyoneText")}
+          </p>
+        )}
         {participantAccess === "team" && (
           <p className={formStyles.hint}>{t("studioSetup.setup.access.teamHint")}</p>
         )}
@@ -1100,16 +1145,16 @@ export default function EvaluationSetupForm({
                   ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
                   : <span aria-hidden className="mt-1 size-3.5 shrink-0 rounded-full border-2 border-neutral-300 dark:border-neutral-600" />}
                 <span className="min-w-0 flex-1 break-words">{item.text}</span>
-                <button type="button" className="shrink-0 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
+                {shownSteps.includes(item.step) && <button type="button" className="shrink-0 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
                   onClick={() => goTo(item.step)} aria-label={t("studioSetup.steps.review.edit", { step: STEPS[item.step - 1] })}>
                   <Pencil className="mr-1 inline size-3.5" aria-hidden />
                   {t("studioSetup.steps.review.change")}
-                </button>
+                </button>}
               </li>
             ))}
           </ul>
-          {!script && <div className="mt-5"><PlanEstimate draft={draft} preview={inputs.preview} kind={kind}
-            models={modelCatalog.data?.models ?? []} count={inputs.preview?.count ?? 0} /></div>}
+          {!script && <div className="mt-5"><PlanEstimate draft={draft} preview={paper ? paperPreview(paper) : inputs.preview} kind={kind}
+            models={modelCatalog.data?.models ?? []} count={questionCount} /></div>}
         </section>
       )}
       </div>
@@ -1120,8 +1165,8 @@ export default function EvaluationSetupForm({
       {guided ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            {step > 1 && (
-              <button type="button" className={formStyles.secondary} onClick={() => goTo(step - 1)}>
+            {position > 0 && (
+              <button type="button" className={formStyles.secondary} onClick={() => goTo(shownSteps[position - 1])}>
                 <ArrowLeft className="size-4" aria-hidden />
                 {t("studioSetup.steps.back")}
               </button>
@@ -1140,11 +1185,11 @@ export default function EvaluationSetupForm({
               </button>
             )}
             <button type="button" onClick={save} disabled={mutation.isPending}
-              className={step === STEPS.length ? formStyles.primary : formStyles.secondary}>
+              className={step === lastStep ? formStyles.primary : formStyles.secondary}>
               {mutation.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
               {t("studioSetup.setup.saveDraft")}
             </button>
-            {step < STEPS.length && (
+            {step !== lastStep && (
               <button type="button" className={formStyles.primary} onClick={next}>
                 {t("studioSetup.steps.next")}
                 <ArrowRight className="size-4" aria-hidden />

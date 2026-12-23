@@ -54,6 +54,7 @@ import { NextStepPanel } from "../components/studio/NextStepPanel";
 import { EvaluationOverview } from "../components/studio/EvaluationOverview";
 import { nextStep, nextStepLink, nextStepSummary } from "../components/studio/nextStep";
 import { scriptLang } from "../lib/script";
+import ChoosePaper from "../components/papers/ChoosePaper";
 import { paperPath } from "../components/papers/kinds";
 import CommunityInbox from "../components/studio/CommunityInbox";
 
@@ -614,15 +615,22 @@ export default function Studio() {
                 : t("studio.createEvaluation")
             }
           />
-          <EvaluationSetupForm
-            preset={params}
-            onCancel={() => navigate("/studio", { replace: true })}
-            onSaved={(evaluation) =>
-              navigate(
-                `/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=manage&created=1`,
-              )
-            }
-          />
+          {/* Skills are for tests graded by people, so only papers people can grade. */}
+          <ChoosePaper accepts={(paper) => paper.grading.human}>
+            {(paper) => (
+              <EvaluationSetupForm
+                key={paper.id}
+                paper={paper}
+                preset={params}
+                onCancel={() => navigate("/studio", { replace: true })}
+                onSaved={(evaluation) =>
+                  navigate(
+                    `/studio?evaluation=${encodeURIComponent(evaluation.id)}&action=manage&created=1`,
+                  )
+                }
+              />
+            )}
+          </ChoosePaper>
         </>
       ) : action === "contribute" ? (
         <ContributionChooser />

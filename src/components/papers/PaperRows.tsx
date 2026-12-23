@@ -10,7 +10,7 @@ import type { Paper } from "../../types/papers";
 import { SmartLink } from "../about/AboutUI";
 import { formStyles as s, safeExternalUrl } from "../studio/formUtils";
 import { ui } from "../ui/styles";
-import { canTest, kindIcon, paperLanguages, paperPath, startTestPath } from "./kinds";
+import { canTest, kindIcon, paperLanguages, paperPath, testPath } from "./kinds";
 
 export function useLabels() {
   const { t } = useTranslation();
@@ -82,7 +82,7 @@ export function SitePaperRow({ paper }: { paper: Paper }) {
         {paper.owned && <> · <Access size={13} aria-hidden="true" className="mb-0.5 inline" /> {t(paper.access === "public" ? "papers.list.shared" : "papers.list.private")}</>}
       </>}
       action={canTest(paper)
-        ? <SmartLink to={startTestPath(paper.id)} className={`${s.secondary} !px-3`}>
+        ? <SmartLink to={testPath(paper)} className={`${s.secondary} !px-3`}>
             <FlaskConical size={16} aria-hidden="true" /><span aria-hidden="true">{t("papers.list.test")}</span><span className="sr-only">{t("papers.list.testWith", { name: paper.name })}</span>
           </SmartLink>
         : <span className="block max-w-28 text-right text-xs leading-4 text-neutral-600 sm:max-w-none dark:text-neutral-400">{t("papers.onlyMaker")}</span>}>

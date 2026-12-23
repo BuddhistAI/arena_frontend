@@ -1,12 +1,12 @@
 // One exam paper at /tests/paper/:id (design: docs/designs/2026-12-22-papers-and-tests.md, 2).
 import { useId, useState, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, FlaskConical, Globe2, LockKeyhole, Pencil, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
-import { canTest, kindIcon, paperLanguages, startTestPath } from "../components/papers/kinds";
+import { canTest, kindIcon, paperLanguages, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
 import { SharingFields, sharingFields, sharingOf } from "../components/papers/SharingFields";
 import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -16,18 +16,16 @@ import { formStyles as s } from "../components/studio/formUtils";
 import { ui } from "../components/ui/styles";
 import { usePaper } from "../hooks/usePapers";
 import { scriptLang } from "../lib/script";
-import type { Paper, PaperDetail } from "../types/papers";
+import type { Paper, PaperDetail, PaperQuestion, PaperVersion } from "../types/papers";
 
 const FIRST = 10;
 
-function Questions({ paper }: { paper: PaperDetail }) {
+function QuestionList({ questions }: { questions: PaperQuestion[] }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
-  const shown = all ? paper.questions : paper.questions.slice(0, FIRST);
+  const shown = all ? questions : questions.slice(0, FIRST);
   return (
-    <section aria-labelledby="paper-questions">
-      <h2 id="paper-questions" className={ui.h2}>{t("papers.page.questions")}</h2>
-      {paper.has_key && !paper.can_manage && <p className={`${ui.muted} mt-1`}>{t("papers.page.keyPrivate")}</p>}
+    <>
       <ol className={`${ui.card} mt-3 divide-y divide-neutral-200 dark:divide-neutral-700`}>
         {shown.map((question, index) => (
           <li key={question.id} className="flex gap-3 px-4 py-3 text-sm leading-6">
@@ -44,11 +42,64 @@ function Questions({ paper }: { paper: PaperDetail }) {
           </li>
         ))}
       </ol>
-      {paper.questions.length > FIRST && (
+      {questions.length > FIRST && (
         <button type="button" className={`${s.secondary} mt-3`} onClick={() => setAll(!all)}>
-          {all ? t("papers.list.showFewer") : t("papers.list.showAll", { count: paper.questions.length })}
+          {all ? t("papers.list.showFewer") : t("papers.list.showAll", { count: questions.length })}
         </button>
       )}
+    </>
+  );
+}
+
+function Questions({ paper }: { paper: PaperDetail }) {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="paper-questions">
+      <h2 id="paper-questions" className={ui.h2}>{t("papers.page.questions")}</h2>
+      {paper.has_key && !paper.can_manage && <p className={`${ui.muted} mt-1`}>{t("papers.page.keyPrivate")}</p>}
+      <QuestionList key={paper.version} questions={paper.questions} />
+    </section>
+  );
+}
+
+/** For the owner, once the questions were replaced: what changed and when.
+ * An older version opens in place. */
+function Versions({ paper, versions }: { paper: PaperDetail; versions: PaperVersion[] }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState<number | null>(null);
+  const old = useQuery({
+    queryKey: ["platform", "paper", "version", paper.id, open],
+    queryFn: () => papersApi.version(paper.id, open!), enabled: open !== null, retry: 1,
+  });
+  return (
+    <section aria-labelledby="paper-versions">
+      <h2 id="paper-versions" className={ui.h2}>{t("papers.page.versions")}</h2>
+      <p className={`${ui.muted} mt-1`}>{t("papers.page.versionsHint")}</p>
+      <ul className={`${ui.card} mt-3 divide-y divide-neutral-200 dark:divide-neutral-700`}>
+        {versions.map((item) => (
+          <li key={item.version} className="px-4 py-3 text-sm leading-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <span>
+                <span className="font-medium">{t("papers.page.version", { version: item.version })}</span>
+                {` · ${t("papers.questions", { count: item.question_count })}${item.has_key ? `, ${t("papers.withKey")}` : ""} · ${new Date(`${item.created_at.replace(/Z$/, "")}Z`).toLocaleDateString(i18n.language)}`}
+              </span>
+              {item.version === paper.version ? <span className={ui.muted}>{t("papers.page.versionNow")}</span> : (
+                <button type="button" className={s.quiet} aria-expanded={open === item.version}
+                  aria-label={t(open === item.version ? "papers.page.versionHide" : "papers.page.versionShow", { version: item.version })}
+                  onClick={() => setOpen(open === item.version ? null : item.version)}>
+                  {t(open === item.version ? "papers.page.hide" : "papers.page.show")}
+                </button>
+              )}
+            </div>
+            {item.note && <p lang={scriptLang(item.note)} className="text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">{item.note}</p>}
+            {open === item.version && (
+              <QueryState loading={old.isPending} error={old.error} onRetry={() => void old.refetch()}>
+                {old.data && <QuestionList questions={old.data.questions} />}
+              </QueryState>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -84,14 +135,15 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
   const [name, setName] = useState(paper.name);
   const [sharing, setSharing] = useState(() => sharingOf(paper));
   const [questions, setQuestions] = useState(noQuestions);
+  const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
   const [asking, setAsking] = useState(false);
   const problem = useQuestionsProblem(questions, paper.kind, paper.task);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["platform"] });
   const change = useMutation({ mutationFn: () => papersApi.change(paper.id, { name: name.trim(), ...sharingFields(sharing) }), onSuccess: refresh });
   const replace = useMutation({
-    mutationFn: () => papersApi.replaceQuestions(paper.id, questionsFile(questions), questions.media),
-    onSuccess: () => { setQuestions(noQuestions); setTried(false); refresh(); },
+    mutationFn: () => papersApi.replaceQuestions(paper.id, questionsFile(questions), questions.media, note.trim()),
+    onSuccess: () => { setQuestions(noQuestions); setNote(""); setTried(false); refresh(); },
   });
   const remove = useMutation({
     mutationFn: () => papersApi.remove(paper.id),
@@ -114,8 +166,12 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
         </form>
         <form className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700" onSubmit={submit(() => { setTried(true); if (!problem) replace.mutate(); })}>
           <h3 className="font-semibold">{t("papers.page.replace")}</h3>
-          <p className="text-sm leading-6">{t("papers.page.ownCopy")}</p>
+          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}</p>
           <QuestionInputs kind={paper.kind} task={paper.task} value={questions} onChange={setQuestions} />
+          <div>
+            <label htmlFor={`${id}-note`} className={s.label}>{t("papers.page.note")}</label>
+            <input id={`${id}-note`} className={s.input} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
+          </div>
           <FormFeedback error={(tried ? problem : null) ?? replace.error} success={replace.isSuccess ? t("papers.page.saved2") : undefined} />
           <button type="submit" disabled={replace.isPending} className={s.secondary}>{t("papers.page.replaceButton")}</button>
         </form>
@@ -175,12 +231,13 @@ export default function PaperPage() {
             <>
               {params.get("saved") === "1" && <div className="mb-4"><FormFeedback success={t("papers.page.saved")} /></div>}
               <PageHeading title={paper.name} action={canTest(paper)
-                ? <Link to={startTestPath(paper.id)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
+                ? <Link to={testPath(paper)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
                 : <span className="text-sm font-medium">{t("papers.onlyMaker")}</span>} />
               <Facts paper={paper} />
               <div className="max-w-3xl space-y-8">
                 <Questions paper={paper} />
                 <Tests paper={paper} />
+                {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}
                 {paper.can_manage && <OwnerTools key={paper.id} paper={paper} />}
               </div>
             </>
