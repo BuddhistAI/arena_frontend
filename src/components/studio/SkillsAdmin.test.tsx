@@ -21,7 +21,10 @@ function view() {
 const zip = (name: string) => new File(["zip"], name, { type: "application/zip" });
 
 describe("Skills administration", () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(contributionsApi, "skillCollections").mockResolvedValue([]);
+  });
 
   it("lists official skills with their use, and switches one to admins only", async () => {
     vi.spyOn(contributionsApi, "officialPackages").mockResolvedValue([skill(), skill({ id: "draft-id", name: "draft", shared: false, used_in: 0 })]);
