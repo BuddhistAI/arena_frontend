@@ -313,7 +313,7 @@
       },
       "line": "{{score}}, {{place}}",
       "ahead": "{{gap}} more than number 2",
-      "toDecide": "To be decided",
+      "toMeasure": "To be measured",
       "both": "Also the best AI",
       "whyCost": "Costs not confirmed yet",
       "whyScript": "No cost data",

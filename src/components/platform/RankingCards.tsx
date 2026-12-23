@@ -16,7 +16,7 @@ import { platformStyles as s } from "./platformStyles";
 import { formatCost, statusLabel } from "./platformUtils";
 import { RankingChart, WithSkill, type RankingRow } from "./RankingChart";
 import { WINS, bestValueOf, chartScale, judgedBy, rankingMethod, sameAnswer, type ChartScale } from "./rankings";
-import { MAX_BARS, aboutNumbers, boardOf, boardScale, drawnRows, efficientIn, traditionsOf, type Board } from "./taskRanking";
+import { MAX_BARS, aboutNumbers, boardOf, boardScale, costsMissing, drawnRows, efficientIn, noPickKey, traditionsOf, type Board } from "./taskRanking";
 
 const ranked = (evaluation: Evaluation) => (evaluation.can_view_results ? evaluation.top_performing : null);
 
@@ -180,8 +180,8 @@ export function EfficientAI({ method, value, best, scale, costShown, reason }: {
   const { t } = useTranslation();
   if (!value || !best) return (
     <div className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2">
-      <p className="font-display text-base/6 font-semibold text-neutral-500 sm:text-2xl/7 lg:text-3xl/9 dark:text-neutral-400">{t("site.find.best.toDecide")}</p>
-      {reason && <p className="text-sm text-neutral-600 sm:mt-1.5 dark:text-neutral-400">{t(`site.find.best.why${reason}`)}</p>}
+      <p className="font-display text-base/6 font-semibold text-neutral-500 sm:text-2xl/7 lg:text-3xl/9 dark:text-neutral-400">{t(noPickKey(reason))}</p>
+      {costsMissing(reason) && <p className="text-sm text-neutral-600 sm:mt-1.5 dark:text-neutral-400">{t(`site.find.best.why${reason}`)}</p>}
     </div>
   );
   const same = sameAnswer(value, best);

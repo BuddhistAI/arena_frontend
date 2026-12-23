@@ -12,7 +12,7 @@
 2. An (i) beside that title says what was tested: number of questions, language, tradition, who graded, date. A chart that covers only one school must say so there. For an average it also says how the average is made. When two rankings share a page, each has its own title and (i).
 3. Two picks, as on arena.ai: a quiet label with an (i), the logo and the name, one short line. No icons at the labels.
    - Best performance: "81 wins in 100, 20 more than number 2", or, when the lead can be chance, "close to number 2" (up to 10) or "16 more than number 2, can be chance".
-   - Most efficient: "76 wins in 100, 5 fewer than number 1 · $0.01 for one answer", or "To be decided" and why in a few words.
+   - Most efficient: "76 wins in 100, 5 fewer than number 1 · $0.01 for one answer", or "To be measured" and why in a few words when costs are missing or not confirmed (NT, 2026-12-23; before: "To be decided"). When costs are known but no AI fits the rule: "No clear choice yet".
 4. Empty space, then the bars with light grid lines. The thin lines and a scale that does not start at zero are explained in the (i) of Best performance; the numbers of the scale and the cut in the bars stay in sight. "Lower is better" stays in sight.
 5. Names under the bars without "Preview" or a build number, unless two names would become the same. The whole name is in the tooltip of the bar and for screen readers.
 6. One link: "Full results", or "All 18 AIs" when the chart shows only 15.
@@ -25,7 +25,7 @@ The page of a test: its name, one line of facts, then the same two picks and bar
 
 ## What stays in sight
 
-"Early result", "Open for grading", costs that are not confirmed, "To be decided" with its reason, "lower is better", missing language, team-only results, errors.
+"Early result", "Open for grading", costs that are not confirmed, "To be measured" with its reason, "lower is better", missing language, team-only results, errors.
 
 ## What is gone
 

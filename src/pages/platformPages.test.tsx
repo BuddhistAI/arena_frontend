@@ -204,7 +204,7 @@ describe("Best AI for your work", () => {
     expect(await pending.findByText("Test model Beta")).toBeVisible();
     expect(pending.queryByText(/\$/)).not.toBeInTheDocument();
     // Never an AI from costs that are not confirmed.
-    expect(pending.getByText("Most efficient").parentElement!.parentElement).toHaveTextContent(/To be decidedCosts not confirmed yet$/);
+    expect(pending.getByText("Most efficient").parentElement!.parentElement).toHaveTextContent(/To be measuredCosts not confirmed yet$/);
     cleanup();
     vi.mocked(platformApi.discovery).mockResolvedValue({ items: [{ ...evaluationFixture, task: "proofreading", cost_note: note }], total: 1 });
     page(<FindAI />, "/find");
@@ -335,7 +335,7 @@ describe("Best AI for your work", () => {
     const panel = within(await screen.findByRole("article", { name: evaluationFixture.name }));
     expect(await panel.findByText(/, close to number 2/)).toBeVisible();
     expect(panel.getByText("Best performance").parentElement!.parentElement).toHaveTextContent("Test model Beta");
-    expect(panel.getByText("Most efficient").parentElement!.parentElement).toHaveTextContent(/To be decided$/);
+    expect(panel.getByText("Most efficient").parentElement!.parentElement).toHaveTextContent(/No clear choice yet$/);
   });
 
   it("makes one ranking of the tests in one language and with one scale, and shows each of them below", async () => {
@@ -429,7 +429,7 @@ describe("Best AI for your work", () => {
       const translation = await column("Buddhist Translation");
       expect(await translation.findByText("Wins in 100 comparisons")).toBeVisible();
       expect(translation.getByText(/^Most efficient/).parentElement).toHaveTextContent("Most efficient: Test model Beta");
-      expect(pages.getByText(/^Most efficient/).parentElement).toHaveTextContent("Most efficient: To be decided");
+      expect(pages.getByText(/^Most efficient/).parentElement).toHaveTextContent("Most efficient: No clear choice yet");
       expect(translation.getByRole("link", { name: /^All 3 AIs/ }).getAttribute("href")).toMatch(/^\/find\?task=translation&(?=.*input_language=bo)(?=.*output_language=en)/);
       // What the panel shows does not stand below it again.
       expect(screen.queryByRole("heading", { name: "Other results" })).not.toBeInTheDocument();

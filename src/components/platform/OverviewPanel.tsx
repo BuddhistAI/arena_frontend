@@ -12,7 +12,7 @@ import { platformStyles as s } from "./platformStyles";
 import { votesOf } from "./plainScore";
 import { AboutRanking, Unsettled } from "./RankingCards";
 import { rankingMethod } from "./rankings";
-import { boardScale, drawnRows, efficientIn, isOfKind, type Kind } from "./taskRanking";
+import { boardScale, drawnRows, efficientIn, isOfKind, noPickKey, type Kind } from "./taskRanking";
 import { LoadingBars, TopBars } from "./TopBars";
 
 /** The best AIs of a kind of work in Overview. */
@@ -54,7 +54,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
     </article>
   );
   const { board, tests, error, retry } = ranking;
-  const { value } = efficientIn(ranking);
+  const { value, reason } = efficientIn(ranking);
   const method = rankingMethod(main);
   const scale = board && boardScale(board);
   const rows = board ? drawnRows(board) : [];
@@ -74,7 +74,7 @@ function Column({ kind, ranking, others, none, linkOf, empty, onOpen }: {
         {scale && <p>{[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}</p>}
         {scale && <p>
           <span className="font-semibold text-saffron-800 dark:text-saffron-200">{t("site.find.bestValue")}: </span>
-          {value ? <span lang={scriptLang(value.name)}><ShortName name={value.name} modelId={value.model_id} method={method} /></span> : t("site.find.best.toDecide")}
+          {value ? <span lang={scriptLang(value.name)}><ShortName name={value.name} modelId={value.model_id} method={method} /></span> : t(noPickKey(reason === "Tests" ? "" : reason))}
         </p>}
         <Unsettled evaluation={tests.find(isOpen) ?? main} early={tests.some((test) => votesOf(method, test.top_performing?.sample_count).early)} />
       </div>
