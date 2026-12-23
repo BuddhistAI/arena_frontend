@@ -85,7 +85,7 @@ Projects and datasets in the [Directory](/docs?article=directory%2FREADME.md#ref
 - [Typhoon OCR](https://huggingface.co/scb10x/typhoon-ocr1.5-2b) (SCB 10X): Open vision-language OCR models for Thai and English documents. Output is Markdown with tables and figures.
 - [Thonburian Whisper](https://biodatlab.github.io/blog/thonburian-whisper-2024) (Mahidol University (biodatlab)): Whisper models fine-tuned for Thai speech recognition, including smaller distilled versions.
 - [Gemma-SEA-LION-v4-27B-IT](https://huggingface.co/aisingapore/Gemma-SEA-LION-v4-27B-IT) (AI Singapore): Gemma 3 based 27B chat model for Southeast Asian languages, including Burmese, Khmer, Lao, Thai and Vietnamese. Not Buddhist-specific.
-- [BuddhistAI benchmarks](/find) (BuddhistAI): Open benchmarks and leaderboards for Buddhist tasks. Ranks models and skills by top performance and best value.
+- [BuddhistAI benchmarks](/find) (BuddhistAI): Open benchmarks and leaderboards for Buddhist tasks. Ranks models and skills by best performance and efficiency.
 
 **Datasets** (6)
 

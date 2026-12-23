@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Plus, Search } from "lucide-react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { SmartLink } from "../components/about/AboutUI";
-import { KNOWLEDGE_BASE_TEST_SETS_URL } from "../components/about/aboutStyles";
+import { TEST_SETS_DATA_URL } from "../components/about/aboutStyles";
 import { ExamPaperRow, KnownSetRow, Rows, SitePaperRow, useLabels } from "../components/papers/PaperRows";
 import { paperLanguages } from "../components/papers/kinds";
-import { NextStep, StepCount, StepLine } from "../components/Steps";
+import { NextStep } from "../components/Steps";
 import { formStyles as s } from "../components/studio/formUtils";
 import { InfoTip } from "../components/ui/InfoTip";
 import { ui } from "../components/ui/styles";
@@ -115,12 +115,8 @@ export default function TestSets() {
 
   return (
     <div className="page-frame mx-auto w-full max-w-5xl px-4 pb-16 pt-3 text-neutral-900 sm:px-6 sm:pt-5 lg:px-8 lg:pt-8 dark:text-neutral-100">
-      <StepLine current={1} className="max-sm:hidden" />
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <StepCount current={1} />
-          <h1 className={ui.h1}>{t("site.tests.title")}</h1>
-        </div>
+        <h1 className={ui.h1}>{t("site.tests.title")}</h1>
         <SmartLink to="/tests/new" className={s.primary}><Plus size={17} aria-hidden="true" />{t("papers.list.create")}</SmartLink>
       </header>
 
@@ -172,11 +168,11 @@ export default function TestSets() {
         <p className="flex flex-wrap items-center gap-x-5 text-sm">
           <SmartLink to="/partners#join" className={s.secondary}>{t("site.tests.sharePapers")}</SmartLink>
           <SmartLink to="/studio?action=contribute" className={s.quiet}>{t("studio.contribute.title")}</SmartLink>
-          <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={KNOWLEDGE_BASE_TEST_SETS_URL}>{t("testSets.sourceLink")}</SmartLink></span>
+          <span className="py-2 text-xs text-neutral-600 dark:text-neutral-400"><SmartLink to={TEST_SETS_DATA_URL}>{t("testSets.sourceLink")}</SmartLink></span>
         </p>
       </div>
-      <NextStep current={1} title={t("site.steps.next", { number: 2, name: t("site.menu.evaluations") })} text={t("site.steps.toTest")}>
-        <SmartLink to="/evaluations" className={s.primary}>{t("site.menu.evaluations")}</SmartLink>
+      <NextStep title={t("site.steps.next", { name: t("site.menu.evaluations") })}>
+        <SmartLink to="/evaluations/new" className={s.primary}>{t("papers.tests.start")}</SmartLink>
       </NextStep>
     </div>
   );

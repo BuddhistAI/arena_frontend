@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRESETS, isPresetTask, presetLink, presetOf } from "./presets";
+import { PRESETS, presetLink, presetOf, tabsOf } from "./presets";
 
 describe("Presets of Best AI for your work", () => {
   it("offers Knowledge, Translation and Transcription, in that order", () => {
@@ -18,7 +18,17 @@ describe("Presets of Best AI for your work", () => {
     expect(presetOf(["toc_extraction"])).toBeUndefined();
     expect(presetOf(["translation", "ocr"])).toBeUndefined();
     expect(presetOf([])).toBeUndefined();
-    expect(isPresetTask("qa")).toBe(true);
-    expect(isPresetTask("summarization")).toBe(false);
+  });
+});
+
+describe("tabsOf", () => {
+  it("puts tasks with results first, and has no tab for Other", () => {
+    const { first, empty } = tabsOf(["ocr", "other", "qa", "toc_extraction"], []);
+    expect(first).toEqual(["question_answer", "ocr", "toc_extraction"]);
+    expect(empty).toEqual(["transcription", "translation", "summarization", "text_correction", "segmentation", "search"]);
+  });
+  it("always has the chosen task, and calls none empty before the results are known", () => {
+    expect(tabsOf([], ["other"]).empty).toContain("other");
+    expect(tabsOf(undefined, []).empty).toEqual([]);
   });
 });

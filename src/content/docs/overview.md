@@ -1,6 +1,6 @@
 [Compare scoring methods](/docs#scoring) for human reviewers, AI judges and automatic checks.
 
-See [Terminology](/docs#terminology) for the shared names of tasks, grading categories and benchmarks. Read the [User Constitution](/docs#product-constitution) for the solution-independent user reality (environment, personas and stakeholder roles, primary jobs, urges, existing solutions and journeys, pains, joys, user wishes, real constraints and evidence) and success measures (job success, less pain and more joy). It does not prescribe an ideal experience or solution; user wishes are evidence, not requirements. Evidence sources, confidence and provisional pain/joy priorities are labelled. Explore the [Reference library](/docs#reference) for task definitions, workflows, language guides, papers and tutorials. All public BuddhistAI documentation is available here.
+Read next: [Terminology](/docs#terminology), the shared names; the [User Constitution](/docs#product-constitution), who we work for and what they need; and the [Reference library](/docs#reference), task definitions, workflows, language guides and tutorials.
 
 ### What are you working on?
 
@@ -18,7 +18,7 @@ Compare scores within one test. Check **Methodology** for the scoring method and
 
 - **Character error rate** measures edits against a reference. Lower is better. A score of 0.10 means about 10 edits per 100 reference characters.
 - **Elo** measures relative performance in head-to-head comparisons. Higher is better. The number of votes helps you judge how much evidence supports a result.
-- **Best value** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
+- **Most efficient** identifies an eligible model with low measured response costs near the top of the ranking. A missing cost does not mean a response was free.
 
 ### How to contribute
 

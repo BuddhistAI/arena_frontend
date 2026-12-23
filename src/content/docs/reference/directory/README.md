@@ -150,7 +150,7 @@ For current community contributions, use [Resources](/resources). This directory
 | **[Intellexus](https://www.kc-tbts.uni-hamburg.de/projects/intellexus.html)** | University of Hamburg, Reichman University and partners | EU-funded research project on AI for Buddhist texts in Sanskrit and Tibetan. Makers of DharmaBench. | Sanskrit, Tibetan | research code open (Apache-2.0) | Oct 2026 |
 | **[Tsadra Dharma AI Project](https://www.tsadra.org/ai-tools-for-tibetan-buddhist-translation/)** | Tsadra Foundation with Dharmamitra | Webinars, slides and case studies on using AI tools in Tibetan translation work, and a Discord community for Dharma translation and AI. Tasks: [Translation](/docs?article=tasks%2Ftranslation.md#reference). | Tibetan, Sanskrit, English | free | – |
 | **[Buddhism & AI Initiative](https://www.engagedbuddhists.ai/)** | Buddhism & AI Initiative | Maps who works where Buddhism and AI meet, in six domains (its "Field Framework"), and brings the field together. | English | free to read | – |
-| **[BuddhistAI benchmarks](/find)** | BuddhistAI | Open benchmarks and leaderboards for Buddhist tasks. Ranks models and skills by top performance and best value. | Tibetan, Thai, more | open source (MIT) | Nov 2026 |
+| **[BuddhistAI benchmarks](/find)** | BuddhistAI | Open benchmarks and leaderboards for Buddhist tasks. Ranks models and skills by best performance and efficiency. | Tibetan, Thai, more | open source (MIT) | Nov 2026 |
 
 ### Other lists
 

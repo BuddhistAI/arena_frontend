@@ -502,9 +502,6 @@ export default function Support() {
             <h2 className="text-base font-semibold">
               {t("support.expertise.title")}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              {t("support.expertise.intro")}
-            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/studio" className={formStyles.secondary}>
                 {t("support.expertise.openStudio")}

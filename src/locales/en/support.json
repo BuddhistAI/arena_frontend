@@ -61,7 +61,6 @@
   },
   "expertise": {
     "title": "Contribute your expertise",
-    "intro": "Share a question, test a skill or compare responses.",
     "openStudio": "Your tests",
     "vote": "Grade answers"
   }

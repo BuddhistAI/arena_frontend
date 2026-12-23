@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  AlertTriangle, ArrowRight, BookOpen, CirclePlus, Cpu, Handshake, Landmark, Languages, LifeBuoy, Lightbulb, PenLine, Scale, ScanText, Users,
+  AlertTriangle, ArrowRight, BookOpen, CirclePlus, Cpu, FilePenLine, Handshake, Landmark, Languages, LifeBuoy, Lightbulb, PenLine, RefreshCw, Scale, ScanText, Users,
   type LucideIcon,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { GROUPS, gapsApi } from "../api/gaps";
 import { useAuth } from "../auth/use-auth-hook";
 import { useMyAssignments } from "../hooks/useMyAssignments";
 import { usePlatformEvaluationPage } from "../hooks/usePlatform";
@@ -11,9 +13,11 @@ import { useRankedTasks, useSupportSummary } from "../hooks/useCommunity";
 import { PRESETS, presetLink, type PresetId } from "../components/platform/presets";
 import { MENU_ICONS, STEPS, type StepNumber } from "../components/navigation";
 import { StepNumberMark } from "../components/Steps";
+import { InfoTip } from "../components/ui/InfoTip";
 import { ui } from "../components/ui/styles";
 import { NowCards } from "../components/home/NowCards";
 import { ResultOfTheDay } from "../components/home/ResultOfTheDay";
+import { EXECUTING_PARTNER, SPONSORS, type Sponsor } from "../data/sponsors";
 import { kindsWithResults } from "../components/home/homeContent";
 
 const PRESET_ICONS: Record<PresetId, LucideIcon> = {
@@ -37,75 +41,76 @@ function IconTile({ icon: Icon, tone = "blue" }: { icon: LucideIcon; tone?: "blu
   );
 }
 
-/** A card that is one large link: icon, name, one line. */
-function LinkTile({ to, icon, title, text, tone }: { to: string; icon: LucideIcon; title: string; text: string; tone?: "blue" | "gold" }) {
+/** A card that is one large link: an icon and a name that says it all. */
+function LinkTile({ to, icon, title, tone }: { to: string; icon: LucideIcon; title: string; tone?: "blue" | "gold" }) {
   return (
-    <li className={`${ui.card} relative flex items-start gap-4 p-4 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
+    <li className={`${ui.card} relative flex items-center gap-4 p-4 transition-colors hover:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500`}>
       <IconTile icon={icon} tone={tone} />
       <div className="min-w-0">
-        <h3 className="font-semibold leading-6">
-          <Link to={to} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
-        </h3>
-        <p className={`${muted} [&:lang(bo)]:mt-1`}>{text}</p>
+          <h3 className="font-semibold leading-6">
+            <Link to={to} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
+          </h3>
+        </div>
+      </li>
+    );
+  }
+
+  function AssignmentsLine() {
+    const { t } = useTranslation();
+    const { isAuthenticated } = useAuth();
+    const { toGrade } = useMyAssignments();
+    if (!isAuthenticated || !toGrade.length) return null;
+    return (
+      <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-neutral-900 dark:border-primary-800 dark:bg-primary-900 dark:text-neutral-100">
+        <span>{t("site.home.assigned", { count: toGrade.length })}</span>
+        <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
+      </p>
+    );
+  }
+
+  const HOW: Record<StepNumber, { text: string; link: string }> = {
+    1: { text: "site.home.how.paper", link: "site.home.how.paperLink" },
+    2: { text: "site.home.how.test", link: "site.steps.helpTest" },
+    3: { text: "site.home.how.result", link: "site.steps.seeResults" },
+  };
+
+  /** The whole site in three steps, each with its page. */
+  function ThreeSteps() {
+    const { t } = useTranslation();
+    return (
+      <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-6 grid items-center gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
+        {/* The whole logo, big: a caliper measures the wheel of the Dharma, with AI at its center. */}
+        <img src="/logo-large.svg" alt="BuddhistAI" width="1008" height="862" loading="lazy" className="mx-auto h-auto w-full max-w-72 sm:max-w-96 lg:max-w-none dark:invert" />
+        <div className="min-w-0">
+        <h2 id="how-title" className={h2}>{t("site.home.how.title")}</h2>
+        <ol className={`${ui.card} mt-5 grid divide-y divide-neutral-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-neutral-700`}>
+          {STEPS.map(({ number, id, path, label }) => {
+            const Icon = MENU_ICONS[id];
+            return (
+              <li key={number} className="relative flex flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <Icon size={32} strokeWidth={1.5} aria-hidden="true" className={number === 3 ? "text-primary-700 dark:text-primary-300" : "text-saffron-700 dark:text-saffron-300"} />
+                  <StepNumberMark number={number} />
+                </div>
+                <div className="mt-4 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold">{t(label)}</h3>
+                  <InfoTip about={t(label)}>{t(HOW[number].text)}</InfoTip>
+                </div>
+                <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
+                  {t(HOW[number].link)}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                {/* The arrow to the next step, on the line between the two. */}
+                {number < 3 && (
+                  <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-neutral-200 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-neutral-700 dark:bg-neutral-900">
+                    <ArrowRight size={14} className="rotate-90 md:rotate-0" />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       </div>
-    </li>
-  );
-}
-
-function AssignmentsLine() {
-  const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
-  const { toGrade } = useMyAssignments();
-  if (!isAuthenticated || !toGrade.length) return null;
-  return (
-    <p role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-neutral-900 dark:border-primary-800 dark:bg-primary-900 dark:text-neutral-100">
-      <span>{t("site.home.assigned", { count: toGrade.length })}</span>
-      <Link to="/evaluate" className={link}>{t("site.tabs.grade")}</Link>
-    </p>
-  );
-}
-
-const HOW: Record<StepNumber, { text: string; link: string }> = {
-  1: { text: "site.home.how.paper", link: "site.home.how.paperLink" },
-  2: { text: "site.home.how.test", link: "site.steps.helpTest" },
-  3: { text: "site.home.how.result", link: "site.steps.seeResults" },
-};
-
-/** The whole site in three steps, each with its page. */
-function ThreeSteps() {
-  const { t } = useTranslation();
-  const results = usePlatformEvaluationPage({}, 1, 1, "discovery");
-  return (
-    <section aria-labelledby="how-title">
-      <h2 id="how-title" className={h2}>{t("site.home.how.title")}</h2>
-      <ol className={`${ui.card} mt-5 grid divide-y divide-neutral-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-neutral-700`}>
-        {STEPS.map(({ number, id, path, label }) => {
-          const Icon = MENU_ICONS[id];
-          return (
-            <li key={number} className="relative flex flex-col p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <Icon size={32} strokeWidth={1.5} aria-hidden="true" className={number === 3 ? "text-primary-700 dark:text-primary-300" : "text-saffron-700 dark:text-saffron-300"} />
-                <StepNumberMark number={number} />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold">{t(label)}</h3>
-              <p className="mb-2 mt-1 text-sm leading-6 text-neutral-700 md:pr-3 dark:text-neutral-300">{t(HOW[number].text)}</p>
-              <Link to={path} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
-                {t(HOW[number].link)}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              {/* The arrow to the next step, on the line between the two. */}
-              {number < 3 && (
-                <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-neutral-200 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-neutral-700 dark:bg-neutral-900">
-                  <ArrowRight size={14} className="rotate-90 md:rotate-0" />
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {results.isSuccess && results.data.total > 0 && (
-        <p className="mt-3 text-sm font-medium">{t("site.home.how.count", { count: results.data.total })}</p>
-      )}
     </section>
   );
 }
@@ -150,53 +155,37 @@ function WorkCards() {
   );
 }
 
-/** Supporters whose logo is among our files, by the name the server gives. */
-const SUPPORTER_LOGOS: Record<string, string> = { "Italian Buddhist Union": "/partners/ubi.png" };
-
 function SupportSection() {
   const { t } = useTranslation();
   const support = useSupportSummary();
   // With card gifts off (no payment page), the offer form is the way to give.
   const gifts = !support.isSuccess || Boolean(support.data.donation_url);
   const give = (fund?: string) => (gifts ? `/support${fund ? `?fund=${fund}` : ""}#give` : "/support?contribute=1");
-  const organizations = support.data?.partners.map((partner) => partner.name) ?? [];
   const donors = support.data?.supporters?.map((supporter) => supporter.name) ?? [];
   const cards = [
-    { to: give("testing"), icon: Cpu, title: "site.home.support.testing", text: "site.home.support.testingText" },
-    { to: give("graders"), icon: Users, title: "site.home.support.graders", text: "site.home.support.gradersText" },
-    { to: "/partners", icon: Handshake, title: "site.home.support.partner", text: "site.home.support.partnerText" },
+    { to: give("testing"), icon: Cpu, title: "site.home.support.testing" },
+    { to: give("graders"), icon: Users, title: "site.home.support.graders" },
+    { to: "/partners", icon: Handshake, title: "site.home.support.partner" },
   ];
   return (
     <section id="support" aria-labelledby="support-title" className="scroll-mt-6 rounded-2xl border border-saffron-200 bg-saffron-50 p-5 sm:p-8 dark:border-saffron-800 dark:bg-saffron-950/60">
       <h2 id="support-title" className={h2}>{t("site.home.support.title")}</h2>
-      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.intro")}</p>
-      <p className="mt-2 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
+      <p className="mt-3 max-w-3xl text-base leading-7">{t("site.home.support.text")}</p>
       <Link to={give()} className={`${ui.primary} mt-5`}>{t("site.home.support.button")}</Link>
       <ul className="mt-6 grid gap-4 lg:grid-cols-3">
-        {cards.map((card) => <LinkTile key={card.title} to={card.to} icon={card.icon} title={t(card.title)} text={t(card.text)} tone="gold" />)}
+        {cards.map((card) => <LinkTile key={card.title} to={card.to} icon={card.icon} title={t(card.title)} tone="gold" />)}
       </ul>
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link to="/about" className={link}>{t("site.home.support.howItWorks")}</Link>
         <Link to="/support#budget" className={link}>{t("site.home.support.budget")}</Link>
       </div>
-      {support.isSuccess && (organizations.length > 0 || donors.length > 0) && (
+      {donors.length > 0 && (
         <div className="mt-7 border-t border-saffron-200 pt-5 dark:border-saffron-900">
-          <h3 className="font-semibold">{t("site.home.supporters.title")}</h3>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            {[["site.home.supporters.organizations", organizations], ["site.home.supporters.donors", donors]].map(([title, names]) =>
-              (names as string[]).length > 0 && (
-                <div key={title as string}>
-                  <h4 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{t(title as string)}</h4>
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {(names as string[]).map((name) => (
-                      <li key={name} className="flex min-h-11 items-center gap-2 border border-neutral-200 bg-white px-3 text-sm font-medium dark:border-neutral-700 dark:bg-neutral-900">
-                        {SUPPORTER_LOGOS[name] && <img src={SUPPORTER_LOGOS[name]} alt="" className="h-8 w-auto bg-white object-contain" />}{name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
+          <h3 className="font-semibold">{t("site.home.supporters.donors")}</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {donors.map((name) => (
+              <li key={name} className="flex min-h-11 items-center border border-neutral-200 bg-white px-3 text-sm font-medium dark:border-neutral-700 dark:bg-neutral-900">{name}</li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
@@ -204,13 +193,14 @@ function SupportSection() {
 }
 
 /** What a person can do or learn here, beyond the three steps. */
-const TAKE_PART: { to: string; icon: LucideIcon; label: string; text: string }[] = [
-  { to: "/evaluate", icon: Scale, label: "site.tabs.grade", text: "site.home.contribute.grade" },
-  { to: "/evaluations/new", icon: CirclePlus, label: "site.common.createEvaluation", text: "site.home.contribute.create" },
-  { to: "/evaluations/help", icon: LifeBuoy, label: "site.tabs.help", text: "site.home.contribute.help" },
-  { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks", text: "site.home.learn.whatWorks" },
-  { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow", text: "site.home.learn.share" },
-  { to: "/about#examiners", icon: Landmark, label: "site.common.scholars", text: "site.home.contribute.scholars" },
+const TAKE_PART: { to: string; icon: LucideIcon; label: string }[] = [
+  { to: "/evaluate", icon: Scale, label: "site.tabs.grade" },
+  { to: "/evaluations/new", icon: CirclePlus, label: "site.common.createEvaluation" },
+  { to: "/evaluations/help", icon: LifeBuoy, label: "site.tabs.help" },
+  { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks" },
+  { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow" },
+  { to: "/about#examiners", icon: Landmark, label: "site.common.scholars" },
+  { to: "/gaps", icon: FilePenLine, label: "gaps.home.tile" },
 ];
 
 function TakePart() {
@@ -219,8 +209,83 @@ function TakePart() {
     <section aria-labelledby="part-title">
       <h2 id="part-title" className={h2}>{t("site.home.takePart")}</h2>
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} text={t(item.text)} />)}
+        {TAKE_PART.map((item) => <LinkTile key={item.to} to={item.to} icon={item.icon} title={t(item.label)} />)}
       </ul>
+    </section>
+  );
+}
+
+/** Improve AI together (design: docs/designs/2026-12-23-improve-ai-together.md):
+ *  find a mistake, write facts with sources, test again. One compact band,
+ *  not a second copy of "How it works". Counts only from 3 public gaps. */
+function ImproveTogether() {
+  const { t } = useTranslation();
+  const gaps = useQuery({ queryKey: ["platform", "gaps"], queryFn: gapsApi.list, staleTime: 60_000 });
+  const counts = gaps.data && gaps.data.total >= 3
+    ? GROUPS.filter((status) => gaps.data.counts[status] > 0).map((status) => `${gaps.data.counts[status]} ${t(`gaps.status.${status}`)}`).join(" · ")
+    : "";
+  const steps: { icon: LucideIcon; title: string; text?: string; to?: string; link?: string }[] = [
+    { icon: AlertTriangle, title: "gaps.home.find", to: "/report", link: "site.header.report" },
+    { icon: FilePenLine, title: "gaps.home.write", text: "gaps.home.writeText", to: "/gaps", link: "gaps.home.writeLink" },
+    { icon: RefreshCw, title: "gaps.home.test" },
+  ];
+  return (
+    <section aria-labelledby="improve-title" className="rounded-2xl border border-saffron-300 p-5 sm:p-6 dark:border-saffron-800">
+      <h2 id="improve-title" className={h2}>{t("gaps.home.title")}</h2>
+      <ol className="mt-4 grid gap-5 md:grid-cols-3">
+        {steps.map(({ icon: Icon, title, text, to, link: label }, index) => (
+          <li key={title} className="flex gap-3">
+            <Icon className="mt-0.5 size-6 shrink-0 text-saffron-700 dark:text-saffron-300" aria-hidden="true" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold"><span className="sr-only">{index + 1}. </span>{t(title)}</h3>
+                {text && <InfoTip about={t(title)}>{t(text)}</InfoTip>}
+              </div>
+              {to && label && (
+                <Link to={to} className={`${link} mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm`}>
+                  {t(label)}<ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {counts && <p className="mt-3 text-sm font-medium">{t("gaps.home.counts", { list: counts })}</p>}
+    </section>
+  );
+}
+
+/** A label above one white strip of logos. White in dark mode too: the logos are drawn for a white page. */
+function LogoStrip({ label, items, className }: { label: string; items: Sponsor[]; className: string }) {
+  return (
+    <div>
+      <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{label}</h3>
+      <ul className={`mt-2 border border-neutral-200 bg-[white] dark:border-neutral-700 ${className}`}>
+        {items.map(({ name, url, logo, height }) => (
+          <li key={name} className="first:col-span-2 sm:first:col-span-1">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-20 items-center justify-center px-3 transition-opacity hover:opacity-70">
+              <img src={logo} alt={name} style={{ height }} className="w-auto max-w-full object-contain" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The organizations behind the project, at the end of Home. */
+function SponsorsAndPartners() {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="sponsors-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+        <h2 id="sponsors-title" className={h2}>{t("site.home.supporters.title")}</h2>
+        <Link to="/partners" className={`${ui.quiet} !px-0`}>{t("site.home.support.partner")}<ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[3fr_1fr]">
+        <LogoStrip label={t("site.home.supporters.sponsors")} items={SPONSORS} className="grid grid-cols-2 sm:grid-cols-3" />
+        <LogoStrip label={t("partners.roles.running")} items={[EXECUTING_PARTNER]} className="" />
+      </div>
     </section>
   );
 }
@@ -275,15 +340,10 @@ export default function Landing() {
         <WorkCards />
         <NowCards tests={tests} complete={list.isSuccess && list.data.total <= tests.length} />
         <ThreeSteps />
+        <ImproveTogether />
         <SupportSection />
         <TakePart />
-        <section className="flex flex-col items-start gap-4 rounded-2xl border border-saffron-300 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-saffron-800">
-          <p className="flex items-center gap-3 text-base font-medium">
-            <AlertTriangle className="size-5 shrink-0 text-saffron-600 dark:text-saffron-300" aria-hidden="true" />
-            {t("site.home.reportStrip")}
-          </p>
-          <Link to="/report" className={ui.secondary}>{t("site.header.report")}</Link>
-        </section>
+        <SponsorsAndPartners />
       </div>
     </div>
   );

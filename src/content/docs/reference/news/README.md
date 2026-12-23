@@ -22,4 +22,4 @@ A [Directory](/docs?article=directory%2FREADME.md#reference) of Buddhist AI proj
 
 ## 13 November 2026 · First best skill: Tibetan table-of-contents extraction
 
-The first task leaderboard went live: [Tibetan table-of-contents extraction](/find), on an 85-item benchmark from two Tibetan commentaries. Five skill variants were measured on Claude Haiku 5.5 and Claude Sonnet 5.5. The sa-bcad method skill, adapted from a colleague's outliner skill, was released as [`toc-extraction-tibetan`](https://github.com/BuddhistAI/buddhist-skills/tree/main/skills/toc-extraction-tibetan). It is close to the GEPA-optimized variant, which is the Best value on Haiku.
+The first task leaderboard went live: [Tibetan table-of-contents extraction](/find), on an 85-item benchmark from two Tibetan commentaries. Five skill variants were measured on Claude Haiku 5.5 and Claude Sonnet 5.5. The sa-bcad method skill, adapted from a colleague's outliner skill, was released as [`toc-extraction-tibetan`](https://github.com/BuddhistAI/buddhist-skills/tree/main/skills/toc-extraction-tibetan). It is close to the GEPA-optimized variant, which is the Most efficient on Haiku.

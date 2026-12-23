@@ -61,7 +61,6 @@
   "home": {
     "title": "为佛教工作找到最好的 AI。",
     "titleAccent": "为所有人改进 AI。",
-    "intro": "ChatGPT、Gemini 等日常 AI 工具可能误解佛法、编造信息或错译教法。",
     "introStrong": "BuddhistAI 让佛教社群聚在一起，测试 AI 并分享有效的方法。",
     "assigned_one": "有 {{count}} 个测试等待你评分。",
     "assigned_other": "有 {{count}} 个测试等待你评分。",
@@ -70,9 +69,7 @@
       "support": "支持这项使命"
     },
     "how": {
-      "title": "如何运作：三个步骤",
-      "count_one": "目前有 {{count}} 个测试有结果。",
-      "count_other": "目前有 {{count}} 个测试有结果。",
+      "title": "如何运作",
       "paper": "来自真实佛教工作的问题，有或没有正确答案。",
       "paperLink": "选择或创建试卷",
       "test": "AI 回答试卷，由人、AI 评审或程序评分。",
@@ -86,33 +83,18 @@
     },
     "support": {
       "title": "帮助每一位使用 AI 的人接触到真实的佛法",
-      "text": "运行 AI 模型和支付合格评分员都需要费用。你的支持用于这两方面。公开测试的结果人人免费阅读。",
+      "text": "运行 AI 模型和支付合格评分员都需要费用。你的支持用于这两方面。",
       "button": "支持本项目",
       "testing": "资助 AI 测试",
-      "testingText": "在真实的佛教问题和文本上运行 AI 模型。",
       "graders": "资助人工评分员",
-      "gradersText": "佛教学者和合格评分员的时间。",
       "partner": "成为合作伙伴",
-      "partnerText": "以机构身份提供考试试卷、专业知识、资源或资助。",
-      "howItWorks": "运作方式和计划中的工作",
       "budget": "查看已报告的预算"
     },
     "supporters": {
-      "title": "我们的支持者",
-      "organizations": "机构",
+      "title": "赞助机构与合作伙伴",
+      "sponsors": "赞助机构",
       "donors": "捐助者"
     },
-    "learn": {
-      "whatWorks": "大家分享的、用 AI 做佛教工作的方法。",
-      "share": "写一篇介绍你自己方法的文章。"
-    },
-    "contribute": {
-      "grade": "用你的语言和传承为 AI 的回答评分。",
-      "create": "用你自己的资料测试 AI 工具。",
-      "help": "描述你的目标，获得一份建议方案。",
-      "scholars": "寺院和学者如何为 AI 的回答评分。"
-    },
-    "reportStrip": "AI 给出了误导性的回答或翻译吗？",
     "today": {
       "title": "BuddhistAI 最新内容",
       "result": "今日结果",
@@ -132,24 +114,17 @@
       "gradeTitle": "有一个测试需要人来给 AI 的回答评分",
       "noResult": "{{work}}：还没有结果",
       "noLanguage": "{{work}}：还没有{{language}}的结果",
-      "noResultText": "你有自己工作中的问题或文本吗？可以用它们做一份试卷。",
       "noResultTest": "已有一个测试，但还没有结果：{{name}}",
       "noResultTeam": "有一个团队的测试，但还没有结果：{{name}}。你可以分享另一份试卷。"
     },
     "takePart": "参与进来"
   },
   "find": {
-    "title": "最适合你工作的 AI",
-    "subtitle": "看看在你的任务和语言的测试中，哪个 AI 表现最好。",
+    "title": "最适合你佛教工作的 AI",
+    "howWeTest": "我们如何测试",
     "need": "你需要 AI 做什么？",
-    "moreTasks": "更多任务",
     "notHere": "我的任务不在这里",
     "notHereTitle": "你的任务暂时不在列表中",
-    "notHereText": "你可以获取帮助，我们会给出方案；也可以用自己的工作创建测试。",
-    "transcriptionKind": "转写类型",
-    "both": "两者",
-    "scanned": "扫描页面",
-    "recorded": "录音",
     "filtersLabel": "语言和筛选",
     "languageMaterial": "资料的语言",
     "from": "原文语言",
@@ -169,8 +144,6 @@
     "clearFilters": "清除筛选",
     "noEvaluation": "{{selection}}还没有任何语言的测试。",
     "seeWhatWorks": "查看有效方法",
-    "foundMistake": "发现了 AI 错误？",
-    "learnOthers": "看看别人的有效做法",
     "endLinks": "更多后续选项",
     "overview": "总览",
     "notRecorded": "未注明语言",
@@ -187,7 +160,7 @@
       "from": "还没有从{{from}}翻译的结果。",
       "pair": "还没有从{{from}}译成{{language}}的结果。"
     },
-    "fullResults": "查看完整结果",
+    "fullResults": "完整结果",
     "showMore_one": "再显示 {{count}} 个测试",
     "showMore_other": "再显示 {{count}} 个测试",
     "chart": {
@@ -198,29 +171,30 @@
       "fewer": "越少越好，所以条形越短越好。",
       "lower": "越低越好，所以条形越短越好。",
       "start": "条形从 {{start}} 开始，不是从零开始",
-      "best": "{{total}} 个 AI 中的前 {{shown}} 名",
       "bleuHow": "BLEU 把用词与参考译文比较。",
       "right": {
         "characters": "每 100 个字符中正确的字符数",
         "words": "每 100 个词中正确的词数",
         "syllables": "每 100 个音节中正确的音节数",
-        "wins": "100 次比较中的胜出次数（估计）"
+        "wins": "100 次比较中的胜出次数"
       },
       "rightHow": {
-        "characters": "这个数字是 100 减去每 100 个字符的错误数。",
-        "words": "这个数字是 100 减去每 100 个词的错误数。",
-        "syllables": "这个数字是 100 减去每 100 个音节的错误数。",
-        "wins": "评分者（人或 AI）看两个 AI 的回答，选出较好的一个。我们根据这些选择估计：一个 AI 与其他 AI 比较 100 次会胜出多少次。平局算半次胜出，50 是平均水平。两个回答都不好时，双方都不算胜出；这个数字不显示这种情况有多少。它也不表示回答一定正确。"
+        "characters": "100 减去每 100 个字符的错误数。",
+        "words": "100 减去每 100 个词的错误数。",
+        "syllables": "100 减去每 100 个音节的错误数。",
+        "wins": "“100 次中胜出”是估计：它与其他 AI 比较 100 次会胜出多少次。50 是平均水平。"
       },
       "chance": "差距很小时，可能只是偶然",
       "rightOf": "100 个中有 {{value}} 个正确",
       "winsOf_one": "100 次中胜出 {{value}} 次",
       "winsOf_other": "100 次中胜出 {{value}} 次",
       "chanceUnder": "小于约 {{margin}} 的差距可能只是偶然",
-      "preference": "表示评分时更喜欢哪些回答，不表示有多少回答是正确的。"
+      "preference": "表示评分时更喜欢哪些回答，不表示有多少回答是正确的。",
+      "rangeHow": "细线：数字可能因偶然而变动多少（95%）。",
+      "between": "在 {{low}} 和 {{high}} 之间",
+      "best": "{{total}} 个 AI 中的前 {{shown}} 名"
     },
     "card": {
-      "context": "背景",
       "judgedInvited": "由受邀评分员评分",
       "judgedOpen": "由所有人评分",
       "judgedAi": "由 AI 评分",
@@ -229,15 +203,8 @@
       "noDate": "未记录日期",
       "items_one": "{{count, number}} 项",
       "items_other": "{{count, number}} 项",
-      "compared_one": "比较了 {{count, number}} 次",
-      "compared_other": "比较了 {{count, number}} 次",
       "withSkill": "使用技能 {{name}}",
       "cost": "每个回答 {{cost}}",
-      "alsoValue": "同时也是最佳性价比",
-      "noValueCost": "最佳性价比：费用尚未确认。",
-      "noValueScript": "最佳性价比：此类测试没有费用记录。",
-      "noValueRule": "还没有最佳性价比：需要两个接近最佳的 AI，并有足够的比较次数和已知的费用。",
-      "valueRule": "接近最佳的 AI 中最便宜的一个。",
       "lead": {
         "wins_one": "每 100 次比第 2 名多胜出 {{gap}} 次",
         "wins_other": "每 100 次比第 2 名多胜出 {{gap}} 次",
@@ -248,57 +215,128 @@
         "same": "与第 2 名结果相同",
         "chance": "{{lead}}（可能只是偶然）"
       },
-      "below": {
-        "wins_one": "每 100 次比第 1 名少胜出 {{gap}} 次",
-        "wins_other": "每 100 次比第 1 名少胜出 {{gap}} 次",
-        "characters": "每 100 个字符比第 1 名少 {{gap}} 个正确",
-        "words": "每 100 个词比第 1 名少 {{gap}} 个正确",
-        "syllables": "每 100 个音节比第 1 名少 {{gap}} 个正确",
-        "other": "比第 1 名低 {{gap}}"
-      },
-      "average": "{{count}} 项测试的平均值：",
       "traditions": "每个传统所占的比重相同。",
       "averageHow": "只对参加了所有这些测试的 {{count}} 个 AI 排名。",
       "recounted": "胜出次数在这些 AI 之间重新计算，因此可能与每项测试中的数字不同。",
-      "noValueTests": "最佳性价比请看下面的每项测试。",
-      "counts": "计入“{{task}}”的分数",
-      "noAnswers": "未计入“{{task}}”的排名：评分的 AI 没有正确答案可参照。"
-    },
-    "note": {
-      "title": "如何阅读这些结果",
-      "howToRead": "如何阅读排名",
-      "p1": "每项测试都有自己的问题和自己的评分标准。不要在不同测试之间比较数字。",
-      "p2": "“表现最佳”是一项测试中，或几项测试平均下来最好的 AI。差距很小时，可能只是偶然；最好的 AI 也可能出错。",
-      "p3": "看看由谁评分。所有人的评分显示读者喜欢哪个回答，不代表它正确。BuddhistAI 目前尚未核查受邀评分员。AI 评审可能出错。",
-      "p4": "最佳性价比是接近最佳的 AI 中最便宜的一个。费用是服务商通过付费接口（API）提供一个回答的价格，以美元计。它不是月费套餐，你也不是付给 BuddhistAI。",
-      "p5": "名称是 AI 模型，不是应用。你的应用可能给出不同的回答。",
-      "p6": "AI 不能取代佛教老师。",
-      "p7": "在两两比较的测试中，数字是一个估计：一个 AI 与其他 AI 比较 100 次会胜出多少次。平局算半次胜出。两个回答都不好时，双方都不算胜出；这个数字不显示这种情况有多少。我们用 Elo 评分计算出这个数字。它取决于有哪些 AI 参加测试。",
-      "p8": "“初步结果”表示目前比较次数较少，排名可能会变化。",
-      "p9": "AI 开发者可以向由程序评分的测试提交回答。在其他测试中，由测试的创建者选择 AI。"
+      "counts": "已计入上面的排名",
+      "noAnswers": "未计入上面的排名"
     },
     "otherResults": "其他结果",
     "filteredNone": "在这些筛选条件下，没有这种语言的结果。",
     "others": "以下是我们现有的其他结果。",
     "teamOnly": "{{selection}}的测试结果只有团队可以看到。",
     "noResult": "{{selection}}还没有结果。",
-    "noneMarked": {
-      "one": "还没有标明为{{marked}}的结果。",
-      "pair": "还没有同时标明这两种语言的结果。"
-    },
-    "aboutTest": "关于此测试",
-    "aboutScore": "关于此分数",
     "columns": {
       "title": "每类工作中最好的 AI",
       "apart": "每类工作都有自己的测试。请不要在它们之间比较数字。",
+      "see": "查看{{language}}的结果",
+      "unstated": "查看未说明语言的结果",
       "help": "看看如何帮助",
       "failed": "这些结果没有加载出来。",
-      "all_one": "查看 {{count}} 个 AI 的排名",
-      "all_other": "查看 {{count}} 个 AI 的排名",
+      "all_one": "{{count}} 个 AI",
+      "all_other": "全部 {{count}} 个 AI",
       "latest": "{{count}} 个测试的平均，最近一次：{{date}}",
       "none": "还没有公开的结果。"
     },
-    "filteredHere": "没有符合这些筛选条件的结果。"
+    "filteredHere": "没有符合这些筛选条件的结果。",
+    "heading": {
+      "overview": "<lang/>的结果",
+      "topic": "{{topic}}：<lang/>",
+      "translation": "{{topic}}：从<from/>译成<lang/>",
+      "transcription": "<lang/>的转录",
+      "all": "所有语言",
+      "change": "{{language}}。更改语言",
+      "changeFrom": "{{language}}。更改原文语言",
+      "changeTo": "{{language}}。更改译文语言"
+    },
+    "picker": {
+      "search": "搜索语言",
+      "all": "所有语言",
+      "with": "有结果",
+      "without": "没有标明的结果",
+      "withoutHere": "按这些选择没有标明的结果",
+      "count_one": "{{count}} 项测试",
+      "count_other": "{{count}} 项测试",
+      "unstated_one": "有 {{count}} 项测试没有说明语言。",
+      "unstated_other": "有 {{count}} 项测试没有说明语言。",
+      "under": "请看“其他结果”。",
+      "translation": "对于翻译，这里按译文的语言计算。",
+      "none": "没有找到语言。"
+    },
+    "filters": "筛选",
+    "about": {
+      "items": {
+        "question_one": "{{count, number}} 道问题",
+        "question_other": "{{count, number}} 道问题",
+        "translation_one": "{{count, number}} 段文字",
+        "translation_other": "{{count, number}} 段文字",
+        "ocr_one": "{{count, number}} 张扫描页",
+        "ocr_other": "{{count, number}} 张扫描页",
+        "transcription_one": "{{count, number}} 段录音",
+        "transcription_other": "{{count, number}} 段录音",
+        "other_one": "{{task}}：{{count, number}} 项",
+        "other_other": "{{task}}：{{count, number}} 项"
+      },
+      "gap": "、",
+      "end": "。",
+      "help": {
+        "yes": "评分的 AI 有正确答案可参照。",
+        "no": "评分的 AI 没有正确答案可参照。",
+        "yesTranslation": "评分的 AI 有参考译文可以比较。",
+        "noTranslation": "评分的 AI 没有参考译文。"
+      },
+      "schools": "{{tradition}}（{{schools}}）",
+      "scriptText": "由计算机程序把文字与正确的文字比较。",
+      "scriptTranslation": "由计算机程序把译文与参考译文比较。"
+    },
+    "best": {
+      "title": "哪个 AI 表现最好？",
+      "wins": "100 次中胜出 {{value}} 次",
+      "characters": "每 100 个字符中 {{value}} 个正确",
+      "words": "每 100 个词中 {{value}} 个正确",
+      "syllables": "每 100 个音节中 {{value}} 个正确",
+      "same": "它们的结果相同。",
+      "more": "另外 {{count}} 个",
+      "one": "只有一个 AI 参加了这项测试。",
+      "few": "还没有最好的 AI：有些 AI 的票数太少。",
+      "compareOnly": "这个数字只能用来比较这项测试中的 AI。它不表示有多少回答是正确的。",
+      "accuracy": "这是正确回答所占的比例。",
+      "sameValue": "结果相同",
+      "selectedRun": "您看到的是选定的一次结果。",
+      "example": "问题示例",
+      "questions": "查看问题",
+      "items": {
+        "translation": "查看这项测试的文字",
+        "ocr": "查看这项测试的扫描页",
+        "transcription": "查看这项测试的录音",
+        "other": "查看这项测试的内容"
+      },
+      "line": "{{score}}，{{place}}",
+      "ahead": "比第 2 名多 {{gap}}",
+      "toDecide": "待定",
+      "both": "也是表现最佳的 AI",
+      "whyCost": "费用尚未确认",
+      "whyScript": "没有费用数据",
+      "whyRule": "还没有明确的选择",
+      "whyTests": "请看下面的每项测试",
+      "how": {
+        "wins": "据我们估计，胜出最多的 AI。这不表示它的回答一定正确。",
+        "characters": "正确字符最多的 AI。",
+        "words": "正确词最多的 AI。",
+        "syllables": "正确音节最多的 AI。",
+        "other": "在这个排名中分数最好的 AI。",
+        "value": "接近最佳的 AI 中最便宜的一个。费用是服务商提供一个回答的价格，以美元计。"
+      },
+      "rule": "需要两个接近最佳的 AI，并有足够的比较次数和已知的费用。",
+      "behind": "比第 1 名少 {{gap}}",
+      "below": "比第 1 名低 {{gap}}",
+      "close": "与第 {{place}} 名接近",
+      "maybe": "{{difference}}，可能是偶然"
+    },
+    "tabs": {
+      "none": "还没有结果"
+    },
+    "howToRead": "如何阅读排名"
   },
   "tests": {
     "title": "AI 试卷",
@@ -309,8 +347,7 @@
   },
   "whatWorks": {
     "title": "有效方法",
-    "intro": "看看其他人如何用 AI 做佛教工作：他们的步骤、结果和经验。",
-    "disclosure": "由社群成员分享。BuddhistAI 只检查文章是否清楚、可以安全分享，不检查结果是否正确。",
+    "disclosure": "由社群成员分享。BuddhistAI 不检查结果是否正确。",
     "disclosureShort": "由社群成员分享。BuddhistAI 未测试。",
     "allPosts": "全部文章",
     "search": "搜索文章",
@@ -333,13 +370,12 @@
   },
   "report": {
     "intro": "不需要账户。可以用任何语言书写。",
-    "whatHappens": "团队中会有人阅读每一份报告。",
     "task": "你让 AI 做了什么？",
     "other": "其他",
     "aiName": "哪个 AI 给出了这个回答？（可选）",
-    "aiNameHint": "例如：ChatGPT，免费版",
+    "aiNameHint": "例如：ChatGPT 免费版",
     "language": "语言（可选）",
-    "languageHint": "如果是翻译：从哪种语言译成哪种语言",
+    "languageHint": "例如：藏文到英文",
     "question": "你的问题，或你提供的段落",
     "answer": "AI 的回答",
     "problem": "哪里看起来有错，为什么？",
@@ -348,7 +384,7 @@
     "email": "你的电子邮件（可选）",
     "emailHint": "只有团队能看到，仅用于询问这份报告。",
     "consent": "我可以分享这段文字。其中没有私人或受限制的内容。",
-    "privacy": "我们不会公开你的报告或电子邮件。核查后，团队可能会不署名地把你的问题用于公开测试。",
+    "privacy": "我们不会公开你的报告或电子邮件。我们可能会把你的问题用于公开测试，或在公开的差距列表中描述这个错误，都不写你的名字。",
     "signedIn": "你已登录。这份报告会关联到你的账户。",
     "send": "发送报告",
     "notSent": "你的报告没有发送。你的文字仍在这里。请再试一次。",
@@ -360,7 +396,7 @@
     "another": "报告另一个错误"
   },
   "help": {
-    "intro": "描述你的目标，获得一份建议方案。在你启动之前，什么都不会运行。",
+    "intro": "回答几个问题，获得一份方案。在你启动之前，什么都不会运行。",
     "pays": {
       "title": "谁来付费？",
       "text": "本网站从不向银行卡收费。每个测试由你选择如何支付 AI 回答的费用：由本网站在限额内支付、用你自己的服务商密钥，或由团队赞助。测试页面会先显示费用，并在你的上限处停止。人工评分不产生费用；AI 评审会增加费用。",
@@ -532,11 +568,6 @@
     "tooMany": "发起的捐助太多。请稍后再试。",
     "budgetNote": "此预算只显示支付 AI 模型运行（推理）费用的账户。银行卡捐助暂未显示在这里。"
   },
-  "partners": {
-    "fundEyebrow": "资助这项工作",
-    "fundTitle": "以机构身份资助这项工作",
-    "fundBody": "基金会或机构可以通过资助金或银行转账，资助运行 AI 模型的费用和合格评分员的时间。请写信给我们，我们会商定用途、报告方式以及如何致谢。"
-  },
   "inbox": {
     "intro": "错误报告、帮助请求和银行卡捐助。最新的在前。服务器不发送电子邮件：请查看本页。",
     "reports": "错误报告",
@@ -595,13 +626,9 @@
     "tests": "有标准答案或只有题目的试卷。"
   },
   "steps": {
-    "label": "三个步骤",
-    "next": "下一步：第 {{number}} 步，{{name}}",
-    "toTest": "用一份试卷测试 AI。",
-    "toResults": "公开测试获得足够的评分后，结果会出现在“最适合你工作的 AI”中。",
+    "next": "下一步：{{name}}",
     "seeResults": "查看结果",
     "notHere": "这里还没有你的工作？",
-    "notHereText": "用你自己的工作资料创建一份试卷，或帮忙完成一个测试。",
     "createPaper": "创建试卷",
     "helpTest": "帮忙测试 AI"
   },

@@ -147,6 +147,7 @@ export interface FooterLinkItem {
 /** About, Partners and the other pages of the footer (and of the phone menu). */
 export const FOOTER_LINKS: FooterLinkItem[] = [
   { label: "site.menu.whatWorks", to: "/what-works" },
+  { label: "gaps.menu", to: "/gaps" },
   { label: "site.footer.about", to: "/about" },
   { label: "site.footer.partners", to: "/partners" },
   { label: "site.footer.support", to: "/support" },

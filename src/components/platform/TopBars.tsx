@@ -20,9 +20,9 @@ export function TopBars({ name, rows, scale, method }: { name: string; rows: Ran
         const best = scale.text(row.score) === scale.text(rows[0].score);
         return (
           <li key={`${row.configuration_id ?? row.model_id}-${row.rank}-${row.name}`} className="flex min-w-0 max-w-40 flex-1 flex-col">
-            <span lang={scriptLang(row.name)} className="order-2 flex flex-col items-center gap-1.5 border-t border-neutral-400 px-1 pt-2.5 text-center text-xs/4 text-neutral-900 dark:border-neutral-500 dark:text-neutral-100">
+            <span lang={scriptLang(row.name)} className="order-2 flex flex-col items-center gap-1.5 border-t border-neutral-400 px-0.5 pt-2.5 text-center text-xs/4 text-neutral-900 dark:border-neutral-500 dark:text-neutral-100">
               <ModelLogo name={row.name} modelId={row.model_id} method={method} />
-              <span className={`min-w-0 max-w-full [overflow-wrap:anywhere] ${best ? "font-semibold" : ""}`}>
+              <span className={`min-w-0 max-w-full break-words ${best ? "font-semibold" : ""}`}>
                 <span><ShortName name={row.name} modelId={row.model_id} method={method} /></span>
                 <WithSkill row={row} />
               </span>
@@ -39,13 +39,13 @@ export function TopBars({ name, rows, scale, method }: { name: string; rows: Ran
   );
 }
 
-/** Three places for bars: grey while results load, with dashed lines where there are none. */
-export function EmptyBars({ loading = false }: { loading?: boolean }) {
+/** Three grey places for bars, while results load. */
+export function LoadingBars() {
   return (
     <div aria-hidden="true" className={`${PLOT} border-b border-neutral-400 dark:border-neutral-500`}>
       {["h-3/5", "h-1/2", "h-2/5"].map((height) => (
         <span key={height} className="flex h-full max-w-40 flex-1 items-end justify-center">
-          <span className={`w-3/5 max-w-16 rounded-t-sm ${height} ${loading ? "animate-pulse bg-neutral-200 dark:bg-neutral-700" : "border-[1.5px] border-b-0 border-dashed border-neutral-400 dark:border-neutral-500"}`} />
+          <span className={`w-3/5 max-w-16 animate-pulse rounded-t-sm bg-neutral-200 dark:bg-neutral-700 ${height}`} />
         </span>
       ))}
     </div>

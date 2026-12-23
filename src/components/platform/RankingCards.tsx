@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Info, Trophy, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { usePlatformLeaderboard } from "../../hooks/usePlatform";
 import { scriptLang } from "../../lib/script";
 import { runOf, type TaskRanking } from "../../hooks/useTaskRankings";
 import type { Evaluation, EvaluationMethod, PlatformLeaderboard, Recommendation } from "../../types/platform";
-import { coversOf, dateOf, datesOf, isOpen, resultsLink, summaryOf, taskAndLanguage } from "./aboutTests";
+import { coversOf, dateOf, datesOf, isOpen, itemKind, resultsLink, summaryOf, taskAndLanguage, testFacts } from "./aboutTests";
+import { InfoTip } from "../ui/InfoTip";
 import { ModelLogo, ShortName } from "./ModelName";
 import { errorUnit, votesOf } from "./plainScore";
 import { QueryState } from "./PlatformUI";
 import { platformStyles as s } from "./platformStyles";
-import { formatCost, sentenceGap, statusLabel } from "./platformUtils";
+import { formatCost, statusLabel } from "./platformUtils";
 import { RankingChart, WithSkill, type RankingRow } from "./RankingChart";
-import { WINS, bestValueOf, chartScale, itemCount, judgedBy, rankingMethod, sameAnswer, type ChartScale } from "./rankings";
-import { boardOf, boardScale, drawnRows, traditionsOf, type Board } from "./taskRanking";
-import { tagLabel } from "./termNames";
+import { WINS, bestValueOf, chartScale, judgedBy, rankingMethod, sameAnswer, type ChartScale } from "./rankings";
+import { MAX_BARS, aboutNumbers, boardOf, boardScale, drawnRows, efficientIn, traditionsOf, type Board } from "./taskRanking";
 
 const ranked = (evaluation: Evaluation) => (evaluation.can_view_results ? evaluation.top_performing : null);
 
@@ -26,39 +27,6 @@ function previewOf(evaluation: Evaluation): Pick<PlatformLeaderboard, "metric_la
   const top = evaluation.top_performing;
   const metric = top?.metric_label ?? "";
   return { metric_label: metric, higher_is_better: !errorUnit(metric), rows: top ? [{ ...top, rank: 1 }] : [] };
-}
-
-/** Who graded, when, with how many items, and how many AIs; ``shown`` when only the best are listed. */
-function Evidence({ evaluation, shown }: { evaluation: Evaluation; shown?: number }) {
-  const { t } = useTranslation();
-  const summary = summaryOf(evaluation);
-  const items = itemCount(evaluation);
-  return (
-    <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-      {[
-        t(judgedBy(evaluation)),
-        dateOf(evaluation, t),
-        items ? t("site.find.card.items", { count: items }) : t("platform.leaderboards.itemCountMissing"),
-        !summary?.entry_count ? "" : shown && shown < summary.entry_count
-          ? t("site.find.chart.best", { shown, total: summary.entry_count })
-          : t("platform.find.compared", { count: summary.entry_count }),
-      ].filter(Boolean).join(" · ")}
-    </p>
-  );
-}
-
-function Tags({ evaluation }: { evaluation: Evaluation }) {
-  const { t } = useTranslation();
-  if (!evaluation.tags.length) return null;
-  return (
-    <ul className="mt-2 flex flex-wrap gap-1" aria-label={t("site.find.card.context")}>
-      {evaluation.tags.slice(0, 4).map((tag) => (
-        <li key={tag} className="rounded-md border border-neutral-200 px-1.5 py-0.5 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-          {tagLabel(tag, evaluation.tag_names?.[tag])}
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /** Why a ranking can still change: the test is not completed, or the best AI has few votes. */
@@ -75,56 +43,75 @@ export function Unsettled({ evaluation, early }: { evaluation: Evaluation; early
   );
 }
 
-/** Under a few bars of a ranking: what the numbers are and do not say, how far
- *  the best is ahead, who graded, and when. */
-export function ScoreNotes({ tests, scale, rows }: { tests: Evaluation[]; scale: ChartScale; rows: RankingRow[] }) {
-  const { t } = useTranslation();
-  const [first, second] = rows;
+const LINE = "mt-1.5 text-sm text-neutral-600 dark:text-neutral-400";
+
+const Sentences = ({ of }: { of: string[] }) =>
+  <>{of.filter(Boolean).map((text) => <span key={text} className="block not-first:mt-1.5">{text}</span>)}</>;
+
+/** The (i) beside the title of a ranking: what was tested, who graded, and
+ *  when; for several tests, how their average is made. */
+export function AboutRanking({ title, ranking: { tests, board, recounted }, numbers = false }: {
+  title: string;
+  ranking: TaskRanking;
+  /** Nothing else here says what the numbers mean. */
+  numbers?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const [main] = tests;
+  const single = tests.length === 1;
+  const what = single ? testFacts(main, t, i18n.languages) : [taskAndLanguage(main, t)[1], ...coversOf(tests, i18n.languages)];
+  const scale = numbers && board ? boardScale(board) : null;
   return (
-    <>
-      <p className="font-medium text-neutral-900 dark:text-neutral-100">
-        {[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}
-      </p>
-      {scale.preference && <p>{scale.preference}</p>}
-      {/* Equal results stand in the same color: none of them is number 2. */}
-      {second && scale.text(first.score) !== scale.text(second.score) && <p>{scale.lead(first.score, second.score)}</p>}
-      <p>{[...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · ")}</p>
-    </>
+    <InfoTip about={title}>
+      <Sentences of={[
+        what.join(" · "),
+        [...new Set(tests.map((test) => t(judgedBy(test)))), datesOf(tests, t)].join(" · "),
+        !single && new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
+        !single && board ? t("site.find.card.averageHow", { count: board.rows.length }) : "",
+        recounted ? t("site.find.card.recounted") : "",
+        scale?.best ?? "",
+        scale?.chance ? `${scale.chance}${t("site.find.about.end")}` : "",
+      ]} />
+    </InfoTip>
   );
 }
 
-/** One part of the row above the chart: a label, and what stands under it. */
-function Part({ label, icon: Icon, tone, className = "", children }: {
-  label: string;
-  icon: LucideIcon;
-  tone: string;
-  className?: string;
-  children: ReactNode;
-}) {
+/** One of the picks above the chart: its label with an (i), and what stands under it. */
+function PickPart({ label, info, className = "", children }: { label: string; info: string[]; className?: string; children: ReactNode }) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <p className={`mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${tone}`}>
-        <Icon size={14} aria-hidden="true" />
-        {label}
-      </p>
+      <div className="mb-1 text-xs uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
+        <span>{label}</span>{info.length > 0 && <InfoTip about={label} className="!-ml-2.5"><Sentences of={info} /></InfoTip>}
+      </div>
       {children}
     </div>
   );
 }
 
-const TOP = "text-primary-800 dark:text-primary-200";
-const VALUE = "text-saffron-800 dark:text-saffron-200";
-/** The thin line between two parts, where they stand side by side. On a
- *  phone these parts come after the bars, so that the bars are in sight. */
-const BESIDE = "max-lg:order-last lg:border-l lg:border-neutral-200 lg:pl-6 dark:lg:border-neutral-700";
-
-const LINE = "mt-1 text-sm text-neutral-700 dark:text-neutral-300";
+/** The two picks of a ranking, side by side: the best AI and the most efficient one. */
+export function Picks({ board, reason, best, efficient }: {
+  /** Null while the results are loading. */
+  board: Board | null;
+  /** Why no efficient AI can be named. */
+  reason: string;
+  best: ReactNode;
+  efficient: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      <PickPart label={t("site.find.topPerformance")} info={board ? aboutNumbers(board, t) : []}>{best}</PickPart>
+      <PickPart label={t("site.find.bestValue")} className="sm:border-l sm:border-neutral-200 sm:pl-8 dark:sm:border-neutral-700"
+        info={[t("site.find.best.how.value"), reason === "Rule" ? t("site.find.best.rule") : ""]}>{efficient}</PickPart>
+    </div>
+  );
+}
 
 /** The name of a picked AI, large, with its logo and its skill. */
-function PickedName({ method, pick }: { method: EvaluationMethod; pick: Recommendation }) {
+function PickedName({ method, pick }: { method: EvaluationMethod; pick: Pick<Recommendation, "name" | "model_id" | "skill_name"> }) {
   return (
     <>
-      <p lang={scriptLang(pick.name)} className="flex items-start gap-2.5 font-display text-2xl/7 font-bold tracking-tight text-neutral-950 lg:text-3xl/9 dark:text-neutral-50">
+      <p lang={scriptLang(pick.name)} className="flex items-start gap-2.5 font-display text-2xl/7 font-semibold tracking-tight text-neutral-950 lg:text-3xl/9 dark:text-neutral-50">
         <ModelLogo name={pick.name} modelId={pick.model_id} method={method} className="mt-0.5 !size-6 lg:mt-1 lg:!size-7" />
         <span className="min-w-0 [overflow-wrap:anywhere]"><ShortName name={pick.name} modelId={pick.model_id} method={method} /></span>
       </p>
@@ -133,13 +120,87 @@ function PickedName({ method, pick }: { method: EvaluationMethod; pick: Recommen
   );
 }
 
-/** The ranking that leads a kind of work: its picks, and every AI as a bar. */
-export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed, error, retry }, whatWorks }: {
-  ranking: TaskRanking;
-  /** Where people share how they use AI for this task. */
-  whatWorks: string;
+const costOf = (pick: Pick<RankingRow, "avg_cost_usd">, shown: boolean, t: TFunction) =>
+  shown && pick.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(pick.avg_cost_usd) }) : "";
+
+/** The best AI of a ranking, or all that share the first place, with one line:
+ *  its number, and how far it is ahead. */
+export function BestAI({ method, board, listed, costShown, marks }: {
+  method: EvaluationMethod;
+  /** Null while the results are loading. */
+  board: Board | null;
+  /** The best AI that came with the list, until then. */
+  listed?: Recommendation | null;
+  costShown: boolean;
+  /** Why the ranking can still change. */
+  marks?: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const rows = board ? drawnRows(board) : [];
+  const scale = board && boardScale(board);
+  const [first, second] = rows;
+  const picks: Pick<RankingRow, "name" | "model_id" | "skill_name" | "avg_cost_usd">[] =
+    !scale ? (listed ? [listed] : []) : rows.filter((row) => scale.text(row.score) === scale.text(first.score));
+  const [best] = picks;
+  if (!best) return null;
+  const alone = picks.length === 1;
+  const only = Boolean(first) && !second;
+  // The rating of one AI alone has no meaning.
+  const score = !scale || (only && /elo/i.test(scale.metric)) ? "" : scale.headline(first.score);
+  const place = !scale ? "" : only ? t("site.find.best.one") : alone ? scale.ahead(first.score, second.score) : t("site.find.best.same");
+  return (
+    <>
+      <div className="space-y-1">
+        {picks.slice(0, SHARED).map((pick) => <PickedName key={`${pick.model_id} ${pick.name} ${pick.skill_name ?? ""}`} method={method} pick={pick} />)}
+      </div>
+      {picks.length > SHARED && <p className={LINE}>{t("site.find.best.more", { count: picks.length - SHARED })}</p>}
+      <div className={`${LINE} flex flex-wrap items-center gap-x-2`}>
+        <span>{[score && place && alone && !only ? t("site.find.best.line", { score, place }) : [score, place].filter(Boolean).join(" · "),
+          alone ? costOf(best, costShown, t) : ""].filter(Boolean).join(" · ")}</span>
+        {marks}
+      </div>
+    </>
+  );
+}
+
+/** How many AIs that share the first place are named. */
+const SHARED = 3;
+
+/** The most efficient AI, or that none can be named yet and why. Never one
+ *  from costs that are not confirmed. */
+export function EfficientAI({ method, value, best, scale, costShown, reason }: {
+  method: EvaluationMethod;
+  value: Recommendation | null;
+  best?: RankingRow;
+  scale: ChartScale | null;
+  costShown: boolean;
+  /** A part of a key; "" when nothing can be said. */
+  reason: string;
+}) {
+  const { t } = useTranslation();
+  if (!value || !best) return (
+    <div className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2">
+      <p className="font-display text-base/6 font-semibold text-neutral-500 sm:text-2xl/7 lg:text-3xl/9 dark:text-neutral-400">{t("site.find.best.toDecide")}</p>
+      {reason && <p className="text-sm text-neutral-600 sm:mt-1.5 dark:text-neutral-400">{t(`site.find.best.why${reason}`)}</p>}
+    </div>
+  );
+  const same = sameAnswer(value, best);
+  return (
+    <>
+      <PickedName method={method} pick={value} />
+      <p className={LINE}>{[same ? t("site.find.best.both") : scale && t("site.find.best.line", { score: scale.headline(value.score), place: scale.below(value.score, best.score) || t("site.find.best.sameValue") }), costOf(value, costShown, t)].filter(Boolean).join(" · ")}</p>
+    </>
+  );
+}
+
+/** The ranking that leads a kind of work: its picks, and every AI as a bar. */
+export function MainRanking({ ranking, titled }: {
+  ranking: TaskRanking;
+  /** The title of the page already says the kind of work. */
+  titled: boolean;
+}) {
+  const { tests, board, costsConfirmed, error, retry } = ranking;
+  const { t } = useTranslation();
   const [main] = tests;
   const single = tests.length === 1;
   const listed = ranked(main);
@@ -147,95 +208,37 @@ export function MainRanking({ ranking: { tests, board, recounted, costsConfirmed
   const method = rankingMethod(main);
   // Answers of different tests have different lengths: their costs are no average.
   const costShown = single && costsConfirmed;
-  const [first, second] = board ? drawnRows(board) : [];
-  // The whole ranking can be newer than the list: then its best AI counts,
-  // and the list's Best value may be out of date.
-  const newer = Boolean(first) && !sameAnswer(first, listed);
-  // The best AI of one test is known before all its results are here.
-  const top: Recommendation | null = !first ? (single ? listed : null) : { ...listed, ...first };
-  const picked = costShown && !newer ? bestValueOf(main) : null;
-  const value = picked && { ...picked, ...board?.rows.find((row) => sameAnswer(row, picked)) };
-  const same = Boolean(top && value && sameAnswer(top, value));
-  const noValue = !board || value ? "" : !single && tests.some(bestValueOf) ? "Tests"
-    : !costsConfirmed ? "Cost" : method === "script" ? "Script" : newer ? "" : "Rule";
-  const votes = votesOf(method, top?.sample_count);
+  const [first] = board ? drawnRows(board) : [];
+  const { value, reason } = efficientIn({ tests, board, costsConfirmed });
+  const early = (first ? votesOf(method, first.sample_count).early : single && votesOf(method, listed.sample_count).early)
+    || (!single && tests.some((test) => votesOf(method, test.top_performing?.sample_count).early));
   const scale = board && boardScale(board);
-  const cost = (pick: Recommendation) => (costShown && pick.avg_cost_usd != null ? t("site.find.card.cost", { cost: formatCost(pick.avg_cost_usd) }) : "");
-  const [task, language] = taskAndLanguage(main, t);
-  const covers = coversOf(tests, i18n.languages);
-  const compared = summaryOf(main)?.entry_count ?? 0;
-  // How an average is made, in sentences.
-  const averageHow = [
-    new Set(tests.flatMap(traditionsOf)).size > 1 ? t("site.find.card.traditions") : "",
-    t("site.find.card.averageHow", { count: board?.rows.length }),
-    recounted ? t("site.find.card.recounted") : "",
-  ].filter(Boolean).reduce((text, sentence) => `${text}${sentenceGap(text)}${sentence}`);
+  const [task] = taskAndLanguage(main, t);
+  const total = Math.max(board?.rows.length ?? 1, single ? summaryOf(main)?.entry_count ?? 0 : 0);
   const titleId = `ranking-${main.id}`;
   return (
-    <article aria-labelledby={titleId} className={`${s.card} p-4 sm:p-6`}>
-      <h3 className="font-display text-xl/7 font-bold text-neutral-950 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3 [&:lang(bo)]:leading-9 dark:text-neutral-50">
-        <span id={single ? undefined : titleId}>{task}</span>{" "}
-        <span className="block break-words font-sans text-sm font-normal text-neutral-600 dark:text-neutral-400">
-          {[...covers, language].join(" · ")}
-        </span>
-      </h3>
-      <div className={`mt-4 grid gap-x-6 gap-y-5 lg:gap-y-6 ${value && !same ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
-        {(top || !error) && <Part label={t("site.find.topPerformance")} icon={Trophy} tone={TOP}>
-          {top && <>
-            <PickedName method={method} pick={top} />
-            <p className={`${LINE} flex flex-wrap items-center gap-x-2`}>
-              <span>{[scale && second && scale.lead(first.score, second.score), votes.text, cost(top)].filter(Boolean).join(" · ")}</span>
-              <Unsettled evaluation={tests.find(isOpen) ?? main} early={votes.early || (!single && tests.some((test) => votesOf(method, test.top_performing?.sample_count).early))} />
-            </p>
-          </>}
-          {same && (
-            <p className={`mt-1 flex items-center gap-1.5 text-sm font-medium ${VALUE}`}>
-              <Wallet size={14} aria-hidden="true" />
-              {t("site.find.card.alsoValue")}
-            </p>
-          )}
-        </Part>}
-        {value && !same && (
-          <Part label={t("site.find.bestValue")} icon={Wallet} tone={VALUE} className={BESIDE}>
-            <PickedName method={method} pick={value} />
-            <p className={LINE}>{[scale?.below(value.score, first.score), votesOf(method, value.sample_count).text, cost(value)].filter(Boolean).join(" · ")}</p>
-            <p className="mt-0.5 text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("site.find.card.valueRule")}</p>
-          </Part>
-        )}
-        {(single || board) && <Part label={t(single ? "site.find.aboutTest" : "site.find.aboutScore")} icon={Info} tone="text-neutral-600 dark:text-neutral-400" className={BESIDE}>
-          {single ? <>
-            <p id={titleId} lang={scriptLang(main.name)} className="break-words text-sm font-medium text-neutral-900 dark:text-neutral-100">{main.name}</p>
-            <Evidence evaluation={main} />
-          </> : <>
-            <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-              {[...new Set(tests.map((test) => t(judgedBy(test)))), t("site.find.card.average", { count: tests.length })].join(" · ")}
-            </p>
-            <ul className="my-1 text-sm">
-              {tests.map((test) => (
-                <li key={test.id}>
-                  <Link to={resultsLink(test)} lang={scriptLang(test.name)} className="inline-block break-words py-0.5 font-medium text-primary-700 underline underline-offset-2 dark:text-primary-300">{test.name}</Link>{" "}
-                  <span className="text-xs text-neutral-600 dark:text-neutral-400">{dateOf(test, t)}</span>
-                </li>
-              ))}
-            </ul>
-          </>}
-          {noValue && <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(`site.find.card.noValue${noValue}`)}</p>}
-        </Part>}
-        <div className="min-w-0 lg:col-span-full">
-          {error ? <QueryState loading={false} error={error} onRetry={retry} /> : (
-            <RankingChart name={single ? main.name : task} board={board} total={single || !board ? Math.max(board?.rows.length ?? 1, compared) : board.rows.length}
-              method={method} costShown={costShown} value={value} />
-          )}
-          {!single && board && <p className="mt-2 max-w-3xl text-xs leading-5 text-neutral-600 dark:text-neutral-400">{averageHow}</p>}
+    <article aria-labelledby={single ? undefined : titleId} aria-label={single ? main.name : undefined} className={`${s.card} p-4 sm:p-6`}>
+      {titled ? <h3 id={titleId} className="sr-only">{task}</h3> : (
+        <div className="mb-4 flex flex-wrap items-center">
+          <h3 id={titleId} className="mr-1 font-display text-xl/7 font-bold text-neutral-950 [&:lang(bo)]:leading-9 dark:text-neutral-50">{task}</h3>
+          <AboutRanking title={task} ranking={ranking} />
         </div>
+      )}
+      <Picks board={board} reason={reason}
+        best={<BestAI method={method} board={board} listed={single ? listed : null} costShown={costShown}
+          marks={<Unsettled evaluation={tests.find(isOpen) ?? main} early={early} />} />}
+        // While results load, nobody knows yet.
+        efficient={board && <EfficientAI method={method} value={value} best={first} scale={scale} costShown={costShown} reason={reason} />} />
+      <div className="mt-6 min-w-0 sm:mt-10">
+        {error ? <QueryState loading={false} error={error} onRetry={retry} /> : (
+          <RankingChart name={single ? main.name : task} board={board} total={total} method={method} costShown={costShown} value={value} />
+        )}
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-        {single && <Link to={resultsLink(main)} className={s.secondaryButton}>
-          {t("site.find.fullResults")}
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>}
-        <Link to={whatWorks} className={`${s.textButton} !px-0`}>{t("site.find.learnOthers")}</Link>
-      </div>
+      {!single && total > MAX_BARS && <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">{t("site.find.chart.best", { shown: MAX_BARS, total })}</p>}
+      {single && <Link to={resultsLink(main)} className={`${s.textButton} mt-4 !px-0`}>
+        {total > MAX_BARS ? t("site.find.columns.all", { count: total }) : t("site.find.fullResults")}
+        <ArrowRight size={15} aria-hidden="true" />
+      </Link>}
     </article>
   );
 }
@@ -261,7 +264,11 @@ export function RankingCard({ evaluation, part }: {
   // Numbers only: bars of three AIs beside those of another test would look like one scale.
   const rows = top ? drawnRows(board).slice(0, 3) : [];
   const scale = chartScale(rows.map((row) => row.score), board.metric, board.higherIsBetter);
-  const value = bestValueOf(evaluation);
+  // Never from costs that the full ranking does not confirm, or before it is known.
+  const unconfirmed = full.data?.candidate_cost_complete === false || Boolean(full.data?.cost_note) || (elo && !full.data);
+  // The whole ranking can be newer than the list, with another best AI.
+  const outdated = Boolean(top && full.data?.rows.length) && !sameAnswer(full.data!.rows[0], top!);
+  const value = unconfirmed || outdated ? null : bestValueOf(evaluation);
   const same = Boolean(top && value && sameAnswer(top, value));
   const early = Boolean(top && votesOf(method, top.sample_count).early);
   const open = isOpen(evaluation);
@@ -282,7 +289,7 @@ export function RankingCard({ evaluation, part }: {
       {top ? (
         <>
           <p className="mb-2 mt-3 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-            {scale.metric} · {t(scale.higherIsBetter ? "platform.ranking.higherIsBetter" : "platform.ranking.lowerIsBetter")}
+            {[scale.metric, scale.higherIsBetter ? "" : t("platform.ranking.lowerIsBetter")].filter(Boolean).join(" · ")}
           </p>
           <ol className="space-y-2">
             {rows.map((row, index) => (
@@ -299,9 +306,8 @@ export function RankingCard({ evaluation, part }: {
           </ol>
           {(value || early || open) && (
             <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-saffron-800 dark:text-saffron-200">
-              {value && <Wallet size={14} aria-hidden="true" />}
-              {value && (same ? <span className="font-medium">{t("site.find.card.alsoValue")}</span> : <>
-                <span className="font-semibold">{t("site.find.bestValue")}</span>
+              {value && <span className="font-semibold">{t("site.find.bestValue")}</span>}
+              {value && (same ? <span className="text-neutral-800 dark:text-neutral-200">{t("site.find.best.both")}</span> : <>
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <ModelLogo name={value.name} modelId={value.model_id} method={method} />
                   <span lang={scriptLang(value.name)} className="min-w-0 break-words text-neutral-800 dark:text-neutral-200">
@@ -319,12 +325,15 @@ export function RankingCard({ evaluation, part }: {
           {evaluation.can_view_results ? t("platform.ranking.noRankedResults") : t("platform.shared.teamResults")}
         </p>
       )}
-      <Tags evaluation={evaluation} />
-      {role && <p className={`mt-3 text-xs ${role === "counts" ? "font-medium text-primary-800 dark:text-primary-200" : "leading-5 text-neutral-700 dark:text-neutral-300"}`}>
-        {t(`site.find.card.${role}`, { task: taskAndLanguage(evaluation, t)[0] })}
-      </p>}
+      {role && (
+        // Above the link that covers the card, so that the (i) can be opened.
+        <div className="relative z-10 mt-2 flex flex-wrap items-center self-start text-xs font-medium text-neutral-700 dark:text-neutral-300">
+          {t(`site.find.card.${role}`)}
+          {role === "noAnswers" && <InfoTip about={t("site.find.card.noAnswers")}>{t(`site.find.about.help.no${itemKind(evaluation.task) === "translation" ? "Translation" : ""}`)}</InfoTip>}
+        </div>
+      )}
       <div className="mt-auto flex items-end justify-between gap-3 pt-3">
-        <Evidence evaluation={evaluation} shown={rows.length} />
+        <p className="text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t(judgedBy(evaluation))} · {dateOf(evaluation, t)}</p>
         <ArrowRight size={15} aria-hidden="true"
           className="mb-0.5 shrink-0 text-primary-600 transition-transform group-hover:translate-x-0.5 dark:text-primary-300" />
       </div>

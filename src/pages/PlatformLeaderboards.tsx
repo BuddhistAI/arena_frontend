@@ -1,4 +1,3 @@
-import { tagLabel } from "../components/platform/termNames";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -38,7 +37,7 @@ import { caseLabel } from "../components/platform/platformUtils";
 import { WithModelLogo } from "../components/platform/ModelName";
 import { isGemba } from "../components/platform/rankings";
 import { boardOf, boardScale } from "../components/platform/taskRanking";
-import { RankingChart } from "../components/platform/RankingChart";
+import { TestAnswer, TestFacts } from "../components/platform/TestAnswer";
 import EvaluationEvidence from "../components/platform/EvaluationEvidence";
 import {
   AllEvaluationsOverview,
@@ -55,7 +54,6 @@ import {
   hasScopeFilters,
   scopeFromParams,
   incompleteCostNote,
-  languageSummary,
   methodLabel,
   responseCostNote,
   discoveryScopeFromParams,
@@ -76,7 +74,8 @@ import { scriptLang } from "../lib/script";
 import OpenTests from "../components/platform/OpenTests";
 import { TestActions } from "../components/platform/TestActions";
 import YourEvaluations from "../components/platform/YourEvaluations";
-import { NextStep, StepCount, StepLine } from "../components/Steps";
+import { NextStep } from "../components/Steps";
+import { InfoTip } from "../components/ui/InfoTip";
 
 /** Everything in the URL that stops making sense when a filter changes. */
 const SELECTION_PARAMS = [
@@ -241,7 +240,7 @@ function ResultsTable({
   const sampleLabel =
     leaderboard.method === "script" ? t("platform.ranking.scoredExamples") : t("platform.ranking.comparisons");
 
-  function heading(key: SortKey, title: string, note?: string, right = false) {
+  function heading(key: SortKey, title: string, note?: string, right = false, info?: string[]) {
     const active = sort === key;
     const Icon = active && order === "asc" ? ChevronUp : ChevronDown;
     return (
@@ -252,6 +251,7 @@ function ResultsTable({
           active ? (order === "asc" ? "ascending" : "descending") : "none"
         }
       >
+        <div className={`flex flex-wrap items-center ${right ? "justify-end" : ""}`}>
         <button
           type="button"
           className={`inline-flex items-center gap-1 rounded text-neutral-700 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-neutral-300 dark:hover:text-primary-300 ${right ? "justify-end" : ""}`}
@@ -268,6 +268,8 @@ function ResultsTable({
             aria-hidden="true"
           />
         </button>
+        {info && <InfoTip about={title}>{info.map((text) => <span key={text} className="block not-first:mt-1.5">{text}</span>)}</InfoTip>}
+        </div>
         {note && (
           <span className="mt-1 block text-[11px] font-normal text-neutral-500 dark:text-neutral-400">
             {note}
@@ -291,25 +293,20 @@ function ResultsTable({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-700">
         <div>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {(evaluation.input_language || evaluation.output_language) && `${languageSummary(evaluation)} · `}{grading}
-          </p>
           <EvaluationResultStatus task={evaluation.task}
             inlineEvidence
             summary={leaderboard.result_summary}
             method={leaderboard.method}
             canViewResults={evaluation.can_view_results}
-            className="mt-3"
           />
         </div>
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
           {t("platform.leaderboards.rankedModels", { shown: rows.length, total: leaderboard.rows.length })}
         </span>
       </div>
-      {leaderboard.method !== "script" && (
-        <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-          {costNote || responseCostNote()}
-        </p>
+      {/* A warning about costs is never behind an (i). */}
+      {leaderboard.method !== "script" && costNote && (
+        <p className="border-b border-neutral-200 px-5 py-3 text-xs leading-relaxed text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">{costNote}</p>
       )}
       <div
         className="overflow-x-auto"
@@ -336,13 +333,14 @@ function ResultsTable({
             <tr>
               {heading("rank", "#")}
               {heading("name", t("platform.ranking.modelAndSkill"))}
-              {heading("score", leaderboard.metric_label, direction, true)}
+              {heading("score", leaderboard.metric_label, direction, true, leaderboard.method === "script" ? (scale.plain ? [scale.note] : undefined) : [t("platform.leaderboards.readElo"), scale.note])}
               {heading("count", sampleLabel, undefined, true)}
               {heading(
                 "cost",
                 t("platform.cost.average"),
                 leaderboard.method === "script" ? t("platform.cost.usdPerResponse") : t("platform.cost.usdPerRecordedResponse"),
                 true,
+                [...(leaderboard.method === "script" ? [] : [responseCostNote()]), t("platform.leaderboards.costTerms")],
               )}
               <th
                 scope="col"
@@ -501,10 +499,7 @@ function ResultsTable({
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-5 py-3 dark:border-neutral-700 dark:bg-neutral-800/30">
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          {t("platform.leaderboards.rankNote")}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/60 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800/30">
         <button
           type="button"
           className={`${s.textButton} !px-2 !py-1.5 !text-xs`}
@@ -638,7 +633,6 @@ export default function PlatformLeaderboards() {
 
   return (
     <PlatformPage>
-      {!requestedId && <><StepLine current={2} className="mb-2 max-sm:hidden" /><StepCount current={2} /></>}
       {/* One open test keeps its own button; the first page starts a new one. */}
       <PageHeading
         title={t("site.menu.evaluations")}
@@ -763,8 +757,9 @@ export default function PlatformLeaderboards() {
         }
       />}
       {!inlineEvidenceLink && selected?.can_view_results && (method === "all" || methodAvailable) && <div className="mb-5">
-        <h2 className="mb-3 text-xl font-semibold">{selected.name}</h2>
-        <div className="flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
+        <h2 lang={scriptLang(selected.name)} className="mb-1 break-words text-xl font-semibold">{selected.name}</h2>
+        <TestFacts evaluation={selected} leaderboard={method === "all" ? undefined : leaderboard.data} />
+        <div className="mt-3 flex border-b border-neutral-200 dark:border-neutral-700" role="group" aria-label={t("platform.leaderboards.detailsLabel")}>
           <DetailTabs tab={tab} label={caseLabel(selected)}
             count={leaderboard.data?.result_summary?.case_count ?? selected.result_summary?.case_count ?? selected.dataset_case_count}
             onSelect={choice => updateParams({ tab: choice === "leaderboard" ? null : choice }, true)} />
@@ -872,10 +867,8 @@ export default function PlatformLeaderboards() {
             {leaderboard.data && leaderboard.data.rows.length ? (
               <>
                 {/* The whole ranking, whatever a person searches or sorts in the table. */}
-                <div className={`${s.card} mb-4 p-4 sm:p-6`}>
-                  <RankingChart name={selected.name} board={boardOf(leaderboard.data, selected)} total={leaderboard.data.rows.length} method={leaderboard.data.method}
-                    costShown={leaderboard.data.candidate_cost_complete !== false && !leaderboard.data.cost_note} />
-                </div>
+                <TestAnswer evaluation={selected} leaderboard={leaderboard.data} runId={runId}
+                  onLatest={() => updateParams({ run_id: null }, true)} onQuestions={() => updateParams({ tab: "questions" }, true)} />
                 <div className="mb-4 flex flex-wrap items-center gap-3">
                   <div className="relative min-w-52 flex-1">
                     <Search
@@ -894,11 +887,6 @@ export default function PlatformLeaderboards() {
                       }
                     />
                   </div>
-                  {selected.tags.map((tag) => (
-                    <span className={s.pill} key={tag}>
-                      {tagLabel(tag, selected.tag_names?.[tag])}
-                    </span>
-                  ))}
                 </div>
                 <ResultsTable
                   evaluation={
@@ -916,11 +904,6 @@ export default function PlatformLeaderboards() {
                 {method === "ai" && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
                     <div>
-                      <p>
-                        {runId
-                          ? t("platform.leaderboards.selectedRun")
-                          : t("platform.leaderboards.latestRun")}
-                      </p>
                       {leaderboard.data.run_status === "budget_exhausted" && (
                         <p className="mt-1 font-medium text-saffron-700 dark:text-saffron-300">
                           {t("platform.leaderboards.budgetReached")}
@@ -939,15 +922,6 @@ export default function PlatformLeaderboards() {
                         )}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {runId && (
-                        <button
-                          type="button"
-                          className={`${s.textButton} !px-2 !py-1 !text-xs`}
-                          onClick={() => updateParams({ run_id: null }, true)}
-                        >
-                          {t("platform.leaderboards.showLatest")}
-                        </button>
-                      )}
                       <Link
                         className={`${s.textButton} !px-2 !py-1 !text-xs`}
                         to={evaluationLink("/studio", selected.id, {
@@ -1011,14 +985,6 @@ export default function PlatformLeaderboards() {
                         </div>
                       )}
                     <p lang={scriptLang(leaderboard.data.description)}>{withoutCostNote(leaderboard.data.description, leaderboard.data.cost_note)}</p>
-                    <p>
-                      {leaderboard.data.method === "script"
-                        ? t("platform.leaderboards.readScript")
-                        : t("platform.leaderboards.readElo")}
-                    </p>
-                    <p>
-                      {t("platform.leaderboards.costTerms")}
-                    </p>
                     {selected.recommendation_note &&
                       leaderboard.data.method !== "script" && (
                         <p>{withoutCostNote(selected.recommendation_note, selected.cost_note)}</p>
@@ -1068,7 +1034,7 @@ export default function PlatformLeaderboards() {
         </p>
       )}
       {!requestedId && (
-        <NextStep current={2} title={t("site.steps.next", { number: 3, name: t("site.menu.find") })} text={t("site.steps.toResults")}>
+        <NextStep title={t("site.steps.next", { name: t("site.menu.find") })}>
           <Link to="/find" className={s.primaryButton}>{t("site.steps.seeResults")}</Link>
         </NextStep>
       )}
