@@ -445,6 +445,7 @@
     },
     "groups": {
       "official": "Official skills",
+      "otherOfficial": "Other official skills",
       "yours": "Your skills",
       "others": "Shared by others"
     }

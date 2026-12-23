@@ -445,6 +445,7 @@
     },
     "groups": {
       "official": "官方技能",
+      "otherOfficial": "其他官方技能",
       "yours": "你的技能",
       "others": "他人共用"
     }
