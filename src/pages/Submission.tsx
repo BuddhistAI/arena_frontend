@@ -5,7 +5,7 @@ import { contributionsApi } from "../api/contributions";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useToast } from "../components/use-toast";
-import { ArrowLeft, Upload, CheckCircle, Info, Download } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle, Info } from "lucide-react";
 import {
   useChallenge,
   useSubmitToChallenge,
@@ -15,10 +15,10 @@ import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
 import {
-  apiUrl,
   SubmissionCreateError,
   SubmissionLimitError,
 } from "../api/challenge";
+import { DatasetDownload } from "../components/DatasetDownload";
 import OwnSubmissionsList from "../components/OwnSubmissionsList";
 import {
   DailyLimitNotice,
@@ -364,16 +364,7 @@ const Submission = () => {
                   )})`}
               </p>
             )}
-            {challenge.dataset_download_url && (
-              <a
-                href={apiUrl(challenge.dataset_download_url)}
-                title={t("challenges.downloadDatasetTitle")}
-                className={`${ui.secondary} mt-4`}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                {t("challenges.downloadDataset")}
-              </a>
-            )}
+            <DatasetDownload challenge={challenge} className="mt-4" />
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
