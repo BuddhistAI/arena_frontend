@@ -295,7 +295,7 @@ export default function TopNav() {
             {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} aria-current={active === item.id ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium ${item.id === "improve" ? GOLD
+                  className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium ${item.id === "improve" ? GOLD
                     : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200"}`}>
                   <Icon size={17} aria-hidden="true" className="shrink-0" />
                   {t(item.label)}
