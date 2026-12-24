@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
 import { AddTexts } from "../components/papers/AddTexts";
+import { Drafts } from "../components/papers/Drafts";
 import { TextProgress } from "../components/papers/TextProgress";
 import { canTest, cannotTest, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
@@ -172,7 +173,7 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
         </form>
         <form className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700" onSubmit={submit(() => { setTried(true); if (!problem) replace.mutate(); })}>
           <h3 className="font-semibold">{t(hasMedia(paper.kind) ? `papers.texts.replace.${paper.kind}` : "papers.page.replace")}</h3>
-          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}</p>
+          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}{hasMedia(paper.kind) && ` ${t("papers.drafts.goToo")}`}</p>
           <QuestionInputs kind={paper.kind} task={paper.task} value={questions} onChange={setQuestions} />
           <div>
             <label htmlFor={`${id}-note`} className={s.label}>{t("papers.page.note")}</label>
@@ -246,6 +247,7 @@ export default function PaperPage() {
               <div className="max-w-3xl space-y-8">
                 {progress && <TextProgress paper={paper} adding={adding} onAdd={() => setAdding(!adding)} />}
                 {adding && paper.can_manage && <AddTexts paper={paper} onClose={() => setAdding(false)} />}
+                {progress && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
                 <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}

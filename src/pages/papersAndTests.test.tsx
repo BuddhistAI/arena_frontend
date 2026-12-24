@@ -56,6 +56,7 @@ beforeEach(() => {
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: MODELS } as never);
   vi.spyOn(contributionsApi, "modelSuggestions").mockResolvedValue({ contestants: ["test/one", "test/two", "test/three"].map(suggestion), judges: [suggestion("test/judge")] } as never);
+  vi.spyOn(papersApi, "drafts").mockResolvedValue({ run: null, total: 0, ready: 0, failed: 0, again: 0, again_usd: 0, files: [] });
   vi.spyOn(contributionsApi, "ownKeys").mockResolvedValue({ key: null, providers: [] } as never);
 });
 

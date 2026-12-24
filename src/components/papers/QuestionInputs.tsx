@@ -96,7 +96,7 @@ function SampleTable({ kind }: { kind: PaperKind }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">{t("papers.texts.practiceInfo")}</p>
+      <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">{t("papers.texts.practiceInfo")}{kind === "recordings" && ` ${t("papers.texts.length")}`}</p>
     </>
   );
 }
