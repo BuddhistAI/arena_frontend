@@ -73,4 +73,13 @@ describe("Send answers", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Evaluation not found or not shared with you.");
   });
 
+  it("promises a public repo only where there is one", () => {
+    const { unmount } = page();
+    expect(screen.getByText(/public Test Repo/)).toBeVisible();
+    unmount();
+    challenge.evaluation_id = "test-1";
+    page();
+    expect(screen.queryByText(/public Test Repo/)).toBeNull();
+    expect(screen.getByText(/Your answers appear in the results as @builder/)).toBeVisible();
+  });
 });
