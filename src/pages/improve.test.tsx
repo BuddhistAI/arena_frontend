@@ -6,7 +6,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import Gaps from "./Gaps";
+import Improve from "./Improve";
 import Landing from "./Landing";
 import { gapsApi, type GapList, type PublicGap } from "../api/gaps";
 import { contributionsApi } from "../api/contributions";
@@ -45,13 +45,27 @@ beforeEach(() => {
 });
 afterEach(() => void i18n.changeLanguage("en"));
 
-describe("Gaps page", () => {
+describe("Improve AI page", () => {
   it("says so when no gap is confirmed, and offers the report form", async () => {
     vi.spyOn(gapsApi, "list").mockResolvedValue(list([]));
-    page(<Gaps />);
+    page(<Improve />);
     expect(await screen.findByText("No gaps are confirmed yet.")).toBeVisible();
     expect(screen.getAllByRole("link", { name: "Report an AI mistake" })[0]).toHaveAttribute("href", "/report");
     expect(screen.queryByTestId("gap-card")).not.toBeInTheDocument();
+  });
+
+  it("shows the three steps, and a link to choose a gap only when one is open", async () => {
+    const listed = vi.spyOn(gapsApi, "list").mockResolvedValue(list([gap({ status: "retested" })]));
+    const { unmount } = page(<Improve />);
+    expect(screen.getByRole("heading", { level: 1, name: "To improve AI, measure it first." })).toBeVisible();
+    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["1. Find the gaps", "2. Fill the gaps", "3. Measure again", "Gaps"]);
+    expect(screen.getByRole("link", { name: "Help test AIs" })).toHaveAttribute("href", "/evaluations");
+    await screen.findByTestId("gap-card");
+    expect(screen.queryByRole("link", { name: "Choose a gap" })).not.toBeInTheDocument();
+    unmount();
+    listed.mockResolvedValue(list([gap()]));
+    page(<Improve />);
+    expect(await screen.findByRole("link", { name: "Choose a gap" })).toHaveAttribute("href", expect.stringMatching(/#gaps-confirmed$/));
   });
 
   it("groups the gaps, tested again first, and keeps details behind one click", async () => {
@@ -60,8 +74,8 @@ describe("Gaps page", () => {
       gap({ reference: "GAP-WRITING2", title: "Writing", status: "writing", filled_by: "Sakya scholars", links: [{ label: "Lamdre", url: "https://en.wikipedia.org/wiki/Lamdre" }] }),
       gap({ reference: "GAP-CONFIRM2", title: "Confirmed", report_count: 4 }),
     ]));
-    page(<Gaps />);
-    expect((await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)).toEqual(["Tested again", "Being written", "Confirmed: help is welcome"]);
+    page(<Improve />);
+    expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["Tested again", "Being written", "Confirmed: help is welcome"]);
     const tested = within(screen.getAllByTestId("gap-card")[0]);
     expect(tested.getByRole("link", { name: "A test where most AIs failed" })).toHaveAttribute("href", "/leaderboards?evaluation=t1");
     expect(tested.getByText("We do not know for sure why the result changed.")).not.toBeVisible();
@@ -77,7 +91,7 @@ describe("Gaps page", () => {
   it("takes an offer to help without an account and gives a reference", async () => {
     vi.spyOn(gapsApi, "list").mockResolvedValue(list([gap()]));
     const offer = vi.spyOn(gapsApi, "offer").mockResolvedValue({ reference: "O-ABCDEFGH", gap: "GAP-ABCDEFGH" });
-    page(<Gaps />);
+    page(<Improve />);
     await userEvent.click(await screen.findByRole("button", { name: "I can help with this" }));
     await userEvent.type(screen.getByLabelText(/How can you help/), "I teach Lamdre.");
     await userEvent.type(screen.getByLabelText(/How can we reach you/), "me@example.org");
@@ -93,7 +107,7 @@ describe("Gaps page", () => {
       gap({ reference: "GAP-TWO23456", title: "Only English" }),
     ]));
     await i18n.changeLanguage("zh-Hans");
-    page(<Gaps />);
+    page(<Improve />);
     expect(await screen.findByText("AI 混淆道果与道次第")).toBeVisible();
     expect(screen.getByText("Only English")).toHaveAttribute("lang", "en");
   });
@@ -104,9 +118,9 @@ describe("Home: Improve AI together", () => {
     vi.spyOn(gapsApi, "list").mockResolvedValue(list([gap(), gap({ reference: "GAP-2" }), gap({ reference: "GAP-3", status: "writing" })]));
     page(<Landing />);
     const band = within(screen.getByRole("region", { name: "Improve AI together" }));
-    expect(band.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["1. Find a mistake", "2. Write facts with sources", "3. Test again"]);
+    expect(band.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["1. Find the gaps", "2. Fill the gaps", "3. Measure again"]);
     expect(band.getByRole("link", { name: "Report an AI mistake" })).toHaveAttribute("href", "/report");
-    expect(band.getByRole("link", { name: "See what AI gets wrong" })).toHaveAttribute("href", "/gaps");
+    expect(band.getByRole("link", { name: "See what AI gets wrong" })).toHaveAttribute("href", "/improve#gaps");
     expect(await band.findByText("Gaps: 1 Being written · 2 Confirmed")).toBeVisible();
     expect(screen.queryByText(/misleading answer or translation/)).not.toBeInTheDocument();
   });

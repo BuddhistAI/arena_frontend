@@ -784,7 +784,7 @@ test("the header marks the current page, and every page stays reachable from the
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   const footer = page.getByRole("navigation", { name: "More about BuddhistAI" });
-  for (const [name, path] of [["What works", "/what-works"], ["Gaps", "/gaps"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
+  for (const [name, path] of [["What works", "/what-works"], ["Improve AI", "/improve"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   await page.goto("/about");
   await expect(menu.locator("[aria-current=page]")).toHaveCount(0);
@@ -1068,7 +1068,7 @@ test("a visitor reads the gaps and offers help, on any screen", async ({ page })
   await page.goto("/");
   const band = page.getByRole("region", { name: "Improve AI together" });
   await band.getByRole("link", { name: "See what AI gets wrong" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Gaps: what AI gets wrong" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "To improve AI, measure it first." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Synthetic gap title" })).toBeVisible();
   const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(scan.violations).toEqual([]);

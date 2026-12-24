@@ -114,6 +114,7 @@ export function redirectFor(pathname: string, search: string): string | null {
   if (pathname === "/benchmarks" || pathname === "/resources/test-sets") return `/tests${query}`;
   if (pathname === "/resources" && WHAT_WORKS_TYPES.includes(params.get("type") ?? "")) return `/what-works${query}`;
   if (pathname === "/studio" && params.get("action") === "create" && params.get("source") !== "skill") return createRedirect(params);
+  if (pathname === "/gaps") return `/improve${query}`;
   if (pathname === "/directory") return `/resources${query}`;
   return null;
 }
@@ -132,7 +133,7 @@ export function hashRedirect(hash: string): string | null {
 export const PUBLIC_PAGES = [
   "/", "/find", "/evaluations", "/evaluations/help", "/evaluate", "/leaderboards", "/report",
   "/tests", "/benchmarks", "/what-works", "/resources", "/resources/test-sets", "/support", "/docs",
-  "/directory", "/about", "/partners", "/tests/new", "/evaluations/new",
+  "/directory", "/about", "/partners", "/improve", "/tests/new", "/evaluations/new",
 ];
 export const isPublicPage = (pathname: string) => PUBLIC_PAGES.includes(pathname) || pathname.startsWith("/tests/paper/");
 
@@ -147,7 +148,7 @@ export interface FooterLinkItem {
 /** About, Partners and the other pages of the footer (and of the phone menu). */
 export const FOOTER_LINKS: FooterLinkItem[] = [
   { label: "site.menu.whatWorks", to: "/what-works" },
-  { label: "gaps.menu", to: "/gaps" },
+  { label: "gaps.menu", to: "/improve" },
   { label: "site.footer.about", to: "/about" },
   { label: "site.footer.partners", to: "/partners" },
   { label: "site.footer.support", to: "/support" },

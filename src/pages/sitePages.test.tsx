@@ -149,7 +149,7 @@ describe("Home", () => {
     page(<Landing />);
     const part = within(screen.getByRole("region", { name: "Take part" }));
     expect(part.getAllByRole("link").map((tile) => tile.getAttribute("href"))).toEqual([
-      "/evaluate", "/evaluations/new", "/evaluations/help", "/what-works", "/what-works?suggest=1&kind=workflow", "/about#examiners", "/gaps",
+      "/evaluate", "/evaluations/new", "/evaluations/help", "/what-works", "/what-works?suggest=1&kind=workflow", "/about#examiners", "/improve#gaps",
     ]);
   });
 
