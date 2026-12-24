@@ -7,6 +7,8 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
 import { AddTexts } from "../components/papers/AddTexts";
+import { Corrections } from "../components/papers/Corrections";
+import { Drafts } from "../components/papers/Drafts";
 import { TextProgress } from "../components/papers/TextProgress";
 import { canTest, cannotTest, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
@@ -35,7 +37,7 @@ function QuestionList({ questions }: { questions: PaperQuestion[] }) {
             <div className="min-w-0">
               <p lang={scriptLang(question.input)} className="whitespace-pre-line [overflow-wrap:anywhere]">{question.input}</p>
               {question.file && question.file !== question.input && <p className="text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">{question.file}</p>}
-              {question.file && question.answer === null && <p className="mt-1 text-neutral-600 dark:text-neutral-400">{t("papers.texts.noText")}</p>}
+              {question.file && question.answer === null && <p className="mt-1 text-neutral-600 dark:text-neutral-400">{t(question.unclear ? "papers.fix.unclear" : "papers.texts.noText")}</p>}
               {question.answer !== undefined && question.answer !== null && (
                 <p className="mt-1 text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">
                   <span className="font-medium">{t("papers.page.answer")}: </span>
@@ -172,7 +174,7 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
         </form>
         <form className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700" onSubmit={submit(() => { setTried(true); if (!problem) replace.mutate(); })}>
           <h3 className="font-semibold">{t(hasMedia(paper.kind) ? `papers.texts.replace.${paper.kind}` : "papers.page.replace")}</h3>
-          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}</p>
+          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}{hasMedia(paper.kind) && ` ${t("papers.drafts.goToo")}`}</p>
           <QuestionInputs kind={paper.kind} task={paper.task} value={questions} onChange={setQuestions} />
           <div>
             <label htmlFor={`${id}-note`} className={s.label}>{t("papers.page.note")}</label>
@@ -246,6 +248,8 @@ export default function PaperPage() {
               <div className="max-w-3xl space-y-8">
                 {progress && <TextProgress paper={paper} adding={adding} onAdd={() => setAdding(!adding)} />}
                 {adding && paper.can_manage && <AddTexts paper={paper} onClose={() => setAdding(false)} />}
+                {progress && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
+                {progress && <Corrections paper={paper} />}
                 <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}

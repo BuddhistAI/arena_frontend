@@ -56,6 +56,8 @@ beforeEach(() => {
   vi.spyOn(platformApi, "options").mockResolvedValue(optionsFixture);
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: MODELS } as never);
   vi.spyOn(contributionsApi, "modelSuggestions").mockResolvedValue({ contestants: ["test/one", "test/two", "test/three"].map(suggestion), judges: [suggestion("test/judge")] } as never);
+  vi.spyOn(papersApi, "texts").mockResolvedValue({ role: "owner", name: "", kind: "recordings", language: "bo", rules: "", files: [] });
+  vi.spyOn(papersApi, "drafts").mockResolvedValue({ run: null, total: 0, ready: 0, failed: 0, again: 0, again_usd: 0, files: [] });
   vi.spyOn(contributionsApi, "ownKeys").mockResolvedValue({ key: null, providers: [] } as never);
 });
 
@@ -463,7 +465,7 @@ describe("Recordings whose correct texts come later", () => {
     expect(screen.queryByRole("link", { name: /Test AIs with it/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Test AIs with it" })).toBeDisabled();
     expect(screen.getByRole("progressbar", { name: "Correct texts" })).toHaveAttribute("aria-valuenow", "1");
-    await user.click(screen.getByRole("button", { name: "Add correct texts" }));
+    await user.click(screen.getByRole("button", { name: "Add texts from a table" }));
     const form = within(screen.getByRole("form", { name: "Add correct texts" }));
     expect(screen.getByRole("heading", { name: "Add correct texts" })).toHaveFocus();
     expect(form.getByText("All recordings stay. An empty cell changes nothing.")).toBeVisible();

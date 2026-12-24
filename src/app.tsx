@@ -39,6 +39,7 @@ const Partners = lazy(() => import("./pages/Partners"));
 const TestSets = lazy(() => import("./pages/TestSets"));
 const CreatePaper = lazy(() => import("./pages/CreatePaper"));
 const PaperPage = lazy(() => import("./pages/PaperPage"));
+const CorrectTexts = lazy(() => import("./pages/CorrectTexts"));
 const StartTest = lazy(() => import("./pages/StartTest"));
 const WhatWorks = lazy(() => import("./pages/WhatWorks"));
 const ReportMistake = lazy(() => import("./pages/ReportMistake"));
@@ -152,6 +153,7 @@ const App = () => {
                       <Route path="/tests" element={<TestSets />} />
                       <Route path="/tests/new" element={<CreatePaper />} />
                       <Route path="/tests/paper/:id" element={<PaperPage />} />
+                      <Route path="/tests/paper/:id/correct" element={<CorrectTexts />} />
                       <Route path="/evaluations/new" element={<StartTest />} />
                       <Route path="/benchmarks" element={<Navigate to={`/tests${location.search}`} replace />} />
                       <Route path="/what-works" element={<WhatWorks />} />

@@ -10,7 +10,8 @@ import { canTest, testPath } from "./kinds";
 export function TextProgress({ paper, adding, onAdd }: { paper: PaperDetail; adding: boolean; onAdd: () => void }) {
   const { t } = useTranslation();
   const practice = paper.practice_count;
-  const total = paper.question_count - practice;
+  const unclear = paper.unclear_count ?? 0;
+  const total = paper.question_count - practice - unclear;
   const done = paper.answered_count;
   const ready = canTest(paper);
   const count = t(practice ? "papers.texts.doneTest" : "papers.texts.done", { done, total });
@@ -26,9 +27,10 @@ export function TextProgress({ paper, adding, onAdd }: { paper: PaperDetail; add
         </>
       )}
       {practice > 0 && <p className="text-sm leading-6">{t("papers.texts.practiceCount", { count: practice })}. {t("papers.texts.practiceInfo")}</p>}
+      {unclear > 0 && <p className="text-sm leading-6">{t("papers.fix.unclearCount", { count: unclear })}</p>}
       <div className="flex flex-wrap gap-2">
         {!paper.has_key && (
-          <button type="button" aria-expanded={adding} className={s.primary} onClick={onAdd}><Type size={17} aria-hidden="true" />{t("papers.texts.add")}</button>
+          <button type="button" aria-expanded={adding} className={s.secondary} onClick={onAdd}><Type size={17} aria-hidden="true" />{t("papers.fix.upload")}</button>
         )}
         {ready
           ? <Link to={testPath(paper)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
