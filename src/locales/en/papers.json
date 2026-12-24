@@ -600,5 +600,62 @@
     "signIn": "Sign in to confirm the correct answers",
     "gradeFirst": "Grade all answers to a question first. Then you see its correct answer here.",
     "expertNext": "After grading a question you can confirm its correct answer:"
+  },
+  "choices": {
+    "title": "Multiple choice",
+    "ready": "{{done}} of {{total}} questions confirmed",
+    "stayOpen_one": "{{count}} question stays an open question: every AI answered it well.",
+    "stayOpen_other": "{{count}} questions stay open questions: every AI answered them well.",
+    "noKey_one": "{{count}} question needs a confirmed answer first.",
+    "noKey_other": "{{count}} questions need a confirmed answer first.",
+    "givenAway_one": "{{count}} question is too easy to guess. It is left out until its choices are written again.",
+    "givenAway_other": "{{count}} questions are too easy to guess. They are left out until their choices are written again.",
+    "paper": "The exam paper with multiple choice",
+    "openPaper": "Made from these open questions",
+    "do": {
+      "choices": "Make multiple choice",
+      "giveaway": "Check for guessing",
+      "rewrite": "Write the choices again"
+    },
+    "count": {
+      "choices_one": "For {{count}} open question.",
+      "choices_other": "For {{count}} open questions.",
+      "giveaway_one": "For {{count}} multiple-choice question.",
+      "giveaway_other": "For {{count}} multiple-choice questions.",
+      "rewrite_one": "For {{count}} multiple-choice question.",
+      "rewrite_other": "For {{count}} multiple-choice questions."
+    },
+    "how": {
+      "choices": "Each question tests one point. The wrong choices are real mistakes of AIs that the experts called wrong. A person confirms every question.",
+      "giveaway": "Some AIs see the choices, but not the question. If they find the right one more often than by luck, the choices give it away.",
+      "rewrite": "An AI makes the choices more alike and keeps what they mean. Then a person confirms them again."
+    },
+    "sent": {
+      "choices": "The AI gets the questions, the correct answers, the wrong answers and the notes, without names.",
+      "giveaway": "The AIs get only the choices.",
+      "rewrite": "The AI gets the questions and their choices."
+    },
+    "confirm_one": "Confirm {{count}} question",
+    "confirm_other": "Confirm {{count}} questions",
+    "publish_one": "Make an exam paper with {{count}} question",
+    "publish_other": "Make an exam paper with {{count}} questions",
+    "look": "Look at the questions",
+    "unchecked_one": "{{count}} question is not checked for guessing yet.",
+    "unchecked_other": "{{count}} questions are not checked for guessing yet.",
+    "question": "Multiple-choice question {{number}}",
+    "point": "What it tests",
+    "text": "Question",
+    "right": "Choice {{letter}}, correct",
+    "wrong": "Choice {{letter}}, wrong",
+    "said": "Answer {{letter}} says:",
+    "removeChoice": "Remove choice {{letter}}",
+    "removeQuestion": "Remove this question",
+    "saveChanged": "Confirm with my changes",
+    "tooEasy": "Too easy to guess: AIs found the right choice {{right}} of {{asked}} times without the question.",
+    "notGuessed": "Checked: AIs found the right choice {{right}} of {{asked}} times without the question.",
+    "allDone": "Every question is confirmed.",
+    "allDoneExpert": "Thank you. Every question is confirmed.",
+    "signIn": "Sign in to confirm the questions",
+    "none": "There are no multiple-choice questions to confirm yet."
   }
 }

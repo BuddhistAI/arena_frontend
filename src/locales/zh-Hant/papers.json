@@ -600,5 +600,62 @@
     "signIn": "登入後確認正確答案",
     "gradeFirst": "請先給一道題的所有回答評分，然後就能在這裡看到它的正確答案。",
     "expertNext": "給一道題評分後，你可以確認它的正確答案："
+  },
+  "choices": {
+    "title": "選擇題",
+    "ready": "{{total}} 道題中有 {{done}} 道已確認",
+    "stayOpen_one": "{{count}} 道題仍為開放題：所有 AI 都答得很好。",
+    "stayOpen_other": "{{count}} 道題仍為開放題：所有 AI 都答得很好。",
+    "noKey_one": "{{count}} 道題需要先有已確認的答案。",
+    "noKey_other": "{{count}} 道題需要先有已確認的答案。",
+    "givenAway_one": "{{count}} 道題太容易猜中。在重寫選項之前，不會使用。",
+    "givenAway_other": "{{count}} 道題太容易猜中。在重寫選項之前，不會使用。",
+    "paper": "選擇題試卷",
+    "openPaper": "由這些開放題製作",
+    "do": {
+      "choices": "製作選擇題",
+      "giveaway": "檢查是否容易猜中",
+      "rewrite": "重寫選項"
+    },
+    "count": {
+      "choices_one": "用於 {{count}} 道開放題。",
+      "choices_other": "用於 {{count}} 道開放題。",
+      "giveaway_one": "用於 {{count}} 道選擇題。",
+      "giveaway_other": "用於 {{count}} 道選擇題。",
+      "rewrite_one": "用於 {{count}} 道選擇題。",
+      "rewrite_other": "用於 {{count}} 道選擇題。"
+    },
+    "how": {
+      "choices": "每道題只考一個要點。錯誤選項是 AI 真實犯過、並被專家判為錯誤的內容。每道題都由人確認。",
+      "giveaway": "一些 AI 只看選項，不看題目。如果它們選中正確選項的次數明顯多於碰運氣，說明選項洩露了答案。",
+      "rewrite": "AI 會讓選項彼此更相似，但保持原意。之後由人再次確認。"
+    },
+    "sent": {
+      "choices": "AI 會得到題目、正確答案、錯誤回答和備註，但沒有名字。",
+      "giveaway": "AI 只會得到選項。",
+      "rewrite": "AI 會得到題目和選項。"
+    },
+    "confirm_one": "確認 {{count}} 道題",
+    "confirm_other": "確認 {{count}} 道題",
+    "publish_one": "用 {{count}} 道題製作試卷",
+    "publish_other": "用 {{count}} 道題製作試卷",
+    "look": "查看題目",
+    "unchecked_one": "{{count}} 道題還沒有檢查是否容易猜中。",
+    "unchecked_other": "{{count}} 道題還沒有檢查是否容易猜中。",
+    "question": "選擇題 {{number}}",
+    "point": "考查的要點",
+    "text": "題目",
+    "right": "選項 {{letter}}，正確",
+    "wrong": "選項 {{letter}}，錯誤",
+    "said": "回答 {{letter}} 中說：",
+    "removeChoice": "刪除選項 {{letter}}",
+    "removeQuestion": "刪除這道題",
+    "saveChanged": "按我的修改確認",
+    "tooEasy": "太容易猜中：AI 不看題目，{{asked}} 次中有 {{right}} 次選中正確選項。",
+    "notGuessed": "已檢查：AI 不看題目，{{asked}} 次中有 {{right}} 次選中正確選項。",
+    "allDone": "所有題目都已確認。",
+    "allDoneExpert": "謝謝。所有題目都已確認。",
+    "signIn": "登入後確認題目",
+    "none": "還沒有需要確認的選擇題。"
   }
 }

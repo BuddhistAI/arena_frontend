@@ -11,9 +11,10 @@ import { Corrections } from "../components/papers/Corrections";
 import { draftWords } from "../components/papers/draftWords";
 import { Drafts } from "../components/papers/Drafts";
 import { Grading } from "../components/papers/Grading";
+import { MakeChoices } from "../components/papers/MakeChoices";
 import { MakeKey } from "../components/papers/MakeKey";
 import { TextProgress } from "../components/papers/TextProgress";
-import { canTest, cannotTest, getsAnswers, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
+import { canTest, cannotTest, getsAnswers, hasMedia, kindIcon, paperLanguages, paperPath, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
 import { SharingFields, sharingFields, sharingOf } from "../components/papers/SharingFields";
 import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -220,6 +221,7 @@ function Facts({ paper, counted }: { paper: Paper; counted: boolean }) {
       {paper.maker && <p>{t("papers.list.madeBy")}: {paper.maker}{paper.license && ` · ${t("papers.create.license")}: ${paper.license}`}</p>}
       {paper.access === "public" && !paper.owned && <p>{paper.publisher ? t("papers.list.sharedBy", { name: paper.publisher }) : t("papers.list.sharedUnknown")}</p>}
       {paper.description && <p lang={scriptLang(paper.description)} className="whitespace-pre-line [overflow-wrap:anywhere]">{paper.description}</p>}
+      {paper.made_from && <Link to={paperPath(paper.made_from)} className="text-sm font-medium underline">{t("papers.choices.openPaper")}</Link>}
     </div>
   );
 }
@@ -256,6 +258,7 @@ export default function PaperPage() {
                 {progress && <Corrections paper={paper} />}
                 {answers && <Grading key={paper.version} paper={paper} />}
                 {answers && <MakeKey paper={paper} />}
+                {answers && <MakeChoices paper={paper} />}
                 <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}
