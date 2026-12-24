@@ -24,6 +24,8 @@ export interface Challenge {
   repo_name: string;
   repo_url: string;
   sync_status: SyncStatus;
+  // The platform test it scores. Such a Challenge is never published on GitHub.
+  evaluation_id?: string | null;
   // Where the Dataset downloads from, relative to the API root: one zip with
   // the Inputs, a sample submission, a README and any media. The API redirects
   // to a short-lived storage URL. Null until it is built for an older Challenge.
