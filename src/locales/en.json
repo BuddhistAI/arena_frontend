@@ -264,7 +264,7 @@
     "license": "License",
     "licenseHint": "How others may reuse your work.",
     "predictionsFile": "Predictions file (JSONL)",
-    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like the template Predictions File in the Test Repo.",
+    "predictionsHint": "One row per Input id, each {\"id\": ..., \"prediction\": ...}, like sample_submission.jsonl in the download.",
     "dropFile": "Drop your JSONL file here, or click to browse",
     "submit": "Send",
     "submitting": "Sending...",

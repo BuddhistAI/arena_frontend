@@ -264,7 +264,7 @@
     "license": "授權條款",
     "licenseHint": "他人可以如何重複使用你的成果。",
     "predictionsFile": "預測檔案（JSONL）",
-    "predictionsHint": "每個輸入 ID 一行，格式為 {\"id\": ..., \"prediction\": ...}，與測試儲存庫中的預測檔案範本相同。",
+    "predictionsHint": "每個輸入 ID 一行，格式為 {\"id\": ..., \"prediction\": ...}，與下載檔案中的 sample_submission.jsonl 相同。",
     "dropFile": "將 JSONL 檔案拖放到此處，或點擊瀏覽",
     "submit": "提交",
     "submitting": "正在提交...",
