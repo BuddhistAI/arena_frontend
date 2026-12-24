@@ -6,6 +6,7 @@ import { scholarSummary } from "../profile/scholarSummary";
 import { useAuth } from "../../auth/use-auth-hook";
 import { contributionsApi } from "../../api/contributions";
 import type { EvaluationMember, ManagedEvaluation } from "../../types/contributions";
+import { programOnly } from "../platform/platformUtils";
 import { EmptyState, QueryState } from "../platform/PlatformUI";
 import { Field, FormFeedback, SubmitButton } from "./FormUI";
 import { formStyles } from "./formUtils";
@@ -17,6 +18,8 @@ export default function TeamPanel({
   evaluation: ManagedEvaluation;
 }) {
   const { t } = useTranslation();
+  // A program grades: the people here send in answers, they grade nothing.
+  const word = (key: string) => t(`studio.${programOnly(evaluation) ? "builders" : "team"}.${key}`);
   const { currentUser } = useAuth();
   const queryClient = useQueryClient();
   const [identity, setIdentity] = useState("");
@@ -65,17 +68,17 @@ export default function TeamPanel({
           aria-hidden
         />
         <h2 id="evaluation-team-title" className="text-lg font-semibold">
-          {t("studio.team.title")}
+          {word("title")}
         </h2>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-        {evaluation.methods.includes("human") ? t("studio.team.introVoting") : t("studio.team.intro")}
+        {evaluation.methods.includes("human") ? t("studio.team.introVoting") : word("intro")}
       </p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm text-neutral-600 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1.5">
           <LockKeyhole className="size-4" aria-hidden />
           {evaluation.participant_access === "team"
-            ? t("studio.team.participationTeam")
+            ? word("participationTeam")
             : t("studio.team.participationOpen")}
         </span>
         <span>
@@ -100,14 +103,14 @@ export default function TeamPanel({
           </div>
           <SubmitButton pending={add.isPending} disabled={!identity.trim()}>
             <UserPlus className="size-4" aria-hidden />
-            {t("studio.team.assign")}
+            {word("assign")}
           </SubmitButton>
         </div>
         <FormFeedback
           error={add.error}
           success={
             add.isSuccess
-              ? t("studio.team.assigned")
+              ? word("assigned")
               : undefined
           }
         />
@@ -132,7 +135,7 @@ export default function TeamPanel({
                         {member.name ||
                           member.username ||
                           member.email ||
-                          t("studio.team.reviewer")}
+                          word("reviewer")}
                       </p>
                       {member.email && member.email !== member.name && (
                         <p className="truncate text-xs text-neutral-500">
@@ -171,7 +174,7 @@ export default function TeamPanel({
                       className={formStyles.quiet}
                       disabled={remove.isPending}
                       onClick={() => remove.mutate(member.user_id)}
-                      aria-label={t("studio.team.removeLabel", { name: member.username || member.name || t("studio.team.reviewerLower") })}
+                      aria-label={t("studio.team.removeLabel", { name: member.username || member.name || word("reviewerLower") })}
                     >
                       {t("studio.team.remove")}
                     </button>
@@ -182,8 +185,8 @@ export default function TeamPanel({
             </ul>
           ) : (
             <EmptyState
-              title={t("studio.team.emptyTitle")}
-              description={t("studio.team.emptyHint")}
+              title={word("emptyTitle")}
+              description={word("emptyHint")}
               icon={<Users className="size-6" aria-hidden />}
             />
           )}
@@ -191,7 +194,7 @@ export default function TeamPanel({
       </div>
       <FormFeedback
         error={remove.error}
-        success={remove.isSuccess ? t("studio.team.removed") : undefined}
+        success={remove.isSuccess ? word("removed") : undefined}
       />
     </section>
   );

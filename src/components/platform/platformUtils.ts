@@ -322,6 +322,10 @@ export function caseKind(evaluation: { task: string }): CaseKind {
   return ["question_answer","qa","research"].includes(evaluation.task) ? "question" : "example";
 }
 
+/** Only a program grades it: people send in answers, and grade nothing. */
+export const programOnly = ({ methods }: { methods: EvaluationMethod[] }): boolean =>
+  methods.length > 0 && methods.every((method) => method === "script");
+
 /** The task's inputs, as a heading: "Passages", "Questions" or "Examples". */
 export function caseLabel(evaluation: { task: string }): string {
   return i18n.t("platform.cases.label", { context: caseKind(evaluation) });

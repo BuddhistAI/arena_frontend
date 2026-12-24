@@ -30,10 +30,10 @@ const evaluation = {
 
 const api = vi.mocked(contributionsApi);
 
-const renderPanel = () =>
+const renderPanel = (test = evaluation) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <TeamPanel evaluation={evaluation} />
+      <TeamPanel evaluation={test} />
     </QueryClientProvider>,
   );
 
@@ -94,4 +94,13 @@ it("points out a missing photo right after assigning a reviewer", async () => {
 
   expect(await screen.findByText(/No photo yet/)).toBeTruthy();
   expect(within(row("norbu")).getByText("Add photo")).toBeTruthy();
+});
+
+it("invites people to send answers, not to grade, when a program grades", async () => {
+  api.members.mockResolvedValue([]);
+  renderPanel({ ...evaluation, methods: ["script"] });
+  expect(await screen.findByText("Nobody is invited yet")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Invite people to send answers" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Invite" })).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/grader/i);
 });

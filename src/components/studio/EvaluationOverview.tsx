@@ -4,6 +4,7 @@ import {
   caseCount,
   languageSummary,
   methodLabel,
+  programOnly,
   taskLabel,
 } from "../platform/platformUtils";
 import { ReadMoreText } from "../platform/ReadMoreText";
@@ -29,7 +30,7 @@ export function EvaluationOverview({ evaluation }: { evaluation: ManagedEvaluati
     [
       t("studio.nextStep.facts.whoTakesPart"),
       evaluation.participant_access === "team"
-        ? t("studio.workspace.access.team")
+        ? t(programOnly(evaluation) ? "studio.workspace.access.invited" : "studio.workspace.access.team")
         : evaluation.methods.includes("human") ? t("studio.workspace.access.openVoting") : t("studio.workspace.access.open"),
     ],
     [

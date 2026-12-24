@@ -91,9 +91,10 @@ const SCORING_POLL_INTERVAL_MS = 3000;
 const isBeingScored = (submission: UserSubmission) =>
   submission.status === "pending" || submission.status === "processing";
 
-// Scored, and its folder not yet in the Challenge Repo.
+// Scored, and its folder not yet in the Challenge Repo. A platform test has
+// no repo, so nothing to wait for.
 const isBeingPublished = (submission: UserSubmission) =>
-  submission.status === "completed" && submission.sync_status === "pending";
+  submission.status === "completed" && submission.sync_status === "pending" && !submission.evaluation_id;
 
 const isInProgress = (submission: UserSubmission) =>
   isBeingScored(submission) || isBeingPublished(submission);

@@ -5,7 +5,7 @@ import { contributionsApi } from "../api/contributions";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useToast } from "../components/use-toast";
-import { ArrowLeft, Upload, CheckCircle, Info, Download } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle, Info } from "lucide-react";
 import {
   useChallenge,
   useSubmitToChallenge,
@@ -15,10 +15,10 @@ import { useAuth } from "../auth/use-auth-hook";
 import { useCurrentUser } from "../hooks/useUsers";
 import { useTranslation } from "react-i18next";
 import {
-  apiUrl,
   SubmissionCreateError,
   SubmissionLimitError,
 } from "../api/challenge";
+import { DatasetDownload } from "../components/DatasetDownload";
 import OwnSubmissionsList from "../components/OwnSubmissionsList";
 import {
   DailyLimitNotice,
@@ -364,28 +364,21 @@ const Submission = () => {
                   )})`}
               </p>
             )}
-            {challenge.dataset_download_url && (
-              <a
-                href={apiUrl(challenge.dataset_download_url)}
-                title={t("challenges.downloadDatasetTitle")}
-                className={`${ui.secondary} mt-4`}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                {t("challenges.downloadDataset")}
-              </a>
-            )}
+            <DatasetDownload challenge={challenge} className="mt-4" />
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
             {/* Challenge Info */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <div className="flex items-start">
-                <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2" />
-                <p className="text-sm text-blue-700 dark:text-blue-400">
-                  {challenge.description}
-                </p>
+            {challenge.description && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <div className="flex items-start">
+                  <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2" />
+                  <p className="text-sm text-blue-700 dark:text-blue-400">
+                    {challenge.description}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <fieldset>
               <legend className={labelClass}>{t("submission.typeLabel")}</legend>
@@ -613,7 +606,7 @@ const Submission = () => {
 
             {username && (
               <p className={hintClass}>
-                {t("submission.publishedAs", { username })}{" "}
+                {t(challenge.evaluation_id ? "submission.shownAs" : "submission.publishedAs", { username })}{" "}
                 <Link
                   to="/settings"
                   className="font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline underline-offset-2"

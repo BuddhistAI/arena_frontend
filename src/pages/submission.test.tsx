@@ -8,17 +8,22 @@ import Submission from "./Submission";
 import { contributionsApi } from "../api/contributions";
 
 const submit = vi.hoisted(() => vi.fn());
+const challenge = vi.hoisted((): Record<string, unknown> => ({ id: "ocr-test", title: "Synthetic OCR test", description: "", status: "active", dataset_download_url: "/challenges/ocr-test/download/dataset" }));
+const request = vi.hoisted(() => vi.fn());
+vi.mock("../api/arenaRequest", async (original) => ({ ...await original<object>(), arenaRequest: request }));
 vi.mock("../auth/use-auth-hook", () => ({ useAuth: () => ({ isAuthenticated: true, login: vi.fn() }) }));
 vi.mock("../hooks/useUsers", () => ({ useCurrentUser: () => ({ data: { data: { username: "builder" } } }) }));
 vi.mock("../components/use-toast", () => ({ useToast: () => ({ success: vi.fn() }) }));
 vi.mock("../hooks/useChallenges", () => ({
-  useChallenge: () => ({ data: { data: { id: "ocr-test", title: "Synthetic OCR test", description: "", status: "active", dataset_download_url: "/challenges/ocr-test/dataset" } }, isLoading: false, error: null, refetch: vi.fn() }),
+  useChallenge: () => ({ data: { data: challenge }, isLoading: false, error: null, refetch: vi.fn() }),
   useSubmitToChallenge: () => ({ mutateAsync: submit, isPending: false }),
   useUserSubmissions: () => ({ data: { data: [] } }),
 }));
 
 beforeEach(() => {
   submit.mockReset().mockResolvedValue({});
+  request.mockReset();
+  delete challenge.evaluation_id;
   vi.spyOn(contributionsApi, "availableModels").mockResolvedValue({ models: [{ id: "test/listed", name: "Listed model", provider: "OpenRouter", released_at: "2026-01-01T00:00:00", prompt_price_per_million: "1", completion_price_per_million: "1" }] } as never);
 });
 
@@ -57,5 +62,24 @@ describe("Send answers", () => {
     await user.click(await screen.findByRole("option", { name: /Listed model/ }));
     await user.click(container.querySelector<HTMLButtonElement>('button[type="submit"]')!);
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ name: "A model", execution_model: "test/listed" }));
+  });
+
+  it("downloads the files with the person's sign-in, and says when that fails", async () => {
+    const user = userEvent.setup();
+    request.mockRejectedValue(new Error("Evaluation not found or not shared with you."));
+    page();
+    await user.click(screen.getByRole("button", { name: "Download dataset" }));
+    expect(request).toHaveBeenCalledWith("/challenges/ocr-test/download/dataset/link", {}, { signedIn: true });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Evaluation not found or not shared with you.");
+  });
+
+  it("promises a public repo only where there is one", () => {
+    const { unmount } = page();
+    expect(screen.getByText(/public Test Repo/)).toBeVisible();
+    unmount();
+    challenge.evaluation_id = "test-1";
+    page();
+    expect(screen.queryByText(/public Test Repo/)).toBeNull();
+    expect(screen.getByText(/Your answers appear in the results as @builder/)).toBeVisible();
   });
 });

@@ -14,6 +14,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import type { ManagedEvaluation } from "../../types/contributions";
+import { programOnly } from "../platform/platformUtils";
 import { formStyles } from "./formUtils";
 import { resultsMethod, type NextStep } from "./nextStep";
 import { LetAIsAnswer } from "./LetAIsAnswer";
@@ -99,7 +100,7 @@ export function NextStepPanel({
   const inviteReviewers = (primary: boolean) => (
     <button type="button" className={primary ? formStyles.primary : formStyles.secondary} onClick={() => onTab("team")}>
       <UserPlus className="size-4" aria-hidden />
-      {t("studio.nextStep.inviteReviewers")}
+      {t(programOnly(evaluation) ? "studio.nextStep.inviteBuilders" : "studio.nextStep.inviteReviewers")}
     </button>
   );
 

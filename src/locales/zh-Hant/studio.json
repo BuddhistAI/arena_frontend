@@ -54,6 +54,7 @@
     "open": "開啟測試",
     "access": {
       "team": "指定評分員",
+      "invited": "受邀者",
       "openVoting": "所有人都可以評分",
       "open": "公開參與"
     },
@@ -68,6 +69,7 @@
     "publishedAi": "測試已開始。現在讓 AI 作答。",
     "unsavedNotice": "請先儲存或取消更改。",
     "tabs": {
+      "people": "人員",
       "reviewers": "評分員",
       "aiRuns": "AI 執行",
       "overview": "概覽",
@@ -386,6 +388,18 @@
     "next": "下一頁",
     "range": "第 {{from}}–{{to}} 個，共 {{total}} 個"
   },
+  "builders": {
+    "title": "邀請人來提交回答",
+    "intro": "選擇誰可以提交 AI 的回答。請輸入已登入過 Buddhist AI 的使用者的使用者名稱或電子郵件。他們無法更改你的測試。",
+    "participationTeam": "參與方式：僅限你邀請的人",
+    "assign": "邀請",
+    "assigned": "已邀請。請把提交回答的連結傳給對方。",
+    "reviewer": "受邀者",
+    "reviewerLower": "受邀者",
+    "emptyTitle": "尚未邀請任何人",
+    "emptyHint": "在此新增人員。如果所有人都可以參與，就無需新增任何人。",
+    "removed": "已移除。"
+  },
   "team": {
     "title": "指定評分員",
     "introVoting": "選擇誰可以評分。請輸入已登入過 Buddhist AI 的使用者的使用者名稱或郵箱。評分員無法更改你的測試或其費用。",
@@ -561,6 +575,7 @@
     "reviewAndPublish": "檢查並開始",
     "viewResults": "查看結果",
     "voteNow": "親自評分",
+    "inviteBuilders": "邀請人來提交回答",
     "inviteReviewers": "邀請人來評分",
     "copyVotingLink": "複製評分連結",
     "copySubmissionLink": "複製提交回答的連結",

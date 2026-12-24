@@ -1,4 +1,4 @@
-import { caseCount, resultSummaryOf } from "../components/platform/platformUtils";
+import { caseCount, programOnly, resultSummaryOf } from "../components/platform/platformUtils";
 import { useDeferredValue, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -164,7 +164,7 @@ function EvaluationCard({
         {team && evaluation.status === "published" && (
           <span className="inline-flex items-center gap-1">
             · <LockKeyhole size={11} aria-hidden="true" />
-            {t("platform.shared.assignedReviewers")}
+            {t(programOnly(evaluation) ? "studio.workspace.access.invited" : "platform.shared.assignedReviewers")}
           </span>
         )}
       </p>
