@@ -9,9 +9,8 @@ import {
   Calendar,
   Github,
   ExternalLink,
-  Download,
 } from "lucide-react";
-import { apiUrl } from "../api/challenge";
+import { DatasetDownload } from "../components/DatasetDownload";
 import { useChallenges, usePrefetchLeaderboard } from "../hooks/useChallenges";
 import { ui } from "../components/ui/styles";
 
@@ -189,18 +188,8 @@ const Home = () => {
                     
                     {/* Dataset download: everything needed to run inference
                         and submit (Inputs, sample submission, README, any media).
-                        The API redirects to storage, which serves the zip as an
-                        attachment, so the page stays. */}
-                    {challenge.dataset_download_url && (
-                      <a
-                        href={apiUrl(challenge.dataset_download_url)}
-                        title={t("challenges.downloadDatasetTitle")}
-                        className={`${ui.secondary} w-full`}
-                      >
-                        <Download className="w-3 h-3 mr-2" />
-                        {t("challenges.downloadDataset")}
-                      </a>
-                    )}
+                        Storage serves the zip as an attachment, so the page stays. */}
+                    <DatasetDownload challenge={challenge} className="w-full" />
 
                     {/* Challenge Repo Button */}
                     <a
