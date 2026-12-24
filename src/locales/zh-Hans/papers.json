@@ -78,8 +78,8 @@
     "formatsInfo": "请使用 CSV、TSV、JSONL、JSON 或 TXT 文件。列名用“question”和“answer”。有多行的问题请放在文件里。最多 1,000 个问题、10 MB。",
     "tables": {
       "letters": "CSV 或 JSONL 文件，列为 question、A、B、C 和 answer。电子表格可以保存为 CSV 文件。",
-      "pages": "CSV 或 JSONL 文件，列为 file（图片名称）和 answer（正确文本）。电子表格可以保存为 CSV 文件。",
-      "recordings": "CSV 或 JSONL 文件，列为 file（录音名称）和 answer（正确文本）。电子表格可以保存为 CSV 文件。"
+      "pages": "CSV 或 JSONL 文件，需有 file 列（图片名称）。如果已有，可加上 answer（正确文本）和 set（practice 练习或 test 测试）。电子表格可以保存为 CSV 文件。",
+      "recordings": "CSV 或 JSONL 文件，需有 file 列（录音名称）。如果已有，可加上 answer（正确文本）和 set（practice 练习或 test 测试）。电子表格可以保存为 CSV 文件。"
     },
     "table": "问题和正确答案",
     "media": {
@@ -106,7 +106,10 @@
       "answersFile": "两个文件不匹配。都必须是 JSONL，并且每个答案都要有一个问题的 id。",
       "tooLarge": "文件大于 10 MB。",
       "media": "请添加 zip 文件。",
-      "taskName": "请写下新工作类型的名称。"
+      "taskName": "请写下新工作类型的名称。",
+      "set": "第 {{number}} 项：请在“set”列写 practice 或 test。",
+      "noRows": "表格中没有内容。",
+      "unknownFile": "第 {{number}} 项：此试卷没有文件“{{file}}”。"
     },
     "name": "名称",
     "language": "语言",
@@ -167,6 +170,47 @@
     "deleteText": "这会从网站删除问题、正确答案和文件。此操作无法撤销。",
     "deleteConfirm": "是，删除",
     "cancel": "取消"
+  },
+  "texts": {
+    "table": "表格",
+    "practice": "练习",
+    "practiceInfo": "练习示例用于改进 AI 和指令，不计入分数。",
+    "recordings_one": "{{count}} 个录音",
+    "recordings_other": "{{count}} 个录音",
+    "pages_one": "{{count}} 张页面图片",
+    "pages_other": "{{count}} 张页面图片",
+    "read": "{{count}} 个有正确文本",
+    "practiceCount": "{{count}} 个用于练习",
+    "done": "{{total}} 个中有 {{done}} 个有正确文本",
+    "doneTest": "{{total}} 个测试示例中有 {{done}} 个有正确文本",
+    "missing": "缺少正确文本",
+    "noText": "还没有正确文本",
+    "markTest": "请至少将一个示例标为 test（测试）。",
+    "add": "添加正确文本",
+    "correct": "更正文本",
+    "columns": "CSV 或 JSONL 文件，列为 file 和 answer（正确文本）；如需更改用途，可加上 set（practice 练习或 test 测试）。",
+    "stay": {
+      "pages": "所有页面图片都会保留。空单元格不会改变任何内容。",
+      "recordings": "所有录音都会保留。空单元格不会改变任何内容。"
+    },
+    "added_one": "{{count}} 个新文本",
+    "added_other": "{{count}} 个新文本",
+    "changed_one": "{{count}} 个文本有更改",
+    "changed_other": "{{count}} 个文本有更改",
+    "moved": "{{count}} 个在练习和测试之间移动",
+    "nothing": "此表格没有任何更改。",
+    "close": "关闭",
+    "replace": {
+      "pages": "替换图片",
+      "recordings": "替换录音"
+    },
+    "whoGetsFiles": "其他人能看到文件名，但看不到文件。参加测试的人会得到其测试示例的文件。",
+    "test": "测试",
+    "progress": "正确文本",
+    "ready": "每个测试示例都有正确文本。你可以开始测试。",
+    "notReady": "缺少正确文本。每个测试示例都有正确文本后才能开始测试。",
+    "sample": "每个文件一行",
+    "canBeEmpty": "可以留空"
   },
   "start": {
     "title": "开始测试",

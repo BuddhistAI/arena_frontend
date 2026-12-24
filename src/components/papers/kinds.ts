@@ -1,5 +1,6 @@
 // The kinds of answers a paper asks for (design: docs/designs/2026-12-22-papers-and-tests.md, 2 and 3).
 import { AudioLines, FileImage, Languages, ListChecks, PenLine, Shapes, type LucideIcon } from "lucide-react";
+import type { TFunction } from "i18next";
 import { platformLanguageName } from "../platform/platformUtils";
 import type { Paper, PaperKind } from "../../types/papers";
 
@@ -37,6 +38,25 @@ export function paperLanguages(paper: Pick<Paper, "input_language" | "output_lan
 /** Whether this person can start a test with the paper. */
 export const canTest = ({ grading }: Pick<Paper, "grading">) =>
   grading.human || grading.ai || grading.program || grading.gemba;
+
+/** Recordings or page images that nobody can test yet: some correct texts are missing. */
+export const needsTexts = (paper: Pick<Paper, "kind" | "has_key">) => hasMedia(paper.kind) && !paper.has_key;
+
+/** How many questions a paper has, and how many of its correct texts are there. */
+export function paperSize(t: TFunction, paper: Pick<Paper, "kind" | "question_count" | "has_key" | "answered_count" | "practice_count">): string {
+  if (!hasMedia(paper.kind)) return t("papers.questions", { count: paper.question_count }) + (paper.has_key ? `, ${t("papers.withKey")}` : "");
+  const practice = paper.practice_count;
+  const total = paper.question_count - practice;
+  return [
+    paper.has_key ? `${t(`papers.texts.${paper.kind}`, { count: total })}, ${t("papers.withKey")}`
+      : total > 0 && t(practice ? "papers.texts.doneTest" : "papers.texts.done", { done: paper.answered_count, total }),
+    practice > 0 && t("papers.texts.practiceCount", { count: practice }),
+  ].filter(Boolean).join(" · ");
+}
+
+/** Why this person cannot start a test with the paper. */
+export const cannotTest = (t: TFunction, paper: Pick<Paper, "kind" | "has_key">) =>
+  t(needsTexts(paper) ? "papers.texts.missing" : "papers.onlyMaker");
 
 export const paperPath = (id: string) => `/tests/paper/${encodeURIComponent(id)}`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;

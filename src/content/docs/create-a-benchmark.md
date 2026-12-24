@@ -12,17 +12,17 @@ You need someone who knows the subject. Your AI does not write the correct answe
 
 ### What works today
 
-Checked on 23 December 2026. Steps 1 and 2 work for every kind.
+Checked on 24 December 2026. Steps 1 and 2 work for every kind.
 
 | | Written questions, translations | Recordings, page images |
 |---|---|---|
-| Add them without correct answers | Yes | **Not yet.** The site asks for the correct text of each file |
+| Add them without correct answers | Yes | Yes. You add the correct texts later, all at once or in parts |
 | AIs answer on the site | Yes | **Not yet.** AI builders send in their results |
 | Grading | People choose the better of two answers and can add notes to the words. This does not show how many answers are correct | A program counts the wrong characters |
 | Make the answer key on the site | **Not yet** | **Not yet** |
 | Make multiple choice from graded answers | **Not yet** | Not needed |
 
-Do you have recordings or page images without the correct text? Keep the files, and [tell us about them](/evaluations/help) (you need an account). We plan the next step with you.
+Do you have recordings or page images without the correct text? Add them now. A test can start when every test example has its correct text, which a person writes. Do you want help with that? [Tell us about them](/evaluations/help) (you need an account).
 
 ### Is one correct answer enough?
 
@@ -33,7 +33,7 @@ Do you have recordings or page images without the correct text? Keep the files, 
 
 - **Your own AI:** its company can read what you give it. Do not give it private material. Ask it for the steps, and do the work yourself.
 - **Other people:** an exam paper is "Only me" until you change it. The people who run this site can open it. Other people never see your correct answers, also when you share the questions.
-- **When you start a test:** the people who take part see its questions, recordings and page images, also when the exam paper is "Only me". If you let everyone take part, everyone can see them. The scores are public.
+- **When you start a test:** the people who take part see its questions, recordings and page images (never the practice ones), also when the exam paper is "Only me". If you let everyone take part, everyone can see them. The scores are public.
 - **The AIs in a test:** their companies get the questions. They never get the correct answers. An AI judge gets the correct answers only if you turn that on.
 - **Sharing with everyone:** you need permission from the owner of the material. You choose the license and the name that gets the credit.
 - **Changing your mind:** you can go back to "Only me" or delete the exam paper. Copies that people made, and tests that already use it, stay.

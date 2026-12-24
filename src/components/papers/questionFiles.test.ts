@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exampleFile, joinAnswers, passagesFile, readQuestionFile, readTyped, rowProblem, rowsToFile } from "./questionFiles";
+import { exampleFile, joinAnswers, passagesFile, readQuestionFile, readTyped, rowProblem, rowsToFile, textChanges } from "./questionFiles";
 
 describe("the questions of a paper", () => {
   it("reads typed lines, and two pasted columns with or without their names", () => {
@@ -40,13 +40,38 @@ describe("the questions of a paper", () => {
     expect(rowProblem([{ question: "", answer: "Text" }], "pages", "ocr", false)).toEqual({ key: "noFile", number: 1 });
   });
 
+  it("lets the texts of recordings and page images come later, and reads what each is for", () => {
+    const rows = readQuestionFile("file,answer,set\na.mp3,,Practice\nb.mp3,ཀ,\n", "a.csv", "recordings")!;
+    expect(rows).toEqual([{ question: "a.mp3", file: "a.mp3", set: "practice" }, { question: "b.mp3", answer: "ཀ", file: "b.mp3" }]);
+    expect(rowProblem(rows, "recordings", "transcription", false)).toBeNull();
+    expect(rowProblem([{ ...rows[0], set: "exam" }], "recordings", "transcription", false)).toEqual({ key: "set", number: 1 });
+    // Other kinds have no such column: it stays unread.
+    expect(readQuestionFile("question,set\nOne?,exam\n", "a.csv", "written")).toEqual([{ question: "One?" }]);
+  });
+
+  it("counts what a table of texts changes, and names its first problem", () => {
+    const paper = [
+      { id: "1", input: "a.mp3", file: "a.mp3", set: "test" as const, answer: "ཀ" },
+      { id: "2", input: "b.mp3", file: "b.mp3", set: "practice" as const, answer: null },
+    ];
+    const changes = (...rows: Array<{ file?: string; answer?: string; set?: string }>) => textChanges(rows.map((row) => ({ question: row.file ?? "", ...row })), paper);
+    expect(changes({ file: "a.mp3", answer: "ཁ" }, { file: "b.mp3", answer: "ག", set: "test" })).toEqual({ added: 1, changed: 1, moved: 1 });
+    expect(changes({ file: "a.mp3", answer: "ཀ", set: "test" }, { file: "b.mp3" })).toEqual({ added: 0, changed: 0, moved: 0 });
+    expect(changes()).toEqual({ problem: { key: "noRows" } });
+    expect(changes({ answer: "ཀ" })).toEqual({ problem: { key: "noFile", number: 1 } });
+    expect(changes({ file: "a.mp3", set: "exam" })).toEqual({ problem: { key: "set", number: 1 } });
+    expect(changes({ file: "a.mp3" }, { file: "a.mp3" })).toEqual({ problem: { key: "copy", number: 2, first: 1 } });
+    expect(changes({ file: "a.mp3" }, { file: "z.mp3" })).toEqual({ problem: { key: "unknownFile", number: 2, file: "z.mp3" } });
+  });
+
   it("offers an example of each kind that it reads without a problem", () => {
     for (const [kind, task] of [["written", "question_answer"], ["translations", "translation"], ["letters", "question_answer"], ["pages", "ocr"], ["recordings", "transcription"], ["other", "summarization"]] as const) {
       const { name, content } = exampleFile(kind);
       const rows = readQuestionFile(content, name, kind)!;
-      expect(rows, kind).toHaveLength(1);
+      const media = kind === "pages" || kind === "recordings";
+      expect(rows, kind).toHaveLength(media ? 2 : 1);
       expect(rows[0].answer, kind).toBeTruthy();
-      expect(rowProblem(rows, kind, task, true), kind).toBeNull();
+      expect(rowProblem(rows, kind, task, !media), kind).toBeNull();
     }
   });
 

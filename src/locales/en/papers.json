@@ -78,8 +78,8 @@
     "formatsInfo": "Use a CSV, TSV, JSONL, JSON or TXT file. Name the columns \"question\" and \"answer\". Put a question with several lines in a file. At most 1,000 questions and 10 MB.",
     "tables": {
       "letters": "A CSV or JSONL file with the columns question, A, B, C and answer. A spreadsheet can save a CSV file.",
-      "pages": "A CSV or JSONL file with the columns file (the name of the image) and answer (the correct text). A spreadsheet can save a CSV file.",
-      "recordings": "A CSV or JSONL file with the columns file (the name of the recording) and answer (the correct text). A spreadsheet can save a CSV file."
+      "pages": "A CSV or JSONL file with the column file (the name of the image). If you have them, add answer (the correct text) and set (practice or test). A spreadsheet can save a CSV file.",
+      "recordings": "A CSV or JSONL file with the column file (the name of the recording). If you have them, add answer (the correct text) and set (practice or test). A spreadsheet can save a CSV file."
     },
     "table": "The questions and the correct answers",
     "media": {
@@ -106,7 +106,10 @@
       "answersFile": "The two files do not fit together. Both must be JSONL, and every answer needs the id of one question.",
       "tooLarge": "The file is larger than 10 MB.",
       "media": "Add the zip file.",
-      "taskName": "Write the name of the new kind of work."
+      "taskName": "Write the name of the new kind of work.",
+      "set": "Number {{number}}: write practice or test in the column \"set\".",
+      "noRows": "The table has no rows.",
+      "unknownFile": "Number {{number}}: this exam paper has no file \"{{file}}\"."
     },
     "name": "Name",
     "language": "Language",
@@ -167,6 +170,47 @@
     "deleteText": "This removes the questions, the correct answers and the files from the site. It cannot be undone.",
     "deleteConfirm": "Yes, delete it",
     "cancel": "Cancel"
+  },
+  "texts": {
+    "table": "The table",
+    "practice": "Practice",
+    "practiceInfo": "Practice examples are for improving AIs and instructions. They never count in a score.",
+    "recordings_one": "{{count}} recording",
+    "recordings_other": "{{count}} recordings",
+    "pages_one": "{{count}} page image",
+    "pages_other": "{{count}} page images",
+    "read": "{{count}} with the correct text",
+    "practiceCount": "{{count}} for practice",
+    "done": "{{done}} of {{total}} have a correct text",
+    "doneTest": "{{done}} of {{total}} test examples have a correct text",
+    "missing": "Correct texts are missing",
+    "noText": "No correct text yet",
+    "markTest": "Mark at least one example as test.",
+    "add": "Add correct texts",
+    "correct": "Correct the texts",
+    "columns": "A CSV or JSONL file with the columns file and answer (the correct text), and set (practice or test) if you want to change it.",
+    "stay": {
+      "pages": "All page images stay. An empty cell changes nothing.",
+      "recordings": "All recordings stay. An empty cell changes nothing."
+    },
+    "added_one": "{{count}} new text",
+    "added_other": "{{count}} new texts",
+    "changed_one": "{{count}} text changes",
+    "changed_other": "{{count}} texts change",
+    "moved": "{{count}} between practice and test",
+    "nothing": "This table changes nothing.",
+    "close": "Close",
+    "replace": {
+      "pages": "Replace the images",
+      "recordings": "Replace the recordings"
+    },
+    "whoGetsFiles": "Others see the names of the files, not the files. People who take part in a test get the files of its test examples.",
+    "test": "Test",
+    "progress": "Correct texts",
+    "ready": "Every test example has its correct text. You can start a test.",
+    "notReady": "Correct texts are missing. A test can start when every test example has one.",
+    "sample": "One line for each file",
+    "canBeEmpty": "can be empty"
   },
   "start": {
     "title": "Start a test",

@@ -2,11 +2,13 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, FlaskConical, Globe2, LockKeyhole, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, FlaskConical, Globe2, LockKeyhole, Pencil, Trash2, Type } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
-import { canTest, kindIcon, paperLanguages, testPath } from "../components/papers/kinds";
+import { AddTexts } from "../components/papers/AddTexts";
+import { TextProgress } from "../components/papers/TextProgress";
+import { canTest, cannotTest, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
 import { SharingFields, sharingFields, sharingOf } from "../components/papers/SharingFields";
 import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -32,6 +34,8 @@ function QuestionList({ questions }: { questions: PaperQuestion[] }) {
             <span className="w-7 shrink-0 tabular-nums text-neutral-500 dark:text-neutral-400">{index + 1}</span>
             <div className="min-w-0">
               <p lang={scriptLang(question.input)} className="whitespace-pre-line [overflow-wrap:anywhere]">{question.input}</p>
+              {question.file && question.file !== question.input && <p className="text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">{question.file}</p>}
+              {question.file && question.answer === null && <p className="mt-1 text-neutral-600 dark:text-neutral-400">{t("papers.texts.noText")}</p>}
               {question.answer !== undefined && question.answer !== null && (
                 <p className="mt-1 text-neutral-600 [overflow-wrap:anywhere] dark:text-neutral-400">
                   <span className="font-medium">{t("papers.page.answer")}: </span>
@@ -39,6 +43,7 @@ function QuestionList({ questions }: { questions: PaperQuestion[] }) {
                 </p>
               )}
             </div>
+            {question.file && <span className={`${ui.pill} ml-auto shrink-0 self-start`}>{t(question.set === "practice" ? "papers.texts.practice" : "papers.texts.test")}</span>}
           </li>
         ))}
       </ol>
@@ -51,11 +56,12 @@ function QuestionList({ questions }: { questions: PaperQuestion[] }) {
   );
 }
 
-function Questions({ paper }: { paper: PaperDetail }) {
+function Questions({ paper, onCorrect }: { paper: PaperDetail; onCorrect?: () => void }) {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="paper-questions">
-      <h2 id="paper-questions" className={ui.h2}>{t("papers.page.questions")}</h2>
+      <h2 id="paper-questions" className={ui.h2}>{t(hasMedia(paper.kind) ? `papers.create.headings.${paper.kind}` : "papers.page.questions")}</h2>
+      {onCorrect && <button type="button" className={`${s.quiet} -ml-3`} onClick={onCorrect}><Type size={17} aria-hidden="true" />{t("papers.texts.correct")}</button>}
       {paper.has_key && !paper.can_manage && <p className={`${ui.muted} mt-1`}>{t("papers.page.keyPrivate")}</p>}
       <QuestionList key={paper.version} questions={paper.questions} />
     </section>
@@ -81,7 +87,7 @@ function Versions({ paper, versions }: { paper: PaperDetail; versions: PaperVers
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <span>
                 <span className="font-medium">{t("papers.page.version", { version: item.version })}</span>
-                {` · ${t("papers.questions", { count: item.question_count })}${item.has_key ? `, ${t("papers.withKey")}` : ""} · ${new Date(`${item.created_at.replace(/Z$/, "")}Z`).toLocaleDateString(i18n.language)}`}
+                {` · ${paperSize(t, { ...item, kind: paper.kind })} · ${new Date(`${item.created_at.replace(/Z$/, "")}Z`).toLocaleDateString(i18n.language)}`}
               </span>
               {item.version === paper.version ? <span className={ui.muted}>{t("papers.page.versionNow")}</span> : (
                 <button type="button" className={s.quiet} aria-expanded={open === item.version}
@@ -165,7 +171,7 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
           <SubmitButton pending={change.isPending}>{t("papers.page.save")}</SubmitButton>
         </form>
         <form className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700" onSubmit={submit(() => { setTried(true); if (!problem) replace.mutate(); })}>
-          <h3 className="font-semibold">{t("papers.page.replace")}</h3>
+          <h3 className="font-semibold">{t(hasMedia(paper.kind) ? `papers.texts.replace.${paper.kind}` : "papers.page.replace")}</h3>
           <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}</p>
           <QuestionInputs kind={paper.kind} task={paper.task} value={questions} onChange={setQuestions} />
           <div>
@@ -193,7 +199,7 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
   );
 }
 
-function Facts({ paper }: { paper: Paper }) {
+function Facts({ paper, counted }: { paper: Paper; counted: boolean }) {
   const { t } = useTranslation();
   const Icon = kindIcon(paper.kind);
   const Access = paper.access === "public" ? Globe2 : LockKeyhole;
@@ -202,7 +208,7 @@ function Facts({ paper }: { paper: Paper }) {
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="inline-flex items-center gap-1.5"><Icon size={16} aria-hidden="true" />{t(`papers.kinds.${paper.kind}`)}</span>
         <span>{paperLanguages(paper)}</span>
-        <span>{t("papers.questions", { count: paper.question_count })}{paper.has_key && `, ${t("papers.withKey")}`}</span>
+        <span>{counted ? t(`papers.texts.${paper.kind}`, { count: paper.question_count }) : paperSize(t, paper)}</span>
         <span className="inline-flex items-center gap-1.5"><Access size={16} aria-hidden="true" />{t(paper.access === "public" ? "papers.create.everyone" : "papers.create.onlyMe")}</span>
         <span>{t("papers.page.version", { version: paper.version })}</span>
       </p>
@@ -219,6 +225,9 @@ export default function PaperPage() {
   const [params] = useSearchParams();
   const query = usePaper(id);
   const paper = query.data;
+  const [adding, setAdding] = useState(false);
+  // The owner of recordings or page images sees how many correct texts there are.
+  const progress = Boolean(paper && hasMedia(paper.kind) && paper.can_manage);
   const missing = query.error instanceof ArenaRequestError && query.error.status === 404;
   return (
     <PlatformPage>
@@ -230,12 +239,14 @@ export default function PaperPage() {
           {paper && (
             <>
               {params.get("saved") === "1" && <div className="mb-4"><FormFeedback success={t("papers.page.saved")} /></div>}
-              <PageHeading title={paper.name} action={canTest(paper)
+              <PageHeading title={paper.name} action={progress ? undefined : canTest(paper)
                 ? <Link to={testPath(paper)} className={s.primary}><FlaskConical size={17} aria-hidden="true" />{t("papers.page.test")}</Link>
-                : <span className="text-sm font-medium">{t("papers.onlyMaker")}</span>} />
-              <Facts paper={paper} />
+                : <span className="text-sm font-medium">{cannotTest(t, paper)}</span>} />
+              <Facts paper={paper} counted={progress} />
               <div className="max-w-3xl space-y-8">
-                <Questions paper={paper} />
+                {progress && <TextProgress paper={paper} adding={adding} onAdd={() => setAdding(!adding)} />}
+                {adding && paper.can_manage && <AddTexts paper={paper} onClose={() => setAdding(false)} />}
+                <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}
                 {paper.can_manage && <OwnerTools key={paper.id} paper={paper} />}
