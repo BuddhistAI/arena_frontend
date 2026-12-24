@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResponseNote, ResponseVersion } from "../../types/battle";
 import {
   anchorResponseText,
   DRAFT_HIGHLIGHT,
   fromApiOffset,
-  selectedRange,
   toApiOffset,
   type Highlight,
   type TextRange,
@@ -14,10 +13,7 @@ import { TIBETAN } from "../ExpandedResponse";
 import MarkdownText from "../MarkdownText";
 import NoteBox from "./NoteBox";
 import NotesList from "./NotesList";
-
-// How long a touch selection must stay still before the note box opens: its
-// handles are dragged after the finger is lifted.
-const TOUCH_SETTLE_MS = 900;
+import { useSelectedWords } from "./useSelectedWords";
 
 // The highlight that is colored at a point. Elements cannot tell: with the
 // Tibetan font a word's box is twice as tall as its line and lies over the
@@ -93,43 +89,8 @@ const NotedResponse = ({ label, text, side, version, segmented, notes, writing, 
 
   const unsaved = writing?.unsaved ?? false;
   const canAdd = writing !== undefined && writing.open && !unsaved;
-  useEffect(() => {
-    if (!canAdd) return;
-    let touch = false;
-    let timer: number | undefined;
-    const openSelection = () => {
-      const range = textRef.current && selectedRange(textRef.current, text);
-      if (!range) return;
-      const selection = window.getSelection()!;
-      const anchor = selection.getRangeAt(0).getBoundingClientRect();
-      // The draft highlight takes over from the browser's.
-      selection.removeAllRanges();
-      setBox({ range, anchor });
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      touch = event.pointerType === "touch";
-    };
-    const later = (delay: number) => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(openSelection, delay);
-    };
-    // The browser settles the selection just after the mouse is released.
-    const onMouseUp = () => !touch && later(0);
-    const onSelectionChange = () => touch && later(TOUCH_SETTLE_MS);
-    // Shift and the arrow keys select too.
-    const onKeyUp = (event: KeyboardEvent) => event.key === "Shift" && later(0);
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("mouseup", onMouseUp);
-    document.addEventListener("selectionchange", onSelectionChange);
-    document.addEventListener("keyup", onKeyUp);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("mouseup", onMouseUp);
-      document.removeEventListener("selectionchange", onSelectionChange);
-      document.removeEventListener("keyup", onKeyUp);
-    };
-  }, [canAdd, text]);
+  // The draft highlight takes over from the browser's.
+  useSelectedWords(textRef, text, canAdd, (range, anchor) => setBox({ range, anchor }));
 
   // Opens the note highlighted by `mark`; where several overlap, the shortest.
   const openAt = (mark: HTMLElement | null | undefined) => {
