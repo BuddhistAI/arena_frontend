@@ -1187,6 +1187,49 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "dark"], ["bo", "light"]] as const) {
+  test(`a person confirms one proposed answer and fixes the next (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    const saved: Array<Record<string, unknown>> = [];
+    const done = (id: string) => saved.some(({ question }) => question === id);
+    const item = (id: string) => ({ id, input: `Synthetic question ${id}?`, paper_answer: null, notes: [{ answer: "B", words: "nothing", note: "This is nihilism." }], answers: [{
+      id: `${id}-a`, tradition: "", text: "All things are **empty of self**.", guide: { must: ["Empty of self"], wrong: ["Says that nothing exists"], sources: [] }, began_with: "All things are nothing.",
+      changes: [{ before: "nothing", after: "empty of self", note: "This is nihilism." }], status: done(id) ? "confirmed" : "proposed", confirmed_by: done(id) ? "pema" : null,
+      confirmed_at: done(id) ? "2026-12-25T09:00:00" : null, revision: 1 }] });
+    await page.route("**/api/platform/papers/truths/key**", (route) => {
+      const url = new URL(route.request().url());
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON();
+        saved.push(body);
+        return route.fulfill({ json: item(body.question) });
+      }
+      if (url.pathname.endsWith("/item")) return route.fulfill({ json: item(url.searchParams.get("question")!) });
+      return route.fulfill({ json: { role: "owner", name: "Two truths", kind: "written", language: "en", to_make: 0, to_publish: saved.length, run: null,
+        questions: ["1", "2"].map((id) => ({ id, input: `Synthetic question ${id}?`, answers: 1, in_paper: false, status: done(id) ? "confirmed" : "proposed" })) } });
+    });
+    await page.goto("/tests/paper/truths/key");
+    const main = page.getByRole("main");
+    await expect(main.locator("del")).toHaveText("nothing");
+    const scan = async () => expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+    await scan();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/key-${language}.png`, fullPage: true });
+    await main.locator("button:has(svg.lucide-check)").click();
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText("Synthetic question 2?");
+    await main.locator("button:has(svg.lucide-pencil)").click();
+    await main.locator("textarea").first().fill("Fixed by a person.");
+    await scan();
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await fitsTheScreen(page)).toBe(true);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/key-${language}-phone.png`, fullPage: true });
+    await main.locator("button:has(svg.lucide-check)").click();
+    await expect.poll(() => saved.length).toBe(2);
+    expect(saved[0]).toMatchObject({ question: "1", id: "1-a", revision: 1 });
+    expect(saved[1]).toMatchObject({ question: "2", text: "Fixed by a person.", guide: { must: ["Empty of self"], wrong: ["Says that nothing exists"], sources: [] } });
+    await expect(main.getByRole("status").first()).toBeVisible();
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
