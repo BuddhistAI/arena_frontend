@@ -11,6 +11,7 @@ import { Corrections } from "../components/papers/Corrections";
 import { draftWords } from "../components/papers/draftWords";
 import { Drafts } from "../components/papers/Drafts";
 import { Grading } from "../components/papers/Grading";
+import { MakeKey } from "../components/papers/MakeKey";
 import { TextProgress } from "../components/papers/TextProgress";
 import { canTest, cannotTest, getsAnswers, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
@@ -254,6 +255,7 @@ export default function PaperPage() {
                 {(progress || answers) && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
                 {progress && <Corrections paper={paper} />}
                 {answers && <Grading key={paper.version} paper={paper} />}
+                {answers && <MakeKey paper={paper} />}
                 <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}

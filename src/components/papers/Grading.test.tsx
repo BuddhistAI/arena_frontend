@@ -65,7 +65,7 @@ describe("Grading, for the owner", () => {
     const add = vi.spyOn(papersApi, "addGrader").mockResolvedValue(GRADES);
     const remove = vi.spyOn(papersApi, "removeGrader").mockResolvedValue(GRADES);
     show();
-    expect(await screen.findByText(/never the correct answers/)).toBeVisible();
+    expect(await screen.findByText(/only after they graded it/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Remove pema" }));
     expect(remove).toHaveBeenCalledWith("p", "auth0|p");
     await user.type(screen.getByRole("textbox", { name: "Username or email" }), "tashi");
