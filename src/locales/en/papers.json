@@ -210,7 +210,8 @@
     "ready": "Every test example has its correct text. You can start a test.",
     "notReady": "Correct texts are missing. A test can start when every test example has one.",
     "sample": "One line for each file",
-    "canBeEmpty": "can be empty"
+    "canBeEmpty": "can be empty",
+    "length": "Recordings can be at most 60 seconds long."
   },
   "start": {
     "title": "Start a test",
@@ -337,5 +338,66 @@
     "openForAnswers": "Open for answers",
     "sitePays": "This site pays.",
     "youPay": "Your account pays."
+  },
+  "drafts": {
+    "title": "Drafts by AIs",
+    "text": "AIs write a first draft. A person corrects it. A draft is never a correct text.",
+    "choose": "Choose AIs",
+    "more": "More drafts",
+    "which": "Which files first?",
+    "practice_one": "{{count}} practice file (start here)",
+    "practice_other": "{{count}} practice files (start here)",
+    "all_one": "{{count}} file",
+    "all_other": "All {{count}} files",
+    "ais": "Which AIs?",
+    "maximum": "At most {{count}} AIs.",
+    "language": "An AI may not know your language. Try a few files first.",
+    "showAll": "Show all {{count}} AIs",
+    "sum": "Files: {{files}} · AIs: {{ais}} · Drafts: {{drafts}}",
+    "limit": "The AIs stop before it costs more.",
+    "sent": {
+      "recordings": "The companies of these AIs receive the recordings.",
+      "pages": "The companies of these AIs receive the images."
+    },
+    "needKey": "The AIs cost money. Add your own OpenRouter key first.",
+    "addKey": "Add a key",
+    "start": "Write the drafts",
+    "stop": "Stop",
+    "again_one": "Try {{count}} draft again",
+    "again_other": "Try {{count}} drafts again",
+    "ready": "{{done}} of {{total}} drafts are ready",
+    "spent": "Spent {{spent}} of at most {{most}}",
+    "state": {
+      "working": "The AIs are at work. You can close this page and come back.",
+      "stopping": "Stopping. The last drafts on their way still arrive.",
+      "stopped": "Stopped. The drafts that are ready stay.",
+      "limitReached": "The AIs stopped at the cost limit. The drafts that are ready stay.",
+      "broken": "The AIs could not go on. The drafts that are ready stay.",
+      "allReady": "All drafts are ready for a person to correct.",
+      "someFailed_one": "{{count}} draft failed. The others are ready.",
+      "someFailed_other": "{{count}} drafts failed. The others are ready."
+    },
+    "unknownCost": "Some calls did not say what they cost. It can be more than shown, but not more than the limit.",
+    "label": "Draft {{letter}}",
+    "fileReady": "{{done}} of {{total}} ready",
+    "failedCount": "{{count}} failed",
+    "waiting": "Waiting…",
+    "notWritten": "Not written.",
+    "hidden": "The names of the AIs are hidden, so that they do not influence the person who corrects.",
+    "problems": {
+      "no_answer": "This AI gave no text.",
+      "failed": "This AI did not answer.",
+      "interrupted": "The work was interrupted.",
+      "cut": "The text was too long for this AI.",
+      "too_long": "This recording is longer than 60 seconds.",
+      "too_large": "This file is too large.",
+      "format": "AIs cannot read this kind of file.",
+      "unreadable": "This file cannot be read."
+    },
+    "file": "Send in texts of another AI",
+    "fileText": "For an AI that is not in the list: a CSV or JSONL file with the columns file and text.",
+    "fileName": "Name of the AI",
+    "send": "Send in",
+    "goToo": "The drafts by AIs are deleted."
   }
 }

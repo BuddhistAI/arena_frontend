@@ -210,7 +210,8 @@
     "ready": "每個測試示例都有正確文字。你可以開始測試。",
     "notReady": "缺少正確文字。每個測試示例都有正確文字後才能開始測試。",
     "sample": "每個檔案一行",
-    "canBeEmpty": "可以留空"
+    "canBeEmpty": "可以留空",
+    "length": "每個錄音最長 60 秒。"
   },
   "start": {
     "title": "開始測試",
@@ -337,5 +338,66 @@
     "openForAnswers": "開放提交回答",
     "sitePays": "由本網站支付。",
     "youPay": "由你的帳戶支付。"
+  },
+  "drafts": {
+    "title": "AI 草稿",
+    "text": "AI 先寫出草稿，再由人更正。草稿不會自動成為正確文字。",
+    "choose": "選擇 AI",
+    "more": "更多草稿",
+    "which": "先處理哪些檔案？",
+    "practice_one": "{{count}} 個練習檔案（從這裡開始）",
+    "practice_other": "{{count}} 個練習檔案（從這裡開始）",
+    "all_one": "{{count}} 個檔案",
+    "all_other": "全部 {{count}} 個檔案",
+    "ais": "選擇哪些 AI？",
+    "maximum": "最多 {{count}} 個 AI。",
+    "language": "AI 可能不懂你的語言，請先用幾個檔案試試。",
+    "showAll": "顯示全部 {{count}} 個 AI",
+    "sum": "檔案：{{files}} · AI：{{ais}} · 草稿：{{drafts}}",
+    "limit": "超出此費用前，AI 會停止。",
+    "sent": {
+      "recordings": "這些 AI 的公司會收到錄音。",
+      "pages": "這些 AI 的公司會收到圖片。"
+    },
+    "needKey": "使用 AI 需要付費。請先新增你自己的 OpenRouter 金鑰。",
+    "addKey": "新增金鑰",
+    "start": "寫草稿",
+    "stop": "停止",
+    "again_one": "重試 {{count}} 份草稿",
+    "again_other": "重試 {{count}} 份草稿",
+    "ready": "{{total}} 份草稿中有 {{done}} 份已完成",
+    "spent": "已花費 {{spent}}，最多 {{most}}",
+    "state": {
+      "working": "AI 正在工作。你可以關閉此頁面，稍後再回來。",
+      "stopping": "正在停止。已發出的草稿仍會收到。",
+      "stopped": "已停止。已完成的草稿會保留。",
+      "limitReached": "AI 已達到費用上限並停止。已完成的草稿會保留。",
+      "broken": "AI 無法繼續。已完成的草稿會保留。",
+      "allReady": "所有草稿已完成，可以由人更正。",
+      "someFailed_one": "{{count}} 份草稿失敗，其他已完成。",
+      "someFailed_other": "{{count}} 份草稿失敗，其他已完成。"
+    },
+    "unknownCost": "有些請求沒有傳回費用。實際費用可能高於顯示的金額，但不會超過上限。",
+    "label": "草稿 {{letter}}",
+    "fileReady": "{{total}} 份中有 {{done}} 份已完成",
+    "failedCount": "{{count}} 份失敗",
+    "waiting": "等待中…",
+    "notWritten": "未寫。",
+    "hidden": "AI 的名稱已隱藏，以免影響更正的人。",
+    "problems": {
+      "no_answer": "此 AI 沒有給出文字。",
+      "failed": "此 AI 沒有回應。",
+      "interrupted": "工作中斷了。",
+      "cut": "文字對此 AI 來說太長。",
+      "too_long": "此錄音超過 60 秒。",
+      "too_large": "此檔案太大。",
+      "format": "AI 無法讀取這種檔案。",
+      "unreadable": "無法讀取此檔案。"
+    },
+    "file": "提交其他 AI 的文字",
+    "fileText": "適用於不在清單中的 AI：CSV 或 JSONL 檔案，欄位為 file 和 text。",
+    "fileName": "AI 的名稱",
+    "send": "提交",
+    "goToo": "AI 草稿會被刪除。"
   }
 }

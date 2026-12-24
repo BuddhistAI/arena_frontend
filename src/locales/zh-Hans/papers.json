@@ -210,7 +210,8 @@
     "ready": "每个测试示例都有正确文本。你可以开始测试。",
     "notReady": "缺少正确文本。每个测试示例都有正确文本后才能开始测试。",
     "sample": "每个文件一行",
-    "canBeEmpty": "可以留空"
+    "canBeEmpty": "可以留空",
+    "length": "每个录音最长 60 秒。"
   },
   "start": {
     "title": "开始测试",
@@ -337,5 +338,66 @@
     "openForAnswers": "开放提交回答",
     "sitePays": "由本网站支付。",
     "youPay": "由你的账户支付。"
+  },
+  "drafts": {
+    "title": "AI 草稿",
+    "text": "AI 先写出草稿，再由人更正。草稿不会自动成为正确文本。",
+    "choose": "选择 AI",
+    "more": "更多草稿",
+    "which": "先处理哪些文件？",
+    "practice_one": "{{count}} 个练习文件（从这里开始）",
+    "practice_other": "{{count}} 个练习文件（从这里开始）",
+    "all_one": "{{count}} 个文件",
+    "all_other": "全部 {{count}} 个文件",
+    "ais": "选择哪些 AI？",
+    "maximum": "最多 {{count}} 个 AI。",
+    "language": "AI 可能不懂你的语言，请先用几个文件试试。",
+    "showAll": "显示全部 {{count}} 个 AI",
+    "sum": "文件：{{files}} · AI：{{ais}} · 草稿：{{drafts}}",
+    "limit": "超出此费用前，AI 会停止。",
+    "sent": {
+      "recordings": "这些 AI 的公司会收到录音。",
+      "pages": "这些 AI 的公司会收到图片。"
+    },
+    "needKey": "使用 AI 需要付费。请先添加你自己的 OpenRouter 密钥。",
+    "addKey": "添加密钥",
+    "start": "写草稿",
+    "stop": "停止",
+    "again_one": "重试 {{count}} 份草稿",
+    "again_other": "重试 {{count}} 份草稿",
+    "ready": "{{total}} 份草稿中有 {{done}} 份已完成",
+    "spent": "已花费 {{spent}}，最多 {{most}}",
+    "state": {
+      "working": "AI 正在工作。你可以关闭此页面，稍后再回来。",
+      "stopping": "正在停止。已发出的草稿仍会收到。",
+      "stopped": "已停止。已完成的草稿会保留。",
+      "limitReached": "AI 已达到费用上限并停止。已完成的草稿会保留。",
+      "broken": "AI 无法继续。已完成的草稿会保留。",
+      "allReady": "所有草稿已完成，可以由人更正。",
+      "someFailed_one": "{{count}} 份草稿失败，其他已完成。",
+      "someFailed_other": "{{count}} 份草稿失败，其他已完成。"
+    },
+    "unknownCost": "有些请求没有返回费用。实际费用可能高于显示的金额，但不会超过上限。",
+    "label": "草稿 {{letter}}",
+    "fileReady": "{{total}} 份中有 {{done}} 份已完成",
+    "failedCount": "{{count}} 份失败",
+    "waiting": "等待中…",
+    "notWritten": "未写。",
+    "hidden": "AI 的名称已隐藏，以免影响更正的人。",
+    "problems": {
+      "no_answer": "此 AI 没有给出文本。",
+      "failed": "此 AI 没有回应。",
+      "interrupted": "工作中断了。",
+      "cut": "文本对此 AI 来说太长。",
+      "too_long": "此录音超过 60 秒。",
+      "too_large": "此文件太大。",
+      "format": "AI 无法读取这种文件。",
+      "unreadable": "无法读取此文件。"
+    },
+    "file": "提交其他 AI 的文本",
+    "fileText": "适用于不在列表中的 AI：CSV 或 JSONL 文件，列为 file 和 text。",
+    "fileName": "AI 的名称",
+    "send": "提交",
+    "goToo": "AI 草稿会被删除。"
   }
 }
