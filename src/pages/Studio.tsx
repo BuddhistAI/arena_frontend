@@ -443,7 +443,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
               ].join(" · ")}
               {evaluation.paper && <> · <Link to={paperPath(evaluation.paper.id)} className="underline underline-offset-2 hover:text-primary-700 dark:hover:text-primary-300">{t("papers.answers.fromPaper", { name: evaluation.paper.name })}</Link></>}
             </p>
-            {params.get("created") === "1" && (
+            {params.get("created") === "1" && evaluation.status === "draft" && (
               <div className="mb-5">
                 <FormFeedback success={t("studio.workspace.draftSaved")} />
               </div>
