@@ -8,9 +8,11 @@ import { ArenaRequestError } from "../api/arenaRequest";
 import { papersApi } from "../api/papers";
 import { AddTexts } from "../components/papers/AddTexts";
 import { Corrections } from "../components/papers/Corrections";
+import { draftWords } from "../components/papers/draftWords";
 import { Drafts } from "../components/papers/Drafts";
+import { Grading } from "../components/papers/Grading";
 import { TextProgress } from "../components/papers/TextProgress";
-import { canTest, cannotTest, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
+import { canTest, cannotTest, getsAnswers, hasMedia, kindIcon, paperLanguages, paperSize, testPath } from "../components/papers/kinds";
 import { QuestionInputs, noQuestions, questionsFile, useQuestionsProblem } from "../components/papers/QuestionInputs";
 import { SharingFields, sharingFields, sharingOf } from "../components/papers/SharingFields";
 import { EmptyState, PageHeading, PlatformPage, QueryState } from "../components/platform/PlatformUI";
@@ -174,7 +176,7 @@ function OwnerTools({ paper }: { paper: PaperDetail }) {
         </form>
         <form className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-700" onSubmit={submit(() => { setTried(true); if (!problem) replace.mutate(); })}>
           <h3 className="font-semibold">{t(hasMedia(paper.kind) ? `papers.texts.replace.${paper.kind}` : "papers.page.replace")}</h3>
-          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}{hasMedia(paper.kind) && ` ${t("papers.drafts.goToo")}`}</p>
+          <p className="text-sm leading-6">{t("papers.page.ownCopy")} {t("papers.page.versionsHint")}{(hasMedia(paper.kind) || getsAnswers(paper.kind)) && ` ${t("papers.drafts.goToo", { context: draftWords(paper.kind) })}`}</p>
           <QuestionInputs kind={paper.kind} task={paper.task} value={questions} onChange={setQuestions} />
           <div>
             <label htmlFor={`${id}-note`} className={s.label}>{t("papers.page.note")}</label>
@@ -230,6 +232,7 @@ export default function PaperPage() {
   const [adding, setAdding] = useState(false);
   // The owner of recordings or page images sees how many correct texts there are.
   const progress = Boolean(paper && hasMedia(paper.kind) && paper.can_manage);
+  const answers = Boolean(paper && getsAnswers(paper.kind) && paper.can_manage);
   const missing = query.error instanceof ArenaRequestError && query.error.status === 404;
   return (
     <PlatformPage>
@@ -248,8 +251,9 @@ export default function PaperPage() {
               <div className="max-w-3xl space-y-8">
                 {progress && <TextProgress paper={paper} adding={adding} onAdd={() => setAdding(!adding)} />}
                 {adding && paper.can_manage && <AddTexts paper={paper} onClose={() => setAdding(false)} />}
-                {progress && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
+                {(progress || answers) && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
                 {progress && <Corrections paper={paper} />}
+                {answers && <Grading key={paper.version} paper={paper} />}
                 <Questions paper={paper} onCorrect={hasMedia(paper.kind) && paper.has_key && paper.can_manage && !adding ? () => setAdding(true) : undefined} />
                 <Tests paper={paper} />
                 {paper.versions && paper.versions.length > 1 && <Versions paper={paper} versions={paper.versions} />}

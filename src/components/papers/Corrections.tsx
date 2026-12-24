@@ -4,7 +4,7 @@
 // makes the finished texts the correct ones.
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookCheck, PenLine, UserPlus, X } from "lucide-react";
+import { BookCheck, PenLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { papersApi } from "../../api/papers";
@@ -14,6 +14,7 @@ import type { PaperDetail, PaperTexts } from "../../types/papers";
 import { FormFeedback } from "../studio/FormUI";
 import { formStyles as s } from "../studio/formUtils";
 import { ui } from "../ui/styles";
+import { InvitePeople } from "./InvitePeople";
 import { correctPath } from "./kinds";
 
 const amber = "rounded-lg bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300";
@@ -36,42 +37,6 @@ function Rules({ paper }: { paper: PaperDetail }) {
         className={s.input} value={rules} onChange={(event) => { setRules(event.target.value); save.reset(); }} />
       <FormFeedback error={save.error} success={save.isSuccess ? t("papers.page.saved2") : undefined} />
       <button type="submit" className={s.secondary} disabled={save.isPending || rules.trim() === (paper.writing_rules ?? "")}>{t("papers.fix.rulesSave")}</button>
-    </form>
-  );
-}
-
-function Checkers({ paper, texts }: { paper: PaperDetail; texts: PaperTexts }) {
-  const { t } = useTranslation();
-  const id = useId();
-  const queryClient = useQueryClient();
-  const [person, setPerson] = useState("");
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["platform", "texts"] });
-  const add = useMutation({ mutationFn: () => papersApi.addChecker(paper.id, person.trim()), onSuccess: () => { setPerson(""); refresh(); } });
-  const remove = useMutation({ mutationFn: (user: string) => papersApi.removeChecker(paper.id, user), onSuccess: refresh });
-  const link = `${window.location.origin}${correctPath(paper.id)}`;
-  return (
-    <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); if (person.trim()) add.mutate(); }}>
-      <h3 className="font-semibold">{t("papers.fix.checkers")}</h3>
-      <p className="text-sm leading-6">{t("papers.fix.checkersAccess")} <span className="font-medium [overflow-wrap:anywhere]">{link}</span></p>
-      {(texts.checkers?.length ?? 0) > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {texts.checkers!.map((checker) => (
-            <li key={checker.user_id} className="inline-flex items-center rounded-lg border border-neutral-200 pl-3 text-sm dark:border-neutral-700">
-              {checker.username}
-              <button type="button" className={s.quiet} disabled={remove.isPending} aria-label={t("papers.fix.removePerson", { name: checker.username })}
-                onClick={() => remove.mutate(checker.user_id)}><X size={16} aria-hidden="true" /></button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div>
-        <label htmlFor={`${id}-person`} className={s.label}>{t("papers.fix.person")}</label>
-        <div className="flex flex-wrap gap-2">
-          <input id={`${id}-person`} className={`${s.input} max-w-sm flex-1`} maxLength={320} value={person} onChange={(event) => setPerson(event.target.value)} />
-          <button type="submit" className={s.secondary} disabled={add.isPending || !person.trim()}><UserPlus size={17} aria-hidden="true" />{t("papers.fix.addPerson")}</button>
-        </div>
-      </div>
-      <FormFeedback error={add.error ?? remove.error} />
     </form>
   );
 }
@@ -155,7 +120,8 @@ export function Corrections({ paper }: { paper: PaperDetail }) {
       </div>
       <Rules paper={paper} />
       {texts && done > 0 && <Ranking paper={paper} texts={texts} />}
-      {texts && <Checkers paper={paper} texts={texts} />}
+      {texts && <InvitePeople title={t("papers.fix.checkers")} access={t("papers.fix.checkersAccess")} path={correctPath(paper.id)} people={texts.checkers ?? []} queryKey="texts"
+        onAdd={(person) => papersApi.addChecker(paper.id, person)} onRemove={(user) => papersApi.removeChecker(paper.id, user)} />}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { DraftOptions, DraftStart, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TextSave, TextStatus } from "../types/papers";
+import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperGrades, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TextSave, TextStatus } from "../types/papers";
 import { API_BASE_URL, ArenaRequestError } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
 import { json, upload } from "./contributions";
@@ -64,6 +64,14 @@ export const papersApi = {
   ranking: (id: string) => json<PaperRanking>(`${address(id)}/texts/results`),
   addChecker: (id: string, person: string) => json<PaperTexts>(`${address(id)}/checkers`, "POST", { username_or_email: person }),
   removeChecker: (id: string, user: string) => json<PaperTexts>(`${address(id)}/checkers/${encodeURIComponent(user)}`, "DELETE"),
+  /** Every question with this person's progress, for the owner and invited experts. */
+  grades: (id: string) => json<PaperGrades>(`${address(id)}/grades`),
+  gradeItem: (id: string, question: string) => json<GradeItem>(`${address(id)}/grades/item?${new URLSearchParams({ question })}`),
+  saveGrades: (id: string, body: GradesSave) => json<GradeItem>(`${address(id)}/grades`, "PUT", body),
+  gradeNotes: async (id: string) => (await json<ItemsResponse<GradeNote>>(`${address(id)}/grades/notes`)).items,
+  gradeResults: (id: string) => json<GradeResults>(`${address(id)}/grades/results`),
+  addGrader: (id: string, person: string) => json<PaperGrades>(`${address(id)}/graders`, "POST", { username_or_email: person }),
+  removeGrader: (id: string, user: string) => json<PaperGrades>(`${address(id)}/graders/${encodeURIComponent(user)}`, "DELETE"),
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),

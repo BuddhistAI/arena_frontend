@@ -357,7 +357,9 @@
     "limit": "超出此費用前，AI 會停止。",
     "sent": {
       "recordings": "這些 AI 的公司會收到錄音。",
-      "pages": "這些 AI 的公司會收到圖片。"
+      "pages": "這些 AI 的公司會收到圖片。",
+      "written": "這些 AI 的公司會收到題目，但不會收到正確答案。",
+      "translations": "這些 AI 的公司會收到原文，但不會收到正確譯文。"
     },
     "needKey": "使用 AI 需要付費。請先新增你自己的 OpenRouter 金鑰。",
     "addKey": "新增金鑰",
@@ -375,7 +377,14 @@
       "broken": "AI 無法繼續。已完成的草稿會保留。",
       "allReady": "所有草稿已完成，可以由人更正。",
       "someFailed_one": "{{count}} 份草稿失敗，其他已完成。",
-      "someFailed_other": "{{count}} 份草稿失敗，其他已完成。"
+      "someFailed_other": "{{count}} 份草稿失敗，其他已完成。",
+      "stopping_answers": "正在停止。已發出的回答仍會收到。",
+      "stopped_answers": "已停止。已完成的回答會保留。",
+      "limitReached_answers": "AI 已達到費用上限並停止。已完成的回答會保留。",
+      "broken_answers": "AI 無法繼續。已完成的回答會保留。",
+      "allReady_answers": "所有回答已完成，可以由人評分。",
+      "someFailed_answers_one": "{{count}} 個回答失敗，其他已完成。",
+      "someFailed_answers_other": "{{count}} 個回答失敗，其他已完成。"
     },
     "unknownCost": "有些請求沒有傳回費用。實際費用可能高於顯示的金額，但不會超過上限。",
     "label": "草稿 {{letter}}",
@@ -398,7 +407,21 @@
     "fileText": "適用於不在清單中的 AI：CSV 或 JSONL 檔案，欄位為 file 和 text。",
     "fileName": "AI 的名稱",
     "send": "提交",
-    "goToo": "AI 草稿和更正會被刪除。"
+    "goToo": "AI 草稿和更正會被刪除。",
+    "title_answers": "AI 的回答",
+    "text_answers": "每個 AI 對每道題回答一次，然後由人評分。",
+    "more_answers": "更多回答",
+    "start_answers": "取得回答",
+    "again_answers_one": "重試 {{count}} 個回答",
+    "again_answers_other": "重試 {{count}} 個回答",
+    "ready_answers": "{{total}} 個回答中有 {{done}} 個已完成",
+    "sum_answers": "題目：{{files}} · AI：{{ais}} · 回答：{{drafts}}",
+    "label_answers": "回答 {{letter}}",
+    "hidden_answers": "AI 的名稱已隱藏，以免影響評分的人。",
+    "file_answers": "提交其他 AI 的回答",
+    "fileText_answers": "適用於不在清單中的 AI：CSV 或 JSONL 檔案，欄位為 question（題目）和 answer。",
+    "goToo_answers": "AI 的回答和評分會被刪除。",
+    "language_answers": "AI 可能不懂你的語言。"
   },
   "fix": {
     "title": "更正文字",
@@ -478,5 +501,44 @@
     "zoom": "放大",
     "zoomOut": "縮小",
     "signIn": "登入後更正文字"
+  },
+  "grade": {
+    "title": "給回答評分",
+    "go": "給回答評分",
+    "look": "再次查看你的評分",
+    "ready": "{{total}} 道題中有 {{done}} 道已評分",
+    "differ_one": "大家對 {{count}} 道題的判斷不同。",
+    "differ_other": "大家對 {{count}} 道題的判斷不同。",
+    "answer": "回答 {{letter}}",
+    "verdictOf": "回答 {{letter}} 正確嗎？",
+    "verdicts": {
+      "correct": "正確",
+      "partly": "部分正確",
+      "wrong": "錯誤"
+    },
+    "score": "分數（0 到 100）",
+    "note": "對整個回答的備註（可選）",
+    "wrong": "這些詞錯在哪裡？",
+    "removeNote": "刪除對“{{words}}”的備註",
+    "how": "在回答中選取有錯的詞，就能寫備註。",
+    "left_one": "還有 {{count}} 個回答需要判斷和分數",
+    "left_other": "還有 {{count}} 個回答需要判斷和分數",
+    "place": "第 {{place}} 題，共 {{total}} 題",
+    "questions": "所有題目",
+    "allDone": "謝謝。所有題目都已評分。",
+    "seen": "這份試卷的擁有者會看到你的評分、備註和名字。",
+    "nothing": "還沒有可評分的回答。",
+    "signIn": "登入後給回答評分",
+    "experts": "誰來給回答評分？",
+    "expertsAccess": "他們會得到題目和 AI 的回答，但不會得到正確答案。沒有每日限制。請把此頁面的連結發給他們：",
+    "results": "AI 的分數",
+    "resultsLeft_one": "再評 {{count}} 道題，就能看到 AI 的名稱和分數。",
+    "resultsLeft_other": "再評 {{count}} 道題，就能看到 AI 的名稱和分數。",
+    "resultsFrom_one": "由人評分，共 {{count}} 道題。",
+    "resultsFrom_other": "由人評分，共 {{count}} 道題。",
+    "average": "{{score}} 分（滿分 100）",
+    "notCompared": "已評分的回答太少，無法比較：{{names}}",
+    "notes": "評分和備註",
+    "download": "下載（CSV）"
   }
 }

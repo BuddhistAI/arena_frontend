@@ -357,7 +357,9 @@
     "limit": "The AIs stop before it costs more.",
     "sent": {
       "recordings": "The companies of these AIs receive the recordings.",
-      "pages": "The companies of these AIs receive the images."
+      "pages": "The companies of these AIs receive the images.",
+      "written": "The companies of these AIs receive the questions, never the correct answers.",
+      "translations": "The companies of these AIs receive the texts, never the correct translations."
     },
     "needKey": "The AIs cost money. Add your own OpenRouter key first.",
     "addKey": "Add a key",
@@ -375,7 +377,14 @@
       "broken": "The AIs could not go on. The drafts that are ready stay.",
       "allReady": "All drafts are ready for a person to correct.",
       "someFailed_one": "{{count}} draft failed. The others are ready.",
-      "someFailed_other": "{{count}} drafts failed. The others are ready."
+      "someFailed_other": "{{count}} drafts failed. The others are ready.",
+      "stopping_answers": "Stopping. The last answers on their way still arrive.",
+      "stopped_answers": "Stopped. The answers that are ready stay.",
+      "limitReached_answers": "The AIs stopped at the cost limit. The answers that are ready stay.",
+      "broken_answers": "The AIs could not go on. The answers that are ready stay.",
+      "allReady_answers": "All answers are ready for people to grade.",
+      "someFailed_answers_one": "{{count}} answer failed. The others are ready.",
+      "someFailed_answers_other": "{{count}} answers failed. The others are ready."
     },
     "unknownCost": "Some calls did not say what they cost. It can be more than shown, but not more than the limit.",
     "label": "Draft {{letter}}",
@@ -398,7 +407,21 @@
     "fileText": "For an AI that is not in the list: a CSV or JSONL file with the columns file and text.",
     "fileName": "Name of the AI",
     "send": "Send in",
-    "goToo": "The drafts by AIs and the corrections are deleted."
+    "goToo": "The drafts by AIs and the corrections are deleted.",
+    "title_answers": "Answers by AIs",
+    "text_answers": "Every AI answers every question once. Then people grade the answers.",
+    "more_answers": "More answers",
+    "start_answers": "Get the answers",
+    "again_answers_one": "Try {{count}} answer again",
+    "again_answers_other": "Try {{count}} answers again",
+    "ready_answers": "{{done}} of {{total}} answers are ready",
+    "sum_answers": "Questions: {{files}} · AIs: {{ais}} · Answers: {{drafts}}",
+    "label_answers": "Answer {{letter}}",
+    "hidden_answers": "The names of the AIs are hidden, so that they do not influence the people who grade.",
+    "file_answers": "Send in answers of another AI",
+    "fileText_answers": "For an AI that is not in the list: a CSV or JSONL file with the columns question and answer.",
+    "goToo_answers": "The answers by AIs and the grades are deleted.",
+    "language_answers": "An AI may not know your language."
   },
   "fix": {
     "title": "Correct the texts",
@@ -478,5 +501,44 @@
     "zoom": "Larger",
     "zoomOut": "Smaller",
     "signIn": "Sign in to correct the texts"
+  },
+  "grade": {
+    "title": "Grade the answers",
+    "go": "Grade the answers",
+    "look": "Look at your grades again",
+    "ready": "{{done}} of {{total}} questions graded",
+    "differ_one": "People gave different verdicts on {{count}} question.",
+    "differ_other": "People gave different verdicts on {{count}} questions.",
+    "answer": "Answer {{letter}}",
+    "verdictOf": "Is answer {{letter}} correct?",
+    "verdicts": {
+      "correct": "Correct",
+      "partly": "Partly correct",
+      "wrong": "Wrong"
+    },
+    "score": "Score (0 to 100)",
+    "note": "Note on the whole answer (optional)",
+    "wrong": "What is wrong with these words?",
+    "removeNote": "Remove the note on “{{words}}”",
+    "how": "Select wrong words in an answer to write a note about them.",
+    "left_one": "{{count}} answer still needs a verdict and a score",
+    "left_other": "{{count}} answers still need a verdict and a score",
+    "place": "Question {{place}} of {{total}}",
+    "questions": "All questions",
+    "allDone": "Thank you. Every question is graded.",
+    "seen": "The owner of this exam paper sees your grades and notes with your name.",
+    "nothing": "There are no answers to grade yet.",
+    "signIn": "Sign in to grade the answers",
+    "experts": "Who grades the answers?",
+    "expertsAccess": "They get the questions and the AIs' answers, never the correct answers. There is no daily limit. Send them the link to this page:",
+    "results": "Scores of the AIs",
+    "resultsLeft_one": "Grade {{count}} more question to see the AIs' names and scores.",
+    "resultsLeft_other": "Grade {{count}} more questions to see the AIs' names and scores.",
+    "resultsFrom_one": "Graded by people, on {{count}} question.",
+    "resultsFrom_other": "Graded by people, on {{count}} questions.",
+    "average": "{{score}} of 100",
+    "notCompared": "Too few graded answers to compare: {{names}}",
+    "notes": "Grades and notes",
+    "download": "Download (CSV)"
   }
 }
