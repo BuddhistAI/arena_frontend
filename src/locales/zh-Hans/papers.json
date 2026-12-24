@@ -357,7 +357,9 @@
     "limit": "超出此费用前，AI 会停止。",
     "sent": {
       "recordings": "这些 AI 的公司会收到录音。",
-      "pages": "这些 AI 的公司会收到图片。"
+      "pages": "这些 AI 的公司会收到图片。",
+      "written": "这些 AI 的公司会收到题目，但不会收到正确答案。",
+      "translations": "这些 AI 的公司会收到原文，但不会收到正确译文。"
     },
     "needKey": "使用 AI 需要付费。请先添加你自己的 OpenRouter 密钥。",
     "addKey": "添加密钥",
@@ -375,7 +377,14 @@
       "broken": "AI 无法继续。已完成的草稿会保留。",
       "allReady": "所有草稿已完成，可以由人更正。",
       "someFailed_one": "{{count}} 份草稿失败，其他已完成。",
-      "someFailed_other": "{{count}} 份草稿失败，其他已完成。"
+      "someFailed_other": "{{count}} 份草稿失败，其他已完成。",
+      "stopping_answers": "正在停止。已发出的回答仍会收到。",
+      "stopped_answers": "已停止。已完成的回答会保留。",
+      "limitReached_answers": "AI 已达到费用上限并停止。已完成的回答会保留。",
+      "broken_answers": "AI 无法继续。已完成的回答会保留。",
+      "allReady_answers": "所有回答已完成，可以由人评分。",
+      "someFailed_answers_one": "{{count}} 个回答失败，其他已完成。",
+      "someFailed_answers_other": "{{count}} 个回答失败，其他已完成。"
     },
     "unknownCost": "有些请求没有返回费用。实际费用可能高于显示的金额，但不会超过上限。",
     "label": "草稿 {{letter}}",
@@ -398,7 +407,21 @@
     "fileText": "适用于不在列表中的 AI：CSV 或 JSONL 文件，列为 file 和 text。",
     "fileName": "AI 的名称",
     "send": "提交",
-    "goToo": "AI 草稿和更正会被删除。"
+    "goToo": "AI 草稿和更正会被删除。",
+    "title_answers": "AI 的回答",
+    "text_answers": "每个 AI 对每道题回答一次，然后由人评分。",
+    "more_answers": "更多回答",
+    "start_answers": "获取回答",
+    "again_answers_one": "重试 {{count}} 个回答",
+    "again_answers_other": "重试 {{count}} 个回答",
+    "ready_answers": "{{total}} 个回答中有 {{done}} 个已完成",
+    "sum_answers": "题目：{{files}} · AI：{{ais}} · 回答：{{drafts}}",
+    "label_answers": "回答 {{letter}}",
+    "hidden_answers": "AI 的名称已隐藏，以免影响评分的人。",
+    "file_answers": "提交其他 AI 的回答",
+    "fileText_answers": "适用于不在列表中的 AI：CSV 或 JSONL 文件，列为 id（题目）和 answer。",
+    "goToo_answers": "AI 的回答和评分会被删除。",
+    "language_answers": "AI 可能不懂你的语言。"
   },
   "fix": {
     "title": "更正文本",
@@ -478,5 +501,44 @@
     "zoom": "放大",
     "zoomOut": "缩小",
     "signIn": "登录后更正文本"
+  },
+  "grade": {
+    "title": "给回答评分",
+    "go": "给回答评分",
+    "look": "再次查看你的评分",
+    "ready": "{{total}} 道题中有 {{done}} 道已评分",
+    "differ_one": "大家对 {{count}} 道题的判断不同。",
+    "differ_other": "大家对 {{count}} 道题的判断不同。",
+    "answer": "回答 {{letter}}",
+    "verdictOf": "回答 {{letter}} 正确吗？",
+    "verdicts": {
+      "correct": "正确",
+      "partly": "部分正确",
+      "wrong": "错误"
+    },
+    "score": "分数（0 到 100）",
+    "note": "对整个回答的备注（可选）",
+    "wrong": "这些词错在哪里？",
+    "removeNote": "删除对“{{words}}”的备注",
+    "how": "在回答中选中有错的词，就能写备注。",
+    "left_one": "还有 {{count}} 个回答需要判断和分数",
+    "left_other": "还有 {{count}} 个回答需要判断和分数",
+    "place": "第 {{place}} 题，共 {{total}} 题",
+    "questions": "所有题目",
+    "allDone": "谢谢。所有题目都已评分。",
+    "seen": "这份试卷的所有者会看到你的评分、备注和名字。",
+    "nothing": "还没有可评分的回答。",
+    "signIn": "登录后给回答评分",
+    "experts": "谁来给回答评分？",
+    "expertsAccess": "他们会得到题目和 AI 的回答，但不会得到正确答案。没有每日限制。请把此页面的链接发给他们：",
+    "results": "AI 的分数",
+    "resultsLeft_one": "再评 {{count}} 道题，就能看到 AI 的名称和分数。",
+    "resultsLeft_other": "再评 {{count}} 道题，就能看到 AI 的名称和分数。",
+    "resultsFrom_one": "由人评分，共 {{count}} 道题。",
+    "resultsFrom_other": "由人评分，共 {{count}} 道题。",
+    "average": "{{score}} 分（满分 100）",
+    "notCompared": "已评分的回答太少，无法比较：{{names}}",
+    "notes": "评分和备注",
+    "download": "下载（CSV）"
   }
 }

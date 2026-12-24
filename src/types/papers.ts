@@ -138,6 +138,8 @@ export interface PaperDrafts {
   again_usd: number;
   files: {
     file: string;
+    /** The question, for a paper without files; "file" is then its id. */
+    question?: string | null;
     set: "practice" | "test";
     drafts: { label: string; status: "waiting" | "running" | "done" | "failed"; text: string | null; problem: string | null }[];
   }[];
@@ -189,4 +191,80 @@ export interface PaperRanking {
   files: number;
   ais: { name: string; errors: number; equal_to_first: boolean; mistakes: { wrote: string; correct: string; count: number }[] }[];
   not_compared: string[];
+}
+
+export const VERDICTS = ["correct", "partly", "wrong"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+/** Selected words of an answer, in Unicode characters, and what is wrong. */
+export interface AnswerMark {
+  start: number;
+  end: number;
+  quote: string;
+  note: string;
+}
+
+/** It counts once it has a score and a verdict. */
+export interface AnswerGrade {
+  score: number | null;
+  verdict: Verdict | null;
+  note: string;
+  marks: AnswerMark[];
+  revision: number;
+}
+
+export interface PaperGrades {
+  role: "owner" | "expert";
+  name: string;
+  kind: PaperKind;
+  language: string;
+  questions: {
+    id: string;
+    input: string;
+    answers: number;
+    /** This person's own progress. */
+    status: "open" | "started" | "done";
+    /** For the owner: how many people graded all answers, and whether two verdicts differ. */
+    graded_by?: number;
+    differ?: boolean;
+  }[];
+  experts?: { user_id: string; username: string }[];
+}
+
+export interface GradeItem {
+  id: string;
+  input: string;
+  answers: { id: string; label: string; text: string; grade: AnswerGrade | null }[];
+}
+
+export interface GradeSave extends Omit<AnswerGrade, "marks"> {
+  answer: string;
+  marks: Omit<AnswerMark, "quote">[];
+}
+
+export interface GradesSave {
+  question: string;
+  grades: GradeSave[];
+}
+
+/** One person's grade of one answer, for the owner. */
+export interface GradeNote {
+  question: string;
+  input: string;
+  answer: string;
+  text: string;
+  person: string | null;
+  score: number;
+  verdict: Verdict;
+  note: string;
+  marks: AnswerMark[];
+}
+
+export interface GradeResults {
+  /** Questions to grade before there is a result. */
+  left: number;
+  questions: number;
+  ais: { name: string; score: number; verdicts: Record<Verdict, number>; equal_to_first: boolean }[];
+  not_compared: string[];
+  graded_by: "people";
 }

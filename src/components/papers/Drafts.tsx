@@ -1,10 +1,9 @@
-// AIs write first drafts of the texts of recordings or page images, for the
-// owner (design: docs/designs/2026-12-24-drafts-by-ais.md). The highest cost
+// AIs write first drafts of the texts of recordings or page images, or answer
+// the questions, for the owner (design: docs/designs/2026-12-24-drafts-by-ais.md). The highest cost
 // is in sight before the start. The site never says which AI wrote a draft.
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, LoaderCircle, RotateCw, Square, Upload } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { papersApi } from "../../api/papers";
 import { useAuth } from "../../auth/use-auth-hook";
@@ -13,9 +12,12 @@ import type { DraftFiles, DraftOptions, DraftStart, PaperDetail, PaperDrafts } f
 import { FormFeedback, SubmitButton } from "../studio/FormUI";
 import { formStyles as s, money } from "../studio/formUtils";
 import { ui } from "../ui/styles";
+import { useDraftWords } from "./draftWords";
+import { getsAnswers } from "./kinds";
 import { FileButton } from "./QuestionInputs";
 
 const START_WITH = 3;
+const START_ANSWERS_WITH = 4;
 const SHOWN = 20;
 const working = (drafts?: PaperDrafts) => drafts?.run?.status === "queued" || drafts?.run?.status === "running";
 /** Up, never down: this is "at most". */
@@ -40,11 +42,11 @@ function useStart(paper: PaperDetail, onDone: () => void) {
 }
 
 function ChooseAIs({ paper, options, onClose }: { paper: PaperDetail; options: DraftOptions; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useDraftWords(paper.kind);
   const id = useId();
   const both = options.files.practice > 0 && options.files.practice < options.files.all;
   const [files, setFiles] = useState<DraftFiles>(options.files.practice > 0 ? "practice" : "all");
-  const [chosen, setChosen] = useState(() => options.models.filter((model) => model.first).slice(0, START_WITH).map((model) => model.id));
+  const [chosen, setChosen] = useState(() => options.models.filter((model) => model.first).slice(0, getsAnswers(paper.kind) ? START_ANSWERS_WITH : START_WITH).map((model) => model.id));
   const [all, setAll] = useState(!options.models.some((model) => model.first));
   const start = useStart(paper, onClose);
   const picked = options.models.filter((model) => chosen.includes(model.id));
@@ -119,7 +121,7 @@ function ChooseAIs({ paper, options, onClose }: { paper: PaperDetail; options: D
 
 /** Texts by an AI that this site cannot call. */
 function SendTexts({ paper, onClose }: { paper: PaperDetail; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useDraftWords(paper.kind);
   const id = useId();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
@@ -146,7 +148,7 @@ function SendTexts({ paper, onClose }: { paper: PaperDetail; onClose: () => void
 }
 
 function Progress({ paper, drafts }: { paper: PaperDetail; drafts: PaperDrafts }) {
-  const { t } = useTranslation();
+  const { t } = useDraftWords(paper.kind);
   const queryClient = useQueryClient();
   const run = drafts.run;
   const busy = working(drafts);
@@ -191,8 +193,8 @@ function Progress({ paper, drafts }: { paper: PaperDetail; drafts: PaperDrafts }
   );
 }
 
-function DraftList({ drafts }: { drafts: PaperDrafts }) {
-  const { t } = useTranslation();
+function DraftList({ paper, drafts }: { paper: PaperDetail; drafts: PaperDrafts }) {
+  const { t } = useDraftWords(paper.kind);
   const [all, setAll] = useState(false);
   const busy = working(drafts);
   return (
@@ -205,7 +207,7 @@ function DraftList({ drafts }: { drafts: PaperDrafts }) {
             <li key={item.file}>
               <details className="px-4">
                 <summary className="min-h-12 cursor-pointer py-3 text-sm">
-                  <span className="font-medium [overflow-wrap:anywhere]">{item.file}</span>
+                  <span lang={scriptLang(item.question)} className="font-medium [overflow-wrap:anywhere]">{item.question ?? item.file}</span>
                   <span className={`ml-3 ${failed ? "font-medium text-red-700 dark:text-red-400" : "text-neutral-600 dark:text-neutral-400"}`}>
                     {[failed > 0 && t("papers.drafts.failedCount", { count: failed }), t("papers.drafts.fileReady", { done: ready, total: item.drafts.length })].filter(Boolean).join(", ")}
                   </span>
@@ -236,7 +238,7 @@ function DraftList({ drafts }: { drafts: PaperDrafts }) {
 }
 
 export function Drafts({ paper }: { paper: PaperDetail }) {
-  const { t } = useTranslation();
+  const { t } = useDraftWords(paper.kind);
   const { currentUser } = useAuth();
   const [open, setOpen] = useState<"ais" | "file" | null>(null);
   const query = useQuery({
@@ -270,7 +272,7 @@ export function Drafts({ paper }: { paper: PaperDetail }) {
           ? <><FormFeedback error={options.error} /><button type="button" className={s.secondary} onClick={() => void options.refetch()}>{t("papers.retry")}</button></>
           : <p role="status" className="text-sm">{t("papers.answers.counting")}</p>)}
       {open === "file" && !busy && <SendTexts paper={paper} onClose={() => setOpen(null)} />}
-      {drafts && drafts.files.length > 0 && <DraftList drafts={drafts} />}
+      {drafts && drafts.files.length > 0 && <DraftList paper={paper} drafts={drafts} />}
     </section>
   );
 }

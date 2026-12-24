@@ -20,6 +20,9 @@ export const OTHER_TASKS = ["text_correction", "segmentation", "summarization", 
 export const isProgramOnly = (kind: PaperKind) => kind === "letters" || kind === "pages" || kind === "recordings";
 export const hasMedia = (kind: PaperKind) => kind === "pages" || kind === "recordings";
 
+/** Several AIs answer these on the site, and experts grade each answer. */
+export const getsAnswers = (kind: PaperKind) => kind === "written" || kind === "translations";
+
 export const kindIcon = (kind: PaperKind) => PAPER_KINDS.find((entry) => entry.id === kind)?.icon ?? Shapes;
 
 /** The kind of a paper for one of the app's tasks. */
@@ -61,6 +64,8 @@ export const cannotTest = (t: TFunction, paper: Pick<Paper, "kind" | "has_key">)
 export const paperPath = (id: string) => `/tests/paper/${encodeURIComponent(id)}`;
 /** Where people correct, and check, the texts of its recordings or page images. */
 export const correctPath = (id: string) => `${paperPath(id)}/correct`;
+/** Where people grade the answers that AIs gave to its questions. */
+export const gradePath = (id: string) => `${paperPath(id)}/grade`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;
 /** The longer form, which can also give the AIs a skill. */
 export const skillTestPath = (id: string) => `/studio?${new URLSearchParams({ action: "create", source: "skill", paper: id })}`;
