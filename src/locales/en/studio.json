@@ -69,6 +69,7 @@
     "publishedAi": "The test has started. Now let the AIs answer.",
     "unsavedNotice": "Save or cancel your changes first.",
     "tabs": {
+      "people": "People",
       "reviewers": "Graders",
       "aiRuns": "AI runs",
       "overview": "Overview",

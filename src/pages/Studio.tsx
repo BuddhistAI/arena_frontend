@@ -487,7 +487,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                     action: "contribute",
                     title: caseTotal ? `${caseLabel(evaluation)} (${caseTotal})` : caseLabel(evaluation),
                   },
-                  { action: "team", title: t("studio.workspace.tabs.reviewers") },
+                  { action: "team", title: t(programOnly(evaluation) ? "studio.workspace.tabs.people" : "studio.workspace.tabs.reviewers") },
                   ...(evaluation.methods.includes("ai")
                     ? [{ action: "run", title: t("studio.workspace.tabs.aiRuns") }]
                     : []),

@@ -69,6 +69,7 @@
     "publishedAi": "测试已开始。现在让 AI 作答。",
     "unsavedNotice": "请先保存或取消更改。",
     "tabs": {
+      "people": "人员",
       "reviewers": "评分员",
       "aiRuns": "AI 运行",
       "overview": "概览",
