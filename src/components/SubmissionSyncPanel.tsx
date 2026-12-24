@@ -16,7 +16,7 @@ import type { Challenge, UserSubmission } from "../types/challenge";
 
 // Admin only: every Submission to the Challenge, with a Delete button, and
 // where each scored one stands in the Challenge Repo, with a Resync button on
-// those whose sync failed.
+// those whose sync failed. A platform test has no repo, so nothing to show.
 const SubmissionSyncPanel = ({ challenge }: { challenge: Challenge }) => {
   const { t } = useTranslation();
   const { error: showError } = useToast();
@@ -54,7 +54,7 @@ const SubmissionSyncPanel = ({ challenge }: { challenge: Challenge }) => {
                 {submission.id.slice(0, 8)}
               </span>
               <SubmissionStatusBadge status={submission.status} />
-              {submission.status === "completed" && (
+              {submission.status === "completed" && !challenge.evaluation_id && (
                 <>
                   <SyncStatusBadge status={submission.sync_status} />
                   <SubmissionRepoLink
