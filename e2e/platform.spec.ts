@@ -1106,6 +1106,42 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`a person corrects a recording's text on a phone and it is saved by itself (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    await page.setViewportSize({ width: 360, height: 740 });
+    const files = ["a.wav", "b.wav"].map((file) => ({ file, set: "test", status: "open", check: null, saved: false }));
+    const saved: Array<{ file: string; text: string; status: string; revision: number }> = [];
+    await page.route("**/api/**", (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname.slice(4);
+      if (path === "/platform/papers/clips/texts") {
+        if (route.request().method() === "GET") return route.fulfill({ json: { role: "owner", name: "Teachings", kind: "recordings", language: "bo", rules: "Numbers as words", files, to_publish: 0, checkers: [] } });
+        const body = route.request().postDataJSON();
+        saved.push(body);
+        files.find(({ file }) => file === body.file)!.status = body.status;
+        return route.fulfill({ json: { revision: body.revision + 1, status: body.status, check: null } });
+      }
+      if (path === "/platform/papers/clips/texts/item") return route.fulfill({ json: { file: url.searchParams.get("file"), set: "test", status: "open", text: "བཀྲ་ཤིས།", revision: 0, draft: "A", drafts: [{ label: "A", text: "བཀྲ་ཤིས།" }, { label: "B", text: "བཀྲ་ཤིས་བདེ་ལེགས།" }], check: null } });
+      if (path === "/platform/papers/clips/texts/media") return route.fulfill({ contentType: "audio/wav", body: Buffer.from("524946462400000057415645666d74201000000001000100401f0000803e0000020010006461746100000000", "hex") });
+      return route.fallback();
+    });
+    await page.goto("/tests/paper/clips/correct");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText("a.wav");
+    await main.locator("textarea").fill("བཀྲ་ཤིས་བདེ་ལེགས");
+    await expect.poll(() => saved.length).toBe(1);
+    expect(saved[0]).toMatchObject({ file: "a.wav", text: "བཀྲ་ཤིས་བདེ་ལེགས", status: "started", revision: 0 });
+    expect(await fitsTheScreen(page)).toBe(true);
+    const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(scan.violations).toEqual([]);
+    await main.locator("button:has(svg.lucide-check)").click();
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText("b.wav");
+    expect(saved[1]).toMatchObject({ file: "a.wav", status: "done", revision: 1 });
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
