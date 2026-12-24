@@ -33,6 +33,8 @@ export interface Paper {
   /** The examples that count and have their correct answer; those for practice do not count. */
   answered_count: number;
   practice_count: number;
+  /** Files that nobody can understand: they count for nothing. */
+  unclear_count?: number;
   owned: boolean;
   can_manage: boolean;
   publisher: string | null;
@@ -49,6 +51,7 @@ export interface PaperQuestion {
   /** The page image or recording, and what it is for. */
   file?: string;
   set?: "practice" | "test";
+  unclear?: boolean;
 }
 
 export interface PaperTest {
@@ -66,6 +69,7 @@ export interface PaperVersion {
   has_key: boolean;
   answered_count: number;
   practice_count: number;
+  unclear_count?: number;
   /** What changed, in the owner's words. */
   note: string;
   created_at: string;
@@ -76,6 +80,8 @@ export interface PaperDetail extends Paper {
   tests: PaperTest[];
   /** Newest first; empty for other people, and until the questions are replaced once. */
   versions?: PaperVersion[];
+  /** Only for the owner. */
+  writing_rules?: string;
 }
 
 export interface PaperSetup {
@@ -91,7 +97,7 @@ export interface PaperSetup {
   rights_confirmed: boolean;
 }
 
-export type PaperChanges = Partial<Pick<PaperSetup, "name" | "description" | "access" | "maker" | "license" | "rights_confirmed">>;
+export type PaperChanges = Partial<Pick<PaperSetup, "name" | "description" | "access" | "maker" | "license" | "rights_confirmed">> & { writing_rules?: string };
 
 /** The files that AIs write drafts for: those for practice, or all. */
 export type DraftFiles = "practice" | "all";
@@ -135,4 +141,52 @@ export interface PaperDrafts {
     set: "practice" | "test";
     drafts: { label: string; status: "waiting" | "running" | "done" | "failed"; text: string | null; problem: string | null }[];
   }[];
+}
+
+/** "started" is saved but not finished; "unclear" cannot be understood. */
+export type TextStatus = "open" | "started" | "done" | "unclear";
+/** What came of the second person's check. */
+export type TextCheckStatus = "agreed" | "differs" | "settled";
+
+export interface PaperTexts {
+  role: "owner" | "checker";
+  name: string;
+  kind: PaperKind;
+  language: string;
+  rules: string;
+  /** Practice first. A person who checks gets only finished texts of others. */
+  files: { file: string; set: "practice" | "test"; status: TextStatus; check: TextCheckStatus | null; saved: boolean }[];
+  /** Finished texts that the paper does not have yet; for the owner. */
+  to_publish?: number;
+  checkers?: { user_id: string; username: string }[];
+}
+
+export interface PaperTextItem {
+  file: string;
+  set: "practice" | "test";
+  status: TextStatus;
+  text: string;
+  revision: number;
+  /** The letter of the draft it began with. */
+  draft: string | null;
+  drafts: { label: string; text: string }[];
+  /** A null text means "cannot be understood". */
+  check: { status: TextCheckStatus; text: string | null; by?: string | null } | null;
+}
+
+export interface TextSave {
+  file: string;
+  text: string;
+  status: Exclude<TextStatus, "open">;
+  draft: string | null;
+  revision: number;
+}
+
+export interface PaperRanking {
+  /** Files to finish before there is a ranking. */
+  left: number;
+  /** The files that every compared AI wrote. */
+  files: number;
+  ais: { name: string; errors: number; equal_to_first: boolean; mistakes: { wrote: string; correct: string; count: number }[] }[];
+  not_compared: string[];
 }

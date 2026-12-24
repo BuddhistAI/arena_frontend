@@ -1,5 +1,7 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { DraftOptions, DraftStart, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperQuestion, PaperSetup } from "../types/papers";
+import type { DraftOptions, DraftStart, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TextSave, TextStatus } from "../types/papers";
+import { API_BASE_URL, ArenaRequestError } from "./arenaRequest";
+import { getAuthHeaders } from "../lib/auth";
 import { json, upload } from "./contributions";
 
 const address = (id: string) => `/papers/${encodeURIComponent(id)}`;
@@ -46,6 +48,22 @@ export const papersApi = {
     data.set("drafts_file", drafts);
     return upload<PaperDrafts>(`${address(id)}/drafts/file`, data);
   },
+  /** How far the texts are, for the owner and the people who check. */
+  texts: (id: string) => json<PaperTexts>(`${address(id)}/texts`),
+  text: (id: string, file: string) => json<PaperTextItem>(`${address(id)}/texts/item?${new URLSearchParams({ file })}`),
+  /** The recording or page image. It is private, so a plain link cannot load it. */
+  media: async (id: string, file: string): Promise<Blob> => {
+    const response = await fetch(`${API_BASE_URL}/platform${address(id)}/texts/media?${new URLSearchParams({ file })}`, { headers: await getAuthHeaders("none") });
+    if (!response.ok) throw new ArenaRequestError(response.status, response.statusText);
+    return response.blob();
+  },
+  saveText: (id: string, body: TextSave) => json<{ revision: number; status: TextStatus }>(`${address(id)}/texts`, "PUT", body),
+  checkText: (id: string, body: Omit<TextSave, "draft">) => json<PaperTexts>(`${address(id)}/texts/check`, "POST", body),
+  /** The finished texts become the paper's correct texts, as its next version. */
+  publishTexts: (id: string) => json<PaperDetail>(`${address(id)}/texts/publish`, "POST"),
+  ranking: (id: string) => json<PaperRanking>(`${address(id)}/texts/results`),
+  addChecker: (id: string, person: string) => json<PaperTexts>(`${address(id)}/checkers`, "POST", { username_or_email: person }),
+  removeChecker: (id: string, user: string) => json<PaperTexts>(`${address(id)}/checkers/${encodeURIComponent(user)}`, "DELETE"),
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),
