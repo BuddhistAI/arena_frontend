@@ -4,7 +4,7 @@
 import { splitPassages } from "../studio/passages";
 import { splitDelimited } from "../studio/questionRows";
 import { hasMedia, isProgramOnly } from "./kinds";
-import type { PaperKind } from "../../types/papers";
+import type { PaperKind, PaperQuestion } from "../../types/papers";
 
 export const MAX_QUESTIONS = 1000;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -15,11 +15,14 @@ export interface PaperRow {
   answer?: string;
   /** The name of the page image or recording. */
   file?: string;
+  /** "practice" or "test", as written in the file; missing when it says nothing. */
+  set?: string;
 }
 
 const QUESTION = ["question", "input", "text"];
 const ANSWER = ["answer", "correct_answer", "reference", "expected_answer"];
 const MEDIA = ["file", "filename", "file_name", "media"];
+const SETS = ["practice", "test"];
 const column = (name: string) => name.trim().toLowerCase().replace(/ /g, "_");
 
 function shown(value: unknown): string {
@@ -45,10 +48,12 @@ function toRow(value: unknown, kind: PaperKind): PaperRow {
   const question = named(row, QUESTION);
   const answer = named(row, ANSWER);
   const file = hasMedia(kind) ? named(row, MEDIA) : "";
+  const set = hasMedia(kind) ? named(row, ["set"]).toLowerCase() : "";
   return {
     question: kind === "letters" ? [question, ...choices(row)].join("\n") : question || file,
     ...(answer && { answer }),
     ...(file && { file }),
+    ...(set && { set }),
   };
 }
 
@@ -125,10 +130,11 @@ export function readTyped(text: string, withKey: boolean): PaperRow[] {
 
 export type RowProblem =
   | { key: "tooMany"; max: number }
-  | { key: "noQuestion" | "noAnswer" | "noFile" | "tooLong"; number: number }
+  | { key: "noQuestion" | "noAnswer" | "noFile" | "tooLong" | "set"; number: number }
   | { key: "copy"; number: number; first: number };
 
-/** The first problem of the rows, as the server would name it. `withKey`: every question needs its correct answer. */
+/** The first problem of the rows, as the server would name it. `withKey`: every question needs its correct answer.
+ * The correct texts of recordings and page images can come later. */
 export function rowProblem(rows: PaperRow[], kind: PaperKind, task: string, withKey: boolean): RowProblem | null {
   if (rows.length > MAX_QUESTIONS) return { key: "tooMany", max: MAX_QUESTIONS };
   const media = hasMedia(kind);
@@ -137,7 +143,8 @@ export function rowProblem(rows: PaperRow[], kind: PaperKind, task: string, with
     const number = index + 1;
     if (media && !row.file) return { key: "noFile", number };
     if (!row.question) return { key: "noQuestion", number };
-    if ((withKey || isProgramOnly(kind)) && !row.answer) return { key: "noAnswer", number };
+    if ((withKey || kind === "letters") && !row.answer) return { key: "noAnswer", number };
+    if (row.set && !SETS.includes(row.set)) return { key: "set", number };
     if (task !== "segmentation" && !isProgramOnly(kind) && row.question.length > MAX_CHARACTERS) return { key: "tooLong", number };
     const same = media ? row.file : kind === "letters" ? undefined : row.question;
     if (same !== undefined) {
@@ -147,6 +154,36 @@ export function rowProblem(rows: PaperRow[], kind: PaperKind, task: string, with
     }
   }
   return null;
+}
+
+export type TextsProblem =
+  | { key: "noRows" }
+  | { key: "noFile" | "set"; number: number }
+  | { key: "unknownFile"; number: number; file: string }
+  | { key: "copy"; number: number; first: number };
+
+/** What a table of correct texts changes in a paper of recordings or page
+ * images. An empty cell changes nothing, as on the server. */
+export function textChanges(rows: PaperRow[], questions: PaperQuestion[]): { problem: TextsProblem } | { added: number; changed: number; moved: number } {
+  if (!rows.length) return { problem: { key: "noRows" } };
+  const known = new Map(questions.map((question) => [question.file, question]));
+  const seen = new Map<string, number>();
+  const result = { added: 0, changed: 0, moved: 0 };
+  for (const [index, { file, answer, set }] of rows.entries()) {
+    const number = index + 1;
+    if (!file) return { problem: { key: "noFile", number } };
+    if (set && !SETS.includes(set)) return { problem: { key: "set", number } };
+    const first = seen.get(file);
+    if (first) return { problem: { key: "copy", number, first } };
+    seen.set(file, number);
+    const question = known.get(file);
+    if (!question) return { problem: { key: "unknownFile", number, file } };
+    const now = shown(question.answer);
+    if (answer && !now) result.added += 1;
+    else if (answer && answer !== now) result.changed += 1;
+    if (set && set !== (question.set ?? "test")) result.moved += 1;
+  }
+  return result;
 }
 
 /** What the server receives for typed or pasted questions. */
@@ -160,8 +197,8 @@ export function exampleFile(kind: PaperKind): { name: string; content: string } 
     written: ["question,answer", "What are the Three Jewels?,\"The Buddha, the Dharma and the Sangha\""],
     translations: ["text,answer", "སངས་རྒྱས།,Buddha"],
     letters: ["question,A,B,C,answer", "How many Noble Truths are there?,Three,Four,Eight,B"],
-    pages: ["file,answer", "page-001.jpg,The text on this page"],
-    recordings: ["file,answer", "talk-001.mp3,The words in this recording"],
+    pages: ["file,answer,set", "page-001.jpg,The text on this page,test", "page-002.jpg,,practice"],
+    recordings: ["file,answer,set", "talk-001.mp3,The words in this recording,test", "talk-002.mp3,,practice"],
     other: ["text,answer", "The text to work on,The correct answer"],
   };
   // The first character tells spreadsheet programs that the file is UTF-8.

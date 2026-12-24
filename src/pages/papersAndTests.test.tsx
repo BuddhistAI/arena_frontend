@@ -108,6 +108,25 @@ describe("Create an exam paper", () => {
     expect(await screen.findByText("Number 1 has no correct answer.")).toBeVisible();
   });
 
+  it("takes recordings before anyone wrote their texts, and says what is for practice", async () => {
+    const user = userEvent.setup();
+    const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
+    page("/tests/new?kind=recordings&name=Teachings");
+    await user.upload(screen.getByLabelText("The table"), new File(["file,answer,set\na.mp3,,practice\nb.mp3,,\nc.mp3,ཀ,exam\n"], "clips.csv", { type: "text/csv" }));
+    expect(await screen.findByText('Number 3: write practice or test in the column "set".')).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Remove clips.csv" }));
+    await user.upload(screen.getByLabelText("The table"), new File(["file,answer,set\na.mp3,,Practice\nb.mp3,  ,\nc.mp3,ཀ,test\n"], "clips.csv", { type: "text/csv" }));
+    expect(await screen.findByText("3 recordings, 1 with the correct text · 1 for practice")).toBeVisible();
+    expect(screen.getByText("Add the zip file.")).toBeVisible();
+    await user.upload(screen.getByLabelText("A zip file with the recordings"), new File(["zip"], "clips.zip"));
+    await user.click(screen.getByRole("radio", { name: "Everyone" }));
+    expect(screen.getByText(/Others see the names of the files, not the files/)).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "Only me" }));
+    await user.click(screen.getByRole("button", { name: "Save the exam paper" }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ kind: "recordings" });
+  });
+
   it("saves text files as whole passages", async () => {
     const user = userEvent.setup();
     const create = vi.spyOn(papersApi, "create").mockResolvedValue(paperFixture());
@@ -383,7 +402,7 @@ describe("A paper's page", () => {
 
   it("lists the versions once the questions were replaced, and opens an older one", async () => {
     const user = userEvent.setup();
-    const row = { question_count: 1, has_key: false, note: "", created_at: "2026-12-20T10:00:00" };
+    const row = { question_count: 1, has_key: false, answered_count: 0, practice_count: 0, note: "", created_at: "2026-12-20T10:00:00" };
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ version: 2, versions: [{ ...row, version: 2, note: "Clearer words" }, { ...row, version: 1 }] }));
     const read = vi.spyOn(papersApi, "version").mockResolvedValue({ version: 1, questions: [{ id: "q1", input: "The first words", answer: null }] });
     const replace = vi.spyOn(papersApi, "replaceQuestions").mockResolvedValue(paperFixture());
@@ -419,6 +438,89 @@ describe("A paper's page", () => {
     expect(await screen.findByText("The correct answers are kept private.")).toBeVisible();
     expect(screen.getByText("Shared by test-maker, not reviewed")).toBeVisible();
     expect(screen.queryByText("Change this exam paper")).not.toBeInTheDocument();
+  });
+});
+
+describe("Recordings whose correct texts come later", () => {
+  const nobody = { human: false, ai: false, program: false, gemba: false, key_for_judge: false };
+  const clips = (changes: Partial<PaperDetail> = {}): PaperDetail => ({
+    ...paperFixture({ owned: true, kind: "recordings", task: "transcription", question_count: 3, answered_count: 1, grading: nobody }),
+    questions: [
+      { id: "1", input: "a.mp3", file: "a.mp3", set: "test", answer: "ཀ" },
+      { id: "2", input: "b.mp3", file: "b.mp3", set: "test", answer: null },
+      { id: "3", input: "c.mp3", file: "c.mp3", set: "test", answer: null },
+    ], tests: [], ...changes,
+  });
+
+  it("says how many are ready and lets the maker add texts in parts", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(papersApi, "paper").mockResolvedValue(clips());
+    const add = vi.spyOn(papersApi, "addAnswers").mockResolvedValue(paperFixture());
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("1 of 3 have a correct text")).toBeVisible();
+    expect(screen.getAllByText("No correct text yet")).toHaveLength(2);
+    expect(screen.queryByText("Only its maker can start a test")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Test AIs with it/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Test AIs with it" })).toBeDisabled();
+    expect(screen.getByRole("progressbar", { name: "Correct texts" })).toHaveAttribute("aria-valuenow", "1");
+    await user.click(screen.getByRole("button", { name: "Add correct texts" }));
+    const form = within(screen.getByRole("form", { name: "Add correct texts" }));
+    expect(screen.getByRole("heading", { name: "Add correct texts" })).toHaveFocus();
+    expect(form.getByText("All recordings stay. An empty cell changes nothing.")).toBeVisible();
+    const choose = async (content: string) => {
+      const remove = form.queryByRole("button", { name: /^Remove/ });
+      if (remove) await user.click(remove);
+      await user.upload(form.getByLabelText("The table"), new File([content], "texts.csv", { type: "text/csv" }));
+    };
+    await choose("file,answer\nz.mp3,ཀ\n");
+    expect(await form.findByRole("alert")).toHaveTextContent('this exam paper has no file "z.mp3"');
+    expect(form.getByRole("button", { name: "Save" })).toBeDisabled();
+    await choose("file,answer\na.mp3,\nb.mp3,\n");
+    expect(await form.findByRole("alert")).toHaveTextContent("This table changes nothing.");
+    await choose("file,answer,set\na.mp3,ཁ,\nb.mp3,ག,\nc.mp3,,practice\n");
+    expect(await form.findByText("1 new text · 1 text changes · 1 between practice and test")).toBeVisible();
+    await user.click(form.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(add).toHaveBeenCalledOnce());
+    expect(add.mock.calls[0][0]).toBe("test-paper");
+    expect(await form.findByText("Saved.")).toBeVisible();
+  });
+
+  it("counts test examples only, and asks for one when all are for practice", async () => {
+    const { questions } = clips();
+    vi.spyOn(papersApi, "paper").mockResolvedValue(clips({ practice_count: 1, questions: [{ ...questions[2], set: "practice" }, ...questions.slice(0, 2)] }));
+    const first = page("/tests/paper/test-paper");
+    expect(await screen.findByText("1 of 2 test examples have a correct text")).toBeVisible();
+    expect(screen.getByText(/^1 for practice\. .*never count in a score/)).toBeVisible();
+    expect(screen.getByText("Practice")).toBeVisible();
+    expect(screen.getAllByText("Test", { selector: "li span" })).toHaveLength(2);
+    first.unmount();
+    vi.spyOn(papersApi, "paper").mockResolvedValue(clips({ practice_count: 3, answered_count: 0 }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("Mark at least one example as test.")).toBeVisible();
+    expect(screen.getByText(/^3 for practice/)).toBeVisible();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("offers the test once every text is there, and texts can still be corrected", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(papersApi, "paper").mockResolvedValue(clips({ has_key: true, answered_count: 3, grading: { ...nobody, program: true } }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("3 of 3 have a correct text")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Test AIs with it/ })).toHaveAttribute("href", "/evaluations/new?paper=test-paper");
+    await user.click(screen.getByRole("button", { name: "Correct the texts" }));
+    expect(screen.getByRole("form", { name: "Correct the texts" })).toBeVisible();
+  });
+
+  it("tells other people, and the page for starting a test, that texts are missing", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(clips({ owned: false, can_manage: false, access: "public", questions: [{ id: "1", input: "a.mp3", file: "a.mp3", set: "test" }] }));
+    const first = page("/tests/paper/test-paper");
+    expect(await screen.findByText("Correct texts are missing")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Add correct texts" })).not.toBeInTheDocument();
+    expect(screen.queryByText("No correct text yet")).not.toBeInTheDocument();
+    first.unmount();
+    vi.spyOn(papersApi, "list").mockResolvedValue([clips()]);
+    page("/evaluations/new?paper=test-paper");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Correct texts are missing");
   });
 });
 

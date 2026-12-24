@@ -28,7 +28,11 @@ export interface Paper {
   license: string | null;
   version: number;
   question_count: number;
+  /** For recordings and page images: every test example has its correct text. */
   has_key: boolean;
+  /** The examples that count and have their correct answer; those for practice do not count. */
+  answered_count: number;
+  practice_count: number;
   owned: boolean;
   can_manage: boolean;
   publisher: string | null;
@@ -42,6 +46,9 @@ export interface PaperQuestion {
   input: string;
   /** Only for the paper's owner and the administrators. */
   answer?: unknown;
+  /** The page image or recording, and what it is for. */
+  file?: string;
+  set?: "practice" | "test";
 }
 
 export interface PaperTest {
@@ -57,6 +64,8 @@ export interface PaperVersion {
   version: number;
   question_count: number;
   has_key: boolean;
+  answered_count: number;
+  practice_count: number;
   /** What changed, in the owner's words. */
   note: string;
   created_at: string;

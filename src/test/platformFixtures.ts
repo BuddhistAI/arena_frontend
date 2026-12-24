@@ -184,7 +184,7 @@ for (const item of [...overviewEvaluationsFixture, ongoingHumanEvaluationFixture
 export const paperFixture = (changes: Partial<Paper> = {}): Paper => ({
   id: "test-paper", name: "Synthetic paper", description: "", kind: "written", task: "question_answer",
   input_language: "en", output_language: "en", access: "private", maker: null, license: null, version: 1,
-  question_count: 10, has_key: false, owned: false, can_manage: Boolean(changes.owned), publisher: null,
+  question_count: 10, has_key: false, answered_count: 0, practice_count: 0, owned: false, can_manage: Boolean(changes.owned), publisher: null,
   created_at: "2026-12-20T10:00:00Z", updated_at: "2026-12-20T10:00:00Z",
   grading: { human: true, ai: true, program: false, gemba: false, key_for_judge: false }, ...changes,
 });

@@ -1053,6 +1053,59 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`a person adds recordings first and their correct texts later (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    await page.setViewportSize({ width: 360, height: 740 });
+    const table = (content: string) => ({ name: "clips.csv", mimeType: "text/csv", buffer: Buffer.from(content) });
+    const nobody = { human: false, ai: false, program: false, gemba: false, key_for_judge: false };
+    let paper = paperFixture({ id: "clips", name: "Teachings", owned: true, kind: "recordings", task: "transcription", question_count: 3, answered_count: 0, practice_count: 1, has_key: false, grading: nobody });
+    let answers: Array<string | null> = [null, null, null];
+    let sent = "";
+    await page.route("**/api/**", (route) => {
+      const path = new URL(route.request().url()).pathname.slice(4);
+      if (path === "/platform/papers" && route.request().method() === "POST") return route.fulfill({ json: paper });
+      if (path === "/platform/papers/clips/answers") {
+        sent = route.request().postData() ?? "";
+        answers = ["ཀ", "ཁ", null];
+        paper = { ...paper, version: 2, answered_count: 2, has_key: true, grading: { ...nobody, program: true } };
+        return route.fulfill({ json: paper });
+      }
+      if (path === "/platform/papers/clips") return route.fulfill({ json: { ...paper, tests: [],
+        questions: answers.map((answer, index) => ({ id: `${index + 1}`, input: `talk-${index + 1}.mp3`, file: `talk-${index + 1}.mp3`, set: index === 2 ? "practice" : "test", answer })) } });
+      return route.fallback();
+    });
+    const passes = async () => {
+      expect(await fitsTheScreen(page)).toBe(true);
+      const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(scan.violations).toEqual([]);
+    };
+
+    await page.goto("/tests/new?kind=recordings");
+    const main = page.getByRole("main");
+    await main.locator("input[type=file]").first().setInputFiles(table("file,answer,set\ntalk-1.mp3,,test\ntalk-2.mp3,,\ntalk-3.mp3,,practice\n"));
+    await main.locator('input[type=file][accept*="zip"]').setInputFiles({ name: "clips.zip", mimeType: "application/zip", buffer: Buffer.from("zip") });
+    await main.locator("input[required], input[maxlength]").first().fill("Teachings");
+    await passes();
+    await main.locator("button[type=submit]").click();
+    await expect(page).toHaveURL(/\/tests\/paper\/clips\?saved=1$/);
+
+    // No test can start yet: the button adds the texts instead.
+    await expect(main.locator('a[href*="paper=clips"]')).toHaveCount(0);
+    await main.locator("button[aria-expanded=false]").first().click();
+    const form = main.locator("form").first();
+    await expect(form.getByRole("heading")).toBeFocused();
+    await form.locator("input[type=file]").setInputFiles(table("file,answer\ntalk-1.mp3,ཀ\ntalk-2.mp3,ཁ\n"));
+    await expect(form.getByRole("status").first()).toContainText("2");
+    await passes();
+    await form.locator("button[type=submit]").click();
+    await expect(main.locator('a[href="/evaluations/new?paper=clips"]').first()).toBeVisible();
+    expect(sent).toContain('name="answers_file"');
+    await passes();
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
