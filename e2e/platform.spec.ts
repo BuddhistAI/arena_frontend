@@ -1142,6 +1142,51 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`an expert grades four answers on one screen and notes the wrong words (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    const questions = ["1", "2"].map((id) => ({ id, input: `Synthetic question ${id}?`, answers: 4, status: "open" }));
+    const answers = ["A", "B", "C", "D"].map((label) => ({ id: label, label, text: `Synthetic answer ${label} about **emptiness**.`, grade: null }));
+    const saved: Array<{ question: string; grades: Array<Record<string, unknown>> }> = [];
+    await page.route("**/api/platform/papers/truths/grades**", (route) => {
+      const url = new URL(route.request().url());
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON();
+        saved.push(body);
+        return route.fulfill({ json: { id: body.question, input: "", answers: answers.map((answer) => {
+          const grade = body.grades.find((sent: { answer: string }) => sent.answer === answer.id);
+          return grade ? { ...answer, grade: { ...grade, marks: [], revision: grade.revision + 1 } } : answer;
+        }) } });
+      }
+      if (url.pathname.endsWith("/item")) return route.fulfill({ json: { id: url.searchParams.get("question"), input: "", answers } });
+      return route.fulfill({ json: { role: "expert", name: "Two truths", kind: "written", language: "en", questions } });
+    });
+    await page.goto("/tests/paper/truths/grade");
+    const main = page.getByRole("main");
+    const regions = main.locator("section");
+    await expect(regions).toHaveCount(4);
+    await main.locator("mark, span[data-offset]", { hasText: "emptiness" }).first().dblclick();
+    await expect(regions.first().locator("textarea").first()).toBeFocused();
+    await page.keyboard.type("Empty of what?");
+    for (let place = 0; place < 4; place += 1) {
+      await regions.nth(place).getByRole("radio").first().check();
+      await regions.nth(place).locator("input[inputmode=numeric]").fill("80");
+    }
+    const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(scan.violations).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/grade-${language}.png`, fullPage: true });
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await fitsTheScreen(page)).toBe(true);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/grade-${language}-phone.png` });
+    await main.locator("button:has(svg.lucide-check)").click();
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText("Synthetic question 2?");
+    const sent = saved.flatMap(({ grades }) => grades);
+    expect(new Set(sent.map(({ answer }) => answer))).toEqual(new Set(["A", "B", "C", "D"]));
+    expect(sent.filter(({ answer }) => answer === "A").at(-1)).toMatchObject({ score: 80, verdict: "correct", marks: [{ start: 27, end: 36, note: "Empty of what?" }] });
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
