@@ -68,6 +68,8 @@ export const correctPath = (id: string) => `${paperPath(id)}/correct`;
 export const gradePath = (id: string) => `${paperPath(id)}/grade`;
 /** Where people confirm its correct answers. */
 export const keyPath = (id: string) => `${paperPath(id)}/key`;
+/** Where people confirm its multiple-choice questions. */
+export const choicesPath = (id: string) => `${paperPath(id)}/choices`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;
 /** The longer form, which can also give the AIs a skill. */
 export const skillTestPath = (id: string) => `/studio?${new URLSearchParams({ action: "create", source: "skill", paper: id })}`;

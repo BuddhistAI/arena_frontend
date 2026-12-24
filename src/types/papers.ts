@@ -16,6 +16,8 @@ export interface PaperGrading {
 }
 
 export interface Paper {
+  /** The exam paper with the open questions, for multiple choice made from it. */
+  made_from?: string | null;
   id: string;
   name: string;
   description: string;
@@ -337,4 +339,60 @@ export interface KeyConfirm {
   tradition: string;
   text: string;
   guide: AnswerGuide;
+}
+
+/** What the AIs do for the multiple-choice questions. */
+export type ChoicesPurpose = "choices" | "giveaway" | "rewrite";
+
+export interface PaperChoices {
+  role: "owner" | "expert";
+  name: string;
+  kind: PaperKind;
+  language: string;
+  /** The open questions that have multiple-choice questions. */
+  questions: { id: string; input: string; choices: number; status: "proposed" | "confirmed" }[];
+  /** For the owner. */
+  total?: number;
+  confirmed?: number;
+  to_make?: number;
+  /** Open questions that every AI answered well, and those without a confirmed answer. */
+  stay_open?: number;
+  no_key?: number;
+  /** Not yet checked whether the choices give the answer away, and those that do. */
+  to_check?: number;
+  given_away?: number;
+  /** Confirmed and not given away. */
+  ready?: number;
+  /** The exam paper made from them. */
+  paper?: string | null;
+  to_publish?: boolean;
+  run?: (TaskRun & { purpose: ChoicesPurpose }) | null;
+}
+
+export interface ChoiceQuestion {
+  id: string;
+  point: string;
+  text: string;
+  /** In the order people see them. `said` are the AI's own words in answer `answer`. */
+  choices: { id: string; text: string; correct: boolean; said: string | null; answer: string | null }[];
+  giveaway: { asked: number; right: number; gives_away: boolean } | null;
+  status: "proposed" | "confirmed";
+  confirmed_by: string | null;
+  confirmed_at: string | null;
+  revision: number;
+}
+
+export interface ChoicesItem {
+  id: string;
+  input: string;
+  accepted: { tradition: string; text: string }[];
+  questions: ChoiceQuestion[];
+}
+
+export interface ChoicesConfirm {
+  id: string;
+  revision: number;
+  text: string;
+  point: string;
+  choices: { id: string; text: string }[];
 }

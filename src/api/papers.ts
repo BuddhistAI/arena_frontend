@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, KeyConfirm, KeyItem, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperGrades, PaperKey, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TaskOptions, TextSave, TextStatus } from "../types/papers";
+import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, ChoicesConfirm, ChoicesItem, ChoicesPurpose, KeyConfirm, KeyItem, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperChoices, PaperGrades, PaperKey, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TaskOptions, TextSave, TextStatus } from "../types/papers";
 import { API_BASE_URL, ArenaRequestError } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
 import { json, upload } from "./contributions";
@@ -83,6 +83,17 @@ export const papersApi = {
   removeKeyAnswer: (id: string, answer: string) => json<void>(`${address(id)}/key/${encodeURIComponent(answer)}`, "DELETE"),
   /** The confirmed answers become the paper's answer key, as its next version. */
   publishKey: (id: string) => json<PaperDetail>(`${address(id)}/key/publish`, "POST"),
+  /** Multiple choice made from the graded answers. */
+  choices: (id: string) => json<PaperChoices>(`${address(id)}/choices`),
+  choicesOptions: (id: string, purpose: ChoicesPurpose) => json<TaskOptions>(`${address(id)}/choices/options?${new URLSearchParams({ purpose })}`),
+  /** Spends money, at most `max_usd`. */
+  startChoices: (id: string, body: { request_id: string; purpose: ChoicesPurpose; model_id: string | null; max_usd: number }) => json<PaperChoices>(`${address(id)}/choices`, "POST", body),
+  stopChoices: (id: string) => json<PaperChoices>(`${address(id)}/choices/stop`, "POST"),
+  choicesItem: (id: string, question: string) => json<ChoicesItem>(`${address(id)}/choices/item?${new URLSearchParams({ question })}`),
+  confirmChoices: (id: string, body: ChoicesConfirm) => json<ChoicesItem>(`${address(id)}/choices`, "PUT", body),
+  removeChoices: (id: string, question: string) => json<void>(`${address(id)}/choices/${encodeURIComponent(question)}`, "DELETE"),
+  /** The confirmed questions become an exam paper of their own, or its next version. */
+  publishChoices: (id: string) => json<Paper>(`${address(id)}/choices/publish`, "POST"),
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),

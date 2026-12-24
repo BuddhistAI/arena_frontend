@@ -600,5 +600,62 @@
     "signIn": "登录后确认正确答案",
     "gradeFirst": "请先给一道题的所有回答评分，然后就能在这里看到它的正确答案。",
     "expertNext": "给一道题评分后，你可以确认它的正确答案："
+  },
+  "choices": {
+    "title": "选择题",
+    "ready": "{{total}} 道题中有 {{done}} 道已确认",
+    "stayOpen_one": "{{count}} 道题仍为开放题：所有 AI 都答得很好。",
+    "stayOpen_other": "{{count}} 道题仍为开放题：所有 AI 都答得很好。",
+    "noKey_one": "{{count}} 道题需要先有已确认的答案。",
+    "noKey_other": "{{count}} 道题需要先有已确认的答案。",
+    "givenAway_one": "{{count}} 道题太容易猜中。在重写选项之前，不会使用。",
+    "givenAway_other": "{{count}} 道题太容易猜中。在重写选项之前，不会使用。",
+    "paper": "选择题试卷",
+    "openPaper": "由这些开放题制作",
+    "do": {
+      "choices": "制作选择题",
+      "giveaway": "检查是否容易猜中",
+      "rewrite": "重写选项"
+    },
+    "count": {
+      "choices_one": "用于 {{count}} 道开放题。",
+      "choices_other": "用于 {{count}} 道开放题。",
+      "giveaway_one": "用于 {{count}} 道选择题。",
+      "giveaway_other": "用于 {{count}} 道选择题。",
+      "rewrite_one": "用于 {{count}} 道选择题。",
+      "rewrite_other": "用于 {{count}} 道选择题。"
+    },
+    "how": {
+      "choices": "每道题只考一个要点。错误选项是 AI 真实犯过、并被专家判为错误的内容。每道题都由人确认。",
+      "giveaway": "一些 AI 只看选项，不看题目。如果它们选中正确选项的次数明显多于碰运气，说明选项泄露了答案。",
+      "rewrite": "AI 会让选项彼此更相似，但保持原意。之后由人再次确认。"
+    },
+    "sent": {
+      "choices": "AI 会得到题目、正确答案、错误回答和备注，但没有名字。",
+      "giveaway": "AI 只会得到选项。",
+      "rewrite": "AI 会得到题目和选项。"
+    },
+    "confirm_one": "确认 {{count}} 道题",
+    "confirm_other": "确认 {{count}} 道题",
+    "publish_one": "用 {{count}} 道题制作试卷",
+    "publish_other": "用 {{count}} 道题制作试卷",
+    "look": "查看题目",
+    "unchecked_one": "{{count}} 道题还没有检查是否容易猜中。",
+    "unchecked_other": "{{count}} 道题还没有检查是否容易猜中。",
+    "question": "选择题 {{number}}",
+    "point": "考查的要点",
+    "text": "题目",
+    "right": "选项 {{letter}}，正确",
+    "wrong": "选项 {{letter}}，错误",
+    "said": "回答 {{letter}} 中说：",
+    "removeChoice": "删除选项 {{letter}}",
+    "removeQuestion": "删除这道题",
+    "saveChanged": "按我的修改确认",
+    "tooEasy": "太容易猜中：AI 不看题目，{{asked}} 次中有 {{right}} 次选中正确选项。",
+    "notGuessed": "已检查：AI 不看题目，{{asked}} 次中有 {{right}} 次选中正确选项。",
+    "allDone": "所有题目都已确认。",
+    "allDoneExpert": "谢谢。所有题目都已确认。",
+    "signIn": "登录后确认题目",
+    "none": "还没有需要确认的选择题。"
   }
 }
