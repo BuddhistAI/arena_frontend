@@ -657,5 +657,50 @@
     "allDoneExpert": "Thank you. Every question is confirmed.",
     "signIn": "Sign in to confirm the questions",
     "none": "There are no multiple-choice questions to confirm yet."
+  },
+  "judge": {
+    "title": "AI judge",
+    "intro": "An AI can grade answers too. First it grades answers that people have already graded, without seeing their grades. You see how often it agrees with them. Then you decide whether to use it.",
+    "tried": "Tried: {{name}}.",
+    "used": "In use: {{name}}.",
+    "hasKey": "It gets the correct answers.",
+    "noKey": "It does not get the correct answers.",
+    "stale": "The exam paper has changed since the trial. Try the AI judge again before you use it.",
+    "same": "Same verdict as people: {{percent}} ({{same}} of {{total}} answers)",
+    "people": "Two people agree with each other: {{percent}} ({{same}} of {{total}} times).",
+    "scores": "The scores are {{points}} points apart on average.",
+    "direction": "Answers graded milder than people did: {{milder}}. Stricter: {{stricter}}.",
+    "peopleDiffer_one": "{{count}} answer is not counted, because people did not agree on it.",
+    "peopleDiffer_other": "{{count}} answers are not counted, because people did not agree on them.",
+    "falseCorrect_one": "The AI judge called {{count}} answer correct that people called wrong.",
+    "falseCorrect_other": "The AI judge called {{count}} answers correct that people called wrong.",
+    "caution": "An AI judge can be wrong in the same way as the AIs it grades. The grades of people stay the main result.",
+    "differences_one": "Look at {{count}} answer where they differ",
+    "differences_other": "Look at {{count}} answers where they differ",
+    "saidPeople": "People: {{verdict}}, {{score}} of 100.",
+    "saidJudge": "AI judge: {{verdict}}, {{score}} of 100.",
+    "results": "Scores by the AI judge",
+    "resultsFrom_one": "Graded by an AI ({{name}}), not by people, on {{count}} question.",
+    "resultsFrom_other": "Graded by an AI ({{name}}), not by people, on {{count}} questions.",
+    "noResults": "There are no scores to compare yet.",
+    "own": "This AI also graded its own answers. An AI often likes its own answers better.",
+    "giveKey": "Give the AI judge the correct answers",
+    "noHelp": "This exam paper has no help for grading yet. With an answer key the AI judge knows what a correct answer must say.",
+    "count": {
+      "trial_one": "For {{count}} answer that people graded.",
+      "trial_other": "For {{count}} answers that people graded.",
+      "judge_one": "For {{count}} answer.",
+      "judge_other": "For {{count}} answers."
+    },
+    "do": {
+      "trial": "Try an AI judge",
+      "judge": "Let the AI judge grade"
+    },
+    "sent": "The AI gets the questions, the answers and the help for grading, without names and without the grades of people.",
+    "sentWithKey": "The AI gets the questions, the answers, the help for grading and the correct answers, without names and without the grades of people.",
+    "use": "Use this AI judge",
+    "grade_one": "Let it grade {{count}} more answer",
+    "grade_other": "Let it grade {{count}} more answers",
+    "again": "Try again or try another AI"
   }
 }

@@ -657,5 +657,50 @@
     "allDoneExpert": "謝謝。所有題目都已確認。",
     "signIn": "登入後確認題目",
     "none": "還沒有需要確認的選擇題。"
+  },
+  "judge": {
+    "title": "AI 評分員",
+    "intro": "AI 也可以給回答評分。它會先給人已經評過的回答評分，但看不到人的評分。你會看到它與人一致的比例，然後決定是否使用它。",
+    "tried": "已試用：{{name}}。",
+    "used": "使用中：{{name}}。",
+    "hasKey": "它會得到正確答案。",
+    "noKey": "它不會得到正確答案。",
+    "stale": "試用之後試卷有了改動。使用前請再試一次。",
+    "same": "與人的判斷相同：{{percent}}（{{total}} 個回答中有 {{same}} 個）",
+    "people": "兩個人之間的判斷相同：{{percent}}（{{total}} 次中有 {{same}} 次）。",
+    "scores": "分數平均相差 {{points}} 分。",
+    "direction": "比人寬鬆：{{milder}} 次。比人嚴格：{{stricter}} 次。",
+    "peopleDiffer_one": "有 {{count}} 個回答沒有計入，因為人的判斷也不一致。",
+    "peopleDiffer_other": "有 {{count}} 個回答沒有計入，因為人的判斷也不一致。",
+    "falseCorrect_one": "有 {{count}} 個回答，人判為錯誤，AI 評分員卻判為正確。",
+    "falseCorrect_other": "有 {{count}} 個回答，人判為錯誤，AI 評分員卻判為正確。",
+    "caution": "AI 評分員可能會犯與被評 AI 相同的錯誤。人的評分仍是主要結果。",
+    "differences_one": "查看判斷不同的 {{count}} 個回答",
+    "differences_other": "查看判斷不同的 {{count}} 個回答",
+    "saidPeople": "人：{{verdict}}，{{score}} 分（滿分 100）。",
+    "saidJudge": "AI 評分員：{{verdict}}，{{score}} 分（滿分 100）。",
+    "results": "AI 評分員給出的分數",
+    "resultsFrom_one": "由 AI（{{name}}）評分，不是由人評分，共 {{count}} 道題。",
+    "resultsFrom_other": "由 AI（{{name}}）評分，不是由人評分，共 {{count}} 道題。",
+    "noResults": "還沒有可以比較的分數。",
+    "own": "這個 AI 也給自己的回答評了分。AI 往往更喜歡自己的回答。",
+    "giveKey": "把正確答案給 AI 評分員",
+    "noHelp": "這份試卷還沒有評分幫助。有了標準答案，AI 評分員才知道正確答案必須說到什麼。",
+    "count": {
+      "trial_one": "用於 {{count}} 個由人評過分的回答。",
+      "trial_other": "用於 {{count}} 個由人評過分的回答。",
+      "judge_one": "用於 {{count}} 個回答。",
+      "judge_other": "用於 {{count}} 個回答。"
+    },
+    "do": {
+      "trial": "試用 AI 評分員",
+      "judge": "讓 AI 評分員評分"
+    },
+    "sent": "AI 會得到題目、回答和評分幫助，但沒有名字，也沒有人的評分。",
+    "sentWithKey": "AI 會得到題目、回答、評分幫助和正確答案，但沒有名字，也沒有人的評分。",
+    "use": "使用這個 AI 評分員",
+    "grade_one": "讓它再評 {{count}} 個回答",
+    "grade_other": "讓它再評 {{count}} 個回答",
+    "again": "再試一次或換一個 AI"
   }
 }

@@ -268,7 +268,7 @@ export interface GradeResults {
   questions: number;
   ais: { name: string; score: number; verdicts: Record<Verdict, number>; equal_to_first: boolean }[];
   not_compared: string[];
-  graded_by: "people";
+  graded_by: "people" | "ai";
 }
 
 /** AIs at work for a paper: how far, and what it cost. */
@@ -395,4 +395,43 @@ export interface ChoicesConfirm {
   text: string;
   point: string;
   choices: { id: string; text: string }[];
+}
+
+export type JudgePurpose = "trial" | "judge";
+
+/** The AI judge that grades single answers, for the owner. */
+export interface PaperJudge {
+  /** How many more answers people must grade before a trial. */
+  to_grade_first: number;
+  /** Whether the paper has help for grading, and correct answers. */
+  has_help: boolean;
+  has_key: boolean;
+  run: (TaskRun & { purpose: JudgePurpose }) | null;
+  judge: {
+    model_id: string;
+    name: string;
+    with_key: boolean;
+    /** The exam paper changed since the trial. */
+    stale: boolean;
+    can_use: boolean;
+    used: boolean;
+    used_at: string | null;
+    agreement: {
+      answers: number;
+      same: number;
+      milder: number;
+      stricter: number;
+      /** The judge says correct, people say wrong. */
+      false_correct: number;
+      people_differ: number;
+      score_difference: number | null;
+      differences: { question: string; input: string; answer: string; text: string; people: Verdict; people_score: number; judge: Verdict; judge_score: number; reason: string }[];
+    };
+    between_people: { pairs: number; same: number };
+    trial_left: number;
+    left: number;
+    /** The judge also answered the questions itself. */
+    own_answers: boolean;
+    results: Omit<GradeResults, "left"> | null;
+  } | null;
 }

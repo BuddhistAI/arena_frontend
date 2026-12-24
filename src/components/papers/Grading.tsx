@@ -15,6 +15,7 @@ import { ui } from "../ui/styles";
 import { InvitePeople } from "./InvitePeople";
 import { download, notesCsv } from "./gradeTable";
 import { gradePath } from "./kinds";
+import { Ranking } from "./Ranking";
 
 const amber = "rounded-lg bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300";
 
@@ -58,10 +59,9 @@ function Notes({ paper, stamp }: { paper: PaperDetail; stamp: number }) {
 }
 
 function Results({ paper, stamp }: { paper: PaperDetail; stamp: number }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const query = useQuery({ queryKey: ["platform", "grades", "results", paper.id, stamp], queryFn: () => papersApi.gradeResults(paper.id), retry: 1 });
   const results = query.data;
-  const percent = new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 0 });
   return (
     <div className="space-y-3">
       <h3 className="font-semibold">{t("papers.grade.results")}</h3>
@@ -70,20 +70,7 @@ function Results({ paper, stamp }: { paper: PaperDetail; stamp: number }) {
       {results && results.ais.length > 0 && (
         <>
           <p className="text-sm font-medium leading-6">{t("papers.grade.resultsFrom", { count: results.questions })}</p>
-          <ol className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
-            {results.ais.map((ai) => (
-              <li key={ai.name} className="px-4 py-3 text-sm leading-6">
-                <p className="flex flex-wrap justify-between gap-x-4">
-                  <span className="font-medium [overflow-wrap:anywhere]">{ai.name}</span>
-                  <span>{t("papers.grade.average", { score: new Intl.NumberFormat(i18n.language).format(ai.score) })}</span>
-                </p>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                  {(["correct", "partly", "wrong"] as const).map((verdict) => `${t(`papers.grade.verdicts.${verdict}`)} ${percent.format(ai.verdicts[verdict])}`).join(" · ")}
-                </p>
-                {ai.equal_to_first && <p>{t("papers.fix.equal")}</p>}
-              </li>
-            ))}
-          </ol>
+          <Ranking ais={results.ais} />
         </>
       )}
       {results && results.not_compared.length > 0 && <p className="text-sm leading-6">{t("papers.grade.notCompared", { names: results.not_compared.join(", ") })}</p>}
