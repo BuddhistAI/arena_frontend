@@ -54,6 +54,7 @@
     "open": "打开测试",
     "access": {
       "team": "指定评分员",
+      "invited": "受邀者",
       "openVoting": "所有人都可以评分",
       "open": "公开参与"
     },

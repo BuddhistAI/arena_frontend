@@ -54,6 +54,7 @@
     "open": "Open the test",
     "access": {
       "team": "Assigned graders",
+      "invited": "Invited people",
       "openVoting": "Everyone can grade",
       "open": "Open participation"
     },

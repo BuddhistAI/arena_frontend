@@ -1,5 +1,5 @@
 import PersonalStudio from "../components/studio/PersonalStudio";
-import { caseCount, caseLabel } from "../components/platform/platformUtils";
+import { caseCount, caseLabel, programOnly } from "../components/platform/platformUtils";
 import GeneratePredictions from "../components/studio/GeneratePredictions";
 import {UserAdmin} from "../components/studio/UserAdmin";
 import {TermNamesAdmin} from "../components/studio/TermNamesAdmin";
@@ -434,7 +434,7 @@ function EvaluationWorkspace({ id, action }: { id: string; action: string }) {
                     ? t("studio.status.published")
                     : t("studio.status.archived"),
                 evaluation.participant_access === "team"
-                  ? t("studio.workspace.access.team")
+                  ? t(programOnly(evaluation) ? "studio.workspace.access.invited" : "studio.workspace.access.team")
                   : evaluation.methods.includes("human") ? t("studio.workspace.access.openVoting") : t("studio.workspace.access.open"),
                 evaluation.status === "draft"
                   ? t("studio.workspace.visibility.whenPublished")
