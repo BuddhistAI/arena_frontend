@@ -43,10 +43,10 @@ export const canTest = ({ grading }: Pick<Paper, "grading">) =>
 export const needsTexts = (paper: Pick<Paper, "kind" | "has_key">) => hasMedia(paper.kind) && !paper.has_key;
 
 /** How many questions a paper has, and how many of its correct texts are there. */
-export function paperSize(t: TFunction, paper: Pick<Paper, "kind" | "question_count" | "has_key" | "answered_count" | "practice_count">): string {
+export function paperSize(t: TFunction, paper: Pick<Paper, "kind" | "question_count" | "has_key" | "answered_count" | "practice_count" | "unclear_count">): string {
   if (!hasMedia(paper.kind)) return t("papers.questions", { count: paper.question_count }) + (paper.has_key ? `, ${t("papers.withKey")}` : "");
   const practice = paper.practice_count;
-  const total = paper.question_count - practice;
+  const total = paper.question_count - practice - (paper.unclear_count ?? 0);
   return [
     paper.has_key ? `${t(`papers.texts.${paper.kind}`, { count: total })}, ${t("papers.withKey")}`
       : total > 0 && t(practice ? "papers.texts.doneTest" : "papers.texts.done", { done: paper.answered_count, total }),
@@ -59,6 +59,8 @@ export const cannotTest = (t: TFunction, paper: Pick<Paper, "kind" | "has_key">)
   t(needsTexts(paper) ? "papers.texts.missing" : "papers.onlyMaker");
 
 export const paperPath = (id: string) => `/tests/paper/${encodeURIComponent(id)}`;
+/** Where people correct, and check, the texts of its recordings or page images. */
+export const correctPath = (id: string) => `${paperPath(id)}/correct`;
 export const startTestPath = (id: string) => `/evaluations/new?${new URLSearchParams({ paper: id })}`;
 /** The longer form, which can also give the AIs a skill. */
 export const skillTestPath = (id: string) => `/studio?${new URLSearchParams({ action: "create", source: "skill", paper: id })}`;
