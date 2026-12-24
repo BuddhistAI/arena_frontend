@@ -530,7 +530,7 @@
     "nothing": "還沒有可評分的回答。",
     "signIn": "登入後給回答評分",
     "experts": "誰來給回答評分？",
-    "expertsAccess": "他們會得到題目和 AI 的回答，但不會得到正確答案。沒有每日限制。請把此頁面的連結發給他們：",
+    "expertsAccess": "他們會得到題目和 AI 的回答。只有在給一道題評分之後，他們才會看到它的正確答案。沒有每日限制。請把此頁面的連結發給他們：",
     "results": "AI 的分數",
     "resultsLeft_one": "再評 {{count}} 道題，就能看到 AI 的名稱和分數。",
     "resultsLeft_other": "再評 {{count}} 道題，就能看到 AI 的名稱和分數。",
@@ -540,5 +540,65 @@
     "notCompared": "已評分的回答太少，無法比較：{{names}}",
     "notes": "評分和備註",
     "download": "下載（CSV）"
+  },
+  "ask": {
+    "which": "由哪個 AI 來做？",
+    "free": "不收費",
+    "progress": "{{total}} 項中有 {{done}} 項完成",
+    "state": {
+      "working": "AI 正在工作。你可以關閉此頁面，稍後再來。",
+      "stopping": "正在停止。已發出的部分仍會到達。",
+      "stopped": "已停止。已完成的部分會保留。",
+      "limitReached": "AI 已達到費用上限並停止。已完成的部分會保留。",
+      "broken": "AI 無法繼續。已完成的部分會保留。",
+      "someFailed_one": "有 {{count}} 項失敗。你可以再試一次。",
+      "someFailed_other": "有 {{count}} 項失敗。你可以再試一次。"
+    }
+  },
+  "key": {
+    "title": "標準答案",
+    "published": "試卷現在有這些答案了。",
+    "ready": "{{total}} 道題中有 {{done}} 道有已確認的答案",
+    "make": "製作標準答案",
+    "count_one": "用於 {{count}} 道已評分但還沒有正確答案的題目。",
+    "count_other": "用於 {{count}} 道已評分但還沒有正確答案的題目。",
+    "how": "最好的回答會按照專家的備註修改。在有人確認之前，什麼都不算數。",
+    "sent": "AI 會得到題目、最好的回答和備註，但沒有名字。",
+    "without": "不用 AI：直接採用最好的回答和備註",
+    "confirm_one": "確認 {{count}} 個答案",
+    "confirm_other": "確認 {{count}} 個答案",
+    "publish_one": "把 {{count}} 道已確認的題目放入試卷",
+    "publish_other": "把 {{count}} 道已確認的題目放入試卷",
+    "look": "查看答案",
+    "guideTitle": "評分說明",
+    "guide": {
+      "must": "正確答案必須說到",
+      "wrong": "使答案錯誤的問題",
+      "sources": "來源"
+    },
+    "changes": "AI 改了什麼",
+    "leftOut": "（已刪去）",
+    "because": "根據這條備註：",
+    "tradition": "傳承或宗派（僅當其他傳承的答案不同時填寫）",
+    "oneLine": "每行一點",
+    "save": "確認這個答案",
+    "confirmedBy": "由 {{name}} 確認，{{date}}",
+    "notConfirmed": "尚未確認",
+    "yes": "是，正確",
+    "fix": "修改",
+    "remove": "刪除",
+    "another": "新增另一傳承的答案",
+    "notes_one": "專家的 {{count}} 條備註",
+    "notes_other": "專家的 {{count}} 條備註",
+    "status": {
+      "open": "還沒有答案",
+      "proposed": "請確認",
+      "confirmed": "已確認"
+    },
+    "allDone": "所有建議的答案都已確認。現在把它們放入試卷。",
+    "allDoneExpert": "謝謝。所有建議的答案都已確認。",
+    "signIn": "登入後確認正確答案",
+    "gradeFirst": "請先給一道題的所有回答評分，然後就能在這裡看到它的正確答案。",
+    "expertNext": "給一道題評分後，你可以確認它的正確答案："
   }
 }

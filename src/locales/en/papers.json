@@ -530,7 +530,7 @@
     "nothing": "There are no answers to grade yet.",
     "signIn": "Sign in to grade the answers",
     "experts": "Who grades the answers?",
-    "expertsAccess": "They get the questions and the AIs' answers, never the correct answers. There is no daily limit. Send them the link to this page:",
+    "expertsAccess": "They get the questions and the AIs' answers. They see the correct answer to a question only after they graded it. There is no daily limit. Send them the link to this page:",
     "results": "Scores of the AIs",
     "resultsLeft_one": "Grade {{count}} more question to see the AIs' names and scores.",
     "resultsLeft_other": "Grade {{count}} more questions to see the AIs' names and scores.",
@@ -540,5 +540,65 @@
     "notCompared": "Too few graded answers to compare: {{names}}",
     "notes": "Grades and notes",
     "download": "Download (CSV)"
+  },
+  "ask": {
+    "which": "Which AI does the work?",
+    "free": "No cost",
+    "progress": "{{done}} of {{total}} ready",
+    "state": {
+      "working": "The AI is at work. You can close this page and come back.",
+      "stopping": "Stopping. What is on its way still arrives.",
+      "stopped": "Stopped. What is ready stays.",
+      "limitReached": "The AI stopped at the cost limit. What is ready stays.",
+      "broken": "The AI could not go on. What is ready stays.",
+      "someFailed_one": "{{count}} part failed. You can try it again.",
+      "someFailed_other": "{{count}} parts failed. You can try them again."
+    }
+  },
+  "key": {
+    "title": "Answer key",
+    "published": "The exam paper has these answers now.",
+    "ready": "{{done}} of {{total}} questions have a confirmed answer",
+    "make": "Make the answer key",
+    "count_one": "For {{count}} graded question without a correct answer.",
+    "count_other": "For {{count}} graded questions without a correct answer.",
+    "how": "The best answer is corrected with the experts' notes. Nothing counts before a person confirms it.",
+    "sent": "The AI gets the questions, the best answers and the notes, without names.",
+    "without": "No AI: take the best answers and the notes as they are",
+    "confirm_one": "Confirm {{count}} answer",
+    "confirm_other": "Confirm {{count}} answers",
+    "publish_one": "Put {{count}} confirmed question into the exam paper",
+    "publish_other": "Put {{count}} confirmed questions into the exam paper",
+    "look": "Look at the answers",
+    "guideTitle": "Help for grading",
+    "guide": {
+      "must": "A correct answer must say",
+      "wrong": "Mistakes that make it wrong",
+      "sources": "Sources"
+    },
+    "changes": "What the AI changed",
+    "leftOut": "(left out)",
+    "because": "Because of the note:",
+    "tradition": "Tradition or school (only if others answer differently)",
+    "oneLine": "One point on each line",
+    "save": "Confirm this answer",
+    "confirmedBy": "Confirmed by {{name}}, {{date}}",
+    "notConfirmed": "Not confirmed yet",
+    "yes": "Yes, correct",
+    "fix": "Fix it",
+    "remove": "Remove",
+    "another": "Add the answer of another tradition",
+    "notes_one": "{{count}} note of the experts",
+    "notes_other": "{{count}} notes of the experts",
+    "status": {
+      "open": "No answer yet",
+      "proposed": "Please confirm",
+      "confirmed": "Confirmed"
+    },
+    "allDone": "Every proposed answer is confirmed. Now put them into the exam paper.",
+    "allDoneExpert": "Thank you. Every proposed answer is confirmed.",
+    "signIn": "Sign in to confirm the correct answers",
+    "gradeFirst": "Grade all answers to a question first. Then you see its correct answer here.",
+    "expertNext": "After grading a question you can confirm its correct answer:"
   }
 }

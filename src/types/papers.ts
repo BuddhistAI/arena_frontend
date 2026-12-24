@@ -268,3 +268,73 @@ export interface GradeResults {
   not_compared: string[];
   graded_by: "people";
 }
+
+/** AIs at work for a paper: how far, and what it cost. */
+export interface TaskRun {
+  status: "queued" | "running" | "completed" | "failed" | "cancelled" | "budget_exhausted";
+  stopping: boolean;
+  total: number;
+  done: number;
+  failed: number;
+  spent_usd: number;
+  budget_usd: number;
+  cost_complete: boolean;
+}
+
+export interface TaskOptions {
+  /** Who pays; null when the person has to add an own key first. */
+  payer: "personal" | "platform" | null;
+  /** How many pieces of work there are. */
+  count: number;
+  models: { id: string; name: string; first: boolean; most_usd: number }[];
+}
+
+/** What a person or an AI needs to grade other answers to the question. */
+export interface AnswerGuide {
+  must: string[];
+  wrong: string[];
+  sources: string[];
+}
+
+export interface PaperKey {
+  role: "owner" | "expert";
+  name: string;
+  kind: PaperKind;
+  language: string;
+  questions: { id: string; input: string; answers: number; in_paper: boolean; status: "open" | "proposed" | "confirmed" }[];
+  /** For the owner: graded questions without an answer, and confirmed answers the paper does not have yet. */
+  to_make?: number;
+  to_publish?: number;
+  run?: TaskRun | null;
+}
+
+export interface KeyAnswer {
+  id: string;
+  tradition: string;
+  text: string;
+  guide: AnswerGuide;
+  began_with: string | null;
+  /** What an AI changed, each with the expert's note that caused it. */
+  changes: { before: string; after: string; note: string | null }[];
+  status: "proposed" | "confirmed";
+  confirmed_by: string | null;
+  confirmed_at: string | null;
+  revision: number;
+}
+
+export interface KeyItem {
+  id: string;
+  input: string;
+  paper_answer: string | null;
+  answers: KeyAnswer[];
+  notes: { answer: string; words: string | null; note: string }[];
+}
+
+export interface KeyConfirm {
+  question: string;
+  id?: string;
+  revision?: number;
+  tradition: string;
+  text: string;
+  guide: AnswerGuide;
+}

@@ -530,7 +530,7 @@
     "nothing": "还没有可评分的回答。",
     "signIn": "登录后给回答评分",
     "experts": "谁来给回答评分？",
-    "expertsAccess": "他们会得到题目和 AI 的回答，但不会得到正确答案。没有每日限制。请把此页面的链接发给他们：",
+    "expertsAccess": "他们会得到题目和 AI 的回答。只有在给一道题评分之后，他们才会看到它的正确答案。没有每日限制。请把此页面的链接发给他们：",
     "results": "AI 的分数",
     "resultsLeft_one": "再评 {{count}} 道题，就能看到 AI 的名称和分数。",
     "resultsLeft_other": "再评 {{count}} 道题，就能看到 AI 的名称和分数。",
@@ -540,5 +540,65 @@
     "notCompared": "已评分的回答太少，无法比较：{{names}}",
     "notes": "评分和备注",
     "download": "下载（CSV）"
+  },
+  "ask": {
+    "which": "由哪个 AI 来做？",
+    "free": "不收费",
+    "progress": "{{total}} 项中有 {{done}} 项完成",
+    "state": {
+      "working": "AI 正在工作。你可以关闭此页面，稍后再来。",
+      "stopping": "正在停止。已发出的部分仍会到达。",
+      "stopped": "已停止。已完成的部分会保留。",
+      "limitReached": "AI 已达到费用上限并停止。已完成的部分会保留。",
+      "broken": "AI 无法继续。已完成的部分会保留。",
+      "someFailed_one": "有 {{count}} 项失败。你可以再试一次。",
+      "someFailed_other": "有 {{count}} 项失败。你可以再试一次。"
+    }
+  },
+  "key": {
+    "title": "标准答案",
+    "published": "试卷现在有这些答案了。",
+    "ready": "{{total}} 道题中有 {{done}} 道有已确认的答案",
+    "make": "制作标准答案",
+    "count_one": "用于 {{count}} 道已评分但还没有正确答案的题目。",
+    "count_other": "用于 {{count}} 道已评分但还没有正确答案的题目。",
+    "how": "最好的回答会按照专家的备注修改。在有人确认之前，什么都不算数。",
+    "sent": "AI 会得到题目、最好的回答和备注，但没有名字。",
+    "without": "不用 AI：直接采用最好的回答和备注",
+    "confirm_one": "确认 {{count}} 个答案",
+    "confirm_other": "确认 {{count}} 个答案",
+    "publish_one": "把 {{count}} 道已确认的题目放入试卷",
+    "publish_other": "把 {{count}} 道已确认的题目放入试卷",
+    "look": "查看答案",
+    "guideTitle": "评分帮助",
+    "guide": {
+      "must": "正确答案必须说到",
+      "wrong": "使答案错误的问题",
+      "sources": "来源"
+    },
+    "changes": "AI 改了什么",
+    "leftOut": "（已删去）",
+    "because": "根据这条备注：",
+    "tradition": "传承或宗派（仅当其他传承的答案不同时填写）",
+    "oneLine": "每行一点",
+    "save": "确认这个答案",
+    "confirmedBy": "由 {{name}} 确认，{{date}}",
+    "notConfirmed": "尚未确认",
+    "yes": "是，正确",
+    "fix": "修改",
+    "remove": "删除",
+    "another": "添加另一传承的答案",
+    "notes_one": "专家的 {{count}} 条备注",
+    "notes_other": "专家的 {{count}} 条备注",
+    "status": {
+      "open": "还没有答案",
+      "proposed": "请确认",
+      "confirmed": "已确认"
+    },
+    "allDone": "所有建议的答案都已确认。现在把它们放入试卷。",
+    "allDoneExpert": "谢谢。所有建议的答案都已确认。",
+    "signIn": "登录后确认正确答案",
+    "gradeFirst": "请先给一道题的所有回答评分，然后就能在这里看到它的正确答案。",
+    "expertNext": "给一道题评分后，你可以确认它的正确答案："
   }
 }

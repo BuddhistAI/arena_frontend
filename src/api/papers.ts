@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperGrades, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TextSave, TextStatus } from "../types/papers";
+import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, KeyConfirm, KeyItem, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperGrades, PaperKey, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TaskOptions, TextSave, TextStatus } from "../types/papers";
 import { API_BASE_URL, ArenaRequestError } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
 import { json, upload } from "./contributions";
@@ -72,6 +72,17 @@ export const papersApi = {
   gradeResults: (id: string) => json<GradeResults>(`${address(id)}/grades/results`),
   addGrader: (id: string, person: string) => json<PaperGrades>(`${address(id)}/graders`, "POST", { username_or_email: person }),
   removeGrader: (id: string, user: string) => json<PaperGrades>(`${address(id)}/graders/${encodeURIComponent(user)}`, "DELETE"),
+  /** The correct answers: proposed, confirmed by people, and in the paper. */
+  key: (id: string) => json<PaperKey>(`${address(id)}/key`),
+  keyOptions: (id: string) => json<TaskOptions>(`${address(id)}/key/options`),
+  /** With an AI it spends money, at most `max_usd`. */
+  makeKey: (id: string, body: { request_id: string; model_id: string | null; max_usd: number }) => json<PaperKey>(`${address(id)}/key`, "POST", body),
+  stopKey: (id: string) => json<PaperKey>(`${address(id)}/key/stop`, "POST"),
+  keyItem: (id: string, question: string) => json<KeyItem>(`${address(id)}/key/item?${new URLSearchParams({ question })}`),
+  confirmKey: (id: string, body: KeyConfirm) => json<KeyItem>(`${address(id)}/key`, "PUT", body),
+  removeKeyAnswer: (id: string, answer: string) => json<void>(`${address(id)}/key/${encodeURIComponent(answer)}`, "DELETE"),
+  /** The confirmed answers become the paper's answer key, as its next version. */
+  publishKey: (id: string) => json<PaperDetail>(`${address(id)}/key/publish`, "POST"),
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),
