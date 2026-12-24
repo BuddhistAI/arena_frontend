@@ -388,6 +388,18 @@
     "next": "下一页",
     "range": "第 {{from}}–{{to}} 个，共 {{total}} 个"
   },
+  "builders": {
+    "title": "邀请人来提交回答",
+    "intro": "选择谁可以提交 AI 的回答。请输入已登录过 Buddhist AI 的用户的用户名或邮箱。他们无法更改你的测试。",
+    "participationTeam": "参与方式：仅限你邀请的人",
+    "assign": "邀请",
+    "assigned": "已邀请。请把提交回答的链接发给对方。",
+    "reviewer": "受邀者",
+    "reviewerLower": "受邀者",
+    "emptyTitle": "尚未邀请任何人",
+    "emptyHint": "在此添加人员。如果所有人都可以参与，就无需添加任何人。",
+    "removed": "已移除。"
+  },
   "team": {
     "title": "指定评分员",
     "introVoting": "选择谁可以评分。请输入已登录过 Buddhist AI 的用户的用户名或邮箱。评分员无法更改你的测试或其费用。",

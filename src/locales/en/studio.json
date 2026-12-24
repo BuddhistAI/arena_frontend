@@ -388,6 +388,18 @@
     "next": "Next",
     "range": "{{from}}–{{to}} of {{total}}"
   },
+  "builders": {
+    "title": "Invite people to send answers",
+    "intro": "Choose who can send in the answers of an AI. Enter the username or email of someone who has already signed in to Buddhist AI. They cannot change your test.",
+    "participationTeam": "Participation: only the people you invite",
+    "assign": "Invite",
+    "assigned": "Invited. Send them the link to send answers.",
+    "reviewer": "Invited person",
+    "reviewerLower": "invited person",
+    "emptyTitle": "Nobody is invited yet",
+    "emptyHint": "Add people here. When everyone can take part, nobody needs to be added.",
+    "removed": "Removed."
+  },
   "team": {
     "title": "Assign graders",
     "introVoting": "Choose who can grade. Enter the username or email of someone who has already signed in to Buddhist AI. Graders cannot change your test or its costs.",
