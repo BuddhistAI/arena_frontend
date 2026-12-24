@@ -606,7 +606,7 @@ const Submission = () => {
 
             {username && (
               <p className={hintClass}>
-                {t("submission.publishedAs", { username })}{" "}
+                {t(challenge.evaluation_id ? "submission.shownAs" : "submission.publishedAs", { username })}{" "}
                 <Link
                   to="/settings"
                   className="font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline underline-offset-2"

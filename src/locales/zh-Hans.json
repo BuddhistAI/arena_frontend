@@ -270,6 +270,7 @@
     "submitting": "正在提交...",
     "loginToSubmit": "登录后提交",
     "loginPrompt": "请登录后再提交到此测试。",
+    "shownAs": "你的回答将以 @{{username}} 的名义显示在结果中。",
     "publishedAs": "将以 @{{username}} 的名义发布在排行榜和公开的测试仓库中。",
     "changeUsername": "更改用户名",
     "loginConfirm": "你需要登录才能提交。现在登录吗？",
