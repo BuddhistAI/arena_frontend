@@ -295,7 +295,7 @@ export default function TopNav() {
             {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} aria-current={active === item.id ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-sm font-medium 2xl:px-3 ${item.id === "improve" ? GOLD
+                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium ${item.id === "improve" ? GOLD
                     : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200"}`}>
                   <Icon size={17} aria-hidden="true" className="shrink-0" />
                   {t(item.label)}
@@ -306,9 +306,12 @@ export default function TopNav() {
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-1">
           <Link to="/report" aria-current={pathname === "/report" ? "page" : undefined}
+            title={t("site.header.report")}
             className={`hidden whitespace-nowrap md:inline-flex ${REPORT}`}>
             <AlertTriangle size={16} aria-hidden="true" />
-            {t("site.header.report")}
+            {/* The Tibetan menu is long: beside it, only the icon shows. The words stay in the
+                phone menu, on Home and on Improve AI. */}
+            <span className="xl:[&:lang(bo)]:sr-only">{t("site.header.report")}</span>
           </Link>
           <LanguageMenu />
           <div data-account-slot className="hidden min-w-0 items-center gap-1 xl:flex">

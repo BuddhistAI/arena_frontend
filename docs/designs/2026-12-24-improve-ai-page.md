@@ -37,6 +37,8 @@ A second page would repeat `/gaps`. So `/gaps` becomes this page.
 
 **Top menu:** "Improve AI" is the fourth name (NT, 2026-12-24, decision card "Live, and add it to the top menu"). "Gaps" leaves the footer.
 
+In Tibetan the four names are long, so on wide screens "Report an AI mistake" shows only its icon in the header. The words stay in the phone menu, on Home and on this page.
+
 **Gold:** "Improve AI" is gold, as in the title and the band of Home (NT, 2026-12-24): its name in the menu, the small line above the title, and the card with the three steps. Links and buttons stay blue.
 
 **About and the thank-you text of a report:** their links open `/improve`. The steps on About use the same names ("Fill the gaps", "Measure again").
