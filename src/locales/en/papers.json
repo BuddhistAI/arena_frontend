@@ -419,7 +419,7 @@
     "label_answers": "Answer {{letter}}",
     "hidden_answers": "The names of the AIs are hidden, so that they do not influence the people who grade.",
     "file_answers": "Send in answers of another AI",
-    "fileText_answers": "For an AI that is not in the list: a CSV or JSONL file with the columns id (the question) and answer.",
+    "fileText_answers": "For an AI that is not in the list: a CSV or JSONL file with the columns question and answer.",
     "goToo_answers": "The answers by AIs and the grades are deleted.",
     "language_answers": "An AI may not know your language."
   },

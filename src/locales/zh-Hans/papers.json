@@ -419,7 +419,7 @@
     "label_answers": "回答 {{letter}}",
     "hidden_answers": "AI 的名称已隐藏，以免影响评分的人。",
     "file_answers": "提交其他 AI 的回答",
-    "fileText_answers": "适用于不在列表中的 AI：CSV 或 JSONL 文件，列为 id（题目）和 answer。",
+    "fileText_answers": "适用于不在列表中的 AI：CSV 或 JSONL 文件，列为 question（题目）和 answer。",
     "goToo_answers": "AI 的回答和评分会被删除。",
     "language_answers": "AI 可能不懂你的语言。"
   },
