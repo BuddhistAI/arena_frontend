@@ -53,7 +53,7 @@ function saveExample(kind: PaperKind) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function FileButton({ label, accept, file, multiple, onFile }: { label: string; accept: string; file?: File; multiple?: boolean; onFile: (file?: File, all?: File[]) => void }) {
+export function FileButton({ label, accept, file, multiple, onFile }: { label: string; accept: string; file?: File; multiple?: boolean; onFile: (file?: File, all?: File[]) => void }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -87,6 +87,7 @@ export function QuestionInputs({ kind, task, value, onChange }: {
   const problem = useQuestionsProblem(value, kind, task);
   const started = Boolean(value.file || value.text.trim());
   const answered = rows?.filter((row) => row.answer).length ?? 0;
+  const practice = rows?.filter((row) => row.set === "practice").length ?? 0;
 
   const passages = task === "segmentation";
   const [unread, setUnread] = useState<"text" | "answers" | null>(null);
@@ -121,7 +122,10 @@ export function QuestionInputs({ kind, task, value, onChange }: {
   return (
     <div className="space-y-3">
       {table ? (
-        <p id={`${id}-table`} className="text-sm leading-6">{t(`papers.create.tables.${kind}`)}</p>
+        <div className="flex items-start gap-1 text-sm leading-6">
+          <p id={`${id}-table`}>{t(`papers.create.tables.${kind}`)}</p>
+          {hasMedia(kind) && <InfoTip about={t("papers.texts.practice")}>{t("papers.texts.practiceInfo")}</InfoTip>}
+        </div>
       ) : !value.file && (
         <div>
           <label htmlFor={id} className={s.label}>{t(value.withKey ? "papers.create.twoColumns" : "papers.create.onePerLine")}</label>
@@ -130,7 +134,7 @@ export function QuestionInputs({ kind, task, value, onChange }: {
         </div>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <FileButton label={t(table ? "papers.create.table" : "papers.create.upload")} accept={`.csv,.tsv,.jsonl,.json,.txt${passages ? ",.md" : ""}`} multiple={passages} file={value.file} onFile={(file, all) => void choose(file, all)} />
+        <FileButton label={t(hasMedia(kind) ? "papers.texts.table" : table ? "papers.create.table" : "papers.create.upload")} accept={`.csv,.tsv,.jsonl,.json,.txt${passages ? ",.md" : ""}`} multiple={passages} file={value.file} onFile={(file, all) => void choose(file, all)} />
         {canAddAnswers && <FileButton label={t("papers.create.answersFile")} accept=".jsonl" onFile={(file) => void addAnswers(file)} />}
         {hasMedia(kind) && <FileButton label={t(`papers.create.media.${kind}`)} accept=".zip" file={value.media} onFile={(media) => onChange({ ...value, media })} />}
         {!table && !value.file && (
@@ -152,7 +156,9 @@ export function QuestionInputs({ kind, task, value, onChange }: {
         {started && rows && rows.length > 0 && (
           <>
             <p className="font-medium">
-              {t("papers.create.read", { count: rows.length })}{answered > 0 && `, ${t("papers.create.readKey", { count: answered })}`}
+              {hasMedia(kind)
+                ? `${t(`papers.texts.${kind}`, { count: rows.length })}, ${t("papers.texts.read", { count: answered })}${practice ? ` · ${t("papers.texts.practiceCount", { count: practice })}` : ""}`
+                : <>{t("papers.create.read", { count: rows.length })}{answered > 0 && `, ${t("papers.create.readKey", { count: answered })}`}</>}
             </p>
             <ol className="space-y-1 border-l-2 border-primary-300 pl-3 dark:border-primary-700">
               {rows.slice(0, SHOWN).map((row, index) => (

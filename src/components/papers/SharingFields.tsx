@@ -6,7 +6,7 @@ import { Globe2, LockKeyhole } from "lucide-react";
 import type { PaperAccess, PaperKind } from "../../types/papers";
 import { formStyles as s } from "../studio/formUtils";
 import { ChoiceCards } from "./ChoiceCards";
-import { isProgramOnly } from "./kinds";
+import { hasMedia, isProgramOnly } from "./kinds";
 
 /** The license as it is saved, and the words that explain it. */
 const LICENSES = [["CC BY 4.0", "ccby"], ["CC BY-SA 4.0", "ccbysa"], ["CC0 1.0", "cc0"]] as const;
@@ -51,7 +51,7 @@ export function SharingFields({ kind, value, onChange }: { kind: PaperKind; valu
         ]} />
       {value.access === "public" && (
         <>
-          <p className="text-sm leading-6">{t(isProgramOnly(kind) ? "papers.create.everyoneProgram" : "papers.create.everyoneText")} {t("papers.create.some")}</p>
+          <p className="text-sm leading-6">{t(isProgramOnly(kind) ? "papers.create.everyoneProgram" : "papers.create.everyoneText")} {hasMedia(kind) && `${t("papers.texts.whoGetsFiles")} `}{t("papers.create.some")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor={`${id}-maker`} className={s.label}>{t("papers.create.maker")}</label>

@@ -27,6 +27,13 @@ export const papersApi = {
     if (note) data.set("note", note);
     return upload<Paper>(`${address(id)}/questions`, data);
   },
+  /** Adds or corrects the texts of recordings or page images; the files stay. */
+  addAnswers: (id: string, answers: File, note = "") => {
+    const data = new FormData();
+    data.set("answers_file", answers);
+    if (note) data.set("note", note);
+    return upload<Paper>(`${address(id)}/answers`, data);
+  },
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),

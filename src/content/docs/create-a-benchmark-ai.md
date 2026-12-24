@@ -38,7 +38,7 @@ These numbers are a starting point, not a rule. If the person has fewer sources,
 - **To compare groups,** for example early and late talks, put about 100 examples in each. With 30 in each, only very large differences (about 25 points) are clear.
 - **Include difficult examples** as often as they happen in real use. Do not choose only clear or famous material.
 - **Set about 1 in 10 examples apart for practice.** People use them to improve prompts and skills. If the person wants to improve a skill later, collect more practice examples: about 20, or about 50 for an automatic program. The others are for the test. Practice and test examples should come from different recordings, works or exams. If there is only one source, use parts that are far apart, and write this down in `README.md`.
-- **Check the time.** Ask the person to do 5 examples first and measure it. Then calculate how many fit, with time for a second person to check some. For recordings and page images without a correct text, a person must type the text from the start today.
+- **Check the time.** Ask the person to do 5 examples first and measure it. Then calculate how many fit, with time for a second person to check some. For recordings and page images without a correct text, a person must type the text from the start today. The files can be on the site before that.
 - **Agree on the writing rules** for recordings and page images, and put them in `README.md`: spelling as spoken or standard, repeated words, numbers, punctuation, abbreviations, mistakes in the original, and parts that nobody can read or hear.
 
 Show the plan and wait for a yes.
@@ -64,20 +64,20 @@ Show the plan and wait for a yes.
 
 #### 5. Make the files
 
-Save tables as CSV in UTF-8. Make two tables with the same columns, one for the test and one for practice. For recordings and page images, make one zip file for each table.
+Save tables as CSV in UTF-8. For questions and translations, make two tables with the same columns, one for the test and one for practice. For recordings and page images, make one table and one zip file for both, and say in the column `set` what each file is for.
 
 | Work | Table | Columns |
 |---|---|---|
 | Answer questions | `questions-test.csv`, `questions-practice.csv` | `question`, and if known `answer`, `topic` and `text_reference` |
 | Translate | `texts-test.csv`, `texts-practice.csv` | `text`, and if known `answer`, `topic` and `text_reference` |
-| Write down speech | `recordings-test.csv`, `recordings-practice.csv` and zip files with the clips | `file`, `answer` |
-| Read page images | `pages-test.csv`, `pages-practice.csv` and zip files with the images | `file`, `answer` |
+| Write down speech | `recordings.csv` and a zip file with the clips | `file`, `set` (`practice` or `test`), and if known `answer` |
+| Read page images | `pages.csv` and a zip file with the images | `file`, `set` (`practice` or `test`), and if known `answer` |
 
 - A question or text has at most 2,000 characters. `topic` and `text_reference` have at most 200.
 - One table has at most 1,000 lines and 10 MB. A zip file has at most 2 GB. If yours is larger, make several sets.
 - `file` is the exact name in the zip file.
-- `answer` is a correct answer or text that a person has checked. For questions and texts, leave out this column if there are none.
-- For recordings and page images, **the site cannot accept lines without an `answer` yet.** If only some files have a checked text, put the others in a separate set, `recordings-to-check.csv` or `pages-to-check.csv`. The person keeps this set.
+- `answer` is a correct answer or text that a person has checked. Leave out this column if there are none.
+- For recordings and page images, leave the cell `answer` empty when nobody has checked a text yet. The person can add the texts on the site later, all at once or in parts.
 - Add `sources.csv` for the person's own records: file or question, link, original file with start and end time or page number, owner, permission, date, group, practice or test, who checked the answer. The site does not read it.
 - Add `README.md`: the need, the plan, how you chose, what is missing, and the license.
 
@@ -90,8 +90,8 @@ Check every point, and report what you find:
 - No example is in both practice and test.
 - Every example has a source and a permission.
 
-Then tell the person what to do next. They upload **only the test table**, and keep the practice table.
+Then tell the person what to do next. For questions and translations they upload **only the test table**, and keep the practice table. For recordings and page images they upload the one table and its zip file: the site keeps practice examples out of every test.
 
 - **Questions and translations:** open https://buddhistai.org/tests/new and add the table. No correct answers are needed. Then start a test, so that several AIs answer and people grade. The questions go to the companies of these AIs. Today people choose the better of two answers. This shows which AI they prefer, not how many answers are correct, so ask them to mark mistakes in their notes.
-- **Recordings and page images with a checked correct text:** open the same page and add the table and its zip file. AIs do not answer these on the site yet: AI builders send in their results.
-- **Recordings and page images without a correct text:** keep the files, and write to https://buddhistai.org/evaluations/help.
+- **Recordings and page images:** open the same page and add the table and its zip file. When every test example has its correct text, a test can start. Until then, use "Add correct texts" on the page of the exam paper. AIs do not answer these on the site yet: AI builders send in their results.
+- **Help with writing the correct texts:** https://buddhistai.org/evaluations/help.

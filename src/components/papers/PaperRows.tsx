@@ -10,7 +10,7 @@ import type { Paper } from "../../types/papers";
 import { SmartLink } from "../about/AboutUI";
 import { formStyles as s, safeExternalUrl } from "../studio/formUtils";
 import { ui } from "../ui/styles";
-import { canTest, kindIcon, paperLanguages, paperPath, testPath } from "./kinds";
+import { canTest, cannotTest, hasMedia, kindIcon, paperLanguages, paperPath, paperSize, testPath } from "./kinds";
 
 export function useLabels() {
   const { t } = useTranslation();
@@ -78,14 +78,14 @@ export function SitePaperRow({ paper }: { paper: Paper }) {
   return (
     <Row icon={kindIcon(paper.kind)} name={paper.name}
       facts={<>
-        {list(t(`papers.short.${paper.kind}`), paperLanguages(paper), t("papers.questions", { count: paper.question_count }))}
+        {list(t(`papers.short.${paper.kind}`), paperLanguages(paper), hasMedia(paper.kind) ? paperSize(t, paper) : t("papers.questions", { count: paper.question_count }))}
         {paper.owned && <> · <Access size={13} aria-hidden="true" className="mb-0.5 inline" /> {t(paper.access === "public" ? "papers.list.shared" : "papers.list.private")}</>}
       </>}
       action={canTest(paper)
         ? <SmartLink to={testPath(paper)} className={`${s.secondary} !px-3`}>
             <FlaskConical size={16} aria-hidden="true" /><span aria-hidden="true">{t("papers.list.test")}</span><span className="sr-only">{t("papers.list.testWith", { name: paper.name })}</span>
           </SmartLink>
-        : <span className="block max-w-28 text-right text-xs leading-4 text-neutral-600 sm:max-w-none dark:text-neutral-400">{t("papers.onlyMaker")}</span>}>
+        : <span className="block max-w-28 text-right text-xs leading-4 text-neutral-600 sm:max-w-none dark:text-neutral-400">{cannotTest(t, paper)}</span>}>
       <dl className="grid gap-2 sm:grid-cols-2">
         <Fact label={t("papers.list.madeBy")} value={paper.maker} />
         <Fact label={t("papers.create.license")} value={paper.license} />
