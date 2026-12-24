@@ -1,4 +1,4 @@
-import { FileText, FlaskConical, Trophy, type LucideIcon } from "lucide-react";
+import { FileText, FlaskConical, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
 import { kindOfTask } from "./papers/kinds";
 import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 
@@ -8,12 +8,12 @@ import { DISCUSSIONS_URL, GITHUB_URL } from "./about/aboutStyles";
 // docs/designs/2026-12-22-papers-and-tests.md, 5),
 // and the old addresses that now open another page ("Old addresses").
 
-export type MenuItem = "find" | "evaluations" | "tests";
+export type MenuItem = "find" | "evaluations" | "tests" | "improve";
 /** The three steps of BuddhistAI: an exam paper, a test with it, the results. */
 export type StepNumber = 1 | 2 | 3;
 
 /** One icon for each page of the menu, always beside its name. */
-export const MENU_ICONS: Record<MenuItem, LucideIcon> = { find: Trophy, evaluations: FlaskConical, tests: FileText };
+export const MENU_ICONS: Record<MenuItem, LucideIcon> = { find: Trophy, evaluations: FlaskConical, tests: FileText, improve: TrendingUp };
 
 export const STEPS: { number: StepNumber; id: MenuItem; path: string; label: string }[] = [
   { number: 1, id: "tests", path: "/tests", label: "site.menu.tests" },
@@ -30,6 +30,7 @@ export const MENU: { id: MenuItem; icon: LucideIcon; path: string; label: string
   { id: "find", icon: MENU_ICONS.find, path: "/find", label: "site.menu.find", hint: "site.menuHint.find" },
   { id: "evaluations", icon: MENU_ICONS.evaluations, path: "/evaluations", label: "site.menu.evaluations", hint: "site.menuHint.evaluations" },
   { id: "tests", icon: MENU_ICONS.tests, path: "/tests", label: "site.menu.tests", hint: "site.menuHint.tests" },
+  { id: "improve", icon: MENU_ICONS.improve, path: "/improve", label: "gaps.menu", hint: "site.menuHint.improve" },
 ];
 
 export const EVALUATION_TABS: { id: EvaluationTab; path: string; label: string }[] = [
@@ -49,6 +50,7 @@ export function activeMenuItem(pathname: string, search = ""): MenuItem | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/find") return "find";
   if (path === "/tests" || path.startsWith("/tests/")) return "tests";
+  if (path === "/improve") return "improve";
   if (path === "/studio") return ADMIN_ACTIONS.includes(studioAction(search)) ? null : "evaluations";
   if (
     path === "/evaluations" || path.startsWith("/evaluations/") ||
@@ -148,7 +150,6 @@ export interface FooterLinkItem {
 /** About, Partners and the other pages of the footer (and of the phone menu). */
 export const FOOTER_LINKS: FooterLinkItem[] = [
   { label: "site.menu.whatWorks", to: "/what-works" },
-  { label: "gaps.menu", to: "/improve" },
   { label: "site.footer.about", to: "/about" },
   { label: "site.footer.partners", to: "/partners" },
   { label: "site.footer.support", to: "/support" },

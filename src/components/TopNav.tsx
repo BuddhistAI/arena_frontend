@@ -127,6 +127,9 @@ function SignInButton({ className = "" }: { className?: string }) {
 // "Report an AI mistake": like the menu items, with its own icon color.
 const REPORT = "min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200 [&>svg]:shrink-0 [&>svg]:text-saffron-700 dark:[&>svg]:text-saffron-300";
 
+// "Improve AI" is gold everywhere: the title of Home, its band and its page.
+const GOLD = "text-saffron-800 hover:bg-saffron-50 aria-[current=page]:bg-saffron-50 dark:text-saffron-300 dark:hover:bg-saffron-950 dark:aria-[current=page]:bg-saffron-950";
+
 const MENU_ITEM = "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800";
 
 /** The signed-in person's picture, or a person icon. Decoration: the name is given in words. */
@@ -165,10 +168,10 @@ function AccountMenu() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [open]);
   return (
-    <div ref={box} className="relative"
+    <div ref={box} className="relative min-w-0"
       onBlur={(event) => { if (open && !box.current?.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
       <button ref={button} type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}
-        className="flex min-h-11 max-w-48 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800">
+        className="flex min-h-11 w-full max-w-48 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800">
         <Avatar className="flex size-8" />
         <span className="truncate">{user?.name || user?.email || t("sidebar.yourAccount")}</span>
         {pending > 0 && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-primary-600 dark:bg-primary-400" />}
@@ -231,8 +234,9 @@ function MenuPanel({ onClose, returnFocus }: { onClose: () => void; returnFocus:
             {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} onClick={onClose} aria-current={active === item.id ? "page" : undefined}
-                  className={`${MENU_ITEM} !items-start !gap-3 text-base aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200`}>
-                  <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary-700 dark:text-primary-300" />
+                  className={`${MENU_ITEM} !items-start !gap-3 text-base ${item.id === "improve" ? `!text-saffron-800 dark:!text-saffron-300 ${GOLD}`
+                    : "aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200"}`}>
+                  <Icon size={20} aria-hidden="true" className={`mt-0.5 shrink-0 ${item.id === "improve" ? "" : "text-primary-700 dark:text-primary-300"}`} />
                   <span className="min-w-0">
                     <span className="block font-semibold">{t(item.label)}</span>
                     <span className="block text-sm font-normal text-neutral-600 dark:text-neutral-400">{t(item.hint)}</span>
@@ -291,7 +295,8 @@ export default function TopNav() {
             {MENU.map(({ icon: Icon, ...item }) => (
               <li key={item.id}>
                 <Link to={item.path} aria-current={active === item.id ? "page" : undefined}
-                  className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200">
+                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-sm font-medium 2xl:px-3 ${item.id === "improve" ? GOLD
+                    : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-800 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white dark:aria-[current=page]:bg-primary-900/30 dark:aria-[current=page]:text-primary-200"}`}>
                   <Icon size={17} aria-hidden="true" className="shrink-0" />
                   {t(item.label)}
                 </Link>
@@ -299,14 +304,14 @@ export default function TopNav() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex min-w-0 items-center gap-1">
           <Link to="/report" aria-current={pathname === "/report" ? "page" : undefined}
             className={`hidden whitespace-nowrap md:inline-flex ${REPORT}`}>
             <AlertTriangle size={16} aria-hidden="true" />
             {t("site.header.report")}
           </Link>
           <LanguageMenu />
-          <div data-account-slot className="hidden items-center gap-1 xl:flex">
+          <div data-account-slot className="hidden min-w-0 items-center gap-1 xl:flex">
             {isAuthenticated ? <AccountMenu /> : <SignInButton />}
           </div>
           <button ref={menuButton} type="button" onClick={() => setOpen(true)} aria-expanded={open}

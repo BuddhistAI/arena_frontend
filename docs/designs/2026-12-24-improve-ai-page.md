@@ -3,8 +3,8 @@ title: "Improve AI: the Gaps page shows the whole cycle"
 date: 2026-12-24
 author: ngawangtrinley (with Claude)
 journeys: [report-an-ai-mistake, understand-the-field]
-pages: [/improve (was /gaps), / (band "Improve AI together"), footer, /about, /report]
-state: reviewed
+pages: [/improve (was /gaps), / (band "Improve AI together"), top menu, footer, /about, /report]
+state: approved
 ---
 
 # Improve AI: the Gaps page shows the whole cycle
@@ -35,7 +35,9 @@ A second page would repeat `/gaps`. So `/gaps` becomes this page.
 
 **Home, band "Improve AI together":** the same three names as the page (before: "Find a mistake", "Write facts with sources", "Test again"). The first gets an (i) that says what a gap is. The links stay.
 
-**Footer and phone menu:** "Gaps" becomes "Improve AI". The top menu stays with the three names NT chose on 2026-12-22.
+**Top menu:** "Improve AI" is the fourth name (NT, 2026-12-24, decision card "Live, and add it to the top menu"). "Gaps" leaves the footer.
+
+**Gold:** "Improve AI" is gold, as in the title and the band of Home (NT, 2026-12-24): its name in the menu, the small line above the title, and the card with the three steps. Links and buttons stay blue.
 
 **About and the thank-you text of a report:** their links open `/improve`. The steps on About use the same names ("Fill the gaps", "Measure again").
 

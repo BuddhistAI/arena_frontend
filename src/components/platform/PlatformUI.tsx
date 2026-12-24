@@ -49,6 +49,7 @@ export function PageHeading({
   more,
   action,
   eyebrow,
+  gold = false,
 }: {
   title: string;
   description?: string;
@@ -56,12 +57,14 @@ export function PageHeading({
   more?: ReactNode;
   action?: ReactNode;
   eyebrow?: string;
+  /** The eyebrow in gold, the color of "Improve AI". */
+  gold?: boolean;
 }) {
   return (
     <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className={action ? "max-w-2xl" : "max-w-full"}>
         {eyebrow && (
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-400">
+          <p className={`mb-2 text-xs font-semibold uppercase tracking-widest ${gold ? "text-saffron-800 dark:text-saffron-300" : "text-primary-600 dark:text-primary-400"}`}>
             {eyebrow}
           </p>
         )}

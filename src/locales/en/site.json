@@ -623,7 +623,8 @@
   "menuHint": {
     "find": "See which AI did best for your task and language.",
     "evaluations": "Three types of grading: human, AI, rule-based.",
-    "tests": "Exam papers, with or without an answer key."
+    "tests": "Exam papers, with or without an answer key.",
+    "improve": "Find what AI gets wrong, and help correct it."
   },
   "steps": {
     "next": "Next: {{name}}",

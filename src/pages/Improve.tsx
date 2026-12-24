@@ -199,7 +199,7 @@ function Steps({ open }: { open?: PublicGapStatus }) {
     { id: "test", icon: RefreshCw },
   ];
   return (
-    <ol aria-label={t("gaps.steps.label")} className={`${ui.card} grid divide-y divide-neutral-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-neutral-700`}>
+    <ol aria-label={t("gaps.steps.label")} className="grid divide-y divide-saffron-200 rounded-2xl border border-saffron-300 bg-saffron-50 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-saffron-800 dark:border-saffron-800 dark:bg-saffron-950/60">
       {steps.map(({ id, icon: Icon, to, link: label }, index) => (
         <li key={id} className="relative flex flex-col p-5 sm:p-6">
           <Icon size={28} strokeWidth={1.5} aria-hidden="true" className="text-saffron-700 dark:text-saffron-300" />
@@ -211,7 +211,7 @@ function Steps({ open }: { open?: PublicGapStatus }) {
             </Link>
           )}
           {index < 2 && (
-            <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-neutral-200 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-neutral-700 dark:bg-neutral-900">
+            <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-saffron-300 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-saffron-800 dark:bg-neutral-900">
               <ArrowRight size={14} className="rotate-90 md:rotate-0" />
             </span>
           )}
@@ -234,7 +234,7 @@ export default function Improve() {
   const open = (["confirmed", "writing"] as const).find((status) => (list.data?.counts[status] ?? 0) > 0);
   return (
     <PlatformPage>
-      <PageHeading eyebrow={t("gaps.menu")} title={t("gaps.title")} />
+      <PageHeading eyebrow={t("gaps.menu")} gold title={t("gaps.title")} />
       <Steps open={open} />
       <section id="gaps" aria-labelledby="gaps-title" className="mt-10 scroll-mt-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
