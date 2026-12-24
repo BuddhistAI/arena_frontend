@@ -369,14 +369,16 @@ const Submission = () => {
 
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
             {/* Challenge Info */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <div className="flex items-start">
-                <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2" />
-                <p className="text-sm text-blue-700 dark:text-blue-400">
-                  {challenge.description}
-                </p>
+            {challenge.description && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <div className="flex items-start">
+                  <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-2" />
+                  <p className="text-sm text-blue-700 dark:text-blue-400">
+                    {challenge.description}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <fieldset>
               <legend className={labelClass}>{t("submission.typeLabel")}</legend>
