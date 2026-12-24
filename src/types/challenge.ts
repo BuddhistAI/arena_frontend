@@ -75,6 +75,8 @@ export interface UserSubmission {
   // The Submission's folder in the Challenge Repo, set once synced.
   repo_path: string | null;
   sync_status: SyncStatus;
+  // In the person's own list: the platform test it answers, never published on GitHub.
+  evaluation_id?: string | null;
   created_at: string;
   updated_at: string;
 }
