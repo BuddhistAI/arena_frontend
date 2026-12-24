@@ -92,3 +92,47 @@ export interface PaperSetup {
 }
 
 export type PaperChanges = Partial<Pick<PaperSetup, "name" | "description" | "access" | "maker" | "license" | "rights_confirmed">>;
+
+/** The files that AIs write drafts for: those for practice, or all. */
+export type DraftFiles = "practice" | "all";
+
+export interface DraftOptions {
+  /** Who pays; null when the person has to add an own key first. */
+  payer: "personal" | "platform" | null;
+  max_models: number;
+  files: Record<DraftFiles, number>;
+  /** Those to try first come first. */
+  models: { id: string; name: string; first: boolean; most_usd: Record<DraftFiles, number> }[];
+}
+
+export interface DraftStart {
+  request_id: string;
+  model_ids?: string[];
+  files?: DraftFiles;
+  /** Try the failed and unwritten ones again, in place of naming AIs. */
+  again?: boolean;
+  /** The highest cost the person saw. */
+  max_usd: number;
+}
+
+export interface PaperDrafts {
+  run: {
+    status: "queued" | "running" | "completed" | "failed" | "cancelled" | "budget_exhausted";
+    stopping: boolean;
+    spent_usd: number;
+    budget_usd: number;
+    /** False when some calls ended without saying what they cost. */
+    cost_complete: boolean;
+  } | null;
+  total: number;
+  ready: number;
+  failed: number;
+  /** How many can be tried again, and the most that costs. */
+  again: number;
+  again_usd: number;
+  files: {
+    file: string;
+    set: "practice" | "test";
+    drafts: { label: string; status: "waiting" | "running" | "done" | "failed"; text: string | null; problem: string | null }[];
+  }[];
+}

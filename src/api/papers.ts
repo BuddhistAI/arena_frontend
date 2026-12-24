@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { Paper, PaperChanges, PaperDetail, PaperQuestion, PaperSetup } from "../types/papers";
+import type { DraftOptions, DraftStart, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperQuestion, PaperSetup } from "../types/papers";
 import { json, upload } from "./contributions";
 
 const address = (id: string) => `/papers/${encodeURIComponent(id)}`;
@@ -33,6 +33,18 @@ export const papersApi = {
     data.set("answers_file", answers);
     if (note) data.set("note", note);
     return upload<Paper>(`${address(id)}/answers`, data);
+  },
+  /** AIs' drafts of the texts, for the owner; never with the names of the AIs. */
+  drafts: (id: string) => json<PaperDrafts>(`${address(id)}/drafts`),
+  draftOptions: (id: string) => json<DraftOptions>(`${address(id)}/drafts/options`),
+  /** Spends money, at most `max_usd`. */
+  startDrafts: (id: string, body: DraftStart) => json<PaperDrafts>(`${address(id)}/drafts`, "POST", body),
+  stopDrafts: (id: string) => json<PaperDrafts>(`${address(id)}/drafts/stop`, "POST"),
+  addDraftFile: (id: string, name: string, drafts: File) => {
+    const data = new FormData();
+    data.set("name", name);
+    data.set("drafts_file", drafts);
+    return upload<PaperDrafts>(`${address(id)}/drafts/file`, data);
   },
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
