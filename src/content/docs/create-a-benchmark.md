@@ -6,6 +6,7 @@
 4. **Several AIs answer, and experts grade.** On the page of your exam paper, choose the AIs and invite the experts. An expert sees one question with all its answers, without the names of the AIs. For each answer they give a verdict and a score, and can write notes on the wrong words. You read and download every note. The highest cost is shown before you start. You pay with your own OpenRouter key.
 5. **The graded answers become the answer key.** The site proposes the best answer to each question. An AI can correct it with the experts' notes, and you see every change. A person presses “Yes, correct” or fixes it. Without that, no answer gets into your exam paper. An exam paper with an answer key is a benchmark.
 6. **You can also make multiple choice.** Each question tests one point, and the wrong choices are real mistakes of the AIs. A person confirms every question. Other AIs check whether the choices give the answer away. You get a second exam paper, which a program can grade. Your open questions stay the main test.
+7. **An AI judge can grade too.** First it grades at least 20 answers that people graded, without seeing their grades. You see how often it agrees with them, and then decide whether to use it for the other answers and for new AIs. The page always says whether people or an AI graded.
 
 **Do you already have checked answers?** Add them in step 3. Your exam paper is then a benchmark already.
 
@@ -22,6 +23,7 @@ Checked on 25 December 2026. Steps 1 and 2 work for every kind.
 | Grading | Experts say for each answer whether it is correct, give a score and note the wrong words. In a test, people can also choose the better of two answers | A program counts the wrong characters |
 | Make the answer key on the site | Yes, from graded answers. A person confirms each one | Yes. A person corrects the texts that AIs wrote |
 | Make multiple choice from graded answers | Yes, for questions with a confirmed answer and an AI answer that experts called wrong | Not needed |
+| Let an AI judge grade | Yes, after you saw how well it agrees with people | Not needed |
 
 Do you have recordings or page images without the correct text? Add them now. A test can start when every test example has its correct text, which a person writes. Do you want help with that? [Tell us about them](/evaluations/help) (you need an account).
 
