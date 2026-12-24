@@ -1230,6 +1230,37 @@ for (const [language, scheme] of [["en", "dark"], ["bo", "light"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`a person confirms a multiple-choice question made of real mistakes (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    const saved: Array<Record<string, unknown>> = [];
+    const item = () => ({ id: "1", input: "What are the two truths?", accepted: [{ tradition: "", text: "Conventional and **ultimate** truth." }], questions: [{
+      id: "q", point: "Their names", text: "Which pair is meant?", revision: 1, giveaway: { asked: 12, right: 9, gives_away: true }, status: saved.length ? "confirmed" : "proposed",
+      confirmed_by: saved.length ? "pema" : null, confirmed_at: saved.length ? "2026-12-25T09:00:00" : null, choices: [
+        { id: "a", text: "Truth and falsehood", correct: false, said: "truth and what is false", answer: "B" }, { id: "b", text: "Conventional and ultimate truth", correct: true, said: null, answer: null },
+        { id: "c", text: "Early and late truth", correct: false, said: "an early and a late truth", answer: "C" }] }] });
+    await page.route("**/api/platform/papers/truths/choices**", (route) => {
+      if (route.request().method() === "PUT") saved.push(route.request().postDataJSON());
+      if (route.request().method() === "PUT" || new URL(route.request().url()).pathname.endsWith("/item")) return route.fulfill({ json: item() });
+      return route.fulfill({ json: { role: "owner", name: "Two truths", kind: "written", language: "en", total: 1, confirmed: saved.length, to_make: 0, stay_open: 0, no_key: 0, to_check: 0, given_away: 1,
+        ready: 0, paper: null, to_publish: false, run: null, questions: [{ id: "1", input: "What are the two truths?", choices: 1, status: saved.length ? "confirmed" : "proposed" }] } });
+    });
+    await page.goto("/tests/paper/truths/choices");
+    const main = page.getByRole("main");
+    await expect(main.locator("q")).toHaveCount(2);
+    expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choices-${language}.png`, fullPage: true });
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await fitsTheScreen(page)).toBe(true);
+    await main.locator("textarea").nth(1).fill("Truth and lies");
+    await main.locator("button[type=submit]").click();
+    await expect.poll(() => saved.length).toBe(1);
+    expect(saved[0]).toMatchObject({ id: "q", revision: 1, choices: [{ id: "a", text: "Truth and lies" }, { id: "b" }, { id: "c" }] });
+    await expect(main.getByText("pema")).toBeVisible();
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",
