@@ -15,6 +15,7 @@ describe("top menu", () => {
     ["/tests/new", "", "tests"],
     ["/tests/paper/one", "", "tests"],
     ["/evaluations/new", "?paper=one", "evaluations"],
+    ["/improve", "", "improve"],
   ] as const)("marks %s%s as %s", (path, search, item) => {
     expect(activeMenuItem(path, search)).toBe(item);
   });
@@ -68,6 +69,8 @@ describe("old addresses", () => {
     ["/resources", "?type=workflows&resource=abc", "/what-works?type=workflows&resource=abc"],
     ["/resources", "?type=guides&q=GEPA", "/what-works?type=guides&q=GEPA"],
     ["/directory", "", "/resources"],
+    // Gaps became part of Improve AI.
+    ["/gaps", "", "/improve"],
   ])("sends %s%s to %s", (path, search, destination) => {
     expect(redirectFor(path, search)).toBe(destination);
   });

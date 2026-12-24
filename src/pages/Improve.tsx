@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, HandHelping } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, FilePenLine, HandHelping, RefreshCw, Search, type LucideIcon } from "lucide-react";
 import { useAuth } from "../auth/use-auth-hook";
 import { GROUPS, gapsApi, gapText, type GapOfferRequest, type PublicGap, type PublicGapStatus } from "../api/gaps";
 import { PlatformPage, PageHeading, QueryState, EmptyState } from "../components/platform/PlatformUI";
@@ -72,7 +72,7 @@ function OfferForm({ gap, title, onClose }: { gap: PublicGap; title: string; onC
   const error = mutation.error && sendError(mutation.error, t, "gaps.help.notSent", "gaps.help.tooMany");
   return (
     <form onSubmit={submit} aria-labelledby={`${id}-title`} className="relative space-y-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-950">
-      <h4 id={`${id}-title`} className="font-semibold">{t("gaps.help.title", { title })}</h4>
+      <h5 id={`${id}-title`} className="font-semibold">{t("gaps.help.title", { title })}</h5>
       <p className={ui.muted}>{t("gaps.help.intro")}</p>
       <Field label={t("gaps.help.message")} htmlFor={`${id}-message`}>
         <textarea id={`${id}-message`} name="message" required maxLength={3000} rows={4} className={formStyles.input} />
@@ -106,7 +106,7 @@ export function GapCard({ gap }: { gap: PublicGap }) {
     <li className={`${ui.card} space-y-3 p-5`} data-testid="gap-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 lang={lang} className="text-lg font-semibold leading-snug">{text.title}</h3>
+          <h4 lang={lang} className="text-lg font-semibold leading-snug">{text.title}</h4>
           <p className={ui.muted}>{meta}</p>
         </div>
         <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONE[gap.status]}`}>{t(`gaps.status.${gap.status}`)}</span>
@@ -178,6 +178,7 @@ function WikipediaGuide() {
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6">
         <li>{t("gaps.wikipedia.neutral")}</li>
         <li>{t("gaps.wikipedia.sources")}</li>
+        <li>{t("gaps.wikipedia.subject")}</li>
         <li>{t("gaps.wikipedia.connected")}</li>
         <li>{t("gaps.wikipedia.rules")}</li>
       </ul>
@@ -189,34 +190,80 @@ function WikipediaGuide() {
   );
 }
 
-/** Gaps: what AI gets wrong (design: docs/designs/2026-12-23-improve-ai-together.md).
- *  Everything comes from the server; nothing here is a sample. */
-export default function Gaps() {
+/** The cycle: find the gaps, fill them, measure again. The same three names as the band on Home. */
+function Steps({ open }: { open?: PublicGapStatus }) {
+  const { t } = useTranslation();
+  const steps: { id: "find" | "write" | "test"; icon: LucideIcon; to?: string; link?: string }[] = [
+    { id: "find", icon: Search, to: "/evaluations", link: "site.steps.helpTest" },
+    { id: "write", icon: FilePenLine, ...(open && { to: `#gaps-${open}`, link: "gaps.steps.choose" }) },
+    { id: "test", icon: RefreshCw },
+  ];
+  return (
+    <ol aria-label={t("gaps.steps.label")} className="grid divide-y divide-saffron-200 rounded-2xl border border-saffron-300 bg-saffron-50 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-saffron-800 dark:border-saffron-800 dark:bg-saffron-950/60">
+      {steps.map(({ id, icon: Icon, to, link: label }, index) => (
+        <li key={id} className="relative flex flex-col p-5 sm:p-6">
+          <Icon size={28} strokeWidth={1.5} aria-hidden="true" className="text-saffron-700 dark:text-saffron-300" />
+          <h2 className="mt-3 text-lg font-semibold">{index + 1}. {t(`gaps.home.${id}`)}</h2>
+          <p className="mt-1 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t(`gaps.steps.${id}`)}</p>
+          {to && label && (
+            <Link to={to} className={`${link} mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-sm`}>
+              {t(label)}<ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+          {index < 2 && (
+            <span aria-hidden="true" className="absolute -bottom-3.5 left-1/2 z-10 flex size-7 -translate-x-1/2 items-center justify-center border border-saffron-300 bg-white md:-right-3.5 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 dark:border-saffron-800 dark:bg-neutral-900">
+              <ArrowRight size={14} className="rotate-90 md:rotate-0" />
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Improve AI: the three steps, then the gaps (what AI gets wrong) and who helps
+ *  (designs: docs/designs/2026-12-24-improve-ai-page.md and
+ *  2026-12-23-improve-ai-together.md). Everything in the list comes from the
+ *  server; nothing here is a sample, and the page claims no result. */
+export default function Improve() {
   const { t } = useTranslation();
   const list = useQuery({ queryKey: ["platform", "gaps"], queryFn: gapsApi.list, staleTime: 60_000 });
   const report = <Link to="/report" className={ui.primary}><AlertTriangle size={16} aria-hidden="true" />{t("site.header.report")}</Link>;
+  const total = list.data?.total ?? 0;
+  // The first group where help is still useful.
+  const open = (["confirmed", "writing"] as const).find((status) => (list.data?.counts[status] ?? 0) > 0);
   return (
     <PlatformPage>
-      <PageHeading title={t("gaps.title")} description={t("gaps.intro")} action={report} />
-      <QueryState loading={list.isLoading} error={list.error} onRetry={() => void list.refetch()}>
-        {list.data && (list.data.total === 0
-          ? <EmptyState title={t("gaps.empty")} description={t("gaps.emptyHint")} action={report} icon={<AlertTriangle size={23} aria-hidden="true" />} />
-          : (
-            <div className="space-y-10">
-              {GROUPS.filter((status) => list.data.counts[status] > 0).map((status) => (
-                <section key={status} aria-labelledby={`gaps-${status}`}>
-                  <h2 id={`gaps-${status}`} className="text-xl font-semibold">{t(`gaps.groups.${status}`)}</h2>
-                  <ul className="mt-4 grid gap-4 lg:grid-cols-2">
-                    {list.data.items.filter((gap) => gap.status === status).map((gap) => <GapCard key={gap.reference} gap={gap} />)}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          ))}
-      </QueryState>
+      <PageHeading eyebrow={t("gaps.menu")} gold title={t("gaps.title")} />
+      <Steps open={open} />
+      <section id="gaps" aria-labelledby="gaps-title" className="mt-10 scroll-mt-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="gaps-title" className="text-2xl font-semibold">{t("gaps.list")}</h2>
+          {total > 0 && report}
+        </div>
+        <QueryState loading={list.isLoading} error={list.error} onRetry={() => void list.refetch()}>
+          {list.data && (total === 0
+            ? <EmptyState title={t("gaps.empty")} description={t("gaps.emptyHint")} action={report} icon={<AlertTriangle size={23} aria-hidden="true" />} />
+            : (
+              <div className="space-y-10">
+                {GROUPS.filter((status) => list.data.counts[status] > 0).map((status) => (
+                  <section key={status} aria-labelledby={`gaps-${status}`}>
+                    <h3 id={`gaps-${status}`} className="scroll-mt-6 text-lg font-semibold">{t(`gaps.groups.${status}`)}</h3>
+                    <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+                      {list.data.items.filter((gap) => gap.status === status).map((gap) => <GapCard key={gap.reference} gap={gap} />)}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            ))}
+        </QueryState>
+      </section>
       <div className="mt-10 space-y-4">
         <WikipediaGuide />
-        <Link to="/support" className={`${ui.quiet} !px-0`}>{t("gaps.support")}<ArrowRight size={16} aria-hidden="true" /></Link>
+        <div className="flex flex-wrap gap-x-8">
+          <Link to="/docs#improve-a-skill" className={`${ui.quiet} !px-0`}>{t("gaps.skill")}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to="/support" className={`${ui.quiet} !px-0`}>{t("gaps.support")}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
       </div>
     </PlatformPage>
   );

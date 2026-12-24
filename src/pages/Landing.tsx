@@ -200,7 +200,7 @@ const TAKE_PART: { to: string; icon: LucideIcon; label: string }[] = [
   { to: "/what-works", icon: Lightbulb, label: "site.menu.whatWorks" },
   { to: "/what-works?suggest=1&kind=workflow", icon: PenLine, label: "site.common.shareHow" },
   { to: "/about#examiners", icon: Landmark, label: "site.common.scholars" },
-  { to: "/gaps", icon: FilePenLine, label: "gaps.home.tile" },
+  { to: "/improve#gaps", icon: FilePenLine, label: "gaps.home.tile" },
 ];
 
 function TakePart() {
@@ -216,7 +216,7 @@ function TakePart() {
 }
 
 /** Improve AI together (design: docs/designs/2026-12-23-improve-ai-together.md):
- *  find a mistake, write facts with sources, test again. One compact band,
+ *  find the gaps, fill them, measure again, in the words of /improve. One compact band,
  *  not a second copy of "How it works". Counts only from 3 public gaps. */
 function ImproveTogether() {
   const { t } = useTranslation();
@@ -225,8 +225,8 @@ function ImproveTogether() {
     ? GROUPS.filter((status) => gaps.data.counts[status] > 0).map((status) => `${gaps.data.counts[status]} ${t(`gaps.status.${status}`)}`).join(" · ")
     : "";
   const steps: { icon: LucideIcon; title: string; text?: string; to?: string; link?: string }[] = [
-    { icon: AlertTriangle, title: "gaps.home.find", to: "/report", link: "site.header.report" },
-    { icon: FilePenLine, title: "gaps.home.write", text: "gaps.home.writeText", to: "/gaps", link: "gaps.home.writeLink" },
+    { icon: AlertTriangle, title: "gaps.home.find", text: "gaps.home.findText", to: "/report", link: "site.header.report" },
+    { icon: FilePenLine, title: "gaps.home.write", text: "gaps.home.writeText", to: "/improve#gaps", link: "gaps.home.writeLink" },
     { icon: RefreshCw, title: "gaps.home.test" },
   ];
   return (

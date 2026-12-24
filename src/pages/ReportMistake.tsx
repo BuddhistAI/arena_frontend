@@ -61,7 +61,7 @@ export default function ReportMistake() {
           <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("site.report.after")}</p>
           <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
             {t("gaps.reportAfter")}{" "}
-            <Link to="/gaps" className="font-medium text-primary-700 underline dark:text-primary-300">{t("gaps.menu")}</Link>
+            <Link to="/improve#gaps" className="font-medium text-primary-700 underline dark:text-primary-300">{t("gaps.menu")}</Link>
           </p>
           <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
             {t("site.report.delete")}{" "}

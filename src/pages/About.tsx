@@ -108,7 +108,7 @@ export default function About() {
             { name: t("about.mission2.searchTitle"), text: t("about.mission2.searchBody") },
             { name: t("about.mission2.trainTitle"), text: t("about.mission2.trainBody") },
           ]} />
-          <SmartLink to="/gaps" className={buttons.outline}>{t("gaps.home.writeLink")}</SmartLink>
+          <SmartLink to="/improve#gaps" className={buttons.outline}>{t("gaps.home.writeLink")}</SmartLink>
         </Fold>
 
         <Fold id="examiners" title={t("about.cta.examiners")}>

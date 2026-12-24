@@ -260,7 +260,7 @@ test("on a phone the menu opens and closes by keyboard, and Best AI for your wor
   await menu.focus();
   await menu.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Menu" });
-  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText([/^Best AI for your work/, /^Test AIs/, /^Exam papers for AI/]);
+  await expect(dialog.getByRole("navigation", { name: "Main menu" }).getByRole("link")).toHaveText([/^Best AI for your work/, /^Test AIs/, /^Exam papers for AI/, /^Improve AI/]);
   // Each name has a line that says what the page is for; the logo is the way Home.
   await expect(dialog.getByText("See which AI did best for your task and language.")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "BuddhistAI" })).toHaveAttribute("href", "/");
@@ -776,7 +776,7 @@ test("the header marks the current page, and every page stays reachable from the
   test.skip(isMobile, "The phone menu is tested above.");
   await page.goto("/evaluate");
   const menu = page.getByRole("navigation", { name: "Main menu", exact: true });
-  await expect(menu.getByRole("link")).toHaveText(["Best AI for your work", "Test AIs", "Exam papers for AI"]);
+  await expect(menu.getByRole("link")).toHaveText(["Best AI for your work", "Test AIs", "Exam papers for AI", "Improve AI"]);
   await expect(menu.getByRole("link", { name: "Test AIs" })).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Test AIs", exact: true });
   await expect(tabs.getByRole("link")).toHaveText(["All tests", "Grade answers", "Your tests", "Get help with a test"]);
@@ -784,7 +784,7 @@ test("the header marks the current page, and every page stays reachable from the
   await expect(page.getByRole("link", { name: "Report an AI mistake" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   const footer = page.getByRole("navigation", { name: "More about BuddhistAI" });
-  for (const [name, path] of [["What works", "/what-works"], ["Gaps", "/gaps"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
+  for (const [name, path] of [["What works", "/what-works"], ["About", "/about"], ["Partners", "/partners"], ["Support", "/support"], ["Docs", "/docs"], ["Resources", "/resources"]])
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   await page.goto("/about");
   await expect(menu.locator("[aria-current=page]")).toHaveCount(0);
@@ -1068,7 +1068,7 @@ test("a visitor reads the gaps and offers help, on any screen", async ({ page })
   await page.goto("/");
   const band = page.getByRole("region", { name: "Improve AI together" });
   await band.getByRole("link", { name: "See what AI gets wrong" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Gaps: what AI gets wrong" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "To improve AI, measure it first." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Synthetic gap title" })).toBeVisible();
   const scan = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(scan.violations).toEqual([]);

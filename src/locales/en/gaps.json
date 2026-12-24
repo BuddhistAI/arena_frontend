@@ -1,7 +1,14 @@
 {
-  "title": "Gaps: what AI gets wrong",
-  "intro": "What all or most AI models get wrong, and who helps to correct it.",
-  "menu": "Gaps",
+  "title": "To improve AI, measure it first.",
+  "menu": "Improve AI",
+  "list": "Gaps",
+  "steps": {
+    "label": "Three steps",
+    "find": "Test many AIs. A gap is something that all or most of them get wrong.",
+    "write": "Write short texts with sources in public places, such as Wikipedia. AI may learn from them.",
+    "test": "We give the AIs the same test. A better score can still be chance.",
+    "choose": "Choose a gap"
+  },
   "empty": "No gaps are confirmed yet.",
   "emptyHint": "Did an AI give a wrong answer or translation? Tell us. The team checks each report.",
   "status": {
@@ -57,23 +64,26 @@
     "title": "Before you write on Wikipedia",
     "neutral": "Write in a neutral way. Do not promote a teacher, a centre or a tradition.",
     "sources": "Cite published, reliable sources for each fact.",
+    "subject": "Write about the whole subject, not only the test question.",
     "connected": "Say if you are connected to the subject, or paid to write.",
     "rules": "Each language's Wikipedia has its own rules. Read them first.",
     "linkCoi": "Wikipedia: conflict of interest",
     "linkSources": "Wikipedia: reliable sources"
   },
   "support": "Support this work",
+  "skill": "Improve the instructions you give to your AI",
   "home": {
     "title": "Improve AI together",
-    "find": "Find a mistake",
-    "write": "Write facts with sources",
+    "find": "Find the gaps",
+    "findText": "A gap is something that all or most AIs get wrong. Tests and your reports show them.",
+    "write": "Fill the gaps",
     "writeText": "People of each tradition write short texts with sources, in public places such as Wikipedia. AI may learn from these places.",
     "writeLink": "See what AI gets wrong",
-    "test": "Test again",
+    "test": "Measure again",
     "counts": "Gaps: {{list}}",
     "tile": "Write about a gap"
   },
-  "reportAfter": "If many AIs make the same mistake, the team may add it to the Gaps page.",
+  "reportAfter": "If many AIs make the same mistake, the team may add it to the list of gaps. See:",
   "admin": {
     "tab": "Gaps",
     "intro": "Write each gap in plain, short English, in your own words. Never copy a report. A draft is not public.",
