@@ -1261,6 +1261,41 @@ for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
   });
 }
 
+for (const [language, scheme] of [["en", "light"], ["bo", "dark"]] as const) {
+  test(`the owner sees how well an AI judge agrees with people before using it (${language}, ${scheme})`, async ({ page }) => {
+    await signIn(page);
+    await page.addInitScript(([lng, theme]) => { localStorage.setItem("i18nextLng", lng); localStorage.setItem("app-theme", theme); }, [language, scheme]);
+    const used: unknown[] = [];
+    const paper = { ...paperFixture({ id: "truths", name: "Two truths", owned: true, question_count: 12, answered_count: 12, has_key: true }), questions: [], versions: [], tests: [] };
+    const verdicts = { correct: 0.5, partly: 0.25, wrong: 0.25 };
+    const state = () => ({ to_grade_first: 0, has_help: true, has_key: true, run: null, judge: {
+      model_id: "x/judge", name: "Synthetic Judge", with_key: false, stale: false, can_use: !used.length, used: Boolean(used.length), used_at: null, trial_left: 0, left: 4, own_answers: false,
+      between_people: { pairs: 10, same: 9 }, results: used.length ? { questions: 12, not_compared: [], graded_by: "ai", ais: [{ name: "One", score: 81.5, verdicts, equal_to_first: false }] } : null,
+      agreement: { answers: 20, same: 16, milder: 3, stricter: 1, false_correct: 2, people_differ: 1, score_difference: 7.5, differences: [
+        { question: "1", input: "What are the two truths?", answer: "A", text: "Truth and lies.", people: "wrong", people_score: 10, judge: "correct", judge_score: 90, reason: "It names two." }] } } });
+    await page.route(/\/api\/platform\/papers\/truths(\/|\?|$)/, (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/judge/use")) used.push(route.request().postDataJSON());
+      if (path.includes("/judge")) return route.fulfill({ json: state() });
+      if (path.endsWith("/papers/truths")) return route.fulfill({ json: paper });
+      return route.fulfill({ status: 404, json: { detail: "Synthetic: not in this test." } });
+    });
+    await page.goto("/tests/paper/truths");
+    const section = page.locator("section[aria-labelledby=paper-judge]");
+    await expect(section.getByText("80%")).toBeVisible();
+    await section.locator("summary").click();
+    await expect(section.getByText("It names two.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).include("section[aria-labelledby=paper-judge]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+    if (process.env.SHOTS) await section.screenshot({ path: `${process.env.SHOTS}/judge-${language}.png` });
+    await section.getByRole("button").first().click();
+    await expect.poll(() => used).toEqual([{ same: 16, answers: 20 }]);
+    await expect(section.getByText("Synthetic Judge")).toHaveCount(2);
+    if (process.env.SHOTS) await section.screenshot({ path: `${process.env.SHOTS}/judge-used-${language}.png` });
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await fitsTheScreen(page)).toBe(true);
+  });
+}
+
 test("a visitor reads the gaps and offers help, on any screen", async ({ page }) => {
   const gap = {
     reference: "GAP-E2E23456", title: "Synthetic gap title", description: "A synthetic description of what most AIs get wrong.",

@@ -1,5 +1,5 @@
 import type { ItemsResponse } from "../types/contributions";
-import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, ChoicesConfirm, ChoicesItem, ChoicesPurpose, KeyConfirm, KeyItem, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperChoices, PaperGrades, PaperKey, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TaskOptions, TextSave, TextStatus } from "../types/papers";
+import type { DraftOptions, DraftStart, GradeItem, GradeNote, GradeResults, GradesSave, ChoicesConfirm, ChoicesItem, ChoicesPurpose, JudgePurpose, KeyConfirm, KeyItem, Paper, PaperChanges, PaperDetail, PaperDrafts, PaperChoices, PaperGrades, PaperJudge, PaperKey, PaperQuestion, PaperRanking, PaperSetup, PaperTextItem, PaperTexts, TaskOptions, TextSave, TextStatus } from "../types/papers";
 import { API_BASE_URL, ArenaRequestError } from "./arenaRequest";
 import { getAuthHeaders } from "../lib/auth";
 import { json, upload } from "./contributions";
@@ -94,6 +94,14 @@ export const papersApi = {
   removeChoices: (id: string, question: string) => json<void>(`${address(id)}/choices/${encodeURIComponent(question)}`, "DELETE"),
   /** The confirmed questions become an exam paper of their own, or its next version. */
   publishChoices: (id: string) => json<Paper>(`${address(id)}/choices/publish`, "POST"),
+  /** An AI judge that grades single answers. */
+  judge: (id: string) => json<PaperJudge>(`${address(id)}/judge`),
+  judgeOptions: (id: string, purpose: JudgePurpose, withKey = false) => json<TaskOptions>(`${address(id)}/judge/options?${new URLSearchParams({ purpose, with_key: String(withKey) })}`),
+  /** Spends money, at most `max_usd`. */
+  startJudge: (id: string, body: { request_id: string; purpose: JudgePurpose; model_id: string | null; with_key: boolean; max_usd: number }) => json<PaperJudge>(`${address(id)}/judge`, "POST", body),
+  stopJudge: (id: string) => json<PaperJudge>(`${address(id)}/judge/stop`, "POST"),
+  /** Turn it on; `seen` is the agreement the person saw. */
+  useJudge: (id: string, seen: { same: number; answers: number }) => json<PaperJudge>(`${address(id)}/judge/use`, "POST", seen),
   version: (id: string, version: number) =>
     json<{ version: number; questions: PaperQuestion[] }>(`${address(id)}/versions/${version}`),
   remove: (id: string) => json<void>(address(id), "DELETE"),
