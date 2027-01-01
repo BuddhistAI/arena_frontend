@@ -371,9 +371,11 @@ body {
   input, select, textarea { font-size: 1rem; }
 }
 
-/* Headings use the display face, like buddhistai.css */
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
-.font-display { font-family: var(--font-display); }
+/* Page and section titles use the light display face, whatever weight a page
+   asks for: unlayered, so it beats font-bold. Small titles (h3) stay in the
+   text face, unless they ask for .font-display. */
+h1, h2, h3 { text-wrap: balance; }
+h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
 [lang="bo"], .font-bo { font-family: var(--font-bo); }
 /* Typed Tibetan content (lib/script.ts): room for stacked letters. Not the
    page itself in the Tibetan UI, whose short labels keep their spacing. */
