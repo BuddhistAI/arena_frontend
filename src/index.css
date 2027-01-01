@@ -229,7 +229,7 @@
   --font-monlam-2: monlam-2, sans-serif;
   --radius: 0px;
   /* Shadows tinted with the ink color */
-  --shadow-color: 222 38% 13%;
+  --shadow-color: 40 8% 14%;
   /* Sharp grid design: things resting on the page are flat, set apart by
      their hairline borders; only floating layers (menus, dialogs: lg and
      up) keep a shadow. */
