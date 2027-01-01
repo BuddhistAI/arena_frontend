@@ -491,7 +491,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* The grid's lines: a step darker than --line so the boxes read clearly. */
 :root { --grid-line: #CFC9BE; }
-.dark { --grid-line: #3A4266; }
+.dark { --grid-line: #524F48; }
 
 @layer components {
   .sharp-grid {
