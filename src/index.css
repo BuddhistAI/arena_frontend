@@ -270,7 +270,7 @@
   --color-neutral-400: #B3ADA2;
 
   /* text-white / bg-white use the dark-mode ink so light text never glares */
-  --color-white: #E9ECF4;
+  --color-white: #F1EDE6;
   --shadow-color: 0 0% 0%;
 }
 
