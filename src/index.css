@@ -161,9 +161,9 @@
 
 :root {
   /* BuddhistAI design tokens (light). Same names as buddhistai.css. */
-  --bg: #F6F7F9;
+  --bg: #FBFAF8;
   --surface: #FFFFFF;
-  --sunk: #EDEFF3;
+  --sunk: #F0EDE7;
   --ink: #141B2D;
   --muted: #5A6276;
   --line: #DCE0E8;
