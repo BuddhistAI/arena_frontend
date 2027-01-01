@@ -216,11 +216,11 @@
   --sidebar-border: var(--line);
   --sidebar-ring: var(--lapis);
 
-  /* Fonts: Bricolage Grotesque for headings and big numbers, Inter for text,
+  /* Fonts: Newsreader, a light serif, for headings and big numbers, Inter for text,
      JetBrains Mono for commands and IDs, Noto Serif Tibetan for Tibetan.
      Loaded from Google Fonts in index.html, but for Tibetan: see
      "BuddhistAI Tibetan" above. */
-  --font-display: "Bricolage Grotesque", "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
+  --font-display: Newsreader, "BuddhistAI Tibetan", Georgia, serif;
   --font-sans: Inter, "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
