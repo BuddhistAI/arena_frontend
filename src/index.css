@@ -249,9 +249,9 @@
 
 .dark {
   /* BuddhistAI design tokens (dark). */
-  --bg: #0E1220;
-  --surface: #161B2C;
-  --sunk: #1D2338;
+  --bg: #252523;
+  --surface: #2D2C29;
+  --sunk: #35332F;
   --ink: #E9ECF4;
   --muted: #9AA3B8;
   --line: #2A3150;
