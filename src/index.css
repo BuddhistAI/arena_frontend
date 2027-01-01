@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* BuddhistAI design system 1.0.0 (https://buddhistai.github.io/design/).
-   Cool paper and ink, with three accents that always mean the same thing:
+/* BuddhistAI design system 1.0.0 (https://buddhistai.github.io/design/), with
+   other fonts and grounds (docs/designs/2027-01-01-calmer-design.md).
+   Warm paper and ink, with three accents that always mean the same thing:
      lapis   - top performance, links, primary actions  (primary, blue, indigo, sky)
      saffron - best value, contributing, highlights     (amber, orange, yellow)
      good    - measured, success, new leaders           (green, emerald, teal)
