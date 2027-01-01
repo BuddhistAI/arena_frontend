@@ -14,7 +14,7 @@
    900/800/700. Every other Tailwind palette aliases the neutral ramp. */
 @theme static {
   --color-white: #FFFFFF;
-  --color-black: #0E1220;
+  --color-black: #1B1B19;
 
   /* Neutral - warm paper to ink */
   --color-neutral-50: #FBFAF8;
