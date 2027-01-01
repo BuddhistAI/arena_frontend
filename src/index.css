@@ -379,8 +379,10 @@ h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; lett
 h1 { font-weight: 350; }
 /* Small label titles (text-xs, text-sm) are too small for a light serif. */
 :is(h1, h2):is(.text-xs, .text-sm) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
-/* No light serif in Chinese. */
+/* No light serif in these scripts: their own face, and no tightening, which
+   breaks Tibetan stacks. */
 :is(h1, h2, .font-display):lang(zh) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
+:is(h1, h2, .font-display):lang(bo) { letter-spacing: 0; }
 [lang="bo"], .font-bo { font-family: var(--font-bo); }
 /* Typed Tibetan content (lib/script.ts): room for stacked letters. Not the
    page itself in the Tibetan UI, whose short labels keep their spacing. */
