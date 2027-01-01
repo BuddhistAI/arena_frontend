@@ -16,19 +16,19 @@
   --color-white: #FFFFFF;
   --color-black: #0E1220;
 
-  /* Neutral - cool paper to ink */
-  --color-neutral-50: #F6F7F9;
-  --color-neutral-100: #EDEFF3;
-  --color-neutral-200: #DCE0E8;
-  --color-neutral-300: #C3C9D5;
-  --color-neutral-400: #9AA3B8;
+  /* Neutral - warm paper to ink */
+  --color-neutral-50: #FBFAF8;
+  --color-neutral-100: #F0EDE7;
+  --color-neutral-200: #E6E2DA;
+  --color-neutral-300: #CFC9BE;
+  --color-neutral-400: #A8A196;
   /* Muted small text: at least 4.5:1 on white, paper and inset surfaces. */
-  --color-neutral-500: #636B7F;
-  --color-neutral-600: #5A6276;
-  --color-neutral-700: #2A3150;
-  --color-neutral-800: #1D2338;
-  --color-neutral-900: #161B2C;
-  --color-neutral-950: #0E1220;
+  --color-neutral-500: #6B665D;
+  --color-neutral-600: #5C574F;
+  --color-neutral-700: #413F3A;
+  --color-neutral-800: #35332F;
+  --color-neutral-900: #2D2C29;
+  --color-neutral-950: #252523;
 
   /* Primary - lapis */
   --color-primary-50: #F3F6FD;
