@@ -311,7 +311,7 @@ export default function Landing() {
       <div className="relative overflow-hidden">
         <div className="relative mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pb-14 lg:pt-12">
           {/* The wheel of the logo stands around the result, very faint, and alone when there is no result: decoration. */}
-          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo" className="pointer-events-none absolute -right-[413px] top-1/2 hidden size-[1280px] max-w-none -translate-y-[59%] object-contain opacity-[0.08] invert lg:block" />
+          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo" className="pointer-events-none absolute -right-[413px] top-1/2 hidden size-[1280px] max-w-none -translate-y-[59%] object-contain opacity-[0.05] dark:invert lg:block" />
           <div className="relative"><AssignmentsLine /></div>
           <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
             <div className="min-w-0">
@@ -333,7 +333,7 @@ export default function Landing() {
             <ResultOfTheDay kinds={kinds} />
           </div>
         </div>
-        <div aria-hidden="true" className="ruler relative text-saffron-400/60" />
+        <div aria-hidden="true" className="ruler relative text-saffron-600/50 dark:text-saffron-400/60" />
       </div>
       <div className="mx-auto w-full max-w-6xl space-y-14 px-4 pb-4 pt-10 sm:px-6 lg:px-8 lg:pt-12">
         <WorkCards />
