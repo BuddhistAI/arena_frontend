@@ -321,13 +321,13 @@ export default function Landing() {
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-neutral-600 dark:text-neutral-400">{t("site.home.introStrong")}</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link to="/find" className={`${ui.button} bg-white !text-base font-semibold text-neutral-950 hover:bg-primary-100`}>
+                <Link to="/find" className={`${ui.primary} !text-base`}>
                   <FindIcon size={18} aria-hidden="true" />{t("site.home.doors.find")}
                 </Link>
-                <Link to="/evaluations" className={`${ui.button} border border-primary-300 !text-base font-medium text-white hover:bg-primary-900`}>
+                <Link to="/evaluations" className={`${ui.secondary} !text-base`}>
                   <TestIcon size={18} aria-hidden="true" />{t("site.steps.helpTest")}
                 </Link>
-                <a href="#support" className="inline-flex min-h-11 items-center font-medium text-primary-200 sm:px-1 underline-offset-2 hover:underline">{t("site.home.doors.support")}</a>
+                <a href="#support" className="inline-flex min-h-11 items-center font-medium text-primary-700 dark:text-primary-300 sm:px-1 underline-offset-2 hover:underline">{t("site.home.doors.support")}</a>
               </div>
             </div>
             <ResultOfTheDay kinds={kinds} />
