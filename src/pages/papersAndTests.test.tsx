@@ -385,6 +385,43 @@ describe("A paper's page", () => {
     tests: [{ id: "t1", name: "First test", status: "published", methods: ["human", "ai"], paper_version: 1, can_participate: true }], ...changes,
   });
 
+  it("leaves the AIs' answers to written questions to a test", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "written" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("link", { name: /Test AIs with it/ })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Answers by AIs" })).not.toBeInTheDocument();
+    expect(papersApi.drafts).not.toHaveBeenCalled();
+  });
+
+  it("leaves the AIs' translations to a test", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "translations" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("link", { name: /Test AIs with it/ })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Answers by AIs" })).not.toBeInTheDocument();
+    expect(papersApi.drafts).not.toHaveBeenCalled();
+  });
+
+  it("keeps the drafts of recordings", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "recordings" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("heading", { name: "Drafts by AIs" })).toBeVisible();
+  });
+
+  it("keeps the drafts of page images", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "pages" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("heading", { name: "Drafts by AIs" })).toBeVisible();
+  });
+
+  it("still lets people grade the answers that AIs gave before", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "written" }));
+    vi.spyOn(papersApi, "grades").mockResolvedValue({ role: "owner", name: "P", kind: "written", language: "en", experts: [],
+      questions: [{ id: "q1", input: "What is refuge?", answers: 4, status: "open", graded_by: 0, differ: false }] });
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("0 of 1 questions graded")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Answers by AIs" })).not.toBeInTheDocument();
+  });
+
   it("shows its maker the correct answers, the tests made with it, and asks once more before deleting", async () => {
     const user = userEvent.setup();
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
