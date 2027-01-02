@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* BuddhistAI design system 1.0.0 (https://buddhistai.github.io/design/).
-   Cool paper and ink, with three accents that always mean the same thing:
+/* BuddhistAI design system 1.0.0 (https://buddhistai.github.io/design/), with
+   other fonts and grounds (docs/designs/2027-01-01-calmer-design.md).
+   Warm paper and ink, with three accents that always mean the same thing:
      lapis   - top performance, links, primary actions  (primary, blue, indigo, sky)
      saffron - best value, contributing, highlights     (amber, orange, yellow)
      good    - measured, success, new leaders           (green, emerald, teal)
@@ -14,21 +15,21 @@
    900/800/700. Every other Tailwind palette aliases the neutral ramp. */
 @theme static {
   --color-white: #FFFFFF;
-  --color-black: #0E1220;
+  --color-black: #1B1B19;
 
-  /* Neutral - cool paper to ink */
-  --color-neutral-50: #F6F7F9;
-  --color-neutral-100: #EDEFF3;
-  --color-neutral-200: #DCE0E8;
-  --color-neutral-300: #C3C9D5;
-  --color-neutral-400: #9AA3B8;
+  /* Neutral - warm paper to ink */
+  --color-neutral-50: #FBFAF8;
+  --color-neutral-100: #F0EDE7;
+  --color-neutral-200: #E6E2DA;
+  --color-neutral-300: #CFC9BE;
+  --color-neutral-400: #A8A196;
   /* Muted small text: at least 4.5:1 on white, paper and inset surfaces. */
-  --color-neutral-500: #636B7F;
-  --color-neutral-600: #5A6276;
-  --color-neutral-700: #2A3150;
-  --color-neutral-800: #1D2338;
-  --color-neutral-900: #161B2C;
-  --color-neutral-950: #0E1220;
+  --color-neutral-500: #6B665D;
+  --color-neutral-600: #5C574F;
+  --color-neutral-700: #413F3A;
+  --color-neutral-800: #35332F;
+  --color-neutral-900: #2D2C29;
+  --color-neutral-950: #252523;
 
   /* Primary - lapis */
   --color-primary-50: #F3F6FD;
@@ -161,12 +162,12 @@
 
 :root {
   /* BuddhistAI design tokens (light). Same names as buddhistai.css. */
-  --bg: #F6F7F9;
+  --bg: #FBFAF8;
   --surface: #FFFFFF;
-  --sunk: #EDEFF3;
-  --ink: #141B2D;
-  --muted: #5A6276;
-  --line: #DCE0E8;
+  --sunk: #F0EDE7;
+  --ink: #262522;
+  --muted: #5C574F;
+  --line: #E6E2DA;
   --lapis: #2443A6;
   --lapis-soft: #E6EBFA;
   --saffron: #9C5B00;
@@ -216,11 +217,11 @@
   --sidebar-border: var(--line);
   --sidebar-ring: var(--lapis);
 
-  /* Fonts: Bricolage Grotesque for headings and big numbers, Inter for text,
+  /* Fonts: Newsreader, a light serif, for headings and big numbers, Inter for text,
      JetBrains Mono for commands and IDs, Noto Serif Tibetan for Tibetan.
      Loaded from Google Fonts in index.html, but for Tibetan: see
      "BuddhistAI Tibetan" above. */
-  --font-display: "Bricolage Grotesque", "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
+  --font-display: Newsreader, "BuddhistAI Tibetan", Georgia, serif;
   --font-sans: Inter, "BuddhistAI Tibetan", "Segoe UI", system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -229,7 +230,7 @@
   --font-monlam-2: monlam-2, sans-serif;
   --radius: 0px;
   /* Shadows tinted with the ink color */
-  --shadow-color: 222 38% 13%;
+  --shadow-color: 40 8% 14%;
   /* Sharp grid design: things resting on the page are flat, set apart by
      their hairline borders; only floating layers (menus, dialogs: lg and
      up) keep a shadow. */
@@ -249,12 +250,12 @@
 
 .dark {
   /* BuddhistAI design tokens (dark). */
-  --bg: #0E1220;
-  --surface: #161B2C;
-  --sunk: #1D2338;
-  --ink: #E9ECF4;
-  --muted: #9AA3B8;
-  --line: #2A3150;
+  --bg: #252523;
+  --surface: #2D2C29;
+  --sunk: #35332F;
+  --ink: #F1EDE6;
+  --muted: #B3ADA2;
+  --line: #413F3A;
   --lapis: #8EA6F5;
   --lapis-soft: #1E2850;
   --saffron: #F0B04A;
@@ -266,10 +267,11 @@
   color-scheme: dark;
 
   /* Keep neutral-500 readable on the dark background, surface and inset. */
-  --color-neutral-500: #8A93A8;
+  --color-neutral-500: #A39D92;
+  --color-neutral-400: #B3ADA2;
 
   /* text-white / bg-white use the dark-mode ink so light text never glares */
-  --color-white: #E9ECF4;
+  --color-white: #F1EDE6;
   --shadow-color: 0 0% 0%;
 }
 
@@ -371,9 +373,18 @@ body {
   input, select, textarea { font-size: 1rem; }
 }
 
-/* Headings use the display face, like buddhistai.css */
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
-.font-display { font-family: var(--font-display); }
+/* Page and section titles use the light display face, whatever weight a page
+   asks for: unlayered, so it beats font-bold. Small titles (h3) stay in the
+   text face, unless they ask for .font-display. */
+h1, h2, h3 { text-wrap: balance; }
+h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+h1 { font-weight: 350; }
+/* Small label titles (text-xs, text-sm) are too small for a light serif. */
+:is(h1, h2):is(.text-xs, .text-sm) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
+/* No light serif in these scripts: their own face, and no tightening, which
+   breaks Tibetan stacks. */
+:is(h1, h2, .font-display):lang(zh) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
+:is(h1, h2, .font-display):lang(bo) { letter-spacing: 0; }
 [lang="bo"], .font-bo { font-family: var(--font-bo); }
 /* Typed Tibetan content (lib/script.ts): room for stacked letters. Not the
    page itself in the Tibetan UI, whose short labels keep their spacing. */
@@ -480,8 +491,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* The grid's lines: a step darker than --line so the boxes read clearly. */
-:root { --grid-line: #C3C9D5; }
-.dark { --grid-line: #3A4266; }
+:root { --grid-line: #CFC9BE; }
+.dark { --grid-line: #524F48; }
 
 @layer components {
   .sharp-grid {

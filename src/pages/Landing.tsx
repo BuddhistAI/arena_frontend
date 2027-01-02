@@ -308,33 +308,32 @@ export default function Landing() {
   const kinds = list.isPending && !list.errorUpdateCount ? null : kindsWithResults(tests, i18n.resolvedLanguage ?? i18n.language);
   return (
     <div className="text-neutral-900 dark:text-neutral-100 [&_:is(h1,h2,h3):lang(bo)]:!leading-[1.75]">
-      <div className="relative overflow-hidden bg-primary-950 text-white">
+      <div className="relative overflow-hidden">
         <div className="relative mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pb-14 lg:pt-12">
           {/* The wheel of the logo stands around the result, very faint, and alone when there is no result: decoration. */}
-          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo" className="pointer-events-none absolute -right-[413px] top-1/2 hidden size-[1280px] max-w-none -translate-y-[59%] object-contain opacity-[0.08] invert lg:block" />
+          <img src="/logo.png" alt="" width="400" height="400" data-testid="home-logo" className="pointer-events-none absolute -right-[413px] top-1/2 hidden size-[1280px] max-w-none -translate-y-[59%] object-contain opacity-[0.05] dark:invert lg:block" />
           <div className="relative"><AssignmentsLine /></div>
           <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
-            {/* A light focus ring: the usual blue one cannot be seen on this band. */}
-            <div className="min-w-0 [--lapis:var(--color-primary-200)]">
+            <div className="min-w-0">
               <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                 {t("site.home.title")}{" "}
-                <span className="block text-saffron-400">{t("site.home.titleAccent")}</span>
+                <span className="block text-saffron-700 dark:text-saffron-400">{t("site.home.titleAccent")}</span>
               </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-primary-100">{t("site.home.introStrong")}</p>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-neutral-600 dark:text-neutral-400">{t("site.home.introStrong")}</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link to="/find" className={`${ui.button} bg-white !text-base font-semibold text-neutral-950 hover:bg-primary-100`}>
+                <Link to="/find" className={`${ui.primary} !text-base`}>
                   <FindIcon size={18} aria-hidden="true" />{t("site.home.doors.find")}
                 </Link>
-                <Link to="/evaluations" className={`${ui.button} border border-primary-300 !text-base font-medium text-white hover:bg-primary-900`}>
+                <Link to="/evaluations" className={`${ui.secondary} !text-base`}>
                   <TestIcon size={18} aria-hidden="true" />{t("site.steps.helpTest")}
                 </Link>
-                <a href="#support" className="inline-flex min-h-11 items-center font-medium text-primary-200 sm:px-1 underline-offset-2 hover:underline">{t("site.home.doors.support")}</a>
+                <a href="#support" className="inline-flex min-h-11 items-center font-medium text-primary-700 dark:text-primary-300 sm:px-1 underline-offset-2 hover:underline">{t("site.home.doors.support")}</a>
               </div>
             </div>
             <ResultOfTheDay kinds={kinds} />
           </div>
         </div>
-        <div aria-hidden="true" className="ruler relative text-saffron-400/60" />
+        <div aria-hidden="true" className="ruler relative text-saffron-600/50 dark:text-saffron-400/60" />
       </div>
       <div className="mx-auto w-full max-w-6xl space-y-14 px-4 pb-4 pt-10 sm:px-6 lg:px-8 lg:pt-12">
         <WorkCards />
