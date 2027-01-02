@@ -413,6 +413,15 @@ describe("A paper's page", () => {
     expect(await screen.findByRole("heading", { name: "Drafts by AIs" })).toBeVisible();
   });
 
+  it("still lets people grade the answers that AIs gave before", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "written" }));
+    vi.spyOn(papersApi, "grades").mockResolvedValue({ role: "owner", name: "P", kind: "written", language: "en", experts: [],
+      questions: [{ id: "q1", input: "What is refuge?", answers: 4, status: "open", graded_by: 0, differ: false }] });
+    page("/tests/paper/test-paper");
+    expect(await screen.findByText("0 of 1 questions graded")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Answers by AIs" })).not.toBeInTheDocument();
+  });
+
   it("shows its maker the correct answers, the tests made with it, and asks once more before deleting", async () => {
     const user = userEvent.setup();
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
