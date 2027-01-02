@@ -401,6 +401,12 @@ describe("A paper's page", () => {
     expect(papersApi.drafts).not.toHaveBeenCalled();
   });
 
+  it("keeps the drafts of recordings", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "recordings" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("heading", { name: "Drafts by AIs" })).toBeVisible();
+  });
+
   it("shows its maker the correct answers, the tests made with it, and asks once more before deleting", async () => {
     const user = userEvent.setup();
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
