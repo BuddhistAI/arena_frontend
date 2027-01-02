@@ -146,3 +146,14 @@ Further experiments, prototypes, implemented features, technical decisions and v
 - **Assumptions to test:** a reader understands "gap" from one sentence; scholars use "I can help with this"; the team can write gaps in short, plain English.
 - **Test plan and measures:** count public gaps per status, offers to help per gap, and gaps that reach "Tested again" per month. Baseline: none before this release.
 - **Results so far:** automated checks only. The Tibetan and Chinese texts were written with AI and need a native reader.
+
+### 2 January 2027 — The page of an exam paper no longer asks AIs for answers
+
+- **Owner:** the product team; built by Claude (AI).
+- **Idea source:** team. After saving a paper with 7 questions, a team member found "Answers by AIs" out of place: making a benchmark and testing AIs are separate steps, and "Test AIs with it" is already there.
+- **Status:** built, not released. Not measured with users.
+- **Related jobs:** J2 (evaluate and improve AI).
+- **Solution:** papers with written questions or translations lose the section. Recordings and page images keep "Drafts by AIs", because people correct those drafts.
+- **Known cost:** new papers can no longer get single graded answers on the site, and so no answer key, AI judge trial or AI mistakes for multiple choice made from them. A person can still add correct answers. Papers that already have AI answers keep these parts.
+- **Assumptions to test:** makers of papers do not miss the answer key made from graded answers.
+- **Results so far:** automated checks only.
