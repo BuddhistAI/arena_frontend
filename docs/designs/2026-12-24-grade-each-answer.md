@@ -15,8 +15,6 @@ On the site people choose the better of two answers. That does not show whether 
 
 **Done when** (NT's plan): an expert grades 4 answers to one question on one screen, and the owner reads and downloads every note with the words it is about.
 
-**Changed on 2 January 2027.** The page of an exam paper no longer asks AIs for answers to written questions and translations: making a paper and testing AIs are separate jobs, and "Test AIs with it" starts a test. So rule 1 no longer starts from this page. Papers that already have AI answers keep their grading. New papers get no single answers to grade, because a test compares two answers.
-
 ## Rules
 
 1. Every AI answers every question once, and the answers are saved. The highest cost is in sight before the start, and the AIs stop at it. This is the same machine that writes drafts (Part 2).

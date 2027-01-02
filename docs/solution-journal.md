@@ -151,7 +151,7 @@ Further experiments, prototypes, implemented features, technical decisions and v
 
 - **Owner:** the product team; built by Claude (AI).
 - **Idea source:** team. After saving a paper with 7 questions, a team member found "Answers by AIs" out of place: making a benchmark and testing AIs are separate steps, and "Test AIs with it" is already there.
-- **Status:** built, not released. Not measured with users.
+- **Status:** released and taken back on the same day. The team plans papers with many more questions, where an answer key made from graded AI answers saves much writing by hand. Not measured with users.
 - **Related jobs:** J2 (evaluate and improve AI).
 - **Solution:** papers with written questions or translations lose the section. Recordings and page images keep "Drafts by AIs", because people correct those drafts.
 - **Known cost:** new papers can no longer get single graded answers on the site, and so no answer key, AI judge trial or AI mistakes for multiple choice made from them. A person can still add correct answers. Papers that already have AI answers keep these parts.

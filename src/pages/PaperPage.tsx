@@ -255,7 +255,7 @@ export default function PaperPage() {
               <div className="max-w-3xl space-y-8">
                 {progress && <TextProgress paper={paper} adding={adding} onAdd={() => setAdding(!adding)} />}
                 {adding && paper.can_manage && <AddTexts paper={paper} onClose={() => setAdding(false)} />}
-                {progress && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
+                {(progress || answers) && <Drafts key={`${paper.id} ${paper.version}`} paper={paper} />}
                 {progress && <Corrections paper={paper} />}
                 {answers && <Grading key={paper.version} paper={paper} />}
                 {answers && <MakeKey paper={paper} />}
