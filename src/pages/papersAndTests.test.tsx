@@ -393,6 +393,14 @@ describe("A paper's page", () => {
     expect(papersApi.drafts).not.toHaveBeenCalled();
   });
 
+  it("leaves the AIs' translations to a test", async () => {
+    vi.spyOn(papersApi, "paper").mockResolvedValue(detail({ kind: "translations" }));
+    page("/tests/paper/test-paper");
+    expect(await screen.findByRole("link", { name: /Test AIs with it/ })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Answers by AIs" })).not.toBeInTheDocument();
+    expect(papersApi.drafts).not.toHaveBeenCalled();
+  });
+
   it("shows its maker the correct answers, the tests made with it, and asks once more before deleting", async () => {
     const user = userEvent.setup();
     vi.spyOn(papersApi, "paper").mockResolvedValue(detail());
